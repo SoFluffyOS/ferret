@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 🍎 **iPhone without opening Ferret**: Send Clipboard, Ring Device and Open Link run from Shortcuts, the Action Button, a Control Center control or the **Your Computer** widget, and Ferret stays closed.
+
 ## [0.1.0] - 2026-11-25
 
 The first release. Your phone and your computers, working as one: on the Wi-Fi you already have, with no account and no cloud.

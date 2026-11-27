@@ -346,7 +346,15 @@ Open the **Shortcuts** app and search for Ferret:
 
 Siri knows **"Send clipboard with Ferret"** and **"Ring my device with Ferret"**.
 
-iOS only lets Ferret reach your devices while it's open, so each action opens Ferret for a moment. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
+**Send Clipboard**, **Ring Device** and **Open Link on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again. Easy, right?
+
+- 🔘 **Action Button**: pick **Send Clipboard** in Settings → Action Button. Press it, and what you copied is on your computer.
+- 🎛️ **Control Center** (iOS 18): add **Send Clipboard** from Ferret's controls. It works from the lock screen too.
+- 🧩 **Your Computer widget** (iOS 17): your computer's name, whether it's connected, and **Send** and **Ring** buttons.
+
+iOS sometimes keeps the clipboard from an app in the background. Then Send Clipboard asks to open Ferret for a moment. Set **Settings → Ferret → Paste from Other Apps** to **Allow** so it doesn't ask before pasting.
+
+**Send File** still opens Ferret, since a big file takes longer than iOS gives a background request. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
 
 ## 🔒 How it stays yours
 
@@ -362,6 +370,6 @@ iOS only lets Ferret reach your devices while it's open, so each action opens Fe
 | macOS, Windows, Linux | `ferret-cli watch`, hooks, `open`, `notify`, all of it. The Ferret app must be running |
 | `ferret-cli daemon` | Doesn't stream events yet: use the app |
 | Android | Tasker actions. No `ferret-cli` on the phone |
-| iPhone | Shortcuts actions, which open Ferret. No background events |
+| iPhone | Shortcuts actions, the Action Button, a Control Center control and a widget. Send File opens Ferret. No background events |
 
 ## Happy Coding 🦊
