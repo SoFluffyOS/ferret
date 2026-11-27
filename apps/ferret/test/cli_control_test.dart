@@ -450,4 +450,175 @@ void main() {
       expect(answer['error'], 'not_connected');
     });
   });
+
+  group('lock', () {
+    test('runs the lock action on the named computer', () async {
+      final ran = <(String, String)>[];
+      final control = CliControl(
+        devices: () => devices,
+        runAction: (deviceId, actionId) async {
+          ran.add((deviceId, actionId));
+          return (result: 'done', exitCode: null);
+        },
+      );
+
+      final answer = await control.handle('lock', {'device': 'cccc-3333'});
+
+      expect(ran, [('cccc-3333', 'lock')]);
+      expect(answer, {'ok': true, 'device': 'Family PC', 'result': 'done'});
+    });
+
+    test('a computer that can not lock says so', () async {
+      final control = CliControl(
+        devices: () => devices,
+        runAction: (_, _) async => (result: 'unknown_action', exitCode: null),
+      );
+
+      final answer = await control.handle('lock', {'device': 'Family PC'});
+
+      expect(answer, {
+        'ok': false,
+        'error': 'not_supported',
+        'device': 'Family PC',
+      });
+    });
+
+    test('an offline computer is not asked', () async {
+      final control = CliControl(
+        devices: () => devices,
+        runAction: (_, _) async => fail('should not run'),
+      );
+
+      final answer = await control.handle('lock', {'device': 'Pixel Tablet'});
+
+      expect(answer['error'], 'not_connected');
+    });
+
+    test('without actions, lock is not supported', () async {
+      final control = CliControl(devices: () => devices);
+
+      final answer = await control.handle('lock', {'device': 'Family PC'});
+
+      expect(answer, {'ok': false, 'error': 'not_supported'});
+    });
+  });
+
+  group('media', () {
+    test('plays or pauses what the named device plays', () async {
+      final sent = <(String, String)>[];
+      final control = CliControl(
+        devices: () => devices,
+        media: (deviceId, action) async {
+          sent.add((deviceId, action));
+          return 'done';
+        },
+      );
+
+      final answer = await control.handle('media', {
+        'device': 'family',
+        'action': 'toggle',
+      });
+
+      expect(sent, [('cccc-3333', 'toggle')]);
+      expect(answer, {'ok': true, 'device': 'Family PC', 'result': 'done'});
+    });
+
+    test('skips both ways, and toggles when it names nothing', () async {
+      final sent = <String>[];
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, action) async {
+          sent.add(action);
+          return 'done';
+        },
+      );
+
+      await control.handle('media', {'device': 'Family PC', 'action': 'Next'});
+      await control.handle('media', {
+        'device': 'Family PC',
+        'action': 'previous',
+      });
+      await control.handle('media', {'device': 'Family PC'});
+
+      expect(sent, ['next', 'previous', 'toggle']);
+    });
+
+    test('nothing playing there says so', () async {
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, _) async => 'nothing_playing',
+      );
+
+      final answer = await control.handle('media', {'device': 'Family PC'});
+
+      expect(answer, {
+        'ok': false,
+        'error': 'nothing_playing',
+        'device': 'Family PC',
+      });
+    });
+
+    test('a player that can not do it says so', () async {
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, _) async => 'not_supported',
+      );
+
+      final answer = await control.handle('media', {
+        'device': 'Family PC',
+        'action': 'next',
+      });
+
+      expect(answer['error'], 'not_supported');
+    });
+
+    test('a device that did not answer is not ok', () async {
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, _) async => 'unreachable',
+      );
+
+      final answer = await control.handle('media', {'device': 'Family PC'});
+
+      expect(answer, {
+        'ok': false,
+        'device': 'Family PC',
+        'result': 'unreachable',
+      });
+    });
+
+    test('an unknown action is never sent', () async {
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, _) async => fail('should not send'),
+      );
+
+      final answer = await control.handle('media', {
+        'device': 'Family PC',
+        'action': 'seek',
+      });
+
+      expect(answer['error'], 'unknown_action');
+      expect(answer['actions'], ['toggle', 'next', 'previous']);
+    });
+
+    test('an offline device is not asked', () async {
+      final control = CliControl(
+        devices: () => devices,
+        media: (_, _) async => fail('should not send'),
+      );
+
+      final answer = await control.handle('media', {'device': 'Pixel Tablet'});
+
+      expect(answer['error'], 'not_connected');
+    });
+
+    test('without media, it is not supported', () async {
+      final control = CliControl(devices: () => devices);
+
+      final answer = await control.handle('media', {'device': 'Family PC'});
+
+      expect(answer, {'ok': false, 'error': 'not_supported'});
+    });
+  });
 }

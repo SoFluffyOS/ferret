@@ -3,6 +3,7 @@ import 'package:clipboard/clipboard.dart';
 import 'package:ferret/wiring/wiring.dart';
 import 'package:find/find.dart';
 import 'package:handoff/handoff.dart';
+import 'package:media/media.dart';
 import 'package:shell/shell.dart';
 import 'package:wake/wake.dart';
 
@@ -18,6 +19,7 @@ Future<void> intentMain() async {
       ClipboardFeatureUi().feature,
       FindFeatureUi().feature,
       HandoffFeatureUi().feature,
+      MediaFeatureUi().feature,
       WakeFeatureUi().feature,
     ],
     appVersion: ferretVersion,

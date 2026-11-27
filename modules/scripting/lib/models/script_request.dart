@@ -1,6 +1,6 @@
 /// A request from Tasker or Shortcuts, in the words of `ferret-cli`:
-/// [command] is `clipboard_send`, `ring`, `open`, `action_run`, `notify`
-/// or `send_files`.
+/// [command] is `clipboard_send`, `ring`, `open`, `action_run`, `lock`,
+/// `media`, `notify` or `send_files`.
 class ScriptRequest {
   const ScriptRequest({
     required this.source,
@@ -49,7 +49,8 @@ class ScriptRequest {
   /// command allows it.
   final String device;
 
-  /// The text, link, action or title, depending on [command].
+  /// The text, link, action, media action (`toggle`, `next`, `previous`)
+  /// or title, depending on [command].
   final String value;
   final String body;
   final List<String> paths;
@@ -62,6 +63,7 @@ class ScriptRequest {
     },
     'open' => {'device': device, 'link': value},
     'action_run' => {'device': device, 'action': value},
+    'media' => {'device': device, 'action': value},
     'notify' => {'device': device, 'title': value, 'body': body},
     'send_files' => {'device': device, 'paths': paths},
     _ => {'device': device},

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:actions/actions.dart';
 import 'package:clipboard/clipboard.dart';
 import 'package:core/core.dart';
@@ -7,6 +9,7 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret/wiring/script_events.dart';
 import 'package:find/find.dart';
 import 'package:handoff/handoff.dart';
+import 'package:media/media.dart';
 import 'package:phone_camera/phone_camera.dart';
 import 'package:scripting/scripting.dart';
 import 'package:wake/wake.dart';
@@ -29,10 +32,10 @@ typedef CliActionResult = ({String result, int? exitCode});
 /// or `declined`, `expired`….
 typedef CliPicture = ({String result, String? path});
 
-/// Answers `ferret-cli` commands (`ring`, `clipboard`, `action`, `wake`,
-/// `open`, `notify`, `camera`, `watch`) from the running app, and the same commands
-/// from Tasker and Shortcuts on a phone. Features never import each other,
-/// so the app joins them here.
+/// Answers `ferret-cli` commands (`ring`, `clipboard`, `action`, `lock`,
+/// `media`, `wake`, `open`, `notify`, `camera`, `watch`) from the running
+/// app, and the same commands from Tasker and Shortcuts on a phone.
+/// Features never import each other, so the app joins them here.
 class CliControl {
   CliControl({
     required List<CliDevice> Function() devices,
@@ -48,6 +51,7 @@ class CliControl {
     Future<String> Function(String deviceId, List<String> paths)? sendFiles,
     Future<CliPicture> Function(String deviceId, {required bool document})?
     takePicture,
+    Future<String> Function(String deviceId, String action)? media,
   }) : _devices = devices,
        _ring = ring,
        _latestClip = latestClip,
@@ -58,7 +62,8 @@ class CliControl {
        _openLink = openLink,
        _notify = notify,
        _sendFiles = sendFiles,
-       _takePicture = takePicture;
+       _takePicture = takePicture,
+       _media = media;
 
   final List<CliDevice> Function() _devices;
   final Future<String> Function(String deviceId)? _ring;
@@ -75,6 +80,7 @@ class CliControl {
   _sendFiles;
   final Future<CliPicture> Function(String deviceId, {required bool document})?
   _takePicture;
+  final Future<String> Function(String deviceId, String action)? _media;
 
   static const String ringCommand = 'ring';
   static const String clipboardGetCommand = 'clipboard_get';
@@ -86,6 +92,12 @@ class CliControl {
   static const String notifyCommand = 'notify';
   static const String sendFilesCommand = 'send_files';
   static const String cameraCommand = 'camera';
+  static const String lockCommand = 'lock';
+  static const String mediaCommand = 'media';
+
+  /// What `media` can do to a device's player, `toggle` when it names
+  /// nothing.
+  static const List<String> mediaActions = ['toggle', 'next', 'previous'];
 
   /// Starts answering on this computer, or returns null on phones, where
   /// there is no command line.
@@ -124,6 +136,7 @@ class CliControl {
     final scripting = engine.feature<ScriptingFeature>();
     final drop = engine.feature<DropFeature>();
     final camera = engine.feature<CameraFeature>();
+    final media = engine.feature<MediaFeature>();
 
     return CliControl(
       devices: () => [
@@ -200,7 +213,43 @@ class CliControl {
         ),
         null => null,
       },
+      media: switch (media) {
+        final media? => (deviceId, action) => _playerCommand(
+          media,
+          deviceId,
+          action,
+        ),
+        null => null,
+      },
     );
+  }
+
+  /// Sends [action] to the player [deviceId] plays on, or played on last:
+  /// `done`, `nothing_playing`, `not_supported`, `not_shared`,
+  /// `unreachable` or `failed`.
+  static Future<String> _playerCommand(
+    MediaFeature media,
+    String deviceId,
+    String action,
+  ) async {
+    final player = PlayerSelector.select(await media.playersOf(deviceId));
+    if (player == null) {
+      return 'nothing_playing';
+    }
+
+    final outcome = await media.command(player.key, switch (action) {
+      'next' => .MEDIA_ACTION_NEXT,
+      'previous' => .MEDIA_ACTION_PREVIOUS,
+      _ => .MEDIA_ACTION_TOGGLE,
+    });
+    return switch (outcome) {
+      .ok => 'done',
+      .unknownPlayer => 'nothing_playing',
+      .unsupported => 'not_supported',
+      .notShared => 'not_shared',
+      .unreachable => 'unreachable',
+      .failed => 'failed',
+    };
   }
 
   /// Asks [deviceId] for a picture and waits until it arrived or the
@@ -242,6 +291,8 @@ class CliControl {
     notifyCommand => _notifyDevice(arguments),
     sendFilesCommand => _sendFilesTo(arguments),
     cameraCommand => _camera(arguments),
+    lockCommand => _lock(arguments),
+    mediaCommand => _mediaOn(arguments),
     _ => _failure('unknown_command'),
   };
 
@@ -407,6 +458,63 @@ class CliControl {
       'result': outcome.result,
       'exit_code': ?outcome.exitCode,
     };
+  }
+
+  /// Runs the `lock` action of a computer that offers it. Lock never asks
+  /// the computer's owner, so the answer comes right away.
+  Future<Map<String, Object?>> _lock(Map<String, Object?> arguments) async {
+    final runAction = _runAction;
+    if (runAction == null) {
+      return _failure('not_supported');
+    }
+
+    final device = _connected(arguments['device']);
+    if (device case {'ok': false}) {
+      return device;
+    }
+
+    final name = '${device['device']}';
+    final outcome = await runAction('${device['id']}', ActionIds.lock);
+    if (outcome.result == 'unknown_action') {
+      return _failure('not_supported', device: name);
+    }
+
+    return {
+      'ok': outcome.result == 'done',
+      'device': name,
+      'result': outcome.result,
+    };
+  }
+
+  /// Plays or pauses, or skips, what a device plays.
+  Future<Map<String, Object?>> _mediaOn(Map<String, Object?> arguments) async {
+    final media = _media;
+    if (media == null) {
+      return _failure('not_supported');
+    }
+
+    final action = switch ('${arguments['action'] ?? ''}'
+        .trim()
+        .toLowerCase()) {
+      '' => mediaActions.first,
+      final named => named,
+    };
+    if (!mediaActions.contains(action)) {
+      return {..._failure('unknown_action'), 'actions': mediaActions};
+    }
+
+    final device = _connected(arguments['device']);
+    if (device case {'ok': false}) {
+      return device;
+    }
+
+    final name = '${device['device']}';
+    final result = await media('${device['id']}', action);
+    if (result == 'nothing_playing' || result == 'not_supported') {
+      return _failure(result, device: name);
+    }
+
+    return {'ok': result == 'done', 'device': name, 'result': result};
   }
 
   Future<Map<String, Object?>> _open(Map<String, Object?> arguments) async {
@@ -628,6 +736,7 @@ class CliControl {
     String deviceId,
     String actionId,
   ) async {
+    await _listOf(actions, deviceId);
     final action = actions
         .actionsOf(deviceId)
         .where((action) => action.id == actionId)
@@ -651,6 +760,28 @@ class CliControl {
       },
       exitCode: outgoing?.exitCode,
     );
+  }
+
+  /// How long a request waits for the list of a computer that just
+  /// connected, which it sends right after.
+  static const _listWait = Duration(seconds: 3);
+
+  /// Waits a moment for the list of [deviceId] when it hasn't arrived
+  /// yet, such as when Ferret started for this request.
+  static Future<void> _listOf(ActionsFeature actions, String deviceId) async {
+    if (actions.actionsOf(deviceId).isNotEmpty) {
+      return;
+    }
+
+    try {
+      await actions.changes
+          .firstWhere((_) => actions.actionsOf(deviceId).isNotEmpty)
+          .timeout(_listWait);
+    } on TimeoutException {
+      return;
+    } on StateError {
+      return;
+    }
   }
 
   /// Private clips and images never leave through the command line.

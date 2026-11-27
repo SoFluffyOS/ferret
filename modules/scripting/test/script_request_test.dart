@@ -28,6 +28,13 @@ void main() {
     expect(read({'command': 'ring', 'device': ' Mac '})?.arguments, {
       'device': 'Mac',
     });
+    expect(read({'command': 'lock', 'device': 'Mac'})?.arguments, {
+      'device': 'Mac',
+    });
+    expect(
+      read({'command': 'media', 'device': 'Mac', 'value': 'toggle'})?.arguments,
+      {'device': 'Mac', 'action': 'toggle'},
+    );
   });
 
   test('text with no device goes to every connected device', () {
