@@ -49,9 +49,9 @@ It asks for control like the touchpad does, and lets go when you close the page.
 
 Walked away from your desk and forgot to lock it? On your phone, open the computer and tap **Lock MacBook Air** (under **More**).
 
-The first time, the computer asks: **Let Pixel 7 lock this Mac?** Pick **Always allow** and next time it locks right away, with no question. A phone you always allow to control the computer may lock it too. Change your mind in the computer's **What Pixel 7 can use → Lock this Mac without asking**.
+The first time, the computer asks: **Let Pixel 7 lock this Mac?** Pick **Always allow** and next time it locks right away, with no question. A phone you always allow to control the computer may lock it too. Change your mind in the computer's **What Pixel 7 can use → Lock this Mac without asking**. Once allowed, it locks at most once every 10 seconds.
 
-The **Lock** under **Power and sound**, and the one in Shortcuts, Control Center and the iPhone widget, is a [Computer action](computer-actions.md) instead. That one never asks. Don't want a device to use it? Turn off **What Pixel 7 can use → Lock this Mac**.
+**Lock** under **Power and sound**, in Shortcuts, Control Center and the iPhone widget is a [Computer action](computer-actions.md): it never asks, at most once every 10 seconds. Don't want a device to use it? Turn off **What Pixel 7 can use → Lock this Mac with one tap**.
 
 - 🍎 macOS: the same lock as **Apple menu → Lock Screen**. No Accessibility access needed.
 - 🪟 Windows: the same as Windows+L.

@@ -4,12 +4,16 @@
 
 ### Added
 
-- 🍎 **No need to open Ferret on iPhone**: Send Clipboard, Ring Device, Open Link, Lock Computer and Play or Pause run from Shortcuts and Siri while Ferret stays closed. On iOS 18, Control Center, the Action Button and the new **Your Computer** widget run them too.
-- 🍎 **Send Last Photo**: your newest photo or screenshot, to your computer, from Shortcuts or Siri.
+- 🍎 **iPhone actions without opening Ferret**: Ring Device, Open Link, Lock Computer and Play or Pause run from Shortcuts and Siri while Ferret stays closed. Send Clipboard does too when iOS lets it read the clipboard. On iOS 18, put **Send Clipboard**, **Lock Computer** or **Play or Pause** in Control Center or on the Action Button, and the **Your Computer** widget gives you Send, Lock and Ring.
+- 🍎 **Send Last Photo**: your newest photo or screenshot, to any of your devices, from Shortcuts or Siri.
 - 🍎 **Big files keep going**: Send File from Shortcuts hands the file to iOS, which keeps sending after you leave Ferret, with progress on the lock screen and in the Dynamic Island on iOS 18.
-- 🔒 **Lock a computer from your phone**: **Lock** sits next to Sleep under **Power and sound**, and the computer doesn't ask first. Tasker and `ferret-cli lock` do it too.
+- 🔒 **Lock never asks**: **Lock** under **Power and sound** locks the computer right away, at most once every 10 seconds. Don't want a device to? Turn off **Lock this Mac with one tap** on its page. Shortcuts, Tasker and `ferret-cli lock` do it too.
 - ⏯️ **Play or pause from scripts**: `ferret-cli media <device> toggle`, `next` or `previous`, and the same in Tasker.
-- 🤖 **Home screen widgets on Android**: **Your computer** sends your clipboard to your computer or rings it, in one tap. **Recent clips** puts a clip from your other devices on your phone's clipboard. Private clips and one-time codes never show.
+- 🤖 **Home screen widgets on Android**: **Your computer** sends it your clipboard or rings it, in one tap. **Recent clips** puts a clip from your other devices on your phone's clipboard. Private clips and one-time codes never show.
+
+### Changed
+
+- ⏸️ **Pause holds after a restart**: paused for an hour, or until you resume? Ferret stays paused when it starts again, on every device.
 
 ## [0.1.0] - 2026-11-25
 

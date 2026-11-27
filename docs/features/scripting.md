@@ -328,7 +328,7 @@ Ferret is a Tasker plugin.
 
 1. In a Tasker task, tap **+** → **Plugin** → **Ferret**.
 2. Pick what to do: **Send text to your devices**, **Ring a device**, **Open a link on a device**, **Run a computer action**, **Show a notice on a device**, **Lock a computer** or **Play, pause or skip on a device**.
-3. Type the device's name, and the text, link, action, or `toggle`, `next` or `previous` for play, pause or skip. Tasker variables work: `%CLIP` sends what you copied.
+3. Type the device's name, then what it needs: the text, the link, the action, or `toggle`, `next` or `previous`. Tasker variables work: `%CLIP` sends what you copied.
 4. Tap **Save**. That's it.
 
 Ferret starts if it isn't running. If something doesn't work, such as the computer being away, a notice says why.
@@ -351,19 +351,19 @@ Open the **Shortcuts** app and search for Ferret:
 - **Lock Computer**
 - **Play or Pause on Device**
 
-Siri knows **"Send clipboard with Ferret"**, **"Ring my device with Ferret"**, **"Lock my computer with Ferret"**, **"Play or pause my computer with Ferret"** and **"Send my last photo with Ferret"**.
+Siri knows **"Send clipboard with Ferret"**, **"Ring my device with Ferret"**, **"Lock my computer with Ferret"**, **"Play or pause music with Ferret"** and **"Send my last photo with Ferret"**.
 
 **Send Clipboard**, **Ring Device**, **Open Link on Device**, **Lock Computer** and **Play or Pause on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again.
 
-- 🔘 **Action Button** (iPhone 15 Pro and later): in Settings → Action Button, swipe to **Controls** and pick Ferret's **Send Clipboard**. Press it, and what you copied is on your computer.
-- 🎛️ **Control Center** (iOS 18): add **Send Clipboard**, **Lock Computer** or **Play or Pause** from Ferret's controls. Send Clipboard opens Ferret for a moment and needs the phone unlocked. Lock Computer and Play or Pause work from the lock screen.
-- 🧩 **Your Computer widget** (iOS 18): your computer's name and whether it's connected. Small has **Send**. Medium adds **Lock** and **Ring**. There's a lock screen one too, with the name and state.
+- 🔘 **Action Button** (iPhone 15 Pro and later, iOS 18): in **Settings → Action Button**, swipe to **Controls** and pick one of Ferret's: **Send Clipboard**, **Lock Computer** or **Play or Pause**. Send Clipboard opens Ferret for a moment and sends to your connected devices.
+- 🎛️ **Control Center** (iOS 18): add **Send Clipboard**, **Lock Computer** or **Play or Pause** from Ferret's controls. Send Clipboard opens Ferret for a moment and needs the phone unlocked. Lock Computer and Play or Pause work from the lock screen, on the computer the widget shows: a connected one first, then the one seen last.
+- 🧩 **Your Computer widget** (iOS 18): your computer's name and whether it's connected. Small has **Send**, which opens Ferret for a moment. Medium adds **Lock** and **Ring**. There's a lock screen one too, with the name and state.
 
-Sometimes iOS won't hand your clipboard to Ferret in the background. Then Shortcuts asks to open Ferret. Set **Settings → Ferret → Paste from Other Apps** to **Allow** and iOS stops asking before each paste.
+Sometimes iOS won't hand your clipboard to Ferret in the background. Then Shortcuts asks to open Ferret (iOS 17 and later). Set **Settings → Ferret → Paste from Other Apps** to **Allow** and iOS stops asking before each paste.
 
 Something went wrong? Shortcuts and Siri say why. The widget shows it under your computer's name for a minute, such as **Not connected**.
 
-**Send File** and **Send Last Photo** open Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island on iOS 18. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
+**Send File** and **Send Last Photo** open Ferret for a moment so your computer can say yes, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island on iOS 18. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
 
 ## 🔒 How it stays yours
 
@@ -379,6 +379,6 @@ Something went wrong? Shortcuts and Siri say why. The widget shows it under your
 | macOS, Windows, Linux | `ferret-cli watch`, hooks, `open`, `notify`, all of it. The Ferret app must be running |
 | `ferret-cli daemon` | Doesn't stream events yet: use the app |
 | Android | Tasker actions. No `ferret-cli` on the phone |
-| iPhone | Shortcuts actions, the Action Button, a Control Center control and a widget. Send File keeps going after you leave Ferret. No background events |
+| iPhone | Shortcuts, Siri, the Action Button, Control Center and a widget. Send File keeps going after you leave Ferret. No background events |
 
 ## Happy Coding 🦊

@@ -25,7 +25,7 @@ Open a computer in Ferret on another device. Under **Power and sound**:
 - ⏻ **Shut down…**
 - 🔊 **Volume**: mute or unmute, down, up.
 
-**Lock** never asks on the computer. Anyone at the desk could lock it too, and only your password opens it again. One lock per device every 10 seconds, so a stuck button can't keep locking it. Don't want a device to lock it at all? On the computer, open that device in Ferret and turn off **Lock this Mac**. Want it to lock by itself when your phone leaves? See **Lock when your phone leaves** below.
+**Lock** never asks on the computer. Anyone at the desk could lock it too, and only your password opens it again. One lock per device every 10 seconds, so a stuck button can't keep locking it. Don't want a device to lock it at all? On the computer, open that device in Ferret and turn off **Lock this Mac with one tap**. Want it to lock by itself when your phone leaves? See **Lock when your phone leaves** below.
 
 **Restart…** and **Shut down…** ask "are you sure" on your phone first. Fair warning: once it's off, Ferret can't reach it until someone turns it on. Then the computer counts down **10 seconds** with a **Cancel** button, as a notice and on top of Ferret. Anyone sitting there can stop it.
 
@@ -96,7 +96,7 @@ Your phone never sends a command. It sends the **id** of an action that already 
 - **Always allow** is per device and per action. Sleep doesn't unlock Shut down. The three volume buttons count as one.
 - **Change the command** of an action and every device asks again. They were allowed to run the old one.
 - **Afterwards**, **Activity** has a line for it, and **Settings → Control → History** keeps the last 20.
-- Changed your mind? On the computer, open the phone in Ferret: **Restart this Mac without asking** and its friends are switches there. Turn one on to skip the question, off to bring it back. **Lock this Mac** is there too: on for every device until you turn it off.
+- Changed your mind? On the computer, open the phone in Ferret: **Restart this Mac without asking** and its friends are switches there. Turn one on to skip the question, off to bring it back. **Lock this Mac with one tap** is there too: on for every device until you turn it off.
 - Don't want one device near any of it? **What Pixel 7 can use → Computer actions**, off.
 - Don't want it at all? Turn off **Let your devices run actions on this Mac** in **Settings → Control**.
 

@@ -101,7 +101,7 @@ Each device page also has **Send clipboard**, to send to just that device. Under
 | Linux, X11 | ✅ | ✅ | KeePassXC and KDE password hint |
 | Linux, Wayland | ✅ on KDE Plasma and Sway with `wl-clipboard`. On GNOME, while Ferret's window is in front | ✅ | KeePassXC and KDE password hint |
 | Android | Tap **Send clipboard**, or on its own with Shizuku or root | ✅ | Items marked sensitive (Android 13+) |
-| iOS | Tap **Send clipboard** | While open, or from Shortcuts, a widget or a control | Concealed type |
+| iOS | Tap **Send clipboard**, or use Shortcuts, a widget or a control | While open | Concealed type |
 
 On Linux, images need `wl-clipboard` (Wayland) or `xclip` (X11). Text works without them.
 
