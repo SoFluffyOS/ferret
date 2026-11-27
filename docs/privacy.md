@@ -37,7 +37,7 @@ See [Updates](getting-started/updates.md).
 
 ## 🛂 You stay in control
 
-- **Pause** Ferret any time, for an hour or until you resume.
+- **Pause** Ferret any time, for an hour or until you resume. It stays paused after a restart.
 - **Unpair** a device in one click; both sides forget each other. One that's away forgets the next time it shows up.
 - Every feature is a switch in Settings, and sensitive ones (notifications, messages, calls) stay off until you turn them on.
 - Ferret asks for each system permission when you turn on the feature that needs it, after a line that says why. Never at first launch.

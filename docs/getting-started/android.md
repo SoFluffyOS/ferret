@@ -39,7 +39,7 @@ Android requires a notification while an app runs in the background. Ferret keep
 
 - **Connected to MacBook** when a paired device is connected, or **Waiting for your devices** when none is around.
 - **Send clipboard** sends what you copied to your connected devices.
-- **Pause 1 h** stops all networking for an hour. Tap **Resume** to come back early.
+- **Pause 1 h** stops all networking for an hour, even if Ferret restarts in between. Tap **Resume** to come back early.
 - Tap the notification to open Ferret.
 
 On Android 13 and later, Ferret asks before showing notifications. If you say no, Ferret still runs. You just won't see the notification.

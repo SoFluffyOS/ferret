@@ -103,7 +103,7 @@ Nothing paired yet? There is no list to show, so the window is one column that l
 
 ## 🧷 The tray, and closing the window
 
-Ferret puts an icon in your panel's tray. Click it to show or hide the window. Its menu has **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**.
+Ferret puts an icon in your panel's tray. Click it to show or hide the window. Its menu has **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. A pause holds when Ferret restarts.
 
 - **With a tray, closing the window keeps Ferret running there**, so copies and files still arrive. The first time, a notification says where it went. Quit from the tray menu.
 - **Without a tray, closing the window quits Ferret.** A hidden window you can't get back would be worse. Stock GNOME has no tray, Fedora included: turn on the **AppIndicator and KStatusNotifierItem Support** extension (Ubuntu ships it on). No need to log out or restart Ferret: the icon shows up as soon as the extension does, and closing then hides Ferret again.
