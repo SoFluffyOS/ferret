@@ -67,6 +67,17 @@
         }
       }
     },
+    "Computer actions are off on %@. Turn them on there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác máy tính đang tắt trên %@. Hãy bật lên ở máy đó."
+          }
+        }
+      }
+    },
     "Device": {
       "extractionState": "manual",
       "localizations": {
@@ -404,6 +415,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã gửi."
+          }
+        }
+      }
+    },
+    "Several devices have that name. Pick one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có nhiều thiết bị trùng tên. Hãy chọn một."
           }
         }
       }

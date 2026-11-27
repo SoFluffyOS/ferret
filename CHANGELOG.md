@@ -4,7 +4,8 @@
 
 ### Added
 
-- 🍎 **iPhone without opening Ferret**: Send Clipboard, Ring Device and Open Link run from Shortcuts, the Action Button, a Control Center control or the **Your Computer** widget, and Ferret stays closed.
+- 🍎 **iPhone without opening Ferret**: Send Clipboard, Ring Device, Open Link, Lock Computer and Play or Pause run from Shortcuts, Siri, the Action Button, Control Center or the **Your Computer** widget, and Ferret stays closed.
+- 🍎 **Send Last Photo**: your newest photo or screenshot, to your computer, from Shortcuts or Siri.
 - 🍎 **Big files keep going**: Send File from Shortcuts hands the file to iOS, which keeps sending after you leave Ferret, with progress on the lock screen and in the Dynamic Island.
 - 🔒 **Lock a computer from your phone**: **Lock** sits next to Sleep under **Power and sound**, and the computer doesn't ask first. Tasker and `ferret-cli lock` do it too.
 - ⏯️ **Play or pause from scripts**: `ferret-cli media <device> toggle`, `next` or `previous`, and the same in Tasker.

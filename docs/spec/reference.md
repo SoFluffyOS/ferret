@@ -387,6 +387,8 @@ The answer to a TransferOffer.
 | `DECLINE_REASON_STORAGE` | 3 | The receiver can't write to its receive folder, or the files don't fit in its free space (TransferAnswer.offset then says how much is free). |
 | `DECLINE_REASON_UNKNOWN_TRANSFER` | 4 | The receiver doesn't know this transfer any more and can't resume it. |
 | `DECLINE_REASON_INVALID` | 5 | The offer is malformed, such as a file without a name. |
+| `DECLINE_REASON_NOT_LOCAL` | 6 | An UploadTicketRequest came over a session that isn't on the receiver's local network, where its LocalSend upload doesn't listen. |
+| `DECLINE_REASON_BUSY` | 7 | The receiver is busy with another LocalSend session. |
 
 ### message `Chunk`
 
@@ -468,6 +470,36 @@ Sent by a receiver after a dropped session comes back, to continue an interrupte
 | `transfer_id` | `string` | 1 |  |
 | `file_index` | `uint32` | 2 |  |
 | `offset` | `uint64` | 3 |  |
+
+### message `UploadTicketRequest`
+
+Asks a paired receiver to take files over its LocalSend HTTPS upload instead of Chunk messages, so a phone can hand the upload to the system and let it finish after the app left the screen. A request, answered with UploadTicket. Only sent to receivers whose drop FeatureSupport has the "upload_ticket" flag. The receiver accepts or asks as it does for a TransferOffer; folders and text aren't part of it.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `files` | `repeated FileInfo` | 1 |  |
+
+### message `UploadSlot`
+
+Where one file of an UploadTicketRequest goes, in the request's order.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `file_id` | `string` | 1 |  |
+| `token` | `string` | 2 |  |
+
+### message `UploadTicket`
+
+The answer to an UploadTicketRequest. Once accepted, the sender uploads each file with `POST https://<host>:<port>/api/localsend/v2/upload ?sessionId=<session_id>&fileId=<file_id>&token=<token>`, where host is the address its Ferret session reaches the receiver at, trusting only the certificate whose SHA-256 is certificate_sha256. The receiver takes the uploads only from the address this request came from, and gives the session up after a while without any.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `accepted` | `bool` | 1 |  |
+| `reason` | `DeclineReason` | 2 |  |
+| `port` | `uint32` | 3 |  |
+| `certificate_sha256` | `string` | 4 | SHA-256 of the receiver's LocalSend certificate (DER), lowercase hex: its LocalSend fingerprint. |
+| `session_id` | `string` | 5 |  |
+| `files` | `repeated UploadSlot` | 6 |  |
 
 ## `ferret.find.v1`
 

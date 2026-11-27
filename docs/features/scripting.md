@@ -345,18 +345,21 @@ Open the **Shortcuts** app and search for Ferret:
 - **Ring Device**
 - **Send File**: works with files from the share sheet or other actions.
 - **Open Link on Device**
+- **Send Last Photo**: your newest photo or screenshot.
+- **Lock Computer**
+- **Play or Pause on Device**
 
-Siri knows **"Send clipboard with Ferret"** and **"Ring my device with Ferret"**.
+Siri knows **"Send clipboard with Ferret"**, **"Ring my device with Ferret"**, **"Lock my computer with Ferret"**, **"Pause my computer with Ferret"** and **"Send my last photo with Ferret"**.
 
-**Send Clipboard**, **Ring Device** and **Open Link on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again. Easy, right?
+**Send Clipboard**, **Ring Device**, **Open Link on Device**, **Lock Computer** and **Play or Pause on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again. Easy, right?
 
 - 🔘 **Action Button**: pick **Send Clipboard** in Settings → Action Button. Press it, and what you copied is on your computer.
-- 🎛️ **Control Center** (iOS 18): add **Send Clipboard** from Ferret's controls. It works from the lock screen too.
-- 🧩 **Your Computer widget** (iOS 17): your computer's name, whether it's connected, and **Send** and **Ring** buttons.
+- 🎛️ **Control Center** (iOS 18): add **Send Clipboard**, **Lock Computer** or **Play or Pause** from Ferret's controls. They work from the lock screen too.
+- 🧩 **Your Computer widget** (iOS 18): your computer's name, whether it's connected, and **Send**, **Lock** and **Ring** buttons.
 
 iOS sometimes keeps the clipboard from an app in the background. Then Send Clipboard asks to open Ferret for a moment. Set **Settings → Ferret → Paste from Other Apps** to **Allow** so it doesn't ask before pasting.
 
-**Send File** opens Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
+**Send File** and **Send Last Photo** open Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
 
 ## 🔒 How it stays yours
 

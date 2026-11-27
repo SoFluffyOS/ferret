@@ -50,6 +50,10 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
       return "\(device) isn't on this Wi-Fi."
     case "nothing_playing":
       return "Nothing is playing on \(device)."
+    case "turned_off":
+      return "Computer actions are off on \(device). Turn them on there."
+    case "ambiguous_device":
+      return "Several devices have that name. Pick one."
     case "no_photo":
       return "There is no photo to send."
     case "no_photo_access":

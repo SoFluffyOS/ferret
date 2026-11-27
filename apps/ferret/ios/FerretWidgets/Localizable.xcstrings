@@ -320,6 +320,17 @@
         }
       }
     },
+    "Turned off there": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tắt trên máy đó"
+          }
+        }
+      }
+    },
     "Update Ferret there": {
       "extractionState": "manual",
       "localizations": {
