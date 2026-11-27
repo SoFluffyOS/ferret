@@ -63,6 +63,7 @@ class ActionsFeature extends Feature {
   final DateTime Function() _clock;
   final StreamController<void> _changes = .broadcast();
   final List<StreamSubscription<void>> _subscriptions = [];
+  final Map<String, DateTime> _connectedAt = {};
 
   ActionsHost? _actionsHost;
   LeaveLock? _leaveLock;
@@ -164,6 +165,7 @@ class ActionsFeature extends Feature {
 
   @override
   void onSessionOpened(Session session) {
+    _connectedAt[session.remoteDeviceId] = _clock();
     unawaited(_actionsHost?.sendList(session));
     _leaveLock?.onSessionOpened(session);
   }
@@ -178,6 +180,7 @@ class ActionsFeature extends Feature {
   @override
   void onSessionClosed(Session session) {
     final deviceId = session.remoteDeviceId;
+    _connectedAt.remove(deviceId);
     _actionsHost?.onSessionClosed(deviceId);
     _client?.onSessionClosed(deviceId);
     _leaveLock?.onSessionClosed(session);
@@ -204,6 +207,11 @@ class ActionsFeature extends Feature {
 
     return null;
   }
+
+  /// When [deviceId] connected, or null while it isn't. A computer sends
+  /// what it offers right after, so an empty list this soon may only
+  /// mean it hasn't arrived yet.
+  DateTime? connectedAt(String deviceId) => _connectedAt[deviceId];
 
   /// What [deviceId] offers right now, or empty.
   List<Action> actionsOf(String deviceId) =>

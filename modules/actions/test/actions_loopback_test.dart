@@ -98,6 +98,8 @@ void main() {
       }
 
       await until(() => phoneFeature.actionsOf(laptopId).isNotEmpty);
+      expect(phoneFeature.connectedAt(laptopId), isNotNull);
+      expect(phoneFeature.connectedAt('nobody'), isNull);
       final offered = phoneFeature.actionsOf(laptopId);
       expect(
         [for (final action in offered) action.id],

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:ferret/wiring/wiring.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:media/media.dart';
+import 'package:protocol/media.dart';
 
 void main() {
   final devices = <CliDevice>[
@@ -619,6 +623,181 @@ void main() {
       final answer = await control.handle('media', {'device': 'Family PC'});
 
       expect(answer, {'ok': false, 'error': 'not_supported'});
+    });
+  });
+
+  group('player command', () {
+    RemotePlayer player(
+      String playerId, {
+      required bool playing,
+      int lastActiveAtMs = 0,
+    }) => RemotePlayer(
+      deviceId: 'cccc-3333',
+      deviceName: 'Family PC',
+      player: MediaPlayer(
+        playerId: playerId,
+        status: switch (playing) {
+          true => MediaPlaybackStatus.MEDIA_PLAYBACK_STATUS_PLAYING,
+          false => MediaPlaybackStatus.MEDIA_PLAYBACK_STATUS_PAUSED,
+        },
+      ),
+      positionAtMs: 0,
+      lastActiveAtMs: lastActiveAtMs,
+    );
+
+    test('goes to the player that plays, with the action asked', () async {
+      final sent = <(String, MediaAction)>[];
+
+      Future<String> run(String action) => CliControl.playerCommand(
+        players: () async => [
+          player('music', playing: false, lastActiveAtMs: 20),
+          player('spotify', playing: true, lastActiveAtMs: 10),
+        ],
+        command: (key, action) async {
+          sent.add((key.playerId, action));
+          return CommandOutcome.ok;
+        },
+        action: action,
+      );
+
+      expect(await run('toggle'), 'done');
+      expect(await run('next'), 'done');
+      expect(await run('previous'), 'done');
+      expect(sent, [
+        ('spotify', MediaAction.MEDIA_ACTION_TOGGLE),
+        ('spotify', MediaAction.MEDIA_ACTION_NEXT),
+        ('spotify', MediaAction.MEDIA_ACTION_PREVIOUS),
+      ]);
+    });
+
+    test('nothing to send it to is nothing playing', () async {
+      final answer = await CliControl.playerCommand(
+        players: () async => const [],
+        command: (_, _) async => fail('should not send'),
+        action: 'toggle',
+      );
+
+      expect(answer, 'nothing_playing');
+    });
+
+    test('each outcome has its name', () async {
+      final names = {
+        for (final outcome in CommandOutcome.values)
+          outcome: await CliControl.playerCommand(
+            players: () async => [player('spotify', playing: true)],
+            command: (_, _) async => outcome,
+            action: 'toggle',
+          ),
+      };
+
+      expect(names, {
+        CommandOutcome.ok: 'done',
+        CommandOutcome.unreachable: 'unreachable',
+        CommandOutcome.unknownPlayer: 'nothing_playing',
+        CommandOutcome.unsupported: 'not_supported',
+        CommandOutcome.notShared: 'not_shared',
+        CommandOutcome.failed: 'failed',
+      });
+    });
+  });
+
+  group('waiting for a computer\'s actions', () {
+    final now = DateTime(2026, 11, 27, 9);
+
+    test('a computer connected a while ago is not waited for', () async {
+      final watch = Stopwatch()..start();
+
+      await CliControl.waitForList(
+        hasList: () => false,
+        changes: const Stream.empty(),
+        connectedAt: now.subtract(const Duration(minutes: 1)),
+        now: now,
+      );
+
+      expect(watch.elapsed, lessThan(CliControl.listWait));
+    });
+
+    test('nor one that is not connected, nor a list already here', () async {
+      final changes = StreamController<void>.broadcast();
+      addTearDown(changes.close);
+
+      await CliControl.waitForList(
+        hasList: () => false,
+        changes: changes.stream,
+        connectedAt: null,
+        now: now,
+      );
+      await CliControl.waitForList(
+        hasList: () => true,
+        changes: changes.stream,
+        connectedAt: now,
+        now: now,
+      );
+    });
+
+    test('one that just connected is waited for until its list came', () async {
+      final changes = StreamController<void>.broadcast();
+      addTearDown(changes.close);
+      var hasList = false;
+      var done = false;
+
+      unawaited(
+        CliControl.waitForList(
+          hasList: () => hasList,
+          changes: changes.stream,
+          connectedAt: now,
+          now: now.add(const Duration(milliseconds: 500)),
+        ).whenComplete(() => done = true),
+      );
+      changes.add(null);
+      await pumpEventQueue();
+      expect(done, isFalse);
+
+      hasList = true;
+      changes.add(null);
+      await pumpEventQueue();
+      expect(done, isTrue);
+    });
+
+    test('only for what is left of the wait', () async {
+      final watch = Stopwatch()..start();
+
+      await CliControl.waitForList(
+        hasList: () => false,
+        changes: const Stream.empty(),
+        connectedAt: now,
+        now: now.add(CliControl.listWait - const Duration(milliseconds: 50)),
+      );
+
+      expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+  });
+
+  group('resolve device', () {
+    final control = CliControl(devices: () => devices);
+
+    test('finds a device as the commands do', () {
+      expect(control.resolveDevice('family'), (
+        device: (id: 'cccc-3333', name: 'Family PC', isConnected: true),
+        error: null,
+      ));
+      expect(control.resolveDevice('BBBB2222').device?.name, 'Pixel Tablet');
+      expect(control.resolveDevice('Pixel Tablet').device?.isConnected, false);
+    });
+
+    test('says why it found none', () {
+      expect(control.resolveDevice('pix'), (
+        device: null,
+        error: 'ambiguous_device',
+      ));
+      expect(control.resolveDevice('Laptop'), (
+        device: null,
+        error: 'unknown_device',
+      ));
+      expect(control.resolveDevice('  '), (
+        device: null,
+        error: 'unknown_device',
+      ));
     });
   });
 }

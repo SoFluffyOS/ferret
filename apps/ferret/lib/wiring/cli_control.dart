@@ -8,6 +8,7 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret/wiring/script_events.dart';
 import 'package:find/find.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:handoff/handoff.dart';
 import 'package:media/media.dart';
 import 'package:phone_camera/phone_camera.dart';
@@ -214,30 +215,32 @@ class CliControl {
         null => null,
       },
       media: switch (media) {
-        final media? => (deviceId, action) => _playerCommand(
-          media,
-          deviceId,
-          action,
+        final media? => (deviceId, action) => playerCommand(
+          players: () => media.playersOf(deviceId),
+          command: media.command,
+          action: action,
         ),
         null => null,
       },
     );
   }
 
-  /// Sends [action] to the player [deviceId] plays on, or played on last:
-  /// `done`, `nothing_playing`, `not_supported`, `not_shared`,
-  /// `unreachable` or `failed`.
-  static Future<String> _playerCommand(
-    MediaFeature media,
-    String deviceId,
-    String action,
-  ) async {
-    final player = PlayerSelector.select(await media.playersOf(deviceId));
+  /// Sends [action] (`toggle`, `next` or `previous`) to the player of
+  /// [players] that plays, or played last, through [command]: `done`,
+  /// `nothing_playing`, `not_supported`, `not_shared`, `unreachable` or
+  /// `failed`.
+  @visibleForTesting
+  static Future<String> playerCommand({
+    required Future<List<RemotePlayer>> Function() players,
+    required PlayerCommand command,
+    required String action,
+  }) async {
+    final player = PlayerSelector.select(await players());
     if (player == null) {
       return 'nothing_playing';
     }
 
-    final outcome = await media.command(player.key, switch (action) {
+    final outcome = await command(player.key, switch (action) {
       'next' => .MEDIA_ACTION_NEXT,
       'previous' => .MEDIA_ACTION_PREVIOUS,
       _ => .MEDIA_ACTION_TOGGLE,
@@ -620,6 +623,21 @@ class CliControl {
     return {'ok': true, 'id': device.id, 'device': device.name};
   }
 
+  /// The paired device [query] names, found as every command finds it: by
+  /// id, by its exact name, then by the start of its name, ignoring case.
+  /// Otherwise [error] says why: `unknown_device` or `ambiguous_device`.
+  ({CliDevice? device, String? error}) resolveDevice(String query) {
+    final match = _match(query);
+    if (match case {'ok': false, 'error': final String error}) {
+      return (device: null, error: error);
+    }
+
+    return switch (_deviceOf(match)) {
+      final device? => (device: device, error: null),
+      null => (device: null, error: 'unknown_device'),
+    };
+  }
+
   /// Finds the device named [query]: by id, by its exact name, then by the
   /// start of its name, ignoring case.
   Map<String, Object?> _match(Object? query) {
@@ -736,7 +754,12 @@ class CliControl {
     String deviceId,
     String actionId,
   ) async {
-    await _listOf(actions, deviceId);
+    await waitForList(
+      hasList: () => actions.actionsOf(deviceId).isNotEmpty,
+      changes: actions.changes,
+      connectedAt: actions.connectedAt(deviceId),
+      now: DateTime.now(),
+    );
     final action = actions
         .actionsOf(deviceId)
         .where((action) => action.id == actionId)
@@ -762,21 +785,32 @@ class CliControl {
     );
   }
 
-  /// How long a request waits for the list of a computer that just
-  /// connected, which it sends right after.
-  static const _listWait = Duration(seconds: 3);
+  /// How long after it connected a computer's list may still be on its
+  /// way: it sends the list right after.
+  static const listWait = Duration(seconds: 3);
 
-  /// Waits a moment for the list of [deviceId] when it hasn't arrived
-  /// yet, such as when Ferret started for this request.
-  static Future<void> _listOf(ActionsFeature actions, String deviceId) async {
-    if (actions.actionsOf(deviceId).isNotEmpty) {
+  /// Waits for the list of a computer that connected less than [listWait]
+  /// before [now], such as when Ferret started for this request, until
+  /// [hasList] or the rest of that time ran out. A computer connected for
+  /// longer, or not at all, offers what it offers: no wait.
+  @visibleForTesting
+  static Future<void> waitForList({
+    required bool Function() hasList,
+    required Stream<void> changes,
+    required DateTime? connectedAt,
+    required DateTime now,
+  }) async {
+    if (hasList() || connectedAt == null) {
+      return;
+    }
+
+    final left = connectedAt.add(listWait).difference(now);
+    if (left <= Duration.zero) {
       return;
     }
 
     try {
-      await actions.changes
-          .firstWhere((_) => actions.actionsOf(deviceId).isNotEmpty)
-          .timeout(_listWait);
+      await changes.firstWhere((_) => hasList()).timeout(left);
     } on TimeoutException {
       return;
     } on StateError {
