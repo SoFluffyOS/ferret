@@ -32,6 +32,27 @@ enum WidgetActions {
     record(answer, success: "Ringing")
   }
 
+  static func lock(_ deviceId: String?) async {
+    guard let device = deviceId ?? WidgetSnapshot.computer()?.id else {
+      record(worked: false, message: "Not paired")
+      return
+    }
+
+    let answer = await ShortcutsBridge.shared.run(["command": "lock", "device": device])
+    record(answer, success: "Locked")
+  }
+
+  static func playPause(_ deviceId: String?) async {
+    guard let device = deviceId ?? WidgetSnapshot.computer()?.id else {
+      record(worked: false, message: "Not paired")
+      return
+    }
+
+    let answer = await ShortcutsBridge.shared.run(
+      ["command": "media", "device": device, "value": "toggle"])
+    record(answer, success: "Done")
+  }
+
   private static func record(_ answer: [String: Any], success: String) {
     guard answer["ok"] as? Bool == true else {
       record(worked: false, message: messageFor(answer["error"] ?? answer["result"]))
@@ -50,6 +71,8 @@ enum WidgetActions {
     switch error as? String {
     case "not_connected", "not_ready":
       return "Not connected"
+    case "nothing_playing":
+      return "Nothing playing"
     case "unknown_device":
       return "Not paired"
     case "not_supported":

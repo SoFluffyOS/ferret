@@ -81,6 +81,7 @@ final class BackgroundUploader: NSObject {
   /// Joins the uploads iOS still runs for this app, so their events reach
   /// this delegate.
   func reconnect() {
+    UploadStaging.sweep()
     _ = session
   }
 
@@ -156,6 +157,12 @@ final class BackgroundUploader: NSObject {
   /// Ends `sessionId` once every file is sent, or as soon as one can't be.
   private func settle(_ sessionId: String) {
     guard let job = jobs[sessionId] else { return }
+
+    if job.stopped || job.files.allSatisfy(\.done) {
+      for file in job.files {
+        UploadStaging.remove(file.path)
+      }
+    }
 
     if job.stopped {
       cancelTasks(of: sessionId)

@@ -5,4 +5,8 @@ enum WidgetActions {
   static func sendClipboard(to deviceId: String?) async {}
 
   static func ring(_ deviceId: String) async {}
+
+  static func lock(_ deviceId: String?) async {}
+
+  static func playPause(_ deviceId: String?) async {}
 }

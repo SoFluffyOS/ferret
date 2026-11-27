@@ -13,7 +13,7 @@ struct YourComputerWidget: Widget {
         .containerBackground(.fill.tertiary, for: .widget)
     }
     .configurationDisplayName("Your Computer")
-    .description("Send what you copied, or ring it.")
+    .description("Send what you copied, lock it, or ring it.")
     .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
   }
 }
@@ -108,7 +108,7 @@ struct YourComputerView: View {
   @ViewBuilder
   private func state(of computer: WidgetSnapshot.Device) -> some View {
     if let outcome = entry.outcome {
-      Label(outcome.message, systemImage: symbol(worked: outcome.worked))
+      Label(LocalizedStringKey(outcome.message), systemImage: symbol(worked: outcome.worked))
         .font(.caption)
         .foregroundStyle(.secondary)
     } else if computer.connected {
@@ -140,6 +140,10 @@ struct YourComputerView: View {
           .frame(maxWidth: .infinity)
       }
       if family == .systemMedium {
+        Button(intent: WidgetLockIntent(deviceId: computer.id)) {
+          Label("Lock", systemImage: "lock")
+            .frame(maxWidth: .infinity)
+        }
         Button(intent: WidgetRingIntent(deviceId: computer.id)) {
           Label("Ring", systemImage: "bell.and.waves.left.and.right")
             .frame(maxWidth: .infinity)

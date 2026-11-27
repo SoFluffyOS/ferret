@@ -48,6 +48,12 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
       return "\(device) is receiving something else. Try again in a moment."
     case "notLocal":
       return "\(device) isn't on this Wi-Fi."
+    case "nothing_playing":
+      return "Nothing is playing on \(device)."
+    case "no_photo":
+      return "There is no photo to send."
+    case "no_photo_access":
+      return "Ferret can't see your photos. Allow it in Settings → Ferret → Photos."
     case "not_supported":
       return "Ferret on \(device) can't do that. Update it there."
     default:
@@ -130,29 +136,91 @@ struct SendFileIntent: AppIntent {
   var device: FerretDeviceEntity
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let folder = FileManager.default.temporaryDirectory
-      .appendingPathComponent("Shortcuts", isDirectory: true)
-      .appendingPathComponent(UUID().uuidString, isDirectory: true)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let folder = try UploadStaging.makeFolder()
     let name = (file.filename as NSString).lastPathComponent
     let destination = folder.appendingPathComponent(name.isEmpty ? "File" : name)
     try file.data.write(to: destination)
 
-    switch await BackgroundUploads.send(device: device.id, paths: [destination.path]) {
-    case .started:
-      return .result(dialog: "Sending to \(device.name). It keeps going after you leave Ferret.")
-    case .refused(let error):
-      throw FerretIntentError(answer: ["error": error, "device": device.name])
-    case .unsupported:
-      break
+    return .result(dialog: try await sendFiles([destination.path], to: device))
+  }
+}
+
+/// Sends files in a background upload, or the usual way when the
+/// computer's Ferret can't take one. Returns what Shortcuts says.
+@available(iOS 16.0, *)
+private func sendFiles(_ paths: [String], to device: FerretDeviceEntity) async throws -> IntentDialog {
+  switch await BackgroundUploads.send(device: device.id, paths: paths) {
+  case .started:
+    return "Sending to \(device.name). It keeps going after you leave Ferret."
+  case .refused(let error):
+    throw FerretIntentError(answer: ["error": error, "device": device.name])
+  case .unsupported:
+    break
+  }
+
+  let deviceName = try await runInFerret([
+    "command": "send_files",
+    "device": device.id,
+    "paths": paths,
+  ])
+  return "Sending to \(deviceName)."
+}
+
+/// Sends the newest photo or screenshot to one of your devices.
+@available(iOS 16.0, *)
+struct SendLastPhotoIntent: AppIntent {
+  static var title: LocalizedStringResource = "Send Last Photo"
+  static var description = IntentDescription("Sends your newest photo or screenshot to one of your devices.")
+  static var openAppWhenRun = true
+
+  @Parameter(title: "Device")
+  var device: FerretDeviceEntity
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    let folder = try UploadStaging.makeFolder()
+    let path: String
+    do {
+      path = try await LastPhoto.copy(into: folder)
+    } catch LastPhoto.Failure.noAccess {
+      throw FerretIntentError(answer: ["error": "no_photo_access"])
+    } catch LastPhoto.Failure.none {
+      throw FerretIntentError(answer: ["error": "no_photo"])
     }
 
-    let deviceName = try await runInFerret([
-      "command": "send_files",
-      "device": device.id,
-      "paths": [destination.path],
-    ])
-    return .result(dialog: "Sending to \(deviceName).")
+    return .result(dialog: try await sendFiles([path], to: device))
+  }
+}
+
+/// Locks one of your computers, without opening Ferret.
+@available(iOS 16.0, *)
+struct LockComputerIntent: AppIntent {
+  static var title: LocalizedStringResource = "Lock Computer"
+  static var description = IntentDescription("Locks the screen of one of your computers.")
+  static var openAppWhenRun = false
+
+  @Parameter(title: "Device")
+  var device: FerretDeviceEntity
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    let name = try await runInFerret(["command": "lock", "device": device.id])
+    return .result(dialog: "\(name) is locked.")
+  }
+}
+
+/// Plays or pauses what plays on one of your devices, without opening
+/// Ferret.
+@available(iOS 16.0, *)
+struct PlayPauseIntent: AppIntent {
+  static var title: LocalizedStringResource = "Play or Pause on Device"
+  static var description = IntentDescription("Plays or pauses music or video on one of your devices.")
+  static var openAppWhenRun = false
+
+  @Parameter(title: "Device")
+  var device: FerretDeviceEntity
+
+  func perform() async throws -> some IntentResult & ProvidesDialog {
+    let name = try await runInFerret(["command": "media", "device": device.id, "value": "toggle"])
+    return .result(dialog: "Done on \(name).")
   }
 }
 
@@ -224,6 +292,18 @@ struct FerretShortcuts: AppShortcutsProvider {
     AppShortcut(
       intent: RingDeviceIntent(),
       phrases: ["Ring my device with \(.applicationName)"]
+    )
+    AppShortcut(
+      intent: LockComputerIntent(),
+      phrases: ["Lock my computer with \(.applicationName)"]
+    )
+    AppShortcut(
+      intent: PlayPauseIntent(),
+      phrases: ["Pause my computer with \(.applicationName)"]
+    )
+    AppShortcut(
+      intent: SendLastPhotoIntent(),
+      phrases: ["Send my last photo with \(.applicationName)"]
     )
   }
 }
