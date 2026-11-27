@@ -173,6 +173,7 @@ class ActionsFeature extends Feature {
       host.settings.keepOnlyPaired([
         ActionsSettings.allowedKey,
         ActionsSettings.lockWhenGoneKey,
+        ActionsSettings.lockOffKey,
       ], deviceIds);
   @override
   void onSessionClosed(Session session) {
