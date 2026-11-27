@@ -124,6 +124,48 @@ class LocalSendServer {
     await _close(session);
   }
 
+  /// Opens a session that is accepted already, for a sender this device
+  /// trusts by other means, such as a paired device that asked over an
+  /// encrypted channel and got the tokens there. `/prepare-upload` and
+  /// [LocalSendReceiveDelegate.onOffer] are skipped; uploads must come
+  /// from [address] with the returned tokens, and go to the delegate like
+  /// any other. Returns null while stopped, busy with another session, or
+  /// when [files] is empty or names an id twice.
+  PrepareUploadResponse? openSession({
+    required LocalSendInfo sender,
+    required InternetAddress address,
+    required List<LocalSendFile> files,
+    Duration? idleTimeout,
+  }) {
+    final ids = {for (final file in files) file.id};
+    if (_server == null || _session != null || files.isEmpty) {
+      return null;
+    }
+
+    if (ids.length != files.length) {
+      return null;
+    }
+
+    final offer = LocalSendOffer(
+      sessionId: _randomId(),
+      sender: sender,
+      address: address,
+      files: files,
+    );
+    final session = ReceiveSession(offer, idleTimeout: idleTimeout)
+      ..isPending = false
+      ..lastActivity = DateTime.now();
+    for (final fileId in ids) {
+      session.tokens[fileId] = _randomId();
+    }
+
+    _session = session;
+    return PrepareUploadResponse(
+      sessionId: offer.sessionId,
+      files: {...session.tokens},
+    );
+  }
+
   Future<HttpServer> _bind() async {
     final context = identity.securityContext();
     for (var offset = 0; offset <= fallbackPorts; offset++) {
@@ -462,7 +504,8 @@ class LocalSendServer {
       return;
     }
 
-    if (DateTime.now().difference(session.lastActivity) < idleTimeout) {
+    final allowed = session.idleTimeout ?? idleTimeout;
+    if (DateTime.now().difference(session.lastActivity) < allowed) {
       return;
     }
 

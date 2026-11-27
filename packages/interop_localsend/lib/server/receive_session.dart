@@ -4,9 +4,13 @@ import 'package:interop_localsend/server/localsend_offer.dart';
 
 /// What the server keeps about the one session it is busy with.
 class ReceiveSession {
-  ReceiveSession(this.offer);
+  ReceiveSession(this.offer, {this.idleTimeout});
 
   final LocalSendOffer offer;
+
+  /// How long this session may sit without uploads, in place of the
+  /// server's own, such as for a sender that uploads in the background.
+  final Duration? idleTimeout;
 
   /// Tokens by file id, once the offer was accepted.
   final Map<String, String> tokens = {};
