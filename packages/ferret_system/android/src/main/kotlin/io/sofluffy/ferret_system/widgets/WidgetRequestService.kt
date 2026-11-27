@@ -68,8 +68,16 @@ class WidgetRequestService : Service() {
         return START_NOT_STICKY
     }
 
+    /**
+     * A short service's time is up: it must leave the foreground now, even
+     * with a newer start on its way, or Android reports the app as not
+     * responding.
+     */
     override fun onTimeout(startId: Int) {
-        stopNow()
+        main.removeCallbacks(giveUp)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        inForeground = false
+        stopSelf()
     }
 
     override fun onDestroy() {
