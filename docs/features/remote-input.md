@@ -49,13 +49,15 @@ It asks for control like the touchpad does, and lets go when you close the page.
 
 Walked away from your desk and forgot to lock it? On your phone, open the computer and tap **Lock MacBook Air** (under **More**).
 
-The first time, the computer asks: **Let Pixel 7 lock this Mac?** Pick **Always allow** and next time it locks right away, with no question. A phone you always allow to control the computer may lock it too.
+The first time, the computer asks: **Let Pixel 7 lock this Mac?** Pick **Always allow** and next time it locks right away, with no question. A phone you always allow to control the computer may lock it too. Change your mind in the computer's **What Pixel 7 can use → Lock this Mac without asking**.
+
+The **Lock** under **Power and sound**, and the one in Shortcuts, Control Center and the iPhone widget, is a [Computer action](computer-actions.md) instead. That one never asks. Don't want a device to use it? Turn off **What Pixel 7 can use → Lock this Mac**.
 
 - 🍎 macOS: the same lock as **Apple menu → Lock Screen**. No Accessibility access needed.
 - 🪟 Windows: the same as Windows+L.
 - 🐧 Linux: `loginctl lock-session`, which GNOME, KDE Plasma and most desktops follow. Falls back to `xdg-screensaver lock`.
 
-Only locking, never unlocking. Sleep, restart, shut down and your own commands are [Computer actions](computer-actions.md). Want it to lock by itself when you walk off with your phone? See **Lock when your phone leaves** in [Computer actions](computer-actions.md). Change your mind in the computer's **What Pixel 7 can use → Lock this Mac without asking**.
+Only locking, never unlocking. Sleep, restart, shut down and your own commands are [Computer actions](computer-actions.md). Want it to lock by itself when you walk off with your phone? See **Lock when your phone leaves** in [Computer actions](computer-actions.md).
 
 ## 💻 One keyboard and mouse for your computers
 

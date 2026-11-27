@@ -13,6 +13,10 @@ class ActionsSettings {
   static const allowedKey = 'actions.allowed';
   static const historyKey = 'actions.history';
 
+  /// The devices that may not lock this computer, by device id. Every
+  /// other paired device may.
+  static const lockOffKey = 'actions.lock_off';
+
   /// The phones whose leaving locks this computer, by device id.
   static const lockWhenGoneKey = 'actions.lock_when_gone';
 
@@ -49,6 +53,10 @@ class ActionsSettings {
 
   bool isAllowed(String deviceId, String grantId) =>
       allowedFor(deviceId).contains(grantId);
+
+  /// Whether [deviceId] may lock this computer. On until the owner turns
+  /// it off for that device.
+  bool mayLock(String deviceId) => !_lockOff.contains(deviceId);
 
   /// The phones whose leaving locks this computer. Off for every phone
   /// until the owner turns it on.
@@ -103,6 +111,13 @@ class ActionsSettings {
         deviceId: left,
   });
 
+  Future<void> setMayLock(String deviceId, {required bool allowed}) =>
+      _store.set(lockOffKey, [
+        for (final id in _lockOff)
+          if (id != deviceId) id,
+        if (!allowed) deviceId,
+      ]);
+
   Future<void> setLocksWhenGone(String deviceId, {required bool locks}) =>
       _store.set(lockWhenGoneKey, [
         for (final id in lockWhenGone)
@@ -123,6 +138,11 @@ class ActionsSettings {
   /// Fires with the key of each setting that changes.
   Stream<String> get changes =>
       _store.changes.where((key) => key.startsWith('actions.'));
+
+  List<String> get _lockOff => [
+    for (final id in _store.get<List<Object?>>(lockOffKey) ?? const [])
+      if (id case final String deviceId) deviceId,
+  ];
 
   Map<String, Object?> get _allowed =>
       switch (_store.get<Map<Object?, Object?>>(

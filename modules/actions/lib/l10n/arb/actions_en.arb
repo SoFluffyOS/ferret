@@ -419,6 +419,15 @@
       }
     }
   },
+  "permissionLock": "Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}}",
+  "@permissionLock": {
+    "description": "A per-device switch: whether that device may lock this computer. Lock never asks first. computer is mac, windows or linux.",
+    "placeholders": {
+      "computer": {
+        "type": "String"
+      }
+    }
+  },
   "permissionSleep": "Put {computer, select, mac{this Mac} windows{this PC} other{this computer}} to sleep without asking",
   "@permissionSleep": {
     "description": "computer is mac, windows or linux.",

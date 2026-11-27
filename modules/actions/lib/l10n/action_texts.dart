@@ -62,6 +62,7 @@ extension ActionTexts on ActionsLocalizations {
 
   String permissionLabelOf(OfferedAction action, ComputerKind computer) =>
       switch (action.kind) {
+        .ACTION_KIND_LOCK => permissionLock(computer.name),
         .ACTION_KIND_SLEEP => permissionSleep(computer.name),
         .ACTION_KIND_RESTART => permissionRestart(computer.name),
         .ACTION_KIND_SHUT_DOWN => permissionShutDown(computer.name),

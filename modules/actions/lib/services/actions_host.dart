@@ -25,6 +25,7 @@ class ActionsHost {
     this.commandTimeout = const Duration(seconds: 30),
     this.leaveDelay = const Duration(milliseconds: 500),
     this.denyCooldown = const Duration(seconds: 30),
+    this.lockInterval = const Duration(seconds: 10),
   }) : _host = host,
        _computer = computer,
        _runner = runner,
@@ -54,6 +55,10 @@ class ActionsHost {
   /// After a no, the same device isn't asked about again for this long.
   final Duration denyCooldown;
 
+  /// Lock never asks the owner, so one device locks at most once in this
+  /// long. Asking again sooner is answered busy.
+  final Duration lockInterval;
+
   final FeatureHost _host;
   final ComputerActions _computer;
   final CommandRunner _runner;
@@ -62,6 +67,7 @@ class ActionsHost {
   final DateTime Function() _clock;
   final StreamController<void> _changes = .broadcast();
   final Map<String, DateTime> _deniedUntil = {};
+  final Map<String, DateTime> _lockedAt = {};
   final List<ActionRecord> _recent = [];
   final Random _random = .secure();
 
@@ -109,14 +115,17 @@ class ActionsHost {
       ),
   ];
 
-  /// What "Always allow" can be given for, once each: the three sound
-  /// actions count as one, and lock never asks.
+  /// The switches on a device's page, once each: "Always allow" for what
+  /// asks first, where the three sound actions count as one, then Lock,
+  /// which never asks and is on until the owner turns it off.
   List<OfferedAction> get grantable {
     final seen = <String>{};
 
     return [
       for (final action in offered)
         if (action.asksFirst && seen.add(action.grantId)) action,
+      for (final action in offered)
+        if (action.kind == .ACTION_KIND_LOCK) action,
     ];
   }
 
@@ -169,14 +178,22 @@ class ActionsHost {
     }
   }
 
+  /// Whether [deviceId] runs [action] without the owner's yes; for Lock,
+  /// whether it may lock at all.
   bool isAllowed(String deviceId, OfferedAction action) =>
-      _settings.isAllowed(deviceId, action.grantId);
+      switch (action.kind) {
+        .ACTION_KIND_LOCK => _settings.mayLock(deviceId),
+        _ => _settings.isAllowed(deviceId, action.grantId),
+      };
 
   Future<void> setAllowed(
     String deviceId,
     OfferedAction action, {
     required bool allowed,
-  }) => _settings.setAllowed(deviceId, action.grantId, allowed: allowed);
+  }) => switch (action.kind) {
+    .ACTION_KIND_LOCK => _settings.setMayLock(deviceId, allowed: allowed),
+    _ => _settings.setAllowed(deviceId, action.grantId, allowed: allowed),
+  };
 
   Future<void> setEnabled(bool value) async {
     await _settings.setEnabled(value);
@@ -314,6 +331,12 @@ class ActionsHost {
       return RunActionReply(result: .RUN_RESULT_BUSY);
     }
 
+    if (action.kind == .ACTION_KIND_LOCK) {
+      if (_lockRefusal(deviceId, action) case final refusal?) {
+        return RunActionReply(result: refusal);
+      }
+    }
+
     final deviceName = _host.displayNameOf(deviceId);
     if (needsAnswer) {
       final refusal = await _ask(deviceId, deviceName, action);
@@ -347,6 +370,24 @@ class ActionsHost {
       // A line for every volume step would bury everything else.
       record: !worked || !action.isSound,
     );
+  }
+
+  /// Why [deviceId] may not lock now: the owner turned Lock off for it,
+  /// or it locked a moment ago. Null when it may, which starts its
+  /// [lockInterval].
+  RunResult? _lockRefusal(String deviceId, OfferedAction action) {
+    if (!isAllowed(deviceId, action)) {
+      return .RUN_RESULT_DENIED;
+    }
+
+    final now = _clock();
+    final lockedAt = _lockedAt[deviceId];
+    if (lockedAt != null && now.difference(lockedAt) < lockInterval) {
+      return .RUN_RESULT_BUSY;
+    }
+
+    _lockedAt[deviceId] = now;
+    return null;
   }
 
   /// Asks the owner. Null when they said yes, otherwise why not.

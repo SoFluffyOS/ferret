@@ -629,6 +629,12 @@ abstract class ActionsLocalizations {
   /// **'{count, plural, =1{1 of your own} other{{count} of your own}}'**
   String summaryOwn(int count);
 
+  /// A per-device switch: whether that device may lock this computer. Lock never asks first. computer is mac, windows or linux.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}}'**
+  String permissionLock(String computer);
+
   /// computer is mac, windows or linux.
   ///
   /// In en, this message translates to:

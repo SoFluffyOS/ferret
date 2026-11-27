@@ -455,6 +455,19 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
   }
 
   @override
+  String permissionLock(String computer) {
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
+    return 'Khóa $_temp0';
+  }
+
+  @override
   String permissionSleep(String computer) {
     String _temp0 = intl.Intl.selectLogic(
       computer,

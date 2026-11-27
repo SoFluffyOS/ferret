@@ -204,12 +204,47 @@ void main() {
       expect(actions.recent.single.kind, ActionKind.ACTION_KIND_LOCK);
     });
 
-    test('comes first, and has no Always allow switch', () {
+    test('comes first, and its switch is on until the owner turns it off', () {
       expect(actions.offered.first.id, ActionIds.lock);
-      expect(
-        actions.grantable.map((action) => action.id),
-        isNot(contains(ActionIds.lock)),
-      );
+      expect(actions.grantable.last.id, ActionIds.lock);
+      expect(actions.isAllowed('pixel', actions.grantable.last), isTrue);
+    });
+
+    test('a device the owner turned Lock off for can not lock', () async {
+      await actions.setAllowed('pixel', actions.grantable.last, allowed: false);
+
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DENIED);
+      expect(await run(tablet, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 1);
+      expect(actions.pending, isNull);
+
+      await actions.setAllowed('pixel', actions.grantable.last, allowed: true);
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 2);
+    });
+
+    test('one device locks at most once in a while', () async {
+      var now = DateTime(2026, 11, 27, 9);
+      await actions.dispose();
+      actions = ActionsHost(
+        host: host,
+        featureId: ActionsFeature.featureId,
+        computer: computer,
+        runner: runner,
+        settings: ActionsSettings(host.settings),
+        locker: locker,
+        clock: () => now,
+      )..start();
+
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+      now = now.add(const Duration(seconds: 3));
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_BUSY);
+      expect(await run(tablet, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 2);
+
+      now = now.add(actions.lockInterval);
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 3);
     });
 
     test('a screen that would not lock says so', () async {
