@@ -45,4 +45,19 @@
     <string name="ferret_system_tasker_value_hint">Tasker variables work, such as %CLIP</string>
     <string name="ferret_system_tasker_note">Leave Device empty to send text to every connected device. Ferret starts if it isn\'t running.</string>
     <string name="ferret_system_tasker_save">Save</string>
+    <string name="ferret_system_widget_recent_clips_name">Recent clips</string>
+    <string name="ferret_system_widget_recent_clips_description">What you copied on your other devices. Tap one to copy it here.</string>
+    <string name="ferret_system_widget_recent_clips_empty">Clips from your other devices show up here.</string>
+    <string name="ferret_system_widget_copy_clip">Copy %1$s, from %2$s</string>
+    <string name="ferret_system_widget_copied">Copied</string>
+    <string name="ferret_system_widget_clip_gone">That clip is gone</string>
+    <string name="ferret_system_widget_preview_clip">Shopping list: milk, eggs, coffee</string>
+    <string name="ferret_system_widget_computer_name">Your computer</string>
+    <string name="ferret_system_widget_computer_description">Send your clipboard to your computer, or ring it.</string>
+    <string name="ferret_system_widget_no_computer">Pair a computer in Ferret.</string>
+    <string name="ferret_system_widget_connected">Connected</string>
+    <string name="ferret_system_widget_seen">Seen %1$s</string>
+    <string name="ferret_system_widget_seen_just_now">Seen just now</string>
+    <string name="ferret_system_widget_send">Send</string>
+    <string name="ferret_system_widget_ring">Ring</string>
 </resources>

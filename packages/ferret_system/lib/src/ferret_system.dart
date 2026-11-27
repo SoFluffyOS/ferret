@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ferret_system/src/device_maker.dart';
+import 'package:ferret_system/src/home_screen/home_screen.dart';
 import 'package:ferret_system/src/messages.g.dart';
 import 'package:ferret_system/src/pause_state.dart';
 import 'package:ferret_system/src/polling_network_watcher.dart';
@@ -59,6 +60,10 @@ class FerretSystem implements SystemFlutterApi {
   PollingNetworkWatcher? _pollingWatcher;
   StreamSubscription<NetworkChange>? _pollingSubscription;
   bool _actionsListening = false;
+
+  /// Puts the clip with the given id back on the clipboard when someone
+  /// taps it in the Recent clips widget, and says whether it could.
+  Future<bool> Function(String id)? clipCopier;
 
   bool get isAndroid => platform == .android;
 
@@ -120,6 +125,10 @@ class FerretSystem implements SystemFlutterApi {
   /// Shows [connectedDevices] in the service notification and the tile.
   Future<void> updateStatus(List<String> connectedDevices) =>
       _android(() => _api.updateStatus(connectedDevices));
+
+  /// Shows [snapshot] in Android's home screen widgets.
+  Future<void> updateHomeWidgets(HomeWidgetSnapshot snapshot) =>
+      _android(() => _api.updateWidgets(_widgetMessage(snapshot)));
 
   /// Shows a pause chosen in the app in the notification and the tile, and
   /// makes sure it ends on time even if the app was stopped meanwhile.
@@ -238,6 +247,16 @@ class FerretSystem implements SystemFlutterApi {
   void onPauseChanged(PauseMessage pause) =>
       _pauseChanges.add(_pauseFrom(pause));
 
+  @override
+  Future<bool> copyClip(String id) async {
+    final copier = clipCopier;
+    if (copier == null) {
+      return false;
+    }
+
+    return copier(id);
+  }
+
   void _onActionsListened() {
     if (_actionsListening || !isAndroid) {
       return;
@@ -280,6 +299,30 @@ class FerretSystem implements SystemFlutterApi {
       _ => null,
     },
   );
+
+  WidgetSnapshotMessage _widgetMessage(HomeWidgetSnapshot snapshot) =>
+      WidgetSnapshotMessage(
+        devices: [
+          for (final device in snapshot.devices)
+            WidgetDeviceMessage(
+              id: device.id,
+              name: device.name,
+              connected: device.isConnected,
+              computer: device.isComputer,
+              seenAtMs: device.seenAt?.millisecondsSinceEpoch,
+            ),
+        ],
+        clips: [
+          for (final clip in snapshot.clips)
+            WidgetClipMessage(
+              id: clip.id,
+              preview: clip.preview,
+              deviceName: clip.deviceName,
+              atMs: clip.at.millisecondsSinceEpoch,
+            ),
+        ],
+        computerId: snapshot.computerId,
+      );
 
   Future<void> _android(Future<void> Function() call) async {
     if (!isAndroid) {

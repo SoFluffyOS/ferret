@@ -104,6 +104,47 @@ void main() {
 
       expect(await system.deviceMaker(), DeviceMaker.xiaomi);
     });
+
+    test('the widgets get devices and clips in milliseconds', () async {
+      final seen = DateTime(2026, 11, 27, 9);
+      final at = DateTime(2026, 11, 27, 10);
+
+      await system.updateHomeWidgets(
+        HomeWidgetSnapshot(
+          devices: [
+            (
+              id: 'mac',
+              name: 'MacBook',
+              isConnected: false,
+              isComputer: true,
+              seenAt: seen,
+            ),
+          ],
+          clips: [(id: 'c1', preview: 'Hello', deviceName: 'MacBook', at: at)],
+          computerId: 'mac',
+        ),
+      );
+
+      final snapshot = api.widgets;
+      expect(snapshot?.computerId, 'mac');
+      expect(snapshot?.devices.single.seenAtMs, seen.millisecondsSinceEpoch);
+      expect(snapshot?.devices.single.computer, isTrue);
+      expect(snapshot?.clips.single.atMs, at.millisecondsSinceEpoch);
+      expect(snapshot?.clips.single.preview, 'Hello');
+    });
+
+    test('a tapped clip is copied by whoever handles it', () async {
+      expect(await system.copyClip('c1'), isFalse);
+
+      final asked = <String>[];
+      system.clipCopier = (id) async {
+        asked.add(id);
+        return true;
+      };
+
+      expect(await system.copyClip('c1'), isTrue);
+      expect(asked, ['c1']);
+    });
   });
 
   group('elsewhere', () {
@@ -114,8 +155,10 @@ void main() {
       await system.startService();
       await system.updateStatus(['Laptop']);
       await system.acquireMulticastLock();
+      await system.updateHomeWidgets(HomeWidgetSnapshot.empty);
 
       expect(api.calls, isEmpty);
+      expect(api.widgets, isNull);
       expect(await system.isIgnoringBatteryOptimizations(), isTrue);
       expect(await system.isBackgroundRestricted(), isFalse);
       expect(await system.openAppSettings(), isFalse);
@@ -165,6 +208,7 @@ class _FakeApi extends SystemHostApi {
   final List<String> calls = [];
   final List<bool> watching = [];
   PauseMessage? pause;
+  WidgetSnapshotMessage? widgets;
   List<int> stops = const [];
   String maker = 'Google';
   LocalNetworkAccess localNetwork = .notGranted;
@@ -190,6 +234,10 @@ class _FakeApi extends SystemHostApi {
 
   @override
   Future<void> setPause(PauseMessage pause) async => this.pause = pause;
+
+  @override
+  Future<void> updateWidgets(WidgetSnapshotMessage snapshot) async =>
+      widgets = snapshot;
 
   @override
   Future<List<int>> recentServiceStops() async => stops;

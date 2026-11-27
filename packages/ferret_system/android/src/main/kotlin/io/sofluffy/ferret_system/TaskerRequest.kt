@@ -50,6 +50,16 @@ object TaskerRequest {
         )
     }
 
+    /**
+     * The same request made inside Ferret, such as by a home screen widget,
+     * which needs no secret.
+     */
+    fun command(command: String, device: String, value: String = ""): SystemActionMessage =
+        SystemActionMessage(
+            id = ACTION_ID,
+            data = mapOf("command" to command, "device" to device, "value" to value, "body" to ""),
+        )
+
     private fun sameSecret(given: String, secret: String): Boolean =
         MessageDigest.isEqual(given.toByteArray(), secret.toByteArray())
 }

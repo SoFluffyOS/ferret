@@ -1,0 +1,9 @@
+<resources>
+    <!-- Ferret's amber and the branding's cream and bark, for the widget
+         picker's previews. -->
+    <color name="ferret_system_widget_accent">#E39A33</color>
+    <color name="ferret_system_widget_surface">#F5EBDC</color>
+    <color name="ferret_system_widget_row">#EBDDC8</color>
+    <color name="ferret_system_widget_text">#2B2320</color>
+    <color name="ferret_system_widget_muted">#6B5E55</color>
+</resources>

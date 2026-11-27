@@ -65,4 +65,13 @@ internal class TaskerRequestTest {
 
         assertEquals("hello", action?.data?.get("value"))
     }
+
+    @Test
+    fun aWidgetMakesTheSameRequestWithoutTheSecret() {
+        val action = TaskerRequest.command("ring", "mac-id")
+
+        assertEquals("script.run", action.id)
+        assertEquals("ring", action.data["command"])
+        assertEquals("mac-id", action.data["device"])
+    }
 }

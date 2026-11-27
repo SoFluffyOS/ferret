@@ -1,0 +1,6 @@
+<resources>
+    <color name="ferret_system_widget_surface">#2B2320</color>
+    <color name="ferret_system_widget_row">#3D332E</color>
+    <color name="ferret_system_widget_text">#F5EBDC</color>
+    <color name="ferret_system_widget_muted">#CDBFB3</color>
+</resources>

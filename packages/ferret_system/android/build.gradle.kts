@@ -11,6 +11,7 @@ buildscript {
     dependencies {
         classpath("com.android.tools.build:gradle:9.3.1")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+        classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
     }
 }
 
@@ -24,6 +25,10 @@ allprojects {
 plugins {
     id("com.android.library")
 }
+
+// The home screen widgets are built with Jetpack Glance, which needs the
+// Compose compiler.
+apply(plugin = "org.jetbrains.kotlin.plugin.compose")
 
 android {
     namespace = "io.sofluffy.ferret_system"
@@ -74,5 +79,8 @@ kotlin {
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.glance:glance-material3:1.2.0")
+    implementation("androidx.compose.material3:material3:1.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
 }

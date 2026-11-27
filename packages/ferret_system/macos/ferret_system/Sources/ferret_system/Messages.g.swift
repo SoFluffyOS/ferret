@@ -306,6 +306,167 @@ struct PauseMessage: Hashable, CustomStringConvertible {
   }
 }
 
+/// A paired device, as the home screen widgets show it.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct WidgetDeviceMessage: Hashable, CustomStringConvertible {
+  var id: String
+  var name: String
+  var connected: Bool
+  var computer: Bool
+  /// When it was last connected, or null when it never was.
+  var seenAtMs: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> WidgetDeviceMessage? {
+    let id = pigeonVar_list[0] as! String
+    let name = pigeonVar_list[1] as! String
+    let connected = pigeonVar_list[2] as! Bool
+    let computer = pigeonVar_list[3] as! Bool
+    let seenAtMs: Int64? = nilOrValue(pigeonVar_list[4])
+
+    return WidgetDeviceMessage(
+      id: id,
+      name: name,
+      connected: connected,
+      computer: computer,
+      seenAtMs: seenAtMs
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      name,
+      connected,
+      computer,
+      seenAtMs,
+    ]
+  }
+  static func == (lhs: WidgetDeviceMessage, rhs: WidgetDeviceMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.name, rhs.name) && MessagesPigeonInternal.deepEquals(lhs.connected, rhs.connected) && MessagesPigeonInternal.deepEquals(lhs.computer, rhs.computer) && MessagesPigeonInternal.deepEquals(lhs.seenAtMs, rhs.seenAtMs)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("WidgetDeviceMessage")
+    MessagesPigeonInternal.deepHash(value: id, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: name, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: connected, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: computer, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: seenAtMs, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "WidgetDeviceMessage(id: \(String(describing: id)), name: \(String(describing: name)), connected: \(String(describing: connected)), computer: \(String(describing: computer)), seenAtMs: \(String(describing: seenAtMs)))"
+  }
+}
+
+/// A clip that arrived from another device, as the Recent clips widget
+/// shows it: one line of it, never a private clip or a one-time code.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct WidgetClipMessage: Hashable, CustomStringConvertible {
+  var id: String
+  var preview: String
+  var deviceName: String
+  var atMs: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> WidgetClipMessage? {
+    let id = pigeonVar_list[0] as! String
+    let preview = pigeonVar_list[1] as! String
+    let deviceName = pigeonVar_list[2] as! String
+    let atMs = pigeonVar_list[3] as! Int64
+
+    return WidgetClipMessage(
+      id: id,
+      preview: preview,
+      deviceName: deviceName,
+      atMs: atMs
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      preview,
+      deviceName,
+      atMs,
+    ]
+  }
+  static func == (lhs: WidgetClipMessage, rhs: WidgetClipMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.id, rhs.id) && MessagesPigeonInternal.deepEquals(lhs.preview, rhs.preview) && MessagesPigeonInternal.deepEquals(lhs.deviceName, rhs.deviceName) && MessagesPigeonInternal.deepEquals(lhs.atMs, rhs.atMs)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("WidgetClipMessage")
+    MessagesPigeonInternal.deepHash(value: id, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: preview, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: deviceName, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: atMs, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "WidgetClipMessage(id: \(String(describing: id)), preview: \(String(describing: preview)), deviceName: \(String(describing: deviceName)), atMs: \(String(describing: atMs)))"
+  }
+}
+
+/// What the home screen widgets show.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct WidgetSnapshotMessage: Hashable, CustomStringConvertible {
+  var devices: [WidgetDeviceMessage]
+  /// Newest first.
+  var clips: [WidgetClipMessage]
+  /// The computer the Your computer widget shows, or null when none is
+  /// paired.
+  var computerId: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> WidgetSnapshotMessage? {
+    let devices = pigeonVar_list[0] as! [WidgetDeviceMessage]
+    let clips = pigeonVar_list[1] as! [WidgetClipMessage]
+    let computerId: String? = nilOrValue(pigeonVar_list[2])
+
+    return WidgetSnapshotMessage(
+      devices: devices,
+      clips: clips,
+      computerId: computerId
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      devices,
+      clips,
+      computerId,
+    ]
+  }
+  static func == (lhs: WidgetSnapshotMessage, rhs: WidgetSnapshotMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.devices, rhs.devices) && MessagesPigeonInternal.deepEquals(lhs.clips, rhs.clips) && MessagesPigeonInternal.deepEquals(lhs.computerId, rhs.computerId)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("WidgetSnapshotMessage")
+    MessagesPigeonInternal.deepHash(value: devices, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: clips, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: computerId, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "WidgetSnapshotMessage(devices: \(String(describing: devices)), clips: \(String(describing: clips)), computerId: \(String(describing: computerId)))"
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -331,6 +492,12 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       return SystemActionMessage.fromList(self.readValue() as! [Any?])
     case 133:
       return PauseMessage.fromList(self.readValue() as! [Any?])
+    case 134:
+      return WidgetDeviceMessage.fromList(self.readValue() as! [Any?])
+    case 135:
+      return WidgetClipMessage.fromList(self.readValue() as! [Any?])
+    case 136:
+      return WidgetSnapshotMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -353,6 +520,15 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? PauseMessage {
       super.writeByte(133)
+      super.writeValue(value.toList())
+    } else if let value = value as? WidgetDeviceMessage {
+      super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? WidgetClipMessage {
+      super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? WidgetSnapshotMessage {
+      super.writeByte(136)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -393,6 +569,9 @@ protocol SystemHostApi {
   /// Names of the devices connected right now, for the notification and the
   /// Quick Settings tile.
   func updateStatus(connectedDevices: [String]) throws
+  /// Shows [snapshot] in the home screen widgets. Clips stay in memory
+  /// only, like the history they come from.
+  func updateWidgets(snapshot: WidgetSnapshotMessage) throws
   func setPause(pause: PauseMessage) throws
   func pauseState() throws -> PauseMessage
   func isIgnoringBatteryOptimizations() throws -> Bool
@@ -584,6 +763,23 @@ class SystemHostApiSetup {
       }
     } else {
       updateStatusChannel.setMessageHandler(nil)
+    }
+    /// Shows [snapshot] in the home screen widgets. Clips stay in memory
+    /// only, like the history they come from.
+    let updateWidgetsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.updateWidgets\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      updateWidgetsChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let snapshotArg = args[0] as! WidgetSnapshotMessage
+        do {
+          try api.updateWidgets(snapshot: snapshotArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      updateWidgetsChannel.setMessageHandler(nil)
     }
     let setPauseChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.setPause\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -879,6 +1075,9 @@ protocol SystemFlutterApiProtocol {
   /// The screen locked or unlocked, or another account took over the
   /// screen or gave it back.
   @MainActor func onScreenSessionChanged(active activeArg: Bool) async throws
+  /// A clip in the Recent clips widget was tapped: puts the clip with [id]
+  /// on the clipboard. False when it is gone.
+  @MainActor func copyClip(id idArg: String) async throws -> Bool
 }
 class SystemFlutterApi: SystemFlutterApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -969,6 +1168,31 @@ class SystemFlutterApi: SystemFlutterApiProtocol {
           continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
         } else {
           continuation.resume()
+        }
+      }
+    }
+  }
+  /// A clip in the Recent clips widget was tapped: puts the clip with [id]
+  /// on the clipboard. False when it is gone.
+  @MainActor func copyClip(id idArg: String) async throws -> Bool {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.ferret_system.SystemFlutterApi.copyClip\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([idArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else if MessagesPigeonInternal.isNullish(listResponse[0]) {
+          continuation.resume(throwing: PigeonError(code: "null-error", message: "Flutter api returned null value for non-null return value.", details: ""))
+        } else {
+          let result = listResponse[0] as! Bool
+          continuation.resume(returning: result)
         }
       }
     }

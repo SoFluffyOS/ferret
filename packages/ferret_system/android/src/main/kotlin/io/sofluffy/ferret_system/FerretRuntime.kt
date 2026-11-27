@@ -6,6 +6,10 @@ import android.os.Looper
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
+import io.sofluffy.ferret_system.widgets.HomeWidgets
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * One Flutter engine for the whole process, shared by the activity, the
@@ -26,9 +30,13 @@ object FerretRuntime {
 
         /** Time to look for the user's devices again. */
         fun onReconnectDue()
+
+        /** Puts the clip with [id] on the clipboard; false when it is gone. */
+        suspend fun copyClip(id: String): Boolean
     }
 
     private const val MAX_QUEUED_ACTIONS = 8
+    private const val COPY_TIMEOUT_MS = 3_000L
 
     private val main = Handler(Looper.getMainLooper())
     private val queuedActions = ArrayDeque<SystemActionMessage>()
@@ -93,6 +101,17 @@ object FerretRuntime {
         }
     }
 
+    /**
+     * Asks Dart to put a clip from its history on the clipboard. Without a
+     * running Dart there is no history, so the clip is gone.
+     */
+    suspend fun copyClip(id: String): Boolean = withContext(Dispatchers.Main) {
+        val current = listener ?: return@withContext false
+        withTimeoutOrNull(COPY_TIMEOUT_MS) {
+            runCatching { current.copyClip(id) }.getOrDefault(false)
+        } ?: false
+    }
+
     fun reconnectDue() {
         main.post { listener?.onReconnectDue() }
     }
@@ -148,5 +167,6 @@ object FerretRuntime {
     private fun refreshSurfaces(context: Context) {
         FerretService.refreshNotification(context)
         FerretTileService.requestRefresh(context)
+        HomeWidgets.refresh(context)
     }
 }

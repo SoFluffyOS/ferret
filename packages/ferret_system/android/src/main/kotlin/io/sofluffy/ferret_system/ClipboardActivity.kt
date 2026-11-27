@@ -10,8 +10,10 @@ import android.widget.Toast
 
 /**
  * An invisible activity that reads the clipboard and hands it to Dart.
- * Android 10+ only lets the app in focus read the clipboard, so the tile and
- * the notification open this for a moment instead of reading it themselves.
+ * Android 10+ only lets the app in focus read the clipboard, so the tile, the
+ * notification and the Your computer widget open this for a moment instead of
+ * reading it themselves. The widget names its computer, which then gets it
+ * the way a Tasker request would.
  */
 class ClipboardActivity : Activity() {
     private var handled = false
@@ -51,6 +53,12 @@ class ClipboardActivity : Activity() {
             return
         }
 
+        val device = intent.getStringExtra(EXTRA_DEVICE)
+        if (!device.isNullOrEmpty()) {
+            FerretRuntime.dispatch(TaskerRequest.command("clipboard_send", device, value = text))
+            return
+        }
+
         val source = intent.getStringExtra(EXTRA_SOURCE) ?: "tile"
         FerretRuntime.dispatch(
             SystemActionMessage(id = ACTION_CLIPBOARD_SEND, data = mapOf("text" to text, "source" to source)),
@@ -60,10 +68,13 @@ class ClipboardActivity : Activity() {
     companion object {
         const val ACTION_CLIPBOARD_SEND = "clipboard.send"
         private const val EXTRA_SOURCE = "source"
+        private const val EXTRA_DEVICE = "device"
 
-        fun intent(context: Context, source: String): Intent =
+        /** Sends the clipboard to every connected device, or only [deviceId]. */
+        fun intent(context: Context, source: String, deviceId: String? = null): Intent =
             Intent(context, ClipboardActivity::class.java)
                 .putExtra(EXTRA_SOURCE, source)
+                .putExtra(EXTRA_DEVICE, deviceId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
 
         fun pendingIntent(context: Context, requestCode: Int, source: String): PendingIntent =

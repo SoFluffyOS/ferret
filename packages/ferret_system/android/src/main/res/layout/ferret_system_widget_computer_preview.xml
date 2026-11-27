@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ferret_system_widget_preview_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <ImageView
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ferret_system_widget_laptop"
+        android:tint="@color/ferret_system_widget_accent" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="MacBook"
+            android:textColor="@color/ferret_system_widget_text"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/ferret_system_widget_connected"
+            android:textColor="@color/ferret_system_widget_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:background="@drawable/ferret_system_widget_preview_button"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:text="@string/ferret_system_widget_send"
+        android:textColor="@color/ferret_system_widget_text"
+        android:textSize="14sp" />
+
+    <ImageView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/ferret_system_widget_preview_button"
+        android:importantForAccessibility="no"
+        android:padding="10dp"
+        android:src="@drawable/ferret_system_widget_ring"
+        android:tint="@color/ferret_system_widget_text" />
+</LinearLayout>

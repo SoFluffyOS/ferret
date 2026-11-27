@@ -243,6 +243,194 @@ class PauseMessage {
   }
 }
 
+/// A paired device, as the home screen widgets show it.
+class WidgetDeviceMessage {
+  WidgetDeviceMessage({
+    required this.id,
+    required this.name,
+    required this.connected,
+    required this.computer,
+    this.seenAtMs,
+  });
+
+  String id;
+
+  String name;
+
+  bool connected;
+
+  bool computer;
+
+  /// When it was last connected, or null when it never was.
+  int? seenAtMs;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      name,
+      connected,
+      computer,
+      seenAtMs,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WidgetDeviceMessage decode(Object result) {
+    result as List<Object?>;
+    return WidgetDeviceMessage(
+      id: result[0]! as String,
+      name: result[1]! as String,
+      connected: result[2]! as bool,
+      computer: result[3]! as bool,
+      seenAtMs: result[4] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WidgetDeviceMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) && _deepEquals(name, other.name) && _deepEquals(connected, other.connected) && _deepEquals(computer, other.computer) && _deepEquals(seenAtMs, other.seenAtMs);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'WidgetDeviceMessage(id: $id, name: $name, connected: $connected, computer: $computer, seenAtMs: $seenAtMs)';
+  }
+}
+
+/// A clip that arrived from another device, as the Recent clips widget
+/// shows it: one line of it, never a private clip or a one-time code.
+class WidgetClipMessage {
+  WidgetClipMessage({
+    required this.id,
+    required this.preview,
+    required this.deviceName,
+    required this.atMs,
+  });
+
+  String id;
+
+  String preview;
+
+  String deviceName;
+
+  int atMs;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      preview,
+      deviceName,
+      atMs,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WidgetClipMessage decode(Object result) {
+    result as List<Object?>;
+    return WidgetClipMessage(
+      id: result[0]! as String,
+      preview: result[1]! as String,
+      deviceName: result[2]! as String,
+      atMs: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WidgetClipMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) && _deepEquals(preview, other.preview) && _deepEquals(deviceName, other.deviceName) && _deepEquals(atMs, other.atMs);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'WidgetClipMessage(id: $id, preview: $preview, deviceName: $deviceName, atMs: $atMs)';
+  }
+}
+
+/// What the home screen widgets show.
+class WidgetSnapshotMessage {
+  WidgetSnapshotMessage({
+    required this.devices,
+    required this.clips,
+    this.computerId,
+  });
+
+  List<WidgetDeviceMessage> devices;
+
+  /// Newest first.
+  List<WidgetClipMessage> clips;
+
+  /// The computer the Your computer widget shows, or null when none is
+  /// paired.
+  String? computerId;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      devices,
+      clips,
+      computerId,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WidgetSnapshotMessage decode(Object result) {
+    result as List<Object?>;
+    return WidgetSnapshotMessage(
+      devices: (result[0]! as List<Object?>).cast<WidgetDeviceMessage>(),
+      clips: (result[1]! as List<Object?>).cast<WidgetClipMessage>(),
+      computerId: result[2] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WidgetSnapshotMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(devices, other.devices) && _deepEquals(clips, other.clips) && _deepEquals(computerId, other.computerId);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'WidgetSnapshotMessage(devices: $devices, clips: $clips, computerId: $computerId)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -266,6 +454,15 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PauseMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
+    }    else if (value is WidgetDeviceMessage) {
+      buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    }    else if (value is WidgetClipMessage) {
+      buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    }    else if (value is WidgetSnapshotMessage) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -287,6 +484,12 @@ class _PigeonCodec extends StandardMessageCodec {
         return SystemActionMessage.decode(readValue(buffer)!);
       case 133:
         return PauseMessage.decode(readValue(buffer)!);
+      case 134:
+        return WidgetDeviceMessage.decode(readValue(buffer)!);
+      case 135:
+        return WidgetClipMessage.decode(readValue(buffer)!);
+      case 136:
+        return WidgetSnapshotMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -479,6 +682,25 @@ class SystemHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[connectedDevices]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Shows [snapshot] in the home screen widgets. Clips stay in memory
+  /// only, like the history they come from.
+  Future<void> updateWidgets(WidgetSnapshotMessage snapshot) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_system.SystemHostApi.updateWidgets$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[snapshot]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -866,6 +1088,10 @@ abstract class SystemFlutterApi {
   /// screen or gave it back.
   void onScreenSessionChanged(bool active);
 
+  /// A clip in the Recent clips widget was tapped: puts the clip with [id]
+  /// on the clipboard. False when it is gone.
+  Future<bool> copyClip(String id);
+
   static void setUp(SystemFlutterApi? api, {
     BinaryMessenger? binaryMessenger, 
     String messageChannelSuffix = '',
@@ -948,6 +1174,27 @@ abstract class SystemFlutterApi {
           try {
             api.onScreenSessionChanged(arg_active);
             return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.ferret_system.SystemFlutterApi.copyClip$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_id = args[0]! as String;
+          try {
+            final bool output = await api.copyClip(arg_id);
+            return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
           }          catch (e) {

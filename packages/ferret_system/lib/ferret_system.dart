@@ -5,6 +5,7 @@ library;
 export 'package:ferret_system/src/desktop/desktop.dart';
 export 'package:ferret_system/src/device_maker.dart';
 export 'package:ferret_system/src/ferret_system.dart';
+export 'package:ferret_system/src/home_screen/home_screen.dart';
 export 'package:ferret_system/src/messages.g.dart'
     show AddTileResult, LocalNetworkAccess, NetworkChange;
 export 'package:ferret_system/src/pause_state.dart';

@@ -352,6 +352,172 @@ data class PauseMessage (
     return "PauseMessage(paused=$paused, untilMs=$untilMs)"
   }
 }
+
+/**
+ * A paired device, as the home screen widgets show it.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class WidgetDeviceMessage (
+  val id: String,
+  val name: String,
+  val connected: Boolean,
+  val computer: Boolean,
+  /** When it was last connected, or null when it never was. */
+  val seenAtMs: Long? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WidgetDeviceMessage {
+      val id = pigeonVar_list[0] as String
+      val name = pigeonVar_list[1] as String
+      val connected = pigeonVar_list[2] as Boolean
+      val computer = pigeonVar_list[3] as Boolean
+      val seenAtMs = pigeonVar_list[4] as Long?
+      return WidgetDeviceMessage(id, name, connected, computer, seenAtMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      name,
+      connected,
+      computer,
+      seenAtMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as WidgetDeviceMessage
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.connected, other.connected) && MessagesPigeonUtils.deepEquals(this.computer, other.computer) && MessagesPigeonUtils.deepEquals(this.seenAtMs, other.seenAtMs)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.connected)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.computer)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.seenAtMs)
+    return result
+  }
+  override fun toString(): String {
+    return "WidgetDeviceMessage(id=$id, name=$name, connected=$connected, computer=$computer, seenAtMs=$seenAtMs)"
+  }
+}
+
+/**
+ * A clip that arrived from another device, as the Recent clips widget
+ * shows it: one line of it, never a private clip or a one-time code.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class WidgetClipMessage (
+  val id: String,
+  val preview: String,
+  val deviceName: String,
+  val atMs: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WidgetClipMessage {
+      val id = pigeonVar_list[0] as String
+      val preview = pigeonVar_list[1] as String
+      val deviceName = pigeonVar_list[2] as String
+      val atMs = pigeonVar_list[3] as Long
+      return WidgetClipMessage(id, preview, deviceName, atMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      preview,
+      deviceName,
+      atMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as WidgetClipMessage
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.preview, other.preview) && MessagesPigeonUtils.deepEquals(this.deviceName, other.deviceName) && MessagesPigeonUtils.deepEquals(this.atMs, other.atMs)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.preview)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.deviceName)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.atMs)
+    return result
+  }
+  override fun toString(): String {
+    return "WidgetClipMessage(id=$id, preview=$preview, deviceName=$deviceName, atMs=$atMs)"
+  }
+}
+
+/**
+ * What the home screen widgets show.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class WidgetSnapshotMessage (
+  val devices: List<WidgetDeviceMessage>,
+  /** Newest first. */
+  val clips: List<WidgetClipMessage>,
+  /**
+   * The computer the Your computer widget shows, or null when none is
+   * paired.
+   */
+  val computerId: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WidgetSnapshotMessage {
+      val devices = pigeonVar_list[0] as List<WidgetDeviceMessage>
+      val clips = pigeonVar_list[1] as List<WidgetClipMessage>
+      val computerId = pigeonVar_list[2] as String?
+      return WidgetSnapshotMessage(devices, clips, computerId)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      devices,
+      clips,
+      computerId,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as WidgetSnapshotMessage
+    return MessagesPigeonUtils.deepEquals(this.devices, other.devices) && MessagesPigeonUtils.deepEquals(this.clips, other.clips) && MessagesPigeonUtils.deepEquals(this.computerId, other.computerId)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.devices)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.clips)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.computerId)
+    return result
+  }
+  override fun toString(): String {
+    return "WidgetSnapshotMessage(devices=$devices, clips=$clips, computerId=$computerId)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -380,6 +546,21 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           PauseMessage.fromList(it)
         }
       }
+      134.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          WidgetDeviceMessage.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          WidgetClipMessage.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          WidgetSnapshotMessage.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -403,6 +584,18 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       is PauseMessage -> {
         stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is WidgetDeviceMessage -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is WidgetClipMessage -> {
+        stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is WidgetSnapshotMessage -> {
+        stream.write(136)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -431,6 +624,11 @@ interface SystemHostApi {
    * Quick Settings tile.
    */
   fun updateStatus(connectedDevices: List<String>)
+  /**
+   * Shows [snapshot] in the home screen widgets. Clips stay in memory
+   * only, like the history they come from.
+   */
+  fun updateWidgets(snapshot: WidgetSnapshotMessage)
   fun setPause(pause: PauseMessage)
   fun pauseState(): PauseMessage
   fun isIgnoringBatteryOptimizations(): Boolean
@@ -655,6 +853,24 @@ interface SystemHostApi {
             val connectedDevicesArg = args[0] as List<String>
             val wrapped: List<Any?> = try {
               api.updateStatus(connectedDevicesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_system.SystemHostApi.updateWidgets$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val snapshotArg = args[0] as WidgetSnapshotMessage
+            val wrapped: List<Any?> = try {
+              api.updateWidgets(snapshotArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -1049,6 +1265,32 @@ class SystemFlutterApi(private val binaryMessenger: BinaryMessenger, private val
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
           } else {
             continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /**
+   * A clip in the Recent clips widget was tapped: puts the clip with [id]
+   * on the clipboard. False when it is gone.
+   */
+  suspend fun copyClip(idArg: String): Boolean
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.ferret_system.SystemFlutterApi.copyClip$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(idArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else if (it[0] == null) {
+            continuation.resumeWithException(FlutterError("null-error", "Flutter api returned null value for non-null return value.", ""))
+          } else {
+            val output = it[0] as Boolean
+            continuation.resume(output)
           }
         } else {
           continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))

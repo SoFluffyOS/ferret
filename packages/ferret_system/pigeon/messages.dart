@@ -61,6 +61,59 @@ class PauseMessage {
   int? untilMs;
 }
 
+/// A paired device, as the home screen widgets show it.
+class WidgetDeviceMessage {
+  WidgetDeviceMessage({
+    required this.id,
+    required this.name,
+    required this.connected,
+    required this.computer,
+    this.seenAtMs,
+  });
+
+  String id;
+  String name;
+  bool connected;
+  bool computer;
+
+  /// When it was last connected, or null when it never was.
+  int? seenAtMs;
+}
+
+/// A clip that arrived from another device, as the Recent clips widget
+/// shows it: one line of it, never a private clip or a one-time code.
+class WidgetClipMessage {
+  WidgetClipMessage({
+    required this.id,
+    required this.preview,
+    required this.deviceName,
+    required this.atMs,
+  });
+
+  String id;
+  String preview;
+  String deviceName;
+  int atMs;
+}
+
+/// What the home screen widgets show.
+class WidgetSnapshotMessage {
+  WidgetSnapshotMessage({
+    required this.devices,
+    required this.clips,
+    this.computerId,
+  });
+
+  List<WidgetDeviceMessage> devices;
+
+  /// Newest first.
+  List<WidgetClipMessage> clips;
+
+  /// The computer the Your computer widget shows, or null when none is
+  /// paired.
+  String? computerId;
+}
+
 @HostApi()
 abstract class SystemHostApi {
   /// Lets the app receive multicast packets (Android drops them otherwise).
@@ -88,6 +141,10 @@ abstract class SystemHostApi {
   /// Names of the devices connected right now, for the notification and the
   /// Quick Settings tile.
   void updateStatus(List<String> connectedDevices);
+
+  /// Shows [snapshot] in the home screen widgets. Clips stay in memory
+  /// only, like the history they come from.
+  void updateWidgets(WidgetSnapshotMessage snapshot);
 
   void setPause(PauseMessage pause);
 
@@ -166,4 +223,9 @@ abstract class SystemFlutterApi {
   /// The screen locked or unlocked, or another account took over the
   /// screen or gave it back.
   void onScreenSessionChanged(bool active);
+
+  /// A clip in the Recent clips widget was tapped: puts the clip with [id]
+  /// on the clipboard. False when it is gone.
+  @async
+  bool copyClip(String id);
 }

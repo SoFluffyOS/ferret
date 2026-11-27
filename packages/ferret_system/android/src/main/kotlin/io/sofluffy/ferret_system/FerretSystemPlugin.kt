@@ -15,6 +15,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
+import io.sofluffy.ferret_system.widgets.HomeWidgets
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,6 +140,11 @@ class FerretSystemPlugin :
     override fun updateStatus(connectedDevices: List<String>) {
         val appContext = context ?: return
         FerretRuntime.updateStatus(appContext, connectedDevices)
+    }
+
+    override fun updateWidgets(snapshot: WidgetSnapshotMessage) {
+        val appContext = context ?: return
+        HomeWidgets.update(appContext, snapshot)
     }
 
     override fun setPause(pause: PauseMessage) {
@@ -334,6 +340,11 @@ class FerretSystemPlugin :
 
     override fun onPauseChanged(pause: PauseMessage) {
         scope.launch { runCatching { flutterApi?.onPauseChanged(pause) } }
+    }
+
+    override suspend fun copyClip(id: String): Boolean {
+        val api = flutterApi ?: return false
+        return api.copyClip(id)
     }
 
     override fun onReconnectDue() {

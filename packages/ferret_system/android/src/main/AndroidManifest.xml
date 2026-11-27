@@ -39,6 +39,30 @@
             android:theme="@style/FerretSystemInvisible" />
 
         <receiver
+            android:name="io.sofluffy.ferret_system.widgets.RecentClipsReceiver"
+            android:exported="true"
+            android:label="@string/ferret_system_widget_recent_clips_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ferret_system_widget_recent_clips" />
+        </receiver>
+
+        <receiver
+            android:name="io.sofluffy.ferret_system.widgets.YourComputerReceiver"
+            android:exported="true"
+            android:label="@string/ferret_system_widget_computer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/ferret_system_widget_computer" />
+        </receiver>
+
+        <receiver
             android:name="io.sofluffy.ferret_system.BootReceiver"
             android:exported="true">
             <intent-filter>
