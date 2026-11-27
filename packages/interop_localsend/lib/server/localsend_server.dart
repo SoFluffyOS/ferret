@@ -29,6 +29,8 @@ class LocalSendServer {
     this.onRegister,
     this.idleTimeout = const Duration(seconds: 60),
     this.learnOnly = false,
+    this.ticketOnly = false,
+    this.idleCheck = const Duration(seconds: 5),
     InternetAddress? address,
   }) : _address = address ?? InternetAddress.anyIPv4;
 
@@ -64,6 +66,15 @@ class LocalSendServer {
   /// them without receiving listens like this while it looks.
   final bool learnOnly;
 
+  /// Only takes uploads for a session opened with [openSession]: `/upload`
+  /// and `/cancel` are answered, every other route is not found. Nobody on
+  /// the network can learn about this device or offer it files, so a
+  /// server started just for a paired device's upload listens like this.
+  final bool ticketOnly;
+
+  /// How often a session is checked for going idle.
+  final Duration idleCheck;
+
   final InternetAddress _address;
   final Map<String, int> _pinFailures = {};
   HttpServer? _server;
@@ -94,7 +105,7 @@ class LocalSendServer {
             printDebug('LocalSend server: ${error.runtimeType}'),
       );
     _server = server;
-    _idleTimer = .periodic(const Duration(seconds: 5), (_) => _checkIdle());
+    _idleTimer = .periodic(idleCheck, (_) => _checkIdle());
     return server.port;
   }
 
@@ -200,6 +211,10 @@ class LocalSendServer {
       return _learn(request, remote, path);
     }
 
+    if (ticketOnly) {
+      return _routeTicket(request, remote, path);
+    }
+
     if (path.startsWith(_legacyPrefix)) {
       return _routeLegacy(
         request,
@@ -235,6 +250,27 @@ class LocalSendServer {
     ('POST', 'register') => _register(request, remote),
     _ => _respond(request, HttpStatus.notFound),
   };
+
+  Future<void> _routeTicket(
+    HttpRequest request,
+    InternetAddress remote,
+    String path,
+  ) async {
+    const prefix = '${LocalSendDefaults.apiPath}/';
+    final route = switch (path.startsWith(prefix)) {
+      true => path.substring(prefix.length),
+      false => '',
+    };
+    switch ((request.method, route)) {
+      case ('POST', 'upload'):
+        return _upload(request, remote);
+      case ('POST', 'cancel'):
+        return _cancel(request, remote);
+    }
+
+    await request.drain<void>();
+    return _respond(request, HttpStatus.notFound);
+  }
 
   Future<void> _learn(
     HttpRequest request,

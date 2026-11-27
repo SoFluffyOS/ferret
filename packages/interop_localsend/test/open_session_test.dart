@@ -7,6 +7,8 @@ import 'support/loopback.dart';
 import 'support/recording_delegate.dart';
 
 void main() {
+  const idleCheck = Duration(milliseconds: 20);
+
   late LocalSendIdentity receiverIdentity;
   late LocalSendIdentity senderIdentity;
   late Directory inbox;
@@ -20,9 +22,7 @@ void main() {
     senderIdentity = await LocalSendIdentity.generate();
   });
 
-  setUp(() async {
-    inbox = await Directory.systemTemp.createTemp('localsend_open_session');
-    delegate = RecordingDelegate(inbox);
+  Future<void> startServer({bool ticketOnly = false}) async {
     server = LocalSendServer(
       identity: receiverIdentity,
       self: (port) => infoFor(receiverIdentity, 'Receiver', port: port),
@@ -30,9 +30,17 @@ void main() {
       port: 0,
       fallbackPorts: 0,
       idleTimeout: Duration.zero,
+      idleCheck: idleCheck,
+      ticketOnly: ticketOnly,
       address: InternetAddress.loopbackIPv4,
     );
     receiver = peerFor(receiverIdentity, await server.start());
+  }
+
+  setUp(() async {
+    inbox = await Directory.systemTemp.createTemp('localsend_open_session');
+    delegate = RecordingDelegate(inbox);
+    await startServer();
     client = LocalSendClient(identity: senderIdentity);
   });
 
@@ -120,7 +128,7 @@ void main() {
 
   test('keeps its own idle timeout, longer than the server one', () async {
     final session = open();
-    await Future<void>.delayed(const Duration(seconds: 6));
+    await Future<void>.delayed(idleCheck * 5);
 
     expect(delegate.ends, isEmpty);
     expect(await upload(session), isNull);
@@ -131,5 +139,67 @@ void main() {
 
     await until(() => delegate.ends.isNotEmpty);
     expect(delegate.ends, [LocalSendSessionEnd.stalled]);
+  });
+
+  group('ticket only', () {
+    setUp(() async {
+      await server.stop();
+      await startServer(ticketOnly: true);
+    });
+
+    Future<int> status(String method, String path) async {
+      final http = HttpClient(context: SecurityContext(withTrustedRoots: false))
+        ..badCertificateCallback = (_, _, _) => true;
+      addTearDown(() => http.close(force: true));
+      final request = await http.openUrl(
+        method,
+        Uri.parse('https://127.0.0.1:${receiver.port}$path'),
+      );
+      final response = await request.close();
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    test('answers nothing but uploads and cancels', () async {
+      expect(
+        await status('GET', '/api/localsend/v2/info'),
+        HttpStatus.notFound,
+      );
+      expect(
+        await status('POST', '/api/localsend/v2/register'),
+        HttpStatus.notFound,
+      );
+      expect(
+        await status('POST', '/api/localsend/v2/prepare-upload'),
+        HttpStatus.notFound,
+      );
+      expect(
+        await status('GET', '/api/localsend/v1/info'),
+        HttpStatus.notFound,
+      );
+      expect(
+        await status('POST', '/api/localsend/v2/upload'),
+        HttpStatus.badRequest,
+      );
+      expect(await status('POST', '/api/localsend/v2/cancel'), HttpStatus.ok);
+    });
+
+    test('an opened session still takes its uploads', () async {
+      final session = open();
+
+      expect(await upload(session), isNull);
+      await until(() => delegate.ends.isNotEmpty);
+      expect(delegate.saved, ['a.bin']);
+    });
+
+    test('the sender can cancel its session', () async {
+      final session = open();
+
+      await client.cancel(receiver, sessionId: session?.sessionId);
+
+      await until(() => delegate.ends.isNotEmpty);
+      expect(delegate.ends, [LocalSendSessionEnd.cancelledBySender]);
+      expect(server.isBusy, isFalse);
+    });
   });
 }
