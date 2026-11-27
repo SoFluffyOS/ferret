@@ -46,7 +46,7 @@
     <string name="ferret_system_tasker_note">Leave Device empty to send text to every connected device. Ferret starts if it isn\'t running.</string>
     <string name="ferret_system_tasker_save">Save</string>
     <string name="ferret_system_widget_recent_clips_name">Recent clips</string>
-    <string name="ferret_system_widget_recent_clips_description">What you copied on your other devices. Tap one to copy it to this phone.</string>
+    <string name="ferret_system_widget_recent_clips_description">What you copied on your other devices. Tap one to copy it here.</string>
     <string name="ferret_system_widget_recent_clips_empty">Clips from your other devices show up here.</string>
     <string name="ferret_system_widget_copy_clip">Copy %1$s, from %2$s</string>
     <string name="ferret_system_widget_copied">Copied</string>
