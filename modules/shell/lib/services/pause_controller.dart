@@ -47,6 +47,25 @@ class PauseController extends ChangeNotifier {
   /// Takes up the pause kept in settings, before the engine first starts:
   /// a paused engine stays stopped until [resume].
   Future<void> restore() async {
+    await _restore();
+    _armEnd();
+  }
+
+  /// Takes up the kept pause and starts the engine: all of it, or only
+  /// its features while paused, so their screens work without connecting.
+  /// A pause that ends right away waits for the features to be up first.
+  Future<void> startEngine() async {
+    await _restore();
+    if (_paused) {
+      await _engine.startFeatures();
+      _armEnd();
+      return;
+    }
+
+    await _engine.start();
+  }
+
+  Future<void> _restore() async {
     final settings = _engine.settings;
     if (!isPausedIn(settings)) {
       await _forget();
@@ -55,25 +74,20 @@ class PauseController extends ChangeNotifier {
 
     _paused = true;
     _until = _storedUntil(settings);
+    _notify();
+  }
+
+  void _armEnd() {
+    if (!_paused) {
+      return;
+    }
+
     if (_until case final until?) {
+      _timer?.cancel();
       _timer = Timer(until.difference(DateTime.now()), () {
         unawaited(resume());
       });
     }
-
-    _notify();
-  }
-
-  /// Takes up the kept pause and starts the engine: all of it, or only
-  /// its features while paused, so their screens work without connecting.
-  Future<void> startEngine() async {
-    await restore();
-    if (_paused) {
-      await _engine.startFeatures();
-      return;
-    }
-
-    await _engine.start();
   }
 
   Future<void> pause({Duration? duration}) async {
