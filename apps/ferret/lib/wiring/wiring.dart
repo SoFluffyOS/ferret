@@ -1,3 +1,4 @@
+export 'package:ferret/wiring/android_widgets.dart';
 export 'package:ferret/wiring/call_media_pause.dart';
 export 'package:ferret/wiring/camera_links.dart';
 export 'package:ferret/wiring/cli_control.dart';

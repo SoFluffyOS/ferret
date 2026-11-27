@@ -16,6 +16,8 @@ dependencies:
     path: ../../packages/ferret_mirror_airplay
   ferret_mirror_scrcpy:
     path: ../../packages/ferret_mirror_scrcpy
+  ferret_system:
+    path: ../../packages/ferret_system
   mirroring:
     path: ../../modules/mirroring
   remote_input:

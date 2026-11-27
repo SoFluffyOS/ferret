@@ -56,6 +56,7 @@ Future<void> main(List<String> arguments) async {
     appVersion: ferretVersion,
     multicastNeed: multicastNeed,
     onStarted: (engine) {
+      AndroidWidgets.attach(engine);
       CallMediaPause.attach(engine);
       CameraLinks.attach(engine);
       DropPhotoTransfers.attach(engine);
