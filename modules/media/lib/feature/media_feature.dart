@@ -107,8 +107,10 @@ class MediaFeature extends Feature {
 
   RemotePlayer? player(PlayerKey key) => _store.find(key);
 
-  /// What [deviceId] plays. Asks it when nothing it plays is known yet,
-  /// such as right after it connected, before it said on its own.
+  /// What [deviceId] plays, such as to send it a command. Asks it when
+  /// nothing it plays is known yet, such as right after it connected,
+  /// before it said on its own. While players of other devices are
+  /// hidden, it always asks, and the answer is not kept.
   Future<List<RemotePlayer>> playersOf(String deviceId) async {
     List<RemotePlayer> known() => [
       for (final remote in remotePlayers)
@@ -116,14 +118,19 @@ class MediaFeature extends Feature {
     ];
 
     final session = host.sessionFor(deviceId);
-    if (!showRemote || known().isNotEmpty || session == null) {
+    if (session == null || !session.supports(featureId)) {
       return known();
     }
 
-    if (session.supports(featureId)) {
-      await _requestState(session);
+    if (!showRemote) {
+      return _askPlayers(session);
     }
 
+    if (known().isNotEmpty) {
+      return known();
+    }
+
+    await _requestState(session);
     return known();
   }
 
@@ -570,6 +577,30 @@ class MediaFeature extends Feature {
       if (session.supports(featureId)) {
         await _requestState(session);
       }
+    }
+  }
+
+  /// What [session]'s device plays, asked now and kept nowhere.
+  Future<List<RemotePlayer>> _askPlayers(Session session) async {
+    final deviceId = session.remoteDeviceId;
+    try {
+      final state = await session.call(
+        featureId,
+        MediaStateRequest(),
+        MediaState.new,
+        timeout: _commandTimeout,
+      );
+      final answer = RemoteMediaStore()
+        ..apply(
+          deviceId: deviceId,
+          deviceName: host.displayNameOf(deviceId),
+          state: state,
+          nowMs: now,
+        );
+      return answer.connected;
+    } on Object catch (error) {
+      printDebug('No media state from $deviceId: $error');
+      return const [];
     }
   }
 

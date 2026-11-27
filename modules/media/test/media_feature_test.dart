@@ -289,12 +289,26 @@ void main() {
     expect(engines.laptopMedia.remotePlayers.single.player.title, 'Teardrop');
   });
 
+  /// Asks the phone from the laptop while the laptop hides other devices'
+  /// players, until the phone says it plays something. It said so to the
+  /// laptop on its own first, on the same session.
+  Future<List<RemotePlayer>> askWhileHidden() async {
+    final phoneId = engines.phone.identity.deviceId;
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    var players = await engines.laptopMedia.playersOf(phoneId);
+    while (players.isEmpty && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      players = await engines.laptopMedia.playersOf(phoneId);
+    }
+
+    return players;
+  }
+
   test('a device that has not said what it plays yet is asked', () async {
     final phoneId = engines.phone.identity.deviceId;
     await engines.laptopMedia.setShowRemote(false);
     phoneBackend.emit([playerInfo(positionAtMs: nowMs())]);
-    await until(() => engines.phoneMedia.localAccess == .granted);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await askWhileHidden();
     await engines.laptop.settings.set(MediaSettings.showRemote, true);
     expect(engines.laptopMedia.remotePlayers, isEmpty);
 
@@ -302,5 +316,21 @@ void main() {
 
     expect(players.single.player.title, 'Teardrop');
     expect(await engines.laptopMedia.playersOf('nobody'), isEmpty);
+  });
+
+  test('a command finds the player while players are hidden', () async {
+    await engines.laptopMedia.setShowRemote(false);
+    phoneBackend.emit([playerInfo(positionAtMs: nowMs())]);
+
+    final players = await askWhileHidden();
+
+    expect(players.single.player.title, 'Teardrop');
+    expect(players.single.deviceName, 'Pixel');
+    expect(engines.laptopMedia.remotePlayers, isEmpty);
+    expect(
+      engines.laptopMedia.player(players.single.key),
+      isNull,
+      reason: 'the answer is not kept',
+    );
   });
 }
