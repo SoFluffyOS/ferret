@@ -25,6 +25,8 @@ const DeclineReason$json = {
     {'1': 'DECLINE_REASON_STORAGE', '2': 3},
     {'1': 'DECLINE_REASON_UNKNOWN_TRANSFER', '2': 4},
     {'1': 'DECLINE_REASON_INVALID', '2': 5},
+    {'1': 'DECLINE_REASON_NOT_LOCAL', '2': 6},
+    {'1': 'DECLINE_REASON_BUSY', '2': 7},
   ],
 };
 
@@ -33,7 +35,8 @@ final $typed_data.Uint8List declineReasonDescriptor = $convert.base64Decode(
     'Cg1EZWNsaW5lUmVhc29uEh4KGkRFQ0xJTkVfUkVBU09OX1VOU1BFQ0lGSUVEEAASGwoXREVDTE'
     'lORV9SRUFTT05fREVDTElORUQQARIaChZERUNMSU5FX1JFQVNPTl9USU1FT1VUEAISGgoWREVD'
     'TElORV9SRUFTT05fU1RPUkFHRRADEiMKH0RFQ0xJTkVfUkVBU09OX1VOS05PV05fVFJBTlNGRV'
-    'IQBBIaChZERUNMSU5FX1JFQVNPTl9JTlZBTElEEAU=');
+    'IQBBIaChZERUNMSU5FX1JFQVNPTl9JTlZBTElEEAUSHAoYREVDTElORV9SRUFTT05fTk9UX0xP'
+    'Q0FMEAYSFwoTREVDTElORV9SRUFTT05fQlVTWRAH');
 
 @$core.Deprecated('Use failureReasonDescriptor instead')
 const FailureReason$json = {
@@ -244,3 +247,78 @@ const ResumeRequest$json = {
 final $typed_data.Uint8List resumeRequestDescriptor = $convert.base64Decode(
     'Cg1SZXN1bWVSZXF1ZXN0Eh8KC3RyYW5zZmVyX2lkGAEgASgJUgp0cmFuc2ZlcklkEh0KCmZpbG'
     'VfaW5kZXgYAiABKA1SCWZpbGVJbmRleBIWCgZvZmZzZXQYAyABKARSBm9mZnNldA==');
+
+@$core.Deprecated('Use uploadTicketRequestDescriptor instead')
+const UploadTicketRequest$json = {
+  '1': 'UploadTicketRequest',
+  '2': [
+    {
+      '1': 'files',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.ferret.drop.v1.FileInfo',
+      '10': 'files'
+    },
+  ],
+};
+
+/// Descriptor for `UploadTicketRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List uploadTicketRequestDescriptor = $convert.base64Decode(
+    'ChNVcGxvYWRUaWNrZXRSZXF1ZXN0Ei4KBWZpbGVzGAEgAygLMhguZmVycmV0LmRyb3AudjEuRm'
+    'lsZUluZm9SBWZpbGVz');
+
+@$core.Deprecated('Use uploadSlotDescriptor instead')
+const UploadSlot$json = {
+  '1': 'UploadSlot',
+  '2': [
+    {'1': 'file_id', '3': 1, '4': 1, '5': 9, '10': 'fileId'},
+    {'1': 'token', '3': 2, '4': 1, '5': 9, '10': 'token'},
+  ],
+};
+
+/// Descriptor for `UploadSlot`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List uploadSlotDescriptor = $convert.base64Decode(
+    'CgpVcGxvYWRTbG90EhcKB2ZpbGVfaWQYASABKAlSBmZpbGVJZBIUCgV0b2tlbhgCIAEoCVIFdG'
+    '9rZW4=');
+
+@$core.Deprecated('Use uploadTicketDescriptor instead')
+const UploadTicket$json = {
+  '1': 'UploadTicket',
+  '2': [
+    {'1': 'accepted', '3': 1, '4': 1, '5': 8, '10': 'accepted'},
+    {
+      '1': 'reason',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.ferret.drop.v1.DeclineReason',
+      '10': 'reason'
+    },
+    {'1': 'port', '3': 3, '4': 1, '5': 13, '10': 'port'},
+    {
+      '1': 'certificate_sha256',
+      '3': 4,
+      '4': 1,
+      '5': 9,
+      '10': 'certificateSha256'
+    },
+    {'1': 'session_id', '3': 5, '4': 1, '5': 9, '10': 'sessionId'},
+    {
+      '1': 'files',
+      '3': 6,
+      '4': 3,
+      '5': 11,
+      '6': '.ferret.drop.v1.UploadSlot',
+      '10': 'files'
+    },
+  ],
+};
+
+/// Descriptor for `UploadTicket`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List uploadTicketDescriptor = $convert.base64Decode(
+    'CgxVcGxvYWRUaWNrZXQSGgoIYWNjZXB0ZWQYASABKAhSCGFjY2VwdGVkEjUKBnJlYXNvbhgCIA'
+    'EoDjIdLmZlcnJldC5kcm9wLnYxLkRlY2xpbmVSZWFzb25SBnJlYXNvbhISCgRwb3J0GAMgASgN'
+    'UgRwb3J0Ei0KEmNlcnRpZmljYXRlX3NoYTI1NhgEIAEoCVIRY2VydGlmaWNhdGVTaGEyNTYSHQ'
+    'oKc2Vzc2lvbl9pZBgFIAEoCVIJc2Vzc2lvbklkEjAKBWZpbGVzGAYgAygLMhouZmVycmV0LmRy'
+    'b3AudjEuVXBsb2FkU2xvdFIFZmlsZXM=');

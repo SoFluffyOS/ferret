@@ -60,6 +60,11 @@ enum DeclineReason {
   DECLINE_REASON_UNKNOWN_TRANSFER = 4;
   // The offer is malformed, such as a file without a name.
   DECLINE_REASON_INVALID = 5;
+  // An UploadTicketRequest came over a session that isn't on the
+  // receiver's local network, where its LocalSend upload doesn't listen.
+  DECLINE_REASON_NOT_LOCAL = 6;
+  // The receiver is busy with another LocalSend session.
+  DECLINE_REASON_BUSY = 7;
 }
 
 // A piece of one file. Every few chunks are sent as a request, answered with
@@ -126,4 +131,38 @@ message ResumeRequest {
   string transfer_id = 1;
   uint32 file_index = 2;
   uint64 offset = 3;
+}
+
+// Asks a paired receiver to take files over its LocalSend HTTPS upload
+// instead of Chunk messages, so a phone can hand the upload to the system
+// and let it finish after the app left the screen. A request, answered
+// with UploadTicket. Only sent to receivers whose drop FeatureSupport has
+// the "upload_ticket" flag. The receiver accepts or asks as it does for a
+// TransferOffer; folders and text aren't part of it.
+message UploadTicketRequest {
+  repeated FileInfo files = 1;
+}
+
+// Where one file of an UploadTicketRequest goes, in the request's order.
+message UploadSlot {
+  string file_id = 1;
+  string token = 2;
+}
+
+// The answer to an UploadTicketRequest. Once accepted, the sender uploads
+// each file with `POST https://<host>:<port>/api/localsend/v2/upload
+// ?sessionId=<session_id>&fileId=<file_id>&token=<token>`, where host is
+// the address its Ferret session reaches the receiver at, trusting only
+// the certificate whose SHA-256 is certificate_sha256. The receiver takes
+// the uploads only from the address this request came from, and gives the
+// session up after a while without any.
+message UploadTicket {
+  bool accepted = 1;
+  DeclineReason reason = 2;
+  uint32 port = 3;
+  // SHA-256 of the receiver's LocalSend certificate (DER), lowercase hex:
+  // its LocalSend fingerprint.
+  string certificate_sha256 = 4;
+  string session_id = 5;
+  repeated UploadSlot files = 6;
 }

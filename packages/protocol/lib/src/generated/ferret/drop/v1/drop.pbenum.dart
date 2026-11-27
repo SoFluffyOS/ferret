@@ -26,7 +26,8 @@ class DeclineReason extends $pb.ProtobufEnum {
   static const DeclineReason DECLINE_REASON_TIMEOUT =
       DeclineReason._(2, _omitEnumNames ? '' : 'DECLINE_REASON_TIMEOUT');
 
-  /// The receiver can't write to its receive folder.
+  /// The receiver can't write to its receive folder, or the files don't fit
+  /// in its free space (TransferAnswer.offset then says how much is free).
   static const DeclineReason DECLINE_REASON_STORAGE =
       DeclineReason._(3, _omitEnumNames ? '' : 'DECLINE_REASON_STORAGE');
 
@@ -38,6 +39,15 @@ class DeclineReason extends $pb.ProtobufEnum {
   static const DeclineReason DECLINE_REASON_INVALID =
       DeclineReason._(5, _omitEnumNames ? '' : 'DECLINE_REASON_INVALID');
 
+  /// An UploadTicketRequest came over a session that isn't on the
+  /// receiver's local network, where its LocalSend upload doesn't listen.
+  static const DeclineReason DECLINE_REASON_NOT_LOCAL =
+      DeclineReason._(6, _omitEnumNames ? '' : 'DECLINE_REASON_NOT_LOCAL');
+
+  /// The receiver is busy with another LocalSend session.
+  static const DeclineReason DECLINE_REASON_BUSY =
+      DeclineReason._(7, _omitEnumNames ? '' : 'DECLINE_REASON_BUSY');
+
   static const $core.List<DeclineReason> values = <DeclineReason>[
     DECLINE_REASON_UNSPECIFIED,
     DECLINE_REASON_DECLINED,
@@ -45,10 +55,12 @@ class DeclineReason extends $pb.ProtobufEnum {
     DECLINE_REASON_STORAGE,
     DECLINE_REASON_UNKNOWN_TRANSFER,
     DECLINE_REASON_INVALID,
+    DECLINE_REASON_NOT_LOCAL,
+    DECLINE_REASON_BUSY,
   ];
 
   static final $core.List<DeclineReason?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 5);
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
   static DeclineReason? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

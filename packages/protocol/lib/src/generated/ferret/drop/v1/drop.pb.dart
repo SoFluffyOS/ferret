@@ -341,6 +341,9 @@ class TransferAnswer extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   void clearFileIndex() => $_clearField(4);
 
+  /// On a DECLINE_REASON_STORAGE answer, the bytes free on the receiver when
+  /// the files don't fit there (at least 1), or 0 for any other storage
+  /// trouble.
   @$pb.TagNumber(5)
   $fixnum.Int64 get offset => $_getI64(4);
   @$pb.TagNumber(5)
@@ -916,6 +919,255 @@ class ResumeRequest extends $pb.GeneratedMessage {
   $core.bool hasOffset() => $_has(2);
   @$pb.TagNumber(3)
   void clearOffset() => $_clearField(3);
+}
+
+/// Asks a paired receiver to take files over its LocalSend HTTPS upload
+/// instead of Chunk messages, so a phone can hand the upload to the system
+/// and let it finish after the app left the screen. A request, answered
+/// with UploadTicket. Only sent to receivers whose drop FeatureSupport has
+/// the "upload_ticket" flag. The receiver accepts or asks as it does for a
+/// TransferOffer; folders and text aren't part of it.
+class UploadTicketRequest extends $pb.GeneratedMessage {
+  factory UploadTicketRequest({
+    $core.Iterable<FileInfo>? files,
+  }) {
+    final result = UploadTicketRequest._();
+    if (files != null) result.files.addAll(files);
+    return result;
+  }
+
+  UploadTicketRequest._();
+
+  factory UploadTicketRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicketRequest()..mergeFromBuffer(data, registry);
+  factory UploadTicketRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicketRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UploadTicketRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'ferret.drop.v1'),
+      createEmptyInstance: UploadTicketRequest.$_createMessage)
+    ..pPM<FileInfo>(1, _omitFieldNames ? '' : 'files',
+        subBuilder: FileInfo.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicketRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicketRequest copyWith(void Function(UploadTicketRequest) updates) =>
+      super.copyWith((message) => updates(message as UploadTicketRequest))
+          as UploadTicketRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use UploadTicketRequest() / UploadTicketRequest.new instead')
+  static UploadTicketRequest create() => UploadTicketRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UploadTicketRequest._();
+  @$core.override
+  UploadTicketRequest createEmptyInstance() => UploadTicketRequest._();
+  @$core.pragma('dart2js:noInline')
+  static UploadTicketRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UploadTicketRequest>(
+          UploadTicketRequest.$_createMessage);
+  static UploadTicketRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<FileInfo> get files => $_getList(0);
+}
+
+/// Where one file of an UploadTicketRequest goes, in the request's order.
+class UploadSlot extends $pb.GeneratedMessage {
+  factory UploadSlot({
+    $core.String? fileId,
+    $core.String? token,
+  }) {
+    final result = UploadSlot._();
+    if (fileId != null) result.fileId = fileId;
+    if (token != null) result.token = token;
+    return result;
+  }
+
+  UploadSlot._();
+
+  factory UploadSlot.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadSlot()..mergeFromBuffer(data, registry);
+  factory UploadSlot.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadSlot()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UploadSlot',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'ferret.drop.v1'),
+      createEmptyInstance: UploadSlot.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'fileId')
+    ..aOS(2, _omitFieldNames ? '' : 'token')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadSlot clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadSlot copyWith(void Function(UploadSlot) updates) =>
+      super.copyWith((message) => updates(message as UploadSlot)) as UploadSlot;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UploadSlot() / UploadSlot.new instead')
+  static UploadSlot create() => UploadSlot._();
+  static $pb.GeneratedMessage $_createMessage() => UploadSlot._();
+  @$core.override
+  UploadSlot createEmptyInstance() => UploadSlot._();
+  @$core.pragma('dart2js:noInline')
+  static UploadSlot getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UploadSlot>(UploadSlot.$_createMessage);
+  static UploadSlot? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get fileId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set fileId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFileId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFileId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get token => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set token($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearToken() => $_clearField(2);
+}
+
+/// The answer to an UploadTicketRequest. Once accepted, the sender uploads
+/// each file with `POST https://<host>:<port>/api/localsend/v2/upload
+/// ?sessionId=<session_id>&fileId=<file_id>&token=<token>`, where host is
+/// the address its Ferret session reaches the receiver at, trusting only
+/// the certificate whose SHA-256 is certificate_sha256. The receiver takes
+/// the uploads only from the address this request came from, and gives the
+/// session up after a while without any.
+class UploadTicket extends $pb.GeneratedMessage {
+  factory UploadTicket({
+    $core.bool? accepted,
+    DeclineReason? reason,
+    $core.int? port,
+    $core.String? certificateSha256,
+    $core.String? sessionId,
+    $core.Iterable<UploadSlot>? files,
+  }) {
+    final result = UploadTicket._();
+    if (accepted != null) result.accepted = accepted;
+    if (reason != null) result.reason = reason;
+    if (port != null) result.port = port;
+    if (certificateSha256 != null) result.certificateSha256 = certificateSha256;
+    if (sessionId != null) result.sessionId = sessionId;
+    if (files != null) result.files.addAll(files);
+    return result;
+  }
+
+  UploadTicket._();
+
+  factory UploadTicket.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicket()..mergeFromBuffer(data, registry);
+  factory UploadTicket.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicket()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UploadTicket',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'ferret.drop.v1'),
+      createEmptyInstance: UploadTicket.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'accepted')
+    ..aE<DeclineReason>(2, _omitFieldNames ? '' : 'reason',
+        enumValues: DeclineReason.values)
+    ..aI(3, _omitFieldNames ? '' : 'port', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(4, _omitFieldNames ? '' : 'certificateSha256')
+    ..aOS(5, _omitFieldNames ? '' : 'sessionId')
+    ..pPM<UploadSlot>(6, _omitFieldNames ? '' : 'files',
+        subBuilder: UploadSlot.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicket clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicket copyWith(void Function(UploadTicket) updates) =>
+      super.copyWith((message) => updates(message as UploadTicket))
+          as UploadTicket;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UploadTicket() / UploadTicket.new instead')
+  static UploadTicket create() => UploadTicket._();
+  static $pb.GeneratedMessage $_createMessage() => UploadTicket._();
+  @$core.override
+  UploadTicket createEmptyInstance() => UploadTicket._();
+  @$core.pragma('dart2js:noInline')
+  static UploadTicket getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UploadTicket>(
+          UploadTicket.$_createMessage);
+  static UploadTicket? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get accepted => $_getBF(0);
+  @$pb.TagNumber(1)
+  set accepted($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAccepted() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAccepted() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  DeclineReason get reason => $_getN(1);
+  @$pb.TagNumber(2)
+  set reason(DeclineReason value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReason() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReason() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get port => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set port($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasPort() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPort() => $_clearField(3);
+
+  /// SHA-256 of the receiver's LocalSend certificate (DER), lowercase hex:
+  /// its LocalSend fingerprint.
+  @$pb.TagNumber(4)
+  $core.String get certificateSha256 => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set certificateSha256($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCertificateSha256() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCertificateSha256() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get sessionId => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set sessionId($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSessionId() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSessionId() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<UploadSlot> get files => $_getList(5);
 }
 
 const $core.bool _omitFieldNames =
