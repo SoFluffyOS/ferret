@@ -8,15 +8,16 @@ import 'package:ferret_battery/ferret_battery.dart';
 import 'package:ferret_bonjour/ferret_bonjour.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:ferret_system/ferret_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shell/app/app.dart';
 import 'package:shell/bootstrap/boot_host.dart';
 import 'package:shell/bootstrap/desktop_binding.dart';
+import 'package:shell/bootstrap/headless_intents.dart';
 import 'package:shell/bootstrap/launch_messages.dart';
 import 'package:shell/bootstrap/menubar_binding.dart';
 import 'package:shell/bootstrap/menubar_boot.dart';
+import 'package:shell/bootstrap/release_logging.dart';
 import 'package:shell/bootstrap/splash_look.dart';
 import 'package:shell/bootstrap/system_binding.dart';
 import 'package:shell/l10n/l10n.dart';
@@ -39,20 +40,7 @@ Future<void> runFerret({
   MulticastNeed? multicastNeed,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Release builds print to the system log (logcat, Console.app), which
-  // other tools can read; debug lines name devices and addresses, and an
-  // error's text can hold a path or a link.
-  if (kReleaseMode) {
-    Log.minimum = .info;
-    Log.redactErrors = true;
-    // Uncaught errors would otherwise reach the system log whole.
-    FlutterError.onError = (details) =>
-        printError('Uncaught Flutter error', details.exception, details.stack);
-    PlatformDispatcher.instance.onError = (error, stackTrace) {
-      printError('Uncaught error', error, stackTrace);
-      return true;
-    };
-  }
+  installReleaseLogging();
   LaunchMessages.hold();
 
   Future<FerretApp> start() => _start(
@@ -101,6 +89,9 @@ Future<FerretApp> _startApp({
   required void Function(FerretEngine engine) onEngine,
 }) async {
   await initializeDateFormatting();
+  if (Platform.isIOS) {
+    await HeadlessIntents.awaitStopped();
+  }
 
   final machineId = MachineId.ofThisComputer();
   final paths = await AppPaths.get();
@@ -132,11 +123,14 @@ Future<FerretApp> _startApp({
   onEngine(engine);
   final localNetwork = await _localNetworkAsk(discovery, engine, settings);
   sharedComputer.follow(engine, computerName: described.name);
-  await engine.start();
+  final pause = PauseController(engine);
+  await pause.restore();
+  if (!pause.isPaused) {
+    await engine.start();
+  }
   final quit = AppQuit(shutdown: engine.shutdown)..start();
 
   final host = EngineHost(engine);
-  final pause = PauseController(engine);
   final system = SystemBinding(engine: engine, host: host, pause: pause);
   await system.start();
   final screen = ScreenSession.forPlatform();

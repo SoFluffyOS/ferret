@@ -1,34 +1,36 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
-import 'package:ferret_bonjour/ferret_bonjour.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:protocol/protocol.dart';
+import 'package:shell/bootstrap/release_logging.dart';
 import 'package:shell/services/services.dart';
+import 'package:transport/transport.dart';
 
 /// Starts Ferret's engine without a window, for an iPhone shortcut, widget
 /// button or Control Center control that runs while Ferret is closed.
 ///
 /// Only [features] run, and nothing listens for the person: no UI, no
-/// notices, no presence. Discovery stays held, so nothing is announced on
-/// the network; paired devices are dialed at their last address instead,
-/// which is faster than waiting for mDNS.
+/// notices, no presence. Nothing is announced or looked for on the network
+/// either: whoever answers the request dials the paired device it needs at
+/// its last address, which is faster than waiting for mDNS.
+///
+/// Throws [FerretPaused] while the person paused Ferret.
 Future<FerretEngine> startHeadless({
   required List<Feature> features,
   String appVersion = '',
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (kReleaseMode) {
-    Log.minimum = .info;
-    Log.redactErrors = true;
-  }
+  installReleaseLogging();
 
-  final machineId = MachineId.ofThisComputer();
   final paths = await AppPaths.get();
   final settingsDirectory = await paths.create(paths.settings);
   final settings = await JsonFileSettingsStore.open(settingsDirectory.path);
+  if (PauseController.isPausedIn(settings)) {
+    throw const FerretPaused();
+  }
+
+  final machineId = MachineId.ofThisComputer();
   final secrets = await createSecretStore(paths);
   final device = await describeThisDevice(
     name: settings.get<String>(SharedComputer.nameKey),
@@ -39,7 +41,7 @@ Future<FerretEngine> startHeadless({
     settings: settings,
     device: device,
     features: features,
-    discovery: FerretDiscovery.forPlatform(),
+    discovery: _NoDiscovery(),
     machineId: await machineId,
   );
   try {
@@ -49,6 +51,27 @@ Future<FerretEngine> startHeadless({
     rethrow;
   }
 
-  unawaited(engine.reconnectNow());
   return engine;
+}
+
+/// Ferret is paused, so nothing may connect until the person resumes it.
+class FerretPaused implements Exception {
+  const FerretPaused();
+
+  @override
+  String toString() => 'Ferret is paused';
+}
+
+class _NoDiscovery implements Discovery {
+  @override
+  Stream<DiscoveredPeer> get peers => const Stream.empty();
+
+  @override
+  Future<void> start(Announce self) async {}
+
+  @override
+  Future<void> announceNow() async {}
+
+  @override
+  Future<void> stop() async {}
 }
