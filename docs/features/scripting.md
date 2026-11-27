@@ -327,7 +327,7 @@ The notice says where it came from: **Tests passed · MacBook**. At most 6 a min
 Ferret is a Tasker plugin.
 
 1. In a Tasker task, tap **+** → **Plugin** → **Ferret**.
-2. Pick what to do: **Send text to your devices**, **Ring a device**, **Open a link on a device**, **Run a computer action**, **Show a notice on a device**, **Lock a computer** or **Play or pause on a device**.
+2. Pick what to do: **Send text to your devices**, **Ring a device**, **Open a link on a device**, **Run a computer action**, **Show a notice on a device**, **Lock a computer** or **Play, pause or skip on a device**.
 3. Type the device's name, and the text, link, action, or `toggle`, `next` or `previous` for play or pause. Tasker variables work: `%CLIP` sends what you copied.
 4. Tap **Save**. That's it.
 

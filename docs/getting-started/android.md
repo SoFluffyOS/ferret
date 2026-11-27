@@ -75,12 +75,12 @@ Easy, right?
 
 Long-press your home screen, tap **Widgets**, and find Ferret. There are two:
 
-- 💻 **Your computer** (4×1, or 2×2): your computer's name and **Connected** or **Seen 5 min ago**. **Send** puts your clipboard on it, **Ring** makes it ring. A connected computer goes first, then the one you saw last.
+- 💻 **Your computer** (4×1): your computer's name and how it's doing: **Connected**, **Seen 5 min ago** or **Paused**. **Send**, the clipboard button, puts what you copied on it. The bell rings it. A connected computer goes first, then the one you saw last.
 - 📋 **Recent clips** (4×2): the last few clips from your other devices, one line each, with where and when they came from. Tap one and it's on your phone's clipboard.
 
-Private clips, like passwords from a password manager, and one-time codes never show up in the widget. Nothing you copied on the phone does either.
+Private clips, like passwords from a password manager, and one-time codes never show up in the widget. Nothing you copied on the phone does either. While Ferret is paused, or **Receive automatically** is off in Clipboard settings, no clip shows at all.
 
-The clips live in memory only, like the list in Ferret. Once Android stops Ferret, they're gone from the widget too. And the widgets stay on the home screen: nothing shows on the lock screen.
+The clips live in memory only, like the list in Ferret. They leave the widget when Ferret stops. One catch: if Android ends Ferret without a word, such as to free memory, the last clips stay on the widget until it's drawn again. And the widgets stay on the home screen: nothing shows on the lock screen.
 
 ## 🚀 Start when the phone starts
 
