@@ -11,7 +11,8 @@ import UIKit
 ///
 /// Only one engine holds Ferret's settings and keys at a time: a new one
 /// waits until the last has shut down, and the app's own engine waits
-/// (`whenStopped`) until this one is gone.
+/// (`whenStopped`) until this one is gone. When the app's engine comes,
+/// this one first finishes what it was answering (`handOver`).
 final class IntentEngine {
   static let shared = IntentEngine()
 
@@ -19,11 +20,21 @@ final class IntentEngine {
   private static let shutdownPatience: TimeInterval = 3
   private static let readyPatience: TimeInterval = 10
 
+  /// How long a hand-over may take from start to gone. The app waits at
+  /// most 5 s (`HeadlessIntents.stopPatience`) before it opens the settings
+  /// and keys anyway.
+  private static let handOverPatience: TimeInterval = 4.5
+
+  /// How much of `handOverPatience` the requests still answered here get.
+  private static let answerPatience: TimeInterval = 2.5
+  private static let leastShutdownPatience: TimeInterval = 0.5
+
   private var engine: FlutterEngine?
   private var control: FlutterMethodChannel?
   private var stopping: DispatchWorkItem?
   private var readyTimeout: DispatchWorkItem?
   private var finishShutdown: (() -> Void)?
+  private var handOverBy: Date?
   private var stoppedWaiters: [() -> Void] = []
   private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
@@ -81,11 +92,43 @@ final class IntentEngine {
     stoppedWaiters.append(done)
   }
 
+  /// A request came while the engine lingers: it stays until that one is
+  /// answered too. A hand-over keeps its deadline.
+  func cancelStop() {
+    guard handOverBy == nil else { return }
+
+    stopping?.cancel()
+    stopping = nil
+  }
+
+  /// The app's own engine took over. Requests this engine still answers
+  /// ([busy]) get to finish, then it stops, all within `handOverPatience`:
+  /// `ShortcutsBridge` calls `stop` once they're answered.
+  func handOver(busy: Bool) {
+    guard engine != nil else { return }
+
+    readyTimeout?.cancel()
+    readyTimeout = nil
+    handOverBy = Date().addingTimeInterval(Self.handOverPatience)
+    guard busy else {
+      stop()
+      return
+    }
+
+    stopping?.cancel()
+    beginBackgroundTask()
+    let work = DispatchWorkItem { [weak self] in
+      self?.stop()
+    }
+    stopping = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.answerPatience, execute: work)
+  }
+
   /// Stops the engine after a short wait, unless another request comes.
   /// iOS gets asked for the time to finish, since the request that started
   /// Ferret has usually ended by then.
   func stopSoon() {
-    guard engine != nil else { return }
+    guard engine != nil, handOverBy == nil else { return }
 
     stopping?.cancel()
     beginBackgroundTask()
@@ -97,7 +140,9 @@ final class IntentEngine {
   }
 
   /// Asks Dart to say goodbye to the connected devices, then stops.
-  /// Requests the engine was still answering get `not_ready`.
+  /// Requests the engine was still answering get `not_ready`. Dart's last
+  /// device list, which comes before its goodbye, still reaches the
+  /// widgets.
   func stop() {
     stopping?.cancel()
     stopping = nil
@@ -108,6 +153,11 @@ final class IntentEngine {
     self.engine = nil
     let control = self.control
     self.control = nil
+    var patience = Self.shutdownPatience
+    if let handOverBy = handOverBy {
+      patience = min(patience, max(handOverBy.timeIntervalSinceNow, Self.leastShutdownPatience))
+    }
+    handOverBy = nil
     beginBackgroundTask()
 
     var finished = false
@@ -119,7 +169,7 @@ final class IntentEngine {
     }
     finishShutdown = finish
     ShortcutsBridge.shared.detachHeadless()
-    DispatchQueue.main.asyncAfter(deadline: .now() + Self.shutdownPatience) { finish() }
+    DispatchQueue.main.asyncAfter(deadline: .now() + patience) { finish() }
     guard let control = control else {
       finish()
       return
