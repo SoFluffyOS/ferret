@@ -106,6 +106,13 @@ class TrustedDevice {
   /// VPN addresses go to it, and to no other device.
   final bool sharesVpn;
 
+  /// A laptop, desktop or server: what the widgets and shortcuts mean by
+  /// "your computer".
+  bool get isComputer => switch (formFactor) {
+    .FORM_FACTOR_LAPTOP || .FORM_FACTOR_DESKTOP || .FORM_FACTOR_SERVER => true,
+    _ => false,
+  };
+
   /// What to call it on screen: the user's nickname, else its own name,
   /// told apart from a namesake by the end of its id.
   String get name {
