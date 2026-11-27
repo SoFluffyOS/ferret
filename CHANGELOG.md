@@ -9,7 +9,7 @@
 - 🍎 **Big files keep going**: Send File from Shortcuts hands the file to iOS, which keeps sending after you leave Ferret, with progress on the lock screen and in the Dynamic Island on iOS 18.
 - 🔒 **Lock a computer from your phone**: **Lock** sits next to Sleep under **Power and sound**, and the computer doesn't ask first. Tasker and `ferret-cli lock` do it too.
 - ⏯️ **Play or pause from scripts**: `ferret-cli media <device> toggle`, `next` or `previous`, and the same in Tasker.
-- 🤖 **Home screen widgets on Android**: **Your computer** sends your clipboard to it or rings it in one tap, and **Recent clips** puts a clip from your other devices on the phone's clipboard. Private clips and one-time codes never show.
+- 🤖 **Home screen widgets on Android**: **Your computer** sends your clipboard to your computer or rings it, in one tap. **Recent clips** puts a clip from your other devices on your phone's clipboard. Private clips and one-time codes never show.
 
 ## [0.1.0] - 2026-11-25
 
