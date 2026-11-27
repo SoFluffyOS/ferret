@@ -87,6 +87,13 @@ void main() {
     expect(reply, {'ok': false, 'error': 'busy'});
   });
 
+  test('iOS cancels a ticket it could not start', () async {
+    await callFromIos('cancel', {'device': 'laptop-id', 'sessionId': 's1'});
+    await callFromIos('cancel', {'device': '', 'sessionId': 's2'});
+
+    expect(cancelled, [('laptop-id', 's1')]);
+  });
+
   test('a request without a device or files is invalid', () async {
     final reply = await callFromIos('ticket', {'device': 'laptop-id'});
 

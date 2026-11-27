@@ -60,6 +60,11 @@ class BackgroundUploadChannel {
   }
 
   Future<Object?> _onCall(MethodCall call) async {
+    if (call.method == 'cancel') {
+      await _onCancel(call.arguments);
+      return null;
+    }
+
     if (call.method != 'ticket') {
       throw MissingPluginException(call.method);
     }
@@ -89,5 +94,18 @@ class BackgroundUploadChannel {
     }
 
     return {'ok': false, 'error': (answer.refusal ?? .failed).name};
+  }
+
+  /// iOS got a ticket but couldn't start its upload, such as when a file
+  /// went missing: the computer stops waiting for it.
+  Future<void> _onCancel(Object? arguments) async {
+    if (arguments
+        case {
+          'device': final String device,
+          'sessionId': final String sessionId,
+        }
+        when device.isNotEmpty && sessionId.isNotEmpty) {
+      await _cancel?.call(device, sessionId);
+    }
   }
 }

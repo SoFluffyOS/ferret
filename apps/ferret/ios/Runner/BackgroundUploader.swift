@@ -133,7 +133,13 @@ final class BackgroundUploader: NSObject {
         return
       }
 
-      done(self.start(answer["upload"]))
+      let error = self.start(answer["upload"])
+      if error != nil, let upload = answer["upload"] as? [String: Any],
+        let sessionId = upload["sessionId"] as? String
+      {
+        channel.invokeMethod("cancel", arguments: ["device": device, "sessionId": sessionId])
+      }
+      done(error)
     }
   }
 
