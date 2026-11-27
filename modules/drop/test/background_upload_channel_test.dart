@@ -29,16 +29,22 @@ void main() {
   );
 
   final asked = <(String, List<String>)>[];
+  final cancelled = <(String, String)>[];
   late UploadTicketAnswer answer;
   late BackgroundUploadChannel uploads;
 
   setUp(() {
     asked.clear();
+    cancelled.clear();
     answer = (upload: upload, refusal: null);
-    uploads = BackgroundUploadChannel((deviceId, paths) async {
-      asked.add((deviceId, paths));
-      return answer;
-    })..attach();
+    uploads = BackgroundUploadChannel(
+      (deviceId, paths) async {
+        asked.add((deviceId, paths));
+        return answer;
+      },
+      cancel: (deviceId, sessionId) async =>
+          cancelled.add((deviceId, sessionId)),
+    )..attach();
   });
 
   tearDown(() {
@@ -99,6 +105,18 @@ void main() {
 
     expect(refusal, isNull);
     expect(started, [upload.toMap()]);
+    expect(cancelled, isEmpty);
+  });
+
+  test('a ticket iOS would not take is cancelled on the computer', () async {
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      throw PlatformException(code: 'no_session');
+    });
+
+    final refusal = await uploads.send('laptop-id', ['/tmp/movie.mov']);
+
+    expect(refusal, UploadTicketRefusal.failed);
+    expect(cancelled, [('laptop-id', 'session')]);
   });
 
   test('send says why when there is no ticket', () async {

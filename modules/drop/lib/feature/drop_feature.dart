@@ -157,8 +157,10 @@ class DropFeature extends Feature {
       freeBytes: store.freeBytes,
     );
     if (Platform.isIOS) {
-      backgroundUploads = BackgroundUploadChannel(requestUploadTicket)
-        ..attach();
+      backgroundUploads = BackgroundUploadChannel(
+        requestUploadTicket,
+        cancel: cancelUploadTicket,
+      )..attach();
     }
   }
 
@@ -222,6 +224,17 @@ class DropFeature extends Feature {
     }
 
     return _tickets.request(session, paths);
+  }
+
+  /// Tells the computer [deviceId] that the upload ticket [sessionId] it
+  /// gave won't be used, such as when iOS would not start the upload.
+  Future<void> cancelUploadTicket(String deviceId, String sessionId) async {
+    final session = host.sessionFor(deviceId);
+    if (session == null) {
+      return;
+    }
+
+    await _tickets.cancel(session, sessionId);
   }
 
   /// Sends the files of the folder transfer [id] on their own, without
@@ -380,6 +393,11 @@ class DropFeature extends Feature {
 
     if (payloadOf(envelope, UploadTicketRequest.new) case final request?) {
       return _tickets.issue(session, request);
+    }
+
+    if (payloadOf(envelope, UploadTicketCancel.new) case final cancel?) {
+      await _tickets.onCancel(session, cancel);
+      return null;
     }
 
     if (payloadOf(envelope, ResumeRequest.new) case final request?) {

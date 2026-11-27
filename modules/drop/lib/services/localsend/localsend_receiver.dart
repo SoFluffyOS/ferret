@@ -80,6 +80,25 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
     _reportIdle();
   }
 
+  /// Stops the upload session [sessionId] that the paired device
+  /// [deviceId] got through [admit]. Sessions of anyone else are left
+  /// alone.
+  Future<void> cancelTicket(
+    String sessionId, {
+    required String deviceId,
+  }) async {
+    final incoming = _sessions[sessionId];
+    if (incoming == null) {
+      return;
+    }
+
+    if (registry[incoming.transferId]?.deviceId != deviceId) {
+      return;
+    }
+
+    await cancel(incoming.transferId);
+  }
+
   /// Receiving was turned off: declines what waits and stops what runs.
   Future<void> cancelAll() async {
     for (final transferId in [..._answers.keys]) {
@@ -101,7 +120,7 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
     required String deviceName,
     required List<LocalSendFile> files,
     required bool ask,
-    required PrepareUploadResponse? Function() open,
+    required Future<PrepareUploadResponse?> Function() open,
   }) async {
     if (files.isEmpty) {
       return (session: null, refusal: UploadTicketRefusal.invalid);
@@ -152,7 +171,7 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
       return (session: null, refusal: UploadTicketRefusal.storage);
     }
 
-    final session = open();
+    final session = await open();
     if (session == null) {
       registry.remove(transfer.id);
       return (session: null, refusal: UploadTicketRefusal.busy);

@@ -8,6 +8,12 @@ typedef UploadTicketAsker = Future<UploadTicketAnswer> Function(
   List<String> paths,
 );
 
+/// Tells a paired computer that the upload ticket it gave won't be used.
+typedef UploadTicketCanceller = Future<void> Function(
+  String deviceId,
+  String sessionId,
+);
+
 /// The iPhone's background uploads: Ferret gets an upload ticket from the
 /// computer here, and the app's `BackgroundUploader` hands the files to a
 /// background `URLSession` that keeps going after Ferret left the screen.
@@ -16,20 +22,23 @@ typedef UploadTicketAsker = Future<UploadTicketAnswer> Function(
 /// `{ok: false, error}`; [send] asks and passes the ticket to iOS's
 /// `upload` itself.
 class BackgroundUploadChannel {
-  BackgroundUploadChannel(this._ask);
+  BackgroundUploadChannel(this._ask, {UploadTicketCanceller? cancel})
+    : _cancel = cancel;
 
   static const MethodChannel _channel = MethodChannel(
     'io.sofluffy.ferret/background_upload',
   );
 
   final UploadTicketAsker _ask;
+  final UploadTicketCanceller? _cancel;
 
   void attach() => _channel.setMethodCallHandler(_onCall);
 
   void detach() => _channel.setMethodCallHandler(null);
 
   /// Uploads the files at [paths] to [deviceId] in the background. Returns
-  /// why it couldn't, or null once iOS took the upload over.
+  /// why it couldn't, or null once iOS took the upload over. A ticket iOS
+  /// didn't take is cancelled on the computer, so it stops waiting.
   Future<UploadTicketRefusal?> send(String deviceId, List<String> paths) async {
     final answer = await _ask(deviceId, paths);
     final upload = answer.upload;
@@ -42,8 +51,10 @@ class BackgroundUploadChannel {
       return null;
     } on PlatformException catch (error) {
       printWarning('Background upload did not start', error.code);
+      await _cancel?.call(upload.deviceId, upload.sessionId);
       return .failed;
     } on MissingPluginException {
+      await _cancel?.call(upload.deviceId, upload.sessionId);
       return .unsupported;
     }
   }

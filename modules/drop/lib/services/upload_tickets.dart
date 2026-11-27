@@ -38,6 +38,12 @@ class UploadTickets {
   /// the computer to say yes first.
   static const answerTimeout = Duration(minutes: 2, seconds: 15);
 
+  /// The biggest file a ticket takes. A bigger size is a lie, and could
+  /// make the free space check overflow.
+  static const maxFileBytes = 1 << 40;
+
+  static const _maxBytes = (1 << 63) - 1;
+
   final String featureId;
   final LocalSendBridge Function() localSend;
   final String Function(String deviceId) deviceName;
@@ -158,7 +164,10 @@ class UploadTickets {
         ),
     ];
     final malformed = files.any(
-      (file) => file.fileName.trim().isEmpty || file.size < 0,
+      (file) =>
+          file.fileName.trim().isEmpty ||
+          file.size < 0 ||
+          file.size > maxFileBytes,
     );
     if (malformed) {
       return UploadTicket(reason: .DECLINE_REASON_INVALID);
@@ -180,6 +189,14 @@ class UploadTickets {
       return UploadTicket(reason: _reasonOf(admitted.refusal));
     }
 
+    if (session.isClosed) {
+      await localSend().cancelTicket(
+        ticket.session.sessionId,
+        deviceId: session.remoteDeviceId,
+      );
+      return UploadTicket(reason: .DECLINE_REASON_UNSPECIFIED);
+    }
+
     return UploadTicket(
       accepted: true,
       port: ticket.port,
@@ -194,6 +211,24 @@ class UploadTickets {
       ],
     );
   }
+
+  /// On the phone: tells the computer on [session] that the upload
+  /// session [sessionId] it issued won't be used, so it stops waiting for
+  /// it.
+  Future<void> cancel(Session session, String sessionId) async {
+    try {
+      await session.send(featureId, UploadTicketCancel(sessionId: sessionId));
+    } on Object catch (error) {
+      printWarning('Cancelling an upload ticket failed: ${error.runtimeType}');
+    }
+  }
+
+  /// On the computer: the device on [session] won't use the ticket it got.
+  Future<void> onCancel(Session session, UploadTicketCancel cancel) =>
+      localSend().cancelTicket(
+        cancel.sessionId,
+        deviceId: session.remoteDeviceId,
+      );
 
   Future<bool> _shortOfSpace(List<LocalSendFile> files) async {
     final read = freeBytes;
@@ -213,11 +248,18 @@ class UploadTickets {
       return false;
     }
 
-    final needed =
-        files.fold<int>(0, (total, file) => total + file.size) +
-        DropReceiver.spaceMargin;
+    final needed = files.fold<int>(
+      DropReceiver.spaceMargin,
+      (total, file) => _addCapped(total, file.size),
+    );
     return free < needed;
   }
+
+  static int _addCapped(int total, int size) =>
+      switch (total > _maxBytes - size) {
+        true => _maxBytes,
+        false => total + size,
+      };
 
   static String? _hexOf(List<int> digest) {
     if (digest.length != 32) {

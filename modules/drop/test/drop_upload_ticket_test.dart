@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:drop/drop.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:interop_localsend/interop_localsend.dart';
 import 'package:path/path.dart' as p;
+import 'package:protocol/drop.dart';
 
 import 'support/files.dart';
 import 'support/linked_devices.dart';
@@ -279,5 +282,150 @@ void main() {
       ])).refusal,
       UploadTicketRefusal.notConnected,
     );
+  });
+
+  test('the server for a ticket answers nothing but its uploads', () async {
+    await startLink();
+    final movie = await randomFile(sources, 'movie.mov', 64);
+    final answer = await link.phone.feature.requestUploadTicket('laptop-id', [
+      movie.path,
+    ]);
+    final ticket = answer.upload;
+    if (ticket == null) {
+      fail('No ticket: ${answer.refusal}');
+    }
+
+    final peer = LocalSendPeer(
+      info: LocalSendInfo(
+        alias: 'Laptop',
+        fingerprint: ticket.fingerprint,
+        port: ticket.port,
+        protocol: LocalSendDefaults.https,
+      ),
+      address: InternetAddress(ticket.host),
+      lastSeen: DateTime.now(),
+    );
+    await expectLater(client.info(peer), throwsA(isA<LocalSendException>()));
+    await expectLater(
+      client.register(
+        peer,
+        LocalSendInfo(
+          alias: 'Stranger',
+          fingerprint: strangerIdentity.fingerprint,
+        ),
+      ),
+      throwsA(isA<LocalSendException>()),
+    );
+  });
+
+  test('nothing listens until the computer said yes', () async {
+    await startLink(laptopSettings: {DropSettings.autoAccept: false});
+    final movie = await randomFile(sources, 'movie.mov', 64);
+
+    final asked = link.phone.feature.requestUploadTicket('laptop-id', [
+      movie.path,
+    ]);
+    await until(() => onLaptop()?.needsAnswer ?? false);
+    expect(link.laptop.feature.localSend.ticketPort, isNull);
+
+    link.laptop.feature.answer(onLaptop()?.id ?? '', accept: true);
+    final ticket = (await asked).upload;
+    expect(ticket?.port, link.laptop.feature.localSend.ticketPort);
+  });
+
+  test(
+    'tickets asked for at once share one server, which stops after',
+    () async {
+      await startLink();
+      final first = await randomFile(sources, 'first.bin', 64);
+      final second = await randomFile(sources, 'second.bin', 64);
+
+      final answers = await Future.wait([
+        link.phone.feature.requestUploadTicket('laptop-id', [first.path]),
+        link.phone.feature.requestUploadTicket('laptop-id', [second.path]),
+      ]);
+      final tickets = [
+        for (final answer in answers) ?answer.upload,
+      ];
+      expect(tickets, hasLength(1));
+      expect(
+        [for (final answer in answers) ?answer.refusal],
+        [UploadTicketRefusal.busy],
+      );
+
+      await upload(tickets.single, switch (answers.first.upload) {
+        null => second,
+        _ => first,
+      });
+      await until(() => onLaptop()?.status == TransferStatus.done);
+      await until(() => link.laptop.feature.localSend.ticketPort == null);
+    },
+  );
+
+  test('a ticket the phone cancels takes no uploads', () async {
+    await startLink();
+    final movie = await randomFile(sources, 'movie.mov', 64);
+    final answer = await link.phone.feature.requestUploadTicket('laptop-id', [
+      movie.path,
+    ]);
+    final ticket = answer.upload;
+    if (ticket == null) {
+      fail('No ticket: ${answer.refusal}');
+    }
+
+    await link.phone.feature.cancelUploadTicket('laptop-id', ticket.sessionId);
+
+    await until(() => onLaptop()?.status == TransferStatus.cancelled);
+    await expectLater(
+      upload(ticket, movie),
+      throwsA(isA<LocalSendException>()),
+    );
+    await until(() => link.laptop.feature.localSend.ticketPort == null);
+  });
+
+  test('a phone gone before the yes leaves no session behind', () async {
+    await startLink(laptopSettings: {DropSettings.autoAccept: false});
+    final movie = await randomFile(sources, 'movie.mov', 64);
+
+    unawaited(
+      link.phone.feature.requestUploadTicket('laptop-id', [movie.path]),
+    );
+    await until(() => onLaptop()?.needsAnswer ?? false);
+    final waiting = onLaptop()?.id ?? '';
+    link.drop();
+
+    link.laptop.feature.answer(waiting, accept: true);
+
+    await until(() => onLaptop()?.status == TransferStatus.cancelled);
+    await until(() => link.laptop.feature.localSend.ticketPort == null);
+  });
+
+  test('files with sizes nobody has get no ticket', () async {
+    await startLink();
+
+    Future<UploadTicket> ask(int size) async {
+      final session = link.phone.session;
+      if (session == null) {
+        fail('Not linked');
+      }
+
+      return session.call(
+        DropFeature.featureId,
+        UploadTicketRequest(
+          files: [
+            FileInfo(name: 'a.bin', size: Int64(size)),
+            FileInfo(name: 'b.bin', size: Int64(size)),
+          ],
+        ),
+        UploadTicket.new,
+      );
+    }
+
+    expect(
+      (await ask(UploadTickets.maxFileBytes + 1)).reason,
+      DeclineReason.DECLINE_REASON_INVALID,
+    );
+    expect((await ask(-1)).reason, DeclineReason.DECLINE_REASON_INVALID);
+    expect(onLaptop(), isNull);
   });
 }
