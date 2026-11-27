@@ -26,6 +26,8 @@ ferret-cli camera "Pixel 7"              # waits for the photo, prints where it 
 ferret-cli clipboard get                 # the last text that arrived
 ferret-cli clipboard send "hello"        # to every connected device
 ferret-cli action "Family PC" sleep
+ferret-cli lock "Family PC"              # locks its screen, no question asked
+ferret-cli media "Family PC" toggle      # play or pause; next and previous skip
 ferret-cli wake "Family PC"
 ferret-cli send report.pdf               # Ferret asks which device
 ferret-cli send report.pdf --to "Pixel 7"
@@ -325,8 +327,8 @@ The notice says where it came from: **Tests passed · MacBook**. At most 6 a min
 Ferret is a Tasker plugin.
 
 1. In a Tasker task, tap **+** → **Plugin** → **Ferret**.
-2. Pick what to do: **Send text to your devices**, **Ring a device**, **Open a link on a device**, **Run a computer action** or **Show a notice on a device**.
-3. Type the device's name, and the text, link or action. Tasker variables work: `%CLIP` sends what you copied.
+2. Pick what to do: **Send text to your devices**, **Ring a device**, **Open a link on a device**, **Run a computer action**, **Show a notice on a device**, **Lock a computer** or **Play or pause on a device**.
+3. Type the device's name, and the text, link, action, or `toggle`, `next` or `previous` for play or pause. Tasker variables work: `%CLIP` sends what you copied.
 4. Tap **Save**. That's it.
 
 Ferret starts if it isn't running. If something doesn't work, such as the computer being away, a notice says why.

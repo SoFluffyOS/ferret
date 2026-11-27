@@ -3,7 +3,7 @@
 > **TL;DR**
 >
 > 1. On your phone, open your computer in Ferret.
-> 2. Under **Power and sound**, tap **Sleep**, **Restart…**, **Shut down…** or a volume button. Your own actions are under **Your actions**.
+> 2. Under **Power and sound**, tap **Lock**, **Sleep**, **Restart…**, **Shut down…** or a volume button. Your own actions are under **Your actions**.
 > 3. The first time, click **Always allow** or **Allow once** on the computer. That's it.
 
 You're in bed. The computer in the other room is still on, playing music to nobody.
@@ -19,12 +19,13 @@ With Ferret, your phone puts it to sleep, turns the volume down, or runs that ba
 
 Open a computer in Ferret on another device. Under **Power and sound**:
 
+- 🔒 **Lock**: right away, without asking.
 - 🌙 **Sleep**
 - 🔄 **Restart…**
 - ⏻ **Shut down…**
 - 🔊 **Volume**: mute or unmute, down, up.
 
-Locking is one tap away too: **Lock MacBook Air**, under **More** at the top. See [Control](remote-input.md). Or let it lock by itself when your phone leaves: see **Lock when your phone leaves** below.
+**Lock** never asks on the computer. Anyone at the desk could lock it too, and only your password opens it again. Want it to lock by itself when your phone leaves? See **Lock when your phone leaves** below.
 
 **Restart…** and **Shut down…** ask "are you sure" on your phone first. Fair warning: once it's off, Ferret can't reach it until someone turns it on. Then the computer counts down **10 seconds** with a **Cancel** button, as a notice and on top of Ferret. Anyone sitting there can stop it.
 
@@ -90,7 +91,7 @@ Be honest with yourself about what this is: it means "left the Wi-Fi", not "left
 
 Your phone never sends a command. It sends the **id** of an action that already exists on the computer, and the computer decides. A stolen phone can't make up a new one.
 
-- **The first time** a device asks for an action, the computer asks you: "Let Pixel 7 restart this Mac?" with **Always allow**, **Allow once** and **Don't allow**. As a notice, on top of Ferret, and on the home card.
+- **The first time** a device asks for an action, the computer asks you (Lock is the one that never asks): "Let Pixel 7 restart this Mac?" with **Always allow**, **Allow once** and **Don't allow**. As a notice, on top of Ferret, and on the home card.
 - **For your own actions**, the question shows **exactly what will run**, word for word.
 - **Always allow** is per device and per action. Sleep doesn't unlock Shut down. The three volume buttons count as one.
 - **Change the command** of an action and every device asks again. They were allowed to run the old one.
@@ -108,10 +109,11 @@ On a computer, `ferret-cli` asks through the Ferret app running there:
 ```sh
 ferret-cli action "Family PC"            # lists what it offers
 ferret-cli action "Family PC" sleep
+ferret-cli lock "Family PC"                  # same as: ferret-cli action "Family PC" lock
 ferret-cli action "Family PC" "good night"   # one of its owner's own, by name or id
 ```
 
-The built-in ids are `sleep`, `restart`, `shut_down`, `mute`, `volume_up` and `volume_down`. The other computer still asks its owner the first time. `--json` prints the answer for scripts, with the exit code of your own command in `exit_code`.
+The built-in ids are `lock`, `sleep`, `restart`, `shut_down`, `mute`, `volume_up` and `volume_down`. The other computer still asks its owner the first time, except for `lock`. `--json` prints the answer for scripts, with the exit code of your own command in `exit_code`.
 
 ## 🧩 Per platform
 
