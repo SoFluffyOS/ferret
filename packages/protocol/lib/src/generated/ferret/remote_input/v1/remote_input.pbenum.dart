@@ -416,7 +416,7 @@ class LockResult extends $pb.ProtobufEnum {
   static const LockResult LOCK_RESULT_LOCKED =
       LockResult._(1, _omitEnumNames ? '' : 'LOCK_RESULT_LOCKED');
 
-  /// Its owner said no.
+  /// Its owner said no, or turned Lock off for this device in Actions.
   static const LockResult LOCK_RESULT_DENIED =
       LockResult._(2, _omitEnumNames ? '' : 'LOCK_RESULT_DENIED');
 
@@ -424,7 +424,8 @@ class LockResult extends $pb.ProtobufEnum {
   static const LockResult LOCK_RESULT_TIMEOUT =
       LockResult._(3, _omitEnumNames ? '' : 'LOCK_RESULT_TIMEOUT');
 
-  /// The computer is asking its owner about another device right now.
+  /// The computer is asking its owner about another device right now, this
+  /// device locked it in the last 10 seconds, or asked in the last 30.
   static const LockResult LOCK_RESULT_BUSY =
       LockResult._(4, _omitEnumNames ? '' : 'LOCK_RESULT_BUSY');
 
