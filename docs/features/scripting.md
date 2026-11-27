@@ -339,6 +339,8 @@ Want Tasker to react to Ferret, such as when your computer connects? Run `ferret
 
 ## 🍎 Shortcuts (iPhone)
 
+Needs iOS 16 or later.
+
 Open the **Shortcuts** app and search for Ferret:
 
 - **Send Clipboard**: to one device, or every connected one.
@@ -349,17 +351,19 @@ Open the **Shortcuts** app and search for Ferret:
 - **Lock Computer**
 - **Play or Pause on Device**
 
-Siri knows **"Send clipboard with Ferret"**, **"Ring my device with Ferret"**, **"Lock my computer with Ferret"**, **"Pause my computer with Ferret"** and **"Send my last photo with Ferret"**.
+Siri knows **"Send clipboard with Ferret"**, **"Ring my device with Ferret"**, **"Lock my computer with Ferret"**, **"Play or pause my computer with Ferret"** and **"Send my last photo with Ferret"**.
 
-**Send Clipboard**, **Ring Device**, **Open Link on Device**, **Lock Computer** and **Play or Pause on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again. Easy, right?
+**Send Clipboard**, **Ring Device**, **Open Link on Device**, **Lock Computer** and **Play or Pause on Device** run without opening Ferret. It starts in the background, connects to the device at its last address, sends, and stops again.
 
-- 🔘 **Action Button**: pick **Send Clipboard** in Settings → Action Button. Press it, and what you copied is on your computer.
-- 🎛️ **Control Center** (iOS 18): add **Send Clipboard**, **Lock Computer** or **Play or Pause** from Ferret's controls. They work from the lock screen too.
-- 🧩 **Your Computer widget** (iOS 18): your computer's name, whether it's connected, and **Send**, **Lock** and **Ring** buttons.
+- 🔘 **Action Button** (iPhone 15 Pro and later): in Settings → Action Button, swipe to **Controls** and pick Ferret's **Send Clipboard**. Press it, and what you copied is on your computer.
+- 🎛️ **Control Center** (iOS 18): add **Send Clipboard**, **Lock Computer** or **Play or Pause** from Ferret's controls. Send Clipboard opens Ferret for a moment and needs the phone unlocked. Lock Computer and Play or Pause work from the lock screen.
+- 🧩 **Your Computer widget** (iOS 18): your computer's name and whether it's connected. Small has **Send**. Medium adds **Lock** and **Ring**. There's a lock screen one too, with the name and state.
 
-iOS sometimes keeps the clipboard from an app in the background. Then Send Clipboard asks to open Ferret for a moment. Set **Settings → Ferret → Paste from Other Apps** to **Allow** so it doesn't ask before pasting.
+Sometimes iOS won't hand your clipboard to Ferret in the background. Then Shortcuts asks to open Ferret. Set **Settings → Ferret → Paste from Other Apps** to **Allow** and iOS stops asking before each paste.
 
-**Send File** and **Send Last Photo** open Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
+Something went wrong? Shortcuts and Siri say why. The widget shows it under your computer's name for a minute, such as **Not connected**.
+
+**Send File** and **Send Last Photo** open Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island on iOS 18. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
 
 ## 🔒 How it stays yours
 

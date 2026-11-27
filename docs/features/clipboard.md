@@ -51,6 +51,8 @@ Want it automatic anyway? With [Shizuku or root](../android-modes/shizuku.md), t
 
 iOS asks before an app reads your clipboard, and only while it is open. Open Ferret, tap **Send clipboard**, and allow the paste.
 
+Or skip the app: use **Send Clipboard** from Shortcuts, the Action Button, Control Center or the **Your Computer** widget. See [Shortcuts](scripting.md#-shortcuts-iphone).
+
 Tired of the **Allow Paste** question every time? Go to **Settings → Ferret → Paste from Other Apps** and pick **Allow**. Ferret shows this once, with an **Open Settings** link, the first time you send your clipboard. Ferret only reads the clipboard when you tap **Send clipboard**, never on its own.
 
 Receiving works while Ferret is open.
@@ -99,7 +101,7 @@ Each device page also has **Send clipboard**, to send to just that device. Under
 | Linux, X11 | ✅ | ✅ | KeePassXC and KDE password hint |
 | Linux, Wayland | ✅ on KDE Plasma and Sway with `wl-clipboard`. On GNOME, while Ferret's window is in front | ✅ | KeePassXC and KDE password hint |
 | Android | Tap **Send clipboard**, or on its own with Shizuku or root | ✅ | Items marked sensitive (Android 13+) |
-| iOS | Tap **Send clipboard** | While open | Concealed type |
+| iOS | Tap **Send clipboard** | While open, or from Shortcuts, a widget or a control | Concealed type |
 
 On Linux, images need `wl-clipboard` (Wayland) or `xclip` (X11). Text works without them.
 
