@@ -12,6 +12,17 @@
         }
       }
     },
+    "Actions off there": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thao tác đang tắt trên máy"
+          }
+        }
+      }
+    },
     "Connected": {
       "extractionState": "manual",
       "localizations": {
@@ -62,7 +73,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoá"
+            "value": "Khóa"
           }
         }
       }
@@ -73,7 +84,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoá máy tính"
+            "value": "Khóa máy tính"
           }
         }
       }
@@ -84,7 +95,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã khoá"
+            "value": "Đã khóa"
           }
         }
       }
@@ -95,7 +106,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoá màn hình máy tính của bạn."
+            "value": "Khóa màn hình máy tính của bạn."
           }
         }
       }
@@ -155,6 +166,17 @@
         }
       }
     },
+    "Open Ferret": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Ferret"
+          }
+        }
+      }
+    },
     "Open Ferret to send": {
       "extractionState": "manual",
       "localizations": {
@@ -173,6 +195,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghép đôi một máy tính trong Ferret."
+          }
+        }
+      }
+    },
+    "Paste not allowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cho phép dán"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tạm dừng"
           }
         }
       }
@@ -232,13 +276,13 @@
         }
       }
     },
-    "Seen %@ ago": {
+    "Seen %@": {
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thấy lần cuối %@ trước"
+            "value": "Thấy lần cuối %@"
           }
         }
       }
@@ -271,7 +315,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gửi nội dung đã sao chép, khoá hoặc đổ chuông máy."
+            "value": "Gửi nội dung đã sao chép, khóa hoặc đổ chuông máy."
           }
         }
       }
@@ -320,13 +364,13 @@
         }
       }
     },
-    "Turned off there": {
+    "Try again": {
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tắt trên máy đó"
+            "value": "Hãy thử lại"
           }
         }
       }
@@ -338,6 +382,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cập nhật Ferret trên máy đó"
+          }
+        }
+      }
+    },
+    "Waited too long. Send it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chờ quá lâu. Hãy gửi lại."
           }
         }
       }

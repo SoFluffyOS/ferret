@@ -37,6 +37,15 @@ enum UploadStaging {
     try? FileManager.default.removeItem(at: folder)
   }
 
+  /// Removes `folder` and the copies in it, if Ferret made it.
+  static func removeFolder(_ folder: URL) {
+    guard let root = root, folder.standardizedFileURL.path.hasPrefix(root.path + "/") else {
+      return
+    }
+
+    try? FileManager.default.removeItem(at: folder)
+  }
+
   /// Removes copies a day old, left by an upload that never ended.
   static func sweep() {
     guard let root = root,

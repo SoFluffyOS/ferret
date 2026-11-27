@@ -4,12 +4,14 @@ import WidgetKit
 /// What the widgets' and controls' buttons do, in the app's process. The
 /// widget extension has its own `WidgetActions`, which iOS never calls.
 enum WidgetActions {
+  /// Runs with Ferret on the screen, which opened for it: only there does
+  /// iOS hand over what you copied.
   @MainActor
   static func sendClipboard(to deviceId: String?) async {
     guard let text = UIPasteboard.general.string, !text.isEmpty else {
       var message = "Nothing copied"
       if UIPasteboard.general.hasStrings {
-        message = "Open Ferret to send"
+        message = "Paste not allowed"
       }
       record(worked: false, message: message)
       IntentLog.record(
@@ -67,14 +69,19 @@ enum WidgetActions {
     WidgetCenter.shared.reloadAllTimelines()
   }
 
+  /// A few words for the widget, which looks them up in its own strings.
   private static func messageFor(_ error: Any?) -> String {
     switch error as? String {
-    case "not_connected", "not_ready":
+    case "not_connected", "notConnected", "notLocal":
       return "Not connected"
+    case "not_ready":
+      return "Try again"
+    case "paused":
+      return "Paused"
     case "nothing_playing":
       return "Nothing playing"
     case "turned_off":
-      return "Turned off there"
+      return "Actions off there"
     case "unknown_device":
       return "Not paired"
     case "not_supported":

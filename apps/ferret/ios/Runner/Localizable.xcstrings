@@ -7,7 +7,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ đã khoá."
+            "value": "Đã khóa %@."
           }
         }
       }
@@ -78,6 +78,17 @@
         }
       }
     },
+    "Couldn't get that photo. Try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lấy được ảnh đó. Hãy thử lại."
+          }
+        }
+      }
+    },
     "Device": {
       "extractionState": "manual",
       "localizations": {
@@ -85,17 +96,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thiết bị"
-          }
-        }
-      }
-    },
-    "Done on %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xong trên %@."
           }
         }
       }
@@ -118,6 +118,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ferret chưa khởi động kịp. Hãy thử lại."
+          }
+        }
+      }
+    },
+    "Ferret is paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret đang tạm dừng."
           }
         }
       }
@@ -172,7 +183,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoá máy tính"
+            "value": "Khóa máy tính"
           }
         }
       }
@@ -183,18 +194,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khoá màn hình một máy tính của bạn."
-          }
-        }
-      }
-    },
-    "No paired device has that name.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có thiết bị đã ghép đôi nào có tên này."
+            "value": "Khóa màn hình một máy tính của bạn."
           }
         }
       }
@@ -276,6 +276,17 @@
         }
       }
     },
+    "Played or paused on %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phát hoặc tạm dừng trên %@."
+          }
+        }
+      }
+    },
     "Plays or pauses music or video on one of your devices.": {
       "extractionState": "manual",
       "localizations": {
@@ -348,7 +359,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang gửi tới %@."
+            "value": "Đang gửi đến %@."
           }
         }
       }
@@ -370,7 +381,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gửi một tệp tới một thiết bị của bạn."
+            "value": "Gửi một tệp đến một thiết bị của bạn."
           }
         }
       }
@@ -392,7 +403,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gửi nội dung bạn đã sao chép tới một thiết bị của bạn, hoặc tới mọi thiết bị đang kết nối."
+            "value": "Gửi nội dung bạn đã sao chép đến một thiết bị của bạn, hoặc đến mọi thiết bị đang kết nối."
           }
         }
       }
@@ -426,6 +437,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Có nhiều thiết bị trùng tên. Hãy chọn một."
+          }
+        }
+      }
+    },
+    "That device": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị đó"
+          }
+        }
+      }
+    },
+    "That device isn't paired any more. Open Ferret to update the list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị đó không còn được ghép đôi. Hãy mở Ferret để cập nhật danh sách."
           }
         }
       }

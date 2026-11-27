@@ -116,7 +116,7 @@ struct YourComputerView: View {
         .font(.caption)
         .foregroundStyle(.secondary)
     } else if let seenAt = computer.seenAt {
-      Text("Seen \(seenAt, style: .relative) ago")
+      Text("Seen \(seenAt.formatted(.relative(presentation: .named)))")
         .font(.caption)
         .foregroundStyle(.secondary)
     } else {
