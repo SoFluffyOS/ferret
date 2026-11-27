@@ -788,6 +788,10 @@ class FerretEngine implements FeatureHost {
     }
 
     if (_dialing[expectedDeviceId] case final inFlight?) {
+      if (inFlight.address != (host, port)) {
+        inFlight.next = (host, port);
+      }
+
       return inFlight.done;
     }
 
