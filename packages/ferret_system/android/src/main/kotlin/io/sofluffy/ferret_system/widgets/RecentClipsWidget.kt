@@ -41,7 +41,7 @@ import io.sofluffy.ferret_system.WidgetClipMessage
 /**
  * The last clips that arrived from your other devices, one line each. Tap
  * one to put it on this phone's clipboard. Private clips and one-time codes
- * never get here.
+ * never get here, and no clip shows while Ferret is paused.
  */
 class RecentClipsWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -51,7 +51,7 @@ class RecentClipsWidget : GlanceAppWidget() {
         provideContent {
             val current by state.collectAsState()
             FerretWidgetTheme {
-                RecentClips(current.clips)
+                RecentClips(current.shownClips, current.paused)
             }
         }
     }
@@ -62,7 +62,7 @@ class RecentClipsReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun RecentClips(clips: List<WidgetClipMessage>) {
+private fun RecentClips(clips: List<WidgetClipMessage>, paused: Boolean) {
     val context = LocalContext.current
     val title = context.getString(R.string.ferret_system_widget_recent_clips_name)
     Scaffold(
@@ -77,8 +77,12 @@ private fun RecentClips(clips: List<WidgetClipMessage>) {
         modifier = GlanceModifier.fillMaxSize(),
     ) {
         if (clips.isEmpty()) {
+            val empty = when (paused) {
+                true -> R.string.ferret_system_tile_paused
+                false -> R.string.ferret_system_widget_recent_clips_empty
+            }
             Text(
-                text = context.getString(R.string.ferret_system_widget_recent_clips_empty),
+                text = context.getString(empty),
                 style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 14.sp),
                 modifier = GlanceModifier.fillMaxWidth().padding(bottom = 12.dp),
             )

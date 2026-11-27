@@ -44,6 +44,18 @@ enum LocalNetworkAccess {
   blocked,
 }
 
+/// How putting a clip from the Recent clips widget on the clipboard went.
+enum ClipCopyResult {
+  copied,
+
+  /// Ferret no longer has it, such as after it restarted.
+  gone,
+
+  /// Ferret couldn't answer, such as while it isn't running, or the
+  /// clipboard didn't take it: the clip may still be there.
+  unavailable,
+}
+
 /// Something the user asked for from outside the app, such as the Quick
 /// Settings tile or a notification action.
 class SystemActionMessage {
@@ -146,6 +158,10 @@ abstract class SystemHostApi {
   /// only, like the history they come from.
   void updateWidgets(WidgetSnapshotMessage snapshot);
 
+  /// A request a home screen widget made was answered, so the service
+  /// that kept Ferret running for it may stop.
+  void widgetRequestDone();
+
   void setPause(PauseMessage pause);
 
   PauseMessage pauseState();
@@ -225,7 +241,7 @@ abstract class SystemFlutterApi {
   void onScreenSessionChanged(bool active);
 
   /// A clip in the Recent clips widget was tapped: puts the clip with [id]
-  /// on the clipboard. False when it is gone.
+  /// on the clipboard.
   @async
-  bool copyClip(String id);
+  ClipCopyResult copyClip(String id);
 }

@@ -7,6 +7,7 @@
     android:minHeight="110dp"
     android:minResizeWidth="180dp"
     android:minResizeHeight="110dp"
+    android:previewImage="@drawable/ferret_system_widget_recent_clips_preview_image"
     android:previewLayout="@layout/ferret_system_widget_recent_clips_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"

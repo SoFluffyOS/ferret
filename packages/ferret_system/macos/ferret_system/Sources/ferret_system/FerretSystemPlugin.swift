@@ -153,6 +153,8 @@ public class FerretSystemPlugin: NSObject, FlutterPlugin, SystemHostApi {
 
     func updateWidgets(snapshot: WidgetSnapshotMessage) throws {}
 
+    func widgetRequestDone() throws {}
+
     func setPause(pause: PauseMessage) throws {}
 
     func pauseState() throws -> PauseMessage { PauseMessage(paused: false) }

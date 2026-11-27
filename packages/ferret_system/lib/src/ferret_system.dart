@@ -62,8 +62,8 @@ class FerretSystem implements SystemFlutterApi {
   bool _actionsListening = false;
 
   /// Puts the clip with the given id back on the clipboard when someone
-  /// taps it in the Recent clips widget, and says whether it could.
-  Future<bool> Function(String id)? clipCopier;
+  /// taps it in the Recent clips widget, and says how that went.
+  Future<ClipCopyResult> Function(String id)? clipCopier;
 
   bool get isAndroid => platform == .android;
 
@@ -129,6 +129,10 @@ class FerretSystem implements SystemFlutterApi {
   /// Shows [snapshot] in Android's home screen widgets.
   Future<void> updateHomeWidgets(HomeWidgetSnapshot snapshot) =>
       _android(() => _api.updateWidgets(_widgetMessage(snapshot)));
+
+  /// Tells Android a request from a home screen widget was answered, so
+  /// the service it started to keep Ferret running may stop.
+  Future<void> widgetRequestDone() => _android(_api.widgetRequestDone);
 
   /// Shows a pause chosen in the app in the notification and the tile, and
   /// makes sure it ends on time even if the app was stopped meanwhile.
@@ -248,10 +252,10 @@ class FerretSystem implements SystemFlutterApi {
       _pauseChanges.add(_pauseFrom(pause));
 
   @override
-  Future<bool> copyClip(String id) async {
+  Future<ClipCopyResult> copyClip(String id) async {
     final copier = clipCopier;
     if (copier == null) {
-      return false;
+      return .unavailable;
     }
 
     return copier(id);

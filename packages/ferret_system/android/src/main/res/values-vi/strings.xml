@@ -30,7 +30,7 @@
     <string name="ferret_system_tasker_run_action">Chạy một thao tác trên máy tính</string>
     <string name="ferret_system_tasker_notify">Hiện thông báo trên một thiết bị</string>
     <string name="ferret_system_tasker_lock">Khóa một máy tính</string>
-    <string name="ferret_system_tasker_media">Phát hoặc tạm dừng trên một thiết bị</string>
+    <string name="ferret_system_tasker_media">Phát, tạm dừng hoặc chuyển bài trên một thiết bị</string>
     <string name="ferret_system_tasker_device">Thiết bị</string>
     <string name="ferret_system_tasker_device_hint">Tên của nó, ví dụ MacBook</string>
     <string name="ferret_system_tasker_device_needed">Hãy nhập tên thiết bị</string>
@@ -44,14 +44,16 @@
     <string name="ferret_system_tasker_note">Để trống Thiết bị để gửi văn bản đến mọi thiết bị đang kết nối. Ferret sẽ tự khởi động nếu chưa chạy.</string>
     <string name="ferret_system_tasker_save">Lưu</string>
     <string name="ferret_system_widget_recent_clips_name">Mục đã chép gần đây</string>
-    <string name="ferret_system_widget_recent_clips_description">Những gì bạn sao chép trên các thiết bị khác. Nhấn vào một mục để chép vào đây.</string>
+    <string name="ferret_system_widget_recent_clips_description">Những gì bạn sao chép trên các thiết bị khác. Nhấn một mục để chép vào điện thoại này.</string>
     <string name="ferret_system_widget_recent_clips_empty">Mục bạn chép trên các thiết bị khác sẽ hiện ở đây.</string>
     <string name="ferret_system_widget_copy_clip">Sao chép %1$s, từ %2$s</string>
     <string name="ferret_system_widget_copied">Đã sao chép</string>
     <string name="ferret_system_widget_clip_gone">Mục này không còn nữa</string>
+    <string name="ferret_system_widget_open_ferret">Mở Ferret rồi thử lại</string>
+    <string name="ferret_system_widget_working">Đang kết nối với máy tính…</string>
     <string name="ferret_system_widget_preview_clip">Danh sách mua sắm: sữa, trứng, cà phê</string>
     <string name="ferret_system_widget_computer_name">Máy tính của bạn</string>
-    <string name="ferret_system_widget_computer_description">Gửi bảng nhớ tạm sang máy tính, hoặc cho nó đổ chuông.</string>
+    <string name="ferret_system_widget_computer_description">Gửi bảng nhớ tạm đến máy tính, hoặc đổ chuông máy.</string>
     <string name="ferret_system_widget_no_computer">Ghép đôi một máy tính trong Ferret.</string>
     <string name="ferret_system_widget_connected">Đã kết nối</string>
     <string name="ferret_system_widget_seen">Thấy lần cuối %1$s</string>

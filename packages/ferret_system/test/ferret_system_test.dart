@@ -134,16 +134,26 @@ void main() {
     });
 
     test('a tapped clip is copied by whoever handles it', () async {
-      expect(await system.copyClip('c1'), isFalse);
+      expect(await system.copyClip('c1'), ClipCopyResult.unavailable);
 
       final asked = <String>[];
       system.clipCopier = (id) async {
         asked.add(id);
-        return true;
+        return switch (id) {
+          'c1' => .copied,
+          _ => .gone,
+        };
       };
 
-      expect(await system.copyClip('c1'), isTrue);
-      expect(asked, ['c1']);
+      expect(await system.copyClip('c1'), ClipCopyResult.copied);
+      expect(await system.copyClip('old'), ClipCopyResult.gone);
+      expect(asked, ['c1', 'old']);
+    });
+
+    test('a widget request that was answered is passed on', () async {
+      await system.widgetRequestDone();
+
+      expect(api.calls, contains('widgetRequestDone'));
     });
   });
 
@@ -156,6 +166,7 @@ void main() {
       await system.updateStatus(['Laptop']);
       await system.acquireMulticastLock();
       await system.updateHomeWidgets(HomeWidgetSnapshot.empty);
+      await system.widgetRequestDone();
 
       expect(api.calls, isEmpty);
       expect(api.widgets, isNull);
@@ -238,6 +249,9 @@ class _FakeApi extends SystemHostApi {
   @override
   Future<void> updateWidgets(WidgetSnapshotMessage snapshot) async =>
       widgets = snapshot;
+
+  @override
+  Future<void> widgetRequestDone() async => calls.add('widgetRequestDone');
 
   @override
   Future<List<int>> recentServiceStops() async => stops;

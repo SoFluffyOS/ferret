@@ -262,6 +262,26 @@ enum class LocalNetworkAccess(val raw: Int) {
   }
 }
 
+/** How putting a clip from the Recent clips widget on the clipboard went. */
+enum class ClipCopyResult(val raw: Int) {
+  COPIED(0),
+  /** Ferret no longer has it, such as after it restarted. */
+  GONE(1),
+  /**
+   * Ferret couldn't answer, such as while it isn't running, or the
+   * clipboard didn't take it: the clip may still be there.
+   */
+  UNAVAILABLE(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ClipCopyResult? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /**
  * Something the user asked for from outside the app, such as the Quick
  * Settings tile or a notification action.
@@ -537,26 +557,31 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         }
       }
       132.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          SystemActionMessage.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          ClipCopyResult.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PauseMessage.fromList(it)
+          SystemActionMessage.fromList(it)
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          WidgetDeviceMessage.fromList(it)
+          PauseMessage.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          WidgetClipMessage.fromList(it)
+          WidgetDeviceMessage.fromList(it)
         }
       }
       136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          WidgetClipMessage.fromList(it)
+        }
+      }
+      137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           WidgetSnapshotMessage.fromList(it)
         }
@@ -578,24 +603,28 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.raw.toLong())
       }
-      is SystemActionMessage -> {
+      is ClipCopyResult -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is PauseMessage -> {
+      is SystemActionMessage -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is WidgetDeviceMessage -> {
+      is PauseMessage -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is WidgetClipMessage -> {
+      is WidgetDeviceMessage -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is WidgetSnapshotMessage -> {
+      is WidgetClipMessage -> {
         stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is WidgetSnapshotMessage -> {
+        stream.write(137)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -629,6 +658,11 @@ interface SystemHostApi {
    * only, like the history they come from.
    */
   fun updateWidgets(snapshot: WidgetSnapshotMessage)
+  /**
+   * A request a home screen widget made was answered, so the service
+   * that kept Ferret running for it may stop.
+   */
+  fun widgetRequestDone()
   fun setPause(pause: PauseMessage)
   fun pauseState(): PauseMessage
   fun isIgnoringBatteryOptimizations(): Boolean
@@ -871,6 +905,22 @@ interface SystemHostApi {
             val snapshotArg = args[0] as WidgetSnapshotMessage
             val wrapped: List<Any?> = try {
               api.updateWidgets(snapshotArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_system.SystemHostApi.widgetRequestDone$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.widgetRequestDone()
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -1274,9 +1324,9 @@ class SystemFlutterApi(private val binaryMessenger: BinaryMessenger, private val
   }
   /**
    * A clip in the Recent clips widget was tapped: puts the clip with [id]
-   * on the clipboard. False when it is gone.
+   * on the clipboard.
    */
-  suspend fun copyClip(idArg: String): Boolean
+  suspend fun copyClip(idArg: String): ClipCopyResult
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
@@ -1289,7 +1339,7 @@ class SystemFlutterApi(private val binaryMessenger: BinaryMessenger, private val
           } else if (it[0] == null) {
             continuation.resumeWithException(FlutterError("null-error", "Flutter api returned null value for non-null return value.", ""))
           } else {
-            val output = it[0] as Boolean
+            val output = it[0] as ClipCopyResult
             continuation.resume(output)
           }
         } else {

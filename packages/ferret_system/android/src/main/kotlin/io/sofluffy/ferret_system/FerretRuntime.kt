@@ -31,8 +31,8 @@ object FerretRuntime {
         /** Time to look for the user's devices again. */
         fun onReconnectDue()
 
-        /** Puts the clip with [id] on the clipboard; false when it is gone. */
-        suspend fun copyClip(id: String): Boolean
+        /** Puts the clip with [id] on the clipboard. */
+        suspend fun copyClip(id: String): ClipCopyResult
     }
 
     private const val MAX_QUEUED_ACTIONS = 8
@@ -41,6 +41,10 @@ object FerretRuntime {
     private val main = Handler(Looper.getMainLooper())
     private val queuedActions = ArrayDeque<SystemActionMessage>()
     private var listener: Listener? = null
+
+    /** Whether one of Ferret's screens is attached to the engine right now. */
+    @Volatile
+    var activityShowing = false
 
     /** Names of the devices connected right now, as Dart last reported them. */
     var connectedDevices: List<String> = emptyList()
@@ -103,13 +107,14 @@ object FerretRuntime {
 
     /**
      * Asks Dart to put a clip from its history on the clipboard. Without a
-     * running Dart there is no history, so the clip is gone.
+     * running Dart, or without an answer in time, nobody can tell whether
+     * the clip is still there: [ClipCopyResult.UNAVAILABLE].
      */
-    suspend fun copyClip(id: String): Boolean = withContext(Dispatchers.Main) {
-        val current = listener ?: return@withContext false
+    suspend fun copyClip(id: String): ClipCopyResult = withContext(Dispatchers.Main) {
+        val current = listener ?: return@withContext ClipCopyResult.UNAVAILABLE
         withTimeoutOrNull(COPY_TIMEOUT_MS) {
-            runCatching { current.copyClip(id) }.getOrDefault(false)
-        } ?: false
+            runCatching { current.copyClip(id) }.getOrDefault(ClipCopyResult.UNAVAILABLE)
+        } ?: ClipCopyResult.UNAVAILABLE
     }
 
     fun reconnectDue() {

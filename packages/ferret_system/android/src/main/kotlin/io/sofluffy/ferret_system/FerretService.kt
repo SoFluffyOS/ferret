@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import io.sofluffy.ferret_system.widgets.HomeWidgets
 
 /**
  * Keeps the process, and with it the Flutter engine, alive while the app is
@@ -51,6 +52,7 @@ class FerretService : Service() {
             running = null
         }
         ReconnectAlarm.update(this)
+        HomeWidgets.clipSourceMayEnd(this)
         super.onDestroy()
     }
 

@@ -50,14 +50,25 @@ object TaskerRequest {
         )
     }
 
+    /** Who made a request with [command]. Tasker's own requests name none. */
+    const val SOURCE_WIDGET = "widget"
+
     /**
-     * The same request made inside Ferret, such as by a home screen widget,
-     * which needs no secret.
+     * The same request made by a home screen widget, which needs no secret.
+     * [deviceName] is what the widget calls the device, for a notice when it
+     * can't be reached.
      */
-    fun command(command: String, device: String, value: String = ""): SystemActionMessage =
+    fun command(command: String, device: String, deviceName: String, value: String = ""): SystemActionMessage =
         SystemActionMessage(
             id = ACTION_ID,
-            data = mapOf("command" to command, "device" to device, "value" to value, "body" to ""),
+            data = mapOf(
+                "command" to command,
+                "device" to device,
+                "value" to value,
+                "body" to "",
+                "source" to SOURCE_WIDGET,
+                "device_name" to deviceName,
+            ),
         )
 
     private fun sameSecret(given: String, secret: String): Boolean =

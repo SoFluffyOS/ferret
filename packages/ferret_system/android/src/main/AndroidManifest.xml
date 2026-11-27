@@ -16,6 +16,11 @@
             android:foregroundServiceType="connectedDevice" />
 
         <service
+            android:name="io.sofluffy.ferret_system.widgets.WidgetRequestService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|shortService" />
+
+        <service
             android:name="io.sofluffy.ferret_system.FerretTileService"
             android:exported="true"
             android:icon="@drawable/ferret_system_status"

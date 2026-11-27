@@ -68,10 +68,22 @@ internal class TaskerRequestTest {
 
     @Test
     fun aWidgetMakesTheSameRequestWithoutTheSecret() {
-        val action = TaskerRequest.command("ring", "mac-id")
+        val action = TaskerRequest.command("ring", "mac-id", "MacBook")
 
         assertEquals("script.run", action.id)
         assertEquals("ring", action.data["command"])
         assertEquals("mac-id", action.data["device"])
+        assertEquals("widget", action.data["source"])
+        assertEquals("MacBook", action.data["device_name"])
+    }
+
+    @Test
+    fun taskerCanNotClaimToBeAWidget() {
+        val action = TaskerRequest.toAction(
+            values(TaskerRequest.KEY_DEVICE to "Mac") + ("source" to "widget"),
+            secret,
+        )
+
+        assertNull(action?.data?.get("source"))
     }
 }

@@ -221,6 +221,16 @@ enum LocalNetworkAccess: Int, CaseIterable {
   case blocked = 3
 }
 
+/// How putting a clip from the Recent clips widget on the clipboard went.
+enum ClipCopyResult: Int, CaseIterable {
+  case copied = 0
+  /// Ferret no longer has it, such as after it restarted.
+  case gone = 1
+  /// Ferret couldn't answer, such as while it isn't running, or the
+  /// clipboard didn't take it: the clip may still be there.
+  case unavailable = 2
+}
+
 /// Something the user asked for from outside the app, such as the Quick
 /// Settings tile or a notification action.
 ///
@@ -489,14 +499,20 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 132:
-      return SystemActionMessage.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return ClipCopyResult(rawValue: enumResultAsInt)
+      }
+      return nil
     case 133:
-      return PauseMessage.fromList(self.readValue() as! [Any?])
+      return SystemActionMessage.fromList(self.readValue() as! [Any?])
     case 134:
-      return WidgetDeviceMessage.fromList(self.readValue() as! [Any?])
+      return PauseMessage.fromList(self.readValue() as! [Any?])
     case 135:
-      return WidgetClipMessage.fromList(self.readValue() as! [Any?])
+      return WidgetDeviceMessage.fromList(self.readValue() as! [Any?])
     case 136:
+      return WidgetClipMessage.fromList(self.readValue() as! [Any?])
+    case 137:
       return WidgetSnapshotMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -515,20 +531,23 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? LocalNetworkAccess {
       super.writeByte(131)
       super.writeValue(value.rawValue)
-    } else if let value = value as? SystemActionMessage {
+    } else if let value = value as? ClipCopyResult {
       super.writeByte(132)
-      super.writeValue(value.toList())
-    } else if let value = value as? PauseMessage {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? SystemActionMessage {
       super.writeByte(133)
       super.writeValue(value.toList())
-    } else if let value = value as? WidgetDeviceMessage {
+    } else if let value = value as? PauseMessage {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? WidgetClipMessage {
+    } else if let value = value as? WidgetDeviceMessage {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? WidgetSnapshotMessage {
+    } else if let value = value as? WidgetClipMessage {
       super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? WidgetSnapshotMessage {
+      super.writeByte(137)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -572,6 +591,9 @@ protocol SystemHostApi {
   /// Shows [snapshot] in the home screen widgets. Clips stay in memory
   /// only, like the history they come from.
   func updateWidgets(snapshot: WidgetSnapshotMessage) throws
+  /// A request a home screen widget made was answered, so the service
+  /// that kept Ferret running for it may stop.
+  func widgetRequestDone() throws
   func setPause(pause: PauseMessage) throws
   func pauseState() throws -> PauseMessage
   func isIgnoringBatteryOptimizations() throws -> Bool
@@ -780,6 +802,21 @@ class SystemHostApiSetup {
       }
     } else {
       updateWidgetsChannel.setMessageHandler(nil)
+    }
+    /// A request a home screen widget made was answered, so the service
+    /// that kept Ferret running for it may stop.
+    let widgetRequestDoneChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.widgetRequestDone\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      widgetRequestDoneChannel.setMessageHandler { _, reply in
+        do {
+          try api.widgetRequestDone()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      widgetRequestDoneChannel.setMessageHandler(nil)
     }
     let setPauseChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.setPause\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -1076,8 +1113,8 @@ protocol SystemFlutterApiProtocol {
   /// screen or gave it back.
   @MainActor func onScreenSessionChanged(active activeArg: Bool) async throws
   /// A clip in the Recent clips widget was tapped: puts the clip with [id]
-  /// on the clipboard. False when it is gone.
-  @MainActor func copyClip(id idArg: String) async throws -> Bool
+  /// on the clipboard.
+  @MainActor func copyClip(id idArg: String) async throws -> ClipCopyResult
 }
 class SystemFlutterApi: SystemFlutterApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -1173,8 +1210,8 @@ class SystemFlutterApi: SystemFlutterApiProtocol {
     }
   }
   /// A clip in the Recent clips widget was tapped: puts the clip with [id]
-  /// on the clipboard. False when it is gone.
-  @MainActor func copyClip(id idArg: String) async throws -> Bool {
+  /// on the clipboard.
+  @MainActor func copyClip(id idArg: String) async throws -> ClipCopyResult {
     return try await withCheckedThrowingContinuation { continuation in
       let channelName: String = "dev.flutter.pigeon.ferret_system.SystemFlutterApi.copyClip\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
@@ -1191,7 +1228,7 @@ class SystemFlutterApi: SystemFlutterApiProtocol {
         } else if MessagesPigeonInternal.isNullish(listResponse[0]) {
           continuation.resume(throwing: PigeonError(code: "null-error", message: "Flutter api returned null value for non-null return value.", details: ""))
         } else {
-          let result = listResponse[0] as! Bool
+          let result = listResponse[0] as! ClipCopyResult
           continuation.resume(returning: result)
         }
       }

@@ -15,13 +15,12 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
-import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartService
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.components.FilledButton
@@ -48,8 +47,8 @@ import io.sofluffy.ferret_system.WidgetDeviceMessage
 
 /**
  * Your computer at a glance: its name, whether it's connected, and buttons
- * to send it what you copied or ring it. A connected computer goes first,
- * then the one seen last.
+ * to send it what you copied or ring it, on one row. A connected computer
+ * goes first, then the one seen last.
  */
 class YourComputerWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
@@ -69,20 +68,15 @@ class YourComputerReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = YourComputerWidget()
 }
 
-/** Below this height the widget is one row: 4×1. */
-private val tallHeight = 100.dp
-
-/** Below this width Send loses its label, as at 2×2. */
-private val wideWidth = 220.dp
+/** Below this width Send loses its label and the laptop its icon. */
+private val wideWidth = 280.dp
 
 @Composable
 private fun YourComputer(state: HomeWidgetState) {
     val context = LocalContext.current
     val open = openFerret(context)
     val computer = state.computer
-    val size = LocalSize.current
-    val tall = size.height >= tallHeight
-    val labelled = size.width >= wideWidth
+    val labelled = LocalSize.current.width >= wideWidth
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = GlanceModifier
@@ -90,7 +84,7 @@ private fun YourComputer(state: HomeWidgetState) {
             .appWidgetBackground()
             .cornerRadius(android.R.dimen.system_app_widget_background_radius)
             .background(GlanceTheme.colors.widgetBackground)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         if (computer == null) {
             Text(
@@ -102,25 +96,12 @@ private fun YourComputer(state: HomeWidgetState) {
         }
 
         val status = WidgetText.stateOf(context, computer, state.paused, System.currentTimeMillis())
-        if (tall) {
-            Column(modifier = GlanceModifier.fillMaxSize()) {
-                Heading(computer, status, open)
-                Spacer(modifier = GlanceModifier.defaultWeight())
-                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    SendButton(context, computer, labelled, GlanceModifier.defaultWeight())
-                    Spacer(modifier = GlanceModifier.width(8.dp))
-                    RingButton(context, computer)
-                }
-            }
-            return@Box
-        }
-
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = GlanceModifier.defaultWeight()) {
-                Heading(computer, status, open)
+                Heading(computer, status, open, labelled)
             }
             Spacer(modifier = GlanceModifier.width(8.dp))
-            SendButton(context, computer, labelled, GlanceModifier)
+            SendButton(context, computer, labelled)
             Spacer(modifier = GlanceModifier.width(8.dp))
             RingButton(context, computer)
         }
@@ -128,18 +109,20 @@ private fun YourComputer(state: HomeWidgetState) {
 }
 
 @Composable
-private fun Heading(computer: WidgetDeviceMessage, status: String, open: Action?) {
+private fun Heading(computer: WidgetDeviceMessage, status: String, open: Action?, withIcon: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = open?.let { GlanceModifier.clickable(it) } ?: GlanceModifier,
     ) {
-        Image(
-            provider = ImageProvider(R.drawable.ferret_system_widget_laptop),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
-            modifier = GlanceModifier.size(24.dp),
-        )
-        Spacer(modifier = GlanceModifier.width(12.dp))
+        if (withIcon) {
+            Image(
+                provider = ImageProvider(R.drawable.ferret_system_widget_laptop),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),
+                modifier = GlanceModifier.size(24.dp),
+            )
+            Spacer(modifier = GlanceModifier.width(12.dp))
+        }
         Column {
             Text(
                 text = computer.name,
@@ -161,15 +144,14 @@ private fun Heading(computer: WidgetDeviceMessage, status: String, open: Action?
 }
 
 @Composable
-private fun SendButton(context: Context, computer: WidgetDeviceMessage, labelled: Boolean, modifier: GlanceModifier) {
-    val send = actionStartActivity(ClipboardActivity.intent(context, "widget", computer.id))
+private fun SendButton(context: Context, computer: WidgetDeviceMessage, labelled: Boolean) {
+    val send = actionStartActivity(ClipboardActivity.intent(context, "widget", computer.id, computer.name))
     val icon = ImageProvider(R.drawable.ferret_system_widget_clipboard)
     if (labelled) {
         FilledButton(
             text = context.getString(R.string.ferret_system_widget_send),
             onClick = send,
             icon = icon,
-            modifier = modifier,
         )
         return
     }
@@ -186,7 +168,10 @@ private fun RingButton(context: Context, computer: WidgetDeviceMessage) {
     CircleIconButton(
         imageProvider = ImageProvider(R.drawable.ferret_system_widget_ring),
         contentDescription = context.getString(R.string.ferret_system_widget_ring),
-        onClick = actionRunCallback<RingAction>(actionParametersOf(RingAction.deviceId to computer.id)),
+        onClick = actionStartService(
+            WidgetRequestService.ringIntent(context, computer.id, computer.name),
+            isForegroundService = true,
+        ),
         backgroundColor = GlanceTheme.colors.secondaryContainer,
         contentColor = GlanceTheme.colors.onSecondaryContainer,
     )

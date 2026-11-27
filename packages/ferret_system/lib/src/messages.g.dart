@@ -140,6 +140,16 @@ enum LocalNetworkAccess {
   blocked;
 }
 
+/// How putting a clip from the Recent clips widget on the clipboard went.
+enum ClipCopyResult {
+  copied,
+  /// Ferret no longer has it, such as after it restarted.
+  gone,
+  /// Ferret couldn't answer, such as while it isn't running, or the
+  /// clipboard didn't take it: the clip may still be there.
+  unavailable;
+}
+
 /// Something the user asked for from outside the app, such as the Quick
 /// Settings tile or a notification action.
 class SystemActionMessage {
@@ -448,20 +458,23 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is LocalNetworkAccess) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is SystemActionMessage) {
+    }    else if (value is ClipCopyResult) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    }    else if (value is PauseMessage) {
+      writeValue(buffer, value.index);
+    }    else if (value is SystemActionMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is WidgetDeviceMessage) {
+    }    else if (value is PauseMessage) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is WidgetClipMessage) {
+    }    else if (value is WidgetDeviceMessage) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    }    else if (value is WidgetSnapshotMessage) {
+    }    else if (value is WidgetClipMessage) {
       buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    }    else if (value is WidgetSnapshotMessage) {
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -481,14 +494,17 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : LocalNetworkAccess.values[value];
       case 132:
-        return SystemActionMessage.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ClipCopyResult.values[value];
       case 133:
-        return PauseMessage.decode(readValue(buffer)!);
+        return SystemActionMessage.decode(readValue(buffer)!);
       case 134:
-        return WidgetDeviceMessage.decode(readValue(buffer)!);
+        return PauseMessage.decode(readValue(buffer)!);
       case 135:
-        return WidgetClipMessage.decode(readValue(buffer)!);
+        return WidgetDeviceMessage.decode(readValue(buffer)!);
       case 136:
+        return WidgetClipMessage.decode(readValue(buffer)!);
+      case 137:
         return WidgetSnapshotMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -701,6 +717,25 @@ class SystemHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[snapshot]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// A request a home screen widget made was answered, so the service
+  /// that kept Ferret running for it may stop.
+  Future<void> widgetRequestDone() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_system.SystemHostApi.widgetRequestDone$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -1089,8 +1124,8 @@ abstract class SystemFlutterApi {
   void onScreenSessionChanged(bool active);
 
   /// A clip in the Recent clips widget was tapped: puts the clip with [id]
-  /// on the clipboard. False when it is gone.
-  Future<bool> copyClip(String id);
+  /// on the clipboard.
+  Future<ClipCopyResult> copyClip(String id);
 
   static void setUp(SystemFlutterApi? api, {
     BinaryMessenger? binaryMessenger, 
@@ -1193,7 +1228,7 @@ abstract class SystemFlutterApi {
           final List<Object?> args = message! as List<Object?>;
           final String arg_id = args[0]! as String;
           try {
-            final bool output = await api.copyClip(arg_id);
+            final ClipCopyResult output = await api.copyClip(arg_id);
             return wrapResponse(result: output);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

@@ -16,6 +16,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import io.sofluffy.ferret_system.widgets.HomeWidgets
+import io.sofluffy.ferret_system.widgets.WidgetRequestService
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,7 @@ class FerretSystemPlugin :
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         SystemHostApi.setUp(binding.binaryMessenger, null)
         FerretRuntime.clearListener(this)
+        context?.let(HomeWidgets::clipSourceGone)
         networkWatcher?.stop()
         networkWatcher = null
         releaseMulticastLock()
@@ -65,6 +67,8 @@ class FerretSystemPlugin :
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activityBinding = binding
         binding.addRequestPermissionsResultListener(this)
+        FerretRuntime.activityShowing = true
+        context?.let(HomeWidgets::showClips)
     }
 
     override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
@@ -74,6 +78,7 @@ class FerretSystemPlugin :
     override fun onDetachedFromActivity() {
         activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = null
+        FerretRuntime.activityShowing = false
         permissionResult?.invoke(false)
         permissionResult = null
     }
@@ -145,6 +150,10 @@ class FerretSystemPlugin :
     override fun updateWidgets(snapshot: WidgetSnapshotMessage) {
         val appContext = context ?: return
         HomeWidgets.update(appContext, snapshot)
+    }
+
+    override fun widgetRequestDone() {
+        WidgetRequestService.done()
     }
 
     override fun setPause(pause: PauseMessage) {
@@ -342,8 +351,8 @@ class FerretSystemPlugin :
         scope.launch { runCatching { flutterApi?.onPauseChanged(pause) } }
     }
 
-    override suspend fun copyClip(id: String): Boolean {
-        val api = flutterApi ?: return false
+    override suspend fun copyClip(id: String): ClipCopyResult {
+        val api = flutterApi ?: return ClipCopyResult.UNAVAILABLE
         return api.copyClip(id)
     }
 
