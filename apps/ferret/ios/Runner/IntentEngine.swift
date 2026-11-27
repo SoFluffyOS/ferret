@@ -5,30 +5,43 @@ import UIKit
 /// Control Center control that runs while Ferret is closed.
 ///
 /// It runs `intentMain` (`lib/intent_main.dart`): Ferret's engine with only
-/// the features a request needs, dialing paired devices at their last
-/// address. Requests reach it through `ShortcutsBridge`, and it stops a
-/// moment after the last answer, so nothing stays connected in the
-/// background.
+/// the features a request needs. Requests reach it through
+/// `ShortcutsBridge`, and it stops a moment after the last answer, so
+/// nothing stays connected in the background.
+///
+/// Only one engine holds Ferret's settings and keys at a time: a new one
+/// waits until the last has shut down, and the app's own engine waits
+/// (`whenStopped`) until this one is gone.
 final class IntentEngine {
   static let shared = IntentEngine()
 
   private static let linger: TimeInterval = 2
   private static let shutdownPatience: TimeInterval = 3
+  private static let readyPatience: TimeInterval = 10
 
   private var engine: FlutterEngine?
   private var control: FlutterMethodChannel?
   private var stopping: DispatchWorkItem?
+  private var readyTimeout: DispatchWorkItem?
+  private var finishShutdown: (() -> Void)?
+  private var stoppedWaiters: [() -> Void] = []
   private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
   var isRunning: Bool {
     return engine != nil
   }
 
-  /// Starts the engine unless it runs already. Main thread only.
+  private var isShuttingDown: Bool {
+    return finishShutdown != nil
+  }
+
+  /// Starts the engine unless it runs already. While the last one still
+  /// shuts down, `ShortcutsBridge` starts a new one once it's gone. Main
+  /// thread only.
   func start() {
     stopping?.cancel()
     stopping = nil
-    guard engine == nil else { return }
+    guard engine == nil, !isShuttingDown else { return }
 
     let engine = FlutterEngine(name: "intents", project: nil, allowHeadlessExecution: true)
     guard engine.run(withEntrypoint: "intentMain", libraryURI: "package:ferret/intent_main.dart")
@@ -48,6 +61,24 @@ final class IntentEngine {
     control = FlutterMethodChannel(
       name: ShortcutsBridge.channelName, binaryMessenger: registrar.messenger())
     ShortcutsBridge.shared.attach(messenger: registrar.messenger(), headless: true)
+    waitForReady()
+  }
+
+  /// Dart said it's ready.
+  func markReady() {
+    readyTimeout?.cancel()
+    readyTimeout = nil
+  }
+
+  /// Calls `done` once no engine runs or shuts down here: right away when
+  /// none does.
+  func whenStopped(_ done: @escaping () -> Void) {
+    guard engine != nil || isShuttingDown else {
+      done()
+      return
+    }
+
+    stoppedWaiters.append(done)
   }
 
   /// Stops the engine after a short wait, unless another request comes.
@@ -66,26 +97,28 @@ final class IntentEngine {
   }
 
   /// Asks Dart to say goodbye to the connected devices, then stops.
+  /// Requests the engine was still answering get `not_ready`.
   func stop() {
     stopping?.cancel()
     stopping = nil
-    guard let engine = engine else {
-      endBackgroundTask()
-      return
-    }
+    readyTimeout?.cancel()
+    readyTimeout = nil
+    guard let engine = engine else { return }
 
     self.engine = nil
     let control = self.control
     self.control = nil
-    ShortcutsBridge.shared.detachHeadless()
+    beginBackgroundTask()
 
     var finished = false
     let finish = { [weak self] in
       guard !finished else { return }
       finished = true
       engine.destroyContext()
-      self?.endBackgroundTask()
+      self?.didStop()
     }
+    finishShutdown = finish
+    ShortcutsBridge.shared.detachHeadless()
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.shutdownPatience) { finish() }
     guard let control = control else {
       finish()
@@ -95,13 +128,46 @@ final class IntentEngine {
     control.invokeMethod("shutdown", arguments: nil) { _ in finish() }
   }
 
+  private func didStop() {
+    finishShutdown = nil
+    endBackgroundTask()
+    let waiters = stoppedWaiters
+    stoppedWaiters.removeAll()
+    for waiter in waiters {
+      waiter()
+    }
+    ShortcutsBridge.shared.headlessStopped()
+  }
+
+  /// Gives up on an engine whose Dart never said it was ready.
+  private func waitForReady() {
+    let work = DispatchWorkItem { [weak self] in
+      guard let self = self, self.engine != nil else { return }
+
+      self.readyTimeout = nil
+      ShortcutsBridge.shared.failWaiting(error: "not_ready")
+      self.stop()
+    }
+    readyTimeout = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.readyPatience, execute: work)
+  }
+
   private func beginBackgroundTask() {
     guard backgroundTask == .invalid else { return }
 
     backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Ferret request") {
       [weak self] in
-      self?.stop()
+      self?.expire()
     }
+  }
+
+  /// iOS wants its time back: the engine goes at once, without waiting for
+  /// Dart's goodbye, and the task ends before this returns.
+  private func expire() {
+    ShortcutsBridge.shared.failWaiting(error: "not_ready")
+    stop()
+    finishShutdown?()
+    endBackgroundTask()
   }
 
   private func endBackgroundTask() {

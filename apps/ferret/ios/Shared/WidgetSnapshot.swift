@@ -47,10 +47,17 @@ enum WidgetSnapshot {
     return UserDefaults(suiteName: group)
   }
 
-  static func saveDevices(_ devices: [Device]) {
-    guard let data = try? JSONEncoder().encode(devices) else { return }
+  /// Keeps `devices` for the widgets. Returns whether that changed what
+  /// they show, so they reload only then.
+  @discardableResult
+  static func saveDevices(_ devices: [Device]) -> Bool {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    guard let data = try? encoder.encode(devices) else { return false }
+    guard defaults?.data(forKey: devicesKey) != data else { return false }
 
     defaults?.set(data, forKey: devicesKey)
+    return true
   }
 
   static func devices() -> [Device] {
