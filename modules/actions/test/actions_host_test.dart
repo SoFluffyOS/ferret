@@ -247,6 +247,20 @@ void main() {
       expect(locker.locks, 3);
     });
 
+    test('two locks at once from one device lock once', () async {
+      final hold = Completer<void>();
+      locker.hold = hold;
+
+      final first = run(pixel, ActionIds.lock);
+      await Future<void>.delayed(Duration.zero);
+      final second = await run(pixel, ActionIds.lock);
+      hold.complete();
+
+      expect(second, RunResult.RUN_RESULT_BUSY);
+      expect(await first, RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 1);
+    });
+
     test('a lock that failed may be tried again at once', () async {
       locker.works = false;
       expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_FAILED);

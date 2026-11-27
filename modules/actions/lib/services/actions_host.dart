@@ -68,6 +68,10 @@ class ActionsHost {
   final StreamController<void> _changes = .broadcast();
   final Map<String, DateTime> _deniedUntil = {};
   final Map<String, DateTime> _lockedAt = {};
+
+  /// Devices whose lock is running right now: a second request meanwhile
+  /// is busy, so two at once can't both pass [lockInterval].
+  final Set<String> _locking = {};
   final List<ActionRecord> _recent = [];
   final Random _random = .secure();
 
@@ -358,8 +362,19 @@ class ActionsHost {
       return _runCustom(deviceId, deviceName, action);
     }
 
-    final worked = await _runBuiltIn(action);
-    if (worked && action.kind == .ACTION_KIND_LOCK) {
+    final isLock = action.kind == .ACTION_KIND_LOCK;
+    if (isLock) {
+      _locking.add(deviceId);
+    }
+
+    final bool worked;
+    try {
+      worked = await _runBuiltIn(action);
+    } finally {
+      _locking.remove(deviceId);
+    }
+
+    if (worked && isLock) {
       _lockedAt[deviceId] = _clock();
     }
 
@@ -385,7 +400,9 @@ class ActionsHost {
     }
 
     final lockedAt = _lockedAt[deviceId];
-    if (lockedAt != null && _clock().difference(lockedAt) < lockInterval) {
+    final recent =
+        lockedAt != null && _clock().difference(lockedAt) < lockInterval;
+    if (recent || _locking.contains(deviceId)) {
       return .RUN_RESULT_BUSY;
     }
 

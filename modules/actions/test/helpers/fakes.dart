@@ -200,12 +200,16 @@ class FakeLocker implements ScreenLocker {
   bool works;
   int locks = 0;
 
+  /// Set, a lock takes until it completes.
+  Completer<void>? hold;
+
   @override
   bool get isSupported => true;
 
   @override
   Future<bool> lock() async {
     locks++;
+    await hold?.future;
     return works;
   }
 }

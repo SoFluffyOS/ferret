@@ -62,6 +62,10 @@ class ControlHost {
   final Map<String, DateTime> _deniedUntil = {};
   final Map<String, DateTime> _strayNoticeAt = {};
   final Map<String, DateTime> _lockedAt = {};
+
+  /// Devices whose lock is running right now: a second request meanwhile
+  /// is busy, so two at once can't both pass [lockInterval].
+  final Set<String> _locking = {};
   final Map<String, DateTime> _lockAskedAt = {};
 
   InjectorStatus _status = const .unavailable(.failed);
@@ -277,7 +281,8 @@ class ControlHost {
       return LockReply(result: .LOCK_RESULT_DENIED);
     }
 
-    if (_isRecent(_lockedAt[deviceId], lockInterval)) {
+    if (_isRecent(_lockedAt[deviceId], lockInterval) ||
+        _locking.contains(deviceId)) {
       return LockReply(result: .LOCK_RESULT_BUSY);
     }
 
@@ -339,6 +344,7 @@ class ControlHost {
 
   /// Only a lock that worked starts [deviceId]'s [lockInterval].
   Future<LockResult> _lockNow(String deviceId) async {
+    _locking.add(deviceId);
     try {
       if (await _locker.lock()) {
         _lockedAt[deviceId] = _clock();
@@ -346,6 +352,8 @@ class ControlHost {
       }
     } on Object catch (error) {
       printWarning('Locking the screen failed', error);
+    } finally {
+      _locking.remove(deviceId);
     }
 
     return .LOCK_RESULT_FAILED;
