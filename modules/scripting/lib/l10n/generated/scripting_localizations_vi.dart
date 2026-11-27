@@ -71,6 +71,11 @@ class ScriptingLocalizationsVi extends ScriptingLocalizations {
   }
 
   @override
+  String failureWidgetTitle(String device) {
+    return 'Ferret không kết nối được với $device';
+  }
+
+  @override
   String failureNotConnected(String device) {
     return '$device hiện chưa kết nối.';
   }

@@ -63,6 +63,15 @@
       }
     }
   },
+  "failureWidgetTitle": "Ferret couldn't reach {device}",
+  "@failureWidgetTitle": {
+    "description": "A home screen widget's Send or Ring didn't work. device is the computer it was for.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "failureNotConnected": "{device} isn't connected right now.",
   "@failureNotConnected": {
     "placeholders": {

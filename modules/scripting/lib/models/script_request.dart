@@ -1,4 +1,5 @@
-/// A request from Tasker or Shortcuts, in the words of `ferret-cli`:
+/// A request from Tasker, Shortcuts or a home screen widget, in the words
+/// of `ferret-cli`:
 /// [command] is `clipboard_send`, `ring`, `open`, `action_run`, `lock`,
 /// `media`, `notify` or `send_files`.
 class ScriptRequest {
@@ -9,9 +10,13 @@ class ScriptRequest {
     this.value = '',
     this.body = '',
     this.paths = const [],
+    this.deviceName = '',
   });
 
-  /// Reads what Tasker or Shortcuts sent. Null when it names no command.
+  /// Reads what Tasker, Shortcuts or a widget sent. Null when it names no
+  /// command. A request that says it came from a widget counts as one:
+  /// on Android only Ferret's own widgets make those, since Tasker's
+  /// requests are rebuilt from fixed keys first.
   static ScriptRequest? fromMap(
     ScriptSource source,
     Map<Object?, Object?> map,
@@ -27,9 +32,13 @@ class ScriptRequest {
     };
 
     return ScriptRequest(
-      source: source,
+      source: switch (map['source']) {
+        'widget' => ScriptSource.widget,
+        _ => source,
+      },
       command: command,
       device: text('device').trim(),
+      deviceName: text('device_name').trim(),
       value: text('value'),
       body: text('body'),
       paths: switch (map['paths']) {
@@ -48,6 +57,10 @@ class ScriptRequest {
   /// The device's name or id. Empty for every connected device, where the
   /// command allows it.
   final String device;
+
+  /// What the request calls [device] when that is an id, as a widget
+  /// knows it, for saying it couldn't be reached. Often empty.
+  final String deviceName;
 
   /// The text, link, action, media action (`toggle`, `next`, `previous`)
   /// or title, depending on [command].
@@ -71,4 +84,10 @@ class ScriptRequest {
 }
 
 /// Where a [ScriptRequest] came from.
-enum ScriptSource { tasker, shortcuts }
+enum ScriptSource {
+  tasker,
+  shortcuts,
+
+  /// One of Ferret's own home screen widgets on Android.
+  widget,
+}

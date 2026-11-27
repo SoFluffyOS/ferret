@@ -14,6 +14,7 @@
   "copyPath": "Sao chép đường dẫn",
   "checkAgain": "Kiểm tra lại",
   "failureTitle": "{source} không làm được việc đó",
+  "failureWidgetTitle": "Ferret không kết nối được với {device}",
   "failureNotConnected": "{device} hiện chưa kết nối.",
   "failureUnknownDevice": "Không có thiết bị đã ghép đôi nào tên {device}.",
   "failureAmbiguous": "Có nhiều thiết bị khớp với {device}. Hãy nhập đầy đủ tên hơn.",

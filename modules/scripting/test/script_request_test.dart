@@ -64,4 +64,102 @@ void main() {
 
     expect(ran, ['ring', 'ring']);
   });
+
+  group('a widget', () {
+    test('says so in its request, and names its device', () {
+      final request = read({
+        'command': 'ring',
+        'device': 'mac-id',
+        'source': 'widget',
+        'device_name': 'MacBook',
+      });
+
+      expect(request?.source, ScriptSource.widget);
+      expect(request?.device, 'mac-id');
+      expect(request?.deviceName, 'MacBook');
+      expect(request?.arguments, {'device': 'mac-id'});
+    });
+
+    test('a request without a source keeps the one it came from', () {
+      expect(
+        read({'command': 'ring', 'device': 'Mac'})?.source,
+        ScriptSource.tasker,
+      );
+      expect(
+        ScriptRequest.fromMap(.shortcuts, {
+          'command': 'ring',
+          'device': 'Mac',
+          'source': 'tasker',
+        })?.source,
+        ScriptSource.shortcuts,
+      );
+    });
+
+    test('its failures are reported here, by its device name', () async {
+      final feature = ScriptingFeature();
+      final failures = <ScriptRequestFailure>[];
+      final finished = <ScriptRequest>[];
+      final subscriptions = [
+        feature.failures.listen(failures.add),
+        feature.finished.listen(finished.add),
+      ];
+      feature.runRequestsWith(
+        (request) async => {'ok': false, 'error': 'not_connected'},
+      );
+
+      final widget = read({
+        'command': 'ring',
+        'device': 'mac-id',
+        'source': 'widget',
+        'device_name': 'MacBook',
+      });
+      final tasker = read({'command': 'ring', 'device': 'Mac'});
+      if (widget == null || tasker == null) {
+        fail('should read');
+      }
+
+      feature
+        ..receive(widget)
+        ..receive(tasker);
+      await pumpEventQueue();
+      for (final subscription in subscriptions) {
+        await subscription.cancel();
+      }
+
+      expect(failures, hasLength(1));
+      expect(failures.single.request.source, ScriptSource.widget);
+      expect(failures.single.error, 'not_connected');
+      expect(failures.single.deviceName, 'MacBook');
+      expect(finished, [widget, tasker]);
+    });
+
+    test('an answer that worked is no failure', () {
+      const request = ScriptRequest(source: .widget, command: 'ring');
+
+      expect(ScriptingFeature.failureOf(request, {'ok': true}), isNull);
+      expect(ScriptingFeature.failureOf(request, null), isNull);
+      expect(
+        ScriptingFeature.failureOf(request, {
+          'ok': false,
+          'error': 'unknown_device',
+          'device': 'Studio',
+        })?.deviceName,
+        'Studio',
+      );
+    });
+
+    test('a runner that throws still finishes the request', () async {
+      final feature = ScriptingFeature();
+      final finished = <ScriptRequest>[];
+      final subscription = feature.finished.listen(finished.add);
+      feature.runRequestsWith((request) async => throw StateError('boom'));
+
+      const request = ScriptRequest(source: .widget, command: 'ring');
+      feature.receive(request);
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(finished, [request]);
+    });
+  });
 }

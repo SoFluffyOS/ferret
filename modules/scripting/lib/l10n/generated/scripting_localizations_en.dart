@@ -71,6 +71,11 @@ class ScriptingLocalizationsEn extends ScriptingLocalizations {
   }
 
   @override
+  String failureWidgetTitle(String device) {
+    return 'Ferret couldn\'t reach $device';
+  }
+
+  @override
   String failureNotConnected(String device) {
     return '$device isn\'t connected right now.';
   }

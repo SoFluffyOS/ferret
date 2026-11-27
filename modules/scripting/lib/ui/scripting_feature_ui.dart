@@ -30,7 +30,7 @@ class ScriptingFeatureUi extends FeatureUi {
   ScriptingViewModel? _viewModel;
   StreamSubscription<ScriptNoticeArrived>? _notices;
   StreamSubscription<ScriptRequestFailure>? _failures;
-  StreamSubscription<SystemAction>? _tasker;
+  final List<StreamSubscription<Object?>> _android = [];
 
   /// The system action Ferret's Tasker plugin fires.
   static const taskerActionId = 'script.run';
@@ -89,17 +89,26 @@ class ScriptingFeatureUi extends FeatureUi {
   /// Listens before anything else at startup: the request that started
   /// Ferret is handed to the first listener.
   void _listenToTasker() {
-    if (defaultTargetPlatform != .android || _tasker != null) {
+    if (defaultTargetPlatform != .android || _android.isNotEmpty) {
       return;
     }
 
-    _tasker = FerretSystem().actions
-        .where((action) => action.id == taskerActionId)
-        .listen((action) {
+    final system = FerretSystem();
+    _android
+      ..add(
+        system.actions.where((action) => action.id == taskerActionId).listen((
+          action,
+        ) {
           if (ScriptRequest.fromMap(.tasker, action.data) case final request?) {
             feature.receive(request);
           }
-        });
+        }),
+      )
+      ..add(
+        feature.finished
+            .where((request) => request.source == .widget)
+            .listen((_) => unawaited(system.widgetRequestDone())),
+      );
   }
 
   Future<void> _show(LocalNotifier notifier, ScriptNoticeArrived notice) {
@@ -131,9 +140,10 @@ class ScriptingFeatureUi extends FeatureUi {
   ) {
     final l10n = _l10n;
     final device = failure.deviceName;
-    final source = switch (failure.request.source) {
-      .tasker => 'Tasker',
-      .shortcuts => 'Shortcuts',
+    final title = switch (failure.request.source) {
+      .tasker => l10n.failureTitle('Tasker'),
+      .shortcuts => l10n.failureTitle('Shortcuts'),
+      .widget => l10n.failureWidgetTitle(device),
     };
     final reason = switch (failure.error) {
       'not_connected' => l10n.failureNotConnected(device),
@@ -149,7 +159,7 @@ class ScriptingFeatureUi extends FeatureUi {
       LocalNotice(
         id: '$featureId.failure.$_noticeCount',
         channel: .problems,
-        title: l10n.failureTitle(source),
+        title: title,
         body: reason,
         groupKey: '$featureId.failures',
       ),

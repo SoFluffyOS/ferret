@@ -179,6 +179,12 @@ abstract class ScriptingLocalizations {
   /// **'{source} couldn\'t do that'**
   String failureTitle(String source);
 
+  /// A home screen widget's Send or Ring didn't work. device is the computer it was for.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret couldn\'t reach {device}'**
+  String failureWidgetTitle(String device);
+
   /// No description provided for @failureNotConnected.
   ///
   /// In en, this message translates to:
