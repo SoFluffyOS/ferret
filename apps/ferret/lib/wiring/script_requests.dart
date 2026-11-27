@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
+import 'package:ferret/wiring/android_widgets.dart';
 import 'package:ferret/wiring/cli_control.dart';
 import 'package:flutter/services.dart';
 import 'package:scripting/scripting.dart';
@@ -44,6 +45,8 @@ class ScriptRequests {
   final Duration connectWait;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   String? _lastShared;
+  final Set<String> _connected = {};
+  final Map<String, DateTime> _leftAt = {};
 
   /// Starts listening on a phone. Does nothing on a computer, which has
   /// `ferret-cli` instead.
@@ -73,20 +76,10 @@ class ScriptRequests {
     return requests;
   }
 
-  /// Runs [request] and answers like `ferret-cli --json` would.
+  /// Runs [request] and answers like `ferret-cli --json` would. While
+  /// Ferret is paused it answers `paused` at once: nothing would connect.
   Future<Map<String, Object?>> run(ScriptRequest request) async {
-    final waited = Stopwatch()..start();
-    await _awaitConnected(request.device);
-    waited.stop();
-    final sent = Stopwatch()..start();
-    final answer = {
-      ...await _control.handle(request.command, request.arguments),
-      'timings': {
-        'boot_ms': bootTime.inMilliseconds,
-        'connect_ms': waited.elapsedMilliseconds,
-        'command_ms': sent.elapsedMilliseconds,
-      },
-    };
+    final answer = await _answer(request);
     if (answer['ok'] == true) {
       return answer;
     }
@@ -109,6 +102,25 @@ class ScriptRequests {
     }
 
     return answer;
+  }
+
+  Future<Map<String, Object?>> _answer(ScriptRequest request) async {
+    if (!_engine.isRunning) {
+      return {'ok': false, 'error': 'paused'};
+    }
+
+    final waited = Stopwatch()..start();
+    await _awaitConnected(request.device);
+    waited.stop();
+    final sent = Stopwatch()..start();
+    return {
+      ...await _control.handle(request.command, request.arguments),
+      'timings': {
+        'boot_ms': bootTime.inMilliseconds,
+        'connect_ms': waited.elapsedMilliseconds,
+        'command_ms': sent.elapsedMilliseconds,
+      },
+    };
   }
 
   /// The scripting feature listens to Tasker from the first moment, so
@@ -183,11 +195,12 @@ class ScriptRequests {
     unawaited(_engine.reconnectNow());
   }
 
-  /// Its last address first; when that didn't connect it, every way the
+  /// Its last address first, joining the dial the engine may already
+  /// have on its way there; when that didn't connect it, every way the
   /// engine knows, such as the VPN or an address it moved to.
   Future<void> _dialThenFallBack(String deviceId, String host, int port) async {
     try {
-      await _engine.connect(host, port);
+      await _engine.connect(host, port, expectedDeviceId: deviceId);
     } on Object catch (error) {
       printDebug('Last address of $deviceId failed: ${error.runtimeType}');
     }
@@ -233,16 +246,7 @@ class ScriptRequests {
   /// was. Only a list that changed goes out, since each one reloads the
   /// widgets and iOS limits how often that may happen.
   void _shareDevices() {
-    final devices = [
-      for (final status in _engine.devices)
-        {
-          'id': status.device.id,
-          'name': _engine.displayNameOf(status.device.id),
-          'connected': status.isConnected,
-          'computer': status.device.isComputer,
-          'seen_at': ?status.device.lastSeen?.millisecondsSinceEpoch,
-        },
-    ];
+    final devices = devicesToShare();
     final shared = jsonEncode(devices);
     if (shared == _lastShared) {
       return;
@@ -252,6 +256,43 @@ class ScriptRequests {
     unawaited(
       _shortcuts.invokeMethod<void>('setDevices', devices).catchError((_) {}),
     );
+  }
+
+  /// The paired devices as Shortcuts and the widgets get them. `seen_at`
+  /// is when a device that was connected left, or when it last connected.
+  List<Map<String, Object?>> devicesToShare() {
+    final statuses = _engine.devices;
+    _noteDepartures(statuses);
+    return [
+      for (final status in statuses)
+        {
+          'id': status.device.id,
+          'name': _engine.displayNameOf(status.device.id),
+          'connected': status.isConnected,
+          'computer': status.device.isComputer,
+          'seen_at': ?AndroidWidgets.seenAt(
+            lastSeen: status.device.lastSeen,
+            leftAt: _leftAt[status.device.id],
+          )?.millisecondsSinceEpoch,
+        },
+    ];
+  }
+
+  /// Notes when a device that was connected left: its last seen time is
+  /// when it connected, and "Seen 5 min ago" counts from when it left.
+  void _noteDepartures(List<DeviceStatus> statuses) {
+    final now = DateTime.now();
+    for (final status in statuses) {
+      final id = status.device.id;
+      if (status.isConnected) {
+        _connected.add(id);
+        continue;
+      }
+
+      if (_connected.remove(id)) {
+        _leftAt[id] = now;
+      }
+    }
   }
 
   Future<void> dispose() async {

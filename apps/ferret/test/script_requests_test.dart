@@ -217,6 +217,44 @@ void main() {
       expect(waited.elapsed, lessThan(const Duration(seconds: 2)));
     },
   );
+
+  test('a paused Ferret answers at once', () async {
+    final phone = _Phone();
+    final engine = await phone.start();
+    await engine.stop();
+    final requests = ScriptRequests(
+      engine,
+      CliControl.forEngine(engine),
+      connectWait: const Duration(seconds: 5),
+    );
+
+    final waited = Stopwatch()..start();
+    final answer = await requests.run(request);
+
+    expect(answer, {'ok': false, 'error': 'paused'});
+    expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
+  });
+
+  test('a device that left is seen when it left', () async {
+    final (computer, _) = await startComputer();
+    final phone = _Phone();
+    final engine = await phone.start();
+    running.add(engine);
+    await pair(engine, computer);
+    final requests = ScriptRequests(engine, CliControl.forEngine(engine));
+    final connected = requests.devicesToShare().single;
+    expect(connected['connected'], isTrue);
+
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await computer.stop();
+    await _until(() => engine.sessions.isEmpty);
+    final beforeLeaving = DateTime.now().millisecondsSinceEpoch;
+    final left = requests.devicesToShare().single;
+
+    expect(left['connected'], isFalse);
+    expect(left['seen_at'], greaterThanOrEqualTo(beforeLeaving));
+    expect(requests.devicesToShare().single, left);
+  });
 }
 
 Future<void> _until(
