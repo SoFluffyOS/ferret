@@ -98,6 +98,9 @@ class LocalSendBridge {
   LocalSendServer? _ticketServer;
   Future<LocalSendServer?>? _ticketServerStart;
 
+  /// The last ticket server's stop, which a new one waits for.
+  Future<void>? _ticketServerStop;
+
   /// Tickets asked for and not answered yet: the ticket server stays up
   /// while one may still open its session there.
   int _pendingTickets = 0;
@@ -424,7 +427,9 @@ class LocalSendBridge {
     }
 
     LocalSendServer? opened;
+    PrepareUploadResponse? openedSession;
     final TicketAdmission admission;
+    var admitted = false;
     _pendingTickets++;
     try {
       admission = await receiver.admit(
@@ -439,7 +444,7 @@ class LocalSendBridge {
           }
 
           opened = server;
-          return server.openSession(
+          return openedSession = server.openSession(
             sender: LocalSendInfo(
               alias: deviceName,
               fingerprint: '',
@@ -451,8 +456,12 @@ class LocalSendBridge {
           );
         },
       );
+      admitted = true;
     } finally {
       _pendingTickets--;
+      if (!admitted) {
+        await _dropFailedTicket(opened, openedSession);
+      }
     }
 
     final port = opened?.boundPort;
@@ -472,6 +481,19 @@ class LocalSendBridge {
     );
   }
 
+  /// A ticket whose admission threw lets go of its session, and of the
+  /// ticket server when nothing else uses it.
+  Future<void> _dropFailedTicket(
+    LocalSendServer? server,
+    PrepareUploadResponse? session,
+  ) async {
+    if ((server, session) case (final server?, final session?)) {
+      await server.cancelSession(session.sessionId);
+    }
+
+    await _stopTicketServer();
+  }
+
   /// Stops the upload session [sessionId] that the paired device
   /// [deviceId] got from [admitPaired], such as when the device could not
   /// start the upload after all.
@@ -479,8 +501,9 @@ class LocalSendBridge {
       receiver.cancelTicket(sessionId, deviceId: deviceId);
 
   /// The receive server when it listens, or else one that only takes
-  /// uploads for sessions opened here. It starts once even when several
-  /// tickets ask for it at the same time.
+  /// uploads for sessions opened here, on any free port: the ticket tells
+  /// the phone which. It starts once even when several tickets ask for it
+  /// at the same time.
   Future<LocalSendServer?> _serverForTicket(LocalSendIdentity identity) {
     if (_server case final server? when server.isRunning) {
       return Future.value(server);
@@ -492,11 +515,12 @@ class LocalSendBridge {
   Future<LocalSendServer?> _startTicketServer(
     LocalSendIdentity identity,
   ) async {
+    await _ticketServerStop;
     final server = LocalSendServer(
       identity: identity,
       self: _infoFor,
       delegate: receiver,
-      port: options.port,
+      port: 0,
       address: options.bindAddress,
       ticketOnly: true,
     );
@@ -518,7 +542,8 @@ class LocalSendBridge {
   }
 
   /// Stops the ticket server once no upload runs on it and no ticket is
-  /// still being decided.
+  /// still being decided. A ticket asked for meanwhile gets a new server,
+  /// which starts once this one stopped.
   Future<void> _stopTicketServer() async {
     final server = _ticketServer;
     if (server == null || server.isBusy || _pendingTickets > 0) {
@@ -526,8 +551,10 @@ class LocalSendBridge {
     }
 
     _ticketServer = null;
+    final stopping = server.stop();
+    _ticketServerStop = stopping;
     _ticketServerStart = null;
-    await server.stop();
+    await stopping;
   }
 
   Future<void> _cancelSession(String sessionId) async {
