@@ -13,6 +13,7 @@ import 'package:drop/services/send_sources.dart';
 import 'package:drop/services/transfer_registry.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:interop_localsend/interop_localsend.dart';
+import 'package:lan_discovery/lan_discovery.dart' show LocalNetworks;
 import 'package:transport/transport.dart' show MulticastHold, MulticastNeed;
 
 /// Drop's LocalSend side: finds LocalSend devices, sends to them, and,
@@ -44,8 +45,9 @@ class LocalSendBridge {
       self: _selfInfo,
       sources: sources,
     );
-    receiver.cancelSession = (sessionId) async =>
-        _server?.cancelSession(sessionId);
+    receiver
+      ..cancelSession = _cancelSession
+      ..whenIdle = () => unawaited(_stopTicketServer());
     _discovery = LocalSendDiscovery(
       self: () => _self,
       shouldAnswer: () => _server?.isRunning ?? false,
@@ -56,6 +58,11 @@ class LocalSendBridge {
   }
 
   static const _discoveryIdle = Duration(minutes: 2);
+
+  /// How long a paired device's upload session waits between uploads. The
+  /// system may hold a background upload back for a while, such as until
+  /// Wi-Fi is back.
+  static const ticketIdleTimeout = Duration(minutes: 15);
   static const _busyRecheck = Duration(seconds: 5);
 
   final TransferRegistry registry;
@@ -84,6 +91,11 @@ class LocalSendBridge {
   LocalSendClient? _client;
   LocalSendServer? _server;
   LocalSendServer? _lookout;
+
+  /// Listens only for a paired device's upload while receiving from
+  /// LocalSend is off. It never announces itself, and stops once that
+  /// upload is over.
+  LocalSendServer? _ticketServer;
   DateTime? _until;
   Timer? _windowTimer;
   Timer? _discoveryTimer;
@@ -377,6 +389,110 @@ class LocalSendBridge {
     return sender.sendText(peer, text);
   }
 
+  /// Opens an upload session for [files] from the paired device
+  /// [deviceId], reached at [address], and returns what it needs to upload:
+  /// the port, this device's certificate fingerprint, the session and a
+  /// token per file. Uses the receive server when it listens, or starts
+  /// one that only this upload can use. With [ask], someone here says yes
+  /// first.
+  Future<({LocalSendTicket? ticket, UploadTicketRefusal? refusal})>
+  admitPaired({
+    required String deviceId,
+    required String deviceName,
+    required InternetAddress address,
+    required List<LocalSendFile> files,
+    required bool ask,
+  }) async {
+    if (!LocalNetworks.contains(address) ||
+        address.type != InternetAddressType.IPv4) {
+      return (ticket: null, refusal: UploadTicketRefusal.notLocal);
+    }
+
+    final identity = await _ready();
+    if (identity == null || _disposed) {
+      return (ticket: null, refusal: UploadTicketRefusal.failed);
+    }
+
+    final server = await _serverForTicket(identity);
+    if (server == null) {
+      return (ticket: null, refusal: UploadTicketRefusal.busy);
+    }
+
+    final admission = await receiver.admit(
+      deviceId: deviceId,
+      deviceName: deviceName,
+      files: files,
+      ask: ask,
+      open: () => server.openSession(
+        sender: LocalSendInfo(
+          alias: deviceName,
+          fingerprint: '',
+          deviceType: .mobile,
+        ),
+        address: address,
+        files: files,
+        idleTimeout: ticketIdleTimeout,
+      ),
+    );
+    final port = server.boundPort;
+    final session = admission.session;
+    if (session == null || port == null) {
+      await _stopTicketServer();
+      return (ticket: null, refusal: admission.refusal ?? .failed);
+    }
+
+    return (
+      ticket: LocalSendTicket(
+        port: port,
+        fingerprint: identity.fingerprint,
+        session: session,
+      ),
+      refusal: null,
+    );
+  }
+
+  Future<LocalSendServer?> _serverForTicket(LocalSendIdentity identity) async {
+    if (_server case final server? when server.isRunning) {
+      return server;
+    }
+
+    if (_ticketServer case final server?) {
+      return server;
+    }
+
+    final server = LocalSendServer(
+      identity: identity,
+      self: _infoFor,
+      delegate: receiver,
+      port: options.port,
+      address: options.bindAddress,
+    );
+    try {
+      await server.start();
+    } on SocketException catch (error) {
+      printWarning('LocalSend upload could not listen', error.osError);
+      return null;
+    }
+
+    _ticketServer = server;
+    return server;
+  }
+
+  Future<void> _stopTicketServer() async {
+    final server = _ticketServer;
+    if (server == null || server.isBusy) {
+      return;
+    }
+
+    _ticketServer = null;
+    await server.stop();
+  }
+
+  Future<void> _cancelSession(String sessionId) async {
+    await _server?.cancelSession(sessionId);
+    await _ticketServer?.cancelSession(sessionId);
+  }
+
   bool owns(String transferId) =>
       sender.owns(transferId) || receiver.owns(transferId);
 
@@ -402,6 +518,8 @@ class LocalSendBridge {
     await _stopLookout();
     await _server?.stop();
     _server = null;
+    await _ticketServer?.stop();
+    _ticketServer = null;
     await _discovery.dispose();
     _hearing?.release();
     _hearing = null;

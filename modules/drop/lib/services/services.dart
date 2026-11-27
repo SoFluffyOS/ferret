@@ -24,3 +24,4 @@ export 'package:drop/services/send_sources.dart';
 export 'package:drop/services/speed_meter.dart';
 export 'package:drop/services/transfer_ids.dart';
 export 'package:drop/services/transfer_registry.dart';
+export 'package:drop/services/upload_tickets.dart';

@@ -15,9 +15,17 @@ import 'package:drop/services/transfer_registry.dart';
 import 'package:interop_localsend/interop_localsend.dart';
 import 'package:path/path.dart' as p;
 
+/// How [LocalSendReceiver.admit] ended: the session and its tokens, or why
+/// there is none.
+typedef TicketAdmission = ({
+  PrepareUploadResponse? session,
+  UploadTicketRefusal? refusal,
+});
+
 /// Receives from LocalSend devices into Drop: every offer waits for
 /// someone here to accept it, then files go through the same
-/// [ReceiveStore] and [TransferRegistry] as Ferret transfers.
+/// [ReceiveStore] and [TransferRegistry] as Ferret transfers. Paired
+/// devices that asked over Ferret come in through [admit] instead.
 class LocalSendReceiver implements LocalSendReceiveDelegate {
   LocalSendReceiver({
     required this.registry,
@@ -33,6 +41,10 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
 
   /// Stops a session on the server, set by whoever runs it.
   Future<void> Function(String sessionId)? cancelSession;
+
+  /// Called whenever the last running session is gone, so a server
+  /// started only for [admit] can stop.
+  void Function()? whenIdle;
 
   final Map<String, _Incoming> _sessions = {};
   final Map<String, Completer<bool>> _answers = {};
@@ -65,6 +77,7 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
       transferId,
       (transfer) => transfer.copyWith(status: .cancelled, bytesPerSecond: 0),
     );
+    _reportIdle();
   }
 
   /// Receiving was turned off: declines what waits and stops what runs.
@@ -76,6 +89,79 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
     for (final incoming in [..._sessions.values]) {
       await cancel(incoming.transferId);
     }
+  }
+
+  /// Takes [files] from the paired device [deviceId] through a session that
+  /// [open] reserves on the server, without LocalSend's prompt: the device
+  /// asked over its Ferret session, which proves who it is. With [ask],
+  /// someone here still says yes first, as for a Ferret offer while
+  /// auto-accept is off.
+  Future<TicketAdmission> admit({
+    required String deviceId,
+    required String deviceName,
+    required List<LocalSendFile> files,
+    required bool ask,
+    required PrepareUploadResponse? Function() open,
+  }) async {
+    if (files.isEmpty) {
+      return (session: null, refusal: UploadTicketRefusal.invalid);
+    }
+
+    final transfer = Transfer(
+      id: TransferIds.next(),
+      direction: .incoming,
+      deviceId: deviceId,
+      deviceName: deviceName,
+      files: [
+        for (final file in files)
+          TransferFile(
+            name: FileNames.safe(FolderPaths.split(file.fileName).name),
+            size: file.size,
+            mime: file.fileType,
+            modified: file.modified,
+          ),
+      ],
+      status: .waiting,
+      startedAt: DateTime.now(),
+    );
+
+    if (ask && !await _ask(transfer.copyWith(needsAnswer: true))) {
+      return (
+        session: null,
+        refusal: switch (registry[transfer.id]?.failure) {
+          TransferFailure.timedOut => UploadTicketRefusal.timedOut,
+          _ => UploadTicketRefusal.declined,
+        },
+      );
+    }
+
+    final Directory parts;
+    try {
+      parts = await store.partsDirectory();
+    } on Object catch (error) {
+      printWarning(
+        'Drop could not prepare the receive folder: ${error.runtimeType}',
+      );
+      registry.put(
+        transfer.copyWith(
+          status: .failed,
+          failure: .storage,
+          needsAnswer: false,
+        ),
+      );
+      return (session: null, refusal: UploadTicketRefusal.storage);
+    }
+
+    final session = open();
+    if (session == null) {
+      registry.remove(transfer.id);
+      return (session: null, refusal: UploadTicketRefusal.busy);
+    }
+
+    _sessions[session.sessionId] = _Incoming(session.sessionId, transfer.id)
+      ..parts = parts;
+    registry.put(transfer.copyWith(status: .transferring, needsAnswer: false));
+    return (session: session, refusal: null);
   }
 
   @override
@@ -280,6 +366,16 @@ class LocalSendReceiver implements LocalSendReceiveDelegate {
     if (end != .finished) {
       unawaited(_discardParts(incoming));
     }
+
+    _reportIdle();
+  }
+
+  void _reportIdle() {
+    if (_sessions.isNotEmpty) {
+      return;
+    }
+
+    whenIdle?.call();
   }
 
   /// The text of [offer] when it is a text message and nothing else.

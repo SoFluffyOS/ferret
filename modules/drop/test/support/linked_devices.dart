@@ -175,6 +175,10 @@ class LinkedSession implements Session {
   @override
   bool isWeak = false;
 
+  /// Where the other device is, as the engine fills it from the socket.
+  @override
+  String? remoteHost = '127.0.0.1';
+
   @override
   String get remoteDeviceId => to.id;
 

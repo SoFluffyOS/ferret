@@ -64,6 +64,7 @@ class DropFeature extends Feature {
 
   late final DropSender _sender;
   late final DropReceiver _receiver;
+  late final UploadTickets _tickets;
 
   @override
   String get id => featureId;
@@ -74,6 +75,7 @@ class DropFeature extends Feature {
     'receive',
     'resume',
     DropSender.foldersFlag,
+    UploadTickets.flag,
   ];
 
   /// Newest first.
@@ -142,6 +144,13 @@ class DropFeature extends Feature {
       deviceName: _deviceName,
       autoAccept: () => autoAccept,
     );
+    _tickets = UploadTickets(
+      featureId: featureId,
+      localSend: () => localSend,
+      deviceName: _deviceName,
+      autoAccept: () => autoAccept,
+      sources: sources,
+    );
   }
 
   /// Stops and resumes receiving from LocalSend as Ferret leaves and comes
@@ -185,6 +194,23 @@ class DropFeature extends Feature {
       temporary: temporary,
       skipped: outgoing.skipped,
     );
+  }
+
+  /// Asks the paired computer [deviceId] to take the files at [paths] over
+  /// its LocalSend HTTPS upload, so an iPhone can hand the upload to the
+  /// system and let it finish after Ferret left the screen. The computer
+  /// accepts as it does a Ferret transfer, and lists the transfer itself;
+  /// this device only gets what the upload needs.
+  Future<UploadTicketAnswer> requestUploadTicket(
+    String deviceId,
+    List<String> paths,
+  ) async {
+    final session = host.sessionFor(deviceId);
+    if (session == null) {
+      return (upload: null, refusal: UploadTicketRefusal.notConnected);
+    }
+
+    return _tickets.request(session, paths);
   }
 
   /// Sends the files of the folder transfer [id] on their own, without
@@ -339,6 +365,10 @@ class DropFeature extends Feature {
     if (payloadOf(envelope, TransferComplete.new) case final complete?) {
       await _receiver.onTransferComplete(session, complete);
       return null;
+    }
+
+    if (payloadOf(envelope, UploadTicketRequest.new) case final request?) {
+      return _tickets.issue(session, request);
     }
 
     if (payloadOf(envelope, ResumeRequest.new) case final request?) {

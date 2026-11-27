@@ -1,3 +1,5 @@
+export 'package:drop/models/background_upload.dart';
+export 'package:drop/models/background_upload_file.dart';
 export 'package:drop/models/drop_pick.dart';
 export 'package:drop/models/drop_settings.dart';
 export 'package:drop/models/drop_target.dart';
@@ -5,6 +7,7 @@ export 'package:drop/models/localsend_options.dart';
 export 'package:drop/models/localsend_origin.dart';
 export 'package:drop/models/localsend_problem.dart';
 export 'package:drop/models/localsend_receive_state.dart';
+export 'package:drop/models/localsend_ticket.dart';
 export 'package:drop/models/quickshare_options.dart';
 export 'package:drop/models/quickshare_origin.dart';
 export 'package:drop/models/quickshare_problem.dart';
@@ -15,3 +18,4 @@ export 'package:drop/models/transfer_direction.dart';
 export 'package:drop/models/transfer_failure.dart';
 export 'package:drop/models/transfer_file.dart';
 export 'package:drop/models/transfer_status.dart';
+export 'package:drop/models/upload_ticket_refusal.dart';
