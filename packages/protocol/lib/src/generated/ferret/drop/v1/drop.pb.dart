@@ -1170,6 +1170,67 @@ class UploadTicket extends $pb.GeneratedMessage {
   $pb.PbList<UploadSlot> get files => $_getList(5);
 }
 
+/// Sent by the device that got an UploadTicket when it won't upload after
+/// all, such as when its system would not start the upload. The receiver
+/// ends that session, only when it was issued to this device, and refuses
+/// uploads to it from then on. No answer.
+class UploadTicketCancel extends $pb.GeneratedMessage {
+  factory UploadTicketCancel({
+    $core.String? sessionId,
+  }) {
+    final result = UploadTicketCancel._();
+    if (sessionId != null) result.sessionId = sessionId;
+    return result;
+  }
+
+  UploadTicketCancel._();
+
+  factory UploadTicketCancel.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicketCancel()..mergeFromBuffer(data, registry);
+  factory UploadTicketCancel.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UploadTicketCancel()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UploadTicketCancel',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'ferret.drop.v1'),
+      createEmptyInstance: UploadTicketCancel.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'sessionId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicketCancel clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UploadTicketCancel copyWith(void Function(UploadTicketCancel) updates) =>
+      super.copyWith((message) => updates(message as UploadTicketCancel))
+          as UploadTicketCancel;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UploadTicketCancel() / UploadTicketCancel.new instead')
+  static UploadTicketCancel create() => UploadTicketCancel._();
+  static $pb.GeneratedMessage $_createMessage() => UploadTicketCancel._();
+  @$core.override
+  UploadTicketCancel createEmptyInstance() => UploadTicketCancel._();
+  @$core.pragma('dart2js:noInline')
+  static UploadTicketCancel getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UploadTicketCancel>(
+          UploadTicketCancel.$_createMessage);
+  static UploadTicketCancel? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get sessionId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set sessionId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSessionId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSessionId() => $_clearField(1);
+}
+
 const $core.bool _omitFieldNames =
     $core.bool.fromEnvironment('protobuf.omit_field_names');
 const $core.bool _omitMessageNames =

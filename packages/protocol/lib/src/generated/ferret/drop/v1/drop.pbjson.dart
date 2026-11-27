@@ -322,3 +322,16 @@ final $typed_data.Uint8List uploadTicketDescriptor = $convert.base64Decode(
     'UgRwb3J0Ei0KEmNlcnRpZmljYXRlX3NoYTI1NhgEIAEoCVIRY2VydGlmaWNhdGVTaGEyNTYSHQ'
     'oKc2Vzc2lvbl9pZBgFIAEoCVIJc2Vzc2lvbklkEjAKBWZpbGVzGAYgAygLMhouZmVycmV0LmRy'
     'b3AudjEuVXBsb2FkU2xvdFIFZmlsZXM=');
+
+@$core.Deprecated('Use uploadTicketCancelDescriptor instead')
+const UploadTicketCancel$json = {
+  '1': 'UploadTicketCancel',
+  '2': [
+    {'1': 'session_id', '3': 1, '4': 1, '5': 9, '10': 'sessionId'},
+  ],
+};
+
+/// Descriptor for `UploadTicketCancel`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List uploadTicketCancelDescriptor =
+    $convert.base64Decode(
+        'ChJVcGxvYWRUaWNrZXRDYW5jZWwSHQoKc2Vzc2lvbl9pZBgBIAEoCVIJc2Vzc2lvbklk');

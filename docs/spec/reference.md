@@ -501,6 +501,14 @@ The answer to an UploadTicketRequest. Once accepted, the sender uploads each fil
 | `session_id` | `string` | 5 |  |
 | `files` | `repeated UploadSlot` | 6 |  |
 
+### message `UploadTicketCancel`
+
+Sent by the device that got an UploadTicket when it won't upload after all, such as when its system would not start the upload. The receiver ends that session, only when it was issued to this device, and refuses uploads to it from then on. No answer.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `session_id` | `string` | 1 |  |
+
 ## `ferret.find.v1`
 
 ### message `RingRequest`

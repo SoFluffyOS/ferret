@@ -166,3 +166,11 @@ message UploadTicket {
   string session_id = 5;
   repeated UploadSlot files = 6;
 }
+
+// Sent by the device that got an UploadTicket when it won't upload after
+// all, such as when its system would not start the upload. The receiver
+// ends that session, only when it was issued to this device, and refuses
+// uploads to it from then on. No answer.
+message UploadTicketCancel {
+  string session_id = 1;
+}
