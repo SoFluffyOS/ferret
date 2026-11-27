@@ -35,7 +35,7 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
     let device = answer["device"] as? String ?? "That device"
     switch answer["error"] as? String ?? answer["result"] as? String {
     case "not_connected":
-      return "\(device) isn't connected right now. Open Ferret on both and try again."
+      return "\(device) isn't reachable. Check that it's on and on the same Wi-Fi."
     case "unknown_device":
       return "No paired device has that name."
     case "not_ready":
@@ -60,19 +60,26 @@ private func runInFerret(_ arguments: [String: Any]) async throws -> String {
   return answer["device"] as? String ?? ""
 }
 
-/// Sends what you copied to one of your devices, or to all of them.
+/// Sends what you copied to one of your devices, or to all of them,
+/// without opening Ferret. When iOS keeps the clipboard from a request in
+/// the background, it asks to open Ferret for a moment and sends from there.
 @available(iOS 16.0, *)
 struct SendClipboardIntent: AppIntent {
   static var title: LocalizedStringResource = "Send Clipboard"
   static var description = IntentDescription("Sends what you copied to one of your devices, or to every connected one.")
-  static var openAppWhenRun = true
+  static var openAppWhenRun = false
 
   @Parameter(title: "Device")
   var device: FerretDeviceEntity?
 
   @MainActor
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let text = UIPasteboard.general.string ?? ""
+    var text = UIPasteboard.general.string ?? ""
+    if text.isEmpty, UIPasteboard.general.hasStrings, #available(iOS 17.0, *) {
+      try await requestToContinueInForeground("Open Ferret to send what you copied?")
+      text = UIPasteboard.general.string ?? ""
+    }
+
     var arguments: [String: Any] = ["command": "clipboard_send", "value": text]
     if let device {
       arguments["device"] = device.id
@@ -83,12 +90,16 @@ struct SendClipboardIntent: AppIntent {
   }
 }
 
-/// Rings one of your devices, even when it's on silent.
+@available(iOS 17.0, *)
+extension SendClipboardIntent: ForegroundContinuableIntent {}
+
+/// Rings one of your devices, even when it's on silent, without opening
+/// Ferret.
 @available(iOS 16.0, *)
 struct RingDeviceIntent: AppIntent {
   static var title: LocalizedStringResource = "Ring Device"
   static var description = IntentDescription("Rings one of your devices so you can find it.")
-  static var openAppWhenRun = true
+  static var openAppWhenRun = false
 
   @Parameter(title: "Device")
   var device: FerretDeviceEntity
@@ -130,12 +141,12 @@ struct SendFileIntent: AppIntent {
   }
 }
 
-/// Opens a web page on one of your devices.
+/// Opens a web page on one of your devices, without opening Ferret.
 @available(iOS 16.0, *)
 struct OpenLinkIntent: AppIntent {
   static var title: LocalizedStringResource = "Open Link on Device"
   static var description = IntentDescription("Opens a web page or a map link on one of your devices.")
-  static var openAppWhenRun = true
+  static var openAppWhenRun = false
 
   @Parameter(title: "Link")
   var link: URL
