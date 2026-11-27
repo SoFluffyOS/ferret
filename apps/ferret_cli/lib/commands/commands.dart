@@ -6,6 +6,8 @@ export 'package:ferret_cli/commands/clipboard_command.dart';
 export 'package:ferret_cli/commands/completion_command.dart';
 export 'package:ferret_cli/commands/daemon_command.dart';
 export 'package:ferret_cli/commands/devices_command.dart';
+export 'package:ferret_cli/commands/lock_command.dart';
+export 'package:ferret_cli/commands/media_command.dart';
 export 'package:ferret_cli/commands/notify_command.dart';
 export 'package:ferret_cli/commands/offer_command.dart';
 export 'package:ferret_cli/commands/open_command.dart';

@@ -217,6 +217,55 @@ void main() {
     });
   });
 
+  group('lock', () {
+    test('asks the app to lock the named computer', () async {
+      final asked = await runApp(
+        answer: {'ok': true, 'device': 'Family PC', 'result': 'done'},
+      );
+
+      final exit = await buildRunner(
+        environment(),
+      ).run(['lock', 'Family', 'PC']);
+
+      expect(exit, ExitCodes.ok);
+      expect(asked.single, {'command': 'lock', 'device': 'Family PC'});
+      expect(out.toString(), contains('Family PC is locked.'));
+    });
+  });
+
+  group('media', () {
+    test('the last word picks the action', () async {
+      final asked = await runApp(
+        answer: {'ok': true, 'device': 'Family PC', 'result': 'done'},
+      );
+
+      await buildRunner(environment()).run(['media', 'Family', 'PC', 'next']);
+      await buildRunner(environment()).run(['media', 'Family PC']);
+
+      expect(asked, [
+        {'command': 'media', 'device': 'Family PC', 'action': 'next'},
+        {'command': 'media', 'device': 'Family PC', 'action': 'toggle'},
+      ]);
+    });
+
+    test('nothing playing there says so', () async {
+      await runApp(
+        answer: {
+          'ok': false,
+          'error': 'nothing_playing',
+          'device': 'Family PC',
+        },
+      );
+
+      final exit = await buildRunner(
+        environment(),
+      ).run(['media', 'Family PC']);
+
+      expect(exit, ExitCodes.failed);
+      expect(err.toString(), contains('Nothing is playing on Family PC.'));
+    });
+  });
+
   test('an ambiguous name exits 67 and lists the candidates', () async {
     await runApp(
       answer: {

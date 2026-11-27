@@ -45,6 +45,8 @@ class CompletionSpec {
   static const Set<String> _deviceFirst = {
     'action',
     'camera',
+    'lock',
+    'media',
     'notify',
     'open',
     'ring',

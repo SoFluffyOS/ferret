@@ -68,6 +68,8 @@ abstract final class AppAnswer {
         "$device isn't connected right now. It rings once it's back on the "
             'same network.',
       ('no_clip', _) => 'No clip has arrived from your devices yet.',
+      ('nothing_playing', _) => 'Nothing is playing on $device.',
+      ('not_supported', _) when device != null => "$device can't do that.",
       ('nothing_to_send', _) => 'There is no text to send.',
       ('not_supported', _) => "This Ferret can't do that.",
       ('unknown_command', _) =>
@@ -99,6 +101,7 @@ abstract final class AppAnswer {
       (_, 'tooLarge') => 'That text is over the size limit.',
       (_, 'sensitive') => 'That text is marked private, so it stays here.',
       (_, 'unreachable') => "$device didn't answer.",
+      (_, 'not_shared') => "$device doesn't share what it plays.",
       (_, 'not_allowed') =>
         "$device doesn't take notices from this computer's scripts yet. On "
             "$device, open this computer's page and turn on Let scripts on "

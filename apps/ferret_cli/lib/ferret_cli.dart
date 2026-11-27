@@ -23,6 +23,8 @@ CommandRunner<int> buildRunner(
   ..addCommand(CompletionCommand(environment))
   ..addCommand(DaemonCommand(environment))
   ..addCommand(DevicesCommand(environment))
+  ..addCommand(LockCommand(environment))
+  ..addCommand(MediaCommand(environment))
   ..addCommand(NotifyCommand(environment))
   ..addCommand(OfferCommand(environment))
   ..addCommand(OpenCommand(environment))
