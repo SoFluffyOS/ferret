@@ -466,7 +466,7 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
         'other': 'this computer',
       },
     );
-    return 'Lock $_temp0';
+    return 'Lock $_temp0 with one tap';
   }
 
   @override

@@ -89,7 +89,7 @@
   "summaryOff": "Tắt",
   "summaryOn": "Hỏi trước",
   "summaryOwn": "{count, plural, other{{count} thao tác của bạn}}",
-  "permissionLock": "Khóa {computer, select, mac{máy Mac này} windows{máy tính này} other{máy tính này}}",
+  "permissionLock": "Khóa {computer, select, mac{máy Mac này} windows{máy tính này} other{máy tính này}} chỉ với một lần nhấn",
   "permissionSleep": "Đưa {computer, select, mac{máy Mac này} windows{máy tính này} other{máy tính này}} vào chế độ ngủ mà không cần hỏi",
   "permissionRestart": "Khởi động lại {computer, select, mac{máy Mac này} windows{máy tính này} other{máy tính này}} mà không cần hỏi",
   "permissionShutDown": "Tắt {computer, select, mac{máy Mac này} windows{máy tính này} other{máy tính này}} mà không cần hỏi",

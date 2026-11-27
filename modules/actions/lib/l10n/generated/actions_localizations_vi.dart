@@ -464,7 +464,7 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
         'other': 'máy tính này',
       },
     );
-    return 'Khóa $_temp0';
+    return 'Khóa $_temp0 chỉ với một lần nhấn';
   }
 
   @override

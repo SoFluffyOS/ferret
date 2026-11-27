@@ -419,7 +419,7 @@
       }
     }
   },
-  "permissionLock": "Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}}",
+  "permissionLock": "Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}} with one tap",
   "@permissionLock": {
     "description": "A per-device switch: whether that device may lock this computer. Lock never asks first. computer is mac, windows or linux.",
     "placeholders": {

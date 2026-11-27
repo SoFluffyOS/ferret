@@ -632,7 +632,7 @@ abstract class ActionsLocalizations {
   /// A per-device switch: whether that device may lock this computer. Lock never asks first. computer is mac, windows or linux.
   ///
   /// In en, this message translates to:
-  /// **'Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}}'**
+  /// **'Lock {computer, select, mac{this Mac} windows{this PC} other{this computer}} with one tap'**
   String permissionLock(String computer);
 
   /// computer is mac, windows or linux.
