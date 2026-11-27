@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:core/core.dart';
 import 'package:drop/models/models.dart';
@@ -61,6 +62,9 @@ class DropFeature extends Feature {
 
   /// Receiving from Android phones through Quick Share.
   late final QuickShareBridge quickShare;
+
+  /// On an iPhone, uploads that go on after Ferret left the screen.
+  BackgroundUploadChannel? backgroundUploads;
 
   late final DropSender _sender;
   late final DropReceiver _receiver;
@@ -151,6 +155,10 @@ class DropFeature extends Feature {
       autoAccept: () => autoAccept,
       sources: sources,
     );
+    if (Platform.isIOS) {
+      backgroundUploads = BackgroundUploadChannel(requestUploadTicket)
+        ..attach();
+    }
   }
 
   /// Stops and resumes receiving from LocalSend as Ferret leaves and comes
@@ -159,6 +167,8 @@ class DropFeature extends Feature {
 
   @override
   Future<void> stop() async {
+    backgroundUploads?.detach();
+    backgroundUploads = null;
     _lifecycle?.dispose();
     _lifecycle = null;
     await localSend.dispose();
