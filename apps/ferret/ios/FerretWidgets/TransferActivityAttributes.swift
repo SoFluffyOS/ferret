@@ -6,6 +6,9 @@ enum TransferPhase: String, Codable, Hashable {
   case sending
   case sent
   case stopped
+  /// Started again while Ferret was in the background, and by the time
+  /// iOS sent it the computer no longer waited for it.
+  case expired
 }
 
 /// A file upload to one of your computers, as its Live Activity shows it.

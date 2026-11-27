@@ -50,7 +50,7 @@ private struct TransferLockScreenView: View {
       VStack(alignment: .leading, spacing: 6) {
         TransferTitle(attributes: attributes, state: state)
         ProgressView(value: state.progress)
-        Text("\(state.filesDone) of \(state.fileCount) files")
+        TransferDetail(state: state)
           .font(.caption)
           .foregroundStyle(.secondary)
       }
@@ -72,7 +72,7 @@ private struct TransferTitle: View {
       case .sent:
         Text("Sent to \(attributes.deviceName)")
           .font(.headline)
-      case .stopped:
+      case .stopped, .expired:
         Text("Not sent to \(attributes.deviceName)")
           .font(.headline)
       }
@@ -80,6 +80,22 @@ private struct TransferTitle: View {
         .font(.subheadline)
         .lineLimit(1)
         .truncationMode(.middle)
+        .privacySensitive()
+    }
+  }
+}
+
+/// How many files are done, or why the rest won't go.
+@available(iOS 16.2, *)
+private struct TransferDetail: View {
+  let state: TransferActivityAttributes.ContentState
+
+  var body: some View {
+    switch state.phase {
+    case .expired:
+      Text("Waited too long. Send it again.")
+    case .sending, .sent, .stopped:
+      Text("\(state.filesDone) of \(state.fileCount) files")
     }
   }
 }
@@ -104,7 +120,7 @@ private struct TransferSymbol: View {
       Image(systemName: "arrow.up.circle")
     case .sent:
       Image(systemName: "checkmark.circle")
-    case .stopped:
+    case .stopped, .expired:
       Image(systemName: "exclamationmark.circle")
     }
   }
