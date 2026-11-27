@@ -1,25 +1,6 @@
-import 'package:clipboard/clipboard.dart';
 import 'package:ferret/wiring/wiring.dart';
 import 'package:ferret_system/ferret_system.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:protocol/clipboard.dart';
-
-ClipEntry _clip(
-  String id,
-  String text, {
-  ClipDirection direction = .received,
-  ClipSkip skip = .none,
-  bool sensitive = false,
-  ClipKind kind = ClipKind.CLIP_KIND_TEXT,
-  int minute = 0,
-}) => ClipEntry(
-  item: ClipItem(id: id, kind: kind, text: text, sensitive: sensitive),
-  direction: direction,
-  at: DateTime(2026, 11, 27, 9, minute),
-  deviceNames: const ['MacBook'],
-  skip: skip,
-  onClipboard: true,
-);
 
 HomeWidgetDevice _device(
   String id, {
@@ -34,60 +15,35 @@ HomeWidgetDevice _device(
   seenAt: seenAt,
 );
 
+final HomeWidgetClip _clip = (
+  id: 'c1',
+  preview: 'Shopping list',
+  deviceName: 'MacBook',
+  at: DateTime(2026, 11, 27, 9),
+);
+
 void main() {
   group('clips', () {
-    test('only plain text that arrived from another device shows', () {
-      final history = [
-        _clip('arrived', 'Shopping list'),
-        _clip('copied here', 'Mine', direction: .sent),
-        _clip('private', 'hunter2', sensitive: true),
-        _clip('code', 'Your verification code is 482 913'),
-        _clip('image', '', kind: ClipKind.CLIP_KIND_IMAGE),
-        _clip('too big', 'Big', skip: .tooLarge),
-        _clip('blank', '   \n  '),
-        _clip('redacted', 'Gone', sensitive: true).redact(),
-      ];
-
-      final clips = AndroidWidgets.clipsOf(history);
-
-      expect(clips.map((clip) => clip.id), ['arrived']);
-      expect(clips.single.deviceName, 'MacBook');
-      expect(clips.single.preview, 'Shopping list');
-    });
-
-    test('newest first, as the history keeps them, and only a few', () {
-      final history = [
-        for (var minute = 10; minute > 0; minute--)
-          _clip('clip $minute', 'Text $minute', minute: minute),
-      ];
-
-      final clips = AndroidWidgets.clipsOf(history);
-
-      expect(clips, hasLength(AndroidWidgets.clipLimit));
-      expect(clips.first.id, 'clip 10');
-      expect(clips.last.id, 'clip 6');
-    });
-
-    test('a hidden clip can not be copied from a widget', () {
-      final history = [
-        _clip('arrived', 'Shopping list'),
-        _clip('private', 'hunter2', sensitive: true),
-      ];
-
-      expect(AndroidWidgets.clipFor(history, 'arrived')?.id, 'arrived');
-      expect(AndroidWidgets.clipFor(history, 'private'), isNull);
-      expect(AndroidWidgets.clipFor(history, 'unknown'), isNull);
-    });
-
-    test('a preview is the first line, short', () {
-      expect(
-        AndroidWidgets.previewOf('\n  Dear   Anna,\nThanks'),
-        'Dear Anna,',
+    test('show while Ferret runs', () {
+      final snapshot = AndroidWidgets.snapshotOf(
+        devices: const [],
+        clips: [_clip],
       );
 
-      final long = AndroidWidgets.previewOf('a' * 200);
-      expect(long, hasLength(AndroidWidgets.previewLength));
-      expect(long, endsWith('…'));
+      expect(snapshot.clips, [_clip]);
+    });
+
+    test('none while paused', () {
+      final devices = [_device('laptop', seenAt: DateTime(2026, 11, 27))];
+
+      final snapshot = AndroidWidgets.snapshotOf(
+        devices: devices,
+        clips: [_clip],
+        isRunning: false,
+      );
+
+      expect(snapshot.clips, isEmpty);
+      expect(snapshot.computerId, 'laptop');
     });
   });
 
@@ -117,8 +73,27 @@ void main() {
 
       expect(AndroidWidgets.computerOf(devices), isNull);
       expect(
-        AndroidWidgets.snapshotOf(devices: devices, history: const []),
+        AndroidWidgets.snapshotOf(devices: devices, clips: const []),
         HomeWidgetSnapshot(devices: devices),
+      );
+    });
+
+    test('a computer that left was seen when it left, not when it came', () {
+      final connected = DateTime(2026, 11, 27, 9);
+      final left = DateTime(2026, 11, 27, 11);
+
+      expect(AndroidWidgets.seenAt(lastSeen: connected), connected);
+      expect(
+        AndroidWidgets.seenAt(lastSeen: connected, leftAt: left),
+        left,
+      );
+      expect(AndroidWidgets.seenAt(leftAt: left), left);
+      expect(
+        AndroidWidgets.seenAt(
+          lastSeen: DateTime(2026, 11, 27, 12),
+          leftAt: left,
+        ),
+        DateTime(2026, 11, 27, 12),
       );
     });
   });

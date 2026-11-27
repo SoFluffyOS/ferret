@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_clipboard/ferret_clipboard.dart';
 import 'package:ferret_power/ferret_power.dart';
+import 'package:ferret_system/ferret_system.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:protocol/clipboard.dart';
@@ -277,6 +278,32 @@ class ClipboardFeature extends Feature {
     _history.update(entry.id, (old) => old.copyWith(onClipboard: true));
     _changes.add(null);
     return true;
+  }
+
+  /// The clips Android's Recent clips widget may show (see
+  /// [WidgetClips]): none while clips that arrive don't go on the
+  /// clipboard.
+  List<HomeWidgetClip> get widgetClips => switch (settings.autoReceive) {
+    true => WidgetClips.of(history),
+    false => const [],
+  };
+
+  /// Puts the clip with [id], tapped in the Recent clips widget, on the
+  /// clipboard.
+  Future<ClipCopyResult> copyWidgetClip(String id) async {
+    if (!settings.autoReceive) {
+      return .gone;
+    }
+
+    final entry = WidgetClips.find(history, id);
+    if (entry == null) {
+      return .gone;
+    }
+
+    return switch (await copyToClipboard(entry)) {
+      true => .copied,
+      false => .unavailable,
+    };
   }
 
   /// Puts [content] on this device's clipboard for another feature, such as

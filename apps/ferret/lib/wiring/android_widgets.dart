@@ -3,35 +3,23 @@ import 'dart:io';
 
 import 'package:clipboard/clipboard.dart';
 import 'package:engine/engine.dart';
-import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_system/ferret_system.dart';
 
 /// Feeds Android's home screen widgets: Your computer (the first paired
 /// computer and its state) and Recent clips (the last clips that arrived,
 /// one line each). Clipboard and the system package never import each
-/// other, so the app joins them here.
+/// other, so the app joins them here; which clips may show is the
+/// clipboard's call ([ClipboardFeature.widgetClips]).
 ///
-/// Private clips and one-time codes never reach the widgets, and neither
-/// does anything copied on this phone.
+/// No clip goes out while Ferret is paused.
 class AndroidWidgets {
   AndroidWidgets._(this._engine, this._clipboard, this._system);
-
-  /// How many clips the Recent clips widget gets.
-  static const clipLimit = 5;
-
-  /// How many characters of a clip the widget gets: one line's worth.
-  static const previewLength = 80;
-
-  static const _computerForms = {
-    'FORM_FACTOR_LAPTOP',
-    'FORM_FACTOR_DESKTOP',
-    'FORM_FACTOR_SERVER',
-  };
 
   final FerretEngine _engine;
   final ClipboardFeature? _clipboard;
   final FerretSystem _system;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+  final Map<String, DateTime> _leftAt = {};
   HomeWidgetSnapshot? _shared;
 
   /// Starts sharing on Android, or returns null elsewhere.
@@ -49,14 +37,18 @@ class AndroidWidgets {
     return widgets;
   }
 
-  /// What the widgets show, from the paired [devices] and the clipboard's
-  /// [history] (newest first).
+  /// What the widgets show: the paired [devices], and [clips] only while
+  /// Ferret [isRunning], not paused.
   static HomeWidgetSnapshot snapshotOf({
     required List<HomeWidgetDevice> devices,
-    required List<ClipEntry> history,
+    required List<HomeWidgetClip> clips,
+    bool isRunning = true,
   }) => HomeWidgetSnapshot(
     devices: devices,
-    clips: clipsOf(history),
+    clips: switch (isRunning) {
+      true => clips,
+      false => const [],
+    },
     computerId: computerOf(devices)?.id,
   );
 
@@ -81,49 +73,18 @@ class AndroidWidgets {
     return computers.first;
   }
 
-  /// The newest clips the widget may show, at most [clipLimit].
-  static List<HomeWidgetClip> clipsOf(List<ClipEntry> history) => [
-    for (final entry in history.where(shows).take(clipLimit))
-      (
-        id: entry.id,
-        preview: previewOf(entry.item.text),
-        deviceName: entry.deviceNames.firstOrNull ?? '',
-        at: entry.at,
-      ),
-  ];
-
-  /// Whether [entry] may show in a widget: text that arrived from another
-  /// device and was put on the clipboard as it is, and is neither private
-  /// nor a one-time code.
-  static bool shows(ClipEntry entry) {
-    if (entry.direction != .received || entry.skip != .none) {
-      return false;
+  /// When a device was last there: [lastSeen] is when it connected, so a
+  /// device that left since counts from when it left.
+  static DateTime? seenAt({DateTime? lastSeen, DateTime? leftAt}) {
+    if (leftAt == null) {
+      return lastSeen;
     }
 
-    if (!entry.hasContent || entry.isSensitive || entry.isImage) {
-      return false;
+    if (lastSeen == null || leftAt.isAfter(lastSeen)) {
+      return leftAt;
     }
 
-    final text = entry.item.text;
-    return text.trim().isNotEmpty && !OneTimeCode.isIn(text);
-  }
-
-  /// The clip with [id] in [history], when a widget may show it.
-  static ClipEntry? clipFor(List<ClipEntry> history, String id) =>
-      history.where((entry) => entry.id == id && shows(entry)).firstOrNull;
-
-  /// [text] on one line: its first line that isn't blank, with runs of
-  /// spaces made one, cut at [previewLength].
-  static String previewOf(String text) {
-    final line = text
-        .split('\n')
-        .map((line) => line.trim().replaceAll(RegExp(r'\s+'), ' '))
-        .firstWhere((line) => line.isNotEmpty, orElse: () => '');
-    if (line.length <= previewLength) {
-      return line;
-    }
-
-    return '${line.substring(0, previewLength - 1)}…';
+    return lastSeen;
   }
 
   Future<void> dispose() async {
@@ -145,24 +106,20 @@ class AndroidWidgets {
     _share();
   }
 
-  Future<bool> _copy(String id) async {
+  Future<ClipCopyResult> _copy(String id) async {
     final clipboard = _clipboard;
-    if (clipboard == null) {
-      return false;
+    if (clipboard == null || !_engine.isRunning) {
+      return .gone;
     }
 
-    final entry = clipFor(clipboard.history, id);
-    if (entry == null) {
-      return false;
-    }
-
-    return clipboard.copyToClipboard(entry);
+    return clipboard.copyWidgetClip(id);
   }
 
   void _share() {
     final snapshot = snapshotOf(
       devices: _devices(),
-      history: _clipboard?.history ?? const [],
+      clips: _clipboard?.widgetClips ?? const [],
+      isRunning: _engine.isRunning,
     );
     if (snapshot == _shared) {
       return;
@@ -172,14 +129,19 @@ class AndroidWidgets {
     unawaited(_system.updateHomeWidgets(snapshot).catchError((_) {}));
   }
 
-  /// A connected device counts as seen when it connected, so the widget
-  /// still knows when it was last there after Ferret stopped.
+  /// Notes when a device that was connected left, for "Seen 5 min ago".
+  /// Android writes down the last contact of a connected one itself.
   List<HomeWidgetDevice> _devices() {
     final now = DateTime.now();
-    final connectedAt = {
-      for (final device in _shared?.devices ?? const <HomeWidgetDevice>[])
-        if (device.isConnected) device.id: device.seenAt,
+    final connected = {
+      for (final status in _engine.devices)
+        if (status.isConnected) status.device.id,
     };
+    for (final device in _shared?.devices ?? const <HomeWidgetDevice>[]) {
+      if (device.isConnected && !connected.contains(device.id)) {
+        _leftAt[device.id] = now;
+      }
+    }
 
     return [
       for (final status in _engine.devices)
@@ -187,11 +149,11 @@ class AndroidWidgets {
           id: status.device.id,
           name: _engine.displayNameOf(status.device.id),
           isConnected: status.isConnected,
-          isComputer: _computerForms.contains(status.device.formFactor.name),
-          seenAt: switch (status.isConnected) {
-            true => connectedAt[status.device.id] ?? now,
-            false => status.device.lastSeen,
-          },
+          isComputer: status.device.isComputer,
+          seenAt: seenAt(
+            lastSeen: status.device.lastSeen,
+            leftAt: _leftAt[status.device.id],
+          ),
         ),
     ];
   }
