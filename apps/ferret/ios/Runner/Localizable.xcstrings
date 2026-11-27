@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ doesn't let this iPhone lock it. Turn it on there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ không cho iPhone này khóa máy. Hãy bật lại ở máy đó."
+          }
+        }
+      }
+    },
+    "%@ is busy. Try again in a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đang bận. Hãy thử lại sau giây lát."
+          }
+        }
+      }
+    },
     "%@ is locked.": {
       "extractionState": "manual",
       "localizations": {
@@ -63,6 +85,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ đã từ chối."
+          }
+        }
+      }
+    },
+    "Computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính"
           }
         }
       }
@@ -276,13 +309,13 @@
         }
       }
     },
-    "Played or paused on %@.": {
+    "Play or pause sent to %@.": {
       "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã phát hoặc tạm dừng trên %@."
+            "value": "Đã gửi lệnh phát hoặc tạm dừng đến %@."
           }
         }
       }
@@ -315,7 +348,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đổ chuông một thiết bị của bạn để bạn tìm thấy nó."
+            "value": "Đổ chuông một thiết bị của bạn để dễ tìm."
           }
         }
       }
@@ -481,6 +514,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có gì để gửi."
+          }
+        }
+      }
+    },
+    "Your computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính của bạn"
           }
         }
       }

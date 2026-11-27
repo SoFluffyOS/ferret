@@ -177,17 +177,6 @@
         }
       }
     },
-    "Open Ferret to send": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở Ferret để gửi"
-          }
-        }
-      }
-    },
     "Pair a computer in Ferret.": {
       "extractionState": "manual",
       "localizations": {
@@ -216,7 +205,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tạm dừng"
+            "value": "Đã tạm dừng"
           }
         }
       }
@@ -370,7 +359,18 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy thử lại"
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
+    "Turned off there": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tắt trên máy đó"
           }
         }
       }

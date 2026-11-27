@@ -82,6 +82,10 @@ enum WidgetActions {
       return "Nothing playing"
     case "turned_off":
       return "Actions off there"
+    case "denied":
+      return "Turned off there"
+    case "busy":
+      return "Try again"
     case "unknown_device":
       return "Not paired"
     case "not_supported":

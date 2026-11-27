@@ -13,6 +13,8 @@ struct FerretDeviceEntity: AppEntity {
   var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
 }
 
+/// Offers the paired devices, but not while the phone is locked: Siri
+/// would read their names to whoever holds it.
 @available(iOS 16.0, *)
 struct FerretDeviceQuery: EntityQuery {
   func entities(for identifiers: [String]) async throws -> [FerretDeviceEntity] {
@@ -22,8 +24,61 @@ struct FerretDeviceQuery: EntityQuery {
   }
 
   func suggestedEntities() async throws -> [FerretDeviceEntity] {
-    ShortcutsBridge.devices().map { FerretDeviceEntity(id: $0.id, name: $0.name) }
+    guard await phoneIsUnlocked() else { return [] }
+
+    return ShortcutsBridge.devices().map { FerretDeviceEntity(id: $0.id, name: $0.name) }
   }
+}
+
+/// One of your paired computers, as Lock Computer offers it. While the
+/// phone is locked, the only one offered is "Your computer": the one the
+/// widgets show when it runs.
+@available(iOS 16.0, *)
+struct FerretComputerEntity: AppEntity {
+  static var typeDisplayRepresentation: TypeDisplayRepresentation = "Computer"
+  static var defaultQuery = FerretComputerQuery()
+  static let yours = "ferret.your-computer"
+
+  var id: String
+  var name: String
+
+  var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+
+  static var yourComputer: FerretComputerEntity {
+    FerretComputerEntity(id: yours, name: String(localized: "Your computer"))
+  }
+
+  /// The device to run on: for "Your computer", the one the widgets show.
+  var deviceId: String? {
+    guard id == Self.yours else { return id }
+
+    return WidgetSnapshot.computer()?.id ?? ShortcutsBridge.devices().first { $0.computer }?.id
+  }
+}
+
+@available(iOS 16.0, *)
+struct FerretComputerQuery: EntityQuery {
+  func entities(for identifiers: [String]) async throws -> [FerretComputerEntity] {
+    var found = ShortcutsBridge.devices()
+      .filter { $0.computer && identifiers.contains($0.id) }
+      .map { FerretComputerEntity(id: $0.id, name: $0.name) }
+    if identifiers.contains(FerretComputerEntity.yours) {
+      found.append(.yourComputer)
+    }
+    return found
+  }
+
+  func suggestedEntities() async throws -> [FerretComputerEntity] {
+    let computers = ShortcutsBridge.devices().filter { $0.computer }
+    guard !computers.isEmpty else { return [] }
+    guard await phoneIsUnlocked() else { return [.yourComputer] }
+
+    return computers.map { FerretComputerEntity(id: $0.id, name: $0.name) }
+  }
+}
+
+private func phoneIsUnlocked() async -> Bool {
+  await MainActor.run { UIApplication.shared.isProtectedDataAvailable }
 }
 
 /// What Ferret answered, as Shortcuts shows it when it didn't work.
@@ -33,6 +88,8 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
 
   var localizedStringResource: LocalizedStringResource {
     let device = answer["device"] as? String ?? String(localized: "That device")
+    // A lock's refusal comes as its result; an upload ticket's as an error.
+    let refusedAction = answer["error"] == nil
     switch answer["error"] as? String ?? answer["result"] as? String {
     case "not_connected", "notConnected":
       return "\(device) isn't reachable. Check that it's on and on the same Wi-Fi."
@@ -46,8 +103,12 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
       return "There is nothing to send."
     case "declined":
       return "\(device) said no."
+    case "busy" where refusedAction:
+      return "\(device) is busy. Try again in a moment."
     case "busy":
       return "\(device) is receiving something else. Try again in a moment."
+    case "denied":
+      return "\(device) doesn't let this iPhone lock it. Turn it on there."
     case "notLocal":
       return "\(device) isn't on this Wi-Fi."
     case "nothing_playing":
@@ -255,11 +316,15 @@ struct LockComputerIntent: AppIntent {
   static var openAppWhenRun = false
   static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-  @Parameter(title: "Device")
-  var device: FerretDeviceEntity
+  @Parameter(title: "Computer")
+  var device: FerretComputerEntity
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let name = try await runInFerret(["command": "lock", "device": device.id])
+    guard let deviceId = device.deviceId else {
+      throw FerretIntentError(answer: ["error": "unknown_device"])
+    }
+
+    let name = try await runInFerret(["command": "lock", "device": deviceId])
     return .result(dialog: "\(name) is locked.")
   }
 }
@@ -278,7 +343,7 @@ struct PlayPauseIntent: AppIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let name = try await runInFerret(["command": "media", "device": device.id, "value": "toggle"])
-    return .result(dialog: "Played or paused on \(name).")
+    return .result(dialog: "Play or pause sent to \(name).")
   }
 }
 
@@ -359,7 +424,7 @@ struct FerretShortcuts: AppShortcutsProvider {
     )
     AppShortcut(
       intent: PlayPauseIntent(),
-      phrases: ["Play or pause my computer with \(.applicationName)"]
+      phrases: ["Play or pause music with \(.applicationName)"]
     )
     AppShortcut(
       intent: SendLastPhotoIntent(),
