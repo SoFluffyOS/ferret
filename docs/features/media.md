@@ -24,6 +24,8 @@ Several players at once? Pick one from the row above the card. Ferret follows th
 
 Scripts can do it too: `ferret-cli media "MacBook Air" toggle` plays or pauses there, `next` and `previous` skip. Tasker as well, see [Scripting](scripting.md).
 
+On iPhone, use **Play or Pause on Device** in Shortcuts, or the **Play or Pause** control in Control Center (iOS 18).
+
 Ferret sends an update only when something changes: a new track, a pause, a seek. The progress line moves on its own in between. No constant traffic, no extra battery drain.
 
 ## 🚀 Continue here
