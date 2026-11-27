@@ -26,9 +26,11 @@ struct YourComputerEntry: TimelineEntry {
 
 /// Reads what Ferret last wrote. The app reloads the widget whenever that
 /// changes, so the timeline only needs to drop a button's outcome after a
-/// minute.
+/// minute, and to move "Seen 5 min ago" along while the computer is away.
 struct YourComputerProvider: TimelineProvider {
   private static let outcomeShown: TimeInterval = 60
+  private static let seenStep: TimeInterval = 15 * 60
+  private static let seenSteps = 16
 
   func placeholder(in context: Context) -> YourComputerEntry {
     YourComputerEntry(date: Date(), computer: nil, outcome: nil)
@@ -41,15 +43,22 @@ struct YourComputerProvider: TimelineProvider {
   func getTimeline(in context: Context, completion: @escaping (Timeline<YourComputerEntry>) -> Void) {
     let now = Date()
     let entry = current(at: now)
-    guard let outcome = entry.outcome else {
-      completion(Timeline(entries: [entry], policy: .never))
+    var dates: [Date] = []
+    if let outcome = entry.outcome {
+      dates.append(outcome.at.addingTimeInterval(Self.outcomeShown))
+    }
+    let seenShown = entry.computer.map { !$0.connected && $0.seenAt != nil } ?? false
+    guard seenShown else {
+      let later = dates.map { current(at: $0) }
+      completion(Timeline(entries: [entry] + later, policy: .never))
       return
     }
 
-    let later = YourComputerEntry(
-      date: outcome.at.addingTimeInterval(Self.outcomeShown), computer: entry.computer,
-      outcome: nil)
-    completion(Timeline(entries: [entry, later], policy: .never))
+    for step in 1...Self.seenSteps {
+      dates.append(now.addingTimeInterval(Self.seenStep * Double(step)))
+    }
+    let later = dates.sorted().map { current(at: $0) }
+    completion(Timeline(entries: [entry] + later, policy: .atEnd))
   }
 
   private func current(at date: Date) -> YourComputerEntry {
