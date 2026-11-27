@@ -4,11 +4,11 @@ import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import io.sofluffy.ferret_system.FerretRuntime
 import io.sofluffy.ferret_system.R
@@ -33,11 +33,16 @@ import io.sofluffy.ferret_system.TaskerRequest
  * FerretService. Android usually shows no notice for it, since it ends
  * within 10 seconds. When Android still refuses, the request goes ahead and
  * runs for as long as the process lives.
+ *
+ * The clipboard button holds it with a plain start, allowed while its
+ * activity is on screen, so a refused foreground can't end Ferret with a
+ * crash; only Ring, started from the widget, must reach the foreground.
  */
 class WidgetRequestService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private val giveUp = Runnable { stopNow() }
     private var inForeground = false
+    private var lastStartId = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -46,6 +51,7 @@ class WidgetRequestService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         if (!inForeground) {
             inForeground = enterForeground()
         }
@@ -56,7 +62,7 @@ class WidgetRequestService : Service() {
 
         main.removeCallbacks(giveUp)
         main.postDelayed(giveUp, MAX_HOLD_MS)
-        if (pending <= 0) {
+        if (holds.isEmpty(SystemClock.elapsedRealtime())) {
             stopNow()
         }
         return START_NOT_STICKY
@@ -68,7 +74,6 @@ class WidgetRequestService : Service() {
 
     override fun onDestroy() {
         main.removeCallbacks(giveUp)
-        pending = 0
         if (running === this) {
             running = null
         }
@@ -83,43 +88,44 @@ class WidgetRequestService : Service() {
             return
         }
 
-        pending++
+        holds.add(SystemClock.elapsedRealtime())
         FerretRuntime.wake(this)
         FerretRuntime.dispatch(
             TaskerRequest.command("ring", device, intent.getStringExtra(EXTRA_DEVICE_NAME).orEmpty()),
         )
     }
 
+    /**
+     * Stops unless a newer start is on its way, such as a hold made while
+     * the last request was being answered: that one keeps it running.
+     */
     private fun stopNow() {
         main.removeCallbacks(giveUp)
-        if (inForeground) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
+        if (stopSelfResult(lastStartId)) {
             inForeground = false
         }
-        stopSelf()
     }
 
     private fun enterForeground(): Boolean {
         val notification = notification()
-        return try {
-            when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> startForeground(
-                    NOTIFICATION_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE,
-                )
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> startForeground(
-                    NOTIFICATION_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
-                )
-                else -> startForeground(NOTIFICATION_ID, notification)
+        for (type in ForegroundTypes.attempts(Build.VERSION.SDK_INT)) {
+            try {
+                startForegroundAs(notification, type)
+                return true
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Android did not let the widget's request run in the foreground as $type", error)
             }
-            true
-        } catch (error: RuntimeException) {
-            Log.w(TAG, "Android did not let the widget's request run in the foreground", error)
-            false
         }
+        return false
+    }
+
+    private fun startForegroundAs(notification: Notification, type: Int?) {
+        if (type == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification)
+            return
+        }
+
+        startForeground(NOTIFICATION_ID, notification, type)
     }
 
     @Suppress("DEPRECATION")
@@ -152,7 +158,7 @@ class WidgetRequestService : Service() {
         private var running: WidgetRequestService? = null
 
         /** Requests not answered yet. Touched on the main thread only. */
-        private var pending = 0
+        private val holds = WidgetHolds(MAX_HOLD_MS)
 
         /** What the Ring button starts: rings [deviceId], called [deviceName]. */
         fun ringIntent(context: Context, deviceId: String, deviceName: String): Intent =
@@ -166,23 +172,28 @@ class WidgetRequestService : Service() {
          * from an activity on screen, which Android lets start the service.
          */
         fun hold(context: Context) {
-            pending++
+            holds.add(SystemClock.elapsedRealtime())
             val intent = Intent(context, WidgetRequestService::class.java).setAction(ACTION_HOLD)
+            try {
+                context.startService(intent)
+                return
+            } catch (error: IllegalStateException) {
+                Log.i(TAG, "Ferret is in the background; holding it in the foreground instead", error)
+            }
+
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(intent)
-                } else {
-                    context.startService(intent)
                 }
             } catch (error: RuntimeException) {
                 Log.w(TAG, "Could not keep Ferret running for the widget", error)
             }
         }
 
-        /** Dart answered a widget's request. */
+        /** Dart answered a widget's request, or it was dropped unanswered. */
         fun done() {
-            pending = (pending - 1).coerceAtLeast(0)
-            if (pending == 0) {
+            holds.finish()
+            if (holds.isEmpty(SystemClock.elapsedRealtime())) {
                 running?.stopNow()
             }
         }
