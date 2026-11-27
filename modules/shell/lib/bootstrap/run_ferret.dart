@@ -124,10 +124,7 @@ Future<FerretApp> _startApp({
   final localNetwork = await _localNetworkAsk(discovery, engine, settings);
   sharedComputer.follow(engine, computerName: described.name);
   final pause = PauseController(engine);
-  await pause.restore();
-  if (!pause.isPaused) {
-    await engine.start();
-  }
+  await pause.startEngine();
   final quit = AppQuit(shutdown: engine.shutdown)..start();
 
   final host = EngineHost(engine);

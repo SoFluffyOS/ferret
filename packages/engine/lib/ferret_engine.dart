@@ -646,13 +646,7 @@ class FerretEngine implements FeatureHost {
       ..add(trustStore.changes.listen((_) => unawaited(_updatePace())))
       ..add(multicastNeed.changes.listen((_) => unawaited(_updateListening())));
 
-    if (!_featuresStarted) {
-      _featuresStarted = true;
-      for (final feature in _features.values) {
-        await feature.start(ScopedFeatureHost(this, access, feature.id));
-      }
-    }
-
+    await startFeatures();
     await _forgetOldAccess();
     await _tellPaired();
     await _knownNetworks.startLearningAfterUpdate(
@@ -679,6 +673,20 @@ class FerretEngine implements FeatureHost {
       if (trusted.reachOverVpn) {
         _vpnReacher.reach(trusted.id);
       }
+    }
+  }
+
+  /// Starts every feature without networking, for an engine that boots
+  /// paused: the features' screens work while nothing connects. [start]
+  /// calls it too, and each feature starts only once.
+  Future<void> startFeatures() async {
+    if (_featuresStarted) {
+      return;
+    }
+
+    _featuresStarted = true;
+    for (final feature in _features.values) {
+      await feature.start(ScopedFeatureHost(this, access, feature.id));
     }
   }
 

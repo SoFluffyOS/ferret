@@ -64,6 +64,18 @@ class PauseController extends ChangeNotifier {
     _notify();
   }
 
+  /// Takes up the kept pause and starts the engine: all of it, or only
+  /// its features while paused, so their screens work without connecting.
+  Future<void> startEngine() async {
+    await restore();
+    if (_paused) {
+      await _engine.startFeatures();
+      return;
+    }
+
+    await _engine.start();
+  }
+
   Future<void> pause({Duration? duration}) async {
     _timer?.cancel();
     _until = switch (duration) {

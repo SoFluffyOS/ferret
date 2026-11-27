@@ -118,11 +118,50 @@ void main() {
 
     controller.dispose();
   });
+
+  test('booting paused starts the features without connecting', () async {
+    final settings = MemorySettingsStore({PauseController.pausedKey: true});
+    final feature = _HostReader();
+    final engine = await _engine(settings, features: [feature]);
+    final controller = PauseController(engine);
+
+    await controller.startEngine();
+
+    expect(controller.isPaused, isTrue);
+    expect(engine.isRunning, isFalse);
+    expect(feature.starts, 1);
+    expect(feature.host.localDevice.name, 'Laptop');
+
+    await controller.resume();
+    expect(engine.isRunning, isTrue);
+    expect(feature.starts, 1);
+
+    await engine.shutdown();
+    controller.dispose();
+  });
+
+  test('booting unpaused starts the engine and its features', () async {
+    final feature = _HostReader();
+    final engine = await _engine(MemorySettingsStore(), features: [feature]);
+    final controller = PauseController(engine);
+
+    await controller.startEngine();
+
+    expect(engine.isRunning, isTrue);
+    expect(feature.starts, 1);
+
+    await engine.shutdown();
+    controller.dispose();
+  });
 }
 
-Future<FerretEngine> _engine(SettingsStore settings) => FerretEngine.create(
+Future<FerretEngine> _engine(
+  SettingsStore settings, {
+  List<Feature> features = const [],
+}) => FerretEngine.create(
   secrets: MemorySecretStore(),
   settings: settings,
+  features: features,
   device: const LocalDevice(
     name: 'Laptop',
     platform: .PLATFORM_MACOS,
@@ -144,4 +183,19 @@ class _SilentDiscovery implements Discovery {
 
   @override
   Future<void> stop() async {}
+}
+
+class _HostReader extends Feature {
+  int starts = 0;
+
+  @override
+  String get id => 'host_reader';
+
+  @override
+  Future<void> onStart() async {
+    starts++;
+  }
+
+  @override
+  Future<Null> onEnvelope(Session session, Envelope envelope) async => null;
 }
