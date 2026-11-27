@@ -71,6 +71,17 @@ Easy, right?
 - The tile shows the connected device under its name, or **Not connected**.
 - Long-press the tile to open Ferret.
 
+## 🧩 Home screen widgets
+
+Long-press your home screen, tap **Widgets**, and find Ferret. There are two:
+
+- 💻 **Your computer** (4×1, or 2×2): your computer's name and **Connected** or **Seen 5 min ago**. **Send** puts your clipboard on it, **Ring** makes it ring. A connected computer goes first, then the one you saw last.
+- 📋 **Recent clips** (4×2): the last few clips from your other devices, one line each, with where and when they came from. Tap one and it's on your phone's clipboard.
+
+Private clips, like passwords from a password manager, and one-time codes never show up in the widget. Nothing you copied on the phone does either.
+
+The clips live in memory only, like the list in Ferret. Once Android stops Ferret, they're gone from the widget too. And the widgets stay on the home screen: nothing shows on the lock screen.
+
 ## 🚀 Start when the phone starts
 
 Ferret asks you once, on the **Stay connected** card: **Start Ferret when Pixel 7 restarts?** Tap **Yes** and it's back as soon as you unlock your phone after a restart. Tap **Not now** and it reconnects only when you open it.

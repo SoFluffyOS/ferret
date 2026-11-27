@@ -41,7 +41,7 @@ Android doesn't let apps read your clipboard in the background. No app can, not 
 So on Android:
 
 1. Copy something.
-2. Tap **Send clipboard** in the Ferret notification, the Quick Settings tile, or on your computer's row in Ferret.
+2. Tap **Send clipboard** in the Ferret notification, the Quick Settings tile, the [Your computer widget](../getting-started/android.md#-home-screen-widgets), or on your computer's row in Ferret.
 
 Going the other way needs nothing: what you copy on your computer lands on your phone's clipboard on its own.
 
