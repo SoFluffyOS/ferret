@@ -89,7 +89,7 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
   var localizedStringResource: LocalizedStringResource {
     let device = answer["device"] as? String ?? String(localized: "That device")
     // A lock's refusal comes as its result; an upload ticket's as an error.
-    let refusedAction = answer["error"] == nil
+    let refusedAction = (answer["error"] as? String) == nil
     switch answer["error"] as? String ?? answer["result"] as? String {
     case "not_connected", "notConnected":
       return "\(device) isn't reachable. Check that it's on and on the same Wi-Fi."

@@ -114,6 +114,15 @@ struct YourComputerView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading))
   }
 
+  /// "5 min ago" as of the entry's own time: WidgetKit may draw future
+  /// entries ahead of time, so the clock at drawing time would be wrong.
+  private static func relative(_ date: Date, to now: Date) -> String {
+    let formatter = RelativeDateTimeFormatter()
+    formatter.dateTimeStyle = .named
+    formatter.unitsStyle = .short
+    return formatter.localizedString(for: date, relativeTo: now)
+  }
+
   @ViewBuilder
   private func state(of computer: WidgetSnapshot.Device) -> some View {
     if let outcome = entry.outcome {
@@ -125,7 +134,7 @@ struct YourComputerView: View {
         .font(.caption)
         .foregroundStyle(.secondary)
     } else if let seenAt = computer.seenAt {
-      Text("Seen \(seenAt.formatted(.relative(presentation: .named)))")
+      Text("Seen \(Self.relative(seenAt, to: entry.date))")
         .font(.caption)
         .foregroundStyle(.secondary)
     } else {
