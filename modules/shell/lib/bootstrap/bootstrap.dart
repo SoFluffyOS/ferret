@@ -8,4 +8,5 @@ export 'package:shell/bootstrap/menubar_boot.dart';
 export 'package:shell/bootstrap/run_ferret.dart';
 export 'package:shell/bootstrap/splash_glyph_painter.dart';
 export 'package:shell/bootstrap/splash_look.dart';
+export 'package:shell/bootstrap/start_headless.dart';
 export 'package:shell/bootstrap/system_binding.dart';

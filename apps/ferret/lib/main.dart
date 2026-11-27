@@ -53,7 +53,7 @@ Future<void> main(List<String> arguments) async {
       UpdatesFeatureUi(),
       WakeFeatureUi(),
     ],
-    appVersion: '0.1.0',
+    appVersion: ferretVersion,
     multicastNeed: multicastNeed,
     onStarted: (engine) {
       CallMediaPause.attach(engine);

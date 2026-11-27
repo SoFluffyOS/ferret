@@ -72,7 +72,7 @@ The version must be higher than the one you run. Then start Ferret with the fold
 FERRET_UPDATE_FEED=~/ferret-feed /Applications/Ferret.app/Contents/MacOS/ferret
 ```
 
-On Android, build the APK to test with a higher version (`version:` in `apps/ferret/pubspec.yaml` and `appVersion` in `lib/main.dart`; a test keeps them equal) and the same key as the installed one, copy the folder into Ferret's own storage, and point a debug build at it:
+On Android, build the APK to test with a higher version (`version:` in `apps/ferret/pubspec.yaml` and `ferretVersion` in `lib/wiring/ferret_version.dart`; a test keeps them equal) and the same key as the installed one, copy the folder into Ferret's own storage, and point a debug build at it:
 
 ```sh
 adb shell run-as io.sofluffy.ferret mkdir -p files/feed
