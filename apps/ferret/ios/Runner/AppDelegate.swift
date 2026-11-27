@@ -15,13 +15,32 @@ import flutter_local_notifications
         FlutterLocalNotificationsPlugin.register(with: registrar)
       }
     }
+    BackgroundUploader.shared.reconnect()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    handleEventsForBackgroundURLSession identifier: String,
+    completionHandler: @escaping () -> Void
+  ) {
+    guard BackgroundUploader.owns(identifier) else {
+      super.application(
+        application, handleEventsForBackgroundURLSession: identifier,
+        completionHandler: completionHandler)
+      return
+    }
+
+    BackgroundUploader.shared.handleEvents(completionHandler: completionHandler)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FerretShortcuts") {
       ShortcutsBridge.shared.attach(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FerretBackgroundUpload") {
+      BackgroundUploader.shared.attach(messenger: registrar.messenger())
     }
   }
 }

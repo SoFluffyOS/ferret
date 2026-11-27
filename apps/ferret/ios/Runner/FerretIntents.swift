@@ -34,7 +34,7 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
   var localizedStringResource: LocalizedStringResource {
     let device = answer["device"] as? String ?? "That device"
     switch answer["error"] as? String ?? answer["result"] as? String {
-    case "not_connected":
+    case "not_connected", "notConnected":
       return "\(device) isn't reachable. Check that it's on and on the same Wi-Fi."
     case "unknown_device":
       return "No paired device has that name."
@@ -42,6 +42,12 @@ struct FerretIntentError: Error, CustomLocalizedStringResourceConvertible {
       return "Ferret didn't start in time. Try again."
     case "nothing_to_send":
       return "There is nothing to send."
+    case "declined":
+      return "\(device) said no."
+    case "busy":
+      return "\(device) is receiving something else. Try again in a moment."
+    case "notLocal":
+      return "\(device) isn't on this Wi-Fi."
     case "not_supported":
       return "Ferret on \(device) can't do that. Update it there."
     default:
@@ -114,7 +120,7 @@ struct RingDeviceIntent: AppIntent {
 @available(iOS 16.0, *)
 struct SendFileIntent: AppIntent {
   static var title: LocalizedStringResource = "Send File"
-  static var description = IntentDescription("Sends a file to one of your devices.")
+  static var description = IntentDescription("Sends a file to one of your devices. It keeps going after you leave Ferret.")
   static var openAppWhenRun = true
 
   @Parameter(title: "File")
@@ -132,12 +138,56 @@ struct SendFileIntent: AppIntent {
     let destination = folder.appendingPathComponent(name.isEmpty ? "File" : name)
     try file.data.write(to: destination)
 
+    switch await BackgroundUploads.send(device: device.id, paths: [destination.path]) {
+    case .started:
+      return .result(dialog: "Sending to \(device.name). It keeps going after you leave Ferret.")
+    case .refused(let error):
+      throw FerretIntentError(answer: ["error": error, "device": device.name])
+    case .unsupported:
+      break
+    }
+
     let deviceName = try await runInFerret([
       "command": "send_files",
       "device": device.id,
       "paths": [destination.path],
     ])
     return .result(dialog: "Sending to \(deviceName).")
+  }
+}
+
+/// Hands files to `BackgroundUploader` once the computer gave an upload
+/// ticket, so they keep going after Ferret leaves the screen. Ferret has
+/// only just opened for the intent, so it waits a few seconds for the
+/// computer to connect.
+enum BackgroundUploads {
+  enum Outcome {
+    case started
+    case refused(String)
+
+    /// The computer's Ferret can't take a ticket: send the usual way.
+    case unsupported
+  }
+
+  private static let retryable: Set<String> = ["notConnected", "not_ready", "failed"]
+  private static let attempts = 10
+
+  static func send(device: String, paths: [String]) async -> Outcome {
+    var last = "failed"
+    for _ in 0..<attempts {
+      let error: String? = await withCheckedContinuation { continuation in
+        DispatchQueue.main.async {
+          BackgroundUploader.shared.send(device: device, paths: paths) { continuation.resume(returning: $0) }
+        }
+      }
+      guard let error else { return .started }
+      guard error != "unsupported" else { return .unsupported }
+      guard retryable.contains(error) else { return .refused(error) }
+
+      last = error
+      try? await Task.sleep(nanoseconds: 1_000_000_000)
+    }
+    return .refused(last)
   }
 }
 

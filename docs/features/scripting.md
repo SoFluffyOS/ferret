@@ -354,7 +354,7 @@ Siri knows **"Send clipboard with Ferret"** and **"Ring my device with Ferret"**
 
 iOS sometimes keeps the clipboard from an app in the background. Then Send Clipboard asks to open Ferret for a moment. Set **Settings → Ferret → Paste from Other Apps** to **Allow** so it doesn't ask before pasting.
 
-**Send File** still opens Ferret, since a big file takes longer than iOS gives a background request. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
+**Send File** opens Ferret for a moment to ask your computer for a slot, then iOS takes the file over: it keeps sending after you leave Ferret, even a big video, with its progress on the lock screen and in the Dynamic Island. The device list in Shortcuts is the one Ferret last saw, so open Ferret once after pairing a new device.
 
 ## 🔒 How it stays yours
 
@@ -370,6 +370,6 @@ iOS sometimes keeps the clipboard from an app in the background. Then Send Clipb
 | macOS, Windows, Linux | `ferret-cli watch`, hooks, `open`, `notify`, all of it. The Ferret app must be running |
 | `ferret-cli daemon` | Doesn't stream events yet: use the app |
 | Android | Tasker actions. No `ferret-cli` on the phone |
-| iPhone | Shortcuts actions, the Action Button, a Control Center control and a widget. Send File opens Ferret. No background events |
+| iPhone | Shortcuts actions, the Action Button, a Control Center control and a widget. Send File keeps going after you leave Ferret. No background events |
 
 ## Happy Coding 🦊

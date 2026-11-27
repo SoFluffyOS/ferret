@@ -5,6 +5,7 @@
 ### Added
 
 - 🍎 **iPhone without opening Ferret**: Send Clipboard, Ring Device and Open Link run from Shortcuts, the Action Button, a Control Center control or the **Your Computer** widget, and Ferret stays closed.
+- 🍎 **Big files keep going**: Send File from Shortcuts hands the file to iOS, which keeps sending after you leave Ferret, with progress on the lock screen and in the Dynamic Island.
 
 ## [0.1.0] - 2026-11-25
 

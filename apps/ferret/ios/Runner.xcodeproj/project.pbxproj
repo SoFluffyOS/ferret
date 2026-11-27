@@ -10,6 +10,7 @@
 		0AB164153477135D93152C90 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9CB6F4632972031EFABE77C /* WidgetIntents.swift */; };
 		0E55733788F402592EEDC182 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E4521553C460B716C51B61 /* WidgetSnapshot.swift */; };
 		12BADA54958D15AF5B650713 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6DF3B898ED648B1F56E9D39D /* Localizable.xcstrings */; };
+		138C56CF12BBC6D97C501E77 /* BackgroundUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		248F74E51A6527903A3C5FDB /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97A4F2BE14A9CB807ACB2791 /* Foundation.framework */; };
 		2920853A9521772F0709326E /* SharePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849BEF80CB9565D5338C5E24 /* SharePickerView.swift */; };
@@ -25,6 +26,7 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		7A408DA2B5B793AF94A76737 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6A4A1ADCD8DFF32ED8A71F /* ShareViewController.swift */; };
 		7B4FDAACC502CA8A7023BF3A /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9CB6F4632972031EFABE77C /* WidgetIntents.swift */; };
+		8984B508E4C3A30CB3E23EFD /* TransferLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37CE0E78DD8D5A3785EB7611 /* TransferLiveActivity.swift */; };
 		9139421D41E4EED0567A2793 /* IntentLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA09BB0083663D34D33F4CCB /* IntentLog.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -33,8 +35,10 @@
 		A1F0E0C1D2B3A4F5E6D7C801 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1F0E0C1D2B3A4F5E6D7C802 /* Localizable.xcstrings */; };
 		A1F845C7FC8E3EC1F8C53F3F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97A4F2BE14A9CB807ACB2791 /* Foundation.framework */; };
 		B0C7A674CB1CE3149785E376 /* IntentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F7B28838BF08763C7944F4F /* IntentEngine.swift */; };
+		B6C7F12A4234382EA1B6BED5 /* TransferActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C9DB74878087A0D0B9D391 /* TransferActivityAttributes.swift */; };
 		B7C1A0E2F3D4C5B6A7980101 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B7C1A0E2F3D4C5B6A7980102 /* PrivacyInfo.xcprivacy */; };
 		CC2B5E533442632DB520362C /* SendClipboardControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD4B6305EBD8A02E8AEA08A /* SendClipboardControl.swift */; };
+		D79D4B1DA1FAB855690B4437 /* TransferActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C9DB74878087A0D0B9D391 /* TransferActivityAttributes.swift */; };
 		E9D1CC371C526FE6AD3EC4B4 /* WidgetActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E61BAA1C3CCF0D1C0CC30C /* WidgetActions.swift */; };
 		EA1447D1FC0589EEEA8399FE /* Share.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3BBDF966DAAE678C950E6B9C /* Share.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		EB22656792BE66D7DF76DA95 /* FerretWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 931E3E06697E030079030B4C /* FerretWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -101,11 +105,13 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		36FADEDE8F0704AC59965864 /* SharedContent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedContent.swift; sourceTree = "<group>"; };
+		37CE0E78DD8D5A3785EB7611 /* TransferLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TransferLiveActivity.swift; sourceTree = "<group>"; };
 		38E3FC8CEC0CEB42FEEE149B /* ShareHandoff.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareHandoff.swift; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		3BBDF966DAAE678C950E6B9C /* Share.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Share.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		446AB6280043E75090CB15B3 /* YourComputerWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = YourComputerWidget.swift; sourceTree = "<group>"; };
 		61E61BAA1C3CCF0D1C0CC30C /* WidgetActions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetActions.swift; sourceTree = "<group>"; };
+		66C9DB74878087A0D0B9D391 /* TransferActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TransferActivityAttributes.swift; sourceTree = "<group>"; };
 		6D2B08AD250F571B7E4560F8 /* WidgetActions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetActions.swift; sourceTree = "<group>"; };
 		6DF3B898ED648B1F56E9D39D /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -127,6 +133,7 @@
 		97D93A5D4F4D7FEEFF37989D /* Share.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Share.xcconfig; sourceTree = "<group>"; };
 		A1F0E0C1D2B3A4F5E6D7C802 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA09BB0083663D34D33F4CCB /* IntentLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IntentLog.swift; sourceTree = "<group>"; };
+		AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundUploader.swift; sourceTree = "<group>"; };
 		AFCD2696B058525CEC24AB6B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B7C1A0E2F3D4C5B6A7980102 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BAC1B27D7F42419F894DB075 /* FerretWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FerretWidgets.entitlements; sourceTree = "<group>"; };
@@ -180,6 +187,8 @@
 				BEC3ADDBE3ED4D2EC382107B /* FerretWidgets.xcconfig */,
 				AFCD2696B058525CEC24AB6B /* Info.plist */,
 				BAC1B27D7F42419F894DB075 /* FerretWidgets.entitlements */,
+				66C9DB74878087A0D0B9D391 /* TransferActivityAttributes.swift */,
+				37CE0E78DD8D5A3785EB7611 /* TransferLiveActivity.swift */,
 			);
 			name = FerretWidgets;
 			path = FerretWidgets;
@@ -268,6 +277,7 @@
 				1F7B28838BF08763C7944F4F /* IntentEngine.swift */,
 				AA09BB0083663D34D33F4CCB /* IntentLog.swift */,
 				61E61BAA1C3CCF0D1C0CC30C /* WidgetActions.swift */,
+				AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -510,6 +520,8 @@
 				5D1C4E1F30E315F08EC01C07 /* WidgetActions.swift in Sources */,
 				4C0DF60B1430FC7EE1A778BE /* WidgetSnapshot.swift in Sources */,
 				7B4FDAACC502CA8A7023BF3A /* WidgetIntents.swift in Sources */,
+				D79D4B1DA1FAB855690B4437 /* TransferActivityAttributes.swift in Sources */,
+				8984B508E4C3A30CB3E23EFD /* TransferLiveActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -535,6 +547,8 @@
 				E9D1CC371C526FE6AD3EC4B4 /* WidgetActions.swift in Sources */,
 				0E55733788F402592EEDC182 /* WidgetSnapshot.swift in Sources */,
 				0AB164153477135D93152C90 /* WidgetIntents.swift in Sources */,
+				138C56CF12BBC6D97C501E77 /* BackgroundUploader.swift in Sources */,
+				B6C7F12A4234382EA1B6BED5 /* TransferActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
