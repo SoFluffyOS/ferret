@@ -35,13 +35,27 @@ class OfferedAction {
     _ => false,
   };
 
+  /// The owner says yes the first time a device asks. Lock doesn't ask:
+  /// it only does what anyone at the desk could, and the owner gets back
+  /// in with their own password.
+  bool get asksFirst => switch (kind) {
+    .ACTION_KIND_LOCK => false,
+    _ => true,
+  };
+
   /// What "Always allow" is remembered under: the three sound actions
   /// share one answer.
-  String get grantId => switch (kind) {
+  String get grantId => switch (isSound) {
+    true => ActionIds.soundGrant,
+    false => id,
+  };
+
+  /// Mute or a volume step.
+  bool get isSound => switch (kind) {
     .ACTION_KIND_MUTE ||
     .ACTION_KIND_VOLUME_UP ||
-    .ACTION_KIND_VOLUME_DOWN => ActionIds.soundGrant,
-    _ => id,
+    .ACTION_KIND_VOLUME_DOWN => true,
+    _ => false,
   };
 
   /// As other devices get it: without the command line.

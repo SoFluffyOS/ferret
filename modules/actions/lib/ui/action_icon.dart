@@ -4,6 +4,7 @@ import 'package:protocol/actions.dart';
 
 /// The picture for an action of [kind], the same wherever it shows.
 IconData actionIcon(ActionKind kind) => switch (kind) {
+  .ACTION_KIND_LOCK => LucideIcons.lock,
   .ACTION_KIND_SLEEP => LucideIcons.moon,
   .ACTION_KIND_RESTART => LucideIcons.rotateCw,
   .ACTION_KIND_SHUT_DOWN => LucideIcons.power,

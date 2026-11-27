@@ -137,6 +137,12 @@ abstract class ActionsLocalizations {
   /// **'Don\'t allow'**
   String get dontAllow;
 
+  /// No description provided for @actionLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get actionLock;
+
   /// No description provided for @actionSleep.
   ///
   /// In en, this message translates to:

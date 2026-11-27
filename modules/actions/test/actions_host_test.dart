@@ -14,6 +14,7 @@ void main() {
   late FakeSession tablet;
   late FakeComputer computer;
   late FakeRunner runner;
+  late FakeLocker locker;
   late ActionsHost actions;
 
   ActionsHost create({
@@ -26,6 +27,7 @@ void main() {
     computer: computer,
     runner: runner,
     settings: ActionsSettings(host.settings),
+    locker: locker,
     consentTimeout: consentTimeout,
     countdownLength: countdownLength,
     commandTimeout: const Duration(seconds: 30),
@@ -39,6 +41,7 @@ void main() {
     host.sessions = [pixel, tablet];
     computer = FakeComputer();
     runner = FakeRunner();
+    locker = FakeLocker();
     actions = create();
   });
 
@@ -192,6 +195,51 @@ void main() {
     });
   });
 
+  group('lock', () {
+    test('locks the screen without asking the owner', () async {
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+
+      expect(locker.locks, 1);
+      expect(actions.pending, isNull);
+      expect(actions.recent.single.kind, ActionKind.ACTION_KIND_LOCK);
+    });
+
+    test('comes first, and has no Always allow switch', () {
+      expect(actions.offered.first.id, ActionIds.lock);
+      expect(
+        actions.grantable.map((action) => action.id),
+        isNot(contains(ActionIds.lock)),
+      );
+    });
+
+    test('a screen that would not lock says so', () async {
+      locker.works = false;
+
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_FAILED);
+      expect(actions.recent.single.result, RunResult.RUN_RESULT_FAILED);
+    });
+
+    test('is not offered where the screen can not be locked', () async {
+      final noLock = ActionsHost(
+        host: host,
+        featureId: ActionsFeature.featureId,
+        computer: computer,
+        runner: runner,
+        settings: ActionsSettings(host.settings),
+      );
+
+      expect(
+        noLock.offered.map((action) => action.id),
+        isNot(contains(ActionIds.lock)),
+      );
+      expect(
+        (await noLock.onRun(pixel, RunAction(id: ActionIds.lock))).result,
+        RunResult.RUN_RESULT_UNKNOWN_ACTION,
+      );
+      await noLock.dispose();
+    });
+  });
+
   group('routing', () {
     setUp(() async {
       for (final action in actions.grantable) {
@@ -229,9 +277,7 @@ void main() {
 
       expect(
         [for (final action in limited.offered) action.id],
-        [
-          ActionIds.sleep,
-        ],
+        [ActionIds.lock, ActionIds.sleep],
       );
       expect(
         (await limited.onRun(pixel, RunAction(id: ActionIds.restart))).result,

@@ -9,8 +9,8 @@ import 'package:protobuf/protobuf.dart';
 import 'package:protocol/actions.dart';
 import 'package:protocol/protocol.dart';
 
-/// Run a computer's actions from another device: sleep, restart, shut
-/// down, sound, and commands its owner defined there. The computer asks
+/// Run a computer's actions from another device: lock, sleep, restart,
+/// shut down, sound, and commands its owner defined there. The computer asks
 /// its owner the first time per device and action, counts down before it
 /// restarts or shuts down, and keeps a line of each time. Only action ids
 /// travel, never a command line. A computer also locks itself when a
@@ -106,6 +106,7 @@ class ActionsFeature extends Feature {
         computer: _computer,
         runner: _runner,
         settings: settings,
+        locker: _locker,
         clock: _clock,
         consentTimeout: consentTimeout,
         countdownLength: countdownLength,

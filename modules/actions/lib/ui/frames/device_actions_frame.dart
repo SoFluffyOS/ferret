@@ -11,8 +11,8 @@ import 'package:protocol/actions.dart';
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// "This Mac" on a computer's page, as its other devices see it: Sleep,
-/// Restart, Shut down, the volume, then its owner's own actions. Restart
+/// "This Mac" on a computer's page, as its other devices see it: Lock,
+/// Sleep, Restart, Shut down, the volume, then its owner's own actions. Restart
 /// and Shut down ask "are you sure" here first. Shows nothing for a device
 /// that offers no actions, and no "This Mac" title over its own actions
 /// alone.

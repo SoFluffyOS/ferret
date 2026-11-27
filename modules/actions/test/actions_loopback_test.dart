@@ -77,9 +77,11 @@ void main() {
     'a phone gets the list, asks, the owner allows, the computer sleeps',
     () async {
       final computer = FakeComputer();
+      final locker = FakeLocker();
       final laptopFeature = ActionsFeature(
         computer: computer,
         runner: FakeRunner(),
+        locker: locker,
         offersActions: true,
         leaveDelay: const Duration(milliseconds: 20),
       );
@@ -100,6 +102,7 @@ void main() {
       expect(
         [for (final action in offered) action.id],
         [
+          ActionIds.lock,
           ActionIds.sleep,
           ActionIds.restart,
           ActionIds.shutDown,
@@ -110,7 +113,9 @@ void main() {
       );
       expect(laptopFeature.actionsOf(phone.identity.deviceId), isEmpty);
 
-      final sleep = offered.first;
+      final sleep = offered.firstWhere(
+        (action) => action.id == ActionIds.sleep,
+      );
       final asked = phoneFeature.run(laptopId, sleep);
       await until(() => actionsHost.pending != null);
       expect(actionsHost.pending?.deviceName, 'Phone');
@@ -125,6 +130,10 @@ void main() {
       final again = await phoneFeature.run(laptopId, sleep);
       expect(again?.result, RunResult.RUN_RESULT_DONE);
       expect(actionsHost.pending, isNull);
+
+      final lock = await phoneFeature.run(laptopId, offered.first);
+      expect(lock?.result, RunResult.RUN_RESULT_DONE);
+      expect(locker.locks, 1);
     },
   );
 

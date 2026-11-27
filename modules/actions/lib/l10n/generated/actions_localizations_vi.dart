@@ -28,6 +28,9 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
   String get dontAllow => 'Từ chối';
 
   @override
+  String get actionLock => 'Khóa';
+
+  @override
   String get actionSleep => 'Ngủ';
 
   @override

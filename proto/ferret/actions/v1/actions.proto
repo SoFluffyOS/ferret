@@ -18,6 +18,9 @@ enum ActionKind {
   // A command its owner defined on the computer. The command line never
   // leaves that computer: only `id` and `title` do.
   ACTION_KIND_CUSTOM = 7;
+  // Locks the screen right away. The computer runs it without asking its
+  // owner: anyone at the desk could lock it too.
+  ACTION_KIND_LOCK = 8;
 }
 
 // Something a computer can do when a paired device asks.

@@ -28,6 +28,9 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
   String get dontAllow => 'Don\'t allow';
 
   @override
+  String get actionLock => 'Lock';
+
+  @override
   String get actionSleep => 'Sleep';
 
   @override

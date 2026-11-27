@@ -5,6 +5,7 @@ import 'package:actions/models/models.dart';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_actions/ferret_actions.dart';
+import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:protocol/actions.dart';
 
 /// The computer's side of actions: what it offers, the owner's yes the
@@ -17,6 +18,7 @@ class ActionsHost {
     required ComputerActions computer,
     required CommandRunner runner,
     required ActionsSettings settings,
+    ScreenLocker locker = const UnsupportedScreenLocker(),
     DateTime Function()? clock,
     this.consentTimeout = const Duration(seconds: 60),
     this.countdownLength = const Duration(seconds: 10),
@@ -27,6 +29,7 @@ class ActionsHost {
        _computer = computer,
        _runner = runner,
        _settings = settings,
+       _locker = locker,
        _clock = clock ?? DateTime.now;
 
   /// How many runs Activity keeps in memory.
@@ -55,6 +58,7 @@ class ActionsHost {
   final ComputerActions _computer;
   final CommandRunner _runner;
   final ActionsSettings _settings;
+  final ScreenLocker _locker;
   final DateTime Function() _clock;
   final StreamController<void> _changes = .broadcast();
   final Map<String, DateTime> _deniedUntil = {};
@@ -88,9 +92,11 @@ class ActionsHost {
 
   List<CustomAction> get custom => _settings.custom;
 
-  /// Everything this computer offers: what the platform can do, then the
-  /// owner's own actions.
+  /// Everything this computer offers: lock where the screen can be
+  /// locked, what the platform can do, then the owner's own actions.
   List<OfferedAction> get offered => [
+    if (_locker.isSupported)
+      const OfferedAction(id: ActionIds.lock, kind: .ACTION_KIND_LOCK),
     for (final (action, id, kind) in _builtIn)
       if (_computer.supported.contains(action))
         OfferedAction(id: id, kind: kind),
@@ -104,13 +110,13 @@ class ActionsHost {
   ];
 
   /// What "Always allow" can be given for, once each: the three sound
-  /// actions count as one.
+  /// actions count as one, and lock never asks.
   List<OfferedAction> get grantable {
     final seen = <String>{};
 
     return [
       for (final action in offered)
-        if (seen.add(action.grantId)) action,
+        if (action.asksFirst && seen.add(action.grantId)) action,
     ];
   }
 
@@ -302,7 +308,7 @@ class ActionsHost {
   }
 
   Future<RunActionReply> _run(String deviceId, OfferedAction action) async {
-    final needsAnswer = !isAllowed(deviceId, action);
+    final needsAnswer = action.asksFirst && !isAllowed(deviceId, action);
     final isBusy = _countdown != null || (needsAnswer && _pending != null);
     if (isBusy || (action.countsDown && _pending != null)) {
       return RunActionReply(result: .RUN_RESULT_BUSY);
@@ -339,7 +345,7 @@ class ActionsHost {
         false => .RUN_RESULT_FAILED,
       },
       // A line for every volume step would bury everything else.
-      record: !worked,
+      record: !worked || !action.isSound,
     );
   }
 
@@ -425,6 +431,10 @@ class ActionsHost {
   }
 
   Future<bool> _runBuiltIn(OfferedAction action) async {
+    if (action.kind == .ACTION_KIND_LOCK) {
+      return _lock();
+    }
+
     final computerAction = _builtIn
         .where((entry) => entry.$2 == action.id)
         .map((entry) => entry.$1)
@@ -437,6 +447,15 @@ class ActionsHost {
       return await _computer.run(computerAction);
     } on Object catch (error) {
       printWarning('Running ${action.id} failed', error);
+      return false;
+    }
+  }
+
+  Future<bool> _lock() async {
+    try {
+      return await _locker.lock();
+    } on Object catch (error) {
+      printWarning('Locking the screen failed', error);
       return false;
     }
   }

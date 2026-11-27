@@ -20,6 +20,7 @@ What an action does on the computer that offers it.
 | `ACTION_KIND_VOLUME_UP` | 5 |  |
 | `ACTION_KIND_VOLUME_DOWN` | 6 |  |
 | `ACTION_KIND_CUSTOM` | 7 | A command its owner defined on the computer. The command line never leaves that computer: only `id` and `title` do. |
+| `ACTION_KIND_LOCK` | 8 | Locks the screen right away. The computer runs it without asking its owner: anyone at the desk could lock it too. |
 
 ### message `Action`
 

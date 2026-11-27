@@ -6,6 +6,7 @@
   "allowOnce": "Allow once",
   "allowAlways": "Always allow",
   "dontAllow": "Don't allow",
+  "actionLock": "Lock",
   "actionSleep": "Sleep",
   "actionRestart": "Restart",
   "actionShutDown": "Shut down",

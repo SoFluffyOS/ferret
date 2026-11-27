@@ -7,6 +7,7 @@ import 'package:protocol/actions.dart';
 extension ActionTexts on ActionsLocalizations {
   /// What to call an action of [kind]; a custom one goes by its [title].
   String actionLabel(ActionKind kind, String title) => switch (kind) {
+    .ACTION_KIND_LOCK => actionLock,
     .ACTION_KIND_SLEEP => actionSleep,
     .ACTION_KIND_RESTART => actionRestart,
     .ACTION_KIND_SHUT_DOWN => actionShutDown,

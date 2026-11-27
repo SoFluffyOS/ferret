@@ -131,6 +131,7 @@ void main() {
     late ActionsViewModel viewModel;
 
     final everyAction = [
+      Action(id: ActionIds.lock, kind: .ACTION_KIND_LOCK),
       Action(id: ActionIds.sleep, kind: .ACTION_KIND_SLEEP),
       Action(
         id: ActionIds.restart,
@@ -194,6 +195,7 @@ void main() {
       await setUpPhone(tester);
 
       expect(find.text('Power and sound'), findsOneWidget);
+      expect(find.text('Lock'), findsOneWidget);
       expect(find.text('Sleep'), findsOneWidget);
       expect(find.text('Restart…'), findsOneWidget);
       expect(find.text('Shut down…'), findsOneWidget);

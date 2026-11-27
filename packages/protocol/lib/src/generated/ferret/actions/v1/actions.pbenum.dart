@@ -44,6 +44,11 @@ class ActionKind extends $pb.ProtobufEnum {
   static const ActionKind ACTION_KIND_CUSTOM =
       ActionKind._(7, _omitEnumNames ? '' : 'ACTION_KIND_CUSTOM');
 
+  /// Locks the screen right away. The computer runs it without asking its
+  /// owner: anyone at the desk could lock it too.
+  static const ActionKind ACTION_KIND_LOCK =
+      ActionKind._(8, _omitEnumNames ? '' : 'ACTION_KIND_LOCK');
+
   static const $core.List<ActionKind> values = <ActionKind>[
     ACTION_KIND_UNSPECIFIED,
     ACTION_KIND_SLEEP,
@@ -53,10 +58,11 @@ class ActionKind extends $pb.ProtobufEnum {
     ACTION_KIND_VOLUME_UP,
     ACTION_KIND_VOLUME_DOWN,
     ACTION_KIND_CUSTOM,
+    ACTION_KIND_LOCK,
   ];
 
   static final $core.List<ActionKind?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 7);
+      $pb.ProtobufEnum.$_initByValueList(values, 8);
   static ActionKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
