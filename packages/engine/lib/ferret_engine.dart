@@ -773,7 +773,26 @@ class FerretEngine implements FeatureHost {
   }
 
   /// Connects to a device by address, for networks without multicast.
-  Future<void> connect(String host, int port) => _dial(host, port);
+  ///
+  /// With [expectedDeviceId], a session that device already has is kept,
+  /// and a dial already on its way to it is waited for: a second handshake
+  /// would close the first session as a duplicate.
+  Future<void> connect(String host, int port, {String? expectedDeviceId}) {
+    if (expectedDeviceId == null) {
+      return _dial(host, port);
+    }
+
+    if (_sessions[expectedDeviceId] case final session?
+        when !session.isClosed) {
+      return Future.value();
+    }
+
+    if (_dialing[expectedDeviceId] case final inFlight?) {
+      return inFlight.done;
+    }
+
+    return _dial(host, port, expectedDeviceId: expectedDeviceId);
+  }
 
   @override
   Future<void> broadcast(String featureId, GeneratedMessage message) async {
@@ -1437,6 +1456,7 @@ class FerretEngine implements FeatureHost {
       await _dialOnce(host, port, expectedDeviceId: expectedDeviceId);
     } finally {
       _dialing.remove(key);
+      dial.finished.complete();
     }
 
     if ((expectedDeviceId, dial.next)
@@ -2535,4 +2555,7 @@ class _Dial {
 
   final (String, int) address;
   (String, int)? next;
+  final Completer<void> finished = Completer();
+
+  Future<void> get done => finished.future;
 }
