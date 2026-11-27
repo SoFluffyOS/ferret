@@ -25,6 +25,12 @@ class RemoteInputSettings {
   /// later reads as lost and access never given as not set up.
   static const hadAccessKey = 'remote_input.had_access';
 
+  /// Actions' per-device Lock switch: the devices that may not lock this
+  /// computer. Features never import each other, so it is read here by
+  /// its key; a device turned off there may not lock through remote input
+  /// either.
+  static const actionsLockOffKey = 'actions.lock_off';
+
   /// How many past times of being controlled the history keeps.
   static const historyLength = 20;
 
@@ -56,6 +62,12 @@ class RemoteInputSettings {
   /// A device that may control this computer for good may lock it too.
   bool mayLock(String deviceId) =>
       lockDevices.contains(deviceId) || isAlwaysAllowed(deviceId);
+
+  /// Whether the owner turned Lock off for [deviceId] in Actions.
+  bool lockTurnedOff(String deviceId) =>
+      (_store.get<List<Object?>>(actionsLockOffKey) ?? const []).contains(
+        deviceId,
+      );
 
   /// Past times of being controlled, newest first.
   List<ControlRecord> get history => [

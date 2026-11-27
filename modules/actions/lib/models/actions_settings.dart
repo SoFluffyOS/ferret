@@ -14,7 +14,8 @@ class ActionsSettings {
   static const historyKey = 'actions.history';
 
   /// The devices that may not lock this computer, by device id. Every
-  /// other paired device may.
+  /// other paired device may. Remote input reads it by this key too, so
+  /// its Lock follows the same switch.
   static const lockOffKey = 'actions.lock_off';
 
   /// The phones whose leaving locks this computer, by device id.

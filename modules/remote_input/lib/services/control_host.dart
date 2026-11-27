@@ -22,6 +22,8 @@ class ControlHost {
     this.consentTimeout = const Duration(seconds: 60),
     this.idleTimeout = const Duration(minutes: 10),
     this.denyCooldown = const Duration(seconds: 30),
+    this.lockInterval = const Duration(seconds: 10),
+    this.lockAskGap = const Duration(seconds: 30),
   }) : _host = host,
        _featureId = featureId,
        _injector = injector,
@@ -39,6 +41,14 @@ class ControlHost {
   /// can't flood the owner with prompts.
   final Duration denyCooldown;
 
+  /// One device locks this computer at most once in this long, the same
+  /// limit as Actions' Lock.
+  final Duration lockInterval;
+
+  /// A device not allowed to lock brings the owner's question up at most
+  /// once in this long, so it can't fill the screen with prompts.
+  final Duration lockAskGap;
+
   /// "Not controlling" answers to stray input, at most this often.
   static const _strayNoticeGap = Duration(seconds: 1);
 
@@ -51,6 +61,8 @@ class ControlHost {
   final StreamController<void> _changes = .broadcast();
   final Map<String, DateTime> _deniedUntil = {};
   final Map<String, DateTime> _strayNoticeAt = {};
+  final Map<String, DateTime> _lockedAt = {};
+  final Map<String, DateTime> _lockAskedAt = {};
 
   InjectorStatus _status = const .unavailable(.failed);
   ConsentRequest? _pending;
@@ -247,7 +259,9 @@ class ControlHost {
   }
 
   /// Locks this computer for [session]'s device: right away when its owner
-  /// allowed that device before, otherwise after asking.
+  /// allowed that device before, otherwise after asking. A device turned
+  /// off for Lock in Actions is turned away, and one that just locked
+  /// waits [lockInterval].
   Future<LockReply> onLockRequest(Session session) async {
     final deviceId = session.remoteDeviceId;
 
@@ -259,8 +273,16 @@ class ControlHost {
       return LockReply(result: .LOCK_RESULT_FAILED);
     }
 
+    if (_settings.lockTurnedOff(deviceId)) {
+      return LockReply(result: .LOCK_RESULT_DENIED);
+    }
+
+    if (_isRecent(_lockedAt[deviceId], lockInterval)) {
+      return LockReply(result: .LOCK_RESULT_BUSY);
+    }
+
     if (_settings.mayLock(deviceId)) {
-      return LockReply(result: await _lockNow());
+      return LockReply(result: await _lockNow(deviceId));
     }
 
     if (_pending != null) {
@@ -272,6 +294,11 @@ class ControlHost {
       return LockReply(result: .LOCK_RESULT_DENIED);
     }
 
+    if (_isRecent(_lockAskedAt[deviceId], lockAskGap)) {
+      return LockReply(result: .LOCK_RESULT_BUSY);
+    }
+
+    _lockAskedAt[deviceId] = _clock();
     final pending = ConsentRequest(
       deviceId: deviceId,
       deviceName: _host.displayNameOf(deviceId),
@@ -304,12 +331,17 @@ class ControlHost {
       await _settings.allowLock(pending.deviceId);
     }
 
-    answer?.complete(await _lockNow());
+    answer?.complete(await _lockNow(pending.deviceId));
   }
 
-  Future<LockResult> _lockNow() async {
+  bool _isRecent(DateTime? at, Duration within) =>
+      at != null && _clock().difference(at) < within;
+
+  /// Only a lock that worked starts [deviceId]'s [lockInterval].
+  Future<LockResult> _lockNow(String deviceId) async {
     try {
       if (await _locker.lock()) {
+        _lockedAt[deviceId] = _clock();
         return .LOCK_RESULT_LOCKED;
       }
     } on Object catch (error) {

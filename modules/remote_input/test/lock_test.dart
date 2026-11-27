@@ -27,8 +27,10 @@ void main() {
   late FakeSession tablet;
   late _FakeLocker locker;
   late ControlHost control;
+  late DateTime now;
 
   setUp(() async {
+    now = DateTime(2026, 11, 27, 9);
     host = await FakeHost.create();
     pixel = FakeSession('pixel', name: 'Pixel');
     tablet = FakeSession('tablet', name: 'Tablet');
@@ -41,6 +43,7 @@ void main() {
       locker: locker,
       settings: RemoteInputSettings(host.settings),
       consentTimeout: const Duration(milliseconds: 200),
+      clock: () => now,
     );
     await control.start();
   });
@@ -69,6 +72,7 @@ void main() {
     await pumpEventQueue();
     await control.answer(.always);
     await first;
+    now = now.add(control.lockInterval);
 
     expect(await lockFrom(pixel), LockResult.LOCK_RESULT_LOCKED);
     expect(locker.locks, 2);
@@ -127,6 +131,43 @@ void main() {
     );
 
     expect(await lockFrom(pixel), LockResult.LOCK_RESULT_FAILED);
+  });
+
+  test('one device locks at most once in a while', () async {
+    await RemoteInputSettings(host.settings).allowLock('pixel');
+    await RemoteInputSettings(host.settings).allowLock('tablet');
+
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_LOCKED);
+    now = now.add(const Duration(seconds: 3));
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_BUSY);
+    expect(await lockFrom(tablet), LockResult.LOCK_RESULT_LOCKED);
+
+    now = now.add(control.lockInterval);
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_LOCKED);
+    expect(locker.locks, 3);
+  });
+
+  test('a device turned off for Lock in Actions can not lock here', () async {
+    await RemoteInputSettings(host.settings).allowLock('pixel');
+    await host.settings.set(RemoteInputSettings.actionsLockOffKey, ['pixel']);
+
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_DENIED);
+    expect(control.pending, isNull);
+    expect(locker.locks, 0);
+  });
+
+  test('a device not allowed asks the owner at most once in a while', () async {
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_TIMEOUT);
+
+    expect(await lockFrom(pixel), LockResult.LOCK_RESULT_BUSY);
+    expect(control.pending, isNull);
+
+    now = now.add(control.lockAskGap);
+    final again = lockFrom(pixel);
+    await pumpEventQueue();
+    expect(control.pending?.kind, ConsentKind.lock);
+    await control.answer(.deny);
+    await again;
   });
 
   group('feature', () {

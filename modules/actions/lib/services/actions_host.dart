@@ -359,6 +359,10 @@ class ActionsHost {
     }
 
     final worked = await _runBuiltIn(action);
+    if (worked && action.kind == .ACTION_KIND_LOCK) {
+      _lockedAt[deviceId] = _clock();
+    }
+
     return _finish(
       deviceId,
       deviceName,
@@ -373,20 +377,18 @@ class ActionsHost {
   }
 
   /// Why [deviceId] may not lock now: the owner turned Lock off for it,
-  /// or it locked a moment ago. Null when it may, which starts its
-  /// [lockInterval].
+  /// or it locked a moment ago. Null when it may. Only a lock that worked
+  /// starts its [lockInterval].
   RunResult? _lockRefusal(String deviceId, OfferedAction action) {
     if (!isAllowed(deviceId, action)) {
       return .RUN_RESULT_DENIED;
     }
 
-    final now = _clock();
     final lockedAt = _lockedAt[deviceId];
-    if (lockedAt != null && now.difference(lockedAt) < lockInterval) {
+    if (lockedAt != null && _clock().difference(lockedAt) < lockInterval) {
       return .RUN_RESULT_BUSY;
     }
 
-    _lockedAt[deviceId] = now;
     return null;
   }
 

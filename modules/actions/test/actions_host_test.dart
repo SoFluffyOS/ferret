@@ -247,6 +247,14 @@ void main() {
       expect(locker.locks, 3);
     });
 
+    test('a lock that failed may be tried again at once', () async {
+      locker.works = false;
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_FAILED);
+
+      locker.works = true;
+      expect(await run(pixel, ActionIds.lock), RunResult.RUN_RESULT_DONE);
+    });
+
     test('a screen that would not lock says so', () async {
       locker.works = false;
 
