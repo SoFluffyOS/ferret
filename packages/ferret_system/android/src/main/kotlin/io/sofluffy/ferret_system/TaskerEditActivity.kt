@@ -97,10 +97,11 @@ class TaskerEditActivity : Activity() {
             "open" -> R.string.ferret_system_tasker_link
             "action_run" -> R.string.ferret_system_tasker_action
             "notify" -> R.string.ferret_system_tasker_title_field
+            "media" -> R.string.ferret_system_tasker_media_action
             else -> R.string.ferret_system_tasker_text
         }
         valueLabel.setText(valueText)
-        val showsValue = chosen != "ring"
+        val showsValue = chosen != "ring" && chosen != "lock"
         valueLabel.visibility = if (showsValue) TextView.VISIBLE else TextView.GONE
         value.visibility = valueLabel.visibility
         bodyLabel.visibility = if (chosen == "notify") TextView.VISIBLE else TextView.GONE
@@ -156,6 +157,8 @@ class TaskerEditActivity : Activity() {
             R.string.ferret_system_tasker_open,
             R.string.ferret_system_tasker_run_action,
             R.string.ferret_system_tasker_notify,
+            R.string.ferret_system_tasker_lock,
+            R.string.ferret_system_tasker_media,
         )
     }
 }

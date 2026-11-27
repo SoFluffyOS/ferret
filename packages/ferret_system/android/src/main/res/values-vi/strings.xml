@@ -29,12 +29,15 @@
     <string name="ferret_system_tasker_open">Mở liên kết trên một thiết bị</string>
     <string name="ferret_system_tasker_run_action">Chạy một thao tác trên máy tính</string>
     <string name="ferret_system_tasker_notify">Hiện thông báo trên một thiết bị</string>
+    <string name="ferret_system_tasker_lock">Khóa một máy tính</string>
+    <string name="ferret_system_tasker_media">Phát hoặc tạm dừng trên một thiết bị</string>
     <string name="ferret_system_tasker_device">Thiết bị</string>
     <string name="ferret_system_tasker_device_hint">Tên của nó, ví dụ MacBook</string>
     <string name="ferret_system_tasker_device_needed">Hãy nhập tên thiết bị</string>
     <string name="ferret_system_tasker_text">Văn bản</string>
     <string name="ferret_system_tasker_link">Liên kết</string>
     <string name="ferret_system_tasker_action">Thao tác, ví dụ sleep hoặc lock</string>
+    <string name="ferret_system_tasker_media_action">toggle, next hoặc previous</string>
     <string name="ferret_system_tasker_title_field">Tiêu đề</string>
     <string name="ferret_system_tasker_body">Nội dung</string>
     <string name="ferret_system_tasker_value_hint">Dùng được biến Tasker, ví dụ %CLIP</string>

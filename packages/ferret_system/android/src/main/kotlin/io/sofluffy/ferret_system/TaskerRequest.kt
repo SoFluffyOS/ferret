@@ -20,7 +20,7 @@ object TaskerRequest {
     val VARIABLE_KEYS = listOf(KEY_DEVICE, KEY_VALUE, KEY_BODY)
 
     /** The commands Tasker can run, as `ferret-cli` names them. */
-    val COMMANDS = listOf("clipboard_send", "ring", "open", "action_run", "notify")
+    val COMMANDS = listOf("clipboard_send", "ring", "open", "action_run", "notify", "lock", "media")
 
     private const val MAX_LENGTH = 64 * 1024
 

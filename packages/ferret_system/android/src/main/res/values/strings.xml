@@ -31,12 +31,15 @@
     <string name="ferret_system_tasker_open">Open a link on a device</string>
     <string name="ferret_system_tasker_run_action">Run a computer action</string>
     <string name="ferret_system_tasker_notify">Show a notice on a device</string>
+    <string name="ferret_system_tasker_lock">Lock a computer</string>
+    <string name="ferret_system_tasker_media">Play or pause on a device</string>
     <string name="ferret_system_tasker_device">Device</string>
     <string name="ferret_system_tasker_device_hint">Its name, such as MacBook</string>
     <string name="ferret_system_tasker_device_needed">Name the device</string>
     <string name="ferret_system_tasker_text">Text</string>
     <string name="ferret_system_tasker_link">Link</string>
     <string name="ferret_system_tasker_action">Action, such as sleep or lock</string>
+    <string name="ferret_system_tasker_media_action">toggle, next or previous</string>
     <string name="ferret_system_tasker_title_field">Title</string>
     <string name="ferret_system_tasker_body">Body</string>
     <string name="ferret_system_tasker_value_hint">Tasker variables work, such as %CLIP</string>

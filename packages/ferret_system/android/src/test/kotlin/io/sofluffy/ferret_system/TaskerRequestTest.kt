@@ -35,6 +35,19 @@ internal class TaskerRequestTest {
     }
 
     @Test
+    fun lockAndMediaAreCommandsToo() {
+        val lock = TaskerRequest.toAction(values(TaskerRequest.KEY_COMMAND to "lock"), secret)
+        val media = TaskerRequest.toAction(
+            values(TaskerRequest.KEY_COMMAND to "media", TaskerRequest.KEY_VALUE to "toggle"),
+            secret,
+        )
+
+        assertEquals("lock", lock?.data?.get("command"))
+        assertEquals("media", media?.data?.get("command"))
+        assertEquals("toggle", media?.data?.get("value"))
+    }
+
+    @Test
     fun ringingNeedsADevice() {
         assertNull(TaskerRequest.toAction(values(TaskerRequest.KEY_DEVICE to " "), secret))
     }
