@@ -34,6 +34,7 @@ class ScriptingFeature extends Feature {
   final StreamController<ScriptRequestFailure> _failures = .broadcast();
   final StreamController<ScriptRequest> _finished = .broadcast();
   final List<ScriptRequest> _waiting = [];
+  final List<ScriptRequest> _dropped = [];
   Future<Object?> Function(ScriptRequest request)? _runner;
 
   /// How many requests from before the app was ready wait for it.
@@ -58,14 +59,19 @@ class ScriptingFeature extends Feature {
   Stream<ScriptRequest> get finished => _finished.stream;
 
   /// A request from Tasker, Shortcuts or a widget, run once the app is
-  /// ready (see [runRequestsWith]), such as one that started Ferret.
+  /// ready (see [runRequestsWith]), such as one that started Ferret. One
+  /// past the [maxWaiting] is dropped, and counts as [finished] once the
+  /// app is ready to hear it, so a widget doesn't hold Ferret for nothing.
   void receive(ScriptRequest request) {
     final runner = _runner;
     if (runner == null) {
       if (_waiting.length < maxWaiting) {
         _waiting.add(request);
+        return;
       }
 
+      printWarning('${request.source.name} ${request.command} dropped');
+      _dropped.add(request);
       return;
     }
 
@@ -78,7 +84,13 @@ class ScriptingFeature extends Feature {
   void runRequestsWith(Future<Object?> Function(ScriptRequest request) runner) {
     _runner = runner;
     final waiting = [..._waiting];
+    final dropped = [..._dropped];
     _waiting.clear();
+    _dropped.clear();
+    for (final request in dropped) {
+      _finish(request);
+    }
+
     for (final request in waiting) {
       unawaited(_run(runner, request));
     }
@@ -118,10 +130,16 @@ class ScriptingFeature extends Feature {
     } on Object catch (error) {
       printWarning('${request.source.name} ${request.command} failed', error);
     } finally {
-      if (!_finished.isClosed) {
-        _finished.add(request);
-      }
+      _finish(request);
     }
+  }
+
+  void _finish(ScriptRequest request) {
+    if (_finished.isClosed) {
+      return;
+    }
+
+    _finished.add(request);
   }
 
   /// Says on screen that [failure] happened. The app calls it after it ran

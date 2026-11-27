@@ -7,6 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.sofluffy.ferret_system.widgets.HomeWidgets
+import io.sofluffy.ferret_system.widgets.WidgetRequestService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -99,7 +100,10 @@ object FerretRuntime {
             }
 
             if (queuedActions.size >= MAX_QUEUED_ACTIONS) {
-                queuedActions.removeFirst()
+                val dropped = queuedActions.removeFirst()
+                if (TaskerRequest.isWidgetRequest(dropped)) {
+                    WidgetRequestService.done()
+                }
             }
             queuedActions.addLast(action)
         }

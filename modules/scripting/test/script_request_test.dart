@@ -161,5 +161,25 @@ void main() {
 
       expect(finished, [request]);
     });
+
+    test('one dropped from a full queue still finishes', () async {
+      final feature = ScriptingFeature();
+      final finished = <ScriptRequest>[];
+      final ran = <ScriptRequest>[];
+      final subscription = feature.finished.listen(finished.add);
+      final requests = [
+        for (var index = 0; index <= ScriptingFeature.maxWaiting; index++)
+          ScriptRequest(source: .widget, command: 'ring', device: '$index'),
+      ];
+
+      requests.forEach(feature.receive);
+      feature.runRequestsWith((request) async => ran.add(request));
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(ran, requests.take(ScriptingFeature.maxWaiting));
+      expect(finished, hasLength(requests.length));
+      expect(finished, contains(requests.last));
+    });
   });
 }

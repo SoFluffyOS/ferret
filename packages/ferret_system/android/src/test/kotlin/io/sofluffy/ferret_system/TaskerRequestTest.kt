@@ -2,7 +2,9 @@ package io.sofluffy.ferret_system
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 internal class TaskerRequestTest {
     private val secret = "install-secret"
@@ -85,5 +87,14 @@ internal class TaskerRequestTest {
         )
 
         assertNull(action?.data?.get("source"))
+    }
+
+    @Test
+    fun aWidgetsRequestIsToldApartFromTaskers() {
+        val widget = TaskerRequest.command("ring", "id", "MacBook")
+        val tasker = TaskerRequest.toAction(values(), secret)
+
+        assertTrue(TaskerRequest.isWidgetRequest(widget))
+        assertFalse(tasker?.let(TaskerRequest::isWidgetRequest) ?: true)
     }
 }

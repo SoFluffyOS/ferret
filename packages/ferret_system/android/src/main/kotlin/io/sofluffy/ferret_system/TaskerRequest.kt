@@ -71,6 +71,10 @@ object TaskerRequest {
             ),
         )
 
+    /** Whether [action] is a widget's request, which holds Ferret running until answered. */
+    fun isWidgetRequest(action: SystemActionMessage): Boolean =
+        action.id == ACTION_ID && action.data["source"] == SOURCE_WIDGET
+
     private fun sameSecret(given: String, secret: String): Boolean =
         MessageDigest.isEqual(given.toByteArray(), secret.toByteArray())
 }
