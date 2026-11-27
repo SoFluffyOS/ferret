@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:drop/models/models.dart';
+import 'package:drop/services/drop_receiver.dart';
 import 'package:drop/services/localsend/localsend_bridge.dart';
 import 'package:drop/services/outgoing_files.dart';
 import 'package:drop/services/send_sources.dart';
@@ -16,6 +17,10 @@ import 'package:protocol/drop.dart';
 /// the port, the certificate to pin, the session and a token per file. No
 /// LocalSend device on the network can get or guess those, so the
 /// computer takes these uploads without its LocalSend prompt.
+///
+/// Tickets don't follow the LocalSend switch in Drop's settings: that one
+/// is about LocalSend apps on other people's devices, and a ticket only
+/// ever goes to one of the user's own paired devices, over Ferret.
 class UploadTickets {
   UploadTickets({
     required this.featureId,
@@ -23,6 +28,7 @@ class UploadTickets {
     required this.deviceName,
     required this.autoAccept,
     this.sources = const SendSources(),
+    this.freeBytes,
   });
 
   /// Announced in drop's FeatureSupport by devices that hand out tickets.
@@ -37,6 +43,11 @@ class UploadTickets {
   final String Function(String deviceId) deviceName;
   final bool Function() autoAccept;
   final SendSources sources;
+
+  /// The bytes free where received files go, or null when unknown. A
+  /// ticket for files that don't fit is refused up front, as a Ferret
+  /// offer is, instead of failing halfway through the upload.
+  final Future<int?> Function()? freeBytes;
 
   /// On the phone: asks the computer on [session] to take the files at
   /// [paths]. Folders go as their files, without the folder.
@@ -153,6 +164,10 @@ class UploadTickets {
       return UploadTicket(reason: .DECLINE_REASON_INVALID);
     }
 
+    if (await _shortOfSpace(files)) {
+      return UploadTicket(reason: .DECLINE_REASON_STORAGE);
+    }
+
     final admitted = await localSend().admitPaired(
       deviceId: session.remoteDeviceId,
       deviceName: deviceName(session.remoteDeviceId),
@@ -178,6 +193,30 @@ class UploadTickets {
           ),
       ],
     );
+  }
+
+  Future<bool> _shortOfSpace(List<LocalSendFile> files) async {
+    final read = freeBytes;
+    if (read == null) {
+      return false;
+    }
+
+    final int? free;
+    try {
+      free = await read();
+    } on Object catch (error) {
+      printDebug('Drop could not read the free space: ${error.runtimeType}');
+      return false;
+    }
+
+    if (free == null) {
+      return false;
+    }
+
+    final needed =
+        files.fold<int>(0, (total, file) => total + file.size) +
+        DropReceiver.spaceMargin;
+    return free < needed;
   }
 
   static String? _hexOf(List<int> digest) {

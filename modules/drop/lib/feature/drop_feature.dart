@@ -154,6 +154,7 @@ class DropFeature extends Feature {
       deviceName: _deviceName,
       autoAccept: () => autoAccept,
       sources: sources,
+      freeBytes: store.freeBytes,
     );
     if (Platform.isIOS) {
       backgroundUploads = BackgroundUploadChannel(requestUploadTicket)

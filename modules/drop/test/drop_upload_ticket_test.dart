@@ -39,11 +39,18 @@ void main() {
 
   Future<void> startLink({
     Map<String, Object?> laptopSettings = const {},
+    int? laptopFreeBytes,
   }) async {
     final secrets = MemorySecretStore();
     await secrets.write('drop.localsend_identity', laptopIdentity.encode());
     link = await LinkedDevices.start(
-      laptopStore: folderStore(laptopInbox),
+      laptopStore: switch (laptopFreeBytes) {
+        final free? => (_) => FolderReceiveStore(
+          () async => laptopInbox.path,
+          freeSpace: (_) async => free,
+        ),
+        null => folderStore(laptopInbox),
+      },
       phoneStore: folderStore(Directory(p.join(root.path, 'phone'))),
       laptopSettings: laptopSettings,
       laptopSecrets: secrets,
@@ -205,6 +212,18 @@ void main() {
 
     expect((await asked).upload, isNotNull);
     expect(onLaptop()?.status, TransferStatus.transferring);
+  });
+
+  test('files that would not fit on the computer get no ticket', () async {
+    await startLink(laptopFreeBytes: 1024);
+    final movie = await randomFile(sources, 'movie.mov', 64);
+
+    final answer = await link.phone.feature.requestUploadTicket('laptop-id', [
+      movie.path,
+    ]);
+
+    expect(answer.refusal, UploadTicketRefusal.storage);
+    expect(onLaptop(), isNull);
   });
 
   test('a no on the computer is a declined ticket', () async {
