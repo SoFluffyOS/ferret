@@ -231,6 +231,22 @@ void main() {
       expect(asked.single, {'command': 'lock', 'device': 'Family PC'});
       expect(out.toString(), contains('Family PC is locked.'));
     });
+
+    test('a computer that turned Lock off says how to turn it on', () async {
+      await runApp(
+        answer: {'ok': false, 'device': 'Family PC', 'result': 'denied'},
+      );
+
+      final exit = await buildRunner(environment()).run(['lock', 'Family PC']);
+
+      expect(exit, ExitCodes.failed);
+      expect(
+        err.toString(),
+        contains(
+          "Family PC doesn't let this computer lock it. Turn it on there.",
+        ),
+      );
+    });
   });
 
   group('media', () {
@@ -242,6 +258,7 @@ void main() {
       await buildRunner(environment()).run(['media', 'Family', 'PC', 'next']);
       await buildRunner(environment()).run(['media', 'Family PC']);
 
+      expect(out.toString(), contains('Play or pause sent to Family PC.'));
       expect(asked, [
         {'command': 'media', 'device': 'Family PC', 'action': 'next'},
         {'command': 'media', 'device': 'Family PC', 'action': 'toggle'},

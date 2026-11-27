@@ -10,12 +10,14 @@ abstract final class AppAnswer {
       "The Ferret app isn't running on this computer. Open it, then try again.";
 
   /// Prints [answer] and returns the exit code. [describe] says what a
-  /// successful answer means in words.
+  /// successful answer means in words; [explain] may say what a failed one
+  /// means for this command, before the words every command shares.
   static int report(
     CliEnvironment environment,
     Map<String, Object?>? answer, {
     required bool asJson,
     required String Function(Map<String, Object?> answer) describe,
+    String? Function(Map<String, Object?> answer)? explain,
   }) {
     if (answer == null) {
       if (asJson) {
@@ -38,7 +40,7 @@ abstract final class AppAnswer {
       return code;
     }
 
-    environment.err.writeln(problemOf(answer));
+    environment.err.writeln(explain?.call(answer) ?? problemOf(answer));
     return code;
   }
 

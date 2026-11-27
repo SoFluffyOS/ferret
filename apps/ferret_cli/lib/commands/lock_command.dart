@@ -43,6 +43,12 @@ class LockCommand extends Command<int> {
       answer,
       asJson: argResults?['json'] == true,
       describe: (answer) => '${answer['device']} is locked.',
+      explain: (answer) => switch (answer['result']) {
+        'denied' =>
+          "${answer['device']} doesn't let this computer lock it. "
+              'Turn it on there.',
+        _ => null,
+      },
     );
   }
 }

@@ -55,7 +55,7 @@ class MediaCommand extends Command<int> {
       describe: (answer) => switch (action) {
         'next' => 'Skipped to the next one on ${answer['device']}.',
         'previous' => 'Went back on ${answer['device']}.',
-        _ => 'Played or paused on ${answer['device']}.',
+        _ => 'Play or pause sent to ${answer['device']}.',
       },
     );
   }
