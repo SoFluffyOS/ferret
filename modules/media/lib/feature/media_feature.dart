@@ -107,6 +107,26 @@ class MediaFeature extends Feature {
 
   RemotePlayer? player(PlayerKey key) => _store.find(key);
 
+  /// What [deviceId] plays. Asks it when nothing it plays is known yet,
+  /// such as right after it connected, before it said on its own.
+  Future<List<RemotePlayer>> playersOf(String deviceId) async {
+    List<RemotePlayer> known() => [
+      for (final remote in remotePlayers)
+        if (remote.deviceId == deviceId) remote,
+    ];
+
+    final session = host.sessionFor(deviceId);
+    if (!showRemote || known().isNotEmpty || session == null) {
+      return known();
+    }
+
+    if (session.supports(featureId)) {
+      await _requestState(session);
+    }
+
+    return known();
+  }
+
   /// The link "Continue here" would open, or null when this item can't be
   /// opened here.
   ContinueLink? continueLinkFor(RemotePlayer remote) => ContinueLinks.build(
@@ -547,21 +567,23 @@ class MediaFeature extends Feature {
     }
 
     for (final session in host.sessions) {
-      if (!session.supports(featureId)) {
-        continue;
+      if (session.supports(featureId)) {
+        await _requestState(session);
       }
+    }
+  }
 
-      try {
-        final state = await session.call(
-          featureId,
-          MediaStateRequest(),
-          MediaState.new,
-          timeout: _commandTimeout,
-        );
-        _onRemoteState(session, state);
-      } on Object catch (error) {
-        printDebug('No media state from ${session.remoteDeviceId}: $error');
-      }
+  Future<void> _requestState(Session session) async {
+    try {
+      final state = await session.call(
+        featureId,
+        MediaStateRequest(),
+        MediaState.new,
+        timeout: _commandTimeout,
+      );
+      _onRemoteState(session, state);
+    } on Object catch (error) {
+      printDebug('No media state from ${session.remoteDeviceId}: $error');
     }
   }
 

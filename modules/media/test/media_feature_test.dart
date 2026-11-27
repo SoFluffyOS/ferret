@@ -288,4 +288,19 @@ void main() {
     await engines.laptopMedia.setShowRemote(true);
     expect(engines.laptopMedia.remotePlayers.single.player.title, 'Teardrop');
   });
+
+  test('a device that has not said what it plays yet is asked', () async {
+    final phoneId = engines.phone.identity.deviceId;
+    await engines.laptopMedia.setShowRemote(false);
+    phoneBackend.emit([playerInfo(positionAtMs: nowMs())]);
+    await until(() => engines.phoneMedia.localAccess == .granted);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await engines.laptop.settings.set(MediaSettings.showRemote, true);
+    expect(engines.laptopMedia.remotePlayers, isEmpty);
+
+    final players = await engines.laptopMedia.playersOf(phoneId);
+
+    expect(players.single.player.title, 'Teardrop');
+    expect(await engines.laptopMedia.playersOf('nobody'), isEmpty);
+  });
 }
