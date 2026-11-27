@@ -1894,9 +1894,9 @@ What came of a `LockRequest`.
 |---|---|---|
 | `LOCK_RESULT_UNSPECIFIED` | 0 |  |
 | `LOCK_RESULT_LOCKED` | 1 | The screen is locked. |
-| `LOCK_RESULT_DENIED` | 2 | Its owner said no. |
+| `LOCK_RESULT_DENIED` | 2 | Its owner said no, or turned Lock off for this device in Actions. |
 | `LOCK_RESULT_TIMEOUT` | 3 | Nobody answered on the computer in time. |
-| `LOCK_RESULT_BUSY` | 4 | The computer is asking its owner about another device right now. |
+| `LOCK_RESULT_BUSY` | 4 | The computer is asking its owner about another device right now, this device locked it in the last 10 seconds, or asked in the last 30. |
 | `LOCK_RESULT_TURNED_OFF` | 5 | Its owner turned remote input off. |
 | `LOCK_RESULT_FAILED` | 6 | The computer tried and couldn't lock. |
 
