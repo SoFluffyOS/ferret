@@ -134,7 +134,6 @@ void main() {
 
       final again = await phone.start();
       running.add(again);
-      unawaited(again.reconnectNow());
       final requests = ScriptRequests(again, CliControl.forEngine(again));
 
       final answer = await requests.run(request);
@@ -146,22 +145,78 @@ void main() {
     },
   );
 
-  test('with nothing to reach, it gives up after the wait', () async {
+  test('a device named by the start of its name is waited for', () async {
+    final (computer, clipboard) = await startComputer();
+    final phone = _Phone();
+    final first = await phone.start();
+    await pair(first, computer);
+    await first.stop();
+    await _until(() => computer.sessions.isEmpty);
+
+    final again = await phone.start();
+    running.add(again);
+    final requests = ScriptRequests(again, CliControl.forEngine(again));
+
+    final answer = await requests.run(
+      const ScriptRequest(
+        source: .shortcuts,
+        command: 'clipboard_send',
+        device: 'macbook',
+        value: 'hello',
+      ),
+    );
+
+    expect(answer['ok'], isTrue);
+    await _until(() => clipboard.writes.isNotEmpty);
+  });
+
+  test('a device that is not paired answers at once', () async {
     final phone = _Phone();
     final engine = await phone.start();
     running.add(engine);
     final requests = ScriptRequests(
       engine,
       CliControl.forEngine(engine),
-      connectWait: const Duration(milliseconds: 200),
+      connectWait: const Duration(seconds: 5),
     );
 
     final waited = Stopwatch()..start();
-    final answer = await requests.run(request);
+    final answer = await requests.run(
+      const ScriptRequest(
+        source: .shortcuts,
+        command: 'clipboard_send',
+        device: 'iPad',
+        value: 'hello',
+      ),
+    );
 
-    expect(answer['ok'], isFalse);
-    expect(waited.elapsed, lessThan(const Duration(seconds: 2)));
+    expect(answer['error'], 'unknown_device');
+    expect(waited.elapsed, lessThan(const Duration(seconds: 1)));
   });
+
+  test(
+    'with nothing to reach, it waits the whole time, then gives up',
+    () async {
+      final phone = _Phone();
+      final engine = await phone.start();
+      running.add(engine);
+      final requests = ScriptRequests(
+        engine,
+        CliControl.forEngine(engine),
+        connectWait: const Duration(milliseconds: 300),
+      );
+
+      final waited = Stopwatch()..start();
+      final answer = await requests.run(request);
+
+      expect(answer['ok'], isFalse);
+      expect(
+        waited.elapsed,
+        greaterThanOrEqualTo(const Duration(milliseconds: 300)),
+      );
+      expect(waited.elapsed, lessThan(const Duration(seconds: 2)));
+    },
+  );
 }
 
 Future<void> _until(

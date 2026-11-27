@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:core/core.dart';
@@ -38,8 +39,11 @@ class ScriptRequests {
   /// How long that engine took to start, for the timings iOS's side
   /// writes down.
   final Duration bootTime;
+
+  /// How long a request waits for its device to connect.
   final Duration connectWait;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+  String? _lastShared;
 
   /// Starts listening on a phone. Does nothing on a computer, which has
   /// `ferret-cli` instead.
@@ -126,38 +130,76 @@ class ScriptRequests {
     }
   }
 
-  /// Waits until [device], a name or an id, is connected, or any device
-  /// when it is empty. Gives up quietly after [connectWait]: the command
-  /// then says it isn't connected.
+  /// Waits until [device] is connected, or any device when it is empty,
+  /// found the way every command finds it. A device that isn't paired, or
+  /// a name that fits several, answers at once: the command says why.
+  /// Gives up quietly after [connectWait], and the command then says it
+  /// isn't connected.
   Future<void> _awaitConnected(String device) async {
-    bool matches(DeviceStatus status) {
-      if (!status.isConnected) {
-        return false;
+    String? targetId;
+    if (device.trim().isNotEmpty) {
+      final found = _control.resolveDevice(device).device;
+      if (found == null || found.isConnected) {
+        return;
       }
 
-      if (device.isEmpty) {
-        return true;
-      }
-
-      final name = _engine.displayNameOf(status.device.id);
-      return status.device.id == device ||
-          name.toLowerCase() == device.toLowerCase();
+      targetId = found.id;
     }
 
-    if (_engine.devices.any(matches)) {
+    bool ready(List<DeviceStatus> devices) => devices.any(
+      (status) =>
+          status.isConnected &&
+          (targetId == null || status.device.id == targetId),
+    );
+    if (ready(_engine.devices)) {
       return;
     }
 
-    unawaited(_engine.reconnectNow());
+    _dial(targetId);
     try {
-      await _engine.deviceChanges
-          .firstWhere((devices) => devices.any(matches))
-          .timeout(connectWait);
+      await _engine.deviceChanges.firstWhere(ready).timeout(connectWait);
     } on TimeoutException {
       return;
     } on StateError {
       return;
     }
+  }
+
+  /// Dials [deviceId] at its last address, or every paired device when
+  /// there is no one device to reach or no address for it.
+  void _dial(String? deviceId) {
+    final trusted = switch (deviceId) {
+      final id? => _engine.trustStore[id],
+      null => null,
+    };
+    if (trusted case TrustedDevice(
+      lastHost: final host?,
+      lastPort: final port?,
+    )) {
+      unawaited(_dialThenFallBack(trusted.id, host, port));
+      return;
+    }
+
+    unawaited(_engine.reconnectNow());
+  }
+
+  /// Its last address first; when that didn't connect it, every way the
+  /// engine knows, such as the VPN or an address it moved to.
+  Future<void> _dialThenFallBack(String deviceId, String host, int port) async {
+    try {
+      await _engine.connect(host, port);
+    } on Object catch (error) {
+      printDebug('Last address of $deviceId failed: ${error.runtimeType}');
+    }
+
+    final connected = _engine.devices.any(
+      (status) => status.device.id == deviceId && status.isConnected,
+    );
+    if (connected) {
+      return;
+    }
+
+    await _engine.reconnectNow();
   }
 
   Future<Object?> _onShortcut(MethodCall call) async {
@@ -186,15 +228,10 @@ class ScriptRequests {
     return run(request);
   }
 
-  static const _computerForms = {
-    'FORM_FACTOR_LAPTOP',
-    'FORM_FACTOR_DESKTOP',
-    'FORM_FACTOR_SERVER',
-  };
-
   /// Tells Shortcuts which devices it can offer in its device picker, and
   /// the widgets what to show: whether each is connected, and when it last
-  /// was.
+  /// was. Only a list that changed goes out, since each one reloads the
+  /// widgets and iOS limits how often that may happen.
   void _shareDevices() {
     final devices = [
       for (final status in _engine.devices)
@@ -202,13 +239,16 @@ class ScriptRequests {
           'id': status.device.id,
           'name': _engine.displayNameOf(status.device.id),
           'connected': status.isConnected,
-          'computer': _computerForms.contains(status.device.formFactor.name),
-          'seen_at': ?switch (status.isConnected) {
-            true => DateTime.now().millisecondsSinceEpoch,
-            false => status.device.lastSeen?.millisecondsSinceEpoch,
-          },
+          'computer': status.device.isComputer,
+          'seen_at': ?status.device.lastSeen?.millisecondsSinceEpoch,
         },
     ];
+    final shared = jsonEncode(devices);
+    if (shared == _lastShared) {
+      return;
+    }
+
+    _lastShared = shared;
     unawaited(
       _shortcuts.invokeMethod<void>('setDevices', devices).catchError((_) {}),
     );
