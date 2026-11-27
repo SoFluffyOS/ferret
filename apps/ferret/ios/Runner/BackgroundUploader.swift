@@ -166,6 +166,7 @@ final class BackgroundUploader: NSObject {
 
     if job.stopped {
       cancelTasks(of: sessionId)
+      CancelNotice.send(for: job)
       jobs[sessionId] = nil
       saveJobs()
       endActivity(for: job, phase: .stopped)
@@ -209,7 +210,7 @@ final class BackgroundUploader: NSObject {
 
   /// LocalSend's fingerprint: the SHA-256 of the certificate's DER bytes,
   /// in lowercase hex.
-  private static func fingerprint(of trust: SecTrust) -> String? {
+  static func fingerprint(of trust: SecTrust) -> String? {
     guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
       let leaf = chain.first
     else { return nil }
@@ -404,6 +405,18 @@ private struct UploadJob: Codable {
     self.stopped = false
   }
 
+  /// LocalSend's `/cancel` for this session: the computer ends the
+  /// transfer right away instead of after its idle timeout.
+  var cancelURL: URL? {
+    var components = URLComponents()
+    components.scheme = "https"
+    components.host = host
+    components.port = port
+    components.path = "/api/localsend/v2/cancel"
+    components.queryItems = [URLQueryItem(name: "sessionId", value: sessionId)]
+    return components.url
+  }
+
   func uploadURL(for file: File) -> URL? {
     var components = URLComponents()
     components.scheme = "https"
@@ -439,5 +452,50 @@ private struct UploadJob: Codable {
       bytesSent: files.reduce(0) { $0 + $1.sent },
       totalBytes: files.reduce(0) { $0 + $1.size }
     )
+  }
+}
+
+/// Tells the computer an upload stopped, over a short-lived session pinned
+/// to the same certificate. Best effort: when it doesn't arrive, the
+/// computer ends the transfer once it stays idle.
+private final class CancelNotice: NSObject, URLSessionDelegate {
+  private static let timeout: TimeInterval = 10
+
+  private let fingerprint: String
+
+  private init(fingerprint: String) {
+    self.fingerprint = fingerprint
+  }
+
+  static func send(for job: UploadJob) {
+    guard let url = job.cancelURL else { return }
+
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.timeoutIntervalForRequest = timeout
+    configuration.allowsCellularAccess = false
+    let session = URLSession(
+      configuration: configuration, delegate: CancelNotice(fingerprint: job.fingerprint),
+      delegateQueue: nil)
+    var request = URLRequest(url: url)
+    request.httpMethod = "POST"
+    session.dataTask(with: request) { _, _, _ in
+      session.finishTasksAndInvalidate()
+    }.resume()
+  }
+
+  func urlSession(
+    _ session: URLSession,
+    didReceive challenge: URLAuthenticationChallenge,
+    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+  ) {
+    guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+      let trust = challenge.protectionSpace.serverTrust,
+      BackgroundUploader.fingerprint(of: trust) == fingerprint
+    else {
+      completionHandler(.cancelAuthenticationChallenge, nil)
+      return
+    }
+
+    completionHandler(.useCredential, URLCredential(trust: trust))
   }
 }
