@@ -20,5 +20,10 @@
   "failureAmbiguous": "Có nhiều thiết bị khớp với {device}. Hãy nhập đầy đủ tên hơn.",
   "failureNotAllowed": "{device} chưa nhận thông báo từ tập lệnh ở đây.",
   "failureUnknownAction": "{device} không có hành động nào tên như vậy.",
+  "failureNothingPlaying": "Không có gì đang phát trên {device}.",
+  "failureLockOff": "{device} không cho điện thoại này khóa máy.",
+  "failurePaused": "Ferret đang tạm dừng.",
+  "failureBusy": "{device} đang bận. Hãy thử lại sau giây lát.",
+  "failureNotSupported": "{device} không làm được việc này.",
   "failureOther": "Không thành công. Hãy kiểm tra cài đặt của hành động."
 }

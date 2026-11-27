@@ -101,5 +101,28 @@ class ScriptingLocalizationsEn extends ScriptingLocalizations {
   }
 
   @override
+  String failureNothingPlaying(String device) {
+    return 'Nothing is playing on $device.';
+  }
+
+  @override
+  String failureLockOff(String device) {
+    return '$device doesn\'t let this phone lock it.';
+  }
+
+  @override
+  String get failurePaused => 'Ferret is paused.';
+
+  @override
+  String failureBusy(String device) {
+    return '$device is busy. Try again in a moment.';
+  }
+
+  @override
+  String failureNotSupported(String device) {
+    return '$device can\'t do that.';
+  }
+
+  @override
   String get failureOther => 'It didn\'t work. Check the action\'s settings.';
 }

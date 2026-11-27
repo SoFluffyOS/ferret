@@ -101,6 +101,29 @@ class ScriptingLocalizationsVi extends ScriptingLocalizations {
   }
 
   @override
+  String failureNothingPlaying(String device) {
+    return 'Không có gì đang phát trên $device.';
+  }
+
+  @override
+  String failureLockOff(String device) {
+    return '$device không cho điện thoại này khóa máy.';
+  }
+
+  @override
+  String get failurePaused => 'Ferret đang tạm dừng.';
+
+  @override
+  String failureBusy(String device) {
+    return '$device đang bận. Hãy thử lại sau giây lát.';
+  }
+
+  @override
+  String failureNotSupported(String device) {
+    return '$device không làm được việc này.';
+  }
+
+  @override
   String get failureOther =>
       'Không thành công. Hãy kiểm tra cài đặt của hành động.';
 }

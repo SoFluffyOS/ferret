@@ -112,5 +112,38 @@
       }
     }
   },
+  "failureNothingPlaying": "Nothing is playing on {device}.",
+  "@failureNothingPlaying": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "failureLockOff": "{device} doesn't let this phone lock it.",
+  "@failureLockOff": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "failurePaused": "Ferret is paused.",
+  "failureBusy": "{device} is busy. Try again in a moment.",
+  "@failureBusy": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "failureNotSupported": "{device} can't do that.",
+  "@failureNotSupported": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "failureOther": "It didn't work. Check the action's settings."
 }

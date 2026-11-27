@@ -215,6 +215,36 @@ abstract class ScriptingLocalizations {
   /// **'{device} has no action by that name.'**
   String failureUnknownAction(String device);
 
+  /// No description provided for @failureNothingPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is playing on {device}.'**
+  String failureNothingPlaying(String device);
+
+  /// No description provided for @failureLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} doesn\'t let this phone lock it.'**
+  String failureLockOff(String device);
+
+  /// No description provided for @failurePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret is paused.'**
+  String get failurePaused;
+
+  /// No description provided for @failureBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} is busy. Try again in a moment.'**
+  String failureBusy(String device);
+
+  /// No description provided for @failureNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} can\'t do that.'**
+  String failureNotSupported(String device);
+
   /// No description provided for @failureOther.
   ///
   /// In en, this message translates to:

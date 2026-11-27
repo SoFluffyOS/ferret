@@ -12,6 +12,7 @@ import 'package:scripting/feature/feature.dart';
 import 'package:scripting/l10n/l10n.dart';
 import 'package:scripting/models/models.dart';
 import 'package:scripting/services/services.dart';
+import 'package:scripting/ui/failure_notice_text.dart';
 import 'package:scripting/ui/frames/frames.dart';
 import 'package:scripting/view_models/view_models.dart';
 
@@ -139,20 +140,8 @@ class ScriptingFeatureUi extends FeatureUi {
     ScriptRequestFailure failure,
   ) {
     final l10n = _l10n;
-    final device = failure.deviceName;
-    final title = switch (failure.request.source) {
-      .tasker => l10n.failureTitle('Tasker'),
-      .shortcuts => l10n.failureTitle('Shortcuts'),
-      .widget => l10n.failureWidgetTitle(device),
-    };
-    final reason = switch (failure.error) {
-      'not_connected' => l10n.failureNotConnected(device),
-      'unknown_device' => l10n.failureUnknownDevice(device),
-      'ambiguous_device' => l10n.failureAmbiguous(device),
-      'not_allowed' => l10n.failureNotAllowed(device),
-      'unknown_action' => l10n.failureUnknownAction(device),
-      _ => l10n.failureOther,
-    };
+    final title = FailureNoticeText.title(l10n, failure);
+    final reason = FailureNoticeText.body(l10n, failure);
     _noticeCount++;
 
     return notifier.show(
