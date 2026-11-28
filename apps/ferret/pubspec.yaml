@@ -1,6 +1,6 @@
 name: ferret
 description: Continue what you were doing on any of your devices.
-version: 0.1.0+1
+version: 0.2.0+2
 publish_to: none
 resolution: workspace
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 
 - 🍎 **iPhone public beta**: [join on TestFlight](https://testflight.apple.com/join/BPcfxPt2).
