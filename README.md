@@ -37,7 +37,7 @@ You copy something on your phone and need it on your laptop. A file sits on the 
   </picture>
 </p>
 
-> 🧪 **Status: the first release is out for Android, Mac, Windows and Linux. iPhone is coming soon.** Things marked *Beta* below mean it: they work in my tests, not yet on enough real devices.
+> 🧪 **Status: the first release is out for Android, Mac, Windows and Linux. iPhone is in [public beta on TestFlight](https://testflight.apple.com/join/BPcfxPt2).** Things marked *Beta* below mean it: they work in my tests, not yet on enough real devices.
 
 ## ✨ What you can do
 
@@ -145,7 +145,7 @@ Every feature has its own page in the [docs](docs/index.md).
 
 ## 📦 Install
 
-Downloads are on the [releases page](https://github.com/SoFluffyOS/ferret/releases): Android, Mac, Windows and Linux. The iPhone app is coming soon; until then, see **Build from source** below.
+Downloads are on the [releases page](https://github.com/SoFluffyOS/ferret/releases): Android, Mac, Windows and Linux. The iPhone app is in public beta: [join on TestFlight](https://testflight.apple.com/join/BPcfxPt2).
 
 Then follow the guide for your device:
 

@@ -5,13 +5,13 @@ order: 5
 
 > **TL;DR**
 >
-> 1. Install Ferret on your iPhone and on your computer, and open both.
+> 1. Install Ferret on your iPhone ([TestFlight beta](https://testflight.apple.com/join/BPcfxPt2)) and on your computer, and open both.
 > 2. Tap **Pair** next to the iPhone under **Nearby** on your computer. Not there? Tap **Scan the code** on the iPhone and point it at the computer's QR code.
 > 3. Keep Ferret open on the iPhone while you use it with your computer.
 
 An iPhone plays by Apple's rules. Ferret follows them, and tells you where they bite instead of failing in silence.
 
-> ⏳ **Coming soon.** The iPhone app isn't on the App Store yet. Today you build it from source with Xcode, like any Flutter app: see **Build from source** in the [README](https://github.com/SoFluffyOS/ferret#readme). This page is how it works once it's on your phone.
+> 🧪 **Public beta on TestFlight.** Open [the invite](https://testflight.apple.com/join/BPcfxPt2) on your iPhone, get Apple's **TestFlight** app if it asks, then tap **Accept** and **Install**. Not on the App Store yet. Rather build it yourself? See **Build from source** in the [README](https://github.com/SoFluffyOS/ferret#readme).
 
 <figure class="shot shot-narrow">
   <img src="/assets/docs/iphone-home-light.webp" alt="Ferret on an iPhone: a connected Mac with Send files, Send clipboard and Ring" width="390" height="844" loading="lazy">

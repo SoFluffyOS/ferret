@@ -32,10 +32,10 @@ abstract final class LandingContent {
     (
       icon: 'apple',
       name: 'iPhone',
-      how: 'Coming soon to the App Store. It builds from source today.',
+      how: 'Public beta on TestFlight. The App Store comes later.',
       guide: '/docs/getting-started/iphone',
-      download: null,
-      downloadLabel: null,
+      download: 'https://testflight.apple.com/join/BPcfxPt2',
+      downloadLabel: 'Join on TestFlight',
       command: null,
     ),
     (

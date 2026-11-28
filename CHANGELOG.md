@@ -4,6 +4,7 @@
 
 ### Added
 
+- 🍎 **iPhone public beta**: [join on TestFlight](https://testflight.apple.com/join/BPcfxPt2).
 - 🍎 **iPhone actions without opening Ferret**: Ring Device, Open Link, Lock Computer and Play or Pause run from Shortcuts and Siri while Ferret stays closed. Send Clipboard does too when iOS lets it read the clipboard. On iOS 18, put **Send Clipboard**, **Lock Computer** or **Play or Pause** in Control Center or on the Action Button, and the **Your Computer** widget gives you Send, Lock and Ring.
 - 🍎 **Send Last Photo**: your newest photo or screenshot, to any of your devices, from Shortcuts or Siri.
 - 🍎 **Big files keep going**: Send File from Shortcuts hands the file to iOS, which keeps sending after you leave Ferret, with progress on the lock screen and in the Dynamic Island on iOS 18.

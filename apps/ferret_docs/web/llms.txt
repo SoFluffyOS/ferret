@@ -4,7 +4,7 @@
 
 - Local network only. Devices find each other on the Wi-Fi and connect directly; nothing goes through a server. Every connection uses the Noise protocol (`Noise_XX_25519_ChaChaPoly_SHA256`), and a device connects only after you paired it by comparing six digits or scanning a code.
 - Everything is off until you turn it on, per device.
-- Available for Android (APK), Mac (signed and notarized .dmg, macOS 12 or later), Windows (installer, no admin) and Linux (AppImage or .deb, 2024 or newer distributions), from GitHub Releases. iPhone is coming soon; it builds from source today.
+- Available for Android (APK), Mac (signed and notarized .dmg, macOS 12 or later), Windows (installer, no admin) and Linux (AppImage or .deb, 2024 or newer distributions), from GitHub Releases. iPhone is in public beta on TestFlight (https://testflight.apple.com/join/BPcfxPt2).
 - Works with LocalSend and Quick Share for sending files to and from devices that don't run Ferret.
 - License: the apps are GPL-3.0. The protocol (`proto/` and the spec) is MIT, so anyone can build a compatible client.
 - Languages: English and Vietnamese.

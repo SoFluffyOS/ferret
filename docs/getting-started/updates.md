@@ -50,7 +50,7 @@ A refused download is deleted. Ferret never tries it again.
 - **Linux AppImage** (from `install.sh`): the new AppImage replaces the old one, then Ferret restarts.
 - **Linux Flatpak or .deb**: Ferret only tells you. Update it with your package manager or software center.
 - **Android** (the APK from GitHub): Android asks once whether Ferret may install apps. Ferret asks right when you tap **Install**, with a line that says why. Then Android shows its own **Update** prompt.
-- **iPhone**: the App Store updates Ferret. No check, no card.
+- **iPhone**: TestFlight updates Ferret, and the App Store will once it's there. No check, no card.
 
 ## 🧪 Beta versions
 
