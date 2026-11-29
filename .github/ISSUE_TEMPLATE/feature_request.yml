@@ -1,0 +1,68 @@
+name: ✨ Feature request
+description: An idea for something Ferret should do.
+title: "[FEAT] "
+labels: ["enhancement", "needs triage"]
+body:
+
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea? 💡 Please [search the issues](https://github.com/SoFluffyOS/ferret/issues?q=is%3Aissue) first, and give a 👍 to one that's already there: that's how I see what matters most.
+
+        Write in your own language if that's easier.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Ferret is it about? (optional)
+      options:
+        - Install, start and updates
+        - Pairing and connecting
+        - Clipboard
+        - Files and the shelf
+        - Notifications
+        - Calls and texts
+        - Show screen, second display and camera
+        - Control (mouse and keyboard)
+        - Computer actions (lock, sleep, restart)
+        - Continue and media
+        - Find and Wake
+        - Photos
+        - iPhone over Bluetooth
+        - Shortcuts, widgets, Tasker and ferret-cli
+        - LocalSend and Quick Share
+        - Browser extension
+        - Settings and languages
+        - Accessibility (screen reader, text size)
+        - Documentation
+        - Something else
+
+  - type: dropdown
+    id: devices
+    attributes:
+      label: Devices
+      description: Which devices would it involve? (optional)
+      multiple: true
+      options:
+        - Android
+        - iPhone
+        - iPad
+        - Mac
+        - Windows
+        - Linux
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like Ferret to do, and what would it help you with?
+      placeholder: When my phone rings while I'm at my laptop, I'd like to …
+    validations:
+      required: true
+
+  - type: textarea
+    id: elsewhere
+    attributes:
+      label: Seen it elsewhere?
+      description: Another app that does it well, with a link or a screenshot.

@@ -1,0 +1,105 @@
+# Labels an issue from its form: the area, each device involved, the
+# Android mode, and whether it's a regression. Runs when an issue is opened
+# or edited. It only removes area: …, os: …, android: … and regression
+# labels the form no longer asks for, so labels set by hand stay.
+name: Label issues
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const areas = {
+              'Install, start and updates': 'area: install',
+              'Pairing and connecting': 'area: connection',
+              'Clipboard': 'area: clipboard',
+              'Files and the shelf': 'area: files',
+              'Notifications': 'area: notifications',
+              'Calls and texts': 'area: calls',
+              'Show screen, second display and camera': 'area: screen',
+              'Control (mouse and keyboard)': 'area: control',
+              'Computer actions (lock, sleep, restart)': 'area: actions',
+              'Continue and media': 'area: continue',
+              'Find and Wake': 'area: find',
+              'Photos': 'area: photos',
+              'iPhone over Bluetooth': 'area: iphone-bluetooth',
+              'Shortcuts, widgets, Tasker and ferret-cli': 'area: scripting',
+              'LocalSend and Quick Share': 'area: interop',
+              'Browser extension': 'area: extension',
+              'Settings and languages': 'area: settings',
+              'Accessibility (screen reader, text size)': 'accessibility',
+              'Documentation': 'documentation',
+            };
+            const devices = {
+              'Android': 'os: Android',
+              'iPhone': 'os: iOS',
+              'iPad': 'os: iOS',
+              'Mac': 'os: macOS',
+              'Windows': 'os: Windows',
+              'Linux': 'os: Linux',
+            };
+            const modes = {
+              'Shizuku': 'android: Shizuku',
+              'Root (Magisk)': 'android: root',
+              'LSPosed': 'android: root',
+            };
+
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+
+            // A form's answer sits under its "### Label" heading.
+            const answer = (heading) => {
+              const match = body.match(
+                new RegExp(`###\\s*${heading}\\s*\\n+([\\s\\S]*?)(?=\\n###\\s|$)`),
+              );
+              return match ? match[1].trim() : '';
+            };
+
+            const wanted = new Set();
+            const area = areas[answer('Area')];
+            if (area) wanted.add(area);
+            // Several devices come as one line: "Android, Mac".
+            for (const device of answer('Devices').split(',')) {
+              const label = devices[device.trim()];
+              if (label) wanted.add(label);
+            }
+            const mode = modes[answer('Android mode')];
+            if (mode) wanted.add(mode);
+            if (/- \[x\] It worked in an earlier version/i.test(answer('Regression'))) {
+              wanted.add('regression');
+            }
+
+            // An issue not from a form (no answers at all) is left alone.
+            if (!answer('Area') && !answer('Devices') && !answer('Android mode')) {
+              core.info('No form answers found; leaving the labels as they are.');
+              return;
+            }
+
+            const managed = (name) =>
+              name.startsWith('area: ') ||
+              name.startsWith('os: ') ||
+              name.startsWith('android: ') ||
+              name === 'regression';
+            const current = issue.labels.map((label) => label.name);
+            const toAdd = [...wanted].filter((name) => !current.includes(name));
+            const toRemove = current.filter(
+              (name) => managed(name) && !wanted.has(name),
+            );
+
+            const target = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+            if (toAdd.length > 0) {
+              await github.rest.issues.addLabels({ ...target, labels: toAdd });
+            }
+            for (const name of toRemove) {
+              await github.rest.issues.removeLabel({ ...target, name });
+            }
+            core.info(`Added: ${toAdd.join(', ') || 'none'}. Removed: ${toRemove.join(', ') || 'none'}.`);

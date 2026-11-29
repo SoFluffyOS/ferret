@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Documentation
+    url: https://ferret.sofluffy.io/docs
+    about: How every feature works, and what to do when devices won't connect.
+  - name: 🌐 Translations
+    url: https://github.com/SoFluffyOS/ferret/blob/HEAD/docs/contributing/translating.md
+    about: A word that sounds off in your language? Fixing one string is welcome.
+  - name: 🔐 Security problem
+    url: https://github.com/SoFluffyOS/ferret/blob/HEAD/SECURITY.md
+    about: Please report it privately, never in a public issue.

@@ -1,0 +1,119 @@
+name: 🐛 Bug report
+description: Something in Ferret doesn't work the way it should.
+title: "[BUG] "
+labels: ["bug", "needs triage"]
+body:
+
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this 🙏 Only **What happened?** is required: fill in the rest if you can, it helps.
+
+        Write in your own language if that's easier. I'll translate.
+
+        Please [search the issues](https://github.com/SoFluffyOS/ferret/issues?q=is%3Aissue) first: someone may have hit it already. A security problem? Don't post it here: see [SECURITY.md](https://github.com/SoFluffyOS/ferret/blob/HEAD/SECURITY.md).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead? A sentence or two is fine.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Ferret?
+      options:
+        - Install, start and updates
+        - Pairing and connecting
+        - Clipboard
+        - Files and the shelf
+        - Notifications
+        - Calls and texts
+        - Show screen, second display and camera
+        - Control (mouse and keyboard)
+        - Computer actions (lock, sleep, restart)
+        - Continue and media
+        - Find and Wake
+        - Photos
+        - iPhone over Bluetooth
+        - Shortcuts, widgets, Tasker and ferret-cli
+        - LocalSend and Quick Share
+        - Browser extension
+        - Settings and languages
+        - Accessibility (screen reader, text size)
+        - Something else
+
+  - type: dropdown
+    id: devices
+    attributes:
+      label: Devices
+      description: Which devices were involved? Pick all that apply.
+      multiple: true
+      options:
+        - Android
+        - iPhone
+        - iPad
+        - Mac
+        - Windows
+        - Linux
+
+  - type: input
+    id: models
+    attributes:
+      label: Models and system versions
+      description: As exact as you can.
+      placeholder: "Pixel 7 · Android 17, MacBook Air · macOS 26.1"
+
+  - type: input
+    id: version
+    attributes:
+      label: Ferret version
+      description: Settings → About shows it.
+      placeholder: "0.3.0"
+
+  - type: dropdown
+    id: android-mode
+    attributes:
+      label: Android mode
+      description: Only if an Android phone is involved.
+      options:
+        - Standard
+        - Shizuku
+        - Root (Magisk)
+        - LSPosed
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows it.
+      placeholder: |
+        1. Copy a photo on the phone
+        2. Paste on the Mac
+        3. See …
+
+  - type: checkboxes
+    id: regression
+    attributes:
+      label: Regression
+      options:
+        - label: It worked in an earlier version of Ferret.
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: |
+        Trouble connecting? Open **Fix connection**, tap **Copy details for a helper**, and paste it here. It holds no messages, clips or files.
+        Android closes Ferret at start? A crash log from `adb logcat -b crash` helps a LOT.
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+      description: Drag images or a screen recording in here.
