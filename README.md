@@ -194,7 +194,7 @@ The command line lives in `apps/ferret_cli`: `dart run bin/ferret.dart --help`.
 Bug reports, translations and pull requests are all welcome.
 
 - 🐛 **A bug?** Open an issue. Devices won't connect? Open **Fix connection** on the device and paste its **Copy diagnostics** report: no names, no addresses, no content.
-- 🌐 **Your language?** Ferret speaks English and Vietnamese so far. [Translate Ferret](docs/contributing/translating.md), no code needed.
+- 🌐 **18 languages**: Chinese, Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Thai, Turkish, Ukrainian and Vietnamese. Yours missing, or a word off? [Translate Ferret](docs/contributing/translating.md), no code needed.
 - 💻 **Code?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CONVENTIONS.md](CONVENTIONS.md), then run `scripts/check.sh` before you open a pull request.
 - 🔐 **A security problem?** Please report it privately. See [SECURITY.md](SECURITY.md).
 

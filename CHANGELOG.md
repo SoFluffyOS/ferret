@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 🌐 **16 more languages**: Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Thai, Turkish and Ukrainian. Ferret follows your system, or pick one in **Settings → Advanced → Language**. Spot a word that sounds off? [Tell me](https://github.com/SoFluffyOS/ferret/issues).
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

@@ -68,6 +68,6 @@ That's it. No popups, no banners, no reminders.
 
 ## 🌐 Language
 
-Ferret follows your system's language. Want another one for Ferret only? Open **Settings → Advanced → Language** and pick it: **English** or **Tiếng Việt**. The app switches right away; menus, the tray icon and notifications follow the next time Ferret starts. On Android 13+ and on iPhone and Mac, Ferret also shows up in the system's per-app language settings.
+Ferret follows your system's language. Want another one for Ferret only? Open **Settings → Advanced → Language** and pick it from the list of 18. The app switches right away; menus, the tray icon and notifications follow the next time Ferret starts. On Android 13+ and on iPhone and Mac, Ferret also shows up in the system's per-app language settings.
 
 Want Ferret in your language? See [Translate Ferret](../contributing/translating.md).

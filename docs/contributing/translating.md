@@ -1,6 +1,8 @@
 # Translate Ferret
 
-Ferret speaks English and Vietnamese. Every other language is one folder of text files away, and you don't need to write any code to add one.
+Ferret speaks 18 languages: English, Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Thai, Turkish, Ukrainian and Vietnamese. Every other language is one folder of text files away, and you don't need to write any code to add one.
+
+Only English and Vietnamese have had a native speaker's eye so far. The others were machine-assisted from word lists checked against what iPhone, Android, Mac and Windows show in each language. Spot something stiff or wrong? A pull request that fixes one string is welcome.
 
 > TL;DR
 > 1. Copy each `modules/<module>/lib/l10n/arb/<module>_en.arb` to `<module>_<language>.arb`.
@@ -47,7 +49,7 @@ Copy `shell_en.arb` to `shell_de.arb` and start it like this:
 - Your language needs more forms (`few`, `many`)? Add them. No plural at all? Keep only `other`.
 - `{here, select, mac{this Mac} phone{this phone} …}` spells this device inside the sentence. Translate each branch in the form that sentence needs (German: **diesen Mac** here, **diesem Mac** there), and keep the branch names and `other`.
 - Names in a row ("Pixel 7, iPad") are joined in code with your language's comma: `、` for Japanese and Chinese, `،` for Arabic, Persian and Urdu, `, ` otherwise. Yours differs? Add it to `ListText` in `packages/feature_kit/lib/services/list_text.dart`.
-- Used a machine to help? Say so in `@@x-translation`. The Vietnamese files do.
+- Used a machine to help? Say so in `@@x-translation`. Most files do.
 
 Then generate the Dart code for each module:
 
