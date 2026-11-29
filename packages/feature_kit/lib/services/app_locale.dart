@@ -26,12 +26,24 @@ abstract final class AppLocale {
   /// strings, such as the comma between names.
   static Locale get shown => pick(supported);
 
-  /// The first of [supported] in the [wanted] language, else the first one
-  /// (English).
+  /// The first of [supported] in the [wanted] language and script, else in
+  /// its language, else the first one (English). Chinese in Taiwan, Hong
+  /// Kong or Macau wants Traditional characters (`zh-Hant`) even when the
+  /// system only names the region.
   static Locale pick(List<Locale> supported) {
-    final language = wanted.languageCode;
+    final want = wanted;
+    final script = want.scriptCode ?? _impliedScript(want);
     for (final locale in supported) {
-      if (locale.languageCode == language) {
+      if (locale.languageCode == want.languageCode &&
+          locale.scriptCode != null &&
+          locale.scriptCode == script) {
+        return locale;
+      }
+    }
+
+    for (final locale in supported) {
+      if (locale.languageCode == want.languageCode &&
+          locale.scriptCode == null) {
         return locale;
       }
     }
@@ -39,20 +51,42 @@ abstract final class AppLocale {
     return supported.first;
   }
 
-  /// Parses a stored language tag such as `vi` or `pt-BR`; null or empty
-  /// means "follow the system".
+  static const _traditionalRegions = {'TW', 'HK', 'MO'};
+
+  static String? _impliedScript(Locale locale) {
+    if (locale.languageCode != 'zh') {
+      return null;
+    }
+    if (_traditionalRegions.contains(locale.countryCode)) {
+      return 'Hant';
+    }
+
+    return 'Hans';
+  }
+
+  /// Parses a stored language tag such as `vi`, `pt-BR` or `zh-Hant`; null
+  /// or empty means "follow the system".
   static Locale? parse(String? tag) {
     if (tag == null || tag.isEmpty) {
       return null;
     }
 
     final parts = tag.split(RegExp('[-_]'));
+    String? script;
+    String? country;
+    for (final part in parts.skip(1)) {
+      if (part.length == 4) {
+        script = part;
+        continue;
+      }
+
+      country = part;
+    }
+
     return Locale.fromSubtags(
       languageCode: parts.first,
-      countryCode: switch (parts.length) {
-        > 1 => parts[1],
-        _ => null,
-      },
+      scriptCode: script,
+      countryCode: country,
     );
   }
 

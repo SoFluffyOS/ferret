@@ -13,7 +13,26 @@ abstract final class LanguagePreference {
 
   /// Each language Ferret has strings for, by its own name, so a person who
   /// can't read the current language still finds theirs.
-  static const endonyms = {'en': 'English', 'vi': 'Tiếng Việt'};
+  static const endonyms = {
+    'en': 'English',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'fr': 'Français',
+    'id': 'Bahasa Indonesia',
+    'it': 'Italiano',
+    'nl': 'Nederlands',
+    'pl': 'Polski',
+    'pt': 'Português (Brasil)',
+    'tr': 'Türkçe',
+    'vi': 'Tiếng Việt',
+    'ru': 'Русский',
+    'uk': 'Українська',
+    'th': 'ไทย',
+    'ja': '日本語',
+    'ko': '한국어',
+    'zh': '简体中文',
+    'zh-Hant': '繁體中文',
+  };
 
   /// Applies the stored choice. Call once at start, before the first frame.
   static void load(SettingsStore settings) {
@@ -42,5 +61,7 @@ abstract final class LanguagePreference {
 
   /// The name of [locale] in its own language, or its tag when unknown.
   static String endonymOf(Locale locale) =>
-      endonyms[locale.languageCode] ?? locale.toLanguageTag();
+      endonyms[locale.toLanguageTag()] ??
+      endonyms[locale.languageCode] ??
+      locale.toLanguageTag();
 }
