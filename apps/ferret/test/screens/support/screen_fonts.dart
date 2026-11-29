@@ -48,6 +48,12 @@ Future<void> loadScreenFonts() async {
     await (FontLoader(_symbolFamily)..addFont(_read(symbols))).load();
   }
 
+  for (final (family, candidates) in _scriptFallbacks) {
+    if (_firstExisting(candidates) case final path?) {
+      await (FontLoader(family)..addFont(_read(path))).load();
+    }
+  }
+
   await _loadManifestFonts();
 }
 
@@ -119,7 +125,7 @@ TextStyle? _styled(TextStyle? style) {
   final weight = style.fontWeight ?? FontWeight.normal;
   return style.copyWith(
     fontFamily: screenFontFamily,
-    fontFamilyFallback: const [_symbolFamily],
+    fontFamilyFallback: _fallbackFamilies,
     fontVariations: switch (_usesWeightAxis) {
       true => [FontVariation.weight(weight.value.toDouble())],
       false => style.fontVariations,
@@ -177,6 +183,20 @@ final _symbolCandidates = [
   '/System/Library/Fonts/Apple Symbols.ttf',
   '/System/Library/Fonts/Supplemental/Arial Unicode.ttf',
   _windowsFont('seguisym.ttf'),
+];
+
+/// Chinese, Japanese, Korean and Thai, which San Francisco lacks, so those
+/// translations render as text instead of boxes. A family whose font isn't
+/// installed falls through to the next.
+final _scriptFallbacks = [
+  ('ScreenCJK', ['/System/Library/Fonts/Hiragino Sans GB.ttc']),
+  ('ScreenKorean', ['/System/Library/Fonts/AppleSDGothicNeo.ttc']),
+  ('ScreenThai', ['/System/Library/Fonts/Supplemental/Thonburi.ttc']),
+];
+
+final _fallbackFamilies = [
+  _symbolFamily,
+  for (final (family, _) in _scriptFallbacks) family,
 ];
 
 const _variableCandidates = ['/System/Library/Fonts/SFNS.ttf'];

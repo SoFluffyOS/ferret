@@ -1,5 +1,5 @@
-// Persona #9, someone who doesn't read English: key screens in Vietnamese,
-// in a pseudo-locale (accented, 40% longer, every string in brackets) and in
+// Persona #9, someone who doesn't read English: key screens in every
+// language Ferret ships, in a pseudo-locale (accented, 40% longer, every string in brackets) and in
 // that pseudo-locale laid out right to left. Renders into temp/screens as
 // `l10n_<variant>_<screen>_<size>_light.png` and writes
 // `temp/screens/l10n_report.txt`: text shown without brackets (typed in
@@ -26,7 +26,32 @@ import 'support/pseudo_l10n.g.dart';
 import 'support/screen_fonts.dart';
 import 'support/screen_harness.dart';
 
-enum _Variant { vi, pseudo, rtl }
+enum _Variant {
+  vi('vi'),
+  de('de'),
+  es('es'),
+  fr('fr'),
+  id('id'),
+  it('it'),
+  ja('ja'),
+  ko('ko'),
+  nl('nl'),
+  pl('pl'),
+  pt('pt'),
+  ru('ru'),
+  th('th'),
+  tr('tr'),
+  uk('uk'),
+  zh('zh'),
+  zhHant('zh-Hant'),
+  pseudo(null),
+  rtl(null);
+
+  const _Variant(this.tag);
+
+  /// The language tag of a real translation; null for the made-up ones.
+  final String? tag;
+}
 
 const _names = {
   'home_connected',
@@ -83,8 +108,16 @@ void main() {
         debugDefaultTargetPlatformOverride = size.platform;
         final reportError = FlutterError.onError;
         FlutterError.onError = (details) {
-          if (details.exceptionAsString().contains('overflowed')) {
-            _report.add('overflow: ${variant.name} ${screen.name}');
+          final message = details.exceptionAsString();
+          if (message.contains('overflowed')) {
+            final where = RegExp(
+              r'relevant error-causing widget was:\s*\n\s*(\S+)[^\n]*\n\s*(\S+)',
+            ).firstMatch(details.toString());
+            _report.add(
+              'overflow: ${variant.name} ${screen.name}: '
+              '${message.split('\n').first} '
+              '${where?.group(1) ?? ''} ${where?.group(2) ?? ''}',
+            );
             return;
           }
 
@@ -107,8 +140,6 @@ void main() {
 
 void _use(_Variant variant) {
   switch (variant) {
-    case .vi:
-      AppLocale.chosen.value = const Locale('vi');
     case .pseudo:
       AppLocale.debugLeadingDelegates = pseudoDelegates();
     case .rtl:
@@ -116,6 +147,8 @@ void _use(_Variant variant) {
         const _RtlDelegate(),
         ...pseudoDelegates(),
       ];
+    case _:
+      AppLocale.chosen.value = AppLocale.parse(variant.tag);
   }
 }
 
