@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'clipboard_localizations_de.dart';
 import 'clipboard_localizations_en.dart';
+import 'clipboard_localizations_es.dart';
+import 'clipboard_localizations_fr.dart';
+import 'clipboard_localizations_id.dart';
+import 'clipboard_localizations_it.dart';
+import 'clipboard_localizations_ja.dart';
+import 'clipboard_localizations_ko.dart';
+import 'clipboard_localizations_nl.dart';
+import 'clipboard_localizations_pl.dart';
+import 'clipboard_localizations_pt.dart';
+import 'clipboard_localizations_ru.dart';
+import 'clipboard_localizations_th.dart';
+import 'clipboard_localizations_tr.dart';
+import 'clipboard_localizations_uk.dart';
 import 'clipboard_localizations_vi.dart';
+import 'clipboard_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class ClipboardLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -516,20 +547,79 @@ class _ClipboardLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ClipboardLocalizationsDelegate old) => false;
 }
 
 ClipboardLocalizations lookupClipboardLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return ClipboardLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return ClipboardLocalizationsDe();
     case 'en':
       return ClipboardLocalizationsEn();
+    case 'es':
+      return ClipboardLocalizationsEs();
+    case 'fr':
+      return ClipboardLocalizationsFr();
+    case 'id':
+      return ClipboardLocalizationsId();
+    case 'it':
+      return ClipboardLocalizationsIt();
+    case 'ja':
+      return ClipboardLocalizationsJa();
+    case 'ko':
+      return ClipboardLocalizationsKo();
+    case 'nl':
+      return ClipboardLocalizationsNl();
+    case 'pl':
+      return ClipboardLocalizationsPl();
+    case 'pt':
+      return ClipboardLocalizationsPt();
+    case 'ru':
+      return ClipboardLocalizationsRu();
+    case 'th':
+      return ClipboardLocalizationsTh();
+    case 'tr':
+      return ClipboardLocalizationsTr();
+    case 'uk':
+      return ClipboardLocalizationsUk();
     case 'vi':
       return ClipboardLocalizationsVi();
+    case 'zh':
+      return ClipboardLocalizationsZh();
   }
 
   throw FlutterError(

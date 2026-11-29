@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">接續到</string>
+    <string name="ferret_handoff_nothing_on_screen">這個畫面沒有分享網頁或連結。請確認助理設定中的「使用畫面上的文字」已開啟。</string>
+    <string name="ferret_handoff_no_devices">還沒有已配對的裝置。請開啟 Ferret 來配對。</string>
+    <string name="ferret_handoff_open_app">開啟 Ferret</string>
+    <string name="ferret_handoff_sent">已傳送到 %1$s</string>
+    <string name="ferret_handoff_sending">正在傳送到 %1$s…</string>
+    <string name="ferret_handoff_not_sent">無法連到 %1$s。它是否已開機並連上同一個網路？</string>
+    <string name="ferret_handoff_queued">正在開啟 Ferret 來傳送</string>
+</resources>

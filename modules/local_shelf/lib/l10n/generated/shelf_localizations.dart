@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'shelf_localizations_de.dart';
 import 'shelf_localizations_en.dart';
+import 'shelf_localizations_es.dart';
+import 'shelf_localizations_fr.dart';
+import 'shelf_localizations_id.dart';
+import 'shelf_localizations_it.dart';
+import 'shelf_localizations_ja.dart';
+import 'shelf_localizations_ko.dart';
+import 'shelf_localizations_nl.dart';
+import 'shelf_localizations_pl.dart';
+import 'shelf_localizations_pt.dart';
+import 'shelf_localizations_ru.dart';
+import 'shelf_localizations_th.dart';
+import 'shelf_localizations_tr.dart';
+import 'shelf_localizations_uk.dart';
 import 'shelf_localizations_vi.dart';
+import 'shelf_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class ShelfLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Name of the place at the bottom of the menubar popover where dropped and copied things are kept for later.
@@ -525,20 +556,79 @@ class _ShelfLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ShelfLocalizationsDelegate old) => false;
 }
 
 ShelfLocalizations lookupShelfLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return ShelfLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return ShelfLocalizationsDe();
     case 'en':
       return ShelfLocalizationsEn();
+    case 'es':
+      return ShelfLocalizationsEs();
+    case 'fr':
+      return ShelfLocalizationsFr();
+    case 'id':
+      return ShelfLocalizationsId();
+    case 'it':
+      return ShelfLocalizationsIt();
+    case 'ja':
+      return ShelfLocalizationsJa();
+    case 'ko':
+      return ShelfLocalizationsKo();
+    case 'nl':
+      return ShelfLocalizationsNl();
+    case 'pl':
+      return ShelfLocalizationsPl();
+    case 'pt':
+      return ShelfLocalizationsPt();
+    case 'ru':
+      return ShelfLocalizationsRu();
+    case 'th':
+      return ShelfLocalizationsTh();
+    case 'tr':
+      return ShelfLocalizationsTr();
+    case 'uk':
+      return ShelfLocalizationsUk();
     case 'vi':
       return ShelfLocalizationsVi();
+    case 'zh':
+      return ShelfLocalizationsZh();
   }
 
   throw FlutterError(

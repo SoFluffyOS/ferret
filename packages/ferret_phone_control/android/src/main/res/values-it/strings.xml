@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Controllo di Ferret</string>
+  <string name="ferret_control_service_summary">Permette al tuo computer di toccare e scrivere su questo telefono mentre gli mostri lo schermo.</string>
+  <string name="ferret_control_service_description">Il controllo di Ferret permette a un computer che hai accoppiato di toccare, scorrere, premere Indietro e Home e scrivere su questo telefono.\n\nAgisce solo mentre mostri lo schermo di questo telefono a quel computer tramite Ferret e hai detto di sì al controllo. Una notifica lo ricorda per tutto il tempo, con Interrompi.\n\nPer scrivere, legge il campo di testo in cui stai scrivendo. Non legge nient’altro, non conserva nulla e non invia nulla da nessuna parte: nessun account, nessun server.\n\nPuoi disattivarlo da qui in qualsiasi momento.</string>
+</resources>

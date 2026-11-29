@@ -33,14 +33,11 @@ class ScriptingLocalizationsVi extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Tập lệnh trên $_temp0 có thể theo dõi Ferret bằng ferret-cli watch, và phản hồi bằng hook: một tệp chạy được mang tên một sự kiện, như device.connected, trong thư mục bên dưới.';
   }
 

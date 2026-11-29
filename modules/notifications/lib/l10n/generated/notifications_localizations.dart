@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'notifications_localizations_de.dart';
 import 'notifications_localizations_en.dart';
+import 'notifications_localizations_es.dart';
+import 'notifications_localizations_fr.dart';
+import 'notifications_localizations_id.dart';
+import 'notifications_localizations_it.dart';
+import 'notifications_localizations_ja.dart';
+import 'notifications_localizations_ko.dart';
+import 'notifications_localizations_nl.dart';
+import 'notifications_localizations_pl.dart';
+import 'notifications_localizations_pt.dart';
+import 'notifications_localizations_ru.dart';
+import 'notifications_localizations_th.dart';
+import 'notifications_localizations_tr.dart';
+import 'notifications_localizations_uk.dart';
 import 'notifications_localizations_vi.dart';
+import 'notifications_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class NotificationsLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -678,20 +709,79 @@ class _NotificationsLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_NotificationsLocalizationsDelegate old) => false;
 }
 
 NotificationsLocalizations lookupNotificationsLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return NotificationsLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return NotificationsLocalizationsDe();
     case 'en':
       return NotificationsLocalizationsEn();
+    case 'es':
+      return NotificationsLocalizationsEs();
+    case 'fr':
+      return NotificationsLocalizationsFr();
+    case 'id':
+      return NotificationsLocalizationsId();
+    case 'it':
+      return NotificationsLocalizationsIt();
+    case 'ja':
+      return NotificationsLocalizationsJa();
+    case 'ko':
+      return NotificationsLocalizationsKo();
+    case 'nl':
+      return NotificationsLocalizationsNl();
+    case 'pl':
+      return NotificationsLocalizationsPl();
+    case 'pt':
+      return NotificationsLocalizationsPt();
+    case 'ru':
+      return NotificationsLocalizationsRu();
+    case 'th':
+      return NotificationsLocalizationsTh();
+    case 'tr':
+      return NotificationsLocalizationsTr();
+    case 'uk':
+      return NotificationsLocalizationsUk();
     case 'vi':
       return NotificationsLocalizationsVi();
+    case 'zh':
+      return NotificationsLocalizationsZh();
   }
 
   throw FlutterError(

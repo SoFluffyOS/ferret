@@ -159,13 +159,10 @@ class ClipboardLocalizationsVi extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'Máy tính bảng này',
-        'other': 'Điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'Máy tính bảng này',
+      'other': 'Điện thoại này',
+    });
     return '$_temp0 chỉ cho phép với nội dung sao chép bên trong Ferret. Dùng Gửi bảng nhớ tạm cho phần còn lại.';
   }
 

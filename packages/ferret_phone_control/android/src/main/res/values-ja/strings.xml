@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret コントロール</string>
+  <string name="ferret_control_service_summary">画面を表示しているあいだ、パソコンからこのスマートフォンをタップしたり文字を入力したりできるようにします。</string>
+  <string name="ferret_control_service_description">Ferret コントロールを使うと、ペアリングしたパソコンから、このスマートフォンでタップ、スワイプ、「戻る」と「ホーム」の操作、文字の入力ができます。\n\n動作するのは、Ferret 経由でこのスマートフォンの画面をそのパソコンに表示していて、操作を許可したときだけです。そのあいだずっと、「停止」付きの通知が表示されます。\n\n文字を入力するために、入力中のテキスト欄を読み取ります。それ以外は何も読み取らず、何も保存せず、どこにも送信しません。アカウントもサーバーもありません。\n\nここからいつでもオフにできます。</string>
+</resources>

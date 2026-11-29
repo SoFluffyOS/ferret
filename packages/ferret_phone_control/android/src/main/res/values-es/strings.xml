@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Control de Ferret</string>
+  <string name="ferret_control_service_summary">Permite que tu equipo toque y escriba en este teléfono mientras le muestras tu pantalla.</string>
+  <string name="ferret_control_service_description">El control de Ferret permite que un equipo que has vinculado toque, deslice, use Atrás e Inicio y escriba en este teléfono.\n\nSolo actúa mientras muestras la pantalla de este teléfono a ese equipo con Ferret y has dicho que sí al control. Un aviso lo indica todo el tiempo, con Detener.\n\nPara escribir, lee el campo de texto en el que estás escribiendo. No lee nada más, no guarda nada y no envía nada a ningún sitio: sin cuenta ni servidores.\n\nPuedes desactivarlo aquí en cualquier momento.</string>
+</resources>

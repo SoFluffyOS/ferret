@@ -53,66 +53,51 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String consentSleep(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let $device put $_temp0 to sleep?';
   }
 
   @override
   String consentRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let $device restart $_temp0?';
   }
 
   @override
   String consentShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let $device shut down $_temp0?';
   }
 
   @override
   String consentSound(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let $device change the volume of $_temp0?';
   }
 
   @override
   String consentCustom(String device, String name, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let $device run “$name” on $_temp0?';
   }
 
@@ -135,14 +120,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String countdownRestart(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -154,14 +136,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String countdownShutDown(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -178,27 +157,21 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String countdownNoticeRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return '$device is restarting $_temp0';
   }
 
   @override
   String countdownNoticeShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return '$device is shutting down $_temp0';
   }
 
@@ -369,14 +342,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String settingsEnabled(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let your devices run actions on $_temp0';
   }
 
@@ -458,66 +428,51 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String permissionLock(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Lock $_temp0 with one tap';
   }
 
   @override
   String permissionSleep(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Put $_temp0 to sleep without asking';
   }
 
   @override
   String permissionRestart(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Restart $_temp0 without asking';
   }
 
   @override
   String permissionShutDown(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Shut down $_temp0 without asking';
   }
 
   @override
   String permissionSound(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Change the volume of $_temp0 without asking';
   }
 
@@ -552,14 +507,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String healthHostOff(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Actions are off on $_temp0';
   }
 
@@ -572,14 +524,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String leaveSwitch(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Lock $_temp0 when $device leaves';
   }
 
@@ -614,27 +563,21 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String leaveNoPhones(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Pair an Android phone to lock $_temp0 when it leaves. iPhone can\'t: iOS stops Ferret in the background, so it would look gone all the time.';
   }
 
   @override
   String leaveCountdownTitle(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -651,14 +594,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String leaveNoticeTitle(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Locking $_temp0: $device left';
   }
 
@@ -667,14 +607,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String leaveLocked(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Locked $_temp0: $device left';
   }
 
@@ -699,14 +636,11 @@ class ActionsLocalizationsEn extends ActionsLocalizations {
 
   @override
   String leaveFailed(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Couldn\'t lock $_temp0 after $device left';
   }
 

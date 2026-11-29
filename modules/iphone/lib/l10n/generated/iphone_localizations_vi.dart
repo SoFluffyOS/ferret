@@ -42,14 +42,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device không phản hồi. Hãy để máy gần $_temp0 rồi thử lại.';
   }
 
@@ -58,14 +55,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Bật Bluetooth trên $_temp0 để nhận thông báo và nội dung đang phát của iPhone tại đây.';
   }
 
@@ -74,14 +68,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép Ferret dùng Bluetooth trong cài đặt quyền riêng tư của $_temp0, rồi thử lại.';
   }
 
@@ -90,40 +81,31 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Ghép đôi iPhone với $_temp0, rồi chọn nó trong Ferret.';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device chưa chia sẻ với $_temp0';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Trên $device: Cài đặt → Bluetooth, nhấn ⓘ bên cạnh $_temp0, rồi bật Chia sẻ thông báo hệ thống. Không thấy trong danh sách? Hãy ghép đôi lại.';
   }
 
@@ -162,14 +144,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Đọc và gửi tin nhắn (SMS và iMessage) và nghe gọi trên $_temp0. Apple chỉ cho tệp, bảng nhớ tạm và Handoff hoạt động giữa các thiết bị của hãng.';
   }
 
@@ -210,14 +189,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Không dùng được trên $_temp0';
   }
 
@@ -233,27 +209,21 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device chưa chia sẻ thông báo. Trên $device: Cài đặt → Bluetooth, nhấn ⓘ bên cạnh $_temp0, rồi bật Chia sẻ thông báo hệ thống.';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device chưa chia sẻ nội dung đang phát với $_temp0.';
   }
 
@@ -278,14 +248,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Khi iPhone hỏi, hãy cho phép hiện thông báo trên $_temp0.';
   }
 
@@ -367,14 +334,11 @@ class IphoneLocalizationsVi extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Thao tác đó không đến được $device. Hãy để máy gần $_temp0 rồi thử lại.';
   }
 }

@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'power_localizations_de.dart';
 import 'power_localizations_en.dart';
+import 'power_localizations_es.dart';
+import 'power_localizations_fr.dart';
+import 'power_localizations_id.dart';
+import 'power_localizations_it.dart';
+import 'power_localizations_ja.dart';
+import 'power_localizations_ko.dart';
+import 'power_localizations_nl.dart';
+import 'power_localizations_pl.dart';
+import 'power_localizations_pt.dart';
+import 'power_localizations_ru.dart';
+import 'power_localizations_th.dart';
+import 'power_localizations_tr.dart';
+import 'power_localizations_uk.dart';
 import 'power_localizations_vi.dart';
+import 'power_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class PowerLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Name of the page with extra abilities for Android (Shizuku, root, LSPosed)
@@ -579,20 +610,79 @@ class _PowerLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_PowerLocalizationsDelegate old) => false;
 }
 
 PowerLocalizations lookupPowerLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return PowerLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return PowerLocalizationsDe();
     case 'en':
       return PowerLocalizationsEn();
+    case 'es':
+      return PowerLocalizationsEs();
+    case 'fr':
+      return PowerLocalizationsFr();
+    case 'id':
+      return PowerLocalizationsId();
+    case 'it':
+      return PowerLocalizationsIt();
+    case 'ja':
+      return PowerLocalizationsJa();
+    case 'ko':
+      return PowerLocalizationsKo();
+    case 'nl':
+      return PowerLocalizationsNl();
+    case 'pl':
+      return PowerLocalizationsPl();
+    case 'pt':
+      return PowerLocalizationsPt();
+    case 'ru':
+      return PowerLocalizationsRu();
+    case 'th':
+      return PowerLocalizationsTh();
+    case 'tr':
+      return PowerLocalizationsTr();
+    case 'uk':
+      return PowerLocalizationsUk();
     case 'vi':
       return PowerLocalizationsVi();
+    case 'zh':
+      return PowerLocalizationsZh();
   }
 
   throw FlutterError(

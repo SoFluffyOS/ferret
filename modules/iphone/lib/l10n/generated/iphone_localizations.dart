@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'iphone_localizations_de.dart';
 import 'iphone_localizations_en.dart';
+import 'iphone_localizations_es.dart';
+import 'iphone_localizations_fr.dart';
+import 'iphone_localizations_id.dart';
+import 'iphone_localizations_it.dart';
+import 'iphone_localizations_ja.dart';
+import 'iphone_localizations_ko.dart';
+import 'iphone_localizations_nl.dart';
+import 'iphone_localizations_pl.dart';
+import 'iphone_localizations_pt.dart';
+import 'iphone_localizations_ru.dart';
+import 'iphone_localizations_th.dart';
+import 'iphone_localizations_tr.dart';
+import 'iphone_localizations_uk.dart';
 import 'iphone_localizations_vi.dart';
+import 'iphone_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class IphoneLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -543,20 +574,79 @@ class _IphoneLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_IphoneLocalizationsDelegate old) => false;
 }
 
 IphoneLocalizations lookupIphoneLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return IphoneLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return IphoneLocalizationsDe();
     case 'en':
       return IphoneLocalizationsEn();
+    case 'es':
+      return IphoneLocalizationsEs();
+    case 'fr':
+      return IphoneLocalizationsFr();
+    case 'id':
+      return IphoneLocalizationsId();
+    case 'it':
+      return IphoneLocalizationsIt();
+    case 'ja':
+      return IphoneLocalizationsJa();
+    case 'ko':
+      return IphoneLocalizationsKo();
+    case 'nl':
+      return IphoneLocalizationsNl();
+    case 'pl':
+      return IphoneLocalizationsPl();
+    case 'pt':
+      return IphoneLocalizationsPt();
+    case 'ru':
+      return IphoneLocalizationsRu();
+    case 'th':
+      return IphoneLocalizationsTh();
+    case 'tr':
+      return IphoneLocalizationsTr();
+    case 'uk':
+      return IphoneLocalizationsUk();
     case 'vi':
       return IphoneLocalizationsVi();
+    case 'zh':
+      return IphoneLocalizationsZh();
   }
 
   throw FlutterError(

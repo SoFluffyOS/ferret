@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret-Steuerung</string>
+  <string name="ferret_control_service_summary">Erlaubt deinem Computer, auf diesem Telefon zu tippen und zu schreiben, während du ihm deinen Bildschirm zeigst.</string>
+  <string name="ferret_control_service_description">Mit der Ferret-Steuerung kann ein Computer, den du gekoppelt hast, auf diesem Telefon tippen, wischen, „Zurück“ und „Home“ drücken und schreiben.\n\nSie wird nur aktiv, während du den Bildschirm dieses Telefons über Ferret an diesen Computer überträgst und der Steuerung zugestimmt hast. Ein Hinweis zeigt das die ganze Zeit an, mit „Stopp“.\n\nZum Schreiben liest sie das Textfeld, in das du gerade tippst. Sonst liest sie nichts, speichert nichts und sendet nichts irgendwohin: kein Konto, keine Server.\n\nDu kannst sie hier jederzeit ausschalten.</string>
+</resources>

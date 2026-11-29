@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">続きを開くデバイス</string>
+    <string name="ferret_handoff_nothing_on_screen">この画面からページやリンクを共有できませんでした。アシスタントの設定で「画面のテキストを使用」がオンになっているか確認してください。</string>
+    <string name="ferret_handoff_no_devices">ペアリング済みのデバイスがありません。Ferret を開いてペアリングしてください。</string>
+    <string name="ferret_handoff_open_app">Ferret を開く</string>
+    <string name="ferret_handoff_sent">%1$sに送信しました</string>
+    <string name="ferret_handoff_sending">%1$sに送信中…</string>
+    <string name="ferret_handoff_not_sent">%1$sに接続できませんでした。電源が入っていて、同じネットワークにつながっていますか？</string>
+    <string name="ferret_handoff_queued">送信のために Ferret を開いています</string>
+</resources>

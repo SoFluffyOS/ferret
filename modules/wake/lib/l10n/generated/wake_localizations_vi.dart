@@ -132,27 +132,21 @@ class WakeLocalizationsVi extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho thiết bị của tôi đánh thức $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho các thiết bị đã ghép đôi, và chỉ chúng, biết địa chỉ card mạng (MAC) của $_temp0 để đánh thức nó.';
   }
 
@@ -161,14 +155,11 @@ class WakeLocalizationsVi extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Khi một điện thoại của bạn yêu cầu, $_temp0 gửi tín hiệu đánh thức tới máy tính khác của bạn trong mạng này.';
   }
 

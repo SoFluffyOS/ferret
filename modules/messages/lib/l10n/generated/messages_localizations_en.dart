@@ -360,14 +360,11 @@ class MessagesLocalizationsEn extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Ferret keeps recent texts on $_temp0 so they show while the phone is offline.';
   }
 
@@ -376,14 +373,11 @@ class MessagesLocalizationsEn extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'This deletes the texts saved on $_temp0. Your phone keeps them all.';
   }
 

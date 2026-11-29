@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">이어서 할 기기</string>
+    <string name="ferret_handoff_nothing_on_screen">이 화면에서 페이지나 링크를 공유하지 않았어요. 어시스턴트 설정에서 \"화면의 텍스트 사용\"이 켜져 있는지 확인하세요.</string>
+    <string name="ferret_handoff_no_devices">페어링된 기기가 아직 없어요. Ferret을 열어서 페어링하세요.</string>
+    <string name="ferret_handoff_open_app">Ferret 열기</string>
+    <string name="ferret_handoff_sent">%1$s 기기로 보냄</string>
+    <string name="ferret_handoff_sending">%1$s 기기로 보내는 중…</string>
+    <string name="ferret_handoff_not_sent">%1$s 기기에 연결할 수 없어요. 기기가 켜져 있고 같은 네트워크에 있나요?</string>
+    <string name="ferret_handoff_queued">보내려고 Ferret을 여는 중</string>
+</resources>

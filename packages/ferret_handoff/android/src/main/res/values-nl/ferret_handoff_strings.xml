@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Verdergaan op</string>
+    <string name="ferret_handoff_nothing_on_screen">Dit scherm deelde geen pagina of link. Controleer of “Tekst van scherm gebruiken” aan staat in de assistentinstellingen.</string>
+    <string name="ferret_handoff_no_devices">Nog geen gekoppelde apparaten. Open Ferret om er een te koppelen.</string>
+    <string name="ferret_handoff_open_app">Ferret openen</string>
+    <string name="ferret_handoff_sent">Verstuurd naar %1$s</string>
+    <string name="ferret_handoff_sending">Versturen naar %1$s…</string>
+    <string name="ferret_handoff_not_sent">Kon %1$s niet bereiken. Staat het aan en zit het op hetzelfde netwerk?</string>
+    <string name="ferret_handoff_queued">Ferret openen om het te versturen</string>
+</resources>

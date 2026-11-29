@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_drop_share_label">透過 Ferret 傳送</string>
+    <string name="ferret_drop_sending_to">正在傳送到 %1$s…</string>
+</resources>

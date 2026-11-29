@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_system_channel_name">保持连接</string>
+    <string name="ferret_system_channel_description">让 Ferret 与你的设备保持连接。你可以在这里隐藏这条通知，Ferret 仍会继续运行。</string>
+    <string name="ferret_system_waiting_title">正在等待你的设备</string>
+    <string name="ferret_system_waiting_text">只要有一台设备在同一个网络里，Ferret 就会连接。</string>
+    <string name="ferret_system_connected_one">已连接到 %1$s</string>
+    <plurals name="ferret_system_connected_many">
+        <item quantity="other">已连接到 %1$s 等 %2$d 台设备</item>
+    </plurals>
+    <string name="ferret_system_connected_text">复制内容后，点按“发送剪贴板”。</string>
+    <string name="ferret_system_paused_title">Ferret 已暂停</string>
+    <string name="ferret_system_paused_until">%1$s 恢复</string>
+    <string name="ferret_system_paused_until_resumed">直到你继续</string>
+    <string name="ferret_system_action_send_clipboard">发送剪贴板</string>
+    <string name="ferret_system_action_pause">暂停 1 小时</string>
+    <string name="ferret_system_action_resume">继续</string>
+    <string name="ferret_system_tile_label">发送剪贴板</string>
+    <string name="ferret_system_tile_not_connected">未连接</string>
+    <string name="ferret_system_tile_paused">已暂停</string>
+    <plurals name="ferret_system_tile_devices">
+        <item quantity="other">%d 台设备</item>
+    </plurals>
+    <string name="ferret_system_clipboard_empty">你的剪贴板是空的</string>
+    <string name="ferret_system_tasker_label">Ferret</string>
+    <string name="ferret_system_tasker_title">Ferret 操作</string>
+    <string name="ferret_system_tasker_command">要做什么</string>
+    <string name="ferret_system_tasker_send_text">向你的设备发送文字</string>
+    <string name="ferret_system_tasker_ring">让设备响铃</string>
+    <string name="ferret_system_tasker_open">在设备上打开链接</string>
+    <string name="ferret_system_tasker_run_action">运行电脑操作</string>
+    <string name="ferret_system_tasker_notify">在设备上显示通知</string>
+    <string name="ferret_system_tasker_lock">锁定电脑</string>
+    <string name="ferret_system_tasker_media">在设备上播放、暂停或切歌</string>
+    <string name="ferret_system_tasker_device">设备</string>
+    <string name="ferret_system_tasker_device_hint">它的名称，例如 MacBook</string>
+    <string name="ferret_system_tasker_device_needed">请填写设备名称</string>
+    <string name="ferret_system_tasker_text">文字</string>
+    <string name="ferret_system_tasker_link">链接</string>
+    <string name="ferret_system_tasker_action">操作，例如 sleep 或 lock</string>
+    <string name="ferret_system_tasker_media_action">toggle、next 或 previous</string>
+    <string name="ferret_system_tasker_title_field">标题</string>
+    <string name="ferret_system_tasker_body">正文</string>
+    <string name="ferret_system_tasker_value_hint">可以使用 Tasker 变量，例如 %CLIP</string>
+    <string name="ferret_system_tasker_note">“设备”留空，文字会发送到所有已连接的设备。如果 Ferret 没在运行，它会自动启动。</string>
+    <string name="ferret_system_tasker_save">保存</string>
+    <string name="ferret_system_widget_recent_clips_name">最近复制的内容</string>
+    <string name="ferret_system_widget_recent_clips_description">你在其他设备上复制的内容。点按其中一项，即可在这里复制。</string>
+    <string name="ferret_system_widget_recent_clips_empty">你其他设备上复制的内容会显示在这里。</string>
+    <string name="ferret_system_widget_copy_clip">复制 %1$s，来自 %2$s</string>
+    <string name="ferret_system_widget_copied">已复制</string>
+    <string name="ferret_system_widget_clip_gone">这项内容已不存在</string>
+    <string name="ferret_system_widget_open_ferret">请打开 Ferret 后重试</string>
+    <string name="ferret_system_widget_working">正在连接你的电脑…</string>
+    <string name="ferret_system_widget_preview_clip">购物清单：牛奶、鸡蛋、咖啡</string>
+    <string name="ferret_system_widget_computer_name">你的电脑</string>
+    <string name="ferret_system_widget_computer_description">把剪贴板发送到你的电脑，或让它响铃。</string>
+    <string name="ferret_system_widget_no_computer">请在 Ferret 里配对一台电脑。</string>
+    <string name="ferret_system_widget_connected">已连接</string>
+    <string name="ferret_system_widget_seen">%1$s在线</string>
+    <string name="ferret_system_widget_seen_just_now">刚刚在线</string>
+    <string name="ferret_system_widget_send">发送</string>
+    <string name="ferret_system_widget_ring">响铃</string>
+</resources>

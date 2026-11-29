@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Продовжити на</string>
+    <string name="ferret_handoff_nothing_on_screen">Цей екран не надав сторінку чи посилання. Перевірте, чи ввімкнено «Використовувати текст з екрана» в налаштуваннях помічника.</string>
+    <string name="ferret_handoff_no_devices">Пристроїв із парою ще немає. Відкрийте Ferret, щоб створити пару.</string>
+    <string name="ferret_handoff_open_app">Відкрити Ferret</string>
+    <string name="ferret_handoff_sent">Надіслано на %1$s</string>
+    <string name="ferret_handoff_sending">Надсилання на %1$s…</string>
+    <string name="ferret_handoff_not_sent">Не вдалося звʼязатися з %1$s. Він увімкнений і в тій самій мережі?</string>
+    <string name="ferret_handoff_queued">Відкриття Ferret для надсилання</string>
+</resources>

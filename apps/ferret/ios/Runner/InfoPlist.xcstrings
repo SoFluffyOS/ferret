@@ -5,16 +5,112 @@
       "comment": "Info.plist NSCameraUsageDescription",
       "extractionState": "manual",
       "localizations": {
-        "vi": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret dùng camera để quét mã ghép đôi trên thiết bị kia của bạn, và để chụp ảnh hoặc quét tài liệu cho máy tính khi bạn nhấn Chụp ảnh."
+            "value": "Ferret verwendet die Kamera, um den Kopplungscode auf deinem anderen Gerät zu scannen und um ein Foto aufzunehmen oder ein Dokument für deinen Computer zu scannen, wenn du auf „Foto aufnehmen“ tippst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret uses the camera to scan the pairing code on your other device, and to take a photo or scan a document for your computer when you tap Take photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret usa la cámara para escanear el código de vinculación de tu otro dispositivo, y para hacer una foto o escanear un documento para tu equipo cuando tocas Hacer una foto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret utilise l’appareil photo pour scanner le code d’association sur votre autre appareil, et pour prendre une photo ou numériser un document pour votre ordinateur quand vous appuyez sur Prendre une photo."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret memakai kamera untuk memindai kode pemasangan di perangkat Anda yang lain, dan untuk mengambil foto atau memindai dokumen untuk komputer Anda saat Anda mengetuk Ambil foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret usa la fotocamera per scansionare il codice di accoppiamento sull’altro tuo dispositivo, e per scattare una foto o scansionare un documento per il tuo computer quando tocchi Scatta una foto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、ほかのデバイスのペアリングコードを読み取るため、および「写真を撮影」をタップしたときにパソコン用の写真撮影や書類のスキャンを行うために、カメラを使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 다른 기기의 페어링 코드를 스캔할 때, 그리고 사진 찍기를 탭했을 때 컴퓨터를 위해 사진을 찍거나 문서를 스캔하는 데 카메라를 사용해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret gebruikt de camera om de koppelcode op je andere apparaat te scannen, en om een foto te maken of een document te scannen voor je computer als je op Foto maken tikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret używa aparatu do skanowania kodu parowania na Twoim drugim urządzeniu oraz do zrobienia zdjęcia lub zeskanowania dokumentu dla Twojego komputera, gdy stukniesz Zrób zdjęcie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret usa a câmera para ler o código de pareamento no seu outro dispositivo e para tirar uma foto ou digitalizar um documento para o seu computador quando você toca em Tirar foto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret использует камеру, чтобы сканировать код на вашем другом устройстве и чтобы сделать фото или отсканировать документ для вашего компьютера, когда вы нажимаете «Сделать фото»."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ใช้กล้องเพื่อสแกนรหัสจับคู่บนอุปกรณ์เครื่องอื่นของคุณ และเพื่อถ่ายรูปหรือสแกนเอกสารให้คอมพิวเตอร์ของคุณเมื่อคุณแตะถ่ายรูป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, diğer cihazındaki eşleştirme kodunu taramak ve Fotoğraf çek’e dokunduğunda bilgisayarın için fotoğraf çekmek veya belge taramak için kamerayı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret використовує камеру, щоб сканувати код пари на вашому іншому пристрої, а також щоб зробити фото чи скан документа для вашого компʼютера, коли ви торкаєтеся «Зробити фото»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret dùng camera để quét mã ghép đôi trên thiết bị kia của bạn, và để chụp ảnh hoặc quét tài liệu cho máy tính khi bạn nhấn Chụp ảnh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 使用相机扫描你另一台设备上的配对码，也会在你轻点“拍照”时，为你的电脑拍照或扫描文稿。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 使用相機掃描另一台裝置上的配對碼，並在你輕觸「拍照」時，替你的電腦拍照或掃描文件。"
           }
         }
       }
@@ -23,16 +119,112 @@
       "comment": "Info.plist NSLocalNetworkUsageDescription",
       "extractionState": "manual",
       "localizations": {
-        "vi": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret kết nối với máy tính và điện thoại của chính bạn trên Wi-Fi này để đồng bộ, và với thiết bị bạn chọn để chia sẻ tệp."
+            "value": "Ferret verbindet sich in diesem Wi-Fi mit deinen eigenen Computern und Telefonen, um sich mit ihnen zu synchronisieren, und mit Geräten, mit denen du Dateien teilen möchtest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret connects to your own computers and phones on this Wi-Fi to sync with them, and to devices you choose to share files with."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret se conecta a tus propios equipos y teléfonos en este Wi-Fi para sincronizarse con ellos, y a los dispositivos con los que decides compartir archivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret se connecte à vos propres ordinateurs et téléphones sur ce Wi-Fi pour se synchroniser avec eux, et aux appareils avec lesquels vous choisissez de partager des fichiers."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret terhubung ke komputer dan ponsel Anda sendiri di Wi-Fi ini untuk menyinkronkannya, dan ke perangkat yang Anda pilih untuk berbagi file."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret si connette ai tuoi computer e telefoni su questa rete Wi-Fi per sincronizzarsi con loro, e ai dispositivi con cui scegli di condividere file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、同期のためにこの Wi-Fi ネットワーク上の自分のパソコンやスマートフォンに接続し、ファイルを共有するデバイスにも接続します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 이 Wi-Fi에 있는 내 컴퓨터와 휴대폰에 연결해서 동기화하고, 내가 파일을 공유하기로 한 기기와도 연결해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret maakt verbinding met je eigen computers en telefoons op dit wifinetwerk om met ze te synchroniseren, en met apparaten waarmee je bestanden wilt delen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret łączy się z Twoimi własnymi komputerami i telefonami w tej sieci Wi-Fi, aby je synchronizować, oraz z urządzeniami, z którymi wybierzesz udostępnianie plików."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret se conecta aos seus próprios computadores e celulares nesta rede Wi-Fi para sincronizar com eles e com dispositivos com os quais você escolhe compartilhar arquivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret подключается к вашим компьютерам и телефонам в этой сети Wi-Fi для синхронизации и к устройствам, которым вы решили отправить файлы."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret เชื่อมต่อกับคอมพิวเตอร์และโทรศัพท์ของคุณเองบน Wi-Fi นี้เพื่อซิงค์กัน และกับอุปกรณ์ที่คุณเลือกแชร์ไฟล์ด้วย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, eşitlemek için bu Wi-Fi ağındaki kendi bilgisayarlarına ve telefonlarına, ayrıca dosya paylaşmayı seçtiğin cihazlara bağlanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret зʼєднується з вашими власними компʼютерами й телефонами в цій мережі Wi-Fi для синхронізації та з пристроями, якими ви вирішили ділитися файлами."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret kết nối với máy tính và điện thoại của chính bạn trên Wi-Fi này để đồng bộ, và với thiết bị bạn chọn để chia sẻ tệp."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 会连接这个 Wi-Fi 下你自己的电脑和手机来同步，也会连接你选择与之共享文件的设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 會在這個 Wi-Fi 上連線到你自己的電腦和手機以進行同步，也會連線到你選擇分享檔案的裝置。"
           }
         }
       }
@@ -41,16 +233,112 @@
       "comment": "Info.plist NSMicrophoneUsageDescription",
       "extractionState": "manual",
       "localizations": {
-        "vi": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret không bao giờ dùng micrô. Phần camera dùng để quét mã ghép đôi thì có thể, nên iOS cần dòng này."
+            "value": "Ferret verwendet das Mikrofon nie. Die Kamera, mit der es Kopplungscodes scannt, könnte es, deshalb verlangt iOS diese Zeile."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret never uses the microphone. The camera code it scans pairing codes with could, so iOS asks for this line."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret nunca usa el micrófono. El código de cámara con el que escanea los códigos de vinculación podría hacerlo, por eso iOS pide esta línea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret n’utilise jamais le micro. Le composant d’appareil photo qui scanne les codes d’association pourrait le faire, c’est pourquoi iOS demande cette ligne."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret tidak pernah memakai mikrofon. Kode kamera yang dipakainya untuk memindai kode pemasangan bisa memakainya, jadi iOS meminta keterangan ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret non usa mai il microfono. Il codice della fotocamera con cui scansiona i codici di accoppiamento potrebbe farlo, quindi iOS chiede questa riga."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret はマイクを使用しません。ペアリングコードの読み取りに使うカメラの機能がマイクにも対応できるため、iOSがこの文言の表示を求めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 마이크를 사용하지 않아요. 페어링 코드를 스캔하는 카메라 코드가 마이크를 쓸 수도 있어서 iOS가 이 문구를 요구해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret gebruikt de microfoon nooit. De camerafunctie waarmee het koppelcodes scant, zou dat wel kunnen, daarom vraagt iOS om deze regel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret nigdy nie używa mikrofonu. Kod aparatu, którym skanuje kody parowania, mógłby to robić, więc iOS prosi o ten wiersz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret nunca usa o microfone. O código de câmera com o qual ele lê códigos de pareamento poderia usar, então o iOS pede esta linha."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret никогда не использует микрофон. Но компонент камеры, которым он сканирует коды, мог бы, поэтому iOS просит эту строку."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ไม่เคยใช้ไมโครโฟน แต่โค้ดกล้องที่ใช้สแกนรหัสจับคู่ใช้ได้ iOS จึงขอข้อความนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret mikrofonu asla kullanmaz. Eşleştirme kodlarını taramak için kullandığı kamera kodu kullanabilirdi; bu yüzden iOS bu satırı ister."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ніколи не використовує мікрофон. Але камера, якою він сканує коди пари, могла б, тому iOS просить цей рядок."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret không bao giờ dùng micrô. Phần camera dùng để quét mã ghép đôi thì có thể, nên iOS cần dòng này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 绝不会使用麦克风。但它用来扫描配对码的相机组件可能会用到，所以 iOS 要求写上这一行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 絕不會使用麥克風。但它用來掃描配對碼的相機程式碼有此能力，所以 iOS 要求提供這一行說明。"
           }
         }
       }
@@ -59,16 +347,112 @@
       "comment": "Info.plist NSPhotoLibraryUsageDescription",
       "extractionState": "manual",
       "localizations": {
-        "vi": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret hiện ảnh và ảnh chụp màn hình gần đây của bạn trên những máy tính bạn chọn, chỉ khi Ferret đang mở. Ferret không bao giờ sửa hay xóa ảnh."
+            "value": "Ferret zeigt deine neuesten Fotos und Screenshots auf den Computern, die du auswählst, nur solange Ferret geöffnet ist. Es ändert oder löscht nie ein Foto."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret shows your recent photos and screenshots on the computers you choose, only while Ferret is open. It never changes or deletes a photo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret muestra tus fotos y capturas de pantalla recientes en los equipos que elijas, solo mientras Ferret está abierto. Nunca modifica ni elimina una foto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret affiche vos photos et captures d’écran récentes sur les ordinateurs que vous choisissez, uniquement quand Ferret est ouvert. Il ne modifie ni ne supprime jamais une photo."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret menampilkan foto dan tangkapan layar terbaru Anda di komputer yang Anda pilih, hanya saat Ferret terbuka. Ferret tidak pernah mengubah atau menghapus foto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret mostra le tue foto e i tuoi screenshot recenti sui computer che scegli, solo mentre Ferret è aperto. Non modifica né elimina mai una foto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、選択したパソコンに最近の写真とスクリーンショットを、Ferret を開いているあいだだけ表示します。写真を変更したり削除したりすることはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 Ferret이 열려 있는 동안에만 내가 고른 컴퓨터에 최근 사진과 스크린샷을 보여줘요. 사진을 수정하거나 삭제하지 않아요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret toont je recente foto’s en screenshots op de computers die je kiest, alleen terwijl Ferret open is. Het wijzigt of verwijdert nooit een foto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret pokazuje Twoje ostatnie zdjęcia i zrzuty ekranu na wybranych komputerach, tylko gdy Ferret jest otwarty. Nigdy nie zmienia ani nie usuwa zdjęć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret mostra suas fotos e capturas de tela recentes nos computadores que você escolher, só enquanto o Ferret está aberto. Ele nunca altera nem apaga uma foto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret показывает ваши недавние фото и снимки экрана на выбранных вами компьютерах, только пока Ferret открыт. Он никогда не изменяет и не удаляет фото."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret แสดงรูปภาพและภาพหน้าจอล่าสุดของคุณบนคอมพิวเตอร์ที่คุณเลือก เฉพาะขณะที่ Ferret เปิดอยู่ และไม่เคยแก้ไขหรือลบรูปภาพ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, son fotoğraflarını ve ekran görüntülerini yalnızca Ferret açıkken, seçtiğin bilgisayarlarda gösterir. Hiçbir fotoğrafı değiştirmez veya silmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret показує ваші нещодавні фото й знімки екрана на вибраних вами компʼютерах, лише поки Ferret відкрито. Він ніколи не змінює й не видаляє фото."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret hiện ảnh và ảnh chụp màn hình gần đây của bạn trên những máy tính bạn chọn, chỉ khi Ferret đang mở. Ferret không bao giờ sửa hay xóa ảnh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 只会在打开期间，把你最近的照片和截屏显示在你选择的电脑上。它绝不会更改或删除任何照片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 只會在開啟時，把你最近的照片和螢幕截圖顯示在你選擇的電腦上。它絕不會更改或刪除照片。"
           }
         }
       }

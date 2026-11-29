@@ -14,25 +14,19 @@ class NotificationsLocalizationsVi extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Hiện thông báo của $_temp0 trên máy tính. Mọi ứng dụng đều được chuyển sang, và bạn có thể tắt tiếng những ứng dụng không muốn nhận.';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Xem thông báo của $_temp0 trên máy tính.';
   }
 
@@ -189,13 +183,10 @@ class NotificationsLocalizationsVi extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return '$_temp0';
   }
 
@@ -287,13 +278,10 @@ class NotificationsLocalizationsVi extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Quyền truy cập thông báo đang tắt trên $_temp0 nên máy tính không nhận được thông báo.';
   }
 
@@ -371,25 +359,19 @@ class NotificationsLocalizationsVi extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Đang tắt trên $_temp0';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Trên $_temp0: Cài đặt → Đến máy tính của bạn → Thông báo.';
   }
 
@@ -418,13 +400,10 @@ class NotificationsLocalizationsVi extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Mã đăng nhập, ngân hàng và giao hàng ở lại trên $_temp0. Máy tính chỉ hiện tên ứng dụng và \"Đã ẩn mã\".';
   }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Sterowanie Ferret</string>
+  <string name="ferret_control_service_summary">Pozwala komputerowi stukać i pisać na tym telefonie, gdy pokazujesz mu ekran.</string>
+  <string name="ferret_control_service_description">Sterowanie Ferret pozwala sparowanemu komputerowi stukać, przesuwać, naciskać Wstecz i ekran główny oraz pisać na tym telefonie.\n\nDziała tylko wtedy, gdy pokazujesz ekran tego telefonu temu komputerowi przez Ferret i zezwolono na sterowanie. Przez cały czas widać o tym powiadomienie z przyciskiem Zatrzymaj.\n\nAby pisać, odczytuje pole tekstowe, w którym piszesz. Niczego więcej nie czyta, niczego nie zapisuje i nigdzie nie wysyła: bez konta, bez serwerów.\n\nMożesz to wyłączyć tutaj w dowolnej chwili.</string>
+</resources>

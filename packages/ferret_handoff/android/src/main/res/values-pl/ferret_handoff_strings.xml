@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Kontynuuj na</string>
+    <string name="ferret_handoff_nothing_on_screen">Ten ekran nie udostępnił strony ani linku. Sprawdź, czy „Użyj tekstu z ekranu” jest włączone w ustawieniach asystenta.</string>
+    <string name="ferret_handoff_no_devices">Brak sparowanych urządzeń. Otwórz Ferret, aby sparować jedno.</string>
+    <string name="ferret_handoff_open_app">Otwórz Ferret</string>
+    <string name="ferret_handoff_sent">Wysłano do: %1$s</string>
+    <string name="ferret_handoff_sending">Wysyłanie do: %1$s…</string>
+    <string name="ferret_handoff_not_sent">Nie udało się połączyć z urządzeniem %1$s. Czy jest włączone i w tej samej sieci?</string>
+    <string name="ferret_handoff_queued">Otwieranie Ferret, aby to wysłać</string>
+</resources>

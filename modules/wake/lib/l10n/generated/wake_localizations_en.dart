@@ -133,35 +133,26 @@ class WakeLocalizationsEn extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'Let my devices wake $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
-    String _temp1 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac\'s',
-        'windows': 'this PC\'s',
-        'other': '$_temp0\'s',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
+    String _temp1 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac\'s',
+      'windows': 'this PC\'s',
+      'other': '$_temp0\'s',
+    });
     return 'Tells your paired devices, and only them, $_temp1 network card address (MAC), so they can wake it.';
   }
 
@@ -170,14 +161,11 @@ class WakeLocalizationsEn extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'this Mac',
-        'windows': 'this PC',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'this Mac',
+      'windows': 'this PC',
+      'other': 'this computer',
+    });
     return 'When one of your phones asks, $_temp0 sends the wake signal to another of your computers on this network.';
   }
 

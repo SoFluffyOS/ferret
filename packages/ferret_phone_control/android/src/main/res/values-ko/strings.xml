@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret 제어</string>
+  <string name="ferret_control_service_summary">이 휴대폰 화면을 컴퓨터에 보여주는 동안 컴퓨터에서 탭하고 입력할 수 있게 해요.</string>
+  <string name="ferret_control_service_description">Ferret 제어를 켜면 페어링한 컴퓨터에서 이 휴대폰을 탭하고, 스와이프하고, 뒤로 가기와 홈 버튼을 누르고, 입력할 수 있어요.\n\n이 휴대폰 화면을 Ferret으로 그 컴퓨터에 보여주는 동안, 그리고 제어를 허용했을 때만 작동해요. 그동안 계속 알림이 표시되고, 중지 버튼도 있어요.\n\n입력하려면 지금 입력 중인 텍스트 필드를 읽어요. 그 외에는 아무것도 읽지 않고, 저장하지 않고, 어디로도 보내지 않아요. 계정도, 서버도 없어요.\n\n언제든 여기서 끌 수 있어요.</string>
+</resources>

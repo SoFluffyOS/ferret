@@ -130,81 +130,66 @@ class MediaLocalizationsEn extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'this Mac',
-        'android': 'this phone',
-        'ios': 'this iPhone',
-        'windows': 'this PC',
-        'tablet': 'this tablet',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'this Mac',
+      'android': 'this phone',
+      'ios': 'this iPhone',
+      'windows': 'this PC',
+      'tablet': 'this tablet',
+      'other': 'this computer',
+    });
     return '$name sees what plays on $_temp0.';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'this Mac',
-        'android': 'this phone',
-        'ios': 'this iPhone',
-        'windows': 'this PC',
-        'tablet': 'this tablet',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'this Mac',
+      'android': 'this phone',
+      'ios': 'this iPhone',
+      'windows': 'this PC',
+      'tablet': 'this tablet',
+      'other': 'this computer',
+    });
     return 'Shares what\'s playing. $name sees what plays on $_temp0.';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'this Mac',
-        'android': 'this phone',
-        'ios': 'this iPhone',
-        'windows': 'this PC',
-        'tablet': 'this tablet',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'this Mac',
+      'android': 'this phone',
+      'ios': 'this iPhone',
+      'windows': 'this PC',
+      'tablet': 'this tablet',
+      'other': 'this computer',
+    });
     return 'Ferret can\'t see what plays on $_temp0';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'this Mac',
-        'android': 'this phone',
-        'ios': 'this iPhone',
-        'windows': 'this PC',
-        'tablet': 'this tablet',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'this Mac',
+      'android': 'this phone',
+      'ios': 'this iPhone',
+      'windows': 'this PC',
+      'tablet': 'this tablet',
+      'other': 'this computer',
+    });
     return 'Off on $_temp0';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'this Mac',
-        'android': 'this phone',
-        'ios': 'this iPhone',
-        'windows': 'this PC',
-        'tablet': 'this tablet',
-        'other': 'this computer',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'this Mac',
+      'android': 'this phone',
+      'ios': 'this iPhone',
+      'windows': 'this PC',
+      'tablet': 'this tablet',
+      'other': 'this computer',
+    });
     return 'Not shared from $_temp0';
   }
 
@@ -217,13 +202,10 @@ class MediaLocalizationsEn extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'this tablet',
-        'other': 'this phone',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'this tablet',
+      'other': 'this phone',
+    });
     return 'Ferret needs Notification access to see what plays on $_temp0. It only reads media controls here.';
   }
 
@@ -250,13 +232,10 @@ class MediaLocalizationsEn extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'iPad',
-        'other': 'iPhone',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'iPad',
+      'other': 'iPhone',
+    });
     return '$_temp0 doesn\'t let apps see what other apps play. You can still see and control media on your other devices.';
   }
 

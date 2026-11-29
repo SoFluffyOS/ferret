@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'messages_localizations_de.dart';
 import 'messages_localizations_en.dart';
+import 'messages_localizations_es.dart';
+import 'messages_localizations_fr.dart';
+import 'messages_localizations_id.dart';
+import 'messages_localizations_it.dart';
+import 'messages_localizations_ja.dart';
+import 'messages_localizations_ko.dart';
+import 'messages_localizations_nl.dart';
+import 'messages_localizations_pl.dart';
+import 'messages_localizations_pt.dart';
+import 'messages_localizations_ru.dart';
+import 'messages_localizations_th.dart';
+import 'messages_localizations_tr.dart';
+import 'messages_localizations_uk.dart';
 import 'messages_localizations_vi.dart';
+import 'messages_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class MessagesLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -708,20 +739,79 @@ class _MessagesLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_MessagesLocalizationsDelegate old) => false;
 }
 
 MessagesLocalizations lookupMessagesLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return MessagesLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return MessagesLocalizationsDe();
     case 'en':
       return MessagesLocalizationsEn();
+    case 'es':
+      return MessagesLocalizationsEs();
+    case 'fr':
+      return MessagesLocalizationsFr();
+    case 'id':
+      return MessagesLocalizationsId();
+    case 'it':
+      return MessagesLocalizationsIt();
+    case 'ja':
+      return MessagesLocalizationsJa();
+    case 'ko':
+      return MessagesLocalizationsKo();
+    case 'nl':
+      return MessagesLocalizationsNl();
+    case 'pl':
+      return MessagesLocalizationsPl();
+    case 'pt':
+      return MessagesLocalizationsPt();
+    case 'ru':
+      return MessagesLocalizationsRu();
+    case 'th':
+      return MessagesLocalizationsTh();
+    case 'tr':
+      return MessagesLocalizationsTr();
+    case 'uk':
+      return MessagesLocalizationsUk();
     case 'vi':
       return MessagesLocalizationsVi();
+    case 'zh':
+      return MessagesLocalizationsZh();
   }
 
   throw FlutterError(

@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'wake_localizations_de.dart';
 import 'wake_localizations_en.dart';
+import 'wake_localizations_es.dart';
+import 'wake_localizations_fr.dart';
+import 'wake_localizations_id.dart';
+import 'wake_localizations_it.dart';
+import 'wake_localizations_ja.dart';
+import 'wake_localizations_ko.dart';
+import 'wake_localizations_nl.dart';
+import 'wake_localizations_pl.dart';
+import 'wake_localizations_pt.dart';
+import 'wake_localizations_ru.dart';
+import 'wake_localizations_th.dart';
+import 'wake_localizations_tr.dart';
+import 'wake_localizations_uk.dart';
 import 'wake_localizations_vi.dart';
+import 'wake_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class WakeLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Name of the feature that wakes a sleeping computer over the network.
@@ -363,20 +394,79 @@ class _WakeLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_WakeLocalizationsDelegate old) => false;
 }
 
 WakeLocalizations lookupWakeLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return WakeLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return WakeLocalizationsDe();
     case 'en':
       return WakeLocalizationsEn();
+    case 'es':
+      return WakeLocalizationsEs();
+    case 'fr':
+      return WakeLocalizationsFr();
+    case 'id':
+      return WakeLocalizationsId();
+    case 'it':
+      return WakeLocalizationsIt();
+    case 'ja':
+      return WakeLocalizationsJa();
+    case 'ko':
+      return WakeLocalizationsKo();
+    case 'nl':
+      return WakeLocalizationsNl();
+    case 'pl':
+      return WakeLocalizationsPl();
+    case 'pt':
+      return WakeLocalizationsPt();
+    case 'ru':
+      return WakeLocalizationsRu();
+    case 'th':
+      return WakeLocalizationsTh();
+    case 'tr':
+      return WakeLocalizationsTr();
+    case 'uk':
+      return WakeLocalizationsUk();
     case 'vi':
       return WakeLocalizationsVi();
+    case 'zh':
+      return WakeLocalizationsZh();
   }
 
   throw FlutterError(

@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'photos_localizations_de.dart';
 import 'photos_localizations_en.dart';
+import 'photos_localizations_es.dart';
+import 'photos_localizations_fr.dart';
+import 'photos_localizations_id.dart';
+import 'photos_localizations_it.dart';
+import 'photos_localizations_ja.dart';
+import 'photos_localizations_ko.dart';
+import 'photos_localizations_nl.dart';
+import 'photos_localizations_pl.dart';
+import 'photos_localizations_pt.dart';
+import 'photos_localizations_ru.dart';
+import 'photos_localizations_th.dart';
+import 'photos_localizations_tr.dart';
+import 'photos_localizations_uk.dart';
 import 'photos_localizations_vi.dart';
+import 'photos_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class PhotosLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// The feature's name and the device section's title.
@@ -489,20 +520,79 @@ class _PhotosLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_PhotosLocalizationsDelegate old) => false;
 }
 
 PhotosLocalizations lookupPhotosLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return PhotosLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return PhotosLocalizationsDe();
     case 'en':
       return PhotosLocalizationsEn();
+    case 'es':
+      return PhotosLocalizationsEs();
+    case 'fr':
+      return PhotosLocalizationsFr();
+    case 'id':
+      return PhotosLocalizationsId();
+    case 'it':
+      return PhotosLocalizationsIt();
+    case 'ja':
+      return PhotosLocalizationsJa();
+    case 'ko':
+      return PhotosLocalizationsKo();
+    case 'nl':
+      return PhotosLocalizationsNl();
+    case 'pl':
+      return PhotosLocalizationsPl();
+    case 'pt':
+      return PhotosLocalizationsPt();
+    case 'ru':
+      return PhotosLocalizationsRu();
+    case 'th':
+      return PhotosLocalizationsTh();
+    case 'tr':
+      return PhotosLocalizationsTr();
+    case 'uk':
+      return PhotosLocalizationsUk();
     case 'vi':
       return PhotosLocalizationsVi();
+    case 'zh':
+      return PhotosLocalizationsZh();
   }
 
   throw FlutterError(

@@ -130,81 +130,66 @@ class MediaLocalizationsVi extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'máy Mac này',
-        'android': 'điện thoại này',
-        'ios': 'iPhone này',
-        'windows': 'máy tính này',
-        'tablet': 'máy tính bảng này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'máy Mac này',
+      'android': 'điện thoại này',
+      'ios': 'iPhone này',
+      'windows': 'máy tính này',
+      'tablet': 'máy tính bảng này',
+      'other': 'máy tính này',
+    });
     return '$name thấy nội dung đang phát trên $_temp0.';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'máy Mac này',
-        'android': 'điện thoại này',
-        'ios': 'iPhone này',
-        'windows': 'máy tính này',
-        'tablet': 'máy tính bảng này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'máy Mac này',
+      'android': 'điện thoại này',
+      'ios': 'iPhone này',
+      'windows': 'máy tính này',
+      'tablet': 'máy tính bảng này',
+      'other': 'máy tính này',
+    });
     return 'Chia sẻ nội dung đang phát. $name thấy nội dung đang phát trên $_temp0.';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'máy Mac này',
-        'android': 'điện thoại này',
-        'ios': 'iPhone này',
-        'windows': 'máy tính này',
-        'tablet': 'máy tính bảng này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'máy Mac này',
+      'android': 'điện thoại này',
+      'ios': 'iPhone này',
+      'windows': 'máy tính này',
+      'tablet': 'máy tính bảng này',
+      'other': 'máy tính này',
+    });
     return 'Ferret không thấy được nội dung đang phát trên $_temp0';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'máy Mac này',
-        'android': 'điện thoại này',
-        'ios': 'iPhone này',
-        'windows': 'máy tính này',
-        'tablet': 'máy tính bảng này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'máy Mac này',
+      'android': 'điện thoại này',
+      'ios': 'iPhone này',
+      'windows': 'máy tính này',
+      'tablet': 'máy tính bảng này',
+      'other': 'máy tính này',
+    });
     return 'Đang tắt trên $_temp0';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macos': 'máy Mac này',
-        'android': 'điện thoại này',
-        'ios': 'iPhone này',
-        'windows': 'máy tính này',
-        'tablet': 'máy tính bảng này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macos': 'máy Mac này',
+      'android': 'điện thoại này',
+      'ios': 'iPhone này',
+      'windows': 'máy tính này',
+      'tablet': 'máy tính bảng này',
+      'other': 'máy tính này',
+    });
     return 'Không chia sẻ từ $_temp0';
   }
 
@@ -218,13 +203,10 @@ class MediaLocalizationsVi extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Ferret cần Quyền truy cập thông báo để thấy nội dung đang phát trên $_temp0. Ferret chỉ đọc các nút điều khiển đa phương tiện.';
   }
 
@@ -251,13 +233,10 @@ class MediaLocalizationsVi extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'iPad',
-        'other': 'iPhone',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'iPad',
+      'other': 'iPhone',
+    });
     return '$_temp0 không cho ứng dụng thấy nội dung ứng dụng khác đang phát. Bạn vẫn xem và điều khiển được đa phương tiện trên các thiết bị khác của mình.';
   }
 

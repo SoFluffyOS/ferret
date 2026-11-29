@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_system_channel_name">Verbonden blijven</string>
+    <string name="ferret_system_channel_description">Houdt Ferret verbonden met je apparaten. Je kunt deze melding hier verbergen, Ferret blijft gewoon draaien.</string>
+    <string name="ferret_system_waiting_title">Wachten op je apparaten</string>
+    <string name="ferret_system_waiting_text">Ferret maakt verbinding zodra er een op hetzelfde netwerk zit.</string>
+    <string name="ferret_system_connected_one">Verbonden met %1$s</string>
+    <plurals name="ferret_system_connected_many">
+        <item quantity="one">Verbonden met %1$s en nog %2$d</item>
+        <item quantity="other">Verbonden met %1$s en nog %2$d</item>
+    </plurals>
+    <string name="ferret_system_connected_text">Kopieer iets en tik dan op Klembord versturen.</string>
+    <string name="ferret_system_paused_title">Ferret is gepauzeerd</string>
+    <string name="ferret_system_paused_until">Terug om %1$s</string>
+    <string name="ferret_system_paused_until_resumed">Tot je hervat</string>
+    <string name="ferret_system_action_send_clipboard">Klembord versturen</string>
+    <string name="ferret_system_action_pause">1 u pauzeren</string>
+    <string name="ferret_system_action_resume">Hervatten</string>
+    <string name="ferret_system_tile_label">Klembord versturen</string>
+    <string name="ferret_system_tile_not_connected">Niet verbonden</string>
+    <string name="ferret_system_tile_paused">Gepauzeerd</string>
+    <plurals name="ferret_system_tile_devices">
+        <item quantity="one">%d apparaat</item>
+        <item quantity="other">%d apparaten</item>
+    </plurals>
+    <string name="ferret_system_clipboard_empty">Je klembord is leeg</string>
+    <string name="ferret_system_tasker_label">Ferret</string>
+    <string name="ferret_system_tasker_title">Ferret-actie</string>
+    <string name="ferret_system_tasker_command">Wat te doen</string>
+    <string name="ferret_system_tasker_send_text">Tekst naar je apparaten sturen</string>
+    <string name="ferret_system_tasker_ring">Een apparaat laten rinkelen</string>
+    <string name="ferret_system_tasker_open">Een link openen op een apparaat</string>
+    <string name="ferret_system_tasker_run_action">Een computeractie starten</string>
+    <string name="ferret_system_tasker_notify">Een melding tonen op een apparaat</string>
+    <string name="ferret_system_tasker_lock">Een computer vergrendelen</string>
+    <string name="ferret_system_tasker_media">Afspelen, pauzeren of overslaan op een apparaat</string>
+    <string name="ferret_system_tasker_device">Apparaat</string>
+    <string name="ferret_system_tasker_device_hint">De naam, zoals MacBook</string>
+    <string name="ferret_system_tasker_device_needed">Geef het apparaat een naam</string>
+    <string name="ferret_system_tasker_text">Tekst</string>
+    <string name="ferret_system_tasker_link">Link</string>
+    <string name="ferret_system_tasker_action">Actie, zoals slaapstand of vergrendelen</string>
+    <string name="ferret_system_tasker_media_action">toggle, next of previous</string>
+    <string name="ferret_system_tasker_title_field">Titel</string>
+    <string name="ferret_system_tasker_body">Inhoud</string>
+    <string name="ferret_system_tasker_value_hint">Tasker-variabelen werken, zoals %CLIP</string>
+    <string name="ferret_system_tasker_note">Laat Apparaat leeg om tekst naar elk verbonden apparaat te sturen. Ferret start als het niet draait.</string>
+    <string name="ferret_system_tasker_save">Bewaren</string>
+    <string name="ferret_system_widget_recent_clips_name">Recent gekopieerd</string>
+    <string name="ferret_system_widget_recent_clips_description">Wat je op je andere apparaten hebt gekopieerd. Tik op een item om het hier te kopiëren.</string>
+    <string name="ferret_system_widget_recent_clips_empty">Gekopieerde items van je andere apparaten verschijnen hier.</string>
+    <string name="ferret_system_widget_copy_clip">Kopieer %1$s, van %2$s</string>
+    <string name="ferret_system_widget_copied">Gekopieerd</string>
+    <string name="ferret_system_widget_clip_gone">Dat item is weg</string>
+    <string name="ferret_system_widget_open_ferret">Open Ferret en probeer het opnieuw</string>
+    <string name="ferret_system_widget_working">Je computer bereiken…</string>
+    <string name="ferret_system_widget_preview_clip">Boodschappenlijst: melk, eieren, koffie</string>
+    <string name="ferret_system_widget_computer_name">Je computer</string>
+    <string name="ferret_system_widget_computer_description">Verstuur je klembord naar je computer, of laat hem rinkelen.</string>
+    <string name="ferret_system_widget_no_computer">Koppel een computer in Ferret.</string>
+    <string name="ferret_system_widget_connected">Verbonden</string>
+    <string name="ferret_system_widget_seen">Gezien %1$s</string>
+    <string name="ferret_system_widget_seen_just_now">Zojuist gezien</string>
+    <string name="ferret_system_widget_send">Versturen</string>
+    <string name="ferret_system_widget_ring">Rinkelen</string>
+</resources>

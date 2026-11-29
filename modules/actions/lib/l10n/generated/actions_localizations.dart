@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'actions_localizations_de.dart';
 import 'actions_localizations_en.dart';
+import 'actions_localizations_es.dart';
+import 'actions_localizations_fr.dart';
+import 'actions_localizations_id.dart';
+import 'actions_localizations_it.dart';
+import 'actions_localizations_ja.dart';
+import 'actions_localizations_ko.dart';
+import 'actions_localizations_nl.dart';
+import 'actions_localizations_pl.dart';
+import 'actions_localizations_pt.dart';
+import 'actions_localizations_ru.dart';
+import 'actions_localizations_th.dart';
+import 'actions_localizations_tr.dart';
+import 'actions_localizations_uk.dart';
 import 'actions_localizations_vi.dart';
+import 'actions_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class ActionsLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -822,20 +853,79 @@ class _ActionsLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ActionsLocalizationsDelegate old) => false;
 }
 
 ActionsLocalizations lookupActionsLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return ActionsLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return ActionsLocalizationsDe();
     case 'en':
       return ActionsLocalizationsEn();
+    case 'es':
+      return ActionsLocalizationsEs();
+    case 'fr':
+      return ActionsLocalizationsFr();
+    case 'id':
+      return ActionsLocalizationsId();
+    case 'it':
+      return ActionsLocalizationsIt();
+    case 'ja':
+      return ActionsLocalizationsJa();
+    case 'ko':
+      return ActionsLocalizationsKo();
+    case 'nl':
+      return ActionsLocalizationsNl();
+    case 'pl':
+      return ActionsLocalizationsPl();
+    case 'pt':
+      return ActionsLocalizationsPt();
+    case 'ru':
+      return ActionsLocalizationsRu();
+    case 'th':
+      return ActionsLocalizationsTh();
+    case 'tr':
+      return ActionsLocalizationsTr();
+    case 'uk':
+      return ActionsLocalizationsUk();
     case 'vi':
       return ActionsLocalizationsVi();
+    case 'zh':
+      return ActionsLocalizationsZh();
   }
 
   throw FlutterError(

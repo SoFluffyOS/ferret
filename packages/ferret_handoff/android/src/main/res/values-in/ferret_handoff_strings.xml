@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Lanjutkan di</string>
+    <string name="ferret_handoff_nothing_on_screen">Layar ini tidak membagikan halaman atau tautan. Pastikan \"Gunakan teks dari layar\" aktif di pengaturan asisten.</string>
+    <string name="ferret_handoff_no_devices">Belum ada perangkat terpasang. Buka Ferret untuk memasangkan satu.</string>
+    <string name="ferret_handoff_open_app">Buka Ferret</string>
+    <string name="ferret_handoff_sent">Terkirim ke %1$s</string>
+    <string name="ferret_handoff_sending">Mengirim ke %1$s…</string>
+    <string name="ferret_handoff_not_sent">Tidak bisa menjangkau %1$s. Apakah menyala dan di jaringan yang sama?</string>
+    <string name="ferret_handoff_queued">Membuka Ferret untuk mengirimnya</string>
+</resources>

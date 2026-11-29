@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret-bediening</string>
+  <string name="ferret_control_service_summary">Laat je computer tikken en typen op deze telefoon terwijl je je scherm laat zien.</string>
+  <string name="ferret_control_service_description">Met Ferret-bediening kan een computer die je hebt gekoppeld tikken, vegen, op Terug en Home drukken en typen op deze telefoon.\n\nHet werkt alleen terwijl je het scherm van deze telefoon via Ferret aan die computer laat zien en je ja hebt gezegd tegen bediening. De hele tijd staat er een melding met Stop.\n\nOm te typen leest het het tekstveld waarin je typt. Het leest niets anders, bewaart niets en verstuurt niets naar buiten: geen account, geen servers.\n\nJe kunt het hier op elk moment uitzetten.</string>
+</resources>

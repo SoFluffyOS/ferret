@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret 控制</string>
+  <string name="ferret_control_service_summary">在你向电脑显示这部手机的屏幕时，允许电脑在手机上点按和输入。</string>
+  <string name="ferret_control_service_description">Ferret 控制让你配对过的电脑可以在这部手机上点按、滑动、按“返回”和“主屏幕”键，以及输入文字。\n\n只有在你通过 Ferret 向那台电脑显示这部手机的屏幕，并且你同意了控制时，它才会操作。这期间会一直有通知提醒，并带有“停止”按钮。\n\n输入文字时，它会读取你正在输入的文本框。它不读取其他任何内容，不保存任何内容，也不向任何地方发送任何内容：没有账号，没有服务器。\n\n你可以随时在这里把它关闭。</string>
+</resources>

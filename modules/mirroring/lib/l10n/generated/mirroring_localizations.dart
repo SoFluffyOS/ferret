@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'mirroring_localizations_de.dart';
 import 'mirroring_localizations_en.dart';
+import 'mirroring_localizations_es.dart';
+import 'mirroring_localizations_fr.dart';
+import 'mirroring_localizations_id.dart';
+import 'mirroring_localizations_it.dart';
+import 'mirroring_localizations_ja.dart';
+import 'mirroring_localizations_ko.dart';
+import 'mirroring_localizations_nl.dart';
+import 'mirroring_localizations_pl.dart';
+import 'mirroring_localizations_pt.dart';
+import 'mirroring_localizations_ru.dart';
+import 'mirroring_localizations_th.dart';
+import 'mirroring_localizations_tr.dart';
+import 'mirroring_localizations_uk.dart';
 import 'mirroring_localizations_vi.dart';
+import 'mirroring_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class MirroringLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Name of the screen mirroring feature (card and settings title)
@@ -2333,20 +2364,79 @@ class _MirroringLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_MirroringLocalizationsDelegate old) => false;
 }
 
 MirroringLocalizations lookupMirroringLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return MirroringLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return MirroringLocalizationsDe();
     case 'en':
       return MirroringLocalizationsEn();
+    case 'es':
+      return MirroringLocalizationsEs();
+    case 'fr':
+      return MirroringLocalizationsFr();
+    case 'id':
+      return MirroringLocalizationsId();
+    case 'it':
+      return MirroringLocalizationsIt();
+    case 'ja':
+      return MirroringLocalizationsJa();
+    case 'ko':
+      return MirroringLocalizationsKo();
+    case 'nl':
+      return MirroringLocalizationsNl();
+    case 'pl':
+      return MirroringLocalizationsPl();
+    case 'pt':
+      return MirroringLocalizationsPt();
+    case 'ru':
+      return MirroringLocalizationsRu();
+    case 'th':
+      return MirroringLocalizationsTh();
+    case 'tr':
+      return MirroringLocalizationsTr();
+    case 'uk':
+      return MirroringLocalizationsUk();
     case 'vi':
       return MirroringLocalizationsVi();
+    case 'zh':
+      return MirroringLocalizationsZh();
   }
 
   throw FlutterError(

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Fortsetzen auf</string>
+    <string name="ferret_handoff_nothing_on_screen">Dieser Bildschirm hat keine Seite und keinen Link geteilt. Prüfe, ob „Text vom Bildschirm verwenden“ in den Assistent-Einstellungen eingeschaltet ist.</string>
+    <string name="ferret_handoff_no_devices">Noch keine gekoppelten Geräte. Öffne Ferret, um eines zu koppeln.</string>
+    <string name="ferret_handoff_open_app">Ferret öffnen</string>
+    <string name="ferret_handoff_sent">An %1$s gesendet</string>
+    <string name="ferret_handoff_sending">Wird an %1$s gesendet …</string>
+    <string name="ferret_handoff_not_sent">%1$s war nicht erreichbar. Ist es eingeschaltet und im selben Netzwerk?</string>
+    <string name="ferret_handoff_queued">Ferret wird zum Senden geöffnet</string>
+</resources>

@@ -5,10 +5,106 @@
       "comment": "Info.plist NSAccessibilityUsageDescription",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret bewegt den Zeiger und tippt für ein Telefon, das du erlaubt hast, nur solange „… steuert diesen Mac“ auf dem Bildschirm angezeigt wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret mueve el puntero y escribe para un teléfono que has permitido, solo mientras en pantalla aparece “… está controlando este Mac”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret déplace le pointeur et saisit du texte pour un téléphone que vous avez autorisé, uniquement tant que « … contrôle ce Mac » s’affiche à l’écran."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret menggerakkan penunjuk dan mengetik untuk ponsel yang sudah Anda izinkan, hanya saat tulisan “… sedang mengontrol Mac ini” tampil di layar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret sposta il puntatore e scrive per un telefono che hai consentito, solo mentre sullo schermo compare «… sta controllando questo Mac»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、許可したスマートフォンのために、画面に「…がこの Mac を操作中」と表示されているあいだだけ、ポインタを動かしたり文字を入力したりします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 허용한 휴대폰을 위해 포인터를 움직이고 키를 입력해요. 화면에 “… 기기가 이 Mac을 제어하는 중” 문구가 표시되는 동안에만 작동해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret beweegt de aanwijzer en typt voor een telefoon die je hebt toegestaan, alleen zolang “… bedient deze Mac” op het scherm staat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret przesuwa wskaźnik i pisze na klawiaturze dla telefonu, któremu na to zezwolono, tylko gdy na ekranie widać „… steruje tym Makiem”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret move o ponteiro e digita para um celular que você permitiu, só enquanto “… está controlando este Mac” aparece na tela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret двигает указатель и вводит текст для разрешённого вами телефона, только пока на экране показано «… управляет этим Mac»."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ขยับตัวชี้และพิมพ์ให้โทรศัพท์ที่คุณอนุญาต เฉพาะขณะที่ข้อความ “… กำลังควบคุม Mac เครื่องนี้” แสดงบนหน้าจอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, izin verdiğin telefon için imleci hareket ettirir ve yazı yazar; yalnızca ekranda “… bu Mac’i denetliyor” satırı görünürken."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret переміщує вказівник і вводить текст для телефона, якому ви це дозволили, лише поки на екрані показано «… керує цим Mac»."
+          }
+        },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret di chuyển con trỏ và gõ phím cho chiếc điện thoại bạn đã cho phép, chỉ khi dòng “… đang điều khiển Mac này” hiện trên màn hình."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 会为你允许的手机移动指针和输入文字，仅限屏幕上显示“……正在控制这台 Mac”时。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在畫面上顯示「…正在控制這台 Mac」時，Ferret 才會替你允許的手機移動指標和輸入文字。"
           }
         }
       }
@@ -17,10 +113,106 @@
       "comment": "Info.plist NSAppleEventsUsageDescription",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret liest die Seite in deinem Browser und das, was Musik oder Spotify gerade abspielt, nur wenn du sie sendest oder das Teilen einschaltest, damit deine anderen Geräte sie fortsetzen können. Außerdem startet es diesen Mac neu oder schaltet ihn aus, wenn ein Gerät, das du erlaubt hast, darum bittet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret lee la página abierta en tu navegador y lo que suena en Música o Spotify, solo cuando lo envías o activas compartir, para que tus otros dispositivos puedan continuarlo. También reinicia o apaga este Mac cuando un dispositivo que has permitido lo pide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret lit la page ouverte dans votre navigateur et ce que Musique ou Spotify lit, uniquement quand vous l’envoyez ou activez le partage, pour que vos autres appareils puissent la continuer. Il redémarre ou éteint aussi ce Mac quand un appareil que vous avez autorisé le demande."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret membaca halaman yang terbuka di browser dan lagu Musik atau Spotify yang sedang diputar, hanya saat Anda mengirim atau mengaktifkan berbagi, agar perangkat Anda yang lain bisa melanjutkannya. Ferret juga memulai ulang atau mematikan Mac ini saat diminta perangkat yang sudah Anda izinkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret legge la pagina aperta nel browser e ciò che Musica o Spotify stanno riproducendo, solo quando la invii o attivi la condivisione, così gli altri tuoi dispositivi possono continuarla. Riavvia o spegne anche questo Mac quando lo chiede un dispositivo che hai consentito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、ほかのデバイスで続きを開けるよう、送信または共有をオンにしたときだけ、ブラウザで開いているページと、ミュージックや Spotify で再生中の曲を読み取ります。また、許可したデバイスから依頼があったときは、この Mac を再起動またはシステム終了します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 내 다른 기기에서 이어서 볼 수 있도록, 내가 보내거나 공유를 켰을 때만 브라우저에서 열려 있는 페이지와 재생 중인 Music 또는 Spotify 곡을 읽어요. 허용한 기기가 요청하면 이 Mac을 다시 시작하거나 종료하기도 해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret leest de pagina die in je browser open staat en wat Muziek of Spotify afspeelt, alleen als je ze verstuurt of delen aanzet, zodat je andere apparaten ermee kunnen verdergaan. Ferret start deze Mac ook opnieuw op of sluit hem af als een apparaat dat je hebt toegestaan daarom vraagt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret odczytuje stronę otwartą w przeglądarce oraz to, co gra w Muzyce lub Spotify, tylko gdy to wyślesz albo włączysz udostępnianie, aby Twoje pozostałe urządzenia mogły to kontynuować. Uruchamia też ponownie lub wyłącza tego Maca, gdy poprosi o to urządzenie, któremu na to zezwolono."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret lê a página aberta no seu navegador e o que o Música ou o Spotify está tocando, só quando você envia ou ativa o compartilhamento, para que seus outros dispositivos possam continuar. Ele também reinicia ou desliga este Mac quando um dispositivo que você permitiu pede."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret читает страницу, открытую в браузере, и то, что играет в Музыке или Spotify, только когда вы отправляете её или включаете общий доступ, чтобы ваши другие устройства могли продолжить. Ещё он перезагружает или выключает этот Mac, когда об этом просит разрешённое вами устройство."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret อ่านหน้าเว็บในเบราว์เซอร์ของคุณและสิ่งที่ Music หรือ Spotify กำลังเล่น เฉพาะเมื่อคุณส่งหรือเปิดการแชร์ เพื่อให้อุปกรณ์เครื่องอื่นของคุณทำต่อได้ และยังรีสตาร์ทหรือปิด Mac เครื่องนี้เมื่ออุปกรณ์ที่คุณอนุญาตร้องขอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, diğer cihazlarının devam edebilmesi için tarayıcıda açık sayfayı ve çalan Music veya Spotify parçasını yalnızca sen gönderdiğinde veya paylaşımı açtığında okur. İzin verdiğin bir cihaz istediğinde bu Mac’i yeniden başlatır veya kapatır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret читає сторінку у вашому браузері та те, що відтворює Музика чи Spotify, лише коли ви надсилаєте це або вмикаєте спільний доступ, щоб ваші інші пристрої могли це продовжити. Також він перезапускає або вимикає цей Mac, коли про це просить дозволений вами пристрій."
+          }
+        },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret đọc trang đang mở trong trình duyệt và bài Music hoặc Spotify đang phát, chỉ khi bạn gửi hoặc bật chia sẻ, để thiết bị khác của bạn tiếp tục được. Ferret cũng khởi động lại hoặc tắt máy Mac này khi một thiết bị bạn đã cho phép yêu cầu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你发送或打开共享时，Ferret 才会读取浏览器中的页面以及“音乐”或 Spotify 正在播放的内容，好让你的其他设备能接续。当你允许的设备提出请求时，它也会重新启动或关闭这台 Mac。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你傳送或開啟分享時，Ferret 才會讀取瀏覽器中的網頁，以及「音樂」或 Spotify 正在播放的內容，讓你的其他裝置可以接續。當你允許的裝置提出要求時，它也會重新啟動或關閉這台 Mac。"
           }
         }
       }
@@ -29,10 +221,106 @@
       "comment": "Info.plist NSBluetoothAlwaysUsageDescription",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret verbindet sich per Bluetooth mit deinem iPhone, um dessen Mitteilungen und das, was es abspielt, auf diesem Mac anzuzeigen, erst nachdem du das eingeschaltet hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret se conecta a tu iPhone por Bluetooth para mostrar en este Mac sus notificaciones y lo que reproduce, solo después de que lo actives."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret se connecte à votre iPhone en Bluetooth pour afficher sur ce Mac ses notifications et ce qu’il lit, uniquement après que vous l’avez activé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret terhubung ke iPhone Anda lewat Bluetooth untuk menampilkan notifikasi dan yang sedang diputar iPhone di Mac ini, hanya setelah Anda mengaktifkan fitur itu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret si connette al tuo iPhone tramite Bluetooth per mostrare su questo Mac le sue notifiche e ciò che riproduce, solo dopo che lo attivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、iPhone の通知と再生中の内容をこの Mac に表示するために、Bluetooth でお使いの iPhone に接続します。接続するのは、その機能をオンにしたあとだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 Bluetooth로 iPhone에 연결해서, 내가 기능을 켠 뒤에만 iPhone의 알림과 재생 중인 미디어를 이 Mac에 보여줘요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret maakt via Bluetooth verbinding met je iPhone om de meldingen en het afgespeelde van de iPhone op deze Mac te tonen, alleen nadat je dat hebt aangezet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret łączy się z Twoim iPhonem przez Bluetooth, aby pokazywać na tym Macu jego powiadomienia i to, co odtwarza, tylko po włączeniu tej funkcji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret se conecta ao seu iPhone por Bluetooth para mostrar as notificações dele e o que ele reproduz neste Mac, só depois que você ativar isso."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret подключается к вашему iPhone по Bluetooth, чтобы показывать на этом Mac его уведомления и то, что на нём играет, только после того, как вы это включите."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret เชื่อมต่อกับ iPhone ของคุณผ่าน Bluetooth เพื่อแสดงการแจ้งเตือนและสิ่งที่เล่นอยู่บน Mac เครื่องนี้ หลังจากที่คุณเปิดเท่านั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, iPhone’unun bildirimlerini ve çaldıklarını bu Mac’te göstermek için iPhone’una Bluetooth ile bağlanır; yalnızca bu özelliği açtıktan sonra."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret зʼєднується з вашим iPhone через Bluetooth, щоб показувати на цьому Mac його сповіщення та те, що він відтворює, лише після того, як ви це ввімкнете."
+          }
+        },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret kết nối với iPhone của bạn qua Bluetooth để hiện thông báo và nội dung đang phát của iPhone trên Mac này, chỉ sau khi bạn bật tính năng đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你打开之后，Ferret 才会通过蓝牙连接你的 iPhone，在这台 Mac 上显示它的通知和正在播放的内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你開啟後，Ferret 才會透過藍牙連線到你的 iPhone，在這台 Mac 上顯示它的通知和正在播放的內容。"
           }
         }
       }
@@ -41,10 +329,106 @@
       "comment": "Info.plist NSLocalNetworkUsageDescription",
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret findet deine eigenen Geräte in diesem Netzwerk und zeigt diesen Computer Telefonen, von denen du Dateien mit Quick Share oder LocalSend sendest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret encuentra tus propios dispositivos en esta red y muestra este equipo a los teléfonos desde los que envías archivos con Quick Share o LocalSend."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret trouve vos propres appareils sur ce réseau, et montre cet ordinateur aux téléphones depuis lesquels vous envoyez des fichiers avec Quick Share ou LocalSend."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret mencari perangkat Anda sendiri di jaringan ini, dan membuat Mac ini terlihat oleh ponsel saat Anda mengirim file dengan Quick Share atau LocalSend."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret trova i tuoi dispositivi su questa rete e mostra questo computer ai telefoni da cui invii file con Quick Share o LocalSend."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、このネットワーク上の自分のデバイスを探します。また、Quick Share や LocalSend でファイルを送信するスマートフォンに、このパソコンを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 이 네트워크에서 내 기기를 찾고, Quick Share나 LocalSend로 파일을 보낼 때 휴대폰에 이 컴퓨터가 보이도록 해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret zoekt je eigen apparaten op dit netwerk, en laat telefoons deze computer zien als je bestanden verstuurt met Quick Share of LocalSend."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret znajduje Twoje własne urządzenia w tej sieci i pokazuje ten komputer telefonom, z których wysyłasz pliki przez Quick Share lub LocalSend."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret encontra seus próprios dispositivos nesta rede e mostra este computador aos celulares dos quais você envia arquivos com o Quick Share ou o LocalSend."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret находит ваши устройства в этой сети и показывает этот компьютер телефонам, с которых вы отправляете файлы через Quick Share или LocalSend."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ค้นหาอุปกรณ์ของคุณเองบนเครือข่ายนี้ และแสดงคอมพิวเตอร์เครื่องนี้ให้โทรศัพท์ที่คุณส่งไฟล์มาด้วย Quick Share หรือ LocalSend เห็น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret bu ağdaki kendi cihazlarını bulur ve Quick Share veya LocalSend ile dosya gönderdiğinde bu bilgisayarı telefonlara gösterir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret знаходить ваші власні пристрої в цій мережі та показує цей компʼютер телефонам, з яких ви надсилаєте файли через Quick Share або LocalSend."
+          }
+        },
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ferret tìm thiết bị của chính bạn trên mạng này, và cho điện thoại thấy máy tính này khi bạn gửi tệp bằng Quick Share hoặc LocalSend."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 会在这个网络里查找你自己的设备，并在你用 Quick Share 或 LocalSend 发送文件时，让手机看到这台电脑。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret 會在這個網路上尋找你自己的裝置，並在你用 Quick Share 或 LocalSend 傳送檔案時，讓手機看到這台電腦。"
           }
         }
       }

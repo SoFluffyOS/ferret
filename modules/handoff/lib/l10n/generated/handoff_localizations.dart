@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'handoff_localizations_de.dart';
 import 'handoff_localizations_en.dart';
+import 'handoff_localizations_es.dart';
+import 'handoff_localizations_fr.dart';
+import 'handoff_localizations_id.dart';
+import 'handoff_localizations_it.dart';
+import 'handoff_localizations_ja.dart';
+import 'handoff_localizations_ko.dart';
+import 'handoff_localizations_nl.dart';
+import 'handoff_localizations_pl.dart';
+import 'handoff_localizations_pt.dart';
+import 'handoff_localizations_ru.dart';
+import 'handoff_localizations_th.dart';
+import 'handoff_localizations_tr.dart';
+import 'handoff_localizations_uk.dart';
 import 'handoff_localizations_vi.dart';
+import 'handoff_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -97,8 +112,24 @@ abstract class HandoffLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @title.
@@ -594,20 +625,79 @@ class _HandoffLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_HandoffLocalizationsDelegate old) => false;
 }
 
 HandoffLocalizations lookupHandoffLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return HandoffLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return HandoffLocalizationsDe();
     case 'en':
       return HandoffLocalizationsEn();
+    case 'es':
+      return HandoffLocalizationsEs();
+    case 'fr':
+      return HandoffLocalizationsFr();
+    case 'id':
+      return HandoffLocalizationsId();
+    case 'it':
+      return HandoffLocalizationsIt();
+    case 'ja':
+      return HandoffLocalizationsJa();
+    case 'ko':
+      return HandoffLocalizationsKo();
+    case 'nl':
+      return HandoffLocalizationsNl();
+    case 'pl':
+      return HandoffLocalizationsPl();
+    case 'pt':
+      return HandoffLocalizationsPt();
+    case 'ru':
+      return HandoffLocalizationsRu();
+    case 'th':
+      return HandoffLocalizationsTh();
+    case 'tr':
+      return HandoffLocalizationsTr();
+    case 'uk':
+      return HandoffLocalizationsUk();
     case 'vi':
       return HandoffLocalizationsVi();
+    case 'zh':
+      return HandoffLocalizationsZh();
   }
 
   throw FlutterError(

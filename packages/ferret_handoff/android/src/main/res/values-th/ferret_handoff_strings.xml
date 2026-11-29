@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">ทำต่อบน</string>
+    <string name="ferret_handoff_nothing_on_screen">หน้าจอนี้ไม่ได้แชร์หน้าเว็บหรือลิงก์ ตรวจสอบว่าเปิด \"ใช้ข้อความจากหน้าจอ\" ในการตั้งค่าผู้ช่วยแล้ว</string>
+    <string name="ferret_handoff_no_devices">ยังไม่มีอุปกรณ์ที่จับคู่ เปิด Ferret เพื่อจับคู่</string>
+    <string name="ferret_handoff_open_app">เปิด Ferret</string>
+    <string name="ferret_handoff_sent">ส่งถึง %1$s แล้ว</string>
+    <string name="ferret_handoff_sending">กำลังส่งถึง %1$s…</string>
+    <string name="ferret_handoff_not_sent">เชื่อมต่อ %1$s ไม่ได้ เปิดเครื่องอยู่และใช้เครือข่ายเดียวกันหรือไม่</string>
+    <string name="ferret_handoff_queued">กำลังเปิด Ferret เพื่อส่ง</string>
+</resources>

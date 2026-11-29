@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'camera_localizations_de.dart';
 import 'camera_localizations_en.dart';
+import 'camera_localizations_es.dart';
+import 'camera_localizations_fr.dart';
+import 'camera_localizations_id.dart';
+import 'camera_localizations_it.dart';
+import 'camera_localizations_ja.dart';
+import 'camera_localizations_ko.dart';
+import 'camera_localizations_nl.dart';
+import 'camera_localizations_pl.dart';
+import 'camera_localizations_pt.dart';
+import 'camera_localizations_ru.dart';
+import 'camera_localizations_th.dart';
+import 'camera_localizations_tr.dart';
+import 'camera_localizations_uk.dart';
 import 'camera_localizations_vi.dart';
+import 'camera_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class CameraLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// The feature's name.
@@ -303,20 +334,79 @@ class _CameraLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_CameraLocalizationsDelegate old) => false;
 }
 
 CameraLocalizations lookupCameraLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return CameraLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return CameraLocalizationsDe();
     case 'en':
       return CameraLocalizationsEn();
+    case 'es':
+      return CameraLocalizationsEs();
+    case 'fr':
+      return CameraLocalizationsFr();
+    case 'id':
+      return CameraLocalizationsId();
+    case 'it':
+      return CameraLocalizationsIt();
+    case 'ja':
+      return CameraLocalizationsJa();
+    case 'ko':
+      return CameraLocalizationsKo();
+    case 'nl':
+      return CameraLocalizationsNl();
+    case 'pl':
+      return CameraLocalizationsPl();
+    case 'pt':
+      return CameraLocalizationsPt();
+    case 'ru':
+      return CameraLocalizationsRu();
+    case 'th':
+      return CameraLocalizationsTh();
+    case 'tr':
+      return CameraLocalizationsTr();
+    case 'uk':
+      return CameraLocalizationsUk();
     case 'vi':
       return CameraLocalizationsVi();
+    case 'zh':
+      return CameraLocalizationsZh();
   }
 
   throw FlutterError(

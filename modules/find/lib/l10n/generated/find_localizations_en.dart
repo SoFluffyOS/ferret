@@ -154,13 +154,10 @@ class FindLocalizationsEn extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'this tablet',
-        'other': 'this phone',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'this tablet',
+      'other': 'this phone',
+    });
     return 'Without it, $_temp0 rings on silent but stays quiet in Do Not Disturb. Tap Allow in Settings, find Ferret in the list and turn it on.';
   }
 
@@ -185,13 +182,10 @@ class FindLocalizationsEn extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'This iPad',
-        'other': 'This iPhone',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'This iPad',
+      'other': 'This iPhone',
+    });
     return '$_temp0 rings, even on silent, only while Ferret is open. iOS stops apps soon after they leave the screen.';
   }
 

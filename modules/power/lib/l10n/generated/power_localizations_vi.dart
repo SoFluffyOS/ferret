@@ -45,13 +45,10 @@ class PowerLocalizationsVi extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Những gì $_temp0 cho phép Ferret làm';
   }
 
@@ -93,13 +90,10 @@ class PowerLocalizationsVi extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Xem thông báo của $_temp0 trên các thiết bị khác của bạn';
   }
 
@@ -208,13 +202,10 @@ class PowerLocalizationsVi extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Android không nhận thay đổi này. Hãy thử lại, hoặc bật trong Cài đặt của $_temp0.';
   }
 
@@ -224,13 +215,10 @@ class PowerLocalizationsVi extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Không mở được Cài đặt của $_temp0. Hãy mở Cài đặt, chọn Ứng dụng, rồi chọn Ferret.';
   }
 
@@ -252,37 +240,28 @@ class PowerLocalizationsVi extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'Máy tính bảng này',
-        'other': 'Điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'Máy tính bảng này',
+      'other': 'Điện thoại này',
+    });
     return '$_temp0 chưa root, và cũng không cần: Shizuku mang lại các tính năng tương tự.';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Đã tìm thấy root trên $_temp0.';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng này',
-        'other': 'điện thoại này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng này',
+      'other': 'điện thoại này',
+    });
     return 'Đã tìm thấy root trên $_temp0 ($manager).';
   }
 

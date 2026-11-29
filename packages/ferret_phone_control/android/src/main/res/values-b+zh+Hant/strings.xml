@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret 控制</string>
+  <string name="ferret_control_service_summary">讓你的電腦在你分享螢幕畫面時，可以在這支手機上輕觸和輸入。</string>
+  <string name="ferret_control_service_description">Ferret 控制讓你已配對的電腦可以在這支手機上輕觸、滑動、按「返回」和「主畫面」，以及輸入文字。\n\n只有在你透過 Ferret 把這支手機的螢幕畫面分享給那台電腦，而且你同意控制時，它才會運作。這段期間會一直顯示通知，並附有「停止」。\n\n輸入時，它會讀取你正在輸入的文字欄位。除此之外不會讀取任何東西，不會保存任何資料，也不會傳送到任何地方：沒有帳號，沒有伺服器。\n\n你可以隨時在這裡關閉它。</string>
+</resources>

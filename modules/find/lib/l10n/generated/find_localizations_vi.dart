@@ -154,13 +154,10 @@ class FindLocalizationsVi extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'máy tính bảng',
-        'other': 'điện thoại',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'máy tính bảng',
+      'other': 'điện thoại',
+    });
     return 'Nếu không có quyền này, $_temp0 vẫn đổ chuông khi im lặng nhưng không kêu khi Không làm phiền. Nhấn Cho phép ở Cài đặt, tìm Ferret trong danh sách và bật lên.';
   }
 
@@ -185,13 +182,10 @@ class FindLocalizationsVi extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'iPad này',
-        'other': 'iPhone này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'iPad này',
+      'other': 'iPhone này',
+    });
     return '$_temp0 chỉ đổ chuông, kể cả khi im lặng, trong lúc Ferret đang mở. iOS dừng ứng dụng ngay sau khi chúng rời màn hình.';
   }
 

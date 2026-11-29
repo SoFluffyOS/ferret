@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Kontrol Ferret</string>
+  <string name="ferret_control_service_summary">Memungkinkan komputer Anda mengetuk dan mengetik di ponsel ini saat Anda menampilkan layarnya.</string>
+  <string name="ferret_control_service_description">Kontrol Ferret memungkinkan komputer yang Anda pasangkan mengetuk, menggesek, menekan Kembali dan Layar utama, serta mengetik di ponsel ini.\n\nIni hanya bekerja saat Anda menampilkan layar ponsel ini ke komputer itu lewat Ferret dan Anda sudah menyetujui kontrol. Sebuah pemberitahuan menyatakannya sepanjang waktu, dengan tombol Hentikan.\n\nUntuk mengetik, Ferret membaca kolom teks yang sedang Anda isi. Tidak membaca yang lain, tidak menyimpan apa pun, dan tidak mengirim apa pun ke mana pun: tanpa akun, tanpa server.\n\nAnda bisa menonaktifkannya di sini kapan saja.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Продолжить на</string>
+    <string name="ferret_handoff_nothing_on_screen">Этот экран не поделился страницей или ссылкой. Проверьте, что в настройках помощника включено «Использовать текст с экрана».</string>
+    <string name="ferret_handoff_no_devices">Подключённых устройств пока нет. Откройте Ferret, чтобы подключить.</string>
+    <string name="ferret_handoff_open_app">Открыть Ferret</string>
+    <string name="ferret_handoff_sent">Отправлено на %1$s</string>
+    <string name="ferret_handoff_sending">Отправка на %1$s…</string>
+    <string name="ferret_handoff_not_sent">Не удалось связаться с %1$s. Устройство включено и в той же сети?</string>
+    <string name="ferret_handoff_queued">Открываем Ferret, чтобы отправить</string>
+</resources>

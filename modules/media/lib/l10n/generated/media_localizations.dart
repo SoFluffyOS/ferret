@@ -5,8 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'media_localizations_de.dart';
 import 'media_localizations_en.dart';
+import 'media_localizations_es.dart';
+import 'media_localizations_fr.dart';
+import 'media_localizations_id.dart';
+import 'media_localizations_it.dart';
+import 'media_localizations_ja.dart';
+import 'media_localizations_ko.dart';
+import 'media_localizations_nl.dart';
+import 'media_localizations_pl.dart';
+import 'media_localizations_pt.dart';
+import 'media_localizations_ru.dart';
+import 'media_localizations_th.dart';
+import 'media_localizations_tr.dart';
+import 'media_localizations_uk.dart';
 import 'media_localizations_vi.dart';
+import 'media_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,8 +109,24 @@ abstract class MediaLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('vi'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Name of the feature that shows and controls what plays on your devices
@@ -423,20 +454,79 @@ class _MediaLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'th',
+    'tr',
+    'uk',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_MediaLocalizationsDelegate old) => false;
 }
 
 MediaLocalizations lookupMediaLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return MediaLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return MediaLocalizationsDe();
     case 'en':
       return MediaLocalizationsEn();
+    case 'es':
+      return MediaLocalizationsEs();
+    case 'fr':
+      return MediaLocalizationsFr();
+    case 'id':
+      return MediaLocalizationsId();
+    case 'it':
+      return MediaLocalizationsIt();
+    case 'ja':
+      return MediaLocalizationsJa();
+    case 'ko':
+      return MediaLocalizationsKo();
+    case 'nl':
+      return MediaLocalizationsNl();
+    case 'pl':
+      return MediaLocalizationsPl();
+    case 'pt':
+      return MediaLocalizationsPt();
+    case 'ru':
+      return MediaLocalizationsRu();
+    case 'th':
+      return MediaLocalizationsTh();
+    case 'tr':
+      return MediaLocalizationsTr();
+    case 'uk':
+      return MediaLocalizationsUk();
     case 'vi':
       return MediaLocalizationsVi();
+    case 'zh':
+      return MediaLocalizationsZh();
   }
 
   throw FlutterError(

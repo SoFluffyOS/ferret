@@ -766,13 +766,10 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'tablet': 'iPad này',
-        'other': 'iPhone này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'tablet': 'iPad này',
+      'other': 'iPhone này',
+    });
     return 'Hãy giữ Ferret mở trên $_temp0 trong lúc họ gửi.';
   }
 }

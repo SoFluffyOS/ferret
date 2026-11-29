@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Ferret kontrolü</string>
+  <string name="ferret_control_service_summary">Ekranını gösterirken bilgisayarının bu telefonda dokunmasına ve yazmasına izin verir.</string>
+  <string name="ferret_control_service_description">Ferret kontrolü, eşleştirdiğin bir bilgisayarın bu telefonda dokunmasına, kaydırmasına, Geri ve Ana ekran düğmelerine basmasına ve yazmasına izin verir.\n\nYalnızca bu telefonun ekranını Ferret ile o bilgisayara gösterirken ve kontrole evet dediğinde çalışır. Bir bildirim, Durdur düğmesiyle birlikte bunu hep gösterir.\n\nYazmak için yazdığın metin alanını okur. Başka hiçbir şeyi okumaz, hiçbir şey saklamaz ve hiçbir yere göndermez: hesap yok, sunucu yok.\n\nBunu istediğin zaman buradan kapatabilirsin.</string>
+</resources>

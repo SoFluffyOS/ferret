@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Controle do Ferret</string>
+  <string name="ferret_control_service_summary">Deixa seu computador tocar e digitar neste celular enquanto você mostra a tela a ele.</string>
+  <string name="ferret_control_service_description">O Controle do Ferret deixa um computador que você pareou tocar, deslizar, pressionar Voltar e Início e digitar neste celular.\n\nEle só age enquanto você mostra a tela deste celular a esse computador pelo Ferret e você disse sim ao controle. Um aviso informa isso o tempo todo, com Parar.\n\nPara digitar, ele lê o campo de texto em que você está digitando. Não lê mais nada, não guarda nada e não envia nada para lugar nenhum: sem conta, sem servidores.\n\nVocê pode desativá-lo aqui a qualquer momento.</string>
+</resources>

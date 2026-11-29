@@ -53,66 +53,51 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String consentSleep(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép $device đưa $_temp0 vào chế độ ngủ?';
   }
 
   @override
   String consentRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép $device khởi động lại $_temp0?';
   }
 
   @override
   String consentShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép $device tắt $_temp0?';
   }
 
   @override
   String consentSound(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép $device đổi âm lượng của $_temp0?';
   }
 
   @override
   String consentCustom(String device, String name, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép $device chạy “$name” trên $_temp0?';
   }
 
@@ -135,14 +120,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String countdownRestart(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -153,14 +135,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String countdownShutDown(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -176,27 +155,21 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String countdownNoticeRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device đang khởi động lại $_temp0';
   }
 
   @override
   String countdownNoticeShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return '$device đang tắt $_temp0';
   }
 
@@ -367,14 +340,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String settingsEnabled(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho phép thiết bị của bạn chạy thao tác trên $_temp0';
   }
 
@@ -456,66 +426,51 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String permissionLock(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Khóa $_temp0 chỉ với một lần nhấn';
   }
 
   @override
   String permissionSleep(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Đưa $_temp0 vào chế độ ngủ mà không cần hỏi';
   }
 
   @override
   String permissionRestart(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Khởi động lại $_temp0 mà không cần hỏi';
   }
 
   @override
   String permissionShutDown(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Tắt $_temp0 mà không cần hỏi';
   }
 
   @override
   String permissionSound(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Đổi âm lượng của $_temp0 mà không cần hỏi';
   }
 
@@ -549,14 +504,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String healthHostOff(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Thao tác đang tắt trên $_temp0';
   }
 
@@ -569,14 +521,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String leaveSwitch(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Khóa $_temp0 khi $device rời đi';
   }
 
@@ -609,27 +558,21 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String leaveNoPhones(String computer) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Ghép đôi một điện thoại Android để khóa $_temp0 khi nó rời đi. iPhone không làm được: iOS dừng Ferret khi chạy nền, nên lúc nào nó cũng như đã rời đi.';
   }
 
   @override
   String leaveCountdownTitle(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     String _temp1 = intl.Intl.pluralLogic(
       seconds,
       locale: localeName,
@@ -645,14 +588,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String leaveNoticeTitle(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Đang khóa $_temp0: $device đã rời đi';
   }
 
@@ -661,14 +601,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String leaveLocked(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Đã khóa $_temp0: $device đã rời đi';
   }
 
@@ -692,14 +629,11 @@ class ActionsLocalizationsVi extends ActionsLocalizations {
 
   @override
   String leaveFailed(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      computer,
-      {
-        'mac': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(computer, {
+      'mac': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Không khóa được $_temp0 sau khi $device rời đi';
   }
 

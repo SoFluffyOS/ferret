@@ -238,14 +238,11 @@ class HandoffLocalizationsVi extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(
-      here,
-      {
-        'macOS': 'máy Mac này',
-        'windows': 'máy tính này',
-        'other': 'máy tính này',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(here, {
+      'macOS': 'máy Mac này',
+      'windows': 'máy tính này',
+      'other': 'máy tính này',
+    });
     return 'Cho tiện ích Ferret trong Chrome, Edge, Brave hoặc Firefox gửi thẻ và mở trang từ thiết bị của bạn. Ferret chỉ nhận kết nối từ chính $_temp0.';
   }
 

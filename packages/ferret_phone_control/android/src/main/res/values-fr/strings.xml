@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ferret_control_service_label">Contrôle Ferret</string>
+  <string name="ferret_control_service_summary">Permet à votre ordinateur d’appuyer et de saisir du texte sur ce téléphone pendant que vous lui montrez votre écran.</string>
+  <string name="ferret_control_service_description">Contrôle Ferret permet à un ordinateur que vous avez associé d’appuyer, de balayer, d’appuyer sur Retour et Accueil, et de saisir du texte sur ce téléphone.\n\nIl n’agit que pendant que vous montrez l’écran de ce téléphone à cet ordinateur avec Ferret et que vous avez accepté le contrôle. Une notification l’indique en permanence, avec Arrêter.\n\nPour saisir du texte, il lit le champ de texte dans lequel vous écrivez. Il ne lit rien d’autre, ne conserve rien et n’envoie rien nulle part : pas de compte, pas de serveurs.\n\nVous pouvez le désactiver ici à tout moment.</string>
+</resources>

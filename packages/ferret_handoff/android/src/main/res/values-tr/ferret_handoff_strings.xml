@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ferret_handoff_assistant_label">Ferret</string>
+    <string name="ferret_handoff_choose_device">Şurada devam et</string>
+    <string name="ferret_handoff_nothing_on_screen">Bu ekran bir sayfa veya bağlantı paylaşmadı. Asistan ayarlarında “Ekrandaki metni kullan”ın açık olduğundan emin ol.</string>
+    <string name="ferret_handoff_no_devices">Henüz eşleştirilmiş cihaz yok. Bir tane eşleştirmek için Ferret’i aç.</string>
+    <string name="ferret_handoff_open_app">Ferret’i aç</string>
+    <string name="ferret_handoff_sent">%1$s cihazına gönderildi</string>
+    <string name="ferret_handoff_sending">%1$s cihazına gönderiliyor…</string>
+    <string name="ferret_handoff_not_sent">%1$s cihazına ulaşılamadı. Açık ve aynı ağda mı?</string>
+    <string name="ferret_handoff_queued">Göndermek için Ferret açılıyor</string>
+</resources>
