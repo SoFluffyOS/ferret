@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Fixed
 
 - 🤖 **Android opens again**: Ferret 0.2.0 closed right after its splash screen on every Android phone. Thanks for the report!

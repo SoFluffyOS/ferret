@@ -16,8 +16,13 @@
 	<string>Ferret</string>
 	<key>CFBundlePackageType</key>
 	<string>XPC!</string>
+	<!-- Held at 0.1.0 while Ferret is in the public TestFlight beta: a new
+	     version waits for Beta App Review, a new build of 0.1.0 doesn't.
+	     The app shows ferretVersion (Dart), not this. Back to
+	     $(FLUTTER_BUILD_NAME) for the App Store. The app and its
+	     extensions must match. -->
 	<key>CFBundleShortVersionString</key>
-	<string>$(FLUTTER_BUILD_NAME)</string>
+	<string>0.1.0</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>FerretShareGroup</key>
