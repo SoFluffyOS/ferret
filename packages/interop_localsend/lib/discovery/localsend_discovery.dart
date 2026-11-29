@@ -228,7 +228,9 @@ class LocalSendDiscovery {
       return await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
         port,
-        reusePort: !Platform.isWindows,
+        // Only Linux, macOS and iOS have SO_REUSEPORT. Elsewhere (Windows,
+        // Android) Dart logs an error for every bind that asks.
+        reusePort: Platform.isLinux || Platform.isMacOS || Platform.isIOS,
       );
     } on Object {
       return RawDatagramSocket.bind(InternetAddress.anyIPv4, port);
