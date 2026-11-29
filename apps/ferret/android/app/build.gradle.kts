@@ -73,6 +73,13 @@ android {
                 ?: signingConfigs.getByName("debug")
         }
     }
+
+    // `flutter build apk --android-project-arg=ferret-qa=true` makes the QA
+    // build: io.sofluffy.ferret.qa installs next to the real app, so testing
+    // a release build never overwrites the one a person uses.
+    if (project.hasProperty("ferret-qa")) {
+        defaultConfig.applicationIdSuffix = ".qa"
+    }
 }
 
 kotlin {

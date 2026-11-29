@@ -81,5 +81,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.glance:glance-appwidget:1.2.0")
+    // Glance asks for WorkManager 2.7, whose Room keeps no constructor for
+    // its database under R8's full mode: a minified release crashed at
+    // start, before Ferret's own code ran. Newer WorkManager keeps it.
+    implementation("androidx.work:work-runtime:2.10.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
 }

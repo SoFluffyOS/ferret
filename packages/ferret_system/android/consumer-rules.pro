@@ -4,3 +4,10 @@
 -keep class * implements androidx.glance.appwidget.action.ActionCallback {
     <init>();
 }
+
+# WorkManager (which Glance uses) opens its Room database by creating the
+# generated class by name. Keep its constructor even if an old Room's own
+# rules come along.
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}

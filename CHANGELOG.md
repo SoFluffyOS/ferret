@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 🤖 **Android opens again**: Ferret 0.2.0 closed right after its splash screen on every Android phone. Thanks for the report!
+
 ### Added
 
 - 🌐 **16 more languages**: Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Thai, Turkish and Ukrainian. Ferret follows your system, or pick one in **Settings → Advanced → Language**. Spot a word that sounds off? [Tell me](https://github.com/SoFluffyOS/ferret/issues).
