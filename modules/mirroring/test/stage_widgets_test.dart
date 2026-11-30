@@ -748,6 +748,13 @@ void main() {
 
       await tester.tap(tool(LucideIcons.ellipsis));
       await tester.pump();
+      double top(String label) => tester.getTopLeft(find.text(label)).dy;
+      expect(
+        top('Phone screen off'),
+        lessThan(top('Notifications panel')),
+        reason: 'settings first, then the phone\'s keys',
+      );
+      expect(top('Power'), greaterThan(top('Volume down')));
       await tester.tap(find.text('Phone screen off'));
       await tester.pump();
 
