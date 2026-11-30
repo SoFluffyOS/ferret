@@ -52,7 +52,7 @@
   "showPromptTooltip": "Tampilkan lagi perintah instal Android",
   "dragTitle": "Seret Ferret ke Aplikasi",
   "dragBody": "Ferret tidak bisa menggantikan dirinya sendiri di folder itu tanpa administrator, jadi pembaruan yang sudah diperiksa dibuka di Finder.",
-  "openPlayStore": "Buka Play Store",
+  "openPlayStore": "Play Store",
   "openPlayStoreTooltip": "Perbarui Ferret di Play Store",
-  "playStoreInstall": "Perbarui dari Google Play. Mungkin perlu sehari sampai muncul di sana."
+  "playStoreInstall": "Google Play mungkin baru punya sehari kemudian."
 }

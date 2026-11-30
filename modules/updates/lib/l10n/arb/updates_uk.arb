@@ -52,7 +52,7 @@
   "showPromptTooltip": "Показати запит Android на встановлення ще раз",
   "dragTitle": "Перетягніть Ferret у «Програми»",
   "dragBody": "Ferret не може замінити себе в цій папці без адміністратора, тому перевірене оновлення відкрито у Finder.",
-  "openPlayStore": "Відкрити Play Маркет",
+  "openPlayStore": "Play Маркет",
   "openPlayStoreTooltip": "Оновити Ferret у Play Маркеті",
-  "playStoreInstall": "Оновіть його через Google Play. Там воно може з'явитися через день."
+  "playStoreInstall": "У Google Play може з'явитися на день пізніше."
 }

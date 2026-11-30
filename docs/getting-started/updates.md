@@ -49,8 +49,7 @@ A refused download is deleted. Ferret never tries it again.
 - **Windows**: the setup runs silently, keeps your folder and choices, and starts Ferret again.
 - **Linux AppImage** (from `install.sh`): the new AppImage replaces the old one, then Ferret restarts.
 - **Linux Flatpak or .deb**: Ferret only tells you. Update it with your package manager or software center.
-- **Android** (the APK from GitHub): Android asks once whether Ferret may install apps. Ferret asks right when you tap **Install**, before downloading anything, with **Open settings** right there (on Home, or in **Settings → About** if you started there). Back in Ferret, the download starts, then Android shows its own **Update** prompt. Said no to it? **Show prompt** brings it back. Android refused the update? Ferret says so.
-- **Android from Google Play**: Google Play installs the update. Ferret still tells you a new version is out, and **Open Play Store** takes you to Ferret's page there. Play can get it a day after GitHub.
+- **Android** (the APK from GitHub): Android asks once whether Ferret may install apps. Ferret asks when you tap **Install**, before it downloads anything. Turn the switch on, come back, and Android shows its own **Update** prompt. Closed it? **Show prompt** opens it again.
 - **iPhone**: TestFlight updates Ferret, and the App Store will once it's there. No check, no card.
 
 ## 🧪 Beta versions

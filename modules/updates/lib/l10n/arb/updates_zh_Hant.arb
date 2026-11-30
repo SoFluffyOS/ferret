@@ -52,7 +52,7 @@
   "showPromptTooltip": "再次顯示 Android 的安裝提示",
   "dragTitle": "把 Ferret 拖曳到「應用程式」",
   "dragBody": "Ferret 沒有管理員權限，無法取代那個資料夾中的自己，所以已在 Finder 中開啟檢查過的更新。",
-  "openPlayStore": "開啟 Play 商店",
+  "openPlayStore": "Play 商店",
   "openPlayStoreTooltip": "在 Play 商店更新 Ferret",
-  "playStoreInstall": "請透過 Google Play 更新。可能要一天後才會在那裡出現。"
+  "playStoreInstall": "Google Play 可能晚一天才有。"
 }

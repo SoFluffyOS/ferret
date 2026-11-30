@@ -438,10 +438,10 @@ abstract class UpdatesLocalizations {
   /// **'Ferret can\'t replace itself in that folder without an administrator, so the checked update is open in Finder.'**
   String get dragBody;
 
-  /// Button: open Ferret's page in the Play Store to update it.
+  /// Button: open Ferret's page in the Play Store to update it. Short: the tooltip says the rest.
   ///
   /// In en, this message translates to:
-  /// **'Open Play Store'**
+  /// **'Play Store'**
   String get openPlayStore;
 
   /// Tooltip of Open Play Store.
@@ -453,7 +453,7 @@ abstract class UpdatesLocalizations {
   /// Card line where Google Play installed Ferret and updates it.
   ///
   /// In en, this message translates to:
-  /// **'Update it from Google Play. It can take a day to show up there.'**
+  /// **'Google Play may get it a day later.'**
   String get playStoreInstall;
 }
 

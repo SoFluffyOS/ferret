@@ -52,7 +52,7 @@
   "showPromptTooltip": "Android 설치 확인 창을 다시 표시해요",
   "dragTitle": "Ferret을 응용 프로그램으로 끌어다 놓으세요",
   "dragBody": "관리자 권한 없이는 Ferret이 그 폴더에서 자기 자신을 바꿀 수 없어서, 확인을 마친 업데이트를 Finder에서 열어 두었어요.",
-  "openPlayStore": "Play 스토어 열기",
+  "openPlayStore": "Play 스토어",
   "openPlayStoreTooltip": "Play 스토어에서 Ferret 업데이트",
-  "playStoreInstall": "Google Play에서 업데이트하세요. 표시되기까지 하루 정도 걸릴 수 있습니다."
+  "playStoreInstall": "Google Play에는 하루 늦게 올라올 수 있습니다."
 }

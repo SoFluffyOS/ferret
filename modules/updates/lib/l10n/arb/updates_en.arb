@@ -244,11 +244,11 @@
   "@dragBody": {
     "description": "Why the DMG opened."
   },
-  "openPlayStore": "Open Play Store",
+  "openPlayStore": "Play Store",
   "openPlayStoreTooltip": "Update Ferret in the Play Store",
-  "playStoreInstall": "Update it from Google Play. It can take a day to show up there.",
+  "playStoreInstall": "Google Play may get it a day later.",
   "@openPlayStore": {
-    "description": "Button: open Ferret's page in the Play Store to update it."
+    "description": "Button: open Ferret's page in the Play Store to update it. Short: the tooltip says the rest."
   },
   "@openPlayStoreTooltip": {
     "description": "Tooltip of Open Play Store."

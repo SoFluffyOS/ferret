@@ -163,7 +163,11 @@ class UpdatesFeatureUi extends FeatureUi {
       return;
     }
 
-    await WhatsNewDialog.show(context, viewModel: viewModel);
+    await WhatsNewDialog.show(
+      context,
+      viewModel: viewModel,
+      onOpenStore: () => unawaited(_openPage()),
+    );
   }
 
   Future<void> _openPage() async {

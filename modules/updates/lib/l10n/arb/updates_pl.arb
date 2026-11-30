@@ -52,7 +52,7 @@
   "showPromptTooltip": "Pokaż ponownie okno instalacji Androida",
   "dragTitle": "Przeciągnij Ferret do Programów",
   "dragBody": "Ferret nie może zastąpić się w tym folderze bez administratora, więc sprawdzona aktualizacja jest otwarta w Finderze.",
-  "openPlayStore": "Otwórz Sklep Play",
+  "openPlayStore": "Sklep Play",
   "openPlayStoreTooltip": "Zaktualizuj Ferret w Sklepie Play",
-  "playStoreInstall": "Zaktualizuj go w Google Play. Może się tam pojawić dzień później."
+  "playStoreInstall": "W Google Play może pojawić się dzień później."
 }

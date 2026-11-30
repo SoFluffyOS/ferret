@@ -52,7 +52,7 @@
   "showPromptTooltip": "Android’in yükleme istemini tekrar göster",
   "dragTitle": "Ferret’i Uygulamalar’a sürükle",
   "dragBody": "Ferret, yönetici olmadan o klasörde kendini değiştiremiyor; bu yüzden denetlenmiş güncelleme Finder’da açık.",
-  "openPlayStore": "Play Store'u aç",
+  "openPlayStore": "Play Store",
   "openPlayStoreTooltip": "Ferret'i Play Store'da güncelle",
-  "playStoreInstall": "Google Play'den güncelleyin. Orada görünmesi bir gün sürebilir."
+  "playStoreInstall": "Google Play'e bir gün sonra gelebilir."
 }

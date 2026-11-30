@@ -196,12 +196,12 @@ class UpdatesLocalizationsId extends UpdatesLocalizations {
       'Ferret tidak bisa menggantikan dirinya sendiri di folder itu tanpa administrator, jadi pembaruan yang sudah diperiksa dibuka di Finder.';
 
   @override
-  String get openPlayStore => 'Buka Play Store';
+  String get openPlayStore => 'Play Store';
 
   @override
   String get openPlayStoreTooltip => 'Perbarui Ferret di Play Store';
 
   @override
   String get playStoreInstall =>
-      'Perbarui dari Google Play. Mungkin perlu sehari sampai muncul di sana.';
+      'Google Play mungkin baru punya sehari kemudian.';
 }

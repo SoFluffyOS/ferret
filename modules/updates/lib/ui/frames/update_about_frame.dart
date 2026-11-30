@@ -35,14 +35,34 @@ class UpdateAboutFrame extends StatelessWidget {
     final betas = context.select<UpdatesViewModel, bool>(
       (viewModel) => viewModel.betas,
     );
-    context.select<UpdatesViewModel, (UpdatePhase, UpdateProblem?, double?)>(
-      (viewModel) => (viewModel.phase, viewModel.problem, viewModel.progress),
+    final phase = context.select<UpdatesViewModel, UpdatePhase>(
+      (viewModel) => viewModel.phase,
+    );
+    final problem = context.select<UpdatesViewModel, UpdateProblem?>(
+      (viewModel) => viewModel.problem,
+    );
+    context.select<UpdatesViewModel, double?>(
+      (viewModel) => viewModel.progress,
     );
     final release = context.select<UpdatesViewModel, UpdateRelease?>(
       (viewModel) => viewModel.release,
     );
     final viewModel = context.read<UpdatesViewModel>();
     final l10n = context.updatesL10n;
+    final current = viewModel.currentVersion;
+    final checkNow = GhostButton(
+      mainAxisSize: .min,
+      label: l10n.checkNow,
+      tooltip: l10n.checkNowTooltip,
+      semanticLabel: l10n.checkNowTooltip,
+      enable: !phase.isBusy,
+      onPressed: () => unawaited(viewModel.check()),
+    );
+    final whatsNew = GhostButton(
+      mainAxisSize: .min,
+      label: l10n.whatsNew,
+      onPressed: onWhatsNew,
+    );
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -63,9 +83,28 @@ class UpdateAboutFrame extends StatelessWidget {
                 value: betas,
                 onChanged: (value) => unawaited(viewModel.setBetas(value)),
               ),
-            switch (release) {
-              final release? => _releaseCell(l10n, viewModel, release),
-              null => _checkCell(l10n, viewModel, checks: checks),
+            switch ((release, phase, problem)) {
+              (null, _, _) => UpdateStatusLine(
+                text: switch (phase) {
+                  .checking => l10n.checking,
+                  .failed => UpdateActivity.problemText(l10n, problem),
+                  .upToDate => l10n.upToDate(current),
+                  _ when !checks => l10n.statusOff(current),
+                  _ => l10n.youHave(current),
+                },
+                danger: phase == .failed,
+                action: checkNow,
+              ),
+              (_, .failed, .checkFailed) => UpdateStatusLine(
+                text: l10n.checkFailed,
+                danger: true,
+                action: whatsNew,
+              ),
+              (final release?, _, _) => Semantics(
+                // Said again when the step changes, not at every percent.
+                liveRegion: !phase.isBusy,
+                child: _releaseRow(l10n, viewModel, release, whatsNew),
+              ),
             },
           ],
         ),
@@ -73,153 +112,105 @@ class UpdateAboutFrame extends StatelessWidget {
     );
   }
 
-  Widget _checkCell(
-    UpdatesLocalizations l10n,
-    UpdatesViewModel viewModel, {
-    required bool checks,
-  }) {
-    final current = viewModel.currentVersion;
-    final phase = viewModel.phase;
-
-    return UpdateStatusCell(
-      title: switch (phase) {
-        .checking => l10n.checking,
-        .failed => UpdateActivity.problemText(l10n, viewModel.problem),
-        .upToDate => l10n.upToDate(current),
-        _ when !checks => l10n.statusOff(current),
-        _ => l10n.youHave(current),
-      },
-      danger: phase == .failed,
-      actions: [
-        GhostButton(
-          mainAxisSize: .min,
-          label: l10n.checkNow,
-          tooltip: l10n.checkNowTooltip,
-          semanticLabel: l10n.checkNowTooltip,
-          enable: !phase.isBusy,
-          onPressed: () => unawaited(viewModel.check()),
-        ),
-      ],
-    );
-  }
-
-  Widget _releaseCell(
+  Widget _releaseRow(
     UpdatesLocalizations l10n,
     UpdatesViewModel viewModel,
     UpdateRelease release,
+    Widget whatsNew,
   ) {
     final version = release.versionText;
     final kind = viewModel.kind;
-    final whatsNew = GhostButton(
-      mainAxisSize: .min,
-      label: l10n.whatsNew,
-      onPressed: onWhatsNew,
-    );
-    Widget primary(String label, VoidCallback onPressed, {String? tooltip}) =>
-        Button(
-          variant: .primary,
+    Widget action(String label, VoidCallback onPressed, {String? tooltip}) =>
+        GhostButton(
+          mainAxisSize: .min,
           label: label,
           tooltip: tooltip,
           semanticLabel: tooltip,
-          titleExpand: .shrink,
-          mainAxisSize: .max,
           onPressed: onPressed,
         );
+    Widget actions(List<Widget> buttons) => Row(
+      mainAxisSize: .min,
+      children: [
+        for (final (index, button) in buttons.indexed) ...[
+          if (index > 0) Spacing.h8,
+          button,
+        ],
+      ],
+    );
 
     return switch (viewModel.phase) {
-      .downloading ||
-      .verifying ||
-      .installing ||
-      .restarting => UpdateStatusCell(
+      .downloading || .verifying || .installing || .restarting => GroupedRow(
         title: l10n.ready(version),
-        detail: UpdateActivity.progressText(l10n, viewModel),
-        busy: true,
-        progress: switch (viewModel.phase) {
-          .downloading => viewModel.progress ?? 0,
-          .restarting => 1,
+        subtitle: UpdateActivity.progressText(l10n, viewModel),
+        trailing: switch (viewModel.phase) {
+          .downloading => action(l10n.cancel, viewModel.cancel),
           _ => null,
         },
-        actions: [
-          if (viewModel.phase == .downloading)
-            GhostButton(
-              mainAxisSize: .min,
-              label: l10n.cancel,
-              onPressed: viewModel.cancel,
-            ),
-        ],
       ),
-      .needsPermission => UpdateStatusCell(
+      .needsPermission => GroupedRow(
         title: l10n.permissionTitle,
-        detail: l10n.permissionBody,
-        primary: primary(
+        subtitle: l10n.permissionBody,
+        trailing: action(
           l10n.openSettings,
           () => unawaited(viewModel.allowInstalls()),
           tooltip: l10n.openSettingsTooltip,
         ),
       ),
-      .handedToSystem => UpdateStatusCell(
+      .handedToSystem => GroupedRow(
         title: l10n.ready(version),
-        detail: l10n.confirmOnPhone,
-        primary: primary(
+        subtitle: l10n.confirmOnPhone,
+        trailing: action(
           l10n.showPrompt,
           () => unawaited(viewModel.install()),
           tooltip: l10n.showPromptTooltip,
         ),
       ),
-      .openedForYou => UpdateStatusCell(
+      .openedForYou => GroupedRow(
         title: l10n.dragTitle,
-        detail: l10n.dragBody,
+        subtitle: l10n.dragBody,
       ),
-      .failed when viewModel.problem == .checkFailed => UpdateStatusCell(
-        title: l10n.checkFailed,
-        danger: true,
-        actions: [whatsNew],
-      ),
-      .failed => UpdateStatusCell(
+      .failed => GroupedRow(
         title: l10n.notInstalled,
-        detail: UpdateActivity.problemText(l10n, viewModel.problem),
-        danger: true,
-        actions: [
-          GhostButton(
-            mainAxisSize: .min,
-            label: l10n.downloadPage,
-            tooltip: l10n.downloadPageTooltip,
-            onPressed: onDownloadPage,
-          ),
-        ],
-        primary: switch (viewModel.problem?.canRetry ?? false) {
-          true => primary(
+        subtitle: UpdateActivity.problemText(l10n, viewModel.problem),
+        trailing: switch (viewModel.problem?.canRetry ?? false) {
+          true => action(
             l10n.tryAgain,
             () => unawaited(viewModel.install()),
           ),
-          false => null,
-        },
-      ),
-      _ => UpdateStatusCell(
-        title: switch (kind.installsItself) {
-          true => l10n.ready(version),
-          false => l10n.readyOut(version),
-        },
-        detail: UpdateActivity.outDetail(l10n, viewModel),
-        actions: [whatsNew],
-        primary: switch (kind) {
-          _ when kind.installsItself => primary(
-            l10n.install,
-            () => unawaited(viewModel.install()),
-            tooltip: l10n.installTooltip(version),
-          ),
-          .playStore => primary(
-            l10n.openPlayStore,
-            onDownloadPage,
-            tooltip: l10n.openPlayStoreTooltip,
-          ),
-          .manual => primary(
+          false => action(
             l10n.downloadPage,
             onDownloadPage,
             tooltip: l10n.downloadPageTooltip,
           ),
-          _ => null,
         },
+      ),
+      _ => GroupedRow(
+        title: switch (kind.installsItself) {
+          true => l10n.ready(version),
+          false => l10n.readyOut(version),
+        },
+        subtitle: UpdateActivity.outDetail(l10n, viewModel),
+        trailing: actions([
+          whatsNew,
+          ?switch (kind) {
+            _ when kind.installsItself => action(
+              l10n.install,
+              () => unawaited(viewModel.install()),
+              tooltip: l10n.installTooltip(version),
+            ),
+            .playStore => action(
+              l10n.openPlayStore,
+              onDownloadPage,
+              tooltip: l10n.openPlayStoreTooltip,
+            ),
+            .manual => action(
+              l10n.downloadPage,
+              onDownloadPage,
+              tooltip: l10n.downloadPageTooltip,
+            ),
+            _ => null,
+          },
+        ]),
       ),
     };
   }
