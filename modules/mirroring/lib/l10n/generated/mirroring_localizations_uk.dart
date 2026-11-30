@@ -811,6 +811,9 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get keepToolbar => 'Завжди показувати панель інструментів';
 
   @override
+  String get phoneScreenOff => 'Екран телефона вимкнено';
+
+  @override
   String get soundTitle => 'Звук';
 
   @override

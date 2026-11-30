@@ -735,6 +735,54 @@ void main() {
       expect(find.text('Volume up'), findsNothing, reason: 'the menu closed');
     });
 
+    testWidgets('turns the phone\'s own screen off from More, and back on', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+      await tester.tap(find.text('Phone screen off'));
+      await tester.pump();
+
+      expect(control.displayPower, [false]);
+      expect(viewModel.phoneScreenOff, isTrue);
+      expect(find.text('Phone screen off'), findsNothing, reason: 'closed');
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+      final row = find.ancestor(
+        of: find.text('Phone screen off'),
+        matching: find.byType(PopupRow),
+      );
+      expect(tester.widget<PopupRow>(row).checked, isTrue);
+      await tester.tap(find.text('Phone screen off'));
+      await tester.pump();
+
+      expect(control.displayPower, [false, true]);
+      expect(viewModel.phoneScreenOff, isFalse);
+    });
+
+    testWidgets('over Wi-Fi the phone\'s screen stays as it is', (
+      tester,
+    ) async {
+      await start(tester);
+      await streamOverFerret(tester);
+      await pumpStage(tester);
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+
+      expect(viewModel.canTurnScreenOff, isFalse);
+      expect(find.text('Phone screen off'), findsNothing);
+    });
+
     testWidgets('says once that a cable doesn\'t ask each time', (
       tester,
     ) async {

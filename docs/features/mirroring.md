@@ -90,7 +90,7 @@ One small toolbar, and it NEVER covers the phone's screen.
 | Screenshot | Saves the picture as it is right now | `⇧⌘S` |
 | Keyboard | A field for accents, emoji, another language | `⌘K` |
 | The three bars | How the picture is doing, and its presets | |
-| ••• | Sound, Keep toolbar visible, Notifications panel, Volume, Power | |
+| ••• | Sound, Keep toolbar visible, Notifications panel, Volume, Power, Phone screen off (cable only, see [Show a phone with a cable](mirroring-with-a-cable.md#-keep-the-phones-screen-dark)) | |
 | Stop | Ends it on both devices | |
 
 On Windows and Linux the keys use `Ctrl`.

@@ -793,6 +793,9 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get keepToolbar => '始终显示工具栏';
 
   @override
+  String get phoneScreenOff => '关闭手机屏幕';
+
+  @override
   String get soundTitle => '声音';
 
   @override
@@ -2509,6 +2512,9 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get keepToolbar => '一直顯示工具列';
+
+  @override
+  String get phoneScreenOff => '關閉手機螢幕';
 
   @override
   String get soundTitle => '聲音';

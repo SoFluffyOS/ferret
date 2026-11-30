@@ -191,6 +191,16 @@ void main() {
     });
   });
 
+  test('turns the phone\'s own screen off and back on', () {
+    control.setDisplayPower(on: false);
+    control.setDisplayPower(on: true);
+
+    expect(sent, [
+      [10, 0],
+      [10, 1],
+    ]);
+  });
+
   test('offers every ability a phone takes; a computer\'s own mouse is for '
       'a second display', () {
     expect(

@@ -818,6 +818,10 @@
   "controlWithCable": "Control with the cable",
   "viewOnlyToast": "View only.",
   "keepToolbar": "Keep toolbar visible",
+  "phoneScreenOff": "Phone screen off",
+  "@phoneScreenOff": {
+    "description": "A checked row in the More menu while a phone is shown over a cable: turns the phone's own screen off, while the picture and control on the computer go on"
+  },
   "soundTitle": "Sound",
   "@soundTitle": {
     "description": "Heading of the panel that picks where a shown phone's sound plays, and a row in the toolbar's More menu"

@@ -12,6 +12,7 @@ abstract final class ControlMessage {
   static const int typeBackOrScreenOn = 4;
   static const int typeExpandNotificationPanel = 5;
   static const int typeSetClipboard = 9;
+  static const int typeSetDisplayPower = 10;
   static const int typeRotateDevice = 11;
   static const int typeResetVideo = 17;
 
@@ -106,6 +107,17 @@ abstract final class ControlMessage {
 
   static Uint8List expandNotificationPanel() =>
       Uint8List.fromList([typeExpandNotificationPanel]);
+
+  /// Turns the device's own screen off or back on. The picture and
+  /// control go on either way, and the server turns it back on when it
+  /// stops.
+  static Uint8List setDisplayPower({required bool on}) => Uint8List.fromList([
+    typeSetDisplayPower,
+    switch (on) {
+      true => 1,
+      false => 0,
+    },
+  ]);
 
   static Uint8List rotateDevice() => Uint8List.fromList([typeRotateDevice]);
 

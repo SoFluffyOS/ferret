@@ -34,6 +34,8 @@ class MirrorToolbar extends StatefulWidget {
     this.quality = .good,
     this.isCamera = false,
     this.moreButtons = const [],
+    this.phoneScreenOff,
+    this.onPhoneScreenOff,
     this.isFullScreen = false,
     this.pinned,
     this.onPinned,
@@ -77,6 +79,11 @@ class MirrorToolbar extends StatefulWidget {
   /// The device's keys that sit behind More: volume, power, its
   /// notifications panel.
   final List<DeviceButton> moreButtons;
+
+  /// Whether this computer turned the device's own screen off, behind
+  /// More. Null where it can't, such as over Wi-Fi.
+  final bool? phoneScreenOff;
+  final ValueChanged<bool>? onPhoneScreenOff;
   final bool isFullScreen;
 
   /// Whether the toolbar stays visible in the window's bar. Null where it
@@ -447,6 +454,15 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
                 onTap: () {
                   _closeAll();
                   widget.onButton(button);
+                },
+              ),
+            if (widget.phoneScreenOff case final screenOff?)
+              PopupRow(
+                label: l10n.phoneScreenOff,
+                checked: screenOff,
+                onTap: () {
+                  _closeAll();
+                  widget.onPhoneScreenOff?.call(!screenOff);
                 },
               ),
           ],

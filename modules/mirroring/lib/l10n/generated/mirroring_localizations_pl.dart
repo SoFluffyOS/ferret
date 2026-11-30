@@ -792,6 +792,9 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   String get keepToolbar => 'Pokazuj pasek narzędzi cały czas';
 
   @override
+  String get phoneScreenOff => 'Ekran telefonu wyłączony';
+
+  @override
   String get soundTitle => 'Dźwięk';
 
   @override

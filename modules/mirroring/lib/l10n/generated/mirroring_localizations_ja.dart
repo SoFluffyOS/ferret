@@ -796,6 +796,9 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get keepToolbar => 'ツールバーを表示したままにする';
 
   @override
+  String get phoneScreenOff => 'スマホの画面をオフ';
+
+  @override
   String get soundTitle => 'サウンド';
 
   @override

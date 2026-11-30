@@ -17,6 +17,13 @@ abstract interface class MirrorControl {
   void setClipboard(String text, {bool paste = false});
 }
 
+/// A control that can turn the device's own screen off while its picture
+/// and control go on, such as scrcpy's over a cable. The screen comes
+/// back on by itself when the picture stops.
+abstract interface class DisplayPowerControl {
+  void setDisplayPower({required bool on});
+}
+
 enum ControlAbility {
   pointer,
   keys,

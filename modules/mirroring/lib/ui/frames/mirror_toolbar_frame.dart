@@ -84,6 +84,12 @@ class MirrorToolbarFrame extends StatelessWidget {
     final canSwitchLens = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.current?.nextLens != null,
     );
+    final canTurnScreenOff = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.canTurnScreenOff,
+    );
+    final phoneScreenOff = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.phoneScreenOff,
+    );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;
     // Only the window's bar fades, so only there is keeping it a choice.
@@ -128,6 +134,11 @@ class MirrorToolbarFrame extends StatelessWidget {
         true => _moreButtons,
         false => const [],
       },
+      phoneScreenOff: switch (canTurnScreenOff && !isCamera) {
+        true => phoneScreenOff,
+        false => null,
+      },
+      onPhoneScreenOff: viewModel.setPhoneScreenOff,
       items: items,
       onButton: viewModel.press,
       onItem: (item) => switch (item) {

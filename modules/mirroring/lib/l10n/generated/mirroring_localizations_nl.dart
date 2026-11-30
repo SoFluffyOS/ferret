@@ -810,6 +810,9 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   String get keepToolbar => 'Werkbalk zichtbaar houden';
 
   @override
+  String get phoneScreenOff => 'Telefoonscherm uit';
+
+  @override
   String get soundTitle => 'Geluid';
 
   @override

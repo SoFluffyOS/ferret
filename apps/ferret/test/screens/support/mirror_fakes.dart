@@ -175,7 +175,7 @@ class StillDecoder implements MirrorDecoder {
   Future<void> dispose() async {}
 }
 
-class CableControl implements MirrorControl {
+class CableControl implements MirrorControl, DisplayPowerControl {
   @override
   Set<ControlAbility> get abilities => const {
     .pointer,
@@ -199,6 +199,9 @@ class CableControl implements MirrorControl {
 
   @override
   void setClipboard(String text, {bool paste = false}) {}
+
+  @override
+  void setDisplayPower({required bool on}) {}
 }
 
 class CableFeed implements MirrorFeed {

@@ -92,6 +92,11 @@ class ViewerViewModel extends ChangeNotifier {
   DateTime? _poorSince;
   bool _slowTold = false;
   bool _viewOnlyTold = false;
+
+  /// The control that turned the device's own screen off. A new picture
+  /// has a new control, and its device's screen is on again.
+  DisplayPowerControl? _screenOffBy;
+
   ControlAccess? _lastControl;
   bool _basicTold = false;
   bool _textFieldOpen = false;
@@ -465,6 +470,29 @@ class ViewerViewModel extends ChangeNotifier {
   }
 
   void press(DeviceButton button) => _viewer?.control?.press(button);
+
+  /// Whether the device being shown can have its own screen turned off
+  /// while the picture and control go on: over a cable.
+  bool get canTurnScreenOff => _viewer?.control is DisplayPowerControl;
+
+  /// This computer turned the shown device's own screen off.
+  bool get phoneScreenOff {
+    final control = _viewer?.control;
+    return control != null && identical(control, _screenOffBy);
+  }
+
+  /// Turns the shown device's own screen off, or back on. It comes back
+  /// on by itself when the picture stops.
+  void setPhoneScreenOff(bool off) {
+    if (_viewer?.control case final DisplayPowerControl power) {
+      power.setDisplayPower(on: !off);
+      _screenOffBy = switch (off) {
+        true => power,
+        false => null,
+      };
+      _notify();
+    }
+  }
 
   /// Asks the phone's owner to let this computer click and type there.
   Future<void> askControl() async => _viewer?.askControl();

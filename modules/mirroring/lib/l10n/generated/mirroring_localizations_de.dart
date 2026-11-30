@@ -816,6 +816,9 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
   String get keepToolbar => 'Symbolleiste sichtbar lassen';
 
   @override
+  String get phoneScreenOff => 'Handybildschirm aus';
+
+  @override
   String get soundTitle => 'Ton';
 
   @override

@@ -196,6 +196,35 @@ void _mirrorsTheEmulator(String way, AdbBridge adb) {
       },
     );
 
+    // The emulator's screen has no real panel to light, so this reads what
+    // scrcpy's server says it did rather than the screen itself.
+    test('turns the screen off and on, and back on when it stops', () async {
+      await adb.shell(emulator.id, ['logcat', '-c']);
+      final feed = await route.open(
+        emulator,
+        const FeedOptions(codecs: [.h264], maxSize: 640, control: true),
+      );
+      final events = _Recorder(feed.events);
+      await events.next<FeedFrame>();
+      final power = switch (feed.control) {
+        final DisplayPowerControl power => power,
+        _ => fail('A cable turns the screen off'),
+      };
+
+      power.setDisplayPower(on: false);
+      expect(await _serverSaid(adb, emulator.id, 'display turned off'), isTrue);
+      power.setDisplayPower(on: true);
+      expect(await _serverSaid(adb, emulator.id, 'display turned on'), isTrue);
+      power.setDisplayPower(on: false);
+      await feed.stop();
+
+      expect((await events.next<FeedEnded>()).reason, FeedEnd.stoppedHere);
+      expect(
+        await _serverSaid(adb, emulator.id, 'Restoring display power'),
+        isTrue,
+      );
+    });
+
     // Plays nothing itself: start any sound on the emulator first to hear
     // more than silence. The emulator's own speaker goes quiet meanwhile.
     test('brings the sound along, as Opus and as plain samples', () async {
@@ -236,6 +265,24 @@ Future<void> _lockRotation(AdbBridge adb, String serial) async {
   const settings = ['settings', 'put', 'system'];
   await adb.shell(serial, [...settings, 'accelerometer_rotation', '0']);
   await adb.shell(serial, [...settings, 'user_rotation', '0']);
+}
+
+/// Whether scrcpy's server logged [line] since the log was cleared,
+/// waiting up to three seconds for it.
+Future<bool> _serverSaid(AdbBridge adb, String serial, String line) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 3));
+  while (true) {
+    final log = await adb.shell(serial, ['logcat', '-d', '-s', 'scrcpy']);
+    if (log.contains(line)) {
+      return true;
+    }
+
+    if (DateTime.now().isAfter(deadline)) {
+      return false;
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
 }
 
 List<int> _unitTypes(MirrorFrame frame) =>

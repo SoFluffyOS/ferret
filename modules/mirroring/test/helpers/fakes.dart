@@ -569,8 +569,9 @@ Future<void> settle() async {
   }
 }
 
-/// A way to control a device that remembers what it was told.
-class FakeControl implements MirrorControl {
+/// A way to control a device that remembers what it was told, like a
+/// cable's, which can also turn the device's own screen off.
+class FakeControl implements MirrorControl, DisplayPowerControl {
   FakeControl({
     this.abilities = const {
       ControlAbility.pointer,
@@ -587,6 +588,9 @@ class FakeControl implements MirrorControl {
   final List<String> typed = [];
   final List<String> pasted = [];
 
+  /// Every display power asked for: false is off.
+  final List<bool> displayPower = [];
+
   @override
   void pointer(MirrorPointer event) => pointers.add(event);
 
@@ -601,6 +605,9 @@ class FakeControl implements MirrorControl {
 
   @override
   void setClipboard(String text, {bool paste = false}) => pasted.add(text);
+
+  @override
+  void setDisplayPower({required bool on}) => displayPower.add(on);
 }
 
 /// A feed the test drives by hand.

@@ -794,6 +794,9 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get keepToolbar => '도구 막대 계속 표시';
 
   @override
+  String get phoneScreenOff => '휴대폰 화면 끄기';
+
+  @override
   String get soundTitle => '소리';
 
   @override
