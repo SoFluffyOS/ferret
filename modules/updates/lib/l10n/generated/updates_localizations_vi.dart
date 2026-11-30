@@ -193,4 +193,14 @@ class UpdatesLocalizationsVi extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret không tự thay thế được trong thư mục đó khi không có quyền quản trị, nên bản cập nhật đã kiểm tra được mở trong Finder.';
+
+  @override
+  String get openPlayStore => 'Cửa hàng Play';
+
+  @override
+  String get openPlayStoreTooltip => 'Cập nhật Ferret trên Cửa hàng Play';
+
+  @override
+  String get playStoreInstall =>
+      'Google Play có thể có bản này chậm hơn một ngày.';
 }

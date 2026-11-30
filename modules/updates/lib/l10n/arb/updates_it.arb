@@ -51,5 +51,8 @@
   "showPrompt": "Mostra richiesta",
   "showPromptTooltip": "Mostra di nuovo la richiesta di installazione di Android",
   "dragTitle": "Trascina Ferret in Applicazioni",
-  "dragBody": "Ferret non può sostituirsi in quella cartella senza un amministratore, quindi l’aggiornamento controllato è aperto nel Finder."
+  "dragBody": "Ferret non può sostituirsi in quella cartella senza un amministratore, quindi l’aggiornamento controllato è aperto nel Finder.",
+  "openPlayStore": "Play Store",
+  "openPlayStoreTooltip": "Aggiorna Ferret nel Play Store",
+  "playStoreInstall": "Su Google Play può arrivare un giorno dopo."
 }

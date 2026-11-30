@@ -74,7 +74,7 @@ class UpdatePlatform {
       appImage: Platform.environment['APPIMAGE'] ?? '',
     ),
     .androidApk => const AndroidUpdateInstaller(),
-    .packageManager || .manual || .store => null,
+    .playStore || .packageManager || .manual || .store => null,
   };
 }
 

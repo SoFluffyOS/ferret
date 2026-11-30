@@ -90,7 +90,7 @@ void main() {
     },
   );
 
-  test('Android: the APK yes, a store install never checks', () async {
+  test('Android: the APK installs itself, other stores never check', () async {
     expect(await _detect('android'), InstallKind.androidApk);
     expect(
       await _detect(
@@ -100,21 +100,30 @@ void main() {
       InstallKind.androidApk,
     );
     expect(
-      await _detect('android', installer: 'com.android.vending'),
+      await _detect('android', installer: 'org.fdroid.fdroid'),
       InstallKind.store,
     );
     expect(InstallKind.store.checks, isFalse);
   });
 
+  test('Google Play: checks, and leaves the install to Play', () async {
+    expect(
+      await _detect('android', installer: 'com.android.vending'),
+      InstallKind.playStore,
+    );
+    expect(InstallKind.playStore.checks, isTrue);
+    expect(InstallKind.playStore.installsItself, isFalse);
+  });
+
   test('a Play build never updates itself, even sideloaded', () async {
-    expect(await _detect('android', storeBuild: true), InstallKind.store);
+    expect(await _detect('android', storeBuild: true), InstallKind.playStore);
     expect(
       await _detect(
         'android',
         installer: 'com.google.android.packageinstaller',
         storeBuild: true,
       ),
-      InstallKind.store,
+      InstallKind.playStore,
     );
   });
 

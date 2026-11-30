@@ -218,6 +218,48 @@ final _screens = <String, ({_Make make, _Script script, bool phoneOnly})>{
     },
     phoneOnly: false,
   ),
+  'about_permission': (
+    make: (asPhone) => _viewModel(
+      asPhone: asPhone,
+      installer: _Installer(outcome: .needsPermission),
+    ),
+    script: (tester, rig, viewModel) async {
+      await rig.open(tester, const AboutPage());
+      await _install(tester, rig, viewModel);
+    },
+    phoneOnly: true,
+  ),
+  'about_downloading': (
+    make: (asPhone) =>
+        _viewModel(asPhone: asPhone, http: _QuietHttp(hang: true)),
+    script: (tester, rig, viewModel) async {
+      await rig.open(tester, const AboutPage());
+      await _install(tester, rig, viewModel);
+    },
+    phoneOnly: false,
+  ),
+  'play_store': (
+    make: (asPhone) => _viewModel(asPhone: asPhone, kind: .playStore),
+    script: _check,
+    phoneOnly: true,
+  ),
+  'play_store_whats_new': (
+    make: (asPhone) => _viewModel(asPhone: asPhone, kind: .playStore),
+    script: (tester, rig, viewModel) async {
+      await _check(tester, rig, viewModel);
+      await tester.tap(find.text("What's new").first);
+      await rig.settle(tester);
+    },
+    phoneOnly: true,
+  ),
+  'about_play_store': (
+    make: (asPhone) => _viewModel(asPhone: asPhone, kind: .playStore),
+    script: (tester, rig, viewModel) async {
+      await _check(tester, rig, viewModel);
+      await rig.open(tester, const AboutPage());
+    },
+    phoneOnly: true,
+  ),
   'about_up_to_date': (
     make: (asPhone) => _viewModel(asPhone: asPhone),
     script: (tester, rig, viewModel) async {

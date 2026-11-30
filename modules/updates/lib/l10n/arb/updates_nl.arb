@@ -51,5 +51,8 @@
   "showPrompt": "Venster tonen",
   "showPromptTooltip": "Toon het installatievenster van Android opnieuw",
   "dragTitle": "Sleep Ferret naar Apps",
-  "dragBody": "Ferret kan zichzelf in die map niet vervangen zonder beheerder, dus de gecontroleerde update staat open in Finder."
+  "dragBody": "Ferret kan zichzelf in die map niet vervangen zonder beheerder, dus de gecontroleerde update staat open in Finder.",
+  "openPlayStore": "Play Store",
+  "openPlayStoreTooltip": "Werk Ferret bij in de Play Store",
+  "playStoreInstall": "Google Play heeft het soms een dag later."
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:updates/updates.dart';
 
@@ -45,6 +46,8 @@ class _CountingSource implements ReleaseSource {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late Directory feed;
   late Directory downloads;
   late MemorySettingsStore settings;
@@ -338,6 +341,85 @@ void main() {
 
       expect(viewModel.phase, UpdatePhase.openedForYou);
       expect(quits, 0);
+    });
+
+    test('Android asks for the permission before downloading, and goes on '
+        'once back from settings', () async {
+      writeRelease();
+      var allowed = false;
+      final calls = <String>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('io.sofluffy.ferret_updates');
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return switch (call.method) {
+          'canInstall' => allowed,
+          _ => null,
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final (:viewModel, source: _) = make(
+        kind: .androidApk,
+        installer: const AndroidUpdateInstaller(),
+      );
+      await viewModel.check();
+
+      await viewModel.install();
+      expect(viewModel.phase, UpdatePhase.needsPermission);
+      expect(File('${downloads.path}/$file').existsSync(), isFalse);
+
+      await viewModel.onResumed();
+      expect(viewModel.phase, UpdatePhase.needsPermission);
+
+      allowed = true;
+      await viewModel.onResumed();
+      expect(viewModel.phase, UpdatePhase.handedToSystem);
+      expect(calls, contains('install'));
+    });
+
+    test(
+      "Android's prompt cancelled keeps Show prompt; refused says so",
+      () async {
+        writeRelease();
+        final installer = _FakeInstaller(outcome: .handedToSystem);
+        final (:viewModel, source: _) = make(installer: installer);
+        await viewModel.check();
+        await viewModel.install();
+
+        viewModel.systemFinished(.cancelled);
+        expect(viewModel.phase, UpdatePhase.handedToSystem);
+
+        await viewModel.install();
+        expect(installer.installed, hasLength(2));
+
+        viewModel.systemFinished(.failed);
+        expect(viewModel.phase, UpdatePhase.failed);
+        expect(viewModel.problem, UpdateProblem.installFailed);
+        expect(viewModel.showsLine, isTrue);
+      },
+    );
+
+    test('a result from Android without an install under way is ignored', () {
+      final (:viewModel, source: _) = make();
+
+      viewModel.systemFinished(.failed);
+
+      expect(viewModel.phase, UpdatePhase.idle);
+    });
+
+    test('a Play install checks, and leaves the install to Play', () async {
+      writeRelease();
+      final (:viewModel, :source) = make(kind: .playStore);
+
+      await viewModel.checkIfDue(paused: false);
+      await viewModel.install();
+
+      expect(source.calls, 1);
+      expect(viewModel.isOffered, isTrue);
+      expect(viewModel.phase, UpdatePhase.available);
+      expect(viewModel.showsLine, isTrue);
+      expect(viewModel.holdsPrimary, isTrue);
     });
 
     test('nothing installs where Ferret cannot install itself', () async {

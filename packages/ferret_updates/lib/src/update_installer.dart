@@ -47,6 +47,17 @@ enum InstallOutcome {
   needsPermission,
 }
 
+/// How an install the system took over ended (Android).
+enum SystemInstallResult {
+  installed,
+
+  /// The person said no in the system's prompt.
+  cancelled,
+
+  /// The system refused it, such as an APK signed with another key.
+  failed,
+}
+
 /// Why an update wasn't installed although it downloaded.
 enum RefusalReason {
   /// The release has no SHA256SUMS, or it doesn't list this file.

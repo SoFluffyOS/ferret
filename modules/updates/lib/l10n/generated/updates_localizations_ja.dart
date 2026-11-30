@@ -188,4 +188,13 @@ class UpdatesLocalizationsJa extends UpdatesLocalizations {
   @override
   String get dragBody =>
       '管理者権限がないと、Ferret はそのフォルダ内の自分自身を置き換えられません。確認済みのアップデートを Finder で開きました。';
+
+  @override
+  String get openPlayStore => 'Play ストア';
+
+  @override
+  String get openPlayStoreTooltip => 'Play ストアで Ferret を更新します';
+
+  @override
+  String get playStoreInstall => 'Google Play には 1 日ほど遅れて届くことがあります。';
 }

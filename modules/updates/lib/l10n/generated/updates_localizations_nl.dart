@@ -196,4 +196,13 @@ class UpdatesLocalizationsNl extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret kan zichzelf in die map niet vervangen zonder beheerder, dus de gecontroleerde update staat open in Finder.';
+
+  @override
+  String get openPlayStore => 'Play Store';
+
+  @override
+  String get openPlayStoreTooltip => 'Werk Ferret bij in de Play Store';
+
+  @override
+  String get playStoreInstall => 'Google Play heeft het soms een dag later.';
 }

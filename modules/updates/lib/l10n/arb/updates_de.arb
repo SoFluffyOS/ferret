@@ -51,5 +51,8 @@
   "showPrompt": "Abfrage zeigen",
   "showPromptTooltip": "Die Installationsabfrage von Android erneut zeigen",
   "dragTitle": "Ziehe Ferret in den Ordner „Programme“",
-  "dragBody": "Ferret kann sich in diesem Ordner ohne Administrator nicht ersetzen, deshalb ist das geprüfte Update im Finder geöffnet."
+  "dragBody": "Ferret kann sich in diesem Ordner ohne Administrator nicht ersetzen, deshalb ist das geprüfte Update im Finder geöffnet.",
+  "openPlayStore": "Play Store",
+  "openPlayStoreTooltip": "Ferret im Play Store aktualisieren",
+  "playStoreInstall": "Google Play hat es eventuell erst einen Tag später."
 }

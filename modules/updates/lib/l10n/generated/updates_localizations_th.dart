@@ -193,4 +193,13 @@ class UpdatesLocalizationsTh extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret แทนที่ตัวเองในโฟลเดอร์นั้นไม่ได้หากไม่มีผู้ดูแลระบบ จึงเปิดการอัปเดตที่ตรวจสอบแล้วใน Finder ให้';
+
+  @override
+  String get openPlayStore => 'Play Store';
+
+  @override
+  String get openPlayStoreTooltip => 'อัปเดต Ferret ใน Play Store';
+
+  @override
+  String get playStoreInstall => 'Google Play อาจได้รับช้ากว่าหนึ่งวัน';
 }

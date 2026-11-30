@@ -51,5 +51,8 @@
   "showPrompt": "Hiện lại",
   "showPromptTooltip": "Hiện lại hộp thoại cài đặt của Android",
   "dragTitle": "Kéo Ferret vào Applications",
-  "dragBody": "Ferret không tự thay thế được trong thư mục đó khi không có quyền quản trị, nên bản cập nhật đã kiểm tra được mở trong Finder."
+  "dragBody": "Ferret không tự thay thế được trong thư mục đó khi không có quyền quản trị, nên bản cập nhật đã kiểm tra được mở trong Finder.",
+  "openPlayStore": "Cửa hàng Play",
+  "openPlayStoreTooltip": "Cập nhật Ferret trên Cửa hàng Play",
+  "playStoreInstall": "Google Play có thể có bản này chậm hơn một ngày."
 }
