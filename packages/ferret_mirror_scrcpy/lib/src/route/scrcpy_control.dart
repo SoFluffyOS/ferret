@@ -4,9 +4,9 @@ import 'dart:typed_data';
 import 'package:ferret_mirror_scrcpy/src/protocol/protocol.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 
-/// Mouse, keyboard and buttons on the device, written as scrcpy control
+/// Mouse, keyboard, buttons and the device's own screen, written as scrcpy control
 /// messages to [send].
-class ScrcpyControl implements MirrorControl {
+class ScrcpyControl implements MirrorControl, DisplayPowerControl {
   ScrcpyControl(this._send);
 
   static const int _primaryButton = 1;
@@ -140,6 +140,10 @@ class ScrcpyControl implements MirrorControl {
   @override
   void setClipboard(String text, {bool paste = false}) =>
       _send(ControlMessage.setClipboard(text, paste: paste));
+
+  @override
+  void setDisplayPower({required bool on}) =>
+      _send(ControlMessage.setDisplayPower(on: on));
 
   void _touch(
     int action,

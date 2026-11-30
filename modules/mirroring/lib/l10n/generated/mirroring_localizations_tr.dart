@@ -808,6 +808,9 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   String get keepToolbar => 'Araç çubuğu hep görünsün';
 
   @override
+  String get phoneScreenOff => 'Telefon ekranı kapalı';
+
+  @override
   String get soundTitle => 'Ses';
 
   @override

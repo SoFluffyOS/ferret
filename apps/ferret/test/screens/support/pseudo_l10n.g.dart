@@ -2264,6 +2264,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get keepToolbar => pseudo(super.keepToolbar);
   @override
+  String get phoneScreenOff => pseudo(super.phoneScreenOff);
+  @override
   String get soundTitle => pseudo(super.soundTitle);
   @override
   String get soundDetailHere => pseudo(super.soundDetailHere);

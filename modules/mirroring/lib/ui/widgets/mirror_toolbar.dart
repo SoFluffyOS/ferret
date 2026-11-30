@@ -34,6 +34,8 @@ class MirrorToolbar extends StatefulWidget {
     this.quality = .good,
     this.isCamera = false,
     this.moreButtons = const [],
+    this.phoneScreenOff,
+    this.onPhoneScreenOff,
     this.isFullScreen = false,
     this.pinned,
     this.onPinned,
@@ -77,6 +79,11 @@ class MirrorToolbar extends StatefulWidget {
   /// The device's keys that sit behind More: volume, power, its
   /// notifications panel.
   final List<DeviceButton> moreButtons;
+
+  /// Whether this computer turned the device's own screen off, behind
+  /// More. Null where it can't, such as over Wi-Fi.
+  final bool? phoneScreenOff;
+  final ValueChanged<bool>? onPhoneScreenOff;
   final bool isFullScreen;
 
   /// Whether the toolbar stays visible in the window's bar. Null where it
@@ -400,6 +407,70 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
       return soundPanel(context);
     }
 
+    final folded = [
+      for (final item in fold.folded)
+        switch (item) {
+          .quality => PopupRow(
+            icon: LucideIcons.signal,
+            label: l10n.pictureTitle,
+            detail: l10n.qualityName(widget.quality),
+            onTap: () => setState(() => _morePage = .quality),
+          ),
+          _ => PopupRow(
+            icon: _iconOf(item),
+            label: _nameOf(l10n, item),
+            onTap: () => _act(item),
+          ),
+        },
+    ];
+    final settings = [
+      if (soundPanel != null)
+        PopupRow(
+          icon: switch (widget.soundMuted) {
+            true => LucideIcons.volumeX,
+            false => LucideIcons.volume2,
+          },
+          label: l10n.soundTitle,
+          detail: widget.soundDetail,
+          onTap: () => setState(() => _morePage = .sound),
+        ),
+      if (widget.pinned case final pinned?)
+        PopupRow(
+          label: l10n.keepToolbar,
+          checked: pinned,
+          onTap: () {
+            _closeAll();
+            widget.onPinned?.call(!pinned);
+          },
+        ),
+      if (widget.phoneScreenOff case final screenOff?)
+        PopupRow(
+          label: l10n.phoneScreenOff,
+          checked: screenOff,
+          onTap: () {
+            _closeAll();
+            widget.onPhoneScreenOff?.call(!screenOff);
+          },
+        ),
+    ];
+    final buttons = [
+      for (final button in widget.moreButtons)
+        PopupRow(
+          icon: _buttonIcon(button),
+          label: l10n.buttonName(button),
+          onTap: () {
+            _closeAll();
+            widget.onButton(button);
+          },
+        ),
+    ];
+    // What stays as it is set, apart from the phone's own keys, so Power
+    // never sits next to a setting.
+    final groups = [
+      for (final group in [folded, settings, buttons])
+        if (group.isNotEmpty) group,
+    ];
+
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Spacing.d6),
       child: IntrinsicWidth(
@@ -407,53 +478,26 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            for (final item in fold.folded)
-              switch (item) {
-                .quality => PopupRow(
-                  icon: LucideIcons.signal,
-                  label: l10n.pictureTitle,
-                  detail: l10n.qualityName(widget.quality),
-                  onTap: () => setState(() => _morePage = .quality),
-                ),
-                _ => PopupRow(
-                  icon: _iconOf(item),
-                  label: _nameOf(l10n, item),
-                  onTap: () => _act(item),
-                ),
-              },
-            if (soundPanel != null)
-              PopupRow(
-                icon: switch (widget.soundMuted) {
-                  true => LucideIcons.volumeX,
-                  false => LucideIcons.volume2,
-                },
-                label: l10n.soundTitle,
-                detail: widget.soundDetail,
-                onTap: () => setState(() => _morePage = .sound),
-              ),
-            if (widget.pinned case final pinned?)
-              PopupRow(
-                label: l10n.keepToolbar,
-                checked: pinned,
-                onTap: () {
-                  _closeAll();
-                  widget.onPinned?.call(!pinned);
-                },
-              ),
-            for (final button in widget.moreButtons)
-              PopupRow(
-                icon: _buttonIcon(button),
-                label: l10n.buttonName(button),
-                onTap: () {
-                  _closeAll();
-                  widget.onButton(button);
-                },
-              ),
+            for (final (index, group) in groups.indexed) ...[
+              if (index > 0) _menuDivider(context),
+              ...group,
+            ],
           ],
         ),
       ),
     );
   }
+
+  Widget _menuDivider(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: Spacing.d12,
+      vertical: Spacing.d6,
+    ),
+    child: ColoredBox(
+      color: context.palette.mutedText.withValues(alpha: 0.25),
+      child: SizedBox(height: Spacing.d1),
+    ),
+  );
 
   String _askControlName(MirroringLocalizations l10n) =>
       switch (widget.askingControl) {

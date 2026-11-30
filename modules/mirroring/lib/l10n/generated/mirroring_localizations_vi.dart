@@ -805,6 +805,9 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String get keepToolbar => 'Luôn hiện thanh công cụ';
 
   @override
+  String get phoneScreenOff => 'Tắt màn hình điện thoại';
+
+  @override
   String get soundTitle => 'Âm thanh';
 
   @override

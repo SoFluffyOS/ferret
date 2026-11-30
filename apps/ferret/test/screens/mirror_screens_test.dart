@@ -327,6 +327,14 @@ final _screens = <_Screen>[
     after: (tester, rig) => _tap(tester, _tool(LucideIcons.ellipsis)),
   ),
   _Screen(
+    'mirror_09_more_phone_screen_off',
+    before: (rig) async {
+      await rig.streamOverCable();
+      rig.viewModel.setPhoneScreenOff(true);
+    },
+    after: (tester, rig) => _tap(tester, _tool(LucideIcons.ellipsis)),
+  ),
+  _Screen(
     'mirror_10_quality',
     before: (rig) => rig.streamOverCable(),
     after: (tester, rig) async {

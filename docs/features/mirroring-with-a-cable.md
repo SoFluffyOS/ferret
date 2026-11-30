@@ -71,6 +71,14 @@ The toolbar has **Back**, **Home**, **Recents**, **Rotate** and **Keyboard**. Vo
 
 Accents and emoji just work. Ferret passes them through the phone's clipboard.
 
+## 🌑 Keep the phone's screen dark
+
+Controlling the phone from the computer, its own screen doesn't need to be on. Click **•••**, then **Phone screen off**. The phone's screen goes dark, and the picture, the mouse and the keyboard keep working. It saves battery, and nobody near the phone sees what you do.
+
+Click **Phone screen off** again to turn it back on. It also comes back on by itself when you click **Stop** or pull the cable.
+
+Over Wi-Fi this isn't there: Android doesn't let an app turn its screen off and keep showing it.
+
 ## 🔀 Paired AND plugged in
 
 A phone with Ferret on it that is also plugged in still goes over Wi-Fi first. That way the phone asks you, like always.

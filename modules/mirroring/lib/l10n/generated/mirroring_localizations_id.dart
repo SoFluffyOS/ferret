@@ -810,6 +810,9 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String get keepToolbar => 'Biarkan bilah alat tetap terlihat';
 
   @override
+  String get phoneScreenOff => 'Layar ponsel mati';
+
+  @override
   String get soundTitle => 'Suara';
 
   @override

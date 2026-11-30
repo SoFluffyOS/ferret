@@ -111,6 +111,11 @@ void main() {
       );
     });
 
+    test('set display power', () {
+      expect(ControlMessage.setDisplayPower(on: false), hex('0a 00'));
+      expect(ControlMessage.setDisplayPower(on: true), hex('0a 01'));
+    });
+
     test('set clipboard', () {
       final message = ControlMessage.setClipboard(
         'hello, world!',

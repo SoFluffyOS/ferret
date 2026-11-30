@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 🌑 **Phone screen off**: showing a phone over a cable, pick **Phone screen off** behind **•••**. The phone's screen goes dark while you keep seeing and controlling it on the computer. It comes back on when you stop.
+
 ### Fixed
 
 - 🔄 **Updating from About on Android**: **Install** in **Settings → About** shows each step there, and asks for **Install unknown apps** before it downloads.

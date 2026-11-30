@@ -1146,6 +1146,12 @@ abstract class MirroringLocalizations {
   /// **'Keep toolbar visible'**
   String get keepToolbar;
 
+  /// A checked row in the More menu while a phone is shown over a cable: turns the phone's own screen off, while the picture and control on the computer go on
+  ///
+  /// In en, this message translates to:
+  /// **'Phone screen off'**
+  String get phoneScreenOff;
+
   /// Heading of the panel that picks where a shown phone's sound plays, and a row in the toolbar's More menu
   ///
   /// In en, this message translates to:

@@ -810,6 +810,9 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   String get keepToolbar => 'Не скрывать панель';
 
   @override
+  String get phoneScreenOff => 'Экран телефона выключен';
+
+  @override
   String get soundTitle => 'Звук';
 
   @override

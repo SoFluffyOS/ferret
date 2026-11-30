@@ -803,6 +803,9 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get keepToolbar => 'แสดงแถบเครื่องมือค้างไว้';
 
   @override
+  String get phoneScreenOff => 'ปิดหน้าจอโทรศัพท์';
+
+  @override
   String get soundTitle => 'เสียง';
 
   @override

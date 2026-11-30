@@ -814,6 +814,9 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   String get keepToolbar => 'Mantieni visibile la barra degli strumenti';
 
   @override
+  String get phoneScreenOff => 'Schermo del telefono spento';
+
+  @override
   String get soundTitle => 'Audio';
 
   @override
