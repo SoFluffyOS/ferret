@@ -196,4 +196,14 @@ class UpdatesLocalizationsEs extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret no puede reemplazarse en esa carpeta sin un administrador, así que la actualización ya comprobada está abierta en el Finder.';
+
+  @override
+  String get openPlayStore => 'Abrir Play Store';
+
+  @override
+  String get openPlayStoreTooltip => 'Actualizar Ferret en Play Store';
+
+  @override
+  String get playStoreInstall =>
+      'Actualízalo desde Google Play. Puede tardar un día en aparecer allí.';
 }

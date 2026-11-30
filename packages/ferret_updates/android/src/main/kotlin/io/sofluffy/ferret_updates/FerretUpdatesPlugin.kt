@@ -1,6 +1,7 @@
 package io.sofluffy.ferret_updates
 
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -37,6 +38,10 @@ class FerretUpdatesPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         when (call.method) {
             "installerPackage" -> result.success(installerPackage())
             "canInstall" -> result.success(canInstall())
+            "openStore" -> {
+                openStore()
+                result.success(null)
+            }
             "openPermissionSettings" -> {
                 openPermissionSettings()
                 result.success(null)
@@ -86,6 +91,22 @@ class FerretUpdatesPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             Intent(Settings.ACTION_SECURITY_SETTINGS)
         }
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Ferret's page in the Play Store app, or on the web where there is none. */
+    private fun openStore() {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
+            .setPackage(PLAY_STORE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(market)
+        } catch (error: ActivityNotFoundException) {
+            val web = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}"),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(web)
+        }
     }
 
     private fun install(apk: File) {
@@ -155,6 +176,7 @@ class FerretUpdatesPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     companion object {
+        private const val PLAY_STORE = "com.android.vending"
         private const val STATUS_ACTION = "io.sofluffy.ferret_updates.INSTALL_STATUS"
     }
 }

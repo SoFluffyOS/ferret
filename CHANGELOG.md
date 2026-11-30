@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- 🤖 **Updates from Google Play**: Ferret installed from Google Play tells you when a new version is out, and **Open Play Store** takes you there to update.
+
+### Changed
+
+- 🔄 **Updates in About show every step**: tap **Install** in **Settings → About** and the download, Android's **Install unknown apps** switch and its **Update** prompt show right there, not only on Home. Android asks for the switch before the download now, and a refused update says so.
+
 ## [0.3.0] - 2026-11-29
 
 ### Fixed

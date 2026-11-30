@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ferret_updates/src/update_installer.dart';
@@ -14,6 +15,44 @@ class AndroidUpdateInstaller implements UpdateInstaller {
   const AndroidUpdateInstaller();
 
   static const _channel = MethodChannel('io.sofluffy.ferret_updates');
+
+  /// PackageInstaller's statuses that [results] tells apart.
+  static const _statusSuccess = 0;
+  static const _statusAborted = 3;
+
+  static final _results = StreamController<SystemInstallResult>.broadcast(
+    onListen: () => _channel.setMethodCallHandler(_onCall),
+  );
+
+  /// How each install handed to Android ended: installed (Android restarts
+  /// Ferret, so this rarely arrives), cancelled in Android's prompt, or
+  /// refused, such as an APK signed with another key.
+  static Stream<SystemInstallResult> get results => _results.stream;
+
+  static Future<void> _onCall(MethodCall call) async {
+    if (call.method != 'installStatus') {
+      return;
+    }
+
+    final status = switch (call.arguments) {
+      {'status': final int value} => value,
+      _ => -1,
+    };
+    _results.add(switch (status) {
+      _statusSuccess => .installed,
+      _statusAborted => .cancelled,
+      _ => .failed,
+    });
+  }
+
+  /// Opens Ferret's page in the Play Store app, or on the web without it.
+  static Future<void> openStore() async {
+    try {
+      await _channel.invokeMethod<void>('openStore');
+    } on MissingPluginException {
+      return;
+    }
+  }
 
   /// The package that installed Ferret, such as `com.android.vending`, or
   /// null for a file opened by hand or `adb`.

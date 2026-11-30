@@ -51,5 +51,8 @@
   "showPrompt": "確認画面を表示",
   "showPromptTooltip": "Android のインストール確認画面をもう一度表示します",
   "dragTitle": "Ferret をApplicationsにドラッグ",
-  "dragBody": "管理者権限がないと、Ferret はそのフォルダ内の自分自身を置き換えられません。確認済みのアップデートを Finder で開きました。"
+  "dragBody": "管理者権限がないと、Ferret はそのフォルダ内の自分自身を置き換えられません。確認済みのアップデートを Finder で開きました。",
+  "openPlayStore": "Play ストアを開く",
+  "openPlayStoreTooltip": "Play ストアで Ferret を更新します",
+  "playStoreInstall": "Google Play から更新してください。表示されるまで 1 日ほどかかることがあります。"
 }

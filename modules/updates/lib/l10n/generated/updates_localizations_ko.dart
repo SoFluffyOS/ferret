@@ -185,4 +185,14 @@ class UpdatesLocalizationsKo extends UpdatesLocalizations {
   @override
   String get dragBody =>
       '관리자 권한 없이는 Ferret이 그 폴더에서 자기 자신을 바꿀 수 없어서, 확인을 마친 업데이트를 Finder에서 열어 두었어요.';
+
+  @override
+  String get openPlayStore => 'Play 스토어 열기';
+
+  @override
+  String get openPlayStoreTooltip => 'Play 스토어에서 Ferret 업데이트';
+
+  @override
+  String get playStoreInstall =>
+      'Google Play에서 업데이트하세요. 표시되기까지 하루 정도 걸릴 수 있습니다.';
 }

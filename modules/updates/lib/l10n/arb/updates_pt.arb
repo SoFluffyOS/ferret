@@ -51,5 +51,8 @@
   "showPrompt": "Mostrar janela",
   "showPromptTooltip": "Mostrar a janela de instalação do Android de novo",
   "dragTitle": "Arraste o Ferret para Aplicativos",
-  "dragBody": "O Ferret não consegue se substituir nessa pasta sem um administrador, então a atualização verificada está aberta no Finder."
+  "dragBody": "O Ferret não consegue se substituir nessa pasta sem um administrador, então a atualização verificada está aberta no Finder.",
+  "openPlayStore": "Abrir Play Store",
+  "openPlayStoreTooltip": "Atualizar o Ferret na Play Store",
+  "playStoreInstall": "Atualize pelo Google Play. Pode levar um dia para aparecer lá."
 }

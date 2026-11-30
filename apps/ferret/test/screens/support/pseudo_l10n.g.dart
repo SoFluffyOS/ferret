@@ -101,6 +101,8 @@ class PseudoActionsLocalizations extends ActionsLocalizationsEn {
   @override
   String get dontAllow => pseudo(super.dontAllow);
   @override
+  String get actionLock => pseudo(super.actionLock);
+  @override
   String get actionSleep => pseudo(super.actionSleep);
   @override
   String get actionRestart => pseudo(super.actionRestart);
@@ -300,6 +302,9 @@ class PseudoActionsLocalizations extends ActionsLocalizationsEn {
   String editCommandHelp(int seconds) => pseudo(super.editCommandHelp(seconds));
   @override
   String summaryOwn(int count) => pseudo(super.summaryOwn(count));
+  @override
+  String permissionLock(String computer) =>
+      pseudo(super.permissionLock(computer));
   @override
   String permissionSleep(String computer) =>
       pseudo(super.permissionSleep(computer));
@@ -1367,6 +1372,10 @@ class PseudoHandoffLocalizations extends HandoffLocalizationsEn {
   @override
   String get settingsHistoryClear => pseudo(super.settingsHistoryClear);
   @override
+  String get copy => pseudo(super.copy);
+  @override
+  String get copied => pseudo(super.copied);
+  @override
   String continueFrom(String title, String device) =>
       pseudo(super.continueFrom(title, device));
   @override
@@ -1419,6 +1428,26 @@ class PseudoHandoffLocalizations extends HandoffLocalizationsEn {
   @override
   String continueUntitledFrom(String device) =>
       pseudo(super.continueUntitledFrom(device));
+  @override
+  String healthLastOpenFailed(String name) =>
+      pseudo(super.healthLastOpenFailed(name));
+  @override
+  String healthLastOpenFailedHelp(String name) =>
+      pseudo(super.healthLastOpenFailedHelp(name));
+  @override
+  String activityReceived(String device) =>
+      pseudo(super.activityReceived(device));
+  @override
+  String activityReceivedNotOpened(String device) =>
+      pseudo(super.activityReceivedNotOpened(device));
+  @override
+  String activitySent(String device) => pseudo(super.activitySent(device));
+  @override
+  String activitySentNotOpened(String device) =>
+      pseudo(super.activitySentNotOpened(device));
+  @override
+  String noticeOpenFailedTitle(String title) =>
+      pseudo(super.noticeOpenFailedTitle(title));
 }
 
 class PseudoIphoneLocalizations extends IphoneLocalizationsEn {
@@ -3951,6 +3980,8 @@ class PseudoScriptingLocalizations extends ScriptingLocalizationsEn {
   @override
   String get checkAgain => pseudo(super.checkAgain);
   @override
+  String get failurePaused => pseudo(super.failurePaused);
+  @override
   String get failureOther => pseudo(super.failureOther);
   @override
   String noticeTitle(String title, String device) =>
@@ -3967,6 +3998,9 @@ class PseudoScriptingLocalizations extends ScriptingLocalizationsEn {
   @override
   String failureTitle(String source) => pseudo(super.failureTitle(source));
   @override
+  String failureWidgetTitle(String device) =>
+      pseudo(super.failureWidgetTitle(device));
+  @override
   String failureNotConnected(String device) =>
       pseudo(super.failureNotConnected(device));
   @override
@@ -3981,6 +4015,16 @@ class PseudoScriptingLocalizations extends ScriptingLocalizationsEn {
   @override
   String failureUnknownAction(String device) =>
       pseudo(super.failureUnknownAction(device));
+  @override
+  String failureNothingPlaying(String device) =>
+      pseudo(super.failureNothingPlaying(device));
+  @override
+  String failureLockOff(String device) => pseudo(super.failureLockOff(device));
+  @override
+  String failureBusy(String device) => pseudo(super.failureBusy(device));
+  @override
+  String failureNotSupported(String device) =>
+      pseudo(super.failureNotSupported(device));
 }
 
 class PseudoShellLocalizations extends ShellLocalizationsEn {
@@ -4737,6 +4781,8 @@ class PseudoShellLocalizations extends ShellLocalizationsEn {
   @override
   String get movedDismiss => pseudo(super.movedDismiss);
   @override
+  String get doctorWsl => pseudo(super.doctorWsl);
+  @override
   String deviceStatusSpoken(String device, String status) =>
       pseudo(super.deviceStatusSpoken(device, status));
   @override
@@ -5157,6 +5203,15 @@ class PseudoShellLocalizations extends ShellLocalizationsEn {
   String movedTitle(String here) => pseudo(super.movedTitle(here));
   @override
   String movedBody(String names) => pseudo(super.movedBody(names));
+  @override
+  String deviceAttentionReason(String feature, String reason) =>
+      pseudo(super.deviceAttentionReason(feature, reason));
+  @override
+  String deviceWithKind(String name, String kind) =>
+      pseudo(super.deviceWithKind(name, kind));
+  @override
+  String promptSameName(String here, String name) =>
+      pseudo(super.promptSameName(here, name));
 }
 
 class PseudoUpdatesLocalizations extends UpdatesLocalizationsEn {
@@ -5246,6 +5301,12 @@ class PseudoUpdatesLocalizations extends UpdatesLocalizationsEn {
   String get dragTitle => pseudo(super.dragTitle);
   @override
   String get dragBody => pseudo(super.dragBody);
+  @override
+  String get openPlayStore => pseudo(super.openPlayStore);
+  @override
+  String get openPlayStoreTooltip => pseudo(super.openPlayStoreTooltip);
+  @override
+  String get playStoreInstall => pseudo(super.playStoreInstall);
   @override
   String upToDate(String version) => pseudo(super.upToDate(version));
   @override

@@ -195,4 +195,14 @@ class UpdatesLocalizationsTr extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret, yönetici olmadan o klasörde kendini değiştiremiyor; bu yüzden denetlenmiş güncelleme Finder’da açık.';
+
+  @override
+  String get openPlayStore => 'Play Store\'u aç';
+
+  @override
+  String get openPlayStoreTooltip => 'Ferret\'i Play Store\'da güncelle';
+
+  @override
+  String get playStoreInstall =>
+      'Google Play\'den güncelleyin. Orada görünmesi bir gün sürebilir.';
 }

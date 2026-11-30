@@ -243,5 +243,17 @@
   "dragBody": "Ferret can't replace itself in that folder without an administrator, so the checked update is open in Finder.",
   "@dragBody": {
     "description": "Why the DMG opened."
+  },
+  "openPlayStore": "Open Play Store",
+  "openPlayStoreTooltip": "Update Ferret in the Play Store",
+  "playStoreInstall": "Update it from Google Play. It can take a day to show up there.",
+  "@openPlayStore": {
+    "description": "Button: open Ferret's page in the Play Store to update it."
+  },
+  "@openPlayStoreTooltip": {
+    "description": "Tooltip of Open Play Store."
+  },
+  "@playStoreInstall": {
+    "description": "Card line where Google Play installed Ferret and updates it."
   }
 }

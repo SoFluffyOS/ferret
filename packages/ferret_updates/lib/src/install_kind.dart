@@ -18,6 +18,10 @@ enum InstallKind {
   /// The APK from GitHub on Android: handed to Android's installer.
   androidApk,
 
+  /// Ferret from Google Play: Play updates it, and the update line opens
+  /// Ferret's page in the Play Store.
+  playStore,
+
   /// A .deb, Flatpak or Snap: the system's package manager updates it.
   packageManager,
 
@@ -25,23 +29,25 @@ enum InstallKind {
   /// unpacked folder: an update only links to the download page.
   manual,
 
-  /// An app store updates it (App Store, Play, F-Droid, Microsoft Store),
-  /// so Ferret never checks.
+  /// An app store updates it (App Store, F-Droid, Microsoft Store), so
+  /// Ferret never checks.
   store;
 
   /// Whether Ferret can install an update itself.
   bool get installsItself => switch (this) {
     macApp || windowsSetup || linuxAppImage || androidApk => true,
-    packageManager || manual || store => false,
+    playStore || packageManager || manual || store => false,
   };
 
   /// Whether Ferret looks for updates at all.
   bool get checks => this != store;
 
-  /// The stores that update an Android app themselves, by installer
+  /// Google Play's installer package name.
+  static const googlePlay = 'com.android.vending';
+
+  /// The other stores that update an Android app themselves, by installer
   /// package name.
   static const androidStores = {
-    'com.android.vending',
     'org.fdroid.fdroid',
     'org.fdroid.basic',
     'com.aurora.store',
@@ -54,7 +60,8 @@ enum InstallKind {
   /// Works out this copy's kind. [androidInstaller] is the package that
   /// installed Ferret on Android (null for a file or `adb`). [storeBuild]
   /// is true for a build made for a store, such as Google Play's: the
-  /// store updates it, however it was installed.
+  /// store updates it, however it was installed. On Android that store is
+  /// Google Play.
   static Future<InstallKind> detect({
     required String operatingSystem,
     required String executable,
@@ -64,6 +71,11 @@ enum InstallKind {
     bool storeBuild = false,
     Future<bool> Function(String path)? exists,
   }) async {
+    if (operatingSystem == 'android' &&
+        (storeBuild || androidInstaller == googlePlay)) {
+      return playStore;
+    }
+
     if (storeBuild) {
       return store;
     }

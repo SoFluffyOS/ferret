@@ -122,11 +122,9 @@ abstract final class UpdateActivity {
           true => l10n.ready(version),
           false => l10n.readyOut(version),
         },
-        detail: switch (viewModel.kind) {
-          .packageManager => '$current · ${l10n.packageManager}',
-          _ when !viewModel.kind.installsItself =>
-            '$current · ${l10n.manualInstall}',
-          _ => current,
+        detail: switch (outDetail(l10n, viewModel)) {
+          final detail? => '$current · $detail',
+          null => current,
         },
         needsYou: true,
         onDismiss: later,
@@ -138,8 +136,14 @@ abstract final class UpdateActivity {
               primary: true,
               onPressed: () => unawaited(viewModel.install()),
             ),
-          if (!viewModel.kind.installsItself &&
-              viewModel.kind != .packageManager)
+          if (viewModel.kind == .playStore)
+            ActivityAction(
+              label: l10n.openPlayStore,
+              tooltip: l10n.openPlayStoreTooltip,
+              primary: true,
+              onPressed: onDownloadPage,
+            ),
+          if (viewModel.kind == .manual)
             ActivityAction(
               label: l10n.downloadPage,
               tooltip: l10n.downloadPageTooltip,
@@ -151,6 +155,18 @@ abstract final class UpdateActivity {
       ),
     };
   }
+
+  /// How a release Ferret doesn't install itself gets here, or null where
+  /// Ferret installs it.
+  static String? outDetail(
+    UpdatesLocalizations l10n,
+    UpdatesViewModel viewModel,
+  ) => switch (viewModel.kind) {
+    .playStore => l10n.playStoreInstall,
+    .packageManager => l10n.packageManager,
+    _ when !viewModel.kind.installsItself => l10n.manualInstall,
+    _ => null,
+  };
 
   /// What the download or install is doing right now.
   static String progressText(

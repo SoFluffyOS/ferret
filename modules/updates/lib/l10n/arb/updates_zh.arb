@@ -51,5 +51,8 @@
   "showPrompt": "显示提示",
   "showPromptTooltip": "再次显示 Android 的安装提示",
   "dragTitle": "把 Ferret 拖动到“应用程序”",
-  "dragBody": "没有管理员权限，Ferret 无法替换那个文件夹里的自己，所以已在访达中打开检查过的更新。"
+  "dragBody": "没有管理员权限，Ferret 无法替换那个文件夹里的自己，所以已在访达中打开检查过的更新。",
+  "openPlayStore": "打开 Play 商店",
+  "openPlayStoreTooltip": "在 Play 商店更新 Ferret",
+  "playStoreInstall": "请通过 Google Play 更新。可能要一天后才会在那里出现。"
 }

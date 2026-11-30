@@ -194,4 +194,14 @@ class UpdatesLocalizationsRu extends UpdatesLocalizations {
   @override
   String get dragBody =>
       'Ferret не может заменить себя в этой папке без прав администратора, поэтому проверенное обновление открыто в Finder.';
+
+  @override
+  String get openPlayStore => 'Открыть Play Маркет';
+
+  @override
+  String get openPlayStoreTooltip => 'Обновить Ferret в Play Маркете';
+
+  @override
+  String get playStoreInstall =>
+      'Обновите его через Google Play. Там оно может появиться через день.';
 }

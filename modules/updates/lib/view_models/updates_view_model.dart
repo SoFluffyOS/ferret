@@ -187,6 +187,12 @@ class UpdatesViewModel extends ChangeNotifier {
       return;
     }
 
+    if (platform.installer case final AndroidUpdateInstaller android
+        when !await android.canInstall()) {
+      _set(.needsPermission);
+      return;
+    }
+
     final cancel = Completer<void>();
     _cancel = cancel;
     _progress = 0;
@@ -244,6 +250,24 @@ class UpdatesViewModel extends ChangeNotifier {
     }
   }
 
+  /// How Android's install ended. Cancelled in its prompt, the line stays
+  /// with Show prompt; refused, it says the update wasn't installed.
+  void systemFinished(SystemInstallResult result) {
+    if (_phase != .handedToSystem) {
+      return;
+    }
+
+    switch (result) {
+      case .installed:
+        _set(.restarting);
+      case .cancelled:
+        _publish();
+      case .failed:
+        _verified = null;
+        _set(.failed, problem: .installFailed);
+    }
+  }
+
   /// Stops the download.
   void cancel() {
     if (_cancel case final cancel? when !cancel.isCompleted) {
@@ -283,8 +307,8 @@ class UpdatesViewModel extends ChangeNotifier {
     }
   }
 
-  /// Back from Android's settings: goes on with the checked file once
-  /// Ferret may install it.
+  /// Back from Android's settings: goes on, downloading first when it
+  /// hadn't yet, once Ferret may install it.
   Future<void> onResumed() async {
     if (_phase != .needsPermission) {
       return;

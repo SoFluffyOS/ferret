@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret_updates/ferret_updates.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -23,9 +24,13 @@ class UpdatesFeatureUi extends FeatureUi {
     Future<UpdatePlatform> Function()? platform,
     UpdatesViewModel? viewModel,
     Future<bool> Function(Uri url)? openLink,
+    Future<void> Function()? openStore,
+    Stream<SystemInstallResult>? systemResults,
   }) : feature = feature ?? UpdatesFeature(),
        _platform = platform ?? UpdatePlatform.detect,
-       _openLink = openLink ?? _launch {
+       _openLink = openLink ?? _launch,
+       _openStore = openStore ?? AndroidUpdateInstaller.openStore,
+       _systemResults = systemResults {
     if (viewModel != null) {
       _use(viewModel);
     }
@@ -41,6 +46,9 @@ class UpdatesFeatureUi extends FeatureUi {
 
   final Future<UpdatePlatform> Function() _platform;
   final Future<bool> Function(Uri url) _openLink;
+  final Future<void> Function() _openStore;
+  final Stream<SystemInstallResult>? _systemResults;
+  StreamSubscription<SystemInstallResult>? _results;
   final _changes = _Changes();
   UpdatesViewModel? _viewModel;
   Timer? _first;
@@ -93,6 +101,12 @@ class UpdatesFeatureUi extends FeatureUi {
         },
       ),
     );
+    final results = switch (platform.installer) {
+      AndroidUpdateInstaller() =>
+        _systemResults ?? AndroidUpdateInstaller.results,
+      _ => _systemResults,
+    };
+    _results = results?.listen((result) => _viewModel?.systemFinished(result));
     void checkIfDue() => unawaited(
       _viewModel?.checkIfDue(paused: !context.engine.isRunning),
     );
@@ -137,6 +151,7 @@ class UpdatesFeatureUi extends FeatureUi {
       value: viewModel,
       child: UpdateAboutFrame(
         onWhatsNew: () => unawaited(_showWhatsNew(feature)),
+        onDownloadPage: () => unawaited(_openPage()),
       ),
     );
   }
@@ -152,9 +167,17 @@ class UpdatesFeatureUi extends FeatureUi {
   }
 
   Future<void> _openPage() async {
-    if (_viewModel case final viewModel?) {
-      await _openLink(viewModel.downloadPage);
+    final viewModel = _viewModel;
+    if (viewModel == null) {
+      return;
     }
+
+    if (viewModel.kind == .playStore) {
+      await _openStore();
+      return;
+    }
+
+    await _openLink(viewModel.downloadPage);
   }
 
   void _use(UpdatesViewModel viewModel) {
@@ -170,6 +193,7 @@ class UpdatesFeatureUi extends FeatureUi {
     _first?.cancel();
     _ticker?.cancel();
     _lifecycle?.dispose();
+    unawaited(_results?.cancel());
     _viewModel?.dispose();
     _changes.dispose();
   }

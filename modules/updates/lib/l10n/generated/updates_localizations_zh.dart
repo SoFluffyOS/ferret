@@ -177,6 +177,15 @@ class UpdatesLocalizationsZh extends UpdatesLocalizations {
 
   @override
   String get dragBody => '没有管理员权限，Ferret 无法替换那个文件夹里的自己，所以已在访达中打开检查过的更新。';
+
+  @override
+  String get openPlayStore => '打开 Play 商店';
+
+  @override
+  String get openPlayStoreTooltip => '在 Play 商店更新 Ferret';
+
+  @override
+  String get playStoreInstall => '请通过 Google Play 更新。可能要一天后才会在那里出现。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -351,4 +360,13 @@ class UpdatesLocalizationsZhHant extends UpdatesLocalizationsZh {
 
   @override
   String get dragBody => 'Ferret 沒有管理員權限，無法取代那個資料夾中的自己，所以已在 Finder 中開啟檢查過的更新。';
+
+  @override
+  String get openPlayStore => '開啟 Play 商店';
+
+  @override
+  String get openPlayStoreTooltip => '在 Play 商店更新 Ferret';
+
+  @override
+  String get playStoreInstall => '請透過 Google Play 更新。可能要一天後才會在那裡出現。';
 }
