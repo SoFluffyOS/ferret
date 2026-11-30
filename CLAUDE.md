@@ -67,3 +67,12 @@ Dependencies point one way: `apps` → `modules` → `packages`. Packages never 
 - The rules in CONVENTIONS.md hold (no `!`, no `else`, no ternary, braces on every `if`, barrels, no redundant comments)
 - A user-facing feature has its page in `docs` and a line in `CHANGELOG.md` under `## [Unreleased]`
 - One logical change per commit, Gitmoji message
+
+## Pull requests that touch the UI
+
+Show **Before** and **After** screenshots of every screen and state the change touches; a new screen shows After only.
+
+1. Add the states to its `apps/ferret/test/screens/*_screens_test.dart` (the moment after a tap, not only the first frame).
+2. After: run that test on the branch. Before: run it on `main` in a `git worktree` (`git submodule update --init`, then `pub get`), with the same states added there only, never committed.
+3. Crop both to the part that changed and put them side by side, labelled Before and After, in `temp/pr-<number>/` (gitignored). Phone light is the minimum; add dark or the computer size where they differ.
+4. GitHub's API can't attach images: give the person the folder, and leave a **Screenshots** section in the PR description for them to drag the images into. Never commit screenshots or push them to a branch.
