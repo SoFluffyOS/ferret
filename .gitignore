@@ -35,3 +35,7 @@ extensions/browser/packages/
 
 # Local notes and research, never committed
 temp/
+
+# Written by flutter on every Linux and Windows build
+**/linux/flutter/generated_*
+**/windows/flutter/generated_*
