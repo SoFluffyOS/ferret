@@ -42,6 +42,7 @@
   "statusReceived": "Сохранено ✓ · с {device}",
   "statusTextReceived": "С {device}",
   "statusCancelled": "Отменено",
+  "statusDeclined": "Отклонено",
   "failureDeclined": "{device}: отклонено.",
   "failureTimedOut": "Нет ответа от {device}: время вышло.",
   "failureDisconnected": "{device} не в сети. Передача продолжится, когда {device} снова появится.",

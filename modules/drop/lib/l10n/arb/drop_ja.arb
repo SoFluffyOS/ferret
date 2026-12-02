@@ -42,6 +42,7 @@
   "statusReceived": "保存しました ✓ · {device}から",
   "statusTextReceived": "{device}から",
   "statusCancelled": "キャンセルしました",
+  "statusDeclined": "拒否しました",
   "failureDeclined": "{device}が拒否しました。",
   "failureTimedOut": "{device}から時間内に応答がありませんでした。",
   "failureDisconnected": "{device}がオフラインになりました。{device}が戻ると再開します。",

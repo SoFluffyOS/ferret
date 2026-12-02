@@ -42,6 +42,7 @@
   "statusReceived": "已儲存 ✓ · 來自「{device}」",
   "statusTextReceived": "來自「{device}」",
   "statusCancelled": "已取消",
+  "statusDeclined": "已拒絕",
   "failureDeclined": "「{device}」拒絕了。",
   "failureTimedOut": "「{device}」沒有及時回應。",
   "failureDisconnected": "「{device}」已離線。它回來後會繼續。",

@@ -12,6 +12,7 @@
 
 - 🔁 **Reconnecting after a restart**: when a restarted device and the other one dialed each other at the same moment, both connections could drop, and they stayed apart until the next try. Now both ends keep the same one.
 - 🏠 **Networks Ferret learned**: a network where Ferret just met one of your devices is saved before it quits, so it still counts as known next time.
+- 🙅 **Declining a file**: Activity says **Declined** when you turn an offer down, instead of naming the device that sent it as the one that said no.
 - 🌐 **Anywherelan**: **Also reach over your VPN** now finds your Anywherelan address, and your ZeroTier address on Windows. **Fix connection** no longer mistakes them for your home network.
 - 🔄 **Updating from About on Android**: **Install** in **Settings → About** shows each step there, and asks for **Install unknown apps** before it downloads.
 

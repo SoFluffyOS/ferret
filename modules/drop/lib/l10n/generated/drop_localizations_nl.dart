@@ -184,6 +184,9 @@ class DropLocalizationsNl extends DropLocalizations {
   String get statusCancelled => 'Geannuleerd';
 
   @override
+  String get statusDeclined => 'Geweigerd';
+
+  @override
   String failureDeclined(String device) {
     return '$device heeft geweigerd.';
   }

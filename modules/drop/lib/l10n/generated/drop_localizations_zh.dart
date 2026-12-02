@@ -181,6 +181,9 @@ class DropLocalizationsZh extends DropLocalizations {
   String get statusCancelled => '已取消';
 
   @override
+  String get statusDeclined => '已拒绝';
+
+  @override
   String failureDeclined(String device) {
     return '$device 拒绝了。';
   }
@@ -983,6 +986,9 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String get statusCancelled => '已取消';
+
+  @override
+  String get statusDeclined => '已拒絕';
 
   @override
   String failureDeclined(String device) {

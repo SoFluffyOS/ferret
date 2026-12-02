@@ -183,6 +183,9 @@ class DropLocalizationsTr extends DropLocalizations {
   String get statusCancelled => 'Vazgeçildi';
 
   @override
+  String get statusDeclined => 'Reddedildi';
+
+  @override
   String failureDeclined(String device) {
     return '$device reddetti.';
   }
