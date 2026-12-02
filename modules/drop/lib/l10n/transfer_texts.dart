@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:drop/l10n/generated/drop_localizations.dart';
 import 'package:drop/models/models.dart';
+import 'package:drop/services/localsend/localsend.dart' show LocalSendIds;
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:interop_localsend/interop_localsend.dart' show Fingerprints;
@@ -191,7 +192,12 @@ class TransferTexts {
       TransferFailure.pinRequired => l10n.failurePinRequired(device),
       TransferFailure.tooManyAttempts => l10n.failureTooManyAttempts(device),
       TransferFailure.busy => l10n.failureBusy(device),
-      TransferFailure.unreachable => l10n.failureUnreachable(device),
+      TransferFailure.unreachable => switch (LocalSendIds.isLocalSend(
+        transfer.deviceId,
+      )) {
+        true => l10n.failureUnreachable(device),
+        false => l10n.failureNotConnected(device),
+      },
       TransferFailure.untrusted => l10n.failureUntrusted(device),
       TransferFailure.connectionLost => l10n.failureConnectionLost(device),
       TransferFailure.protocol || null => switch (transfer.isQuickShare) {

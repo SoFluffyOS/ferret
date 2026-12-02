@@ -100,9 +100,12 @@ class DropFeature extends Feature {
   /// Sharing once with Ferret devices that aren't paired, where the
   /// engine offers it.
   GuestHost? get _guests => switch (host) {
-    final GuestHost guests => guests,
+    final GuestHost guests when guests.offersGuests => guests,
     _ => null,
   };
+
+  /// Whether a Ferret device that isn't paired could be let in here.
+  bool get takesGuests => _guests != null;
 
   /// The session with [deviceId]: a paired device's, or a guest's.
   Session? _sessionFor(String deviceId) =>
@@ -175,6 +178,7 @@ class DropFeature extends Feature {
       deviceName: _deviceName,
       autoAccept: () => autoAccept,
     );
+    _guestArrivals = registry.updates.listen(_onGuestArrival);
     _tickets = UploadTickets(
       featureId: featureId,
       localSend: () => localSend,
@@ -195,8 +199,12 @@ class DropFeature extends Feature {
   /// back to the front, where [LocalSendOptions.pausesInBackground].
   AppLifecycleListener? _lifecycle;
 
+  StreamSubscription<Transfer>? _guestArrivals;
+
   @override
   Future<void> stop() async {
+    await _guestArrivals?.cancel();
+    _guestArrivals = null;
     backgroundUploads?.detach();
     backgroundUploads = null;
     _lifecycle?.dispose();
@@ -234,41 +242,89 @@ class DropFeature extends Feature {
       outgoing.files,
       temporary: temporary,
       skipped: outgoing.skipped,
+      failure: guest.failure,
     );
-    if (guest != null) {
-      _closeAfter(transfer, guest);
+    if (guest.session case final session?) {
+      _endWithTransfer(session, transfer.id);
     }
 
     return transfer;
   }
 
   /// Opens a guest session first when [deviceId] is a Ferret device that
-  /// isn't paired and takes guests. Null for a paired device, or when the
-  /// guest session couldn't open; the transfer then says it isn't
-  /// connected.
-  Future<Session?> _reachGuest(String deviceId) async {
+  /// isn't paired and takes guests. Neither for a paired device. When the
+  /// guest session couldn't open, [failure] says why, and the transfer
+  /// ends with it at once: nothing comes back to resume it.
+  Future<({Session? session, TransferFailure? failure})> _reachGuest(
+    String deviceId,
+  ) async {
     final guests = _guests;
     if (guests == null || !_isGuestTarget(deviceId)) {
-      return null;
+      return (session: null, failure: null);
     }
 
     try {
-      return await guests.visitAsGuest(deviceId);
+      return (session: await guests.visitAsGuest(deviceId), failure: null);
     } on GuestFailure catch (failure) {
       printWarning('Could not share with $deviceId as a guest', failure);
-      return null;
+      return (session: null, failure: _guestFailure(failure.reason));
     }
   }
 
-  /// A guest shares once: its session ends with the transfer.
-  void _closeAfter(Transfer transfer, Session session) {
+  static TransferFailure _guestFailure(GuestFailureReason reason) =>
+      switch (reason) {
+        .unreachable => .unreachable,
+        .refused => .busy,
+        .timedOut => .timedOut,
+        .wrongDevice || .protocol => .protocol,
+      };
+
+  /// The transfers each guest session carries. A guest shares once, so
+  /// the session ends after the last of them.
+  final Map<Session, Set<String>> _guestTransfers = {};
+
+  /// How long the side whose transfers ended waits for the other side to
+  /// close the guest session first, so the last bytes or the answer
+  /// settle there before the connection goes.
+  static const guestCloseGrace = Duration(seconds: 5);
+
+  void _endWithTransfer(Session session, String transferId) {
+    final carried = _guestTransfers.putIfAbsent(session, () => {})
+      ..add(transferId);
     late final StreamSubscription<Transfer> watch;
     watch = registry.updates
-        .where((update) => update.id == transfer.id && !update.status.isActive)
+        .where((update) => update.id == transferId && !update.status.isActive)
         .listen((_) {
           unawaited(watch.cancel());
-          unawaited(session.close());
+          carried.remove(transferId);
+          if (carried.isNotEmpty) {
+            return;
+          }
+
+          _guestTransfers.remove(session);
+          unawaited(_closeGuest(session));
         });
+  }
+
+  Future<void> _closeGuest(Session session) async {
+    await session.closed.timeout(guestCloseGrace, onTimeout: () {});
+    await session.close();
+  }
+
+  /// A transfer a guest brought here ends its session too, once it and
+  /// any other on that session are over.
+  void _onGuestArrival(Transfer transfer) {
+    if (transfer.isOutgoing || !transfer.isGuest || !transfer.status.isActive) {
+      return;
+    }
+
+    final session = _guests?.guestSessionFor(transfer.deviceId);
+    if (session == null ||
+        (_guestTransfers[session]?.contains(transfer.id) ?? false)) {
+      return;
+    }
+
+    _endWithTransfer(session, transfer.id);
   }
 
   /// Asks the paired computer [deviceId] to take the files at [paths] over
@@ -334,9 +390,13 @@ class DropFeature extends Feature {
   /// waits for a yes there like files do.
   Future<Transfer> sendTextToGuest(String deviceId, String text) async {
     final guest = await _reachGuest(deviceId);
-    final transfer = _sender.sendText(deviceId, text);
-    if (guest != null) {
-      _closeAfter(transfer, guest);
+    final transfer = _sender.sendText(
+      deviceId,
+      text,
+      failure: guest.failure,
+    );
+    if (guest.session case final session?) {
+      _endWithTransfer(session, transfer.id);
     }
 
     return transfer;
