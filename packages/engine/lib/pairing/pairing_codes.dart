@@ -84,9 +84,35 @@ abstract final class PairingCodes {
     List<int> handshakeHash, {
     required List<int> requesterNonce,
     required List<int> answererNonce,
+  }) => _sixDigits(
+    'ferret-compare',
+    handshakeHash,
+    requesterNonce: requesterNonce,
+    answererNonce: answererNonce,
+  );
+
+  /// Six digits both screens show when a device that isn't paired shares
+  /// once, made the same way as [comparisonCode] under its own label, so a
+  /// guest code can never stand in for a pairing code.
+  static Future<String> guestCode(
+    List<int> handshakeHash, {
+    required List<int> requesterNonce,
+    required List<int> answererNonce,
+  }) => _sixDigits(
+    'ferret-guest',
+    handshakeHash,
+    requesterNonce: requesterNonce,
+    answererNonce: answererNonce,
+  );
+
+  static Future<String> _sixDigits(
+    String label,
+    List<int> handshakeHash, {
+    required List<int> requesterNonce,
+    required List<int> answererNonce,
   }) async {
     final mac = await NoiseCrypto.hmac(handshakeHash, [
-      ...utf8.encode('ferret-compare'),
+      ...utf8.encode(label),
       ...requesterNonce,
       ...answererNonce,
     ]);

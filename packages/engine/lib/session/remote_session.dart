@@ -11,7 +11,8 @@ import 'package:transport/transport.dart';
 /// Feature id of the messages the session itself uses.
 const sessionFeature = 'session';
 
-/// A live, trusted connection to one paired device.
+/// A live connection to one paired device, or to a guest that shares once
+/// (see [isGuest]).
 class Session {
   Session({
     required this.channel,
@@ -24,6 +25,7 @@ class Session {
     this.idleTimeout = const Duration(seconds: 65),
     this.roundTripRefresh = const Duration(minutes: 2),
     bool Function(String feature)? isBlocked,
+    this.guestCode,
   }) : _isBlocked = isBlocked ?? _allowsAll {
     _subscription = messages.listen(
       _onMessage,
@@ -36,6 +38,14 @@ class Session {
 
   final SecureChannel channel;
   final String remoteDeviceId;
+
+  /// The six digits both screens show, on a session with a device that
+  /// isn't paired and may share once; null with a paired device.
+  final String? guestCode;
+
+  /// Whether the other device isn't paired: it may only use the one
+  /// feature it asked for, and everything it sends needs a yes here.
+  bool get isGuest => guestCode != null;
 
   /// Whether this device opened the connection.
   final bool initiatedByLocal;
