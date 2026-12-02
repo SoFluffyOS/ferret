@@ -4,6 +4,7 @@
 
 ### Added
 
+- 🎟️ **Send once without pairing**: a Ferret device that isn't paired can send files to yours after you tap **Allow once**. Both screens show the same six digits, every offer asks first, and nothing is remembered.
 - 🌑 **Phone screen off**: showing a phone over a cable, pick **Phone screen off** behind **•••**. The phone's screen goes dark while you keep seeing and controlling it on the computer. It comes back on when you stop.
 
 ### Fixed

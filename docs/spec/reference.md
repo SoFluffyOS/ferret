@@ -2003,6 +2003,7 @@ Sent over UDP multicast so devices on the same network find each other. It carri
 | `form_factor` | `FormFactor` | 5 |  |
 | `port` | `uint32` | 6 |  |
 | `reply` | `bool` | 7 | True when this is an answer to someone else's announce, so it is not answered again. |
+| `takes_guests` | `bool` | 8 | True while this device lets one device that isn't paired send to it once (see GuestRequest). Devices that predate guests leave it out. |
 
 ### message `Envelope`
 
@@ -2036,6 +2037,26 @@ Every message on a session is an envelope. Features own their payload types, so 
 | `ERROR_CODE_INTERNAL` | 4 |  |
 | `ERROR_CODE_TIMEOUT` | 5 |  |
 | `ERROR_CODE_CANCELLED` | 6 |  |
+
+### message `GuestRequest`
+
+Sharing once with a device that isn't paired. Only while the answerer takes guests (Announce.takes_guests), and only for one feature, such as "drop". Nothing is saved: no key, no trust. Like pairing by comparing codes, both screens show the same six digits so the person receiving can tell the sender in front of them from someone in between.  Step 1, requester (feature "pairing"): who it is, the one feature it wants, and SHA-256 of its 16-byte nonce.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `device` | `DeviceInfo` | 1 |  |
+| `feature` | `FeatureSupport` | 2 |  |
+| `commitment` | `bytes` | 3 |  |
+
+### message `GuestChallenge`
+
+Step 2, answerer (feature "pairing"): who it is and its own 16-byte nonce. A device that doesn't take guests right now answers with a PairingResponse whose result is PAIRING_RESULT_REJECTED instead.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `device` | `DeviceInfo` | 1 |  |
+| `feature` | `FeatureSupport` | 2 |  |
+| `nonce` | `bytes` | 3 |  |
 
 ### message `PairingOffer`
 

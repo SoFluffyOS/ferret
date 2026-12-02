@@ -142,3 +142,14 @@ No Ferret on that phone? Make your computer visible to [Quick Share](../interop/
 ## Receive one file from a guest
 
 A friend without Ferret wants to send you something? On Home, tap **Allow once** next to **Receive a file from a guest**. Your computer shows up in Quick Share and LocalSend for 10 minutes, and closes again once the first file arrives. See [A computer the family shares](../getting-started/shared-computer.md).
+
+## Send once to a Ferret that isn't paired
+
+Your friend has Ferret too, and you don't want to pair for three photos? Pairing is for your own devices. A guest sends once.
+
+1. On their device, they tap **Allow once** under **Do more**. For 10 minutes, or until the first file arrives, their Ferret lets one guest in.
+2. On yours, pick **Send files…**. Their device shows up in the list as **Ferret, not paired**. Pick it, then the files.
+3. Your screen says **Check that Anna's laptop shows code 482 913.** Theirs shows the offer with the same six digits.
+4. Same code? They tap **Accept**. Different code, or an offer they don't expect? **Decline**.
+
+That's all a guest can do: send files that wait for a yes. No clipboard, no notifications, nothing else, and neither device remembers the other. The connection closes when the transfer ends. Want more than once? [Pair](../getting-started/pairing.md) instead. How it's checked: [Security](../spec/security.md#-how-a-guest-shares-once).
