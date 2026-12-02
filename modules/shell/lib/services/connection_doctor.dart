@@ -284,16 +284,9 @@ class ConnectionDoctor {
   /// this network Public, where they don't apply.
   static const windowsPublicNetwork = 'windows-public';
 
-  static const _vpnPrefixes = [
-    'utun',
-    'tun',
-    'tap',
-    'wg',
-    'tailscale',
-    'ppp',
-    'ipsec',
-    'zt',
-  ];
+  /// VPNs Ferret doesn't reach devices over, on top of
+  /// [VpnAddresses.isVpnInterface]: work VPNs that may carry everything.
+  static const _workVpnPrefixes = ['tap', 'ppp', 'ipsec'];
 
   /// Runs every check for [deviceId], reporting each result as it lands.
   /// With no device, only this device's own network is checked.
@@ -860,7 +853,8 @@ class ConnectionDoctor {
   }
 
   bool _isVpn(String name) =>
-      _vpnPrefixes.any((prefix) => name.toLowerCase().startsWith(prefix));
+      VpnAddresses.isVpnInterface(name) ||
+      _workVpnPrefixes.any((prefix) => name.toLowerCase().startsWith(prefix));
 
   bool _sameSubnet(String a, String b) {
     final left = a.split('.');
