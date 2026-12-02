@@ -163,13 +163,20 @@ class DropNotices {
     final device = transfer.deviceName;
     final title = texts.title(transfer);
 
+    // Text from a device that isn't paired stays hidden until the yes, so
+    // a stranger can't put words on this screen.
+    final offered = switch (transfer.isUnpaired && transfer.isText) {
+      true => l10n.activityText,
+      false => title,
+    };
+
     if (transfer.needsAnswer) {
       return LocalNotice(
         id: id,
         channel: .transfers,
         title: l10n.noticeOffer(device),
         body: [
-          title,
+          offered,
           if (transfer.quickShare case final origin?)
             l10n.noticePin(origin.pin),
           if (transfer.guestCode case final code?)

@@ -59,6 +59,29 @@ void main() {
     expect(done.silent, isFalse);
   });
 
+  test('a guest offer shows the code, and its text only after a yes', () async {
+    put(
+      Transfer(
+        id: 'guest',
+        direction: .incoming,
+        deviceId: 'guest-id',
+        deviceName: 'Anna’s laptop',
+        files: const [],
+        text: 'Click this link now',
+        status: .waiting,
+        startedAt: DateTime(2026, 12, 2),
+        needsAnswer: true,
+        guestCode: '482913',
+      ),
+    );
+    await pumpEventQueue();
+
+    final offer = notifier.shown.single;
+    expect(offer.title, 'Anna’s laptop wants to send you something');
+    expect(offer.body, 'Text · Code 482 913');
+    expect(offer.body, isNot(contains('Click')));
+  });
+
   test('a received file says the folder it is in', () async {
     final withFolder = DropNotices(
       feature: link.laptop.feature,
