@@ -8,13 +8,16 @@
 @Tags(['screens'])
 library;
 
+import 'dart:io';
+
 import 'package:drop/drop.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/shell.dart';
 
-import 'screens_test.dart' show appFeatures;
+import 'screens_test.dart' show appFeatures, phoneFeatures;
 import 'support/screen_fonts.dart';
 import 'support/screen_harness.dart';
 
@@ -34,6 +37,49 @@ final _screens = <String, _Script>{
     await rig.open(tester, const DoMorePage());
   },
 };
+
+/// The app as [size] builds it, the Android build at the phone size, with
+/// Drop kept off the network: "Show 10 min" and "Allow 10 min" listen on
+/// loopback and announce nothing to the Wi-Fi the test runs on.
+List<FeatureUi> _features(CaptureSize size) {
+  final isPhone = size == phone;
+  final base = switch (isPhone) {
+    true => phoneFeatures(),
+    false => appFeatures(),
+  };
+  return [
+    for (final ui in base)
+      switch (ui) {
+        DropFeatureUi() => DropFeatureUi(
+          feature: DropFeature(
+            quickShareOptions: QuickShareOptions(
+              bindAddress: InternetAddress.loopbackIPv4,
+              advertise: false,
+              supported: switch (isPhone) {
+                true => false,
+                false => null,
+              },
+              onComputer: switch (isPhone) {
+                true => false,
+                false => null,
+              },
+            ),
+            localSendOptions: LocalSendOptions(
+              port: 0,
+              bindAddress: InternetAddress.loopbackIPv4,
+              useMulticast: false,
+              scanAddresses: false,
+            ),
+          ),
+          describeFolder: () async => switch (isPhone) {
+            true => 'Download/Ferret',
+            false => 'Downloads › Ferret',
+          },
+        ),
+        _ => ui,
+      },
+  ];
+}
 
 /// Ends the 10 minute windows a script opened, so no timer outlives the
 /// test.
@@ -60,19 +106,27 @@ void main() {
           mockPlugins(tester);
           debugDisableShadows = false;
           debugDefaultTargetPlatformOverride = size.platform;
+          ScreenRig? rig;
           try {
-            final rig = await ScreenRig.create(
+            final opened = await ScreenRig.create(
               tester,
-              features: appFeatures(),
-              name: 'MacBook Air',
+              features: _features(size),
+              name: switch (size == phone) {
+                true => 'Pixel 7',
+                false => 'MacBook Air',
+              },
               tipsDone: true,
             );
-            await rig.show(tester);
-            await script(tester, rig);
-            await rig.capture(tester, 'receive_$name', size, brightness);
-            await _closeToOtherPhones(tester, rig);
-            await rig.dispose(tester);
+            rig = opened;
+            await opened.show(tester);
+            await script(tester, opened);
+            await opened.capture(tester, 'receive_$name', size, brightness);
           } finally {
+            if (rig case final opened?) {
+              await _closeToOtherPhones(tester, opened);
+              await opened.dispose(tester);
+            }
+
             debugDisableShadows = true;
             debugDefaultTargetPlatformOverride = null;
           }
