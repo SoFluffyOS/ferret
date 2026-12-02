@@ -760,6 +760,8 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
   @override
   String get statusCancelled => pseudo(super.statusCancelled);
   @override
+  String get statusDeclined => pseudo(super.statusDeclined);
+  @override
   String get actionTryNow => pseudo(super.actionTryNow);
   @override
   String get failureStorage => pseudo(super.failureStorage);

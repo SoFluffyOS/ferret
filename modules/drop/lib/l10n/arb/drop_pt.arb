@@ -42,6 +42,7 @@
   "statusReceived": "Salvo ✓ · de {device}",
   "statusTextReceived": "De {device}",
   "statusCancelled": "Cancelado",
+  "statusDeclined": "Recusado",
   "failureDeclined": "{device} recusou.",
   "failureTimedOut": "{device} não respondeu a tempo.",
   "failureDisconnected": "{device} ficou offline. Continua quando {device} voltar.",

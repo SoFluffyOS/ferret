@@ -42,6 +42,7 @@
   "statusReceived": "Bewaard ✓ · van {device}",
   "statusTextReceived": "Van {device}",
   "statusCancelled": "Geannuleerd",
+  "statusDeclined": "Geweigerd",
   "failureDeclined": "{device} heeft geweigerd.",
   "failureTimedOut": "{device} heeft niet op tijd geantwoord.",
   "failureDisconnected": "{device} is offline gegaan. Het gaat verder zodra {device} terug is.",

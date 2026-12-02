@@ -42,6 +42,7 @@
   "statusReceived": "Enregistré ✓ · de {device}",
   "statusTextReceived": "De {device}",
   "statusCancelled": "Annulé",
+  "statusDeclined": "Refusé",
   "failureDeclined": "{device} a refusé.",
   "failureTimedOut": "{device} n’a pas répondu à temps.",
   "failureDisconnected": "{device} est hors connexion. La réception reprendra dès que {device} sera de retour.",

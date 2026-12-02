@@ -381,6 +381,12 @@ abstract class DropLocalizations {
   /// **'Cancelled'**
   String get statusCancelled;
 
+  /// An offer this device turned down, in Activity
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusDeclined;
+
   /// No description provided for @failureDeclined.
   ///
   /// In en, this message translates to:

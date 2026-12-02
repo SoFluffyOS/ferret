@@ -42,6 +42,7 @@
   "statusReceived": "저장됨 ✓ · {device} 기기에서",
   "statusTextReceived": "{device} 기기에서",
   "statusCancelled": "취소됨",
+  "statusDeclined": "거절됨",
   "failureDeclined": "{device} 기기에서 거절했어요.",
   "failureTimedOut": "{device} 기기가 제때 답하지 않았어요.",
   "failureDisconnected": "{device} 기기가 오프라인이 됐어요. 다시 연결되면 이어서 받아요.",

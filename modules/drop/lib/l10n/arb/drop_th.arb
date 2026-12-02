@@ -42,6 +42,7 @@
   "statusReceived": "บันทึกแล้ว ✓ · จาก {device}",
   "statusTextReceived": "จาก {device}",
   "statusCancelled": "ยกเลิกแล้ว",
+  "statusDeclined": "ปฏิเสธแล้ว",
   "failureDeclined": "{device} ปฏิเสธ",
   "failureTimedOut": "{device} ไม่ตอบภายในเวลาที่กำหนด",
   "failureDisconnected": "{device} ออฟไลน์ จะทำต่อเมื่อ {device} กลับมา",

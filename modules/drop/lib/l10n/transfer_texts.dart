@@ -92,7 +92,7 @@ class TransferTexts {
       .failed => failure(transfer),
       .cancelled => switch (transfer.failure) {
         TransferFailure.cancelledByPeer => l10n.failureCancelledByPeer(device),
-        TransferFailure.declined => l10n.failureDeclined(device),
+        TransferFailure.declined => declined(transfer),
         _ => l10n.statusCancelled,
       },
     };
@@ -169,7 +169,7 @@ class TransferTexts {
     }
 
     return switch (transfer.failure) {
-      TransferFailure.declined => l10n.failureDeclined(device),
+      TransferFailure.declined => declined(transfer),
       TransferFailure.timedOut => l10n.failureTimedOut(device),
       TransferFailure.disconnected => switch (transfer.isOutgoing) {
         true => l10n.failureDisconnectedSending(device),
@@ -206,6 +206,13 @@ class TransferTexts {
       },
     };
   }
+
+  /// Who said no: the other device for a send, this one for an offer it
+  /// turned down.
+  String declined(Transfer transfer) => switch (transfer.isOutgoing) {
+    true => l10n.failureDeclined(transfer.deviceName),
+    false => l10n.statusDeclined,
+  };
 
   /// Files the receiving device turned down because they don't fit:
   /// what they need against what was free there.
