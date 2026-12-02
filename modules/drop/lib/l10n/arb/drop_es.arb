@@ -22,6 +22,8 @@
   "guestTitleLocalSend": "Recibir un archivo con LocalSend",
   "guestBody": "Alguien sin Ferret puede enviar aquí un archivo con Quick Share o LocalSend. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.",
   "guestBodyLocalSend": "Alguien sin Ferret puede enviar aquí un archivo con LocalSend. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.",
+  "guestBodyQuickShare": "Alguien sin Ferret puede enviar aquí un archivo con Quick Share. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.",
+  "guestTitleQuickShare": "Recibir un archivo con Quick Share",
   "guestAction": "Permitir una vez",
   "guestWaiting": "Abierto para un archivo de un invitado. En su dispositivo elige el nombre de abajo, y tú dices que sí antes. Se cierra cuando llega el archivo.",
   "guestUnseen": "¿No te aparece? El Wi-Fi de hoteles y de invitados suele aislar los dispositivos. Prueba con el punto de acceso de un teléfono.",

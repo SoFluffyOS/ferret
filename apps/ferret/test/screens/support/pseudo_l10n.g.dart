@@ -738,6 +738,10 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
   @override
   String get guestBodyLocalSend => pseudo(super.guestBodyLocalSend);
   @override
+  String get guestBodyQuickShare => pseudo(super.guestBodyQuickShare);
+  @override
+  String get guestTitleQuickShare => pseudo(super.guestTitleQuickShare);
+  @override
   String get guestAction => pseudo(super.guestAction);
   @override
   String get guestWaiting => pseudo(super.guestWaiting);

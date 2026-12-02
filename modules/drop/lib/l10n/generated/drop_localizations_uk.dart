@@ -90,6 +90,13 @@ class DropLocalizationsUk extends DropLocalizations {
       'Хтось без Ferret може надіслати сюди один файл через LocalSend. Більше нічого тут він не побачить. Закривається через 10 хвилин або коли файл надійде.';
 
   @override
+  String get guestBodyQuickShare =>
+      'Хтось без Ferret може надіслати сюди один файл через Quick Share. Більше нічого тут він не побачить. Закривається через 10 хвилин або коли файл надійде.';
+
+  @override
+  String get guestTitleQuickShare => 'Отримати файл через Quick Share';
+
+  @override
   String get guestAction => 'Дозволити раз';
 
   @override

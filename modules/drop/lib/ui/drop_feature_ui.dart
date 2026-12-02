@@ -305,18 +305,22 @@ class DropFeatureUi extends FeatureUi {
   }
 
   /// Letting a guest's phone without Ferret send one file here is one tap
-  /// away, without a card that stays. Longer windows sit in Drop's card.
+  /// away, without a card that stays. Longer windows sit in Drop's card
+  /// and in Settings → Files. It names the apps that are on, the ones
+  /// "Allow once" opens.
   @override
   FeatureOffer? offerFor(BuildContext context, FeatureContext feature) {
-    if (!_dropViewModel.canOpenToOthers) {
+    final viewModel = _dropViewModel;
+    if (!viewModel.canOpenToOthers) {
       return null;
     }
 
     final l10n = context.dropL10n;
-    final (title, body) = switch (_dropViewModel.quickShareSupported) {
-      true => (l10n.guestTitle, l10n.guestBody),
-      false => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
-    };
+    final (title, body) = guestOfferText(
+      l10n,
+      quickShare: viewModel.quickShareEnabled,
+      localSend: viewModel.localSendEnabled,
+    );
     return FeatureOffer(
       title: title,
       description: switch (defaultTargetPlatform) {
@@ -327,6 +331,18 @@ class DropFeatureUi extends FeatureUi {
       onAction: () => unawaited(_dropViewModel.receiveFromGuest()),
     );
   }
+
+  /// The one-file offer's title and body, naming the apps that are on.
+  @visibleForTesting
+  static (String, String) guestOfferText(
+    DropLocalizations l10n, {
+    required bool quickShare,
+    required bool localSend,
+  }) => switch ((quickShare, localSend)) {
+    (true, true) => (l10n.guestTitle, l10n.guestBody),
+    (true, false) => (l10n.guestTitleQuickShare, l10n.guestBodyQuickShare),
+    (false, _) => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
+  };
 
   @override
   SettingsGroup get settingsGroup => .files;

@@ -89,6 +89,13 @@ class DropLocalizationsEn extends DropLocalizations {
       'Someone without Ferret can send one file here with LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
 
   @override
+  String get guestBodyQuickShare =>
+      'Someone without Ferret can send one file here with Quick Share. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+
+  @override
+  String get guestTitleQuickShare => 'Receive a file with Quick Share';
+
+  @override
   String get guestAction => 'Allow once';
 
   @override

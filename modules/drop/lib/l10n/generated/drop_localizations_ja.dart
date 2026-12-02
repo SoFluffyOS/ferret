@@ -89,6 +89,13 @@ class DropLocalizationsJa extends DropLocalizations {
       'Ferret を使っていない人が、LocalSend でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
 
   @override
+  String get guestBodyQuickShare =>
+      'Ferret を使っていない人が、Quick Share でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+
+  @override
+  String get guestTitleQuickShare => 'Quick Share でファイルを受信';
+
+  @override
   String get guestAction => '今回のみ許可';
 
   @override

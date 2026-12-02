@@ -100,6 +100,8 @@
   },
   "guestBody": "Someone without Ferret can send one file here with Quick Share or LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestBodyLocalSend": "Someone without Ferret can send one file here with LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestBodyQuickShare": "Someone without Ferret can send one file here with Quick Share. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestTitleQuickShare": "Receive a file with Quick Share",
   "guestAction": "Allow once",
   "guestWaiting": "Open for one file from a guest. On their device they pick the name below, and you say yes first. Closes once the file arrives.",
   "guestUnseen": "Not showing up for them? Hotel and guest Wi-Fi often keep devices apart. Try a phone's hotspot.",
@@ -908,7 +910,7 @@
   },
   "iphoneKeepOpen": "Keep Ferret open on {here, select, tablet{this iPad} other{this iPhone}} while they send.",
   "@iphoneKeepOpen": {
-    "description": "iPhone and iPad only, under Receive a file from a guest and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.",
+    "description": "iPhone and iPad only, under Receive a file with LocalSend and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.",
     "placeholders": {
       "here": {
         "type": "String"

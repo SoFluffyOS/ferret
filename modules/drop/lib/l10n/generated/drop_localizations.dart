@@ -255,6 +255,18 @@ abstract class DropLocalizations {
   /// **'Someone without Ferret can send one file here with LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
   String get guestBodyLocalSend;
 
+  /// No description provided for @guestBodyQuickShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone without Ferret can send one file here with Quick Share. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
+  String get guestBodyQuickShare;
+
+  /// No description provided for @guestTitleQuickShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive a file with Quick Share'**
+  String get guestTitleQuickShare;
+
   /// No description provided for @guestAction.
   ///
   /// In en, this message translates to:
@@ -1191,7 +1203,7 @@ abstract class DropLocalizations {
   /// **'Files › Ferret'**
   String get folderFilesApp;
 
-  /// iPhone and iPad only, under Receive a file from a guest and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.
+  /// iPhone and iPad only, under Receive a file with LocalSend and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.
   ///
   /// In en, this message translates to:
   /// **'Keep Ferret open on {here, select, tablet{this iPad} other{this iPhone}} while they send.'**

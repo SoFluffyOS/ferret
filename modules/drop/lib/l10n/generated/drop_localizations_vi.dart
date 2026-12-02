@@ -89,6 +89,13 @@ class DropLocalizationsVi extends DropLocalizations {
       'Người không có Ferret có thể gửi một tệp tới đây bằng LocalSend. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
 
   @override
+  String get guestBodyQuickShare =>
+      'Người không có Ferret có thể gửi một tệp tới đây bằng Quick Share. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+
+  @override
+  String get guestTitleQuickShare => 'Nhận tệp qua Quick Share';
+
+  @override
   String get guestAction => 'Cho phép một lần';
 
   @override

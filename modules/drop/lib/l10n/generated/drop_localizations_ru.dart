@@ -91,6 +91,13 @@ class DropLocalizationsRu extends DropLocalizations {
       'Тот, у кого нет Ferret, может отправить сюда один файл через LocalSend. Больше ничего здесь он не увидит. Закроется через 10 минут или когда файл придёт.';
 
   @override
+  String get guestBodyQuickShare =>
+      'Тот, у кого нет Ferret, может отправить сюда один файл через Quick Share. Больше ничего здесь он не увидит. Закроется через 10 минут или когда файл придёт.';
+
+  @override
+  String get guestTitleQuickShare => 'Получить файл через Quick Share';
+
+  @override
   String get guestAction => 'Разрешить один раз';
 
   @override

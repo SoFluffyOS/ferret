@@ -91,6 +91,13 @@ class DropLocalizationsNl extends DropLocalizations {
       'Iemand zonder Ferret kan hier met LocalSend één bestand naartoe sturen. Diegene kan hier verder niets zien. Sluit na 10 minuten of zodra het bestand binnen is.';
 
   @override
+  String get guestBodyQuickShare =>
+      'Iemand zonder Ferret kan hier met Quick Share één bestand naartoe sturen. Diegene kan hier verder niets zien. Sluit na 10 minuten of zodra het bestand binnen is.';
+
+  @override
+  String get guestTitleQuickShare => 'Een bestand ontvangen met Quick Share';
+
+  @override
   String get guestAction => 'Eén keer toestaan';
 
   @override

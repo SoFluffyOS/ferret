@@ -22,6 +22,8 @@
   "guestTitleLocalSend": "LocalSend ile dosya al",
   "guestBody": "Ferret’i olmayan biri, Quick Share veya LocalSend ile buraya bir dosya gönderebilir. Burada başka hiçbir şeyi göremez. 10 dakika sonra veya dosya gelince kapanır.",
   "guestBodyLocalSend": "Ferret’i olmayan biri, LocalSend ile buraya bir dosya gönderebilir. Burada başka hiçbir şeyi göremez. 10 dakika sonra veya dosya gelince kapanır.",
+  "guestBodyQuickShare": "Ferret’i olmayan biri, Quick Share ile buraya bir dosya gönderebilir. Burada başka hiçbir şeyi göremez. 10 dakika sonra veya dosya gelince kapanır.",
+  "guestTitleQuickShare": "Quick Share ile dosya al",
   "guestAction": "Bir kez izin ver",
   "guestWaiting": "Bir misafirden tek dosya için açık. Kendi cihazında aşağıdaki adı seçer ve önce sen evet dersin. Dosya gelince kapanır.",
   "guestUnseen": "Onlarda görünmüyor mu? Otel ve misafir Wi-Fi ağları cihazları çoğu zaman birbirinden ayırır. Bir telefonun hotspot’unu dene.",

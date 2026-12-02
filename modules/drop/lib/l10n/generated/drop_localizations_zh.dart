@@ -89,6 +89,13 @@ class DropLocalizationsZh extends DropLocalizations {
       '没有 Ferret 的人可以用 LocalSend 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
 
   @override
+  String get guestBodyQuickShare =>
+      '没有 Ferret 的人可以用 Quick Share 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+
+  @override
+  String get guestTitleQuickShare => '通过 Quick Share 接收文件';
+
+  @override
   String get guestAction => '允许一次';
 
   @override
@@ -863,6 +870,13 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   @override
   String get guestBodyLocalSend =>
       '沒有 Ferret 的人可以用 LocalSend 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+
+  @override
+  String get guestBodyQuickShare =>
+      '沒有 Ferret 的人可以用 Quick Share 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+
+  @override
+  String get guestTitleQuickShare => '透過 Quick Share 接收檔案';
 
   @override
   String get guestAction => '允許一次';

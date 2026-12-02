@@ -22,6 +22,8 @@
   "guestTitleLocalSend": "Terima file lewat LocalSend",
   "guestBody": "Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan Quick Share atau LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.",
   "guestBodyLocalSend": "Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.",
+  "guestBodyQuickShare": "Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan Quick Share. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.",
+  "guestTitleQuickShare": "Terima file lewat Quick Share",
   "guestAction": "Izinkan sekali",
   "guestWaiting": "Terbuka untuk satu file dari tamu. Di perangkat mereka, pilih nama di bawah, dan Anda menyetujuinya lebih dulu. Ditutup begitu file tiba.",
   "guestUnseen": "Tidak muncul di perangkat mereka? Wi-Fi hotel dan tamu sering memisahkan perangkat. Coba hotspot ponsel.",
