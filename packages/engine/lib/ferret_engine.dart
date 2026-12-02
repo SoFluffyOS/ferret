@@ -538,6 +538,10 @@ class FerretEngine implements FeatureHost, GuestEngine {
     }
   }
 
+  /// Networks being saved after a paired device was reached on them;
+  /// [stop] waits for them.
+  final Set<Future<void>> _remembering = {};
+
   /// A paired device was reached at [host]: its network is one to announce
   /// on from now on. Not this device's own address, where its ferret-cli
   /// calls from.
@@ -1044,6 +1048,8 @@ class FerretEngine implements FeatureHost, GuestEngine {
     multicastNeed.setRunning(false);
     _droppedRecently.clear();
     _vpnReacher.stopAll();
+    // A network learned just now is saved before the next start reads it.
+    await Future.wait([..._remembering]);
     // Whoever asked asks again on the next connection.
     _dropGroupRequests((_) => true);
     await _discovery.stop();
@@ -2498,7 +2504,11 @@ class FerretEngine implements FeatureHost, GuestEngine {
         ),
       );
       if (!overVpn) {
-        unawaited(_rememberNetwork(host));
+        final remembering = _rememberNetwork(host);
+        _remembering.add(remembering);
+        unawaited(
+          remembering.whenComplete(() => _remembering.remove(remembering)),
+        );
       }
     }
 
