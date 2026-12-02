@@ -179,6 +179,51 @@ void main() {
     expect(second.isGuest, isTrue);
   });
 
+  test('two guests arriving at once: only one gets in', () async {
+    final laptop = await startEngine('Laptop', features: [_EchoFeature()]);
+    final phone = await startEngine('Phone', features: [_EchoFeature()]);
+    final tablet = await startEngine('Tablet', features: [_EchoFeature()]);
+
+    laptop.openToGuests('echo');
+    await _until(
+      () => phone.guestPeers.isNotEmpty && tablet.guestPeers.isNotEmpty,
+    );
+
+    Future<bool> visit(FerretEngine guest) => guest
+        .visitAsGuest(laptop.identity.deviceId, 'echo')
+        .then((_) => true, onError: (Object _) => false);
+    final admitted = await Future.wait([visit(phone), visit(tablet)]);
+
+    expect(admitted.where((inside) => inside), hasLength(1));
+  });
+
+  test('a guest from a device leaves the visit to it open', () async {
+    final laptop = await startEngine('Laptop', features: [_EchoFeature()]);
+    final phone = await startEngine('Phone', features: [_EchoFeature()]);
+
+    // One after the other: the bus announces once, never again later.
+    laptop.openToGuests('echo');
+    await _until(() => phone.guestPeers.isNotEmpty);
+    phone.openToGuests('echo');
+    await _until(() => laptop.guestPeers.isNotEmpty);
+
+    // Both at once, so neither finds the other's session to share.
+    final [toLaptop, toPhone] = await Future.wait([
+      phone.visitAsGuest(laptop.identity.deviceId, 'echo'),
+      laptop.visitAsGuest(phone.identity.deviceId, 'echo'),
+    ]);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(toLaptop.isClosed, isFalse);
+    expect(toPhone.isClosed, isFalse);
+    final pong = await toLaptop.call(
+      'echo',
+      Ping(sentAtMs: Int64(3)),
+      Pong.new,
+    );
+    expect(pong.pingSentAtMs, Int64(3));
+  });
+
   test(
     'the six digits differ from pairing ones for the same handshake',
     () async {

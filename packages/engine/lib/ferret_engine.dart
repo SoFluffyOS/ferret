@@ -228,9 +228,15 @@ class FerretEngine implements FeatureHost, GuestEngine {
   /// is open.
   final Map<String, int> _guestWindows = {};
 
-  /// Guest sessions by device id, both the ones this device opened and the
-  /// one a guest opened here.
-  final Map<String, Session> _guests = {};
+  /// Guest sessions this device opened to share once, by device id.
+  final Map<String, Session> _visits = {};
+
+  /// The one guest session a device that isn't paired opened here.
+  Session? _guest;
+
+  /// A guest's handshake is under way and holds the one place, so a second
+  /// guest arriving meanwhile is turned away.
+  bool _guestArriving = false;
   VisibleHold? _guestVisibility;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Set<String> _otherAccounts = {};
@@ -652,12 +658,22 @@ class FerretEngine implements FeatureHost, GuestEngine {
   }
 
   @override
-  Session? guestSessionFor(String deviceId, String featureId) =>
-      switch (_guests[deviceId]) {
-        final session? when !session.isClosed && session.supports(featureId) =>
-          session,
-        _ => null,
-      };
+  Session? guestSessionFor(String deviceId, String featureId) {
+    bool usable(Session? session) =>
+        session != null &&
+        !session.isClosed &&
+        session.remoteDeviceId == deviceId &&
+        session.supports(featureId);
+
+    if (_visits[deviceId] case final visit? when usable(visit)) {
+      return visit;
+    }
+
+    return switch (_guest) {
+      final guest? when usable(guest) => guest,
+      _ => null,
+    };
+  }
 
   @override
   Future<Session> visitAsGuest(String deviceId, String featureId) async {
@@ -750,7 +766,8 @@ class FerretEngine implements FeatureHost, GuestEngine {
         feature != null &&
         feature.isAvailable &&
         _guestWindows.containsKey(feature.id) &&
-        !_guests.values.any((guest) => !guest.initiatedByLocal) &&
+        _guest == null &&
+        !_guestArriving &&
         !_pairingCooldown.holds(host: host, deviceId: remoteId);
     if (!welcome) {
       printDebug('Not taking a guest from $remoteId right now');
@@ -764,6 +781,22 @@ class FerretEngine implements FeatureHost, GuestEngine {
       return;
     }
 
+    _guestArriving = true;
+    try {
+      await _admitGuest(exchange, envelope, request, host, feature);
+    } finally {
+      _guestArriving = false;
+    }
+  }
+
+  Future<void> _admitGuest(
+    PairingExchange exchange,
+    Envelope envelope,
+    GuestRequest request,
+    String host,
+    Feature feature,
+  ) async {
+    final remoteId = request.device.id;
     final nonce = PairingCodes.newNonce();
     final PairingReveal? reveal;
     try {
@@ -842,11 +875,19 @@ class FerretEngine implements FeatureHost, GuestEngine {
           featureId != feature.id && featureId != sessionFeature,
     )..remoteHello = Hello(device: device, features: [support]);
 
-    if (_guests[remoteId] case final earlier? when earlier != session) {
-      unawaited(earlier.close());
+    // Each way keeps its own place: a guest arriving from a device never
+    // closes the visit this device is paying it.
+    switch (initiatedByLocal) {
+      case true:
+        if (_visits[remoteId] case final earlier? when earlier != session) {
+          unawaited(earlier.close());
+        }
+
+        _visits[remoteId] = session;
+      case false:
+        _guest = session;
     }
 
-    _guests[remoteId] = session;
     final lifetime = Timer(_guestLifetime, () => unawaited(session.close()));
     session.incoming.listen(
       (envelope) => unawaited(_routeGuest(session, feature, envelope)),
@@ -854,8 +895,12 @@ class FerretEngine implements FeatureHost, GuestEngine {
     unawaited(
       session.closed.then((_) {
         lifetime.cancel();
-        if (_guests[remoteId] == session) {
-          _guests.remove(remoteId);
+        if (_visits[remoteId] == session) {
+          _visits.remove(remoteId);
+        }
+
+        if (_guest == session) {
+          _guest = null;
         }
 
         feature.onSessionClosed(session);
@@ -1015,7 +1060,7 @@ class FerretEngine implements FeatureHost, GuestEngine {
       await exchange.close();
     }
 
-    final open = [..._sessions.values, ..._guests.values];
+    final open = [..._sessions.values, ..._visits.values, ?_guest];
     for (final session in open) {
       await session.close();
     }
