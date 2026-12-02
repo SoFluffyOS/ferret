@@ -70,11 +70,14 @@ class DropSender {
 
   /// Offers [files] to [deviceId] and sends them once accepted. [skipped]
   /// counts what a sent folder held but can't travel, such as links.
+  /// With [failure], nothing is offered: the transfer ends at once with
+  /// it, as when a device that isn't paired couldn't be reached.
   Transfer sendFiles(
     String deviceId,
     List<OutgoingFile> files, {
     bool temporary = false,
     int skipped = 0,
+    TransferFailure? failure,
   }) => _start(
     OutgoingJob(
       id: TransferIds.next(),
@@ -83,15 +86,21 @@ class DropSender {
       temporary: temporary,
     ),
     skipped: skipped,
+    failure: failure,
   );
 
-  Transfer sendText(String deviceId, String text) => _start(
+  Transfer sendText(
+    String deviceId,
+    String text, {
+    TransferFailure? failure,
+  }) => _start(
     OutgoingJob(
       id: TransferIds.next(),
       deviceId: deviceId,
       files: const [],
       text: text,
     ),
+    failure: failure,
   );
 
   bool owns(String id) => _jobs.containsKey(id);
@@ -215,7 +224,11 @@ class DropSender {
     );
   }
 
-  Transfer _start(OutgoingJob job, {int skipped = 0}) {
+  Transfer _start(
+    OutgoingJob job, {
+    int skipped = 0,
+    TransferFailure? failure,
+  }) {
     _jobs[job.id] = job;
     final transfer = Transfer(
       id: job.id,
@@ -234,11 +247,21 @@ class DropSender {
           ),
       ],
       text: job.text,
-      status: .waiting,
+      status: switch (failure) {
+        null => TransferStatus.waiting,
+        _ => TransferStatus.failed,
+      },
+      failure: failure,
       startedAt: DateTime.now(),
       skipped: skipped,
+      guestCode: sessionFor(job.deviceId)?.guestCode,
     );
     registry.put(transfer);
+    if (failure != null) {
+      unawaited(_forget(job));
+      return transfer;
+    }
+
     _run(job, offer: true);
     return transfer;
   }

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:drop/l10n/generated/drop_localizations.dart';
 import 'package:drop/models/models.dart';
+import 'package:drop/services/localsend/localsend.dart' show LocalSendIds;
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:interop_localsend/interop_localsend.dart' show Fingerprints;
@@ -191,7 +192,12 @@ class TransferTexts {
       TransferFailure.pinRequired => l10n.failurePinRequired(device),
       TransferFailure.tooManyAttempts => l10n.failureTooManyAttempts(device),
       TransferFailure.busy => l10n.failureBusy(device),
-      TransferFailure.unreachable => l10n.failureUnreachable(device),
+      TransferFailure.unreachable => switch (LocalSendIds.isLocalSend(
+        transfer.deviceId,
+      )) {
+        true => l10n.failureUnreachable(device),
+        false => l10n.failureNotConnected(device),
+      },
       TransferFailure.untrusted => l10n.failureUntrusted(device),
       TransferFailure.connectionLost => l10n.failureConnectionLost(device),
       TransferFailure.protocol || null => switch (transfer.isQuickShare) {
@@ -229,9 +235,20 @@ class TransferTexts {
 
   /// What to know before accepting an offer from a device that isn't
   /// paired: for LocalSend what the device says it is and its
-  /// fingerprint, for Quick Share the PIN to compare with the phone, then
-  /// the files and their size. Empty for paired devices.
+  /// fingerprint, for Quick Share the PIN and for a Ferret guest the code
+  /// to compare with the other screen, then the files and their size.
+  /// While this device waits for a Ferret device that isn't paired to say
+  /// yes, the code to check there. Empty for paired devices.
   List<String> offerDetails(Transfer transfer) {
+    if (transfer.isOutgoing) {
+      return switch ((transfer.guestCode, transfer.status)) {
+        (final code?, TransferStatus.waiting) => [
+          l10n.guestSendingCode(transfer.deviceName, spacedCode(code)),
+        ],
+        _ => const [],
+      };
+    }
+
     if (!transfer.isUnpaired || !transfer.needsAnswer) {
       return const [];
     }
@@ -252,6 +269,8 @@ class TransferTexts {
         l10n.offerPin(origin.pin, transfer.deviceName),
         origin.address,
       ],
+      if (transfer.guestCode case final code?)
+        l10n.offerCode(spacedCode(code), transfer.deviceName),
       if (more > 0) l10n.offerFilesMore(_list(names), more),
       if (more <= 0 && names.length > 1) l10n.offerFiles(_list(names)),
       if (transfer.files.isNotEmpty)
@@ -297,5 +316,14 @@ class TransferTexts {
     }
 
     return l10n.etaHours(left.inHours, left.inMinutes % 60);
+  }
+
+  /// Six digits as two groups of three, "482 913", easier to compare.
+  static String spacedCode(String code) {
+    if (code.length != 6) {
+      return code;
+    }
+
+    return '${code.substring(0, 3)} ${code.substring(3)}';
   }
 }

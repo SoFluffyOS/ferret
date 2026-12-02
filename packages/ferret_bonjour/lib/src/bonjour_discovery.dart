@@ -258,7 +258,8 @@ class BonjourDiscovery
       first.name == second.name &&
       first.port == second.port &&
       first.platform == second.platform &&
-      first.formFactor == second.formFactor;
+      first.formFactor == second.formFactor &&
+      first.takesGuests == second.takesGuests;
 
   Future<void> _quietly(Future<void> Function()? action) async {
     if (action == null) {

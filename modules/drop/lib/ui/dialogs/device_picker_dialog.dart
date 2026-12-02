@@ -67,6 +67,9 @@ class _DevicePickerDialogState extends State<DevicePickerDialog> {
     final nearby = context.select<DropViewModel, List<DropTarget>>(
       (model) => model.localSendTargets,
     );
+    final guests = context.select<DropViewModel, List<DropTarget>>(
+      (model) => model.guestTargets,
+    );
     final localSend = context.select<DropViewModel, bool>(
       (model) => model.localSendEnabled,
     );
@@ -124,6 +127,9 @@ class _DevicePickerDialogState extends State<DevicePickerDialog> {
                       false => l10n.pickerLocalSendModel(target.detail),
                     },
                   ),
+                // A guest takes a shared link as text; it never opens it.
+                for (final target in guests)
+                  TargetButton(target: target, caption: l10n.pickerGuest),
                 if (localSend && scanning)
                   Text(l10n.pickerScanning, style: hint),
                 if (localSend && !scanning && nearby.isEmpty)

@@ -77,25 +77,32 @@ class DropLocalizationsId extends DropLocalizations {
   String get actionRevealFinder => 'Tampilkan di Finder';
 
   @override
-  String get guestTitle => 'Terima file lewat Quick Share atau LocalSend';
+  String get guestTitle => 'Terima file dari tamu';
 
   @override
-  String get guestTitleLocalSend => 'Terima file lewat LocalSend';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan Quick Share atau LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.';
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Quick Share, LocalSend, atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
   String get guestBodyLocalSend =>
-      'Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.';
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat LocalSend atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
+
+  @override
+  String get guestBodyFerret =>
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
   String get guestBodyQuickShare =>
-      'Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan Quick Share. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.';
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Quick Share atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
   String get guestTitleQuickShare => 'Terima file lewat Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Terima file lewat Ferret';
 
   @override
   String get guestAction => 'Izinkan sekali';
@@ -554,6 +561,24 @@ class DropLocalizationsId extends DropLocalizations {
   String noticePin(String pin) {
     return 'PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Kode $code. Harus sama dengan yang ada di $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Pastikan $device menampilkan kode $code.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, belum dipasangkan';
 
   @override
   String get quickShareTitle => 'Quick Share';

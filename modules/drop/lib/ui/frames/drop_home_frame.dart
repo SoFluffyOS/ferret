@@ -60,6 +60,9 @@ class DropHomeFrame extends StatelessWidget {
     final hasFinished = context.select<DropViewModel, bool>(
       (model) => model.hasFinished,
     );
+    final guestOnce = context.select<DropViewModel, bool>(
+      (model) => model.isGuestOnce,
+    );
     final l10n = context.dropL10n;
     final texts = context.transferTexts;
 
@@ -108,11 +111,17 @@ class DropHomeFrame extends StatelessWidget {
             },
           ),
         ],
+        // Allow once for Ferret guests alone has no other apps to sit
+        // with, so it says it's open, with Stop, on the card.
+        if (guestOnce && !localSend && !quickShare) ...[
+          if (transfers.isNotEmpty) Spacing.v16,
+          const OtherPhonesFrame(),
+        ],
         if (localSend || quickShare) ...[
           if (transfers.isNotEmpty) Spacing.v16,
           DisclosureRow(
             title: l10n.otherApps,
-            keepOpen: _isBusy(receiving) || _isVisible(visibility),
+            keepOpen: guestOnce || _isBusy(receiving) || _isVisible(visibility),
             children: const [OtherPhonesFrame()],
           ),
         ],

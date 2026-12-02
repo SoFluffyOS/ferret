@@ -7,6 +7,8 @@ export 'package:protocol/src/generated/ferret/v1/discovery.pb.dart';
 export 'package:protocol/src/generated/ferret/v1/discovery.pbenum.dart';
 export 'package:protocol/src/generated/ferret/v1/envelope.pb.dart';
 export 'package:protocol/src/generated/ferret/v1/envelope.pbenum.dart';
+export 'package:protocol/src/generated/ferret/v1/guest.pb.dart';
+export 'package:protocol/src/generated/ferret/v1/guest.pbenum.dart';
 export 'package:protocol/src/generated/ferret/v1/pairing.pb.dart';
 export 'package:protocol/src/generated/ferret/v1/pairing.pbenum.dart';
 export 'package:protocol/src/generated/ferret/v1/session.pb.dart';

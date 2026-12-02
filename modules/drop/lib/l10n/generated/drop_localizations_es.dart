@@ -77,25 +77,32 @@ class DropLocalizationsEs extends DropLocalizations {
   String get actionRevealFinder => 'Mostrar en el Finder';
 
   @override
-  String get guestTitle => 'Recibir un archivo con Quick Share o LocalSend';
+  String get guestTitle => 'Recibir un archivo de un invitado';
 
   @override
-  String get guestTitleLocalSend => 'Recibir un archivo con LocalSend';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Alguien sin Ferret puede enviar aquí un archivo con Quick Share o LocalSend. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.';
+      'Alguien sin vincular puede enviar un archivo aquí con Quick Share, LocalSend o Ferret. No puede ver nada más. Se cierra a los 10 minutos o cuando llegue el archivo.';
 
   @override
   String get guestBodyLocalSend =>
-      'Alguien sin Ferret puede enviar aquí un archivo con LocalSend. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.';
+      'Alguien sin vincular puede enviar un archivo aquí con LocalSend o Ferret. No puede ver nada más. Se cierra a los 10 minutos o cuando llegue el archivo.';
+
+  @override
+  String get guestBodyFerret =>
+      'Alguien sin vincular puede enviar un archivo aquí con Ferret. No puede ver nada más. Se cierra a los 10 minutos o cuando llegue el archivo.';
 
   @override
   String get guestBodyQuickShare =>
-      'Alguien sin Ferret puede enviar aquí un archivo con Quick Share. No puede ver nada más. Se cierra a los 10 minutos o cuando llega el archivo.';
+      'Alguien sin vincular puede enviar un archivo aquí con Quick Share o Ferret. No puede ver nada más. Se cierra a los 10 minutos o cuando llegue el archivo.';
 
   @override
   String get guestTitleQuickShare => 'Recibir un archivo con Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Recibir un archivo con Ferret';
 
   @override
   String get guestAction => 'Permitir una vez';
@@ -553,6 +560,24 @@ class DropLocalizationsEs extends DropLocalizations {
   String noticePin(String pin) {
     return 'PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Código $code. Debe coincidir con el de $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Código $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Comprueba que $device muestra el código $code.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, sin vincular';
 
   @override
   String get quickShareTitle => 'Quick Share';

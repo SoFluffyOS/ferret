@@ -75,25 +75,32 @@ class DropLocalizationsVi extends DropLocalizations {
   String get actionRevealFinder => 'Hiện trong Finder';
 
   @override
-  String get guestTitle => 'Nhận tệp qua Quick Share hoặc LocalSend';
+  String get guestTitle => 'Nhận tệp từ khách';
 
   @override
-  String get guestTitleLocalSend => 'Nhận tệp qua LocalSend';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Người không có Ferret có thể gửi một tệp tới đây bằng Quick Share hoặc LocalSend. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Quick Share, LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
   String get guestBodyLocalSend =>
-      'Người không có Ferret có thể gửi một tệp tới đây bằng LocalSend. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
+
+  @override
+  String get guestBodyFerret =>
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
   String get guestBodyQuickShare =>
-      'Người không có Ferret có thể gửi một tệp tới đây bằng Quick Share. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Quick Share hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
   String get guestTitleQuickShare => 'Nhận tệp qua Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Nhận tệp qua Ferret';
 
   @override
   String get guestAction => 'Cho phép một lần';
@@ -550,6 +557,24 @@ class DropLocalizationsVi extends DropLocalizations {
   String noticePin(String pin) {
     return 'Mã PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Mã $code. Mã này phải trùng với mã trên $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Kiểm tra xem $device có hiện mã $code không.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, chưa ghép đôi';
 
   @override
   String get quickShareTitle => 'Quick Share';

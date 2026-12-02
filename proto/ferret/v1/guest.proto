@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package ferret.v1;
+
+import "ferret/v1/device.proto";
+
+// Sharing once with a device that isn't paired. Only while the answerer
+// takes guests (Announce.takes_guests), and only for one feature, such as
+// "drop". Nothing is saved: no key, no trust. Like pairing by comparing
+// codes, both screens show the same six digits so the person receiving can
+// tell the sender in front of them from someone in between.
+//
+// Step 1, requester (feature "pairing"): who it is, the one feature it
+// wants, and SHA-256 of its 16-byte nonce.
+message GuestRequest {
+  DeviceInfo device = 1;
+  FeatureSupport feature = 2;
+  bytes commitment = 3;
+}
+
+// Step 2, answerer (feature "pairing"): who it is and its own 16-byte
+// nonce. A device that doesn't take guests right now answers with a
+// PairingResponse whose result is PAIRING_RESULT_REJECTED instead.
+message GuestChallenge {
+  DeviceInfo device = 1;
+  FeatureSupport feature = 2;
+  bytes nonce = 3;
+}
+
+// Step 3 is a PairingReveal with the requester's nonce. Both sides then
+// show HMAC-SHA256(handshake hash, "ferret-guest" || requester nonce ||
+// answerer nonce) as six digits, and the channel carries envelopes of that
+// one feature, plus "session" pings and goodbyes. The answerer asks its
+// person before anything is kept, showing the same six digits.

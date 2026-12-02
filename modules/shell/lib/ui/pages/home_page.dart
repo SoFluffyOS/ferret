@@ -100,11 +100,12 @@ class HomePage extends StatelessWidget {
           ),
           if (hasDevices) const NearbyFrame(key: _nearbyKey, watch: false),
           if (hasDevices) const StayConnectedCard(),
-          if (hasDevices)
-            ActivityFrame(
-              limit: _activityShown,
-              onSeeAll: () => _push(context, const ActivityPage()),
-            ),
+          // Before any pairing too: sending once as a guest puts the code to
+          // compare here. It stays hidden while nothing happened.
+          ActivityFrame(
+            limit: _activityShown,
+            onSeeAll: () => _push(context, const ActivityPage()),
+          ),
           if (hasDevices) const OffersCard(),
         ],
       ),

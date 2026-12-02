@@ -77,25 +77,32 @@ class DropLocalizationsNl extends DropLocalizations {
   String get actionRevealFinder => 'Toon in Finder';
 
   @override
-  String get guestTitle => 'Een bestand ontvangen met Quick Share of LocalSend';
+  String get guestTitle => 'Een bestand van een gast ontvangen';
 
   @override
-  String get guestTitleLocalSend => 'Een bestand ontvangen met LocalSend';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Iemand zonder Ferret kan hier met Quick Share of LocalSend één bestand naartoe sturen. Diegene kan hier verder niets zien. Sluit na 10 minuten of zodra het bestand binnen is.';
+      'Iemand die niet gekoppeld is, kan hier één bestand sturen met Quick Share, LocalSend of Ferret. Verder ziet diegene hier niets. Sluit na 10 minuten of zodra het bestand binnen is.';
 
   @override
   String get guestBodyLocalSend =>
-      'Iemand zonder Ferret kan hier met LocalSend één bestand naartoe sturen. Diegene kan hier verder niets zien. Sluit na 10 minuten of zodra het bestand binnen is.';
+      'Iemand die niet gekoppeld is, kan hier één bestand sturen met LocalSend of Ferret. Verder ziet diegene hier niets. Sluit na 10 minuten of zodra het bestand binnen is.';
+
+  @override
+  String get guestBodyFerret =>
+      'Iemand die niet gekoppeld is, kan hier één bestand sturen met Ferret. Verder ziet diegene hier niets. Sluit na 10 minuten of zodra het bestand binnen is.';
 
   @override
   String get guestBodyQuickShare =>
-      'Iemand zonder Ferret kan hier met Quick Share één bestand naartoe sturen. Diegene kan hier verder niets zien. Sluit na 10 minuten of zodra het bestand binnen is.';
+      'Iemand die niet gekoppeld is, kan hier één bestand sturen met Quick Share of Ferret. Verder ziet diegene hier niets. Sluit na 10 minuten of zodra het bestand binnen is.';
 
   @override
   String get guestTitleQuickShare => 'Een bestand ontvangen met Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Een bestand ontvangen met Ferret';
 
   @override
   String get guestAction => 'Eén keer toestaan';
@@ -554,6 +561,24 @@ class DropLocalizationsNl extends DropLocalizations {
   String noticePin(String pin) {
     return 'Pincode $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Code $code. Deze moet overeenkomen met die op $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Controleer of $device code $code toont.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, niet gekoppeld';
 
   @override
   String get quickShareTitle => 'Quick Share';

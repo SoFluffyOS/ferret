@@ -89,6 +89,201 @@ void main() {
     },
     timeout: const Timeout(Duration(seconds: 30)),
   );
+
+  group('a guest that isn\'t paired', () {
+    late _Bus bus;
+    late DropFeature laptopDrop;
+    late DropFeature phoneDrop;
+    late FerretEngine laptop;
+    late FerretEngine phone;
+    late Directory laptopInbox;
+
+    Future<FerretEngine> start(String name, DropFeature drop) async {
+      final engine = await FerretEngine.create(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore(),
+        device: LocalDevice(
+          name: name,
+          platform: .PLATFORM_LINUX,
+          formFactor: .FORM_FACTOR_LAPTOP,
+        ),
+        features: [drop],
+        discovery: bus.join(),
+        port: 0,
+      );
+      await engine.start();
+      engines.add(engine);
+      return engine;
+    }
+
+    setUp(() async {
+      bus = _Bus();
+      laptopInbox = Directory(p.join(root.path, 'laptop'));
+      laptopDrop = DropFeature(store: folderStore(laptopInbox));
+      phoneDrop = DropFeature(
+        store: folderStore(Directory(p.join(root.path, 'phone'))),
+      );
+      laptop = await start('Laptop', laptopDrop);
+      phone = await start('Phone', phoneDrop);
+    });
+
+    Future<(Transfer, Transfer)> offerOne(String name) async {
+      final window = laptopDrop.openToGuests();
+      addTearDown(() => window?.close());
+      await until(() => phoneDrop.guestTargets.isNotEmpty);
+      expect(phoneDrop.guestTargets.single.name, 'Laptop');
+
+      final source = await randomFile(root, name, 300 * 1024);
+      final sent = await phoneDrop.sendFiles(laptop.identity.deviceId, [
+        source.path,
+      ]);
+      if (sent == null) {
+        fail('Nothing was sent');
+      }
+
+      await until(() => laptopDrop.registry[sent.id]?.needsAnswer ?? false);
+      final offered = laptopDrop.registry[sent.id];
+      if (offered == null) {
+        fail('No offer arrived');
+      }
+
+      return (sent, offered);
+    }
+
+    test(
+      'sends once after a yes, with the same code on both screens',
+      () async {
+        final (sent, offered) = await offerOne('photo.jpg');
+
+        expect(offered.isGuest, isTrue);
+        expect(offered.deviceName, 'Phone');
+        expect(offered.guestCode, hasLength(6));
+        expect(phoneDrop.registry[sent.id]?.guestCode, offered.guestCode);
+        expect(laptop.trustStore.isTrusted(phone.identity.deviceId), isFalse);
+
+        laptopDrop.answer(sent.id, accept: true);
+        await until(() => laptopDrop.registry[sent.id]?.status == .done);
+        expect(
+          File(p.join(laptopInbox.path, 'photo.jpg')).existsSync(),
+          isTrue,
+        );
+
+        await until(
+          () => phone.guestSessionFor(laptop.identity.deviceId, 'drop') == null,
+        );
+        expect(laptop.sessions, isEmpty);
+        expect(phoneDrop.canRetry(phoneDrop.registry[sent.id] ?? sent), false);
+        // The connection closing afterwards leaves both sides done.
+        expect(laptopDrop.registry[sent.id]?.status, TransferStatus.done);
+        expect(phoneDrop.registry[sent.id]?.status, TransferStatus.done);
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
+      'text, such as a link or the clipboard, goes once after a yes',
+      () async {
+        final window = laptopDrop.openToGuests();
+        addTearDown(() => window?.close());
+        await until(() => phoneDrop.guestTargets.isNotEmpty);
+
+        final sent = await phoneDrop.sendTextToGuest(
+          laptop.identity.deviceId,
+          'https://example.com/recipe',
+        );
+        await until(() => laptopDrop.registry[sent.id]?.needsAnswer ?? false);
+        final offered = laptopDrop.registry[sent.id];
+        expect(offered?.isGuest, isTrue);
+
+        laptopDrop.answer(sent.id, accept: true);
+        await until(() => laptopDrop.registry[sent.id]?.status == .done);
+        expect(
+          laptopDrop.registry[sent.id]?.text,
+          'https://example.com/recipe',
+        );
+        await until(
+          () => phone.guestSessionFor(laptop.identity.deviceId, 'drop') == null,
+        );
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
+      'a no leaves nothing behind',
+      () async {
+        final (sent, _) = await offerOne('note.txt');
+
+        laptopDrop.answer(sent.id, accept: false);
+        await until(
+          () => phoneDrop.registry[sent.id]?.status.isActive == false,
+        );
+        expect(laptopDrop.registry[sent.id]?.status, TransferStatus.cancelled);
+        expect(File(p.join(laptopInbox.path, 'note.txt')).existsSync(), false);
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
+      'a send the guest handshake turns down fails at once, never paused',
+      () async {
+        final tabletDrop = DropFeature(
+          store: folderStore(Directory(p.join(root.path, 'tablet'))),
+        );
+        final tablet = await start('Tablet', tabletDrop);
+        final window = laptopDrop.openToGuests();
+        addTearDown(() => window?.close());
+        await until(
+          () =>
+              phoneDrop.guestTargets.isNotEmpty &&
+              tabletDrop.guestTargets.isNotEmpty,
+        );
+        // The tablet takes the one place.
+        await tablet.visitAsGuest(laptop.identity.deviceId, 'drop');
+
+        final source = await randomFile(root, 'late.jpg', 1024);
+        final sent = await phoneDrop.sendFiles(laptop.identity.deviceId, [
+          source.path,
+        ]);
+        final failed = phoneDrop.registry[sent?.id ?? ''];
+        if (failed == null) {
+          fail('No transfer');
+        }
+
+        expect(failed.status, TransferStatus.failed);
+        expect(failed.failure, TransferFailure.busy);
+        expect(failed.isPaused, isFalse);
+        expect(phoneDrop.canRetry(failed), isFalse);
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
+      'two sends to one guest each end on their own',
+      () async {
+        final (first, _) = await offerOne('first.jpg');
+        final second = await phoneDrop.sendTextToGuest(
+          laptop.identity.deviceId,
+          'https://example.com/second',
+        );
+        await until(
+          () => laptopDrop.registry[second.id]?.needsAnswer ?? false,
+        );
+
+        laptopDrop.answer(first.id, accept: false);
+        await until(
+          () => phoneDrop.registry[first.id]?.status.isActive == false,
+        );
+        laptopDrop.answer(second.id, accept: true);
+        await until(() => laptopDrop.registry[second.id]?.status == .done);
+
+        expect(phoneDrop.registry[second.id]?.status, TransferStatus.done);
+        await until(
+          () => phone.guestSessionFor(laptop.identity.deviceId, 'drop') == null,
+        );
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+  });
 }
 
 class _Bus {

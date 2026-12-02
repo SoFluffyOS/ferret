@@ -16,7 +16,7 @@ Found a hole? Please report it privately, see [SECURITY.md](https://github.com/S
 - **Encryption.** `Noise_XX_25519_ChaChaPoly_SHA256` with the prologue `ferret/1`. The handshake lives in `packages/transport`, on top of the X25519, ChaCha20-Poly1305 and SHA-256 of the Dart `cryptography` package. It's checked byte for byte against the cacophony test vectors.
 - **Nonces.** One counter per direction, starting at zero for every connection. Every reconnect runs a new handshake with new ephemeral keys. There is no rekey inside a connection: the counter would need 2⁶³ messages to run out, and Ferret stops before it.
 - **Identity.** Each device has a long-term X25519 key. Its device id is the first 80 bits of the key's SHA-256, written in base32. Pairing stores the **whole key**, and every later connection must present exactly that key. A device id alone never gets anyone in.
-- **Messages.** Up to 64 MiB once paired, split into Noise frames. Before pairing: 64 KiB.
+- **Messages.** Up to 64 MiB once paired or in a guest session, split into Noise frames. Before that: 64 KiB.
 
 ## 🤝 How pairing works
 
@@ -25,10 +25,20 @@ There are two ways, and both bind the pairing to one Noise handshake, so nobody 
 - **Scanning a QR code** (or opening a pairing link). The code carries the device's key and a 16-byte one-time secret. The scanner checks the key, then proves it saw the secret with HMAC-SHA256(secret, handshake hash). The code works once, for 5 minutes, and **whoever scans it pairs without a question**. Treat it like a password: show it, don't post it.
 - **Comparing six digits.** The asking side commits to a random nonce (sends its hash), the other side sends its own nonce, then the first one is revealed. Both screens show six digits from HMAC-SHA256(handshake hash, both nonces). Neither side can steer the digits, so someone in the middle gets one guess in a million per try. Both people must say yes.
 
+## 🎟️ How a guest shares once
+
+A Ferret device that isn't paired can send files once, without pairing. Only while the receiving device lets guests in: **Allow once** opens that for 10 minutes, or until the first file arrives. Its announce then carries `takes_guests`.
+
+- **The handshake.** Noise XX as always, then the same commit-and-reveal as comparing six digits (`GuestRequest`, `GuestChallenge`, `PairingReveal`), under its own label: HMAC-SHA256(handshake hash, `"ferret-guest"` and both nonces). A guest code never works as a pairing code.
+- **One feature.** The guest names it (`drop`) and the session carries that feature only, plus pings. No Hello, no presence, no VPN addresses, no introductions. Envelopes for anything else are refused.
+- **Nothing saved.** No key, no trust, no device in the list. The session ends with the transfer, and after an hour at the latest.
+- **You say yes.** Every offer from a guest asks, even with **Accept from my devices** on, and shows the six digits. The sender's screen shows the same ones. Different digits, or an offer you don't expect: decline.
+- **One at a time.** While one guest session runs, another guest is turned down. A guest that breaks the handshake counts as a strike in the same cooldown as pairing.
+
 ## 🧱 What Ferret protects you from
 
 - **Someone on the same Wi-Fi** (a café, a hotel, a compromised router). They can't read anything your devices send each other, change it, or pretend to be one of your devices.
-- **A stranger who tries to connect.** Before pairing, all a device can do is finish a Noise handshake and ask to pair. At most 4 strangers at a time, each with messages of up to 64 KiB and a time limit on every answer. Nothing is handled before you said yes, except the pairing messages themselves.
+- **A stranger who tries to connect.** Before pairing, all a device can do is finish a Noise handshake and ask to pair, or, while you allow a guest, ask to share once. At most 4 strangers at a time, each with messages of up to 64 KiB and a time limit on every answer. Nothing is handled before you said yes, except the pairing and guest handshake messages. A guest's offer arrives in its session (up to 64 MiB a message), and nothing in it is saved before your yes.
 - **Pairing prompts on repeat.** Say **Not now** to a request, or let it time out, and that address and that device can't ask again for 60 seconds. Each new no doubles the wait, up to 10 minutes. Those requests are turned down without a prompt. Paired devices and QR codes never wait.
 - **A paired device adding or removing others behind your back.** With **Pair once for all my devices** on (the default), a paired device can ask to add a device to your other ones, or to remove one. Each of your devices asks you first: **Pixel 7 wants to add Anna's iPad to your devices** with **Add** or **Not now**, and **… wants to remove ThinkPad X1 from this Mac** with **Remove** or **Keep**. Nothing changes before your yes. No answer within a day counts as **Not now** for an addition and **Keep** for a removal. A device added this way starts with the same features turned off as the one that added it.
 - **Spoofed announcements.** Ferret only uses what a device announces as a hint where to dial. Who answers must hold the key it paired with, or the connection drops before your device shows its own key. A forged announcement of one of your devices can't find out who heard it, and can't unpair anything.
@@ -36,7 +46,7 @@ There are two ways, and both bind the pairing to one Noise handshake, so nobody 
 - **Web pages in your browser.** The browser extension's bridge listens on `127.0.0.1` only, checks the `Origin` and `Host` headers before anything else, and needs a token you allowed. See the [browser bridge protocol](https://github.com/SoFluffyOS/ferret/blob/main/extensions/browser/PROTOCOL.md).
 - **Apps that copy your key** (Mac). The key lives in your login keychain, under `io.sofluffy.ferret`, never synced to iCloud and never moved to another Mac. Only Ferret reads it without a question. Any other app makes macOS ask you first.
 - **Other people's accounts on a shared computer** (macOS and Linux). Ferret's folder is `chmod 700`, its secrets file `600`. On Windows it sits in your profile folder, which only you and administrators can open.
-- **Files with tricky names.** A received name never becomes a path: no `..`, no folders it didn't create, no drive letters, no Windows device names like `CON`, no marks that flip text direction, and it never overwrites a file. Quick Share and LocalSend senders aren't paired, so every one of their offers asks you first, and nothing they send is saved before your yes.
+- **Files with tricky names.** A received name never becomes a path: no `..`, no folders it didn't create, no drive letters, no Windows device names like `CON`, no marks that flip text direction, and it never overwrites a file. Quick Share, LocalSend and Ferret guests aren't paired, so every one of their offers asks you first, and nothing they send is saved before your yes.
 
 ## ⚠️ What it doesn't protect you from
 

@@ -4,6 +4,7 @@
 
 ### Added
 
+- 🎟️ **Send once without pairing**: a Ferret device that isn't paired can send files, a link or copied text to yours after you tap **Allow once**. Both screens show the same six digits, every offer asks first, and nothing is remembered.
 - 📥 **Receive from other phones in Settings → Files**: Quick Share and LocalSend each get a row there to let phones without Ferret send for 10 minutes. The one-file offer under **Do more** now names the apps.
 - 🌑 **Phone screen off**: showing a phone over a cable, pick **Phone screen off** behind **•••**. The phone's screen goes dark while you keep seeing and controlling it on the computer. It comes back on when you stop.
 

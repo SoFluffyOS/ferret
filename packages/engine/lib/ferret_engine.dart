@@ -6,6 +6,7 @@ import 'package:engine/access/access.dart';
 import 'package:engine/connection/connection.dart';
 import 'package:engine/feature/feature.dart';
 import 'package:engine/group/group.dart';
+import 'package:engine/guest/guest.dart';
 import 'package:engine/identity/identity.dart';
 import 'package:engine/pairing/pairing.dart';
 import 'package:engine/session/session.dart';
@@ -17,7 +18,7 @@ import 'package:transport/transport.dart';
 
 /// Runs Ferret on this device: listens, finds and connects to paired devices,
 /// pairs new ones, and routes each session's envelopes to the [Feature]s.
-class FerretEngine implements FeatureHost {
+class FerretEngine implements FeatureHost, GuestEngine {
   FerretEngine._({
     required this.identity,
     required this.trustStore,
@@ -71,6 +72,10 @@ class FerretEngine implements FeatureHost {
   static const _maxStrangers = 4;
   static const _strangerMessageLimit = 64 * 1024;
   static const _pairingTimeout = Duration(seconds: 30);
+
+  /// A guest session ends after this even if nobody closed it, so a device
+  /// that isn't paired never stays connected.
+  static const _guestLifetime = Duration(hours: 1);
 
   /// How long a code comparison waits for each person to answer.
   static const comparisonTimeout = Duration(seconds: 30);
@@ -218,6 +223,21 @@ class FerretEngine implements FeatureHost {
   final StreamController<List<DeviceStatus>> _deviceChanges = .broadcast();
   final StreamController<PairingPrompt> _pairingPrompts = .broadcast();
   final StreamController<List<DiscoveredPeer>> _nearbyChanges = .broadcast();
+
+  /// Open guest windows by feature id; this device takes guests while any
+  /// is open.
+  final Map<String, int> _guestWindows = {};
+
+  /// Guest sessions this device opened to share once, by device id.
+  final Map<String, Session> _visits = {};
+
+  /// The one guest session a device that isn't paired opened here.
+  Session? _guest;
+
+  /// A guest's handshake is under way and holds the one place, so a second
+  /// guest arriving meanwhile is turned away.
+  bool _guestArriving = false;
+  VisibleHold? _guestVisibility;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Set<String> _otherAccounts = {};
   final SameAccount _sameAccount;
@@ -589,6 +609,329 @@ class FerretEngine implements FeatureHost {
 
   Stream<List<DiscoveredPeer>> get nearbyChanges => _nearbyChanges.stream;
 
+  /// Whether a device that isn't paired may share with this one right now.
+  bool get takesGuests => _guestWindows.isNotEmpty;
+
+  @override
+  List<GuestPeer> get guestPeers => [
+    for (final peer in nearby)
+      if (peer.announce.takesGuests)
+        GuestPeer(
+          deviceId: peer.deviceId,
+          name: peer.announce.name,
+          platform: peer.announce.platform,
+          formFactor: peer.announce.formFactor,
+        ),
+  ];
+
+  @override
+  Stream<List<GuestPeer>> get guestPeerChanges =>
+      nearbyChanges.map((_) => guestPeers);
+
+  @override
+  GuestWindow openToGuests(String featureId) {
+    final wasTaking = takesGuests;
+    _guestWindows[featureId] = (_guestWindows[featureId] ?? 0) + 1;
+    if (!wasTaking) {
+      _guestVisibility = stayVisible();
+      unawaited(_restartDiscovery());
+    }
+
+    return GuestWindow(() => _closeGuestWindow(featureId));
+  }
+
+  void _closeGuestWindow(String featureId) {
+    final left = (_guestWindows[featureId] ?? 1) - 1;
+    if (left > 0) {
+      _guestWindows[featureId] = left;
+      return;
+    }
+
+    _guestWindows.remove(featureId);
+    if (takesGuests) {
+      return;
+    }
+
+    _guestVisibility?.release();
+    _guestVisibility = null;
+    unawaited(_restartDiscovery());
+  }
+
+  @override
+  Session? guestSessionFor(String deviceId, String featureId) {
+    bool usable(Session? session) =>
+        session != null &&
+        !session.isClosed &&
+        session.remoteDeviceId == deviceId &&
+        session.supports(featureId);
+
+    if (_visits[deviceId] case final visit? when usable(visit)) {
+      return visit;
+    }
+
+    return switch (_guest) {
+      final guest? when usable(guest) => guest,
+      _ => null,
+    };
+  }
+
+  @override
+  Future<Session> visitAsGuest(String deviceId, String featureId) async {
+    if (guestSessionFor(deviceId, featureId) case final open?) {
+      return open;
+    }
+
+    final feature = _features[featureId];
+    final peer = _nearby[deviceId]?.peer;
+    if (feature == null || peer == null || !peer.announce.takesGuests) {
+      throw const GuestFailure(.unreachable);
+    }
+
+    final SecureChannel channel;
+    try {
+      channel = await _openChannel(peer.host, peer.port);
+    } on Object catch (error) {
+      throw GuestFailure(.unreachable, '$error');
+    }
+
+    final remoteId = await DeviceIdentity.deviceIdFor(channel.remoteStaticKey);
+    if (remoteId != deviceId) {
+      await channel.close();
+      throw const GuestFailure(.wrongDevice);
+    }
+
+    final exchange = PairingExchange(channel);
+    final nonce = PairingCodes.newNonce();
+    final GuestChallenge challenge;
+    try {
+      await exchange.send(
+        GuestRequest(
+          device: localDevice,
+          feature: feature.support,
+          commitment: await PairingCodes.commitment(nonce),
+        ),
+        expectsReply: true,
+      );
+      final reply = await exchange.next(_pairingTimeout);
+      final answer = PairingExchange.read(reply, GuestChallenge.new);
+      if (answer == null) {
+        throw const GuestFailure(.refused);
+      }
+
+      if (answer.device.id != remoteId || answer.feature.id != featureId) {
+        throw const GuestFailure(.protocol);
+      }
+
+      challenge = answer;
+      await exchange.send(PairingReveal(nonce: nonce));
+    } on GuestFailure {
+      await exchange.close();
+      rethrow;
+    } on TimeoutException {
+      await exchange.close();
+      throw const GuestFailure(.timedOut);
+    } on Object catch (error) {
+      await exchange.close();
+      throw GuestFailure(.protocol, '$error');
+    }
+
+    final code = await PairingCodes.guestCode(
+      channel.handshakeHash,
+      requesterNonce: nonce,
+      answererNonce: challenge.nonce,
+    );
+    return _openGuestSession(
+      exchange,
+      feature: feature,
+      device: challenge.device,
+      support: challenge.feature,
+      code: code,
+      host: peer.host,
+      initiatedByLocal: true,
+    );
+  }
+
+  /// Answers a device that isn't paired and asked to share once: only
+  /// while this device takes guests for that feature, and one guest at a
+  /// time.
+  Future<void> _answerGuest(
+    PairingExchange exchange,
+    Envelope envelope,
+    GuestRequest request,
+    String host,
+  ) async {
+    final remoteId = request.device.id;
+    final feature = _features[request.feature.id];
+    final welcome =
+        feature != null &&
+        feature.isAvailable &&
+        _guestWindows.containsKey(feature.id) &&
+        _guest == null &&
+        !_guestArriving &&
+        !_pairingCooldown.holds(host: host, deviceId: remoteId);
+    if (!welcome) {
+      printDebug('Not taking a guest from $remoteId right now');
+      await exchange
+          .send(
+            PairingResponse(result: .PAIRING_RESULT_REJECTED),
+            replyTo: envelope,
+          )
+          .catchError((Object _) {});
+      await exchange.close();
+      return;
+    }
+
+    _guestArriving = true;
+    try {
+      await _admitGuest(exchange, envelope, request, host, feature);
+    } finally {
+      _guestArriving = false;
+    }
+  }
+
+  Future<void> _admitGuest(
+    PairingExchange exchange,
+    Envelope envelope,
+    GuestRequest request,
+    String host,
+    Feature feature,
+  ) async {
+    final remoteId = request.device.id;
+    final nonce = PairingCodes.newNonce();
+    final PairingReveal? reveal;
+    try {
+      await exchange.send(
+        GuestChallenge(
+          device: localDevice,
+          feature: feature.support,
+          nonce: nonce,
+        ),
+        replyTo: envelope,
+      );
+      reveal = PairingExchange.read(
+        await exchange.next(_pairingTimeout),
+        PairingReveal.new,
+      );
+    } on Object {
+      await exchange.close();
+      return;
+    }
+
+    final committed = switch (reveal) {
+      final answer? => PairingCodes.same(
+        await PairingCodes.commitment(answer.nonce),
+        request.commitment,
+      ),
+      null => false,
+    };
+    if (reveal == null || !committed) {
+      _pairingCooldown.strike(host: host, deviceId: remoteId);
+      await exchange.close();
+      return;
+    }
+
+    final code = await PairingCodes.guestCode(
+      exchange.channel.handshakeHash,
+      requesterNonce: reveal.nonce,
+      answererNonce: nonce,
+    );
+    _openGuestSession(
+      exchange,
+      feature: feature,
+      device: request.device,
+      support: request.feature,
+      code: code,
+      host: host,
+      initiatedByLocal: false,
+    );
+  }
+
+  /// A session that carries [feature] and nothing else: no Hello, no
+  /// presence, no VPN addresses, no introductions, and never saved.
+  Session _openGuestSession(
+    PairingExchange exchange, {
+    required Feature feature,
+    required DeviceInfo device,
+    required FeatureSupport support,
+    required String code,
+    required String host,
+    required bool initiatedByLocal,
+  }) {
+    final remoteId = device.id;
+    final channel = exchange.channel
+      ..messageLimit = SecureChannel.maxMessageLength;
+    final session = Session(
+      channel: channel,
+      messages: exchange.rest,
+      remoteDeviceId: remoteId,
+      initiatedByLocal: initiatedByLocal,
+      initiatorDeviceId: switch (initiatedByLocal) {
+        true => identity.deviceId,
+        false => remoteId,
+      },
+      remoteHost: host,
+      guestCode: code,
+      isBlocked: (featureId) =>
+          featureId != feature.id && featureId != sessionFeature,
+    )..remoteHello = Hello(device: device, features: [support]);
+
+    // Each way keeps its own place: a guest arriving from a device never
+    // closes the visit this device is paying it.
+    switch (initiatedByLocal) {
+      case true:
+        if (_visits[remoteId] case final earlier? when earlier != session) {
+          unawaited(earlier.close());
+        }
+
+        _visits[remoteId] = session;
+      case false:
+        _guest = session;
+    }
+
+    final lifetime = Timer(_guestLifetime, () => unawaited(session.close()));
+    session.incoming.listen(
+      (envelope) => unawaited(_routeGuest(session, feature, envelope)),
+    );
+    unawaited(
+      session.closed.then((_) {
+        lifetime.cancel();
+        if (_visits[remoteId] == session) {
+          _visits.remove(remoteId);
+        }
+
+        if (_guest == session) {
+          _guest = null;
+        }
+
+        feature.onSessionClosed(session);
+      }),
+    );
+    printLog('Guest session with ${device.name} for ${feature.id}');
+    return session;
+  }
+
+  Future<void> _routeGuest(
+    Session session,
+    Feature feature,
+    Envelope envelope,
+  ) async {
+    if (envelope.feature == sessionFeature) {
+      return;
+    }
+
+    if (envelope.feature != feature.id || !feature.isAvailable) {
+      if (envelope.expectsReply) {
+        await session
+            .replyError(envelope, .ERROR_CODE_UNSUPPORTED, envelope.feature)
+            .catchError((Object _) {});
+      }
+
+      return;
+    }
+
+    await _deliver(session, feature, envelope);
+  }
+
   /// Whether the system keeps Ferret from looking for devices, such as when
   /// the local network permission is off on macOS or iOS.
   bool get isDiscoveryBlocked => switch (_discovery) {
@@ -717,7 +1060,7 @@ class FerretEngine implements FeatureHost {
       await exchange.close();
     }
 
-    final open = [..._sessions.values];
+    final open = [..._sessions.values, ..._visits.values, ?_guest];
     for (final session in open) {
       await session.close();
     }
@@ -1144,6 +1487,7 @@ class FerretEngine implements FeatureHost {
     platform: device.platform,
     formFactor: device.formFactor,
     port: port,
+    takesGuests: takesGuests,
   );
 
   Future<Hello> _hello(String remoteId) async {
@@ -1805,6 +2149,12 @@ class FerretEngine implements FeatureHost {
       return;
     }
 
+    if (PairingExchange.read(envelope, GuestRequest.new) case final guest?
+        when guest.device.id == remoteId) {
+      await _answerGuest(exchange, envelope, guest, host);
+      return;
+    }
+
     final request = PairingExchange.read(envelope, PairingRequest.new);
     if (request == null || request.device.id != remoteId) {
       if (_mayJoinSoon(remoteId)) {
@@ -2360,6 +2710,16 @@ class FerretEngine implements FeatureHost {
       return;
     }
 
+    await _deliver(session, feature, envelope);
+  }
+
+  /// Hands [envelope] to [feature] and sends its answer back, or an error
+  /// when the feature failed.
+  Future<void> _deliver(
+    Session session,
+    Feature feature,
+    Envelope envelope,
+  ) async {
     try {
       final reply = await feature.onEnvelope(session, envelope);
       if (reply != null && envelope.expectsReply) {

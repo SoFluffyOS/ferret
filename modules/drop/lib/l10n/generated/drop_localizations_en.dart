@@ -82,18 +82,25 @@ class DropLocalizationsEn extends DropLocalizations {
 
   @override
   String get guestBody =>
-      'Someone without Ferret can send one file here with Quick Share or LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+      'Someone who isn\'t paired can send one file here with Quick Share, LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
 
   @override
   String get guestBodyLocalSend =>
-      'Someone without Ferret can send one file here with LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+      'Someone who isn\'t paired can send one file here with LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+
+  @override
+  String get guestBodyFerret =>
+      'Someone who isn\'t paired can send one file here with Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
 
   @override
   String get guestBodyQuickShare =>
-      'Someone without Ferret can send one file here with Quick Share. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+      'Someone who isn\'t paired can send one file here with Quick Share or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
 
   @override
   String get guestTitleQuickShare => 'Receive a file with Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Receive a file with Ferret';
 
   @override
   String get guestAction => 'Allow once';
@@ -551,6 +558,24 @@ class DropLocalizationsEn extends DropLocalizations {
   String noticePin(String pin) {
     return 'PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Code $code. It must match the one on $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Check that $device shows code $code.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, not paired';
 
   @override
   String get quickShareTitle => 'Quick Share';

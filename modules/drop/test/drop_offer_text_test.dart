@@ -25,5 +25,10 @@ void main() {
       titleWith(quickShare: false, localSend: true),
       'Receive a file with LocalSend',
     );
+    // Neither opens, as with both off: only a Ferret guest gets in.
+    expect(
+      titleWith(quickShare: false, localSend: false),
+      'Receive a file with Ferret',
+    );
   });
 }

@@ -75,25 +75,32 @@ class DropLocalizationsZh extends DropLocalizations {
   String get actionRevealFinder => '在访达中显示';
 
   @override
-  String get guestTitle => '通过 Quick Share 或 LocalSend 接收文件';
+  String get guestTitle => '接收访客的文件';
 
   @override
-  String get guestTitleLocalSend => '通过 LocalSend 接收文件';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      '没有 Ferret 的人可以用 Quick Share 或 LocalSend 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+      '未配对的人可以用 Quick Share、LocalSend 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
   String get guestBodyLocalSend =>
-      '没有 Ferret 的人可以用 LocalSend 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+      '未配对的人可以用 LocalSend 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
+
+  @override
+  String get guestBodyFerret =>
+      '未配对的人可以用 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
   String get guestBodyQuickShare =>
-      '没有 Ferret 的人可以用 Quick Share 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+      '未配对的人可以用 Quick Share 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
   String get guestTitleQuickShare => '通过 Quick Share 接收文件';
+
+  @override
+  String get guestTitleFerret => '通过 Ferret 接收文件';
 
   @override
   String get guestAction => '允许一次';
@@ -544,6 +551,24 @@ class DropLocalizationsZh extends DropLocalizations {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return '代码 $code。它必须与$device上显示的一致。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return '代码 $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '请确认$device显示的代码是 $code。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret,未配对';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -858,25 +883,29 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   String get actionRevealFinder => '在 Finder 中顯示';
 
   @override
-  String get guestTitle => '透過 Quick Share 或 LocalSend 接收檔案';
-
-  @override
-  String get guestTitleLocalSend => '透過 LocalSend 接收檔案';
+  String get guestTitle => '接收訪客傳來的檔案';
 
   @override
   String get guestBody =>
-      '沒有 Ferret 的人可以用 Quick Share 或 LocalSend 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+      '未配對的人可以用 Quick Share、LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestBodyLocalSend =>
-      '沒有 Ferret 的人可以用 LocalSend 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+      '未配對的人可以用 LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
+
+  @override
+  String get guestBodyFerret =>
+      '未配對的人可以用 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestBodyQuickShare =>
-      '沒有 Ferret 的人可以用 Quick Share 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+      '未配對的人可以用 Quick Share 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestTitleQuickShare => '透過 Quick Share 接收檔案';
+
+  @override
+  String get guestTitleFerret => '透過 Ferret 接收檔案';
 
   @override
   String get guestAction => '允許一次';
@@ -1324,6 +1353,24 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   String noticePin(String pin) {
     return 'PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return '代碼 $code。它必須與$device上顯示的一致。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return '代碼 $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '請確認$device顯示的代碼是 $code。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret,未配對';
 
   @override
   String get quickShareTitle => 'Quick Share';

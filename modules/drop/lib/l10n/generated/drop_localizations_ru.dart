@@ -77,25 +77,32 @@ class DropLocalizationsRu extends DropLocalizations {
   String get actionRevealFinder => 'Показать в Finder';
 
   @override
-  String get guestTitle => 'Получить файл через Quick Share или LocalSend';
+  String get guestTitle => 'Получить файл от гостя';
 
   @override
-  String get guestTitleLocalSend => 'Получить файл через LocalSend';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Тот, у кого нет Ferret, может отправить сюда один файл через Quick Share или LocalSend. Больше ничего здесь он не увидит. Закроется через 10 минут или когда файл придёт.';
+      'Тот, кто не сопряжён, может отправить сюда один файл через Quick Share, LocalSend или Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
 
   @override
   String get guestBodyLocalSend =>
-      'Тот, у кого нет Ferret, может отправить сюда один файл через LocalSend. Больше ничего здесь он не увидит. Закроется через 10 минут или когда файл придёт.';
+      'Тот, кто не сопряжён, может отправить сюда один файл через LocalSend или Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
+
+  @override
+  String get guestBodyFerret =>
+      'Тот, кто не сопряжён, может отправить сюда один файл через Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
 
   @override
   String get guestBodyQuickShare =>
-      'Тот, у кого нет Ferret, может отправить сюда один файл через Quick Share. Больше ничего здесь он не увидит. Закроется через 10 минут или когда файл придёт.';
+      'Тот, кто не сопряжён, может отправить сюда один файл через Quick Share или Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
 
   @override
   String get guestTitleQuickShare => 'Получить файл через Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Получить файл через Ferret';
 
   @override
   String get guestAction => 'Разрешить один раз';
@@ -558,6 +565,24 @@ class DropLocalizationsRu extends DropLocalizations {
   String noticePin(String pin) {
     return 'PIN-код $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'Код $code. Он должен совпадать с кодом на $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Код $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Проверьте, что $device показывает код $code.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, не сопряжено';
 
   @override
   String get quickShareTitle => 'Quick Share';

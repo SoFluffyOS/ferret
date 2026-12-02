@@ -75,25 +75,32 @@ class DropLocalizationsJa extends DropLocalizations {
   String get actionRevealFinder => 'Finder で表示';
 
   @override
-  String get guestTitle => 'Quick Share または LocalSend でファイルを受信';
+  String get guestTitle => 'ゲストからファイルを受信';
 
   @override
-  String get guestTitleLocalSend => 'LocalSend でファイルを受信';
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
-      'Ferret を使っていない人が、Quick Share または LocalSend でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+      'ペアリングしていない人が Quick Share、LocalSend、または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
   String get guestBodyLocalSend =>
-      'Ferret を使っていない人が、LocalSend でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+      'ペアリングしていない人が LocalSend または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
+
+  @override
+  String get guestBodyFerret =>
+      'ペアリングしていない人が Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
   String get guestBodyQuickShare =>
-      'Ferret を使っていない人が、Quick Share でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+      'ペアリングしていない人が Quick Share または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
   String get guestTitleQuickShare => 'Quick Share でファイルを受信';
+
+  @override
+  String get guestTitleFerret => 'Ferret でファイルを受信';
 
   @override
   String get guestAction => '今回のみ許可';
@@ -544,6 +551,24 @@ class DropLocalizationsJa extends DropLocalizations {
   String noticePin(String pin) {
     return 'PIN $pin';
   }
+
+  @override
+  String offerCode(String code, String device) {
+    return 'コード $code。$deviceに表示されているコードと一致する必要があります。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'コード $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '$deviceにコード $code が表示されていることを確認してください。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret(未ペアリング)';
 
   @override
   String get quickShareTitle => 'Quick Share';

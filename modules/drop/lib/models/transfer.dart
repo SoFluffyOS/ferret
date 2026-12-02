@@ -23,6 +23,7 @@ class Transfer {
     this.needsAnswer = false,
     this.localSend,
     this.quickShare,
+    this.guestCode,
     this.skipped = 0,
     this.freeBytes,
   });
@@ -51,6 +52,10 @@ class Transfer {
   /// Set when the other side is a phone sending with Quick Share.
   final QuickShareOrigin? quickShare;
 
+  /// The six digits both screens show when the other side is a Ferret
+  /// device that isn't paired, sharing once as a guest.
+  final String? guestCode;
+
   /// Links and special files in a sent folder that were left out.
   final int skipped;
 
@@ -62,9 +67,11 @@ class Transfer {
 
   bool get isQuickShare => quickShare != null;
 
+  bool get isGuest => guestCode != null;
+
   /// Whether the other side isn't a paired Ferret device, so nothing it
   /// says about itself is proven.
-  bool get isUnpaired => isLocalSend || isQuickShare;
+  bool get isUnpaired => isLocalSend || isQuickShare || isGuest;
 
   int get totalBytes => files.fold(0, (sum, file) => sum + file.size);
 
@@ -162,14 +169,14 @@ class Transfer {
   }
 
   /// Stopped only because the device went away: it goes on by itself, from
-  /// where it stopped, once the device is back. LocalSend and Quick Share
-  /// can't resume, so theirs never pause.
+  /// where it stopped, once the device is back. LocalSend, Quick Share and
+  /// guests can't resume, so theirs never pause.
   bool get isPaused => switch ((status, failure)) {
     (
       TransferStatus.failed,
       TransferFailure.disconnected || TransferFailure.notConnected,
     ) =>
-      !isLocalSend && !isQuickShare,
+      !isUnpaired,
     _ => false,
   };
 
@@ -219,6 +226,7 @@ class Transfer {
     needsAnswer: needsAnswer ?? this.needsAnswer,
     localSend: localSend,
     quickShare: quickShare,
+    guestCode: guestCode,
     skipped: skipped,
     freeBytes: switch (clearFailure) {
       true => null,

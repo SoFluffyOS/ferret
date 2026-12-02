@@ -161,6 +161,13 @@ class LinkedSession implements Session {
   /// Set by a test to stand in for a dead socket: writes never finish.
   bool stalled = false;
 
+  /// Linked devices are paired; set by a test to stand in for a guest.
+  @override
+  String? guestCode;
+
+  @override
+  bool get isGuest => guestCode != null;
+
   @override
   Future<void> get closed => _closed.future;
 

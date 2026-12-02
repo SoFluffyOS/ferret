@@ -45,19 +45,22 @@ class OtherPhonesFrame extends StatelessWidget {
     final l10n = context.dropL10n;
     final texts = context.transferTexts;
 
+    final hint = context.fluffyTheme.typography.caption1.copyWith(
+      color: context.palette.mutedText,
+    );
+
+    // "Allow once" is open: what a guest does, a hint when nobody seems to
+    // see this device, and Stop, which also covers a Ferret guest alone.
     final rows = <Widget>[
+      if (guestOnce) Text(l10n.guestWaiting, style: hint),
+      if (guestUnseen) Text(l10n.guestUnseen, style: hint),
       if (guestOnce)
-        Text(
-          l10n.guestWaiting,
-          style: context.fluffyTheme.typography.caption1.copyWith(
-            color: context.palette.mutedText,
-          ),
-        ),
-      if (guestUnseen)
-        Text(
-          l10n.guestUnseen,
-          style: context.fluffyTheme.typography.caption1.copyWith(
-            color: context.palette.mutedText,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: GhostButton(
+            mainAxisSize: .min,
+            label: l10n.receiveStop,
+            onPressed: viewModel.stopGuestOnce,
           ),
         ),
       if (localSend)

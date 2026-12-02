@@ -168,7 +168,7 @@ class DropFeatureUi extends FeatureUi {
       (items) => unawaited(_onShared(context, items)),
     );
     _offers = feature.updates.listen(
-      (transfer) => _revealQuickShareOffer(context, transfer),
+      (transfer) => _revealOfferToCompare(context, transfer),
     );
     _sinceAwake.start();
     viewModel.addListener(_publishShareTargets);
@@ -231,11 +231,12 @@ class DropFeatureUi extends FeatureUi {
     unawaited(_plugin.setShareTargets(targets));
   }
 
-  /// Someone is standing at a phone, waiting, and the PIN to compare is
-  /// on the card: bring it to the front, once per offer.
-  void _revealQuickShareOffer(FeatureContext context, Transfer transfer) {
+  /// Someone is standing at a phone or a guest's Ferret, waiting, and the
+  /// PIN or code to compare is on the card: bring it to the front, once per
+  /// offer.
+  void _revealOfferToCompare(FeatureContext context, Transfer transfer) {
     final isNewOffer =
-        transfer.isQuickShare &&
+        (transfer.isQuickShare || transfer.isGuest) &&
         transfer.needsAnswer &&
         _revealed.add(transfer.id);
     if (!isNewOffer) {
@@ -304,22 +305,22 @@ class DropFeatureUi extends FeatureUi {
     }
   }
 
-  /// Letting a guest's phone without Ferret send one file here is one tap
-  /// away, without a card that stays. Longer windows sit in Drop's card
-  /// and in Settings → Files. It names the apps that are on, the ones
-  /// "Allow once" opens.
+  /// Letting a guest send one file here is one tap away, without a card
+  /// that stays. Longer windows sit in Drop's card and in Settings → Files.
+  /// It names the apps "Allow once" opens, next to Ferret.
   @override
   FeatureOffer? offerFor(BuildContext context, FeatureContext feature) {
     final viewModel = _dropViewModel;
-    if (!viewModel.canOpenToOthers) {
+    if (!viewModel.canAllowOnce) {
       return null;
     }
 
     final l10n = context.dropL10n;
+    final opensOthers = viewModel.canOpenToOthers;
     final (title, body) = guestOfferText(
       l10n,
-      quickShare: viewModel.quickShareEnabled,
-      localSend: viewModel.localSendEnabled,
+      quickShare: opensOthers && viewModel.quickShareEnabled,
+      localSend: opensOthers && viewModel.localSendEnabled,
     );
     return FeatureOffer(
       title: title,
@@ -332,7 +333,9 @@ class DropFeatureUi extends FeatureUi {
     );
   }
 
-  /// The one-file offer's title and body, naming the apps that are on.
+  /// The one-file offer's title and body: the apps it opens for phones
+  /// without Ferret, [quickShare] and [localSend], and Ferret alone when
+  /// it opens neither.
   @visibleForTesting
   static (String, String) guestOfferText(
     DropLocalizations l10n, {
@@ -341,7 +344,8 @@ class DropFeatureUi extends FeatureUi {
   }) => switch ((quickShare, localSend)) {
     (true, true) => (l10n.guestTitle, l10n.guestBody),
     (true, false) => (l10n.guestTitleQuickShare, l10n.guestBodyQuickShare),
-    (false, _) => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
+    (false, true) => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
+    (false, false) => (l10n.guestTitleFerret, l10n.guestBodyFerret),
   };
 
   @override
@@ -765,6 +769,11 @@ class DropFeatureUi extends FeatureUi {
   }) async {
     final viewModel = _dropViewModel;
     final l10n = _l10n();
+    if (text != null && target.isGuest) {
+      await viewModel.sendTextToGuest(target.deviceId, text);
+      return;
+    }
+
     if (text != null) {
       final sent = viewModel.sendText(target.deviceId, text);
       if (sent == null) {
@@ -808,13 +817,16 @@ class DropFeatureUi extends FeatureUi {
     final viewModel = _dropViewModel;
     final targets = viewModel.targets;
     final offerLocalSend = viewModel.localSendEnabled;
-    if (targets.isEmpty && !offerLocalSend) {
+    final hasGuests = viewModel.guestTargets.isNotEmpty;
+    if (targets.isEmpty && !offerLocalSend && !hasGuests) {
       final l10n = _l10n();
       await _notices?.explain(l10n.noticeNoDevice, l10n.noticeNoDeviceBody);
       return null;
     }
 
-    final skipPicker = !asked || !offerLocalSend;
+    // A Ferret device taking a guest is always a choice to make, never
+    // skipped for the one paired device.
+    final skipPicker = (!asked || !offerLocalSend) && !hasGuests;
     if (targets case [final only] when skipPicker) {
       return only;
     }

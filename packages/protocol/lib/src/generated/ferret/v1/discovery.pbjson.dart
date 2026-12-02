@@ -40,6 +40,7 @@ const Announce$json = {
     },
     {'1': 'port', '3': 6, '4': 1, '5': 13, '10': 'port'},
     {'1': 'reply', '3': 7, '4': 1, '5': 8, '10': 'reply'},
+    {'1': 'takes_guests', '3': 8, '4': 1, '5': 8, '10': 'takesGuests'},
   ],
 };
 
@@ -49,4 +50,5 @@ final $typed_data.Uint8List announceDescriptor = $convert.base64Decode(
     'oJZGV2aWNlX2lkGAIgASgJUghkZXZpY2VJZBISCgRuYW1lGAMgASgJUgRuYW1lEi8KCHBsYXRm'
     'b3JtGAQgASgOMhMuZmVycmV0LnYxLlBsYXRmb3JtUghwbGF0Zm9ybRI2Cgtmb3JtX2ZhY3Rvch'
     'gFIAEoDjIVLmZlcnJldC52MS5Gb3JtRmFjdG9yUgpmb3JtRmFjdG9yEhIKBHBvcnQYBiABKA1S'
-    'BHBvcnQSFAoFcmVwbHkYByABKAhSBXJlcGx5');
+    'BHBvcnQSFAoFcmVwbHkYByABKAhSBXJlcGx5EiEKDHRha2VzX2d1ZXN0cxgIIAEoCFILdGFrZX'
+    'NHdWVzdHM=');

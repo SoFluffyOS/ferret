@@ -63,7 +63,7 @@ List<String> _savedFiles(Transfer transfer) {
 }
 
 /// "Ana's Pixel wants to send" · "2 files · 6 MB", and the PIN to compare
-/// for Quick Share.
+/// for Quick Share or the code for a Ferret guest.
 ActivityItem _offer(
   DropLocalizations l10n,
   TransferTexts texts,
@@ -87,6 +87,8 @@ ActivityItem _offer(
     detail: [
       what,
       if (transfer.quickShare case final origin?) l10n.noticePin(origin.pin),
+      if (transfer.guestCode case final code?)
+        l10n.noticeCode(TransferTexts.spacedCode(code)),
     ].join(' · '),
     at: transfer.startedAt,
     pinned: true,
@@ -150,6 +152,18 @@ String _detail(
   DropViewModel viewModel,
   Transfer transfer,
 ) {
+  // The person at the other device compares this code before saying yes.
+  if ((transfer.isOutgoing, transfer.status, transfer.guestCode) case (
+    true,
+    TransferStatus.waiting,
+    final code?,
+  )) {
+    return l10n.guestSendingCode(
+      transfer.deviceName,
+      TransferTexts.spacedCode(code),
+    );
+  }
+
   if (transfer.status.isActive) {
     return texts.progress(transfer, isWeak: viewModel.isWeak(transfer));
   }
