@@ -71,6 +71,19 @@ final _screens = <String, _Script>{
     await _put(tester, rig, _outgoing());
     await rig.open(tester, const ActivityPage());
   },
+  // The offer, turned down here: Activity says this device said no.
+  'declined': (tester, rig) async {
+    await _put(
+      tester,
+      rig,
+      _incoming().copyWith(
+        status: .cancelled,
+        failure: .declined,
+        needsAnswer: false,
+      ),
+    );
+    await rig.open(tester, const ActivityPage());
+  },
 };
 
 void main() {

@@ -42,6 +42,7 @@
   "statusReceived": "Zapisano ✓ · z: {device}",
   "statusTextReceived": "Z: {device}",
   "statusCancelled": "Anulowano",
+  "statusDeclined": "Odrzucono",
   "failureDeclined": "Urządzenie {device} odrzuciło.",
   "failureTimedOut": "{device} nie odpowiada: minął czas oczekiwania.",
   "failureDisconnected": "Urządzenie {device} przeszło w tryb offline. Wznowi się, gdy wróci.",

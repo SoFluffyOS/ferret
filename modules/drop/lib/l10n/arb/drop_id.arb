@@ -42,6 +42,7 @@
   "statusReceived": "Tersimpan ✓ · dari {device}",
   "statusTextReceived": "Dari {device}",
   "statusCancelled": "Dibatalkan",
+  "statusDeclined": "Ditolak",
   "failureDeclined": "{device} menolak.",
   "failureTimedOut": "{device} tidak menjawab tepat waktu.",
   "failureDisconnected": "{device} offline. Dilanjutkan saat {device} kembali.",

@@ -185,6 +185,9 @@ class DropLocalizationsUk extends DropLocalizations {
   String get statusCancelled => 'Скасовано';
 
   @override
+  String get statusDeclined => 'Відхилено';
+
+  @override
   String failureDeclined(String device) {
     return '$device відхилив.';
   }

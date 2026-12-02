@@ -42,6 +42,7 @@
   "statusReceived": "Збережено ✓ · від {device}",
   "statusTextReceived": "Від {device}",
   "statusCancelled": "Скасовано",
+  "statusDeclined": "Відхилено",
   "failureDeclined": "{device} відхилив.",
   "failureTimedOut": "{device} не відповів вчасно.",
   "failureDisconnected": "{device} не в мережі. Передавання продовжиться, коли {device} повернеться.",

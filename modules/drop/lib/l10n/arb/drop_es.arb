@@ -42,6 +42,7 @@
   "statusReceived": "Guardado ✓ · de {device}",
   "statusTextReceived": "De {device}",
   "statusCancelled": "Cancelado",
+  "statusDeclined": "Rechazado",
   "failureDeclined": "{device} lo rechazó.",
   "failureTimedOut": "{device} no respondió a tiempo.",
   "failureDisconnected": "{device} se quedó sin conexión. Continuará cuando {device} vuelva.",

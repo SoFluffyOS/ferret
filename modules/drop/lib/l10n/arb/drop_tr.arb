@@ -42,6 +42,7 @@
   "statusReceived": "Kaydedildi ✓ · {device} cihazından",
   "statusTextReceived": "{device} cihazından",
   "statusCancelled": "Vazgeçildi",
+  "statusDeclined": "Reddedildi",
   "failureDeclined": "{device} reddetti.",
   "failureTimedOut": "{device} zamanında yanıt vermedi.",
   "failureDisconnected": "{device} çevrimdışı oldu. {device} geri gelince devam eder.",

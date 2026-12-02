@@ -182,6 +182,9 @@ class DropLocalizationsVi extends DropLocalizations {
   String get statusCancelled => 'Đã hủy';
 
   @override
+  String get statusDeclined => 'Đã từ chối';
+
+  @override
   String failureDeclined(String device) {
     return '$device đã từ chối.';
   }

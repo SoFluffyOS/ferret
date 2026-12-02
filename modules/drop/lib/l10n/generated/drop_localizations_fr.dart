@@ -185,6 +185,9 @@ class DropLocalizationsFr extends DropLocalizations {
   String get statusCancelled => 'Annulé';
 
   @override
+  String get statusDeclined => 'Refusé';
+
+  @override
   String failureDeclined(String device) {
     return '$device a refusé.';
   }

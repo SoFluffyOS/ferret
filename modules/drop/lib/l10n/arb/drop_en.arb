@@ -215,6 +215,10 @@
     }
   },
   "statusCancelled": "Cancelled",
+  "statusDeclined": "Declined",
+  "@statusDeclined": {
+    "description": "An offer this device turned down, in Activity"
+  },
   "failureDeclined": "{device} declined.",
   "@failureDeclined": {
     "placeholders": {

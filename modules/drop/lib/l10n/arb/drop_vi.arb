@@ -42,6 +42,7 @@
   "statusReceived": "Đã lưu ✓ · từ {device}",
   "statusTextReceived": "Từ {device}",
   "statusCancelled": "Đã hủy",
+  "statusDeclined": "Đã từ chối",
   "failureDeclined": "{device} đã từ chối.",
   "failureTimedOut": "{device} không phản hồi kịp.",
   "failureDisconnected": "{device} đã ngoại tuyến. Sẽ tiếp tục khi {device} kết nối lại.",

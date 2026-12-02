@@ -182,6 +182,9 @@ class DropLocalizationsKo extends DropLocalizations {
   String get statusCancelled => '취소됨';
 
   @override
+  String get statusDeclined => '거절됨';
+
+  @override
   String failureDeclined(String device) {
     return '$device 기기에서 거절했어요.';
   }

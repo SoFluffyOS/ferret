@@ -186,6 +186,9 @@ class DropLocalizationsPl extends DropLocalizations {
   String get statusCancelled => 'Anulowano';
 
   @override
+  String get statusDeclined => 'Odrzucono';
+
+  @override
   String failureDeclined(String device) {
     return 'Urządzenie $device odrzuciło.';
   }

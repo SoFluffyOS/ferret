@@ -423,6 +423,21 @@ void main() {
       expect(texts.eta(const Duration(hours: 1, minutes: 5)), '1 h 5 min');
     });
 
+    test('a no says who said it', () {
+      final sent = sampleTransfer(
+        direction: .outgoing,
+        status: .failed,
+        failure: .declined,
+      );
+      final turnedDown = sampleTransfer(
+        status: .cancelled,
+        failure: .declined,
+      );
+
+      expect(texts.status(sent), 'Pixel declined.');
+      expect(texts.status(turnedDown), 'Declined');
+    });
+
     test('over a weak connection a transfer says why it crawls', () {
       final transfer = sampleTransfer(
         direction: .outgoing,

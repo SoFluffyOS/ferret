@@ -182,6 +182,9 @@ class DropLocalizationsTh extends DropLocalizations {
   String get statusCancelled => 'ยกเลิกแล้ว';
 
   @override
+  String get statusDeclined => 'ปฏิเสธแล้ว';
+
+  @override
   String failureDeclined(String device) {
     return '$device ปฏิเสธ';
   }

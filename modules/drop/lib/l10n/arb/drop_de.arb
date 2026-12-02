@@ -42,6 +42,7 @@
   "statusReceived": "Gespeichert ✓ · von {device}",
   "statusTextReceived": "Von {device}",
   "statusCancelled": "Abgebrochen",
+  "statusDeclined": "Abgelehnt",
   "failureDeclined": "{device} hat abgelehnt.",
   "failureTimedOut": "{device} hat nicht rechtzeitig geantwortet.",
   "failureDisconnected": "{device} ist offline gegangen. Es geht weiter, sobald {device} wieder da ist.",
