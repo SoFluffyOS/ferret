@@ -59,6 +59,25 @@ void main() {
     expect(read?.formFactor, FormFactor.FORM_FACTOR_PHONE);
     expect(read?.port, 50123);
     expect(read?.protocolVersion, 1);
+    expect(read?.takesGuests, isFalse);
+    expect(service.txt.containsKey('g'), isFalse);
+  });
+
+  test('says when a device takes guests, so mDNS keeps it on offer', () {
+    final announce = _announce('abcdefgh234567ab', 'Pixel 7')
+      ..takesGuests = true;
+    final service = MdnsDiscovery.serviceFor(announce);
+
+    final read = MdnsDiscovery.announceFrom(
+      MdnsInstance(
+        name: service.instance,
+        address: InternetAddress('192.168.1.5'),
+        port: service.port,
+        txt: service.txt,
+      ),
+    );
+
+    expect(read?.takesGuests, isTrue);
   });
 
   test('refuses an instance whose id is not its name, or without one', () {

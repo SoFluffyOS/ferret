@@ -172,7 +172,8 @@ class MdnsDiscovery implements ActiveDiscovery, QuietDiscovery {
       first.name == second.name &&
       first.port == second.port &&
       first.platform == second.platform &&
-      first.formFactor == second.formFactor;
+      first.formFactor == second.formFactor &&
+      first.takesGuests == second.takesGuests;
 
   /// The DNS-SD service that stands for [self]. The instance and host names
   /// are the device id, so they are unique without probing and say nothing
@@ -193,6 +194,7 @@ class MdnsDiscovery implements ActiveDiscovery, QuietDiscovery {
     'p': '${self.platform.value}',
     'f': '${self.formFactor.value}',
     'n': _fit(self.name),
+    if (self.takesGuests) 'g': '1',
   };
 
   /// What [instance] says about its device, or null when it isn't a Ferret
@@ -225,6 +227,7 @@ class MdnsDiscovery implements ActiveDiscovery, QuietDiscovery {
       name: txt['n'] ?? '',
       platform: Platform.valueOf(int.tryParse(txt['p'] ?? '') ?? 0),
       formFactor: FormFactor.valueOf(int.tryParse(txt['f'] ?? '') ?? 0),
+      takesGuests: txt['g'] == '1',
       port: port,
     );
   }
