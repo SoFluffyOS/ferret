@@ -21,6 +21,7 @@
   "guestTitle": "Misafirden dosya al",
   "guestBody": "Eşlenmemiş biri Quick Share, LocalSend veya Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.",
   "guestBodyLocalSend": "Eşlenmemiş biri LocalSend veya Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.",
+  "guestBodyFerret": "Eşlenmemiş biri Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.",
   "guestAction": "Bir kez izin ver",
   "guestWaiting": "Bir misafirden tek dosya için açık. Kendi cihazında aşağıdaki adı seçer ve önce sen evet dersin. Dosya gelince kapanır.",
   "guestUnseen": "Onlarda görünmüyor mu? Otel ve misafir Wi-Fi ağları cihazları çoğu zaman birbirinden ayırır. Bir telefonun hotspot’unu dene.",

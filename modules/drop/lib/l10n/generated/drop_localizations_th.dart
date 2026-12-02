@@ -86,6 +86,10 @@ class DropLocalizationsTh extends DropLocalizations {
       'คนที่ยังไม่ได้จับคู่ส่งไฟล์มาที่นี่ได้หนึ่งไฟล์ผ่าน LocalSend หรือ Ferret และจะไม่เห็นอย่างอื่นที่นี่ ปิดหลังจาก 10 นาทีหรือเมื่อไฟล์มาถึง';
 
   @override
+  String get guestBodyFerret =>
+      'คนที่ยังไม่ได้จับคู่ส่งไฟล์มาที่นี่ได้หนึ่งไฟล์ผ่าน Ferret และจะไม่เห็นอย่างอื่นที่นี่ ปิดหลังจาก 10 นาทีหรือเมื่อไฟล์มาถึง';
+
+  @override
   String get guestAction => 'อนุญาตครั้งเดียว';
 
   @override

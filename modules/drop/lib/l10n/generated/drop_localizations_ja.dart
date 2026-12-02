@@ -86,6 +86,10 @@ class DropLocalizationsJa extends DropLocalizations {
       'ペアリングしていない人が LocalSend または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
+  String get guestBodyFerret =>
+      'ペアリングしていない人が Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
+
+  @override
   String get guestAction => '今回のみ許可';
 
   @override

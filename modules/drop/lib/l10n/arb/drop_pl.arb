@@ -21,6 +21,7 @@
   "guestTitle": "Odbierz plik od gościa",
   "guestBody": "Ktoś niesparowany może wysłać tu jeden plik przez Quick Share, LocalSend lub Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.",
   "guestBodyLocalSend": "Ktoś niesparowany może wysłać tu jeden plik przez LocalSend lub Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.",
+  "guestBodyFerret": "Ktoś niesparowany może wysłać tu jeden plik przez Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.",
   "guestAction": "Zezwól raz",
   "guestWaiting": "Otwarte na jeden plik od gościa. Na swoim urządzeniu wybiera nazwę podaną poniżej, a Ty najpierw się zgadzasz. Zamyka się, gdy plik dotrze.",
   "guestUnseen": "Nie widać Cię na ich urządzeniu? Wi-Fi w hotelach i dla gości często rozdziela urządzenia. Spróbuj z hotspotem telefonu.",

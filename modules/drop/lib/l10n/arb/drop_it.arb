@@ -21,6 +21,7 @@
   "guestTitle": "Ricevi un file da un ospite",
   "guestBody": "Chi non è abbinato può inviare un file qui con Quick Share, LocalSend o Ferret. Non vede nient’altro qui. Si chiude dopo 10 minuti o appena arriva il file.",
   "guestBodyLocalSend": "Chi non è abbinato può inviare un file qui con LocalSend o Ferret. Non vede nient’altro qui. Si chiude dopo 10 minuti o appena arriva il file.",
+  "guestBodyFerret": "Chi non è abbinato può inviare un file qui con Ferret. Non vede nient’altro qui. Si chiude dopo 10 minuti o appena arriva il file.",
   "guestAction": "Consenti una volta",
   "guestWaiting": "Aperto per un file da un ospite. Sul suo dispositivo sceglie il nome qui sotto e tu devi prima dire di sì. Si chiude appena il file arriva.",
   "guestUnseen": "Non compare sul suo dispositivo? Le reti Wi-Fi di hotel e per ospiti spesso tengono i dispositivi separati. Prova con l’hotspot di un telefono.",

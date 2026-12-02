@@ -86,6 +86,10 @@ class DropLocalizationsEn extends DropLocalizations {
       'Someone who isn\'t paired can send one file here with LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
 
   @override
+  String get guestBodyFerret =>
+      'Someone who isn\'t paired can send one file here with Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+
+  @override
   String get guestAction => 'Allow once';
 
   @override

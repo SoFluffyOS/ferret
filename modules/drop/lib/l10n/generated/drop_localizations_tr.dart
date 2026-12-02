@@ -87,6 +87,10 @@ class DropLocalizationsTr extends DropLocalizations {
       'Eşlenmemiş biri LocalSend veya Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.';
 
   @override
+  String get guestBodyFerret =>
+      'Eşlenmemiş biri Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.';
+
+  @override
   String get guestAction => 'Bir kez izin ver';
 
   @override

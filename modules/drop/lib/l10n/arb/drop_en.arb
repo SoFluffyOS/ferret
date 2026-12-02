@@ -96,6 +96,7 @@
   },
   "guestBody": "Someone who isn't paired can send one file here with Quick Share, LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestBodyLocalSend": "Someone who isn't paired can send one file here with LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestBodyFerret": "Someone who isn't paired can send one file here with Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestAction": "Allow once",
   "guestWaiting": "Open for one file from a guest. On their device they pick the name below, and you say yes first. Closes once the file arrives.",
   "guestUnseen": "Not showing up for them? Hotel and guest Wi-Fi often keep devices apart. Try a phone's hotspot.",

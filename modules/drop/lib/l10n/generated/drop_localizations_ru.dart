@@ -88,6 +88,10 @@ class DropLocalizationsRu extends DropLocalizations {
       'Тот, кто не сопряжён, может отправить сюда один файл через LocalSend или Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
 
   @override
+  String get guestBodyFerret =>
+      'Тот, кто не сопряжён, может отправить сюда один файл через Ferret. Больше он здесь ничего не увидит. Закроется через 10 минут или когда придёт файл.';
+
+  @override
   String get guestAction => 'Разрешить один раз';
 
   @override

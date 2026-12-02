@@ -86,6 +86,10 @@ class DropLocalizationsVi extends DropLocalizations {
       'Người chưa ghép đôi có thể gửi một tệp đến đây bằng LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
+  String get guestBodyFerret =>
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
+
+  @override
   String get guestAction => 'Cho phép một lần';
 
   @override

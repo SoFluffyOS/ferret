@@ -88,6 +88,10 @@ class DropLocalizationsPl extends DropLocalizations {
       'Ktoś niesparowany może wysłać tu jeden plik przez LocalSend lub Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.';
 
   @override
+  String get guestBodyFerret =>
+      'Ktoś niesparowany może wysłać tu jeden plik przez Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.';
+
+  @override
   String get guestAction => 'Zezwól raz';
 
   @override

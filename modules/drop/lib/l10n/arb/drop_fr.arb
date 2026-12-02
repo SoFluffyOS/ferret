@@ -21,6 +21,7 @@
   "guestTitle": "Recevoir un fichier d’un invité",
   "guestBody": "Quelqu’un de non associé peut envoyer un fichier ici avec Quick Share, LocalSend ou Ferret. Il ne voit rien d’autre ici. Se ferme après 10 minutes ou dès que le fichier arrive.",
   "guestBodyLocalSend": "Quelqu’un de non associé peut envoyer un fichier ici avec LocalSend ou Ferret. Il ne voit rien d’autre ici. Se ferme après 10 minutes ou dès que le fichier arrive.",
+  "guestBodyFerret": "Quelqu’un de non associé peut envoyer un fichier ici avec Ferret. Il ne voit rien d’autre ici. Se ferme après 10 minutes ou dès que le fichier arrive.",
   "guestAction": "Autoriser une fois",
   "guestWaiting": "Ouvert pour un fichier d’un invité. Sur son appareil, il choisit le nom ci-dessous, et vous acceptez d’abord. Se ferme dès que le fichier arrive.",
   "guestUnseen": "Vous n’apparaissez pas chez lui ? Le Wi-Fi d’un hôtel ou d’invités sépare souvent les appareils. Essayez le partage de connexion d’un téléphone.",

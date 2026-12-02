@@ -21,6 +21,7 @@
   "guestTitle": "接收訪客傳來的檔案",
   "guestBody": "未配對的人可以用 Quick Share、LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。",
   "guestBodyLocalSend": "未配對的人可以用 LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。",
+  "guestBodyFerret": "未配對的人可以用 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。",
   "guestAction": "允許一次",
   "guestWaiting": "已開放接收訪客的一個檔案。對方要在自己的裝置上選下方的名稱，你要先同意。檔案送達後就會關閉。",
   "guestUnseen": "對方看不到嗎？飯店和訪客 Wi-Fi 常常會把裝置彼此隔開。試試用手機的熱點。",

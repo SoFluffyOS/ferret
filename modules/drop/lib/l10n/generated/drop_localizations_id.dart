@@ -88,6 +88,10 @@ class DropLocalizationsId extends DropLocalizations {
       'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat LocalSend atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
+  String get guestBodyFerret =>
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
+
+  @override
   String get guestAction => 'Izinkan sekali';
 
   @override

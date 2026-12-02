@@ -87,6 +87,10 @@ class DropLocalizationsUk extends DropLocalizations {
       'Той, хто не спарений, може надіслати сюди один файл через LocalSend або Ferret. Більше він тут нічого не побачить. Закриється через 10 хвилин або коли надійде файл.';
 
   @override
+  String get guestBodyFerret =>
+      'Той, хто не спарений, може надіслати сюди один файл через Ferret. Більше він тут нічого не побачить. Закриється через 10 хвилин або коли надійде файл.';
+
+  @override
   String get guestAction => 'Дозволити раз';
 
   @override

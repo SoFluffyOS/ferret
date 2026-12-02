@@ -78,12 +78,9 @@ class ScopedFeatureHost implements FeatureHost, GuestHost {
   @override
   Stream<Presence> get localPresenceChanges => _host.localPresenceChanges;
 
-  /// The engine's guests, when the host offers them; a host in a test may
-  /// not.
-  GuestEngine get _guests => switch (_host) {
-    final GuestEngine engine => engine,
-    _ => throw UnsupportedError('This host takes no guests'),
-  };
+  /// A host in a test may offer no guests.
+  @override
+  bool get offersGuests => _host is GuestEngine;
 
   @override
   List<GuestPeer> get guestPeers => switch (_host) {
@@ -98,11 +95,16 @@ class ScopedFeatureHost implements FeatureHost, GuestHost {
   };
 
   @override
-  GuestWindow openToGuests() => _guests.openToGuests(_featureId);
+  GuestWindow openToGuests() => switch (_host) {
+    final GuestEngine engine => engine.openToGuests(_featureId),
+    _ => GuestWindow(() {}),
+  };
 
   @override
-  Future<Session> visitAsGuest(String deviceId) =>
-      _guests.visitAsGuest(deviceId, _featureId);
+  Future<Session> visitAsGuest(String deviceId) => switch (_host) {
+    final GuestEngine engine => engine.visitAsGuest(deviceId, _featureId),
+    _ => Future.error(const GuestFailure(.unreachable)),
+  };
 
   @override
   Session? guestSessionFor(String deviceId) => switch (_host) {

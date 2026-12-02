@@ -86,6 +86,10 @@ class DropLocalizationsZh extends DropLocalizations {
       '未配对的人可以用 LocalSend 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
+  String get guestBodyFerret =>
+      '未配对的人可以用 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
+
+  @override
   String get guestAction => '允许一次';
 
   @override
@@ -875,6 +879,10 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   @override
   String get guestBodyLocalSend =>
       '未配對的人可以用 LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
+
+  @override
+  String get guestBodyFerret =>
+      '未配對的人可以用 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestAction => '允許一次';

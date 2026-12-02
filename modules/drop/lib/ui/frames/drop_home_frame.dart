@@ -119,25 +119,24 @@ class DropHomeFrame extends StatelessWidget {
             },
           ),
         ],
+        // Allow once for Ferret guests alone has no other apps to sit
+        // with, so it says it's open, with Stop, on the card.
+        if (guestOnce && !localSend && !quickShare) ...[
+          if (transfers.isNotEmpty) Spacing.v16,
+          ..._guestLines(context, viewModel, l10n, guestUnseen: guestUnseen),
+        ],
         if (localSend || quickShare) ...[
           if (transfers.isNotEmpty) Spacing.v16,
           DisclosureRow(
             title: l10n.otherApps,
-            keepOpen: _isBusy(receiving) || _isVisible(visibility),
+            keepOpen: guestOnce || _isBusy(receiving) || _isVisible(visibility),
             children: [
               if (guestOnce)
-                Text(
-                  l10n.guestWaiting,
-                  style: context.fluffyTheme.typography.caption1.copyWith(
-                    color: context.palette.mutedText,
-                  ),
-                ),
-              if (guestUnseen)
-                Text(
-                  l10n.guestUnseen,
-                  style: context.fluffyTheme.typography.caption1.copyWith(
-                    color: context.palette.mutedText,
-                  ),
+                ..._guestLines(
+                  context,
+                  viewModel,
+                  l10n,
+                  guestUnseen: guestUnseen,
                 ),
               if (localSend)
                 ReceiveRow(
@@ -183,6 +182,31 @@ class DropHomeFrame extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// "Allow once" is open: what a guest does, a hint when nobody seems to
+  /// see this device, and Stop.
+  List<Widget> _guestLines(
+    BuildContext context,
+    DropViewModel viewModel,
+    DropLocalizations l10n, {
+    required bool guestUnseen,
+  }) {
+    final style = context.fluffyTheme.typography.caption1.copyWith(
+      color: context.palette.mutedText,
+    );
+    return [
+      Text(l10n.guestWaiting, style: style),
+      if (guestUnseen) Text(l10n.guestUnseen, style: style),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: GhostButton(
+          mainAxisSize: .min,
+          label: l10n.receiveStop,
+          onPressed: viewModel.stopGuestOnce,
+        ),
+      ),
+    ];
   }
 
   String _emptyLine(DropLocalizations l10n) => switch (defaultTargetPlatform) {

@@ -82,6 +82,10 @@ class DropViewModel extends ChangeNotifier {
   /// send one file here too.
   GuestWindow? _ferretGuests;
 
+  /// Closes [_ferretGuests] after [guestWindow], whether or not Quick Share
+  /// or LocalSend opened with it.
+  Timer? _ferretGuestsEnd;
+
   /// Newest first.
   List<Transfer> get transfers => _transfers;
 
@@ -125,9 +129,19 @@ class DropViewModel extends ChangeNotifier {
     }
   }
 
-  /// Whether this device is open to phones without Ferret for one file
-  /// only, and closes once it arrives.
-  bool get isGuestOnce => _guestOnce && isOpenToOthers;
+  /// Whether "Allow once" would let someone in who can't send here yet: a
+  /// Ferret device that isn't paired, or a phone without Ferret.
+  bool get canAllowOnce =>
+      _ferretGuests == null && (feature.takesGuests || canOpenToOthers);
+
+  /// How long "Allow once" stays open for a Ferret device that isn't
+  /// paired, as Quick Share and LocalSend do for phones without Ferret.
+  static const guestWindow = Duration(minutes: 10);
+
+  /// Whether this device is open to a guest for one file only, and closes
+  /// once it arrives.
+  bool get isGuestOnce =>
+      _guestOnce && (isOpenToOthers || _ferretGuests != null);
 
   /// How long a guest window waits for any sign of another device before
   /// suggesting a phone hotspot.
@@ -145,21 +159,51 @@ class DropViewModel extends ChangeNotifier {
     return _clock().difference(since) >= guestQuietAfter;
   }
 
-  /// Lets a guest's phone without Ferret send one file here: Quick Share
-  /// and LocalSend open for their usual 10 minutes, and close as soon as a
-  /// file from one of them is saved.
+  /// Lets a guest send one file here: a Ferret device that isn't paired,
+  /// and a phone without Ferret through Quick Share and LocalSend where
+  /// they are on. Each opens for 10 minutes and closes as soon as a file
+  /// from a guest is saved.
   Future<void> receiveFromGuest() async {
     if (!await _mayUseNetwork()) {
       return;
     }
 
+    final opensOthers = canOpenToOthers;
     _guestOnce = true;
     _guestSince = _clock();
     _guestHeard = false;
     _closeFerretGuests();
-    _ferretGuests = feature.openToGuests();
+    if (feature.openToGuests() case final window?) {
+      _ferretGuests = window;
+      _ferretGuestsEnd = Timer(guestWindow, _onFerretGuestsEnded);
+    }
+
     notifyListeners();
-    await openToOthers();
+    if (opensOthers) {
+      await openToOthers();
+    }
+  }
+
+  /// Closes "Allow once" before a file came: for Ferret guests, and for
+  /// Quick Share and LocalSend unless LocalSend receives always.
+  void stopGuestOnce() {
+    _guestOnce = false;
+    _closeFerretGuests();
+    unawaited(stopQuickShare());
+    if (!receiveAlways) {
+      unawaited(feature.localSend.stopReceiving());
+    }
+
+    notifyListeners();
+  }
+
+  void _onFerretGuestsEnded() {
+    _closeFerretGuests();
+    if (!isOpenToOthers) {
+      _guestOnce = false;
+    }
+
+    notifyListeners();
   }
 
   bool get hasFinished =>
@@ -542,12 +586,7 @@ class DropViewModel extends ChangeNotifier {
       return;
     }
 
-    _guestOnce = false;
-    _closeFerretGuests();
-    unawaited(stopQuickShare());
-    if (!receiveAlways) {
-      unawaited(feature.localSend.stopReceiving());
-    }
+    stopGuestOnce();
   }
 
   Set<String> _idsOfRunning(List<Transfer> transfers) => {
@@ -634,6 +673,8 @@ class DropViewModel extends ChangeNotifier {
   }
 
   void _closeFerretGuests() {
+    _ferretGuestsEnd?.cancel();
+    _ferretGuestsEnd = null;
     _ferretGuests?.close();
     _ferretGuests = null;
   }

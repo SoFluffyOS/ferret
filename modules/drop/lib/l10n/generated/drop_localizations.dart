@@ -249,6 +249,12 @@ abstract class DropLocalizations {
   /// **'Someone who isn\'t paired can send one file here with LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
   String get guestBodyLocalSend;
 
+  /// No description provided for @guestBodyFerret.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who isn\'t paired can send one file here with Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
+  String get guestBodyFerret;
+
   /// No description provided for @guestAction.
   ///
   /// In en, this message translates to:

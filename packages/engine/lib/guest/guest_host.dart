@@ -9,6 +9,10 @@ import 'package:engine/session/session.dart';
 /// The engine hands it to each feature next to its `FeatureHost`; a host
 /// in a test may leave it out.
 abstract interface class GuestHost {
+  /// Whether this host shares with guests at all. Where it doesn't, there
+  /// are no [guestPeers], a window stays shut and a visit can't reach.
+  bool get offersGuests;
+
   /// Nearby devices that aren't paired and take guests right now.
   List<GuestPeer> get guestPeers;
 

@@ -309,14 +309,19 @@ class DropFeatureUi extends FeatureUi {
   /// away, without a card that stays. Longer windows sit in Drop's card.
   @override
   FeatureOffer? offerFor(BuildContext context, FeatureContext feature) {
-    if (!_dropViewModel.canOpenToOthers) {
+    final viewModel = _dropViewModel;
+    if (!viewModel.canAllowOnce) {
       return null;
     }
 
     final l10n = context.dropL10n;
-    final body = switch (_dropViewModel.quickShareSupported) {
-      true => l10n.guestBody,
-      false => l10n.guestBodyLocalSend,
+    final body = switch ((
+      viewModel.canOpenToOthers,
+      viewModel.quickShareSupported,
+    )) {
+      (false, _) => l10n.guestBodyFerret,
+      (true, true) => l10n.guestBody,
+      (true, false) => l10n.guestBodyLocalSend,
     };
     return FeatureOffer(
       title: l10n.guestTitle,
@@ -798,13 +803,16 @@ class DropFeatureUi extends FeatureUi {
     final viewModel = _dropViewModel;
     final targets = viewModel.targets;
     final offerLocalSend = viewModel.localSendEnabled;
-    if (targets.isEmpty && !offerLocalSend) {
+    final hasGuests = viewModel.guestTargets.isNotEmpty;
+    if (targets.isEmpty && !offerLocalSend && !hasGuests) {
       final l10n = _l10n();
       await _notices?.explain(l10n.noticeNoDevice, l10n.noticeNoDeviceBody);
       return null;
     }
 
-    final skipPicker = !asked || !offerLocalSend;
+    // A Ferret device taking a guest is always a choice to make, never
+    // skipped for the one paired device.
+    final skipPicker = (!asked || !offerLocalSend) && !hasGuests;
     if (targets case [final only] when skipPicker) {
       return only;
     }

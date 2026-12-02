@@ -88,6 +88,10 @@ class DropLocalizationsDe extends DropLocalizations {
       'Jemand, der nicht gekoppelt ist, kann eine Datei mit LocalSend oder Ferret hierher senden. Sonst sieht er hier nichts. Schließt nach 10 Minuten oder sobald die Datei da ist.';
 
   @override
+  String get guestBodyFerret =>
+      'Jemand, der nicht gekoppelt ist, kann eine Datei mit Ferret hierher senden. Sonst sieht er hier nichts. Schließt nach 10 Minuten oder sobald die Datei da ist.';
+
+  @override
   String get guestAction => 'Einmal erlauben';
 
   @override
