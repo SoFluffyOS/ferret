@@ -305,8 +305,9 @@ class DropFeatureUi extends FeatureUi {
     }
   }
 
-  /// Letting a guest's phone without Ferret send one file here is one tap
-  /// away, without a card that stays. Longer windows sit in Drop's card.
+  /// Letting a guest send one file here is one tap away, without a card
+  /// that stays. Longer windows sit in Drop's card and in Settings → Files.
+  /// It names the apps "Allow once" opens, next to Ferret.
   @override
   FeatureOffer? offerFor(BuildContext context, FeatureContext feature) {
     final viewModel = _dropViewModel;
@@ -315,16 +316,14 @@ class DropFeatureUi extends FeatureUi {
     }
 
     final l10n = context.dropL10n;
-    final body = switch ((
-      viewModel.canOpenToOthers,
-      viewModel.quickShareSupported,
-    )) {
-      (false, _) => l10n.guestBodyFerret,
-      (true, true) => l10n.guestBody,
-      (true, false) => l10n.guestBodyLocalSend,
-    };
+    final opensOthers = viewModel.canOpenToOthers;
+    final (title, body) = guestOfferText(
+      l10n,
+      quickShare: opensOthers && viewModel.quickShareEnabled,
+      localSend: opensOthers && viewModel.localSendEnabled,
+    );
     return FeatureOffer(
-      title: l10n.guestTitle,
+      title: title,
       description: switch (defaultTargetPlatform) {
         .iOS => '$body ${l10n.iphoneKeepOpen(ThisComputer.handheld)}',
         _ => body,
@@ -333,6 +332,21 @@ class DropFeatureUi extends FeatureUi {
       onAction: () => unawaited(_dropViewModel.receiveFromGuest()),
     );
   }
+
+  /// The one-file offer's title and body: the apps it opens for phones
+  /// without Ferret, [quickShare] and [localSend], and Ferret alone when
+  /// it opens neither.
+  @visibleForTesting
+  static (String, String) guestOfferText(
+    DropLocalizations l10n, {
+    required bool quickShare,
+    required bool localSend,
+  }) => switch ((quickShare, localSend)) {
+    (true, true) => (l10n.guestTitle, l10n.guestBody),
+    (true, false) => (l10n.guestTitleQuickShare, l10n.guestBodyQuickShare),
+    (false, true) => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
+    (false, false) => (l10n.guestTitleFerret, l10n.guestBodyFerret),
+  };
 
   @override
   SettingsGroup get settingsGroup => .files;

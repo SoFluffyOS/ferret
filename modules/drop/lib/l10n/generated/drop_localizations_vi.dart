@@ -78,6 +78,9 @@ class DropLocalizationsVi extends DropLocalizations {
   String get guestTitle => 'Nhận tệp từ khách';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Quick Share, LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
@@ -88,6 +91,16 @@ class DropLocalizationsVi extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Quick Share hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
+
+  @override
+  String get guestTitleQuickShare => 'Nhận tệp qua Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Nhận tệp qua Ferret';
 
   @override
   String get guestAction => 'Cho phép một lần';

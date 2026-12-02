@@ -80,6 +80,9 @@ class DropLocalizationsId extends DropLocalizations {
   String get guestTitle => 'Terima file dari tamu';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Quick Share, LocalSend, atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
@@ -90,6 +93,16 @@ class DropLocalizationsId extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Quick Share atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
+
+  @override
+  String get guestTitleQuickShare => 'Terima file lewat Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Terima file lewat Ferret';
 
   @override
   String get guestAction => 'Izinkan sekali';

@@ -2,7 +2,7 @@
 
 > **TL;DR**
 >
-> 1. Put both devices on your own VPN: Tailscale, ZeroTier or WireGuard.
+> 1. Put both devices on your own VPN: Tailscale, ZeroTier, WireGuard or Anywherelan.
 > 2. In Ferret, open the device and tap **Reach away from home**.
 > 3. Turn on **Also reach Pixel 7 over your VPN**. That's it.
 
@@ -56,6 +56,32 @@ On Android, keep Tailscale running (it's a VPN app, so Android shows a key icon)
 1. Give each device a peer in your WireGuard setup, with **AllowedIPs** that let them reach each other's WireGuard address.
 2. Bring the tunnel up on both.
 3. Turn on **Also reach Pixel 7 over your VPN**. Ferret picks up addresses on WireGuard interfaces (`wg0`, `utun` on a Mac). If yours is named differently, type the address in **Reach at**.
+
+## 🕸️ Anywherelan
+
+1. Install [Anywherelan](https://anywherelan.com/) on both devices and add them to each other.
+2. Check both show up as connected in Anywherelan, with a `10.x.y.z` address.
+3. Turn on **Also reach Pixel 7 over your VPN** in Ferret, or type the Anywherelan address in **Reach at**.
+
+On Android, only one VPN app can be on at a time. Turn Tailscale or any other VPN off while you use Anywherelan.
+
+## 🪟 On Windows
+
+Windows usually calls a VPN's network **Public**, ZeroTier's and Anywherelan's among them. Ferret's firewall rules only open Private networks, so your phone can't reach the PC over the VPN until you change it.
+
+In PowerShell as administrator, list your networks:
+
+```powershell
+Get-NetConnectionProfile
+```
+
+Then set the VPN's one to Private, using its **InterfaceAlias**, such as `awl0` or `ZeroTier One [8056c2e21c000001]`:
+
+```powershell
+Set-NetConnectionProfile -InterfaceAlias "awl0" -NetworkCategory Private
+```
+
+## 🔌 Ports
 
 Ferret listens on port 47640. Your VPN must let TCP through on that port between your devices. Ferret in another account on the same computer uses the next free port: add it to the address, such as `10.8.0.2:47642`.
 

@@ -79,6 +79,9 @@ class DropLocalizationsTr extends DropLocalizations {
   String get guestTitle => 'Misafirden dosya al';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       'Eşlenmemiş biri Quick Share, LocalSend veya Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.';
 
@@ -89,6 +92,16 @@ class DropLocalizationsTr extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'Eşlenmemiş biri Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Eşlenmemiş biri Quick Share veya Ferret ile buraya bir dosya gönderebilir. Burada başka bir şey göremez. 10 dakika sonra ya da dosya gelince kapanır.';
+
+  @override
+  String get guestTitleQuickShare => 'Quick Share ile dosya al';
+
+  @override
+  String get guestTitleFerret => 'Ferret ile dosya al';
 
   @override
   String get guestAction => 'Bir kez izin ver';

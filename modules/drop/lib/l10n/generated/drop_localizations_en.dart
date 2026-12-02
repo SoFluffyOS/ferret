@@ -75,7 +75,10 @@ class DropLocalizationsEn extends DropLocalizations {
   String get actionRevealFinder => 'Show in Finder';
 
   @override
-  String get guestTitle => 'Receive a file from a guest';
+  String get guestTitle => 'Receive a file with Quick Share or LocalSend';
+
+  @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
 
   @override
   String get guestBody =>
@@ -88,6 +91,16 @@ class DropLocalizationsEn extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'Someone who isn\'t paired can send one file here with Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Someone who isn\'t paired can send one file here with Quick Share or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.';
+
+  @override
+  String get guestTitleQuickShare => 'Receive a file with Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Receive a file with Ferret';
 
   @override
   String get guestAction => 'Allow once';

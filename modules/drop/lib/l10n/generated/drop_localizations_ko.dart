@@ -78,6 +78,9 @@ class DropLocalizationsKo extends DropLocalizations {
   String get guestTitle => '손님에게서 파일 받기';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       '페어링하지 않은 사람이 Quick Share, LocalSend 또는 Ferret으로 파일 하나를 보낼 수 있어요. 다른 건 볼 수 없어요. 10분이 지나거나 파일이 도착하면 닫혀요.';
 
@@ -88,6 +91,16 @@ class DropLocalizationsKo extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       '페어링하지 않은 사람이 Ferret으로 파일 하나를 보낼 수 있어요. 다른 건 볼 수 없어요. 10분이 지나거나 파일이 도착하면 닫혀요.';
+
+  @override
+  String get guestBodyQuickShare =>
+      '페어링하지 않은 사람이 Quick Share 또는 Ferret으로 파일 하나를 보낼 수 있어요. 다른 건 볼 수 없어요. 10분이 지나거나 파일이 도착하면 닫혀요.';
+
+  @override
+  String get guestTitleQuickShare => 'Quick Share로 파일 받기';
+
+  @override
+  String get guestTitleFerret => 'Ferret으로 파일 받기';
 
   @override
   String get guestAction => '한 번만 허용';

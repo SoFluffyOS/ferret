@@ -1,7 +1,8 @@
 import 'dart:io';
 
 /// Finds this device's addresses on the user's own VPN (Tailscale,
-/// ZeroTier, WireGuard), and checks the ones another device reports.
+/// ZeroTier, WireGuard, Anywherelan), and checks the ones another device
+/// reports.
 class VpnAddresses {
   const VpnAddresses({this.allowLoopback = false});
 
@@ -13,13 +14,17 @@ class VpnAddresses {
   /// long list to dial.
   static const maxAddresses = 8;
 
+  /// On Windows an interface is named after its adapter, such as
+  /// `Tailscale` or `ZeroTier One [8056c2e21c000001]`.
   static const _vpnInterfacePrefixes = [
     'tailscale',
     'utun',
     'tun',
     'wg',
     'zt',
+    'zerotier',
     'feth',
+    'awl',
   ];
 
   /// Mobile data interfaces. Carriers hand out addresses from the same
@@ -27,7 +32,7 @@ class VpnAddresses {
   static const _cellularPrefixes = ['rmnet', 'ccmni', 'pdp_ip', 'wwan', 'v4-'];
 
   /// Whether [name] is a VPN interface, such as `tailscale0`, `utun4`,
-  /// `wg0` or `ztabcdef12`.
+  /// `wg0`, `ztabcdef12`, `ZeroTier One [8056c2e21c000001]` or `awl0`.
   static bool isVpnInterface(String name) {
     final lower = name.toLowerCase();
     return _vpnInterfacePrefixes.any(lower.startsWith);

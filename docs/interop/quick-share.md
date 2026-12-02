@@ -2,7 +2,7 @@
 
 > **TL;DR**
 >
-> 1. On the computer, open **Let other phones send you files** on the Files card and tap **Show 10 min** next to **Quick Share**.
+> 1. On the computer, open **Settings → Files** and tap **Show 10 min** next to **Quick Share**, under **Let other phones send you files**.
 > 2. On the Android phone, pick **Share → Quick Share → your computer**.
 > 3. Check that both screens show the same **PIN**, then **Accept**. The files land in your receive folder. That's it.
 
@@ -14,8 +14,8 @@ This is a computer thing. On an Android phone or tablet, Ferret leaves Quick Sha
 
 ## 📥 Send from an Android phone to your computer
 
-1. In Ferret on the computer, under **Do more**, tap **Turn on** next to **Let other phones send you files**.
-2. A card shows the name the phone will see and a countdown: **Visible as Laptop · 9:41 left**.
+1. In Ferret on the computer, open **Settings → Files**. Under **Let other phones send you files**, tap **Show 10 min** next to **Quick Share**.
+2. The row shows the name the phone will see and a countdown: **Visible as Laptop · 9:41 left**. The same row sits on Home while it's on.
 3. On the phone, open the photo or file, tap **Share**, then **Quick Share**.
 4. Your computer shows up under the nearby devices. Tap it.
 5. The phone shows a 4-digit **PIN**. Ferret comes to the front with the offer under **Needs you** and the same PIN.
@@ -39,11 +39,13 @@ Each file is written to a temporary file first. Ferret checks that every announc
 
 Your computer is **invisible** to Quick Share until you turn it on. While it's off, Ferret doesn't listen for Quick Share and doesn't announce anything.
 
-- **Show 10 min** makes the computer show up on every phone on your network that opens Quick Share.
+- **Show 10 min** in **Settings → Files** makes the computer show up on every phone on your network that opens Quick Share.
 - After 10 minutes it hides again by itself. A transfer that is still running gets to finish first.
 - **Stop** hides it right away. Offers that were waiting are declined.
 
 There is no "always visible". Phones went the same way: "Everyone" turns itself off after 10 minutes there too.
+
+Just one file from a friend? Under **Do more**, tap **Allow once** next to **Receive a file with Quick Share or LocalSend**. It closes as soon as the file arrives.
 
 ## 🔑 The PIN
 
@@ -66,7 +68,7 @@ Ferret says **Couldn't become visible** on the card when it can't announce itsel
 
 ## ⚙️ Turn it off completely
 
-In **Settings → Other apps**, under **Quick Share**, turn off **Work with Quick Share**. The row disappears from the Files card and Ferret never sends or answers a Quick Share packet.
+In **Settings → Other apps**, under **Quick Share**, turn off **Work with Quick Share**. The row disappears from **Settings → Files** and Home, and Ferret never sends or answers a Quick Share packet.
 
 ## 🔒 Privacy
 

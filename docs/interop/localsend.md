@@ -2,8 +2,8 @@
 
 > **TL;DR**
 >
-> 1. **To send:** pick **Send files…** on the Files card. Devices running LocalSend show up next to your own, labelled **LocalSend**.
-> 2. **To receive:** open **Let other phones send you files** on the Files card and tap **Allow 10 min** next to **LocalSend**.
+> 1. **To send:** pick **Send files…** on a device. Devices running LocalSend show up next to your own, labelled **LocalSend**.
+> 2. **To receive:** open **Settings → Files** and tap **Allow 10 min** next to **LocalSend**, under **Let other phones send you files**.
 > 3. Accept the offer when it shows up. The files land in your receive folder. That's it.
 
 Your friend has an iPhone and you don't want to install another app just to get three photos. Or your second laptop only runs [LocalSend](https://localsend.org).
@@ -13,7 +13,7 @@ Ferret speaks the open [LocalSend protocol](https://github.com/localsend/protoco
 ## 📤 Send to a LocalSend device
 
 1. Open LocalSend on the other device. Keep it on screen.
-2. In Ferret, pick **Send files…** on the Files card.
+2. In Ferret, pick **Send files…** on a device.
 3. Ferret looks for LocalSend devices. They appear under your own devices with a **LocalSend** label.
 4. Pick one, then pick the files.
 5. The other device asks to accept. Once it does, you see progress, speed and time left, like any other drop.
@@ -37,8 +37,8 @@ Some people protect LocalSend with a PIN. The transfer stops with **Enter PIN**.
 
 Receiving is **off** until you turn it on. While it's off, Ferret doesn't listen for LocalSend at all.
 
-1. On the home screen, under **Do more**, tap **Turn on** next to **Let other phones send you files**.
-2. A card shows the name the other device will see and a countdown: **Visible as Laptop · 9:41 left**.
+1. In Ferret, open **Settings → Files**. Under **Let other phones send you files**, tap **Allow 10 min** next to **LocalSend**.
+2. The row shows the name the other device will see and a countdown: **Visible as Laptop · 9:41 left**. The same row sits on Home while it's on.
 3. On the other device, open LocalSend, pick the files and pick your device.
 4. Ferret shows the offer under **Needs you**, with its size. Tap it to check who sent it, then **Accept** or **Decline**.
 
@@ -47,7 +47,7 @@ After 10 minutes Ferret stops listening by itself. A transfer that is still runn
 ### From an iPhone
 
 1. Install **LocalSend** from the App Store and open it. Allow **Local Network** access when iOS asks. Without it the iPhone can't see anything.
-2. In Ferret, turn on **LocalSend** under **Let other phones send you files**.
+2. In Ferret, open **Settings → Files** and tap **Allow 10 min** next to **LocalSend**.
 3. On the iPhone, tap **Send**, pick your photos or files, then tap your device under **Nearby devices**. Not listed? Tap the refresh button.
 4. Accept in Ferret.
 

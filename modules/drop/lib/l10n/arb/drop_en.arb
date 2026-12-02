@@ -90,13 +90,20 @@
     }
   },
   "actionRevealFinder": "Show in Finder",
-  "guestTitle": "Receive a file from a guest",
+  "guestTitle": "Receive a file with Quick Share or LocalSend",
   "@guestTitle": {
-    "description": "Offer on Home: let one person without Ferret send one file here"
+    "description": "Offer under Do more: let one person without Ferret send one file here. Quick Share and LocalSend are app names; keep them as they are"
+  },
+  "guestTitleLocalSend": "Receive a file with LocalSend",
+  "@guestTitleLocalSend": {
+    "description": "The same offer where Quick Share isn't available; LocalSend is an app name"
   },
   "guestBody": "Someone who isn't paired can send one file here with Quick Share, LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestBodyLocalSend": "Someone who isn't paired can send one file here with LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestBodyFerret": "Someone who isn't paired can send one file here with Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestBodyQuickShare": "Someone who isn't paired can send one file here with Quick Share or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestTitleQuickShare": "Receive a file with Quick Share",
+  "guestTitleFerret": "Receive a file with Ferret",
   "guestAction": "Allow once",
   "guestWaiting": "Open for one file from a guest. On their device they pick the name below, and you say yes first. Closes once the file arrives.",
   "guestUnseen": "Not showing up for them? Hotel and guest Wi-Fi often keep devices apart. Try a phone's hotspot.",
@@ -941,7 +948,7 @@
   },
   "iphoneKeepOpen": "Keep Ferret open on {here, select, tablet{this iPad} other{this iPhone}} while they send.",
   "@iphoneKeepOpen": {
-    "description": "iPhone and iPad only, under Receive a file from a guest and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.",
+    "description": "iPhone and iPad only, under Receive a file with LocalSend and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.",
     "placeholders": {
       "here": {
         "type": "String"

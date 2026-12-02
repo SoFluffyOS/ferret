@@ -213,6 +213,50 @@ void main() {
     );
   });
 
+  Future<DropViewModel> pumpFilesSettings(WidgetTester tester) async {
+    final viewModel = newViewModel();
+    await tester.pumpWidget(
+      testApp(
+        ChangeNotifierProvider.value(
+          value: viewModel,
+          child: const SingleChildScrollView(child: DropSettingsFrame()),
+        ),
+      ),
+    );
+    await tester.pump();
+    return viewModel;
+  }
+
+  testWidgets('Files settings let phones send here, where people look', (
+    tester,
+  ) async {
+    await start(settings: {DropSettings.localSendEnabled: true});
+    final viewModel = await pumpFilesSettings(tester);
+
+    expect(find.text('Let other phones send you files'), findsOneWidget);
+    expect(find.byType(ReceiveRow), findsNWidgets(2));
+    expect(find.text('Show 10 min'), findsOneWidget);
+
+    await tester.runAsync(viewModel.receiveFromQuickShare);
+    await tester.pump();
+
+    expect(find.textContaining('Visible as Laptop · '), findsOneWidget);
+
+    await tester.runAsync(viewModel.stopQuickShare);
+    await tester.runAsync(viewModel.stopReceiving);
+    await tester.pump();
+  });
+
+  testWidgets('Files settings leave the other apps out when both are off', (
+    tester,
+  ) async {
+    await start(settings: {DropSettings.quickShareEnabled: false});
+    await pumpFilesSettings(tester);
+
+    expect(find.text('Let other phones send you files'), findsNothing);
+    expect(find.byType(ReceiveRow), findsNothing);
+  });
+
   testWidgets('settings can turn Quick Share off', (tester) async {
     await start();
     final viewModel = newViewModel();

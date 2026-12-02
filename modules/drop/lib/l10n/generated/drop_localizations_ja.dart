@@ -78,6 +78,9 @@ class DropLocalizationsJa extends DropLocalizations {
   String get guestTitle => 'ゲストからファイルを受信';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       'ペアリングしていない人が Quick Share、LocalSend、または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
@@ -88,6 +91,16 @@ class DropLocalizationsJa extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'ペアリングしていない人が Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
+
+  @override
+  String get guestBodyQuickShare =>
+      'ペアリングしていない人が Quick Share または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
+
+  @override
+  String get guestTitleQuickShare => 'Quick Share でファイルを受信';
+
+  @override
+  String get guestTitleFerret => 'Ferret でファイルを受信';
 
   @override
   String get guestAction => '今回のみ許可';

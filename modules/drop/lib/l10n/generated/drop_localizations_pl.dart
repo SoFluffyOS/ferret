@@ -80,6 +80,9 @@ class DropLocalizationsPl extends DropLocalizations {
   String get guestTitle => 'Odbierz plik od gościa';
 
   @override
+  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+
+  @override
   String get guestBody =>
       'Ktoś niesparowany może wysłać tu jeden plik przez Quick Share, LocalSend lub Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.';
 
@@ -90,6 +93,16 @@ class DropLocalizationsPl extends DropLocalizations {
   @override
   String get guestBodyFerret =>
       'Ktoś niesparowany może wysłać tu jeden plik przez Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Ktoś niesparowany może wysłać tu jeden plik przez Quick Share lub Ferret. Nie zobaczy tu nic więcej. Zamyka się po 10 minutach lub gdy plik dotrze.';
+
+  @override
+  String get guestTitleQuickShare => 'Odbierz plik przez Quick Share';
+
+  @override
+  String get guestTitleFerret => 'Odbierz plik przez Ferret';
 
   @override
   String get guestAction => 'Zezwól raz';
