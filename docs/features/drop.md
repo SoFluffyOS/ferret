@@ -148,8 +148,8 @@ A friend without Ferret wants to send you something? On Home, tap **Allow once**
 Your friend has Ferret too, and you don't want to pair for three photos? Pairing is for your own devices. A guest sends once.
 
 1. On their device, they tap **Allow once** under **Do more**. For 10 minutes, or until the first file arrives, their Ferret lets one guest in.
-2. On yours, pick **Send files…**. Their device shows up in the list as **Ferret, not paired**. Pick it, then the files.
+2. On yours, pick **Send files…**, or share a photo, a link or copied text to Ferret. Their device shows up in the list as **Ferret, not paired**. Pick it.
 3. Your screen says **Check that Anna's laptop shows code 482 913.** Theirs shows the offer with the same six digits.
 4. Same code? They tap **Accept**. Different code, or an offer they don't expect? **Decline**.
 
-That's all a guest can do: send files that wait for a yes. No clipboard, no notifications, nothing else, and neither device remembers the other. The connection closes when the transfer ends. Want more than once? [Pair](../getting-started/pairing.md) instead. How it's checked: [Security](../spec/security.md#-how-a-guest-shares-once).
+That's all a guest can do: send files or a piece of text that wait for a yes. Their notification only says **Text** until they accept, so a stranger's words never show up on the lock screen. No clipboard sync, no notifications, nothing else, and neither device remembers the other. The connection closes when the transfer ends. Want more than once? [Pair](../getting-started/pairing.md) instead. How it's checked: [Security](../spec/security.md#-how-a-guest-shares-once).

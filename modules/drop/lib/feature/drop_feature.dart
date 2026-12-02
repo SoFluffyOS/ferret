@@ -329,6 +329,19 @@ class DropFeature extends Feature {
   Transfer sendText(String deviceId, String text) =>
       _sender.sendText(deviceId, text);
 
+  /// Sends [text] once to [deviceId], a Ferret device that isn't paired
+  /// and takes guests, such as a link or what was on the clipboard. It
+  /// waits for a yes there like files do.
+  Future<Transfer> sendTextToGuest(String deviceId, String text) async {
+    final guest = await _reachGuest(deviceId);
+    final transfer = _sender.sendText(deviceId, text);
+    if (guest != null) {
+      _closeAfter(transfer, guest);
+    }
+
+    return transfer;
+  }
+
   Future<void> cancel(String id) async {
     if (localSend.owns(id)) {
       await localSend.cancel(id);

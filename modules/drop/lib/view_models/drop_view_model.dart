@@ -384,6 +384,10 @@ class DropViewModel extends ChangeNotifier {
     return feature.sendText(deviceId, text);
   }
 
+  /// Sends [text] once to a Ferret device that isn't paired.
+  Future<Transfer> sendTextToGuest(String deviceId, String text) =>
+      feature.sendTextToGuest(deviceId, text);
+
   /// Looks for LocalSend devices on the network.
   Future<void> scan() => feature.localSend.scan();
 

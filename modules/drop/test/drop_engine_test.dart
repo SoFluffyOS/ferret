@@ -178,6 +178,34 @@ void main() {
     );
 
     test(
+      'text, such as a link or the clipboard, goes once after a yes',
+      () async {
+        final window = laptopDrop.openToGuests();
+        addTearDown(() => window?.close());
+        await until(() => phoneDrop.guestTargets.isNotEmpty);
+
+        final sent = await phoneDrop.sendTextToGuest(
+          laptop.identity.deviceId,
+          'https://example.com/recipe',
+        );
+        await until(() => laptopDrop.registry[sent.id]?.needsAnswer ?? false);
+        final offered = laptopDrop.registry[sent.id];
+        expect(offered?.isGuest, isTrue);
+
+        laptopDrop.answer(sent.id, accept: true);
+        await until(() => laptopDrop.registry[sent.id]?.status == .done);
+        expect(
+          laptopDrop.registry[sent.id]?.text,
+          'https://example.com/recipe',
+        );
+        await until(
+          () => phone.guestSessionFor(laptop.identity.deviceId, 'drop') == null,
+        );
+      },
+      timeout: const Timeout(Duration(seconds: 30)),
+    );
+
+    test(
       'a no leaves nothing behind',
       () async {
         final (sent, _) = await offerOne('note.txt');

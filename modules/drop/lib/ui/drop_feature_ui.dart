@@ -750,6 +750,11 @@ class DropFeatureUi extends FeatureUi {
   }) async {
     final viewModel = _dropViewModel;
     final l10n = _l10n();
+    if (text != null && target.isGuest) {
+      await viewModel.sendTextToGuest(target.deviceId, text);
+      return;
+    }
+
     if (text != null) {
       final sent = viewModel.sendText(target.deviceId, text);
       if (sent == null) {

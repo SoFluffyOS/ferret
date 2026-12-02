@@ -127,7 +127,7 @@ class _DevicePickerDialogState extends State<DevicePickerDialog> {
                       false => l10n.pickerLocalSendModel(target.detail),
                     },
                   ),
-                // A guest takes files only, never a link to open.
+                // A guest takes files and text, never a link to open.
                 if (widget.opensOn.isEmpty)
                   for (final target in guests)
                     TargetButton(target: target, caption: l10n.pickerGuest),
