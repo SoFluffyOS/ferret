@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -114,7 +113,7 @@ void main() {
 
   setUp(() {
     api = _FakeMenubarApi();
-    menubar = FerretMenubar(api: api);
+    menubar = FerretMenubar(api: api, supported: true);
     feature = _RecordingFeature();
   });
 
@@ -174,7 +173,7 @@ void main() {
     expect(find.text('iPad'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);
     expect(find.text('All my devices'), findsOneWidget);
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('the tile under the pointer lights up and takes the drop', (
     tester,
@@ -203,7 +202,7 @@ void main() {
     await settle(tester);
     expect(find.byType(DropProgressCard), findsNothing);
     expect(api.closed, 1);
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('a drag from Ferret keeps the page and lands on a receiver', (
     tester,
@@ -236,7 +235,7 @@ void main() {
     await settle(tester);
     expect(receiver.files.single, ['/a.jpg']);
     expect(feature.drops, isEmpty);
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('a drag from Ferret over a device card says where it goes, '
       'or that the device is offline, without moving the card', (
@@ -286,7 +285,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(feature.drops, isEmpty);
     expect(find.text('Old tablet is offline'), findsNothing);
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('an offline tile refuses the drop', (tester) async {
     await pumpZone(tester, devices: [pixel, tablet]);
@@ -302,7 +301,7 @@ void main() {
     await settle(tester);
     expect(feature.drops, isEmpty);
     expect(find.byType(DropTargetTile), findsNothing);
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('a failure says why and can be tried again', (tester) async {
     await pumpZone(tester, devices: [pixel]);
@@ -322,7 +321,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await settle(tester);
     expect(feature.drops, hasLength(2));
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('a blind drop on the icon with two devices asks which', (
     tester,
@@ -338,7 +337,7 @@ void main() {
     await tester.tap(find.text('Pixel 7'));
     await settle(tester);
     expect(feature.drops.single.$2, 'pixel-id');
-  }, skip: !Platform.isMacOS);
+  });
 
   testWidgets('with nobody connected it says what to do first', (
     tester,
@@ -353,7 +352,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('All my devices'), findsNothing);
-  }, skip: !Platform.isMacOS);
+  });
 
   group('in a window', () {
     const windowSize = Size(1000, 720);
@@ -391,6 +390,8 @@ void main() {
         devices: [pixel, tablet],
         size: windowSize,
         child: page,
+        // The menubar sends the drag here on every platform.
+        desktopDrop: false,
       );
       menubar.onDragEntered(_viewId, 600, 300, 1, .files, false);
       await settle(tester);
@@ -421,6 +422,8 @@ void main() {
         devices: [pixel, tablet],
         size: windowSize,
         child: page,
+        // The menubar sends the drag here on every platform.
+        desktopDrop: false,
       );
       final overPage = tester.getCenter(find.text('Page'));
       menubar.onDragEntered(
@@ -447,6 +450,8 @@ void main() {
         devices: [pixel, ipad],
         size: windowSize,
         child: page,
+        // The menubar sends the drag here on every platform.
+        desktopDrop: false,
       );
 
       menubar.onFilesDropped(['/a.jpg']);

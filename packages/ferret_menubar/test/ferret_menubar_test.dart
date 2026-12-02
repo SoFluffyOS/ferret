@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -73,7 +72,7 @@ void main() {
     'the icon state reaches the Mac with its progress kept within 0 to 1',
     () async {
       final api = _RecordingApi();
-      final menubar = FerretMenubar(api: api);
+      final menubar = FerretMenubar(api: api, supported: true);
 
       await menubar.setIconState(.paused, tooltip: 'Ferret · Paused');
       await menubar.setIconState(.working, progress: 0.4);
@@ -85,7 +84,6 @@ void main() {
         (MenubarIconState.working, 1.0, 'Ferret'),
       ]);
     },
-    skip: !Platform.isMacOS,
   );
 
   test(
@@ -93,7 +91,7 @@ void main() {
     'with it, moves from the bar, and says when it closed',
     () async {
       final api = _RecordingApi();
-      final menubar = FerretMenubar(api: api);
+      final menubar = FerretMenubar(api: api, supported: true);
       final closed = <int>[];
       final subscription = menubar.pictureWindowClosed.listen(closed.add);
 
@@ -117,7 +115,6 @@ void main() {
       expect(closed, [3]);
       await subscription.cancel();
     },
-    skip: !Platform.isMacOS,
   );
 
   test('drags over the popover arrive in order as Dart events', () async {
@@ -189,7 +186,7 @@ void main() {
     'a promised file is fetched only when the Mac asks for it, once',
     () async {
       final api = _RecordingApi();
-      final menubar = FerretMenubar(api: api);
+      final menubar = FerretMenubar(api: api, supported: true);
       var fetches = 0;
 
       final started = await menubar.startPromisedFileDrag(7, [
@@ -215,7 +212,6 @@ void main() {
       expect(await menubar.onPromisedFileWanted(promised.id), isNull);
       expect(fetches, 1);
     },
-    skip: !Platform.isMacOS,
   );
 
   test(
@@ -223,7 +219,7 @@ void main() {
     'gives nothing',
     () async {
       final api = _RecordingApi()..dragStarts = false;
-      final menubar = FerretMenubar(api: api);
+      final menubar = FerretMenubar(api: api, supported: true);
 
       await menubar.startPromisedFileDrag(7, [
         PromisedDragFile(name: 'a.jpg', fetch: () async => '/tmp/a.jpg'),
@@ -244,17 +240,16 @@ void main() {
         isNull,
       );
     },
-    skip: !Platform.isMacOS,
   );
 
   test('text drags say whether they are a link', () async {
     final api = _RecordingApi();
-    final menubar = FerretMenubar(api: api);
+    final menubar = FerretMenubar(api: api, supported: true);
 
     await menubar.startTextDrag(7, 'hello');
     await menubar.startTextDrag(7, 'https://example.com', isLink: true);
     await menubar.startTextDrag(7, '');
 
     expect(api.textDrags, [('hello', false), ('https://example.com', true)]);
-  }, skip: !Platform.isMacOS);
+  });
 }

@@ -538,6 +538,10 @@ class FerretEngine implements FeatureHost, GuestEngine {
     }
   }
 
+  /// Networks being saved after a paired device was reached on them;
+  /// [stop] waits for them.
+  final Set<Future<void>> _remembering = {};
+
   /// A paired device was reached at [host]: its network is one to announce
   /// on from now on. Not this device's own address, where its ferret-cli
   /// calls from.
@@ -1044,6 +1048,8 @@ class FerretEngine implements FeatureHost, GuestEngine {
     multicastNeed.setRunning(false);
     _droppedRecently.clear();
     _vpnReacher.stopAll();
+    // A network learned just now is saved before the next start reads it.
+    await Future.wait([..._remembering]);
     // Whoever asked asks again on the next connection.
     _dropGroupRequests((_) => true);
     await _discovery.stop();
@@ -1614,6 +1620,28 @@ class FerretEngine implements FeatureHost, GuestEngine {
     }
 
     return VpnAddresses.isVpnHost(host, _vpnHostsOf(device));
+  }
+
+  /// Whether [channel] wins over [existing], both opened by the same
+  /// device. A device only dials again once it lost its session, so a new
+  /// one wins over one that already started. Two that are both starting,
+  /// such as a restarted device dialing twice at once, finish in either
+  /// order on each side: both keep the one with the lower handshake hash,
+  /// which the two ends share.
+  bool _replacesOwnDuplicate(Session existing, SecureChannel channel) {
+    if (_ready[existing.remoteDeviceId] == existing) {
+      return true;
+    }
+
+    final ours = channel.handshakeHash;
+    final theirs = existing.channel.handshakeHash;
+    for (var index = 0; index < ours.length; index++) {
+      if (ours[index] != theirs[index]) {
+        return ours[index] < theirs[index];
+      }
+    }
+
+    return false;
   }
 
   /// Whether a new connection this device opens to [deviceId] would win
@@ -2384,18 +2412,24 @@ class FerretEngine implements FeatureHost, GuestEngine {
       false => remoteId,
     };
 
-    if (_sessions[remoteId] case final existing? when !existing.isClosed) {
-      final keepNew =
-          existing.initiatorDeviceId == initiatorId ||
-          initiatorId.compareTo(existing.initiatorDeviceId) < 0;
+    final existing = switch (_sessions[remoteId]) {
+      final open? when !open.isClosed => open,
+      _ => null,
+    };
+    if (existing != null) {
+      final keepNew = switch (existing.initiatorDeviceId == initiatorId) {
+        true => _replacesOwnDuplicate(existing, channel),
+        false => initiatorId.compareTo(existing.initiatorDeviceId) < 0,
+      };
       if (!keepNew) {
         await channel.close();
         return;
       }
-
-      await existing.close(.GOODBYE_REASON_DUPLICATE);
     }
 
+    // Takes the place before the one it replaces closes: a third
+    // connection arriving meanwhile is weighed against this one, so both
+    // ends settle on the same session.
     final session = Session(
       channel: channel,
       messages: messages,
@@ -2407,6 +2441,9 @@ class FerretEngine implements FeatureHost, GuestEngine {
     );
     _sessions[remoteId] = session;
     unawaited(session.closed.then((_) => _onSessionClosed(session, host)));
+    if (existing != null) {
+      unawaited(existing.close(.GOODBYE_REASON_DUPLICATE));
+    }
 
     final hello = session.incoming
         .where((envelope) => envelope.feature == sessionFeature)
@@ -2467,7 +2504,11 @@ class FerretEngine implements FeatureHost, GuestEngine {
         ),
       );
       if (!overVpn) {
-        unawaited(_rememberNetwork(host));
+        final remembering = _rememberNetwork(host);
+        _remembering.add(remembering);
+        unawaited(
+          remembering.whenComplete(() => _remembering.remove(remembering)),
+        );
       }
     }
 

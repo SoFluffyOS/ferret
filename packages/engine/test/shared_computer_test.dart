@@ -51,7 +51,7 @@ void main() {
   });
 
   test('a taken port moves to the next one in the range', () async {
-    final taken = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+    final taken = await _takenWithFreeRange();
     addTearDown(taken.close);
 
     final engine = await startEngine(
@@ -213,6 +213,34 @@ DiscoveredPeer _peerFrom(String deviceId, {required int port}) =>
       ),
       host: '127.0.0.1',
     );
+
+/// A port this test holds whose fallback ports are all free. A port the
+/// system picks sits among other tests' ports, which Windows hands out in
+/// a row, so the ones after it are often taken.
+Future<ServerSocket> _takenWithFreeRange() async {
+  for (var port = 24000; port < 32000; port += 16) {
+    final held = <ServerSocket>[];
+    try {
+      for (final candidate in FerretEngine.candidatePorts(port)) {
+        held.add(await ServerSocket.bind(InternetAddress.anyIPv4, candidate));
+      }
+    } on SocketException {
+      for (final socket in held) {
+        await socket.close();
+      }
+
+      continue;
+    }
+
+    for (final socket in held.skip(1)) {
+      await socket.close();
+    }
+
+    return held.first;
+  }
+
+  throw StateError('No free range of ports');
+}
 
 class _Bus {
   _Bus({this.host = '127.0.0.1'});

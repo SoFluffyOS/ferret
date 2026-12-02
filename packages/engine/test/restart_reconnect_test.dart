@@ -17,7 +17,7 @@ void main() {
   setUp(() {
     log = Log.records
         .where((record) => record.message.contains('did not start'))
-        .where((record) => !record.message.contains('SessionClosedException'))
+        .where((record) => !_closedByTheOtherEnd(record.message))
         .listen((record) => failures.add(record.message));
   });
 
@@ -92,6 +92,14 @@ void main() {
     expect(failures, isEmpty);
   });
 }
+
+/// The duplicate the other end closed while this end still wrote to it.
+/// Windows says so with the socket's own error, aborted (10053) or reset
+/// (10054), where macOS and Linux see the channel close.
+bool _closedByTheOtherEnd(String message) =>
+    message.contains('SessionClosedException') ||
+    message.contains('errno = 10053') ||
+    message.contains('errno = 10054');
 
 class _SilentDiscovery implements Discovery {
   @override

@@ -143,6 +143,8 @@ void main() {
       final phone = await startEngine('Phone', features: [_EchoFeature()]);
       await pairByOffer(phone, laptop);
       final phoneId = phone.identity.deviceId;
+      // The phone knows first; the laptop saves the phone a moment later.
+      await _until(() => laptop.trustStore.isTrusted(phoneId));
       await laptop.access.setAllowed(phoneId, 'echo', allowed: false);
 
       await laptop.unpair(phoneId);
@@ -206,6 +208,8 @@ void main() {
       );
 
       final shown = await prompt;
+      // Either screen may show its code first.
+      await _until(() => phoneCode != null);
       expect(shown.device.name, 'Phone');
       expect(shown.code, phoneCode);
       expect(shown.code, matches(RegExp(r'^\d{6}$')));

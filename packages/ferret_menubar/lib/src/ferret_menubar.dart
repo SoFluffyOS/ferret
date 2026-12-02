@@ -7,11 +7,18 @@ import 'package:ferret_menubar/src/messages.g.dart';
 import 'package:ferret_menubar/src/popover_drag.dart';
 import 'package:ferret_menubar/src/system_drag.dart';
 import 'package:ferret_menubar/src/window_event.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// The menubar icon, its popover and the desktop window on macOS. Elsewhere
 /// every call does nothing and [isSupported] is false.
 class FerretMenubar implements MenubarFlutterApi {
-  FerretMenubar({MenubarHostApi? api}) : _api = api ?? MenubarHostApi() {
+  /// [supported] lets a test with a fake [api] use the menubar on any
+  /// platform; left out, it is there on macOS only.
+  FerretMenubar({
+    MenubarHostApi? api,
+    @visibleForTesting bool? supported,
+  }) : _api = api ?? MenubarHostApi(),
+       isSupported = supported ?? Platform.isMacOS {
     if (isSupported) {
       MenubarFlutterApi.setUp(this);
     }
@@ -33,7 +40,7 @@ class FerretMenubar implements MenubarFlutterApi {
   final Map<String, Future<String?> Function()> _promises = {};
   var _promiseCount = 0;
 
-  bool get isSupported => Platform.isMacOS;
+  final bool isSupported;
 
   /// Ids of menu items people pick.
   Stream<String> get menuSelections => _menuSelections.stream;
