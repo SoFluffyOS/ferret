@@ -639,6 +639,28 @@ void main() {
       expect(reach.detail, '100.101.102.103');
       expect(checks.where((check) => check.kind == .vpn), isEmpty);
     });
+
+    test('knows Anywherelan and ZeroTier on Windows are VPNs, not the '
+        'network', () async {
+      await trustPhone(reachOverVpn: false);
+
+      final checks = await ConnectionDoctor(
+        engine,
+        isWindows: false,
+        isLinux: false,
+        interfaces: () async => [
+          (name: 'Wi-Fi', address: '192.168.1.5'),
+          (name: 'awl0', address: '10.66.0.2'),
+          (name: 'ZeroTier One [8056c2e21c000001]', address: '10.147.18.7'),
+        ],
+        probe: (host, port, timeout) async => Reach.silent,
+      ).diagnose('phonephonephonep').last;
+
+      final network = checks.singleWhere((check) => check.kind == .network);
+      expect(network.detail, '192.168.1.5');
+      final vpn = checks.singleWhere((check) => check.kind == .vpn);
+      expect(vpn.detail, 'awl0, ZeroTier One [8056c2e21c000001]');
+    });
   });
 
   group('a work VPN that carries everything', () {

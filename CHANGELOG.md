@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- 🌐 **Anywherelan**: **Also reach over your VPN** now finds your Anywherelan address, and your ZeroTier address on Windows. **Fix connection** no longer mistakes them for your home network.
 - 🔄 **Updating from About on Android**: **Install** in **Settings → About** shows each step there, and asks for **Install unknown apps** before it downloads.
 
 ## [0.3.0] - 2026-11-29
