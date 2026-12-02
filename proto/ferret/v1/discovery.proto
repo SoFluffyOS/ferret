@@ -16,4 +16,7 @@ message Announce {
   // True when this is an answer to someone else's announce, so it is not
   // answered again.
   bool reply = 7;
+  // True while this device lets one device that isn't paired send to it
+  // once (see GuestRequest). Devices that predate guests leave it out.
+  bool takes_guests = 8;
 }

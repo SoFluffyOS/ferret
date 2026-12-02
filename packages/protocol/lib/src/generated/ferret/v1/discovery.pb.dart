@@ -29,6 +29,7 @@ class Announce extends $pb.GeneratedMessage {
     $0.FormFactor? formFactor,
     $core.int? port,
     $core.bool? reply,
+    $core.bool? takesGuests,
   }) {
     final result = Announce._();
     if (protocolVersion != null) result.protocolVersion = protocolVersion;
@@ -38,6 +39,7 @@ class Announce extends $pb.GeneratedMessage {
     if (formFactor != null) result.formFactor = formFactor;
     if (port != null) result.port = port;
     if (reply != null) result.reply = reply;
+    if (takesGuests != null) result.takesGuests = takesGuests;
     return result;
   }
 
@@ -64,6 +66,7 @@ class Announce extends $pb.GeneratedMessage {
         enumValues: $0.FormFactor.values)
     ..aI(6, _omitFieldNames ? '' : 'port', fieldType: $pb.PbFieldType.OU3)
     ..aOB(7, _omitFieldNames ? '' : 'reply')
+    ..aOB(8, _omitFieldNames ? '' : 'takesGuests')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -150,6 +153,17 @@ class Announce extends $pb.GeneratedMessage {
   $core.bool hasReply() => $_has(6);
   @$pb.TagNumber(7)
   void clearReply() => $_clearField(7);
+
+  /// True while this device lets one device that isn't paired send to it
+  /// once (see GuestRequest). Devices that predate guests leave it out.
+  @$pb.TagNumber(8)
+  $core.bool get takesGuests => $_getBF(7);
+  @$pb.TagNumber(8)
+  set takesGuests($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasTakesGuests() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearTakesGuests() => $_clearField(8);
 }
 
 const $core.bool _omitFieldNames =
