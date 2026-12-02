@@ -8,6 +8,7 @@
 @Tags(['screens'])
 library;
 
+import 'package:drop/drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,15 @@ final _screens = <String, _Script>{
     await rig.open(tester, const DoMorePage());
   },
 };
+
+/// Ends the 10 minute windows a script opened, so no timer outlives the
+/// test.
+Future<void> _closeToOtherPhones(WidgetTester tester, ScreenRig rig) =>
+    tester.runAsync(() async {
+      final drop = rig.engine.feature<DropFeature>();
+      await drop?.quickShare.stopReceiving();
+      await drop?.localSend.stopReceiving();
+    });
 
 void main() {
   setUpAll(loadScreenFonts);
@@ -60,6 +70,7 @@ void main() {
             await rig.show(tester);
             await script(tester, rig);
             await rig.capture(tester, 'receive_$name', size, brightness);
+            await _closeToOtherPhones(tester, rig);
             await rig.dispose(tester);
           } finally {
             debugDisableShadows = true;
