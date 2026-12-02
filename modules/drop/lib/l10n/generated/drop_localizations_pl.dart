@@ -77,7 +77,10 @@ class DropLocalizationsPl extends DropLocalizations {
   String get actionRevealFinder => 'Pokaż w Finderze';
 
   @override
-  String get guestTitle => 'Odbierz plik od gościa';
+  String get guestTitle => 'Odbierz plik przez Quick Share lub LocalSend';
+
+  @override
+  String get guestTitleLocalSend => 'Odbierz plik przez LocalSend';
 
   @override
   String get guestBody =>
@@ -804,10 +807,13 @@ class DropLocalizationsPl extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tym iPadzie',
-      'other': 'tym iPhonie',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tym iPadzie',
+        'other': 'tym iPhonie',
+      },
+    );
     return 'Zostaw Ferret otwarty na $_temp0, dopóki wysyłają.';
   }
 }

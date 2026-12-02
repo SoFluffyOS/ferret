@@ -76,7 +76,10 @@ class DropLocalizationsTr extends DropLocalizations {
   String get actionRevealFinder => 'Finder’da göster';
 
   @override
-  String get guestTitle => 'Misafirden dosya al';
+  String get guestTitle => 'Quick Share veya LocalSend ile dosya al';
+
+  @override
+  String get guestTitleLocalSend => 'LocalSend ile dosya al';
 
   @override
   String get guestBody =>
@@ -780,10 +783,13 @@ class DropLocalizationsTr extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu iPad’de',
-      'other': 'bu iPhone’da',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu iPad’de',
+        'other': 'bu iPhone’da',
+      },
+    );
     return 'Gönderirlerken Ferret’i $_temp0 açık tut.';
   }
 }

@@ -77,7 +77,10 @@ class DropLocalizationsNl extends DropLocalizations {
   String get actionRevealFinder => 'Toon in Finder';
 
   @override
-  String get guestTitle => 'Een bestand van een gast ontvangen';
+  String get guestTitle => 'Een bestand ontvangen met Quick Share of LocalSend';
+
+  @override
+  String get guestTitleLocalSend => 'Een bestand ontvangen met LocalSend';
 
   @override
   String get guestBody =>
@@ -782,10 +785,13 @@ class DropLocalizationsNl extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'deze iPad',
-      'other': 'deze iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'deze iPad',
+        'other': 'deze iPhone',
+      },
+    );
     return 'Laat Ferret open staan op $_temp0 terwijl ze versturen.';
   }
 }

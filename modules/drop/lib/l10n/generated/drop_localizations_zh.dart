@@ -75,7 +75,10 @@ class DropLocalizationsZh extends DropLocalizations {
   String get actionRevealFinder => '在访达中显示';
 
   @override
-  String get guestTitle => '接收访客的文件';
+  String get guestTitle => '通过 Quick Share 或 LocalSend 接收文件';
+
+  @override
+  String get guestTitleLocalSend => '通过 LocalSend 接收文件';
 
   @override
   String get guestBody =>
@@ -767,10 +770,13 @@ class DropLocalizationsZh extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台 iPad',
-      'other': '这部 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台 iPad',
+        'other': '这部 iPhone',
+      },
+    );
     return '发送期间，请让 Ferret 在$_temp0上保持打开。';
   }
 }
@@ -845,7 +851,10 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   String get actionRevealFinder => '在 Finder 中顯示';
 
   @override
-  String get guestTitle => '接收訪客傳來的檔案';
+  String get guestTitle => '透過 Quick Share 或 LocalSend 接收檔案';
+
+  @override
+  String get guestTitleLocalSend => '透過 LocalSend 接收檔案';
 
   @override
   String get guestBody =>
@@ -1534,10 +1543,13 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台 iPad',
-      'other': '這支 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台 iPad',
+        'other': '這支 iPhone',
+      },
+    );
     return '傳送期間，請讓 Ferret 在$_temp0上保持開啟。';
   }
 }

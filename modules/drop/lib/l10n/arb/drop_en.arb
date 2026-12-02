@@ -90,9 +90,13 @@
     }
   },
   "actionRevealFinder": "Show in Finder",
-  "guestTitle": "Receive a file from a guest",
+  "guestTitle": "Receive a file with Quick Share or LocalSend",
   "@guestTitle": {
-    "description": "Offer on Home: let one person without Ferret send one file here"
+    "description": "Offer under Do more: let one person without Ferret send one file here. Quick Share and LocalSend are app names; keep them as they are"
+  },
+  "guestTitleLocalSend": "Receive a file with LocalSend",
+  "@guestTitleLocalSend": {
+    "description": "The same offer where Quick Share isn't available; LocalSend is an app name"
   },
   "guestBody": "Someone without Ferret can send one file here with Quick Share or LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestBodyLocalSend": "Someone without Ferret can send one file here with LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",

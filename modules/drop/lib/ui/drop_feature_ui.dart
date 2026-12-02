@@ -313,12 +313,12 @@ class DropFeatureUi extends FeatureUi {
     }
 
     final l10n = context.dropL10n;
-    final body = switch (_dropViewModel.quickShareSupported) {
-      true => l10n.guestBody,
-      false => l10n.guestBodyLocalSend,
+    final (title, body) = switch (_dropViewModel.quickShareSupported) {
+      true => (l10n.guestTitle, l10n.guestBody),
+      false => (l10n.guestTitleLocalSend, l10n.guestBodyLocalSend),
     };
     return FeatureOffer(
-      title: l10n.guestTitle,
+      title: title,
       description: switch (defaultTargetPlatform) {
         .iOS => '$body ${l10n.iphoneKeepOpen(ThisComputer.handheld)}',
         _ => body,

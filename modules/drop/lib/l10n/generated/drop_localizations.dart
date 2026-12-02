@@ -231,11 +231,17 @@ abstract class DropLocalizations {
   /// **'Show in Finder'**
   String get actionRevealFinder;
 
-  /// Offer on Home: let one person without Ferret send one file here
+  /// Offer under Do more: let one person without Ferret send one file here. Quick Share and LocalSend are app names; keep them as they are
   ///
   /// In en, this message translates to:
-  /// **'Receive a file from a guest'**
+  /// **'Receive a file with Quick Share or LocalSend'**
   String get guestTitle;
+
+  /// The same offer where Quick Share isn't available; LocalSend is an app name
+  ///
+  /// In en, this message translates to:
+  /// **'Receive a file with LocalSend'**
+  String get guestTitleLocalSend;
 
   /// No description provided for @guestBody.
   ///

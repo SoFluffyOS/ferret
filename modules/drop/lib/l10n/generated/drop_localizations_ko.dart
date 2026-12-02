@@ -75,7 +75,10 @@ class DropLocalizationsKo extends DropLocalizations {
   String get actionRevealFinder => 'Finder에서 보기';
 
   @override
-  String get guestTitle => '손님에게서 파일 받기';
+  String get guestTitle => 'Quick Share 또는 LocalSend로 파일 받기';
+
+  @override
+  String get guestTitleLocalSend => 'LocalSend로 파일 받기';
 
   @override
   String get guestBody =>
@@ -769,10 +772,13 @@ class DropLocalizationsKo extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 iPad',
-      'other': '이 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 iPad',
+        'other': '이 iPhone',
+      },
+    );
     return '보내는 동안 $_temp0에서 Ferret을 열어 두세요.';
   }
 }

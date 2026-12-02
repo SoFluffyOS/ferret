@@ -75,7 +75,10 @@ class DropLocalizationsVi extends DropLocalizations {
   String get actionRevealFinder => 'Hiện trong Finder';
 
   @override
-  String get guestTitle => 'Nhận tệp từ khách';
+  String get guestTitle => 'Nhận tệp qua Quick Share hoặc LocalSend';
+
+  @override
+  String get guestTitleLocalSend => 'Nhận tệp qua LocalSend';
 
   @override
   String get guestBody =>
@@ -766,10 +769,13 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad này',
-      'other': 'iPhone này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad này',
+        'other': 'iPhone này',
+      },
+    );
     return 'Hãy giữ Ferret mở trên $_temp0 trong lúc họ gửi.';
   }
 }
