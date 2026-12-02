@@ -195,10 +195,12 @@ void main() {
     expect(airWay.isRelaxed, isTrue);
 
     final announcedBefore = airWay.announced.length;
-    await studio.stop();
-    await air.deviceChanges
+    // Listens first: over loopback the drop can land before stop returns.
+    final dropped = air.deviceChanges
         .firstWhere((_) => !air.devices.single.isConnected)
         .timeout(const Duration(seconds: 5));
+    await studio.stop();
+    await dropped;
     await pump();
     expect(airWay.isRelaxed, isFalse);
     expect(airWay.announced.length, greaterThan(announcedBefore));
@@ -234,10 +236,12 @@ void main() {
       await pump();
       expect(airWay.isListening, isFalse);
 
-      await studio.stop();
-      await air.deviceChanges
+      // Listens first: over loopback the drop can land before stop returns.
+      final dropped = air.deviceChanges
           .firstWhere((_) => !air.devices.single.isConnected)
           .timeout(const Duration(seconds: 5));
+      await studio.stop();
+      await dropped;
       await pump();
       expect(air.multicastNeed.isNeeded, isTrue);
       expect(airWay.isListening, isTrue);
