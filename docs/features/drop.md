@@ -141,4 +141,4 @@ No Ferret on that phone? Make your computer visible to [Quick Share](../interop/
 
 ## Receive one file from a guest
 
-A friend without Ferret wants to send you something? On Home, tap **Allow once** next to **Receive a file from a guest**. Your computer shows up in Quick Share and LocalSend for 10 minutes, and closes again once the first file arrives. See [A computer the family shares](../getting-started/shared-computer.md).
+A friend without Ferret wants to send you something? Under **Do more**, tap **Allow once** next to **Receive a file with Quick Share or LocalSend**. Your computer shows up in Quick Share and LocalSend for 10 minutes, and closes again once the first file arrives. See [A computer the family shares](../getting-started/shared-computer.md).
