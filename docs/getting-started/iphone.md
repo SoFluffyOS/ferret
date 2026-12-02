@@ -69,7 +69,7 @@ Ferret feels like an iPhone app where it matters: swipe from the left edge to go
 
 ## 📥 Files from LocalSend
 
-A friend with [LocalSend](../interop/localsend.md) can send to your iPhone too. Tap **Allow once** next to **Receive a file from a guest**, or turn on **Always receive from LocalSend** in **Settings → Other apps**.
+A friend with [LocalSend](../interop/localsend.md) can send to your iPhone too. Tap **Allow once** next to **Receive a file with LocalSend**, or turn on **Always receive from LocalSend** in **Settings → Other apps**.
 
 It works **while Ferret is open**. Keep it on screen while they send. Switch away and Ferret stops listening cleanly, then listens again the moment you're back.
 

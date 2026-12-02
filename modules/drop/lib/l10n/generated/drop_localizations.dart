@@ -231,11 +231,17 @@ abstract class DropLocalizations {
   /// **'Show in Finder'**
   String get actionRevealFinder;
 
-  /// Offer on Home: let one person without Ferret send one file here
+  /// Offer under Do more: let one person without Ferret send one file here. Quick Share and LocalSend are app names; keep them as they are
   ///
   /// In en, this message translates to:
-  /// **'Receive a file from a guest'**
+  /// **'Receive a file with Quick Share or LocalSend'**
   String get guestTitle;
+
+  /// The same offer where Quick Share isn't available; LocalSend is an app name
+  ///
+  /// In en, this message translates to:
+  /// **'Receive a file with LocalSend'**
+  String get guestTitleLocalSend;
 
   /// No description provided for @guestBody.
   ///
@@ -248,6 +254,18 @@ abstract class DropLocalizations {
   /// In en, this message translates to:
   /// **'Someone without Ferret can send one file here with LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
   String get guestBodyLocalSend;
+
+  /// No description provided for @guestBodyQuickShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone without Ferret can send one file here with Quick Share. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
+  String get guestBodyQuickShare;
+
+  /// No description provided for @guestTitleQuickShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive a file with Quick Share'**
+  String get guestTitleQuickShare;
 
   /// No description provided for @guestAction.
   ///
@@ -1185,7 +1203,7 @@ abstract class DropLocalizations {
   /// **'Files › Ferret'**
   String get folderFilesApp;
 
-  /// iPhone and iPad only, under Receive a file from a guest and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.
+  /// iPhone and iPad only, under Receive a file with LocalSend and Always receive from LocalSend: iOS stops Ferret in the background, so it only receives while open.
   ///
   /// In en, this message translates to:
   /// **'Keep Ferret open on {here, select, tablet{this iPad} other{this iPhone}} while they send.'**

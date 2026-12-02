@@ -1,4 +1,5 @@
 import 'package:drop/l10n/l10n.dart';
+import 'package:drop/ui/frames/other_phones_frame.dart';
 import 'package:drop/view_models/view_models.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
@@ -6,8 +7,10 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// Files' settings: where files go, and whether your own devices have to
-/// ask first. LocalSend and Quick Share have their own parts.
+/// Files' settings: where files go, whether your own devices have to ask
+/// first, and, where LocalSend or Quick Share is on, letting phones
+/// without Ferret send here for a while. Turning those on or off for good
+/// sits with the other apps.
 class DropSettingsFrame extends StatelessWidget {
   const DropSettingsFrame({super.key});
 
@@ -30,8 +33,11 @@ class DropSettingsFrame extends StatelessWidget {
     final typography = context.fluffyTheme.typography;
     final l10n = context.dropL10n;
     final titleStyle = GroupedRow.titleStyleOf(context);
+    final otherPhones = context.select<DropViewModel, bool>(
+      (model) => model.localSendEnabled || model.quickShareEnabled,
+    );
 
-    return GroupedCard(
+    final files = GroupedCard(
       children: [
         // Not a GroupedRow: the folder line carries the full path as its
         // tooltip, which a row's subtitle can't.
@@ -108,6 +114,21 @@ class DropSettingsFrame extends StatelessWidget {
           value: autoAccept,
           onChanged: viewModel.setAutoAccept,
         ),
+      ],
+    );
+
+    if (!otherPhones) {
+      return files;
+    }
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      mainAxisSize: .min,
+      children: [
+        files,
+        Spacing.v8,
+        SectionTitle(l10n.otherApps),
+        const GroupedCard(children: [GroupedCell(child: OtherPhonesFrame())]),
       ],
     );
   }

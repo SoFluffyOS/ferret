@@ -76,7 +76,10 @@ class DropLocalizationsTr extends DropLocalizations {
   String get actionRevealFinder => 'Finder’da göster';
 
   @override
-  String get guestTitle => 'Misafirden dosya al';
+  String get guestTitle => 'Quick Share veya LocalSend ile dosya al';
+
+  @override
+  String get guestTitleLocalSend => 'LocalSend ile dosya al';
 
   @override
   String get guestBody =>
@@ -85,6 +88,13 @@ class DropLocalizationsTr extends DropLocalizations {
   @override
   String get guestBodyLocalSend =>
       'Ferret’i olmayan biri, LocalSend ile buraya bir dosya gönderebilir. Burada başka hiçbir şeyi göremez. 10 dakika sonra veya dosya gelince kapanır.';
+
+  @override
+  String get guestBodyQuickShare =>
+      'Ferret’i olmayan biri, Quick Share ile buraya bir dosya gönderebilir. Burada başka hiçbir şeyi göremez. 10 dakika sonra veya dosya gelince kapanır.';
+
+  @override
+  String get guestTitleQuickShare => 'Quick Share ile dosya al';
 
   @override
   String get guestAction => 'Bir kez izin ver';
@@ -780,10 +790,13 @@ class DropLocalizationsTr extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu iPad’de',
-      'other': 'bu iPhone’da',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu iPad’de',
+        'other': 'bu iPhone’da',
+      },
+    );
     return 'Gönderirlerken Ferret’i $_temp0 açık tut.';
   }
 }

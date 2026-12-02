@@ -75,7 +75,10 @@ class DropLocalizationsTh extends DropLocalizations {
   String get actionRevealFinder => 'แสดงใน Finder';
 
   @override
-  String get guestTitle => 'รับไฟล์จากแขก';
+  String get guestTitle => 'รับไฟล์ผ่าน Quick Share หรือ LocalSend';
+
+  @override
+  String get guestTitleLocalSend => 'รับไฟล์ผ่าน LocalSend';
 
   @override
   String get guestBody =>
@@ -84,6 +87,13 @@ class DropLocalizationsTh extends DropLocalizations {
   @override
   String get guestBodyLocalSend =>
       'คนที่ไม่มี Ferret ส่งไฟล์ถึงคุณได้ 1 ไฟล์ด้วย LocalSend โดยจะไม่เห็นอย่างอื่นที่นี่ ปิดเองหลังจาก 10 นาทีหรือเมื่อไฟล์มาถึง';
+
+  @override
+  String get guestBodyQuickShare =>
+      'คนที่ไม่มี Ferret ส่งไฟล์ถึงคุณได้ 1 ไฟล์ด้วย Quick Share โดยจะไม่เห็นอย่างอื่นที่นี่ ปิดเองหลังจาก 10 นาทีหรือเมื่อไฟล์มาถึง';
+
+  @override
+  String get guestTitleQuickShare => 'รับไฟล์ผ่าน Quick Share';
 
   @override
   String get guestAction => 'อนุญาตครั้งเดียว';
@@ -772,10 +782,13 @@ class DropLocalizationsTh extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': ' iPad เครื่องนี้',
-      'other': ' iPhone เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': ' iPad เครื่องนี้',
+        'other': ' iPhone เครื่องนี้',
+      },
+    );
     return 'เปิด Ferret ค้างไว้บน$_temp0ขณะที่เขาส่ง';
   }
 }

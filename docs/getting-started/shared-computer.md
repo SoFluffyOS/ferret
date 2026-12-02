@@ -40,11 +40,11 @@ This is not a lock. Anyone who opens Ferret in your account can read your texts,
 
 ## 🎟️ A guest sends one file
 
-A friend wants to send you a photo, and doesn't have Ferret. On Home, under **Do more**, tap **Allow once** next to **Receive a file from a guest**.
+A friend wants to send you a photo, and doesn't have Ferret. On Home, under **Do more**, tap **Allow once** next to **Receive a file with Quick Share or LocalSend**.
 
 Your computer shows up in their phone's **Quick Share** (Android) or the **LocalSend** app (any phone) for 10 minutes. The first file that arrives closes it again. Each file still asks first, and nothing gets paired.
 
-Need longer, or several people? Open **Let other phones send you files** in Drop's card and use **Show 10 min** or **Allow 10 min**.
+Need longer, or several people? In **Settings → Files**, under **Let other phones send you files**, use **Show 10 min** or **Allow 10 min**.
 
 ## 📱 A shared tablet
 
