@@ -240,13 +240,13 @@ abstract class DropLocalizations {
   /// No description provided for @guestBody.
   ///
   /// In en, this message translates to:
-  /// **'Someone without Ferret can send one file here with Quick Share or LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
+  /// **'Someone who isn\'t paired can send one file here with Quick Share, LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
   String get guestBody;
 
   /// No description provided for @guestBodyLocalSend.
   ///
   /// In en, this message translates to:
-  /// **'Someone without Ferret can send one file here with LocalSend. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
+  /// **'Someone who isn\'t paired can send one file here with LocalSend or Ferret. They can\'t see anything else here. Closes after 10 minutes or once the file arrives.'**
   String get guestBodyLocalSend;
 
   /// No description provided for @guestAction.
@@ -890,6 +890,30 @@ abstract class DropLocalizations {
   /// In en, this message translates to:
   /// **'PIN {pin}'**
   String noticePin(String pin);
+
+  /// Before accepting files from a Ferret device that isn't paired: the six digits to compare with the sender's screen
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}. It must match the one on {device}.'**
+  String offerCode(String code, String device);
+
+  /// No description provided for @noticeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String noticeCode(String code);
+
+  /// While sending to a Ferret device that isn't paired: the person there compares this code before accepting
+  ///
+  /// In en, this message translates to:
+  /// **'Check that {device} shows code {code}.'**
+  String guestSendingCode(String device, String code);
+
+  /// Under a device in the send picker: a Ferret device nearby that isn't paired and takes one guest's files right now
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret, not paired'**
+  String get pickerGuest;
 
   /// No description provided for @quickShareTitle.
   ///

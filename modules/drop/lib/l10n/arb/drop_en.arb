@@ -94,8 +94,8 @@
   "@guestTitle": {
     "description": "Offer on Home: let one person without Ferret send one file here"
   },
-  "guestBody": "Someone without Ferret can send one file here with Quick Share or LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
-  "guestBodyLocalSend": "Someone without Ferret can send one file here with LocalSend. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestBody": "Someone who isn't paired can send one file here with Quick Share, LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
+  "guestBodyLocalSend": "Someone who isn't paired can send one file here with LocalSend or Ferret. They can't see anything else here. Closes after 10 minutes or once the file arrives.",
   "guestAction": "Allow once",
   "guestWaiting": "Open for one file from a guest. On their device they pick the name below, and you say yes first. Closes once the file arrives.",
   "guestUnseen": "Not showing up for them? Hotel and guest Wi-Fi often keep devices apart. Try a phone's hotspot.",
@@ -640,6 +640,42 @@
         "type": "String"
       }
     }
+  },
+  "offerCode": "Code {code}. It must match the one on {device}.",
+  "@offerCode": {
+    "description": "Before accepting files from a Ferret device that isn't paired: the six digits to compare with the sender's screen",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCode": "Code {code}",
+  "@noticeCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "guestSendingCode": "Check that {device} shows code {code}.",
+  "@guestSendingCode": {
+    "description": "While sending to a Ferret device that isn't paired: the person there compares this code before accepting",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerGuest": "Ferret, not paired",
+  "@pickerGuest": {
+    "description": "Under a device in the send picker: a Ferret device nearby that isn't paired and takes one guest's files right now"
   },
   "quickShareTitle": "Quick Share",
   "quickShareOff": "Let Android phones without Ferret send here.",

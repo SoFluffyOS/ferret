@@ -172,6 +172,8 @@ class DropNotices {
           title,
           if (transfer.quickShare case final origin?)
             l10n.noticePin(origin.pin),
+          if (transfer.guestCode case final code?)
+            l10n.noticeCode(TransferTexts.spacedCode(code)),
           if (transfer.isUnpaired && !transfer.isText)
             texts.size(transfer.totalBytes),
         ].join(' · '),

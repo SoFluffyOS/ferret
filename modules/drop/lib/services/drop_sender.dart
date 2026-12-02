@@ -237,6 +237,7 @@ class DropSender {
       status: .waiting,
       startedAt: DateTime.now(),
       skipped: skipped,
+      guestCode: sessionFor(job.deviceId)?.guestCode,
     );
     registry.put(transfer);
     _run(job, offer: true);

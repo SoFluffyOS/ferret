@@ -79,11 +79,11 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String get guestBody =>
-      'Người không có Ferret có thể gửi một tệp tới đây bằng Quick Share hoặc LocalSend. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng Quick Share, LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
   String get guestBodyLocalSend =>
-      'Người không có Ferret có thể gửi một tệp tới đây bằng LocalSend. Họ không xem được gì khác ở đây. Tự đóng sau 10 phút hoặc khi tệp tới.';
+      'Người chưa ghép đôi có thể gửi một tệp đến đây bằng LocalSend hoặc Ferret. Họ không thấy gì khác ở đây. Đóng sau 10 phút hoặc khi tệp đến.';
 
   @override
   String get guestAction => 'Cho phép một lần';
@@ -542,6 +542,24 @@ class DropLocalizationsVi extends DropLocalizations {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return 'Mã $code. Mã này phải trùng với mã trên $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Kiểm tra xem $device có hiện mã $code không.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, chưa ghép đôi';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -766,10 +784,13 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad này',
-      'other': 'iPhone này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad này',
+        'other': 'iPhone này',
+      },
+    );
     return 'Hãy giữ Ferret mở trên $_temp0 trong lúc họ gửi.';
   }
 }

@@ -79,11 +79,11 @@ class DropLocalizationsZh extends DropLocalizations {
 
   @override
   String get guestBody =>
-      '没有 Ferret 的人可以用 Quick Share 或 LocalSend 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+      '未配对的人可以用 Quick Share、LocalSend 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
   String get guestBodyLocalSend =>
-      '没有 Ferret 的人可以用 LocalSend 向这里发送一个文件。对方看不到这里的其他任何内容。10 分钟后或文件到达后自动关闭。';
+      '未配对的人可以用 LocalSend 或 Ferret 向这里发送一个文件。对方看不到这里的其他内容。10 分钟后或文件到达后关闭。';
 
   @override
   String get guestAction => '允许一次';
@@ -534,6 +534,24 @@ class DropLocalizationsZh extends DropLocalizations {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return '代码 $code。它必须与$device上显示的一致。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return '代码 $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '请确认$device显示的代码是 $code。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret,未配对';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -767,10 +785,13 @@ class DropLocalizationsZh extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台 iPad',
-      'other': '这部 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台 iPad',
+        'other': '这部 iPhone',
+      },
+    );
     return '发送期间，请让 Ferret 在$_temp0上保持打开。';
   }
 }
@@ -849,11 +870,11 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String get guestBody =>
-      '沒有 Ferret 的人可以用 Quick Share 或 LocalSend 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+      '未配對的人可以用 Quick Share、LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestBodyLocalSend =>
-      '沒有 Ferret 的人可以用 LocalSend 傳一個檔案到這裡。他們看不到這裡的其他內容。10 分鐘後或檔案送達後就會關閉。';
+      '未配對的人可以用 LocalSend 或 Ferret 傳送一個檔案到這裡。對方看不到這裡的其他內容。10 分鐘後或檔案送達後關閉。';
 
   @override
   String get guestAction => '允許一次';
@@ -1303,6 +1324,24 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return '代碼 $code。它必須與$device上顯示的一致。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return '代碼 $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '請確認$device顯示的代碼是 $code。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret,未配對';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -1534,10 +1573,13 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台 iPad',
-      'other': '這支 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台 iPad',
+        'other': '這支 iPhone',
+      },
+    );
     return '傳送期間，請讓 Ferret 在$_temp0上保持開啟。';
   }
 }

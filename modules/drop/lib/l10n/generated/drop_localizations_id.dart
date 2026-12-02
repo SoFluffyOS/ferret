@@ -81,11 +81,11 @@ class DropLocalizationsId extends DropLocalizations {
 
   @override
   String get guestBody =>
-      'Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan Quick Share atau LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.';
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat Quick Share, LocalSend, atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
   String get guestBodyLocalSend =>
-      'Orang yang tidak memakai Ferret bisa mengirim satu file ke sini dengan LocalSend. Mereka tidak bisa melihat apa pun yang lain di sini. Ditutup setelah 10 menit atau begitu file tiba.';
+      'Seseorang yang belum dipasangkan bisa mengirim satu file ke sini lewat LocalSend atau Ferret. Mereka tidak bisa melihat hal lain di sini. Tertutup setelah 10 menit atau begitu file tiba.';
 
   @override
   String get guestAction => 'Izinkan sekali';
@@ -546,6 +546,24 @@ class DropLocalizationsId extends DropLocalizations {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return 'Kode $code. Harus sama dengan yang ada di $device.';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'Kode $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return 'Pastikan $device menampilkan kode $code.';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret, belum dipasangkan';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -781,10 +799,13 @@ class DropLocalizationsId extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad ini',
-      'other': 'iPhone ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad ini',
+        'other': 'iPhone ini',
+      },
+    );
     return 'Biarkan Ferret terbuka di $_temp0 selama mereka mengirim.';
   }
 }

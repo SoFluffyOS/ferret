@@ -845,6 +845,8 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
   String get settingsReceiveAlwaysBody =>
       pseudo(super.settingsReceiveAlwaysBody);
   @override
+  String get pickerGuest => pseudo(super.pickerGuest);
+  @override
   String get quickShareTitle => pseudo(super.quickShareTitle);
   @override
   String get quickShareOff => pseudo(super.quickShareOff);
@@ -1052,6 +1054,14 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
       pseudo(super.offerPin(pin, device));
   @override
   String noticePin(String pin) => pseudo(super.noticePin(pin));
+  @override
+  String offerCode(String code, String device) =>
+      pseudo(super.offerCode(code, device));
+  @override
+  String noticeCode(String code) => pseudo(super.noticeCode(code));
+  @override
+  String guestSendingCode(String device, String code) =>
+      pseudo(super.guestSendingCode(device, code));
   @override
   String healthArrive(String folder) => pseudo(super.healthArrive(folder));
   @override

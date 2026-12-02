@@ -97,6 +97,33 @@ class DropFeature extends Feature {
   Future<void> setAutoAccept(bool value) =>
       host.settings.set(DropSettings.autoAccept, value);
 
+  /// Sharing once with Ferret devices that aren't paired, where the
+  /// engine offers it.
+  GuestHost? get _guests => switch (host) {
+    final GuestHost guests => guests,
+    _ => null,
+  };
+
+  /// The session with [deviceId]: a paired device's, or a guest's.
+  Session? _sessionFor(String deviceId) =>
+      host.sessionFor(deviceId) ?? _guests?.guestSessionFor(deviceId);
+
+  /// Ferret devices nearby that aren't paired and take one guest's files
+  /// right now.
+  List<GuestPeer> get guestTargets => _guests?.guestPeers ?? const [];
+
+  /// [guestTargets] each time it changes.
+  Stream<List<GuestPeer>> get guestTargetChanges =>
+      _guests?.guestPeerChanges ?? const Stream.empty();
+
+  /// Lets one Ferret device that isn't paired send here until the window
+  /// is closed. Null where the engine takes no guests.
+  GuestWindow? openToGuests() => _guests?.openToGuests();
+
+  bool _isGuestTarget(String deviceId) =>
+      host.sessionFor(deviceId) == null &&
+      guestTargets.any((peer) => peer.deviceId == deviceId);
+
   /// Connected devices that can receive drops.
   List<Session> get targets => [
     for (final session in host.sessions)
@@ -134,7 +161,7 @@ class DropFeature extends Feature {
     _sender = DropSender(
       featureId: featureId,
       registry: registry,
-      sessionFor: host.sessionFor,
+      sessionFor: _sessionFor,
       deviceName: _deviceName,
       chunkSize: chunkSize,
       ackEvery: ackEvery,
@@ -144,7 +171,7 @@ class DropFeature extends Feature {
       featureId: featureId,
       registry: registry,
       store: store,
-      sessionFor: host.sessionFor,
+      sessionFor: _sessionFor,
       deviceName: _deviceName,
       autoAccept: () => autoAccept,
     );
@@ -201,12 +228,47 @@ class DropFeature extends Feature {
       );
     }
 
-    return _sender.sendFiles(
+    final guest = await _reachGuest(deviceId);
+    final transfer = _sender.sendFiles(
       deviceId,
       outgoing.files,
       temporary: temporary,
       skipped: outgoing.skipped,
     );
+    if (guest != null) {
+      _closeAfter(transfer, guest);
+    }
+
+    return transfer;
+  }
+
+  /// Opens a guest session first when [deviceId] is a Ferret device that
+  /// isn't paired and takes guests. Null for a paired device, or when the
+  /// guest session couldn't open; the transfer then says it isn't
+  /// connected.
+  Future<Session?> _reachGuest(String deviceId) async {
+    final guests = _guests;
+    if (guests == null || !_isGuestTarget(deviceId)) {
+      return null;
+    }
+
+    try {
+      return await guests.visitAsGuest(deviceId);
+    } on GuestFailure catch (failure) {
+      printWarning('Could not share with $deviceId as a guest', failure);
+      return null;
+    }
+  }
+
+  /// A guest shares once: its session ends with the transfer.
+  void _closeAfter(Transfer transfer, Session session) {
+    late final StreamSubscription<Transfer> watch;
+    watch = registry.updates
+        .where((update) => update.id == transfer.id && !update.status.isActive)
+        .listen((_) {
+          unawaited(watch.cancel());
+          unawaited(session.close());
+        });
   }
 
   /// Asks the paired computer [deviceId] to take the files at [paths] over
@@ -288,7 +350,11 @@ class DropFeature extends Feature {
 
   /// Whether Retry can pick [transfer] up again from this device.
   bool canRetry(Transfer transfer) {
-    if (!transfer.canRetry || transfer.failure == .pinRequired) {
+    // A guest session ends with its transfer, so there is nothing to
+    // pick up again.
+    if (!transfer.canRetry ||
+        transfer.failure == .pinRequired ||
+        transfer.isGuest) {
       return false;
     }
 
@@ -391,6 +457,14 @@ class DropFeature extends Feature {
       return null;
     }
 
+    // A guest brings files to accept here, nothing else.
+    if (session.isGuest &&
+        (envelope.type == UploadTicketRequest().payloadType ||
+            envelope.type == UploadTicketCancel().payloadType)) {
+      printDebug('Drop ignored an upload ticket from a guest');
+      return null;
+    }
+
     if (payloadOf(envelope, UploadTicketRequest.new) case final request?) {
       return _tickets.issue(session, request);
     }
@@ -415,7 +489,16 @@ class DropFeature extends Feature {
     return null;
   }
 
-  String _deviceName(String deviceId) => host.displayNameOf(deviceId);
+  String _deviceName(String deviceId) {
+    final guest = _guests?.guestSessionFor(deviceId)?.remoteDevice?.name;
+    if (guest != null &&
+        guest.isNotEmpty &&
+        host.trustStore[deviceId] == null) {
+      return guest;
+    }
+
+    return host.displayNameOf(deviceId);
+  }
 
   ({String alias, String model, LocalSendDeviceType type}) _describeSelf() {
     final device = host.localDevice;

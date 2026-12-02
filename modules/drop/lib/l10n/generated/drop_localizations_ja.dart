@@ -79,11 +79,11 @@ class DropLocalizationsJa extends DropLocalizations {
 
   @override
   String get guestBody =>
-      'Ferret を使っていない人が、Quick Share または LocalSend でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+      'ペアリングしていない人が Quick Share、LocalSend、または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
   String get guestBodyLocalSend =>
-      'Ferret を使っていない人が、LocalSend でファイルを1つ送れます。ほかの内容は見られません。10分たつか、ファイルが届くと終了します。';
+      'ペアリングしていない人が LocalSend または Ferret でファイルを 1 つ送れます。ほかのものは見えません。10 分後、またはファイルが届いた時点で閉じます。';
 
   @override
   String get guestAction => '今回のみ許可';
@@ -536,6 +536,24 @@ class DropLocalizationsJa extends DropLocalizations {
   }
 
   @override
+  String offerCode(String code, String device) {
+    return 'コード $code。$deviceに表示されているコードと一致する必要があります。';
+  }
+
+  @override
+  String noticeCode(String code) {
+    return 'コード $code';
+  }
+
+  @override
+  String guestSendingCode(String device, String code) {
+    return '$deviceにコード $code が表示されていることを確認してください。';
+  }
+
+  @override
+  String get pickerGuest => 'Ferret(未ペアリング)';
+
+  @override
   String get quickShareTitle => 'Quick Share';
 
   @override
@@ -768,10 +786,13 @@ class DropLocalizationsJa extends DropLocalizations {
 
   @override
   String iphoneKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'この iPad',
-      'other': 'この iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'この iPad',
+        'other': 'この iPhone',
+      },
+    );
     return '送信中は、$_temp0で Ferret を開いたままにしてください。';
   }
 }

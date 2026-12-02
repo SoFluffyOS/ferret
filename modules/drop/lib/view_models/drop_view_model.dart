@@ -44,7 +44,9 @@ class DropViewModel extends ChangeNotifier {
             .listen((_) => _onSettings()),
       )
       ..add(feature.localSend.changes.listen((_) => _onLocalSend()))
-      ..add(feature.quickShare.changes.listen((_) => _onQuickShare()));
+      ..add(feature.quickShare.changes.listen((_) => _onQuickShare()))
+      ..add(feature.guestTargetChanges.listen((_) => _onGuestTargets()));
+    _guestTargets = _readGuestTargets();
     _quickShareState = feature.quickShare.receiveState;
     _onLocalSend();
     unawaited(_loadFolder());
@@ -67,6 +69,7 @@ class DropViewModel extends ChangeNotifier {
   int _finishedCount = 0;
   List<DropTarget> _targets = const [];
   List<DropTarget> _localSendTargets = const [];
+  List<DropTarget> _guestTargets = const [];
   LocalSendReceiveState _receiveState = const LocalSendReceiveState();
   QuickShareReceiveState _quickShareState = const QuickShareReceiveState();
   Timer? _countdown;
@@ -74,6 +77,10 @@ class DropViewModel extends ChangeNotifier {
   bool _guestOnce = false;
   DateTime? _guestSince;
   bool _guestHeard = false;
+
+  /// While "Allow once" is open, a Ferret device that isn't paired may
+  /// send one file here too.
+  GuestWindow? _ferretGuests;
 
   /// Newest first.
   List<Transfer> get transfers => _transfers;
@@ -149,6 +156,8 @@ class DropViewModel extends ChangeNotifier {
     _guestOnce = true;
     _guestSince = _clock();
     _guestHeard = false;
+    _closeFerretGuests();
+    _ferretGuests = feature.openToGuests();
     notifyListeners();
     await openToOthers();
   }
@@ -183,6 +192,10 @@ class DropViewModel extends ChangeNotifier {
 
   /// LocalSend devices found on the network, when LocalSend is on.
   List<DropTarget> get localSendTargets => _localSendTargets;
+
+  /// Ferret devices nearby that aren't paired and take one guest's files
+  /// right now, as "Allow once" there lets them.
+  List<DropTarget> get guestTargets => _guestTargets;
 
   /// Whether Drop works with LocalSend devices at all.
   bool get localSendEnabled => feature.localSend.isEnabled;
@@ -496,6 +509,7 @@ class DropViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _countdown?.cancel();
+    _closeFerretGuests();
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -525,6 +539,7 @@ class DropViewModel extends ChangeNotifier {
     }
 
     _guestOnce = false;
+    _closeFerretGuests();
     unawaited(stopQuickShare());
     if (!receiveAlways) {
       unawaited(feature.localSend.stopReceiving());
@@ -610,7 +625,13 @@ class DropViewModel extends ChangeNotifier {
   void _endGuestOnceWhenClosed(bool wasOpen) {
     if (wasOpen && !isOpenToOthers) {
       _guestOnce = false;
+      _closeFerretGuests();
     }
+  }
+
+  void _closeFerretGuests() {
+    _ferretGuests?.close();
+    _ferretGuests = null;
   }
 
   /// Ticks every second while a receive window is counting down.
@@ -658,6 +679,22 @@ class DropViewModel extends ChangeNotifier {
         ),
     ];
   }
+
+  void _onGuestTargets() {
+    _guestTargets = _readGuestTargets();
+    notifyListeners();
+  }
+
+  List<DropTarget> _readGuestTargets() => [
+    for (final peer in feature.guestTargets)
+      DropTarget(
+        deviceId: peer.deviceId,
+        name: peer.name,
+        formFactor: peer.formFactor,
+        platform: peer.platform,
+        isGuest: true,
+      ),
+  ];
 
   void _onSettings() {
     notifyListeners();

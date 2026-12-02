@@ -1,7 +1,8 @@
 import 'package:protocol/protocol.dart';
 
-/// A device that can receive drops: a connected paired device, or a
-/// LocalSend device found on the network.
+/// A device that can receive drops: a connected paired device, a
+/// LocalSend device found on the network, or a Ferret device that isn't
+/// paired and takes one guest's files right now.
 class DropTarget {
   const DropTarget({
     required this.deviceId,
@@ -9,6 +10,7 @@ class DropTarget {
     required this.formFactor,
     required this.platform,
     this.isLocalSend = false,
+    this.isGuest = false,
     this.detail = '',
   });
 
@@ -19,6 +21,9 @@ class DropTarget {
 
   /// A LocalSend device on the network, not a paired Ferret device.
   final bool isLocalSend;
+
+  /// A Ferret device that isn't paired, open to one guest right now.
+  final bool isGuest;
 
   /// For LocalSend devices, the model they report, such as "iPhone".
   final String detail;

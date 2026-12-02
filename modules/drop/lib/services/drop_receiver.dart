@@ -124,6 +124,7 @@ class DropReceiver {
       },
       status: .waiting,
       startedAt: DateTime.now(),
+      guestCode: session.guestCode,
     );
 
     if (await _shortOfSpace(transfer) case final free?) {
@@ -144,7 +145,8 @@ class DropReceiver {
       );
     }
 
-    if (!autoAccept()) {
+    // Auto accept is for the person's own devices; a guest always asks.
+    if (session.isGuest || !autoAccept()) {
       final accepted = await _ask(transfer);
       if (!accepted.accepted) {
         return accepted;

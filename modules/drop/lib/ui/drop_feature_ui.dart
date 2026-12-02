@@ -168,7 +168,7 @@ class DropFeatureUi extends FeatureUi {
       (items) => unawaited(_onShared(context, items)),
     );
     _offers = feature.updates.listen(
-      (transfer) => _revealQuickShareOffer(context, transfer),
+      (transfer) => _revealOfferToCompare(context, transfer),
     );
     _sinceAwake.start();
     viewModel.addListener(_publishShareTargets);
@@ -231,11 +231,12 @@ class DropFeatureUi extends FeatureUi {
     unawaited(_plugin.setShareTargets(targets));
   }
 
-  /// Someone is standing at a phone, waiting, and the PIN to compare is
-  /// on the card: bring it to the front, once per offer.
-  void _revealQuickShareOffer(FeatureContext context, Transfer transfer) {
+  /// Someone is standing at a phone or a guest's Ferret, waiting, and the
+  /// PIN or code to compare is on the card: bring it to the front, once per
+  /// offer.
+  void _revealOfferToCompare(FeatureContext context, Transfer transfer) {
     final isNewOffer =
-        transfer.isQuickShare &&
+        (transfer.isQuickShare || transfer.isGuest) &&
         transfer.needsAnswer &&
         _revealed.add(transfer.id);
     if (!isNewOffer) {
