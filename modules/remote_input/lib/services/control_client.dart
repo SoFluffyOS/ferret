@@ -23,7 +23,7 @@ class ControlClient implements InputSink {
     this.requestTimeout = const Duration(seconds: 10),
     this.consentGrace = const Duration(seconds: 15),
     this.batchInterval = const Duration(milliseconds: 16),
-    this.livenessTimeout = const Duration(seconds: 2),
+    this.livenessTimeout = const Duration(seconds: 5),
     this.heartbeatInterval = const Duration(seconds: 1),
     DateTime Function()? clock,
   }) : _host = host,
@@ -42,10 +42,15 @@ class ControlClient implements InputSink {
   final Duration batchInterval;
 
   /// While input goes out, the other device is pinged at most once per
-  /// [heartbeatInterval]; no answer within this ends control, so a frozen
-  /// computer gives the keyboard and mouse back in seconds, not at the
-  /// session's own timeout.
+  /// [heartbeatInterval] and gets this long to answer, or a few round trips
+  /// on a slow link. Two pings in a row without an answer end control, so
+  /// a frozen computer gives the keyboard and mouse back in seconds rather
+  /// than at the session's own timeout, while a short Wi-Fi stall or the
+  /// other computer's own window drag doesn't.
   final Duration livenessTimeout;
+
+  static const _missesToEnd = 2;
+  static const _roundTripsToWait = 4;
 
   /// While a key or button is held, an empty batch goes out this often
   /// when nothing else does, so the other device knows to keep holding it.
@@ -66,7 +71,11 @@ class ControlClient implements InputSink {
   Timer? _heartbeat;
   DateTime? _sentAt;
   DateTime? _probedAt;
-  bool _probing = false;
+
+  /// The control a ping is out for, so a ping from an earlier one never
+  /// holds up or ends this one.
+  OutgoingControl? _probingFor;
+  int _misses = 0;
 
   /// The control this device asked for or holds, if any.
   OutgoingControl? get current => _current;
@@ -107,7 +116,7 @@ class ControlClient implements InputSink {
     try {
       final reply = await session.request(
         _featureId,
-        ControlRequest(version: InputCodec.protocolVersion, mode: mode),
+        ControlRequest(version: _versionFor(session), mode: mode),
         timeout: requestTimeout,
       );
       return _onReply(session, control, reply);
@@ -311,7 +320,16 @@ class ControlClient implements InputSink {
       send: (events) => _sendInput(session, events),
     );
     _probedAt = null;
+    _probingFor = null;
+    _misses = 0;
     return _set(control.copyWith(phase: .active, always: always));
+  }
+
+  /// A computer older than this side's version turns a newer one away, so
+  /// ask in the version it says it speaks.
+  int _versionFor(Session session) {
+    final theirs = session.remoteFeature(_featureId)?.version ?? 1;
+    return theirs.clamp(1, InputCodec.protocolVersion);
   }
 
   void _sendInput(Session session, List<InputEvent> events) {
@@ -363,22 +381,42 @@ class ControlClient implements InputSink {
   void _checkAlive(Session session) {
     final now = _clock();
     final probedAt = _probedAt;
-    if (_probing ||
+    final control = _current;
+    if (control == null ||
+        identical(_probingFor, control) ||
         (probedAt != null && now.difference(probedAt) < heartbeatInterval)) {
       return;
     }
 
-    _probing = true;
+    _probingFor = control;
     _probedAt = now;
-    unawaited(_probe(session, _current));
+    unawaited(_probe(session, control));
   }
 
-  Future<void> _probe(Session session, OutgoingControl? control) async {
+  Future<void> _probe(Session session, OutgoingControl control) async {
+    final slowLink = switch (session.roundTrip) {
+      final roundTrip? => roundTrip * _roundTripsToWait,
+      null => Duration.zero,
+    };
+    final wait = switch (slowLink > livenessTimeout) {
+      true => slowLink,
+      false => livenessTimeout,
+    };
     final alive = await session
-        .checkAlive(timeout: livenessTimeout)
+        .checkAlive(timeout: wait)
         .catchError((Object _) => false);
-    _probing = false;
-    if (alive || control == null || !identical(_current, control)) {
+    if (!identical(_probingFor, control)) {
+      return;
+    }
+
+    _probingFor = null;
+    if (alive) {
+      _misses = 0;
+      return;
+    }
+
+    _misses++;
+    if (_misses < _missesToEnd || !identical(_current, control)) {
       return;
     }
 

@@ -33,6 +33,19 @@ void main() {
 
     expect(control.phase, OutgoingPhase.active);
     expect(control.always, isTrue);
+    expect(
+      (mac.requests.single as ControlRequest).version,
+      InputCodec.protocolVersion,
+    );
+  });
+
+  test('an older computer is asked in the version it speaks', () async {
+    mac
+      ..featureVersion = 1
+      ..answer = (_) => ControlGrant(version: 1);
+
+    await client.start('mac');
+
     expect((mac.requests.single as ControlRequest).version, 1);
   });
 
@@ -208,19 +221,53 @@ void main() {
         if (batch.events.isEmpty) batch,
     ];
 
+    void keepMoving(FakeAsync async, Duration duration) {
+      for (var left = duration; left > Duration.zero; left -= _tick) {
+        live.move(1, 0);
+        elapse(async, _tick);
+      }
+    }
+
     test('a computer that stops answering ends control within seconds', () {
       fakeAsync((async) {
         startControl(async);
         mac.answersPings = false;
 
-        live.move(3, 0);
-        elapse(async, const Duration(milliseconds: 2100));
+        keepMoving(async, const Duration(seconds: 9));
+        expect(live.current?.phase, OutgoingPhase.active);
 
+        keepMoving(async, const Duration(milliseconds: 1500));
         expect(live.current?.phase, OutgoingPhase.lostConnection);
         expect(
           mac.sentOf<ControlStop>().single.reason,
           StopReason.STOP_REASON_CONTROLLER_DONE,
         );
+        live.dispose();
+      });
+    });
+
+    test('one missed ping, such as a short Wi-Fi stall, keeps control', () {
+      fakeAsync((async) {
+        startControl(async);
+        mac.answersPings = false;
+        keepMoving(async, const Duration(seconds: 4));
+
+        mac.answersPings = true;
+        keepMoving(async, const Duration(seconds: 12));
+
+        expect(live.current?.phase, OutgoingPhase.active);
+        live.dispose();
+      });
+    });
+
+    test('a slow link gets a few round trips to answer', () {
+      fakeAsync((async) {
+        startControl(async);
+        mac.roundTrip = const Duration(seconds: 2);
+
+        live.move(1, 0);
+
+        expect(mac.pingWaits.single, const Duration(seconds: 8));
         live.dispose();
       });
     });
@@ -285,3 +332,5 @@ void main() {
     });
   });
 }
+
+const _tick = Duration(milliseconds: 100);

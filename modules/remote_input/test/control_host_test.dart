@@ -177,7 +177,7 @@ void main() {
 
     test('a newer major version', () async {
       expect(
-        (await request(pixel, version: 2) as ControlDeny).reason,
+        (await request(pixel, version: 3) as ControlDeny).reason,
         DenyReason.DENY_REASON_VERSION,
       );
     });
@@ -367,7 +367,10 @@ void main() {
     late DateTime fakeNow;
     late ControlHost stuck;
 
-    void startControl(FakeAsync async) {
+    void startControl(
+      FakeAsync async, {
+      int version = InputCodec.protocolVersion,
+    }) {
       fakeNow = DateTime(2026, 11, 18);
       stuck = ControlHost(
         host: host,
@@ -376,7 +379,7 @@ void main() {
         settings: RemoteInputSettings(host.settings),
         clock: () => fakeNow,
       );
-      stuck.onRequest(pixel, ControlRequest(version: 1));
+      stuck.onRequest(pixel, ControlRequest(version: version));
       async.flushMicrotasks();
       stuck.answer(.allowOnce);
       async.flushMicrotasks();
@@ -488,6 +491,42 @@ void main() {
 
         expect(injector.releases, 1);
         expect(stuck.active, isNotNull);
+      });
+    });
+
+    test('an older controller, which never says it is there, keeps it', () {
+      fakeAsync((async) {
+        startControl(async, version: 1);
+        stuck.onBatch(
+          pixel,
+          batchOf([InputCodec.button(.left, pressed: true)]),
+        );
+
+        elapse(async, const Duration(seconds: 10));
+
+        expect(injector.releases, 0);
+      });
+    });
+
+    test('a call stuck past the end of control spares the next one', () {
+      fakeAsync((async) {
+        startControl(async);
+        final hang = injector.hang = Completer<void>();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        elapse(async, const Duration(milliseconds: 3200));
+        expect(stuck.active, isNull);
+
+        injector.hang = null;
+        stuck.onRequest(pixel, ControlRequest(version: 2));
+        async.flushMicrotasks();
+        stuck.answer(.allowOnce);
+        async.flushMicrotasks();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(2, 0)]));
+        async.flushMicrotasks();
+
+        expect(injector.injected, const [MoveAction(2, 0)]);
+        hang.complete();
+        async.flushMicrotasks();
       });
     });
 

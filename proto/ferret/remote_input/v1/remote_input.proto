@@ -8,10 +8,18 @@ package ferret.remote_input.v1;
 // controlled, and can stop it at any time.
 //
 // Versioning: `ControlRequest.version` and `ControlGrant.version` carry the
-// version of these messages each side speaks, currently 1. A computer serves
+// version of these messages each side speaks, currently 2. A computer serves
 // any controller whose version is not newer than its own major version and
 // answers with its own. Fields and `InputEvent` kinds added later in the same
-// major version are optional: a receiver ignores what it doesn't know.
+// major version are optional: a receiver ignores what it doesn't know. A
+// computer says its version in its `FeatureSupport` for this feature (1
+// when unset), and a controller asks in the lower of the two, since a
+// computer at version 1 turns 2 away.
+//
+// Version 2: while it holds a key or button down, a controller sends an
+// empty `InputBatch` about once a second when it has nothing else to send.
+// A computer lets go of what a version 2 controller holds after about 3
+// seconds without hearing from it.
 
 // What kind of controller asks.
 enum ControlMode {

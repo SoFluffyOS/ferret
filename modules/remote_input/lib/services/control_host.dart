@@ -51,15 +51,17 @@ class ControlHost {
   /// once in this long, so it can't fill the screen with prompts.
   final Duration lockAskGap;
 
-  /// How long one injection may take. A call past it is stuck, such as a
-  /// click that opened a modal loop on Windows: input after it is dropped
-  /// rather than queued, except releases, and control ends when it stays
-  /// stuck as long again.
+  /// How long one injection may take. A call past it is stuck: input after
+  /// it is dropped rather than queued, except releases, and control ends
+  /// when it stays stuck as long again. A Windows modal loop that blocks
+  /// Dart itself stops these timers too; the controller's own ping is what
+  /// ends control then.
   final Duration injectTimeout;
 
   /// Keys and buttons held down are let go after this long without hearing
-  /// from the controller, which keeps saying it is there while it holds
-  /// something.
+  /// from a controller that says it is there while it holds something
+  /// ([InputCodec.heartbeatVersion]). Older controllers don't, so what
+  /// they hold stays held.
   final Duration controllerSilence;
 
   /// "Not controlling" answers to stray input, at most this often.
@@ -109,6 +111,10 @@ class ControlHost {
   int _troubles = 0;
   Timer? _silenceTimer;
   DateTime _heardAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The version each device asked in, until its control starts.
+  final Map<String, int> _askedVersions = {};
+  bool _controllerBeats = false;
 
   /// Whether this computer can lock its screen for another device.
   bool get canLock => _locker.isSupported;
@@ -194,6 +200,8 @@ class ControlHost {
     if (request.version > InputCodec.protocolVersion) {
       return ControlDeny(reason: .DENY_REASON_VERSION);
     }
+
+    _askedVersions[deviceId] = request.version;
 
     if (!_settings.enabled) {
       return ControlDeny(reason: .DENY_REASON_TURNED_OFF);
@@ -405,7 +413,10 @@ class ControlHost {
       _lastInputAt = receivedAt;
     }
 
-    _scheduleSilenceCheck(controllerSilence);
+    if (_controllerBeats) {
+      _scheduleSilenceCheck(controllerSilence);
+    }
+
     final injecting = _injecting.then(
       (_) => _play(deviceId, batch, receivedAt),
     );
@@ -563,6 +574,8 @@ class ControlHost {
       always: always,
     );
     _lastInputAt = now;
+    _controllerBeats =
+        (_askedVersions.remove(deviceId) ?? 1) >= InputCodec.heartbeatVersion;
     _deniedUntil.remove(deviceId);
     if (_permissionAsk?.deviceId == deviceId) {
       _permissionAsk = null;
@@ -696,6 +709,8 @@ class ControlHost {
     _silenceTimer = null;
     _stallTimer?.cancel();
     _stallTimer = null;
+    _stuck = null;
+    _waitingReleases.clear();
     _troubles = 0;
     final record = ControlRecord(
       deviceId: active.deviceId,

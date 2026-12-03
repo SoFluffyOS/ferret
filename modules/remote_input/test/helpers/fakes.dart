@@ -87,12 +87,20 @@ class FakeSession implements Session {
   /// Whether pings come back; when false, [checkAlive] waits out its timeout.
   bool answersPings = true;
   int pings = 0;
+  final List<Duration> pingWaits = [];
+
+  /// The version of remote input the device says it speaks.
+  int featureVersion = InputCodec.protocolVersion;
+
+  @override
+  Duration? roundTrip;
 
   @override
   Future<bool> checkAlive({
     Duration timeout = const Duration(seconds: 3),
   }) async {
     pings++;
+    pingWaits.add(timeout);
     if (answersPings) {
       return true;
     }
@@ -123,7 +131,11 @@ class FakeSession implements Session {
       return null;
     }
 
-    return FeatureSupport(id: featureId, version: 1, flags: flags);
+    return FeatureSupport(
+      id: featureId,
+      version: featureVersion,
+      flags: flags,
+    );
   }
 
   @override
