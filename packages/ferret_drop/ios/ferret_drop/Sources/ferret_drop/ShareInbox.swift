@@ -78,7 +78,8 @@ final class ShareInbox {
 
     return SharedItems(
       paths: request.paths, text: nil, deviceId: request.deviceId,
-      everyDevice: request.everyDevice, keepFiles: areCopies ? nil : true)
+      everyDevice: request.everyDevice, keepFiles: areCopies ? nil : true,
+      chooses: request.choose)
   }
 
   /// Keeps the list where the extension finds it, since Ferret is never
@@ -118,6 +119,7 @@ final class ShareInbox {
     let paths: [String]
     let deviceId: String?
     let everyDevice: Bool?
+    let choose: Bool?
   }
 
   private struct TargetList: Encodable {

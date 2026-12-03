@@ -254,6 +254,19 @@ void main() {
       expect(sentTo(), ['phone-id']);
     });
 
+    test('"Choose in Ferret" asks, even with one device connected', () async {
+      await start();
+
+      plugin.incoming.add(SharedItems(paths: [source.path], chooses: true));
+      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      // No navigator here, so the picker can't show; nothing goes out on
+      // its own.
+      expect(sentTo(), isEmpty);
+      expect(notifier.problems, isEmpty);
+    });
+
     test('a picked device that is gone gets a notice, not a guess', () async {
       await start();
 

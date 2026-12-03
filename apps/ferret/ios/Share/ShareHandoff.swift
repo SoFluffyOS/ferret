@@ -12,7 +12,8 @@ enum ShareChoice {
   case device(String)
   case everyDevice
 
-  /// No device to pick here: Ferret opens and sends once one connects.
+  /// The device is picked in Ferret, which also lists LocalSend devices
+  /// nearby and devices still connecting.
   case askInFerret
 }
 
@@ -114,14 +115,14 @@ struct ShareHandoff {
   func leave(_ content: SharedContent, for choice: ShareChoice, devices: [ShareDevice]) -> Bool {
     var isLeft = true
     if !content.paths.isEmpty {
-      var request = FilesRequest(paths: content.paths, deviceId: nil, everyDevice: nil)
+      var request = FilesRequest(paths: content.paths)
       switch choice {
       case .device(let id):
         request.deviceId = id
       case .everyDevice:
         request.everyDevice = true
       case .askInFerret:
-        break
+        request.choose = true
       }
       isLeft = save(request, in: "Requests") && isLeft
     }
@@ -202,8 +203,9 @@ struct ShareHandoff {
 
   private struct FilesRequest: Encodable {
     let paths: [String]
-    var deviceId: String?
-    var everyDevice: Bool?
+    var deviceId: String? = nil
+    var everyDevice: Bool? = nil
+    var choose: Bool? = nil
   }
 
   private struct LinkRequest: Encodable {

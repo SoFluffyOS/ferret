@@ -221,7 +221,13 @@ data class SharedItems (
    * True when [paths] are the files themselves, which must stay where they
    * are. Otherwise they are copies to delete, or URIs to let go, once sent.
    */
-  val keepFiles: Boolean? = null
+  val keepFiles: Boolean? = null,
+  /**
+   * True when the person asked to pick the device in Ferret, such as with
+   * "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+   * one device is connected, and offers LocalSend devices too.
+   */
+  val chooses: Boolean? = null
 )
  {
   companion object {
@@ -231,7 +237,8 @@ data class SharedItems (
       val deviceId = pigeonVar_list[2] as String?
       val everyDevice = pigeonVar_list[3] as Boolean?
       val keepFiles = pigeonVar_list[4] as Boolean?
-      return SharedItems(paths, text, deviceId, everyDevice, keepFiles)
+      val chooses = pigeonVar_list[5] as Boolean?
+      return SharedItems(paths, text, deviceId, everyDevice, keepFiles, chooses)
     }
   }
   fun toList(): List<Any?> {
@@ -241,6 +248,7 @@ data class SharedItems (
       deviceId,
       everyDevice,
       keepFiles,
+      chooses,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -251,7 +259,7 @@ data class SharedItems (
       return true
     }
     val other = other as SharedItems
-    return MessagesPigeonUtils.deepEquals(this.paths, other.paths) && MessagesPigeonUtils.deepEquals(this.text, other.text) && MessagesPigeonUtils.deepEquals(this.deviceId, other.deviceId) && MessagesPigeonUtils.deepEquals(this.everyDevice, other.everyDevice) && MessagesPigeonUtils.deepEquals(this.keepFiles, other.keepFiles)
+    return MessagesPigeonUtils.deepEquals(this.paths, other.paths) && MessagesPigeonUtils.deepEquals(this.text, other.text) && MessagesPigeonUtils.deepEquals(this.deviceId, other.deviceId) && MessagesPigeonUtils.deepEquals(this.everyDevice, other.everyDevice) && MessagesPigeonUtils.deepEquals(this.keepFiles, other.keepFiles) && MessagesPigeonUtils.deepEquals(this.chooses, other.chooses)
   }
 
   override fun hashCode(): Int {
@@ -261,10 +269,11 @@ data class SharedItems (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.deviceId)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.everyDevice)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.keepFiles)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.chooses)
     return result
   }
   override fun toString(): String {
-    return "SharedItems(paths=$paths, text=$text, deviceId=$deviceId, everyDevice=$everyDevice, keepFiles=$keepFiles)"
+    return "SharedItems(paths=$paths, text=$text, deviceId=$deviceId, everyDevice=$everyDevice, keepFiles=$keepFiles, chooses=$chooses)"
   }
 }
 

@@ -60,8 +60,6 @@ struct SharePickerView: View {
     case .choosing:
       if model.isWaiting {
         busy(String(localized: "Getting your files ready…"))
-      } else if model.devices.isEmpty {
-        noDevices
       } else {
         deviceList
       }
@@ -70,38 +68,30 @@ struct SharePickerView: View {
 
   private var deviceList: some View {
     List {
-      Section(footer: Text("Ferret opens and sends while you watch.")) {
-        ForEach(model.devices) { device in
-          row(symbol: symbol(for: device.kind), label: device.name) {
-            onPick(.device(device.id))
+      if !model.devices.isEmpty {
+        Section(footer: Text("Ferret opens and sends while you watch.")) {
+          ForEach(model.devices) { device in
+            row(symbol: symbol(for: device.kind), label: device.name) {
+              onPick(.device(device.id))
+            }
+          }
+          if model.devices.count > 1 {
+            row(symbol: "square.grid.2x2", label: String(localized: "All my devices")) {
+              onPick(.everyDevice)
+            }
           }
         }
-        if model.devices.count > 1 {
-          row(symbol: "square.grid.2x2", label: String(localized: "All my devices")) {
-            onPick(.everyDevice)
-          }
+      }
+      Section(footer: Text("Also lists LocalSend devices nearby, and devices still connecting.")) {
+        row(
+          symbol: "ellipsis.circle", label: String(localized: "Choose in Ferret…"),
+          accessibility: String(localized: "Choose the device in Ferret")
+        ) {
+          onPick(.askInFerret)
         }
       }
     }
     .listStyle(.insetGrouped)
-  }
-
-  private var noDevices: some View {
-    VStack(spacing: 16) {
-      Image(systemName: "wifi.exclamationmark")
-        .font(.largeTitle)
-        .foregroundColor(.secondary)
-      Text("No device connected")
-        .font(.headline)
-      Text("Open Ferret to connect to your devices. It sends as soon as it finds one.")
-        .multilineTextAlignment(.center)
-        .foregroundColor(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-      Button("Open Ferret") { onPick(.askInFerret) }
-        .buttonStyle(.borderedProminent)
-    }
-    .padding(24)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
   private func notice(_ text: String, symbol: String) -> some View {
@@ -127,7 +117,10 @@ struct SharePickerView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
-  private func row(symbol: String, label: String, action: @escaping () -> Void) -> some View {
+  private func row(
+    symbol: String, label: String, accessibility: String? = nil,
+    action: @escaping () -> Void
+  ) -> some View {
     Button(action: action) {
       HStack(spacing: 12) {
         Image(systemName: symbol)
@@ -140,7 +133,7 @@ struct SharePickerView: View {
       }
       .contentShape(Rectangle())
     }
-    .accessibilityLabel("Send to \(label)")
+    .accessibilityLabel(accessibility ?? String(localized: "Send to \(label)"))
   }
 
   private func symbol(for kind: String) -> String {

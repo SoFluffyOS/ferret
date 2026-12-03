@@ -591,6 +591,7 @@ class DropFeatureUi extends FeatureUi {
         paths: items.paths,
         deviceId: items.deviceId,
         pickedInSheet: pickedInSheet,
+        chooses: items.chooses ?? false,
         temporary: !(items.keepFiles ?? false),
       );
       return;
@@ -602,6 +603,7 @@ class DropFeatureUi extends FeatureUi {
         text: text,
         deviceId: items.deviceId,
         pickedInSheet: pickedInSheet,
+        chooses: items.chooses ?? false,
       );
     }
   }
@@ -609,22 +611,34 @@ class DropFeatureUi extends FeatureUi {
   /// Sends what a share sheet or a file manager handed over. When the
   /// device was [pickedInSheet] it goes there ([deviceId]) or to every
   /// connected device; otherwise to the one connected device, or Ferret
-  /// comes forward and asks which.
+  /// comes forward and asks which. When the person [chooses] in Ferret, it
+  /// asks right away, even with one device connected: devices still
+  /// connecting show up in the list as they do.
   Future<void> _shareTo(
     FeatureContext context, {
     List<String> paths = const [],
     String? text,
     String? deviceId,
     bool pickedInSheet = false,
+    bool chooses = false,
     bool temporary = false,
   }) async {
-    await _untilConnected(deviceId);
+    if (!chooses) {
+      await _untilConnected(deviceId);
+    }
+
     if (!pickedInSheet) {
       if (text != null && await _shareLink(context, text)) {
         return;
       }
 
-      await _send(context, paths: paths, text: text, temporary: temporary);
+      await _send(
+        context,
+        paths: paths,
+        text: text,
+        temporary: temporary,
+        asked: chooses,
+      );
       return;
     }
 
@@ -739,14 +753,16 @@ class DropFeatureUi extends FeatureUi {
     );
   }
 
-  /// Sends [paths] or [text] to the one connected device, or asks which.
+  /// Sends [paths] or [text] to the one connected device, or asks which;
+  /// always asks when the person [asked] to choose.
   Future<bool> _send(
     FeatureContext context, {
     List<String> paths = const [],
     String? text,
     bool temporary = false,
+    bool asked = false,
   }) async {
-    final target = await _chooseTarget(context, asked: false);
+    final target = await _chooseTarget(context, asked: asked);
     if (target == null) {
       return true;
     }
