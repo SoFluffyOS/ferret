@@ -72,7 +72,8 @@ DesktopWindow::DesktopWindow(HWND window, flutter::BinaryMessenger* messenger,
                              bool started_hidden)
     : window_(window),
       started_hidden_(started_hidden),
-      taskbar_created_(::RegisterWindowMessageW(L"TaskbarCreated")) {
+      taskbar_created_(::RegisterWindowMessageW(L"TaskbarCreated")),
+      show_running_(::RegisterWindowMessageW(kShowRunningMessage)) {
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       messenger, kChannel, &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler(
@@ -130,6 +131,11 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
     }
     Hide();
     Invoke("window.closedToTray");
+    return 0;
+  }
+
+  if (show_running_ != 0 && message == show_running_) {
+    Show();
     return 0;
   }
 

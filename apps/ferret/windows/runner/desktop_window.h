@@ -11,6 +11,10 @@
 #include <string>
 #include <vector>
 
+// A later launch posts this registered message to the running Ferret's
+// window, which shows itself, so no second Ferret starts (main.cpp).
+constexpr wchar_t kShowRunningMessage[] = L"io.sofluffy.ferret.show";
+
 // The window's side of the io.sofluffy.ferret/desktop channel: the tray
 // icon and its menu, hiding to the tray on close while the icon exists,
 // show and hide on request, and the window's size and place kept in
@@ -27,8 +31,8 @@ class DesktopWindow {
   // Shows the window at start, unless autostart asked for --hidden.
   void ShowAtStart();
 
-  // Handles the close button, the tray icon's messages, and clicks Ferret
-  // itself injected on the frame.
+  // Handles the close button, the tray icon's messages, a later launch's
+  // kShowRunningMessage, and clicks Ferret itself injected on the frame.
   std::optional<LRESULT> HandleMessage(UINT message, WPARAM wparam,
                                        LPARAM lparam);
 
@@ -66,6 +70,7 @@ class DesktopWindow {
   std::wstring tray_tooltip_;
   std::vector<TrayItem> tray_items_;
   UINT taskbar_created_;
+  UINT show_running_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
 };
 
