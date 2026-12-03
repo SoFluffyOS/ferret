@@ -215,12 +215,13 @@ void DesktopWindow::OnCall(
 // Ferret's own remote-controlled clicks arrive one SendInput at a time,
 // from Dart, which runs on this thread. A press on a caption button makes
 // DefWindowProc wait for the release in a loop that only reads mouse
-// input, so Dart never gets to send it and Ferret hangs. The move, size and
-// system menu loops can hold the thread the same way. So an injected press
-// on a caption button acts on its release here, and an injected drag of
-// the frame or a click that would open the system menu is ignored: the
-// window can't be moved or resized from the other device, only from this
-// one.
+// input, so Dart never gets to send it and Ferret hangs. A right press on
+// the title bar or window icon waits the same way, and the move, size and
+// system menu loops can too. So an injected press on a caption button acts
+// on its release here, while an injected drag of the frame, any right
+// click on it, or anything else that would open the system menu is
+// ignored: the window can't be moved or resized from the other device,
+// only from this one.
 std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
                                                           WPARAM wparam,
                                                           LPARAM lparam) {
@@ -235,6 +236,8 @@ std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
     case WM_NCLBUTTONDOWN:
     case WM_NCLBUTTONDBLCLK:
     case WM_NCLBUTTONUP:
+    case WM_NCRBUTTONDOWN:
+    case WM_NCRBUTTONDBLCLK:
     case WM_NCRBUTTONUP:
     case WM_SYSCOMMAND:
       break;
@@ -275,15 +278,19 @@ std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
       ::PostMessage(window_, WM_SYSCOMMAND, command, lparam);
       return 0;
     }
+    case WM_NCRBUTTONDOWN:
+    case WM_NCRBUTTONDBLCLK:
     case WM_NCRBUTTONUP:
       return 0;
-    case WM_SYSCOMMAND:
-      // Alt (Option on a Mac) or Alt+Space from the other device would
-      // open the system menu's loop.
-      if ((wparam & 0xFFF0) == SC_KEYMENU) {
+    case WM_SYSCOMMAND: {
+      // Alt (Option on a Mac), Alt+Space or a click from the other device
+      // would open the system menu's loop.
+      WPARAM command = wparam & 0xFFF0;
+      if (command == SC_KEYMENU || command == SC_MOUSEMENU) {
         return 0;
       }
       return std::nullopt;
+    }
   }
   return std::nullopt;
 }
