@@ -11,6 +11,10 @@
 
 - 🔍 **Search again** in the device list is full width, like the other buttons.
 
+### Fixed
+
+- 🪟 **No more freeze when controlling Ferret's own window on Windows**: closing, minimizing or maximizing Ferret on a PC you control from another computer works again, instead of freezing Ferret and ending control. The tray icon opens Ferret even while it's busy, and starting Ferret again brings up the one already running.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
