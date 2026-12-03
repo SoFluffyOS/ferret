@@ -4,7 +4,7 @@
 
 ### Added
 
-- 📡 **Faster finding on iPhone**: Ferret on iOS now uses multicast like every other platform. LocalSend devices and Ferret's iPhone find each other right away, instead of after a few seconds of asking each address on the Wi-Fi.
+- 📡 **Faster finding on iPhone**: Ferret on iOS now uses multicast like every other platform. Ferret on your iPhone and LocalSend devices find each other right away, instead of after a few seconds of asking each address on the Wi-Fi.
 
 ## [0.4.0] - 2026-12-03
 

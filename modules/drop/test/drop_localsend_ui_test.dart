@@ -499,6 +499,44 @@ void main() {
     });
   });
 
+  testWidgets('looks for LocalSend devices only once Ferret said why', (
+    tester,
+  ) async {
+    await start();
+    final viewModel = newViewModel();
+    var needsAsk = true;
+    var goesOn = false;
+    var asked = 0;
+    viewModel
+      ..needsLocalNetworkAsk = (() => needsAsk)
+      ..askLocalNetwork = () async {
+        asked++;
+        return goesOn;
+      };
+    var changes = 0;
+    final listening = link.laptop.feature.localSend.changes.listen(
+      (_) => changes++,
+    );
+    addTearDown(listening.cancel);
+
+    await tester.runAsync(viewModel.scan);
+    expect((asked, changes), (0, 0));
+
+    await tester.runAsync(() => viewModel.scan(ask: true));
+    expect((asked, changes), (1, 0));
+
+    goesOn = true;
+    await tester.runAsync(() => viewModel.scan(ask: true));
+    expect(asked, 2);
+    expect(changes, greaterThan(0));
+
+    needsAsk = false;
+    final before = changes;
+    await tester.runAsync(viewModel.scan);
+    expect(asked, 2);
+    expect(changes, greaterThan(before));
+  });
+
   testWidgets('a guest window says it closes after one file', (tester) async {
     await start(settings: {DropSettings.quickShareEnabled: false});
     final viewModel = await pumpCard(tester);

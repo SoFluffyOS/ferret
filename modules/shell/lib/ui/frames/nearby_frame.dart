@@ -222,8 +222,9 @@ class _Nearby extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    // An iPhone finds others only while Ferret is open on both, so "Looking…" or "allow Local Network" would
-    // mislead on an empty list: it offers scanning the computer's code.
+    // An iPhone finds others only while Ferret is open on both, so
+    // "Looking…" or "allow Local Network" would mislead on an empty list:
+    // it offers scanning the computer's code.
     final isIphone = defaultTargetPlatform == .iOS;
     if (peers.isEmpty && rows.isEmpty && isIphone && onPairWithCode == null) {
       return const SizedBox.shrink();

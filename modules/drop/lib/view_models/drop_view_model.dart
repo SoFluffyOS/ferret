@@ -432,8 +432,19 @@ class DropViewModel extends ChangeNotifier {
   Future<Transfer> sendTextToGuest(String deviceId, String text) =>
       feature.sendTextToGuest(deviceId, text);
 
-  /// Looks for LocalSend devices on the network.
-  Future<void> scan() => feature.localSend.scan();
+  /// Looks for LocalSend devices on the network. While Ferret still has to
+  /// say why it needs the local network, only a search the person asked
+  /// for ([ask]) goes ahead, after saying why: looking is what makes iOS
+  /// ask.
+  Future<void> scan({bool ask = false}) async {
+    if (needsLocalNetworkAsk?.call() ?? false) {
+      if (!ask || !await _mayUseNetwork()) {
+        return;
+      }
+    }
+
+    await feature.localSend.scan();
+  }
 
   /// Lets LocalSend devices send here for the next 10 minutes.
   Future<void> receiveFromLocalSend() async {
@@ -448,6 +459,10 @@ class DropViewModel extends ChangeNotifier {
   /// is still needed, such as an iPhone that hasn't looked for devices
   /// yet. Set by the app; true when it may go ahead.
   Future<bool> Function()? askLocalNetwork;
+
+  /// Whether Ferret still has to say why before it uses the local
+  /// network. Set by the app.
+  bool Function()? needsLocalNetworkAsk;
 
   Future<bool> _mayUseNetwork() async => await askLocalNetwork?.call() ?? true;
 

@@ -21,7 +21,7 @@ An iPhone plays by Apple's rules. Ferret follows them, and tells you where they 
 
 While Ferret is open on your iPhone, it shows up under **Nearby** on your computer. Open **+** on the computer and it shows up on the iPhone too. Tap **Pair** and check that both screens show the same six digits.
 
-Ferret finds it with Bonjour, the same way your Mac finds AirPlay speakers and printers. No special permission from Apple needed.
+Ferret finds it with Bonjour, the same way your Mac finds AirPlay speakers and printers, and with its own announce on the Wi-Fi, like on every other device.
 
 ## 🔑 The Local Network question
 
