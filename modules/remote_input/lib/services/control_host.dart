@@ -24,6 +24,8 @@ class ControlHost {
     this.denyCooldown = const Duration(seconds: 30),
     this.lockInterval = const Duration(seconds: 10),
     this.lockAskGap = const Duration(seconds: 30),
+    this.injectTimeout = const Duration(milliseconds: 1500),
+    this.controllerSilence = const Duration(seconds: 3),
   }) : _host = host,
        _featureId = featureId,
        _injector = injector,
@@ -49,8 +51,26 @@ class ControlHost {
   /// once in this long, so it can't fill the screen with prompts.
   final Duration lockAskGap;
 
+  /// How long one injection may take. A call past it is stuck, such as a
+  /// click that opened a modal loop on Windows: input after it is dropped
+  /// rather than queued, except releases, and control ends when it stays
+  /// stuck as long again.
+  final Duration injectTimeout;
+
+  /// Keys and buttons held down are let go after this long without hearing
+  /// from the controller, which keeps saying it is there while it holds
+  /// something.
+  final Duration controllerSilence;
+
   /// "Not controlling" answers to stray input, at most this often.
   static const _strayNoticeGap = Duration(seconds: 1);
+
+  /// Moves and scrolls that waited longer than this to be injected are
+  /// dropped: replaying them would fling the pointer.
+  static const _staleMotion = Duration(milliseconds: 500);
+
+  /// Injections in a row that fail or run late before control ends.
+  static const _maxTroubles = 3;
 
   final FeatureHost _host;
   final String _featureId;
@@ -78,6 +98,17 @@ class ControlHost {
   Timer? _idleTimer;
   DateTime _lastInputAt = DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _injecting = Future.value();
+
+  /// What this side sent down and hasn't let go yet.
+  final HeldInput _held = HeldInput();
+
+  /// An injection past [injectTimeout] that hasn't returned yet.
+  Future<void>? _stuck;
+  Timer? _stallTimer;
+  final List<InputAction> _waitingReleases = [];
+  int _troubles = 0;
+  Timer? _silenceTimer;
+  DateTime _heardAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Whether this computer can lock its screen for another device.
   bool get canLock => _locker.isSupported;
@@ -359,7 +390,8 @@ class ControlHost {
     return .LOCK_RESULT_FAILED;
   }
 
-  /// Input from [session]: injected when it is the controlling device.
+  /// Input from [session]: injected when it is the controlling device. An
+  /// empty batch only says the controller is still there.
   Future<void> onBatch(Session session, InputBatch batch) {
     final deviceId = session.remoteDeviceId;
     if (_active?.deviceId != deviceId) {
@@ -367,15 +399,27 @@ class ControlHost {
       return Future.value();
     }
 
-    _lastInputAt = _clock();
-    final injecting = _injecting.then((_) => _play(deviceId, batch));
+    final receivedAt = _clock();
+    _heardAt = receivedAt;
+    if (batch.events.isNotEmpty) {
+      _lastInputAt = receivedAt;
+    }
+
+    _scheduleSilenceCheck(controllerSilence);
+    final injecting = _injecting.then(
+      (_) => _play(deviceId, batch, receivedAt),
+    );
     _injecting = injecting;
     return injecting;
   }
 
   /// Injects [batch] in order. At each `LeaveScreen` the other computer's
   /// person switched away, so everything still held is let go.
-  Future<void> _play(String deviceId, InputBatch batch) async {
+  Future<void> _play(
+    String deviceId,
+    InputBatch batch,
+    DateTime receivedAt,
+  ) async {
     var actions = <InputAction>[];
     for (final event in batch.events.take(InputCodec.maxEventsPerBatch)) {
       if (InputCodec.actionOf(event) case final action?) {
@@ -386,12 +430,12 @@ class ControlHost {
         continue;
       }
 
-      await _inject(deviceId, actions);
+      await _inject(deviceId, actions, receivedAt);
       actions = [];
       await _letGo(deviceId);
     }
 
-    await _inject(deviceId, actions);
+    await _inject(deviceId, actions, receivedAt);
   }
 
   Future<void> _letGo(String deviceId) async {
@@ -399,11 +443,7 @@ class ControlHost {
       return;
     }
 
-    try {
-      await _injector.releaseAll();
-    } on Object catch (error) {
-      printWarning('Releasing held keys failed', error);
-    }
+    await _releaseAll();
   }
 
   /// The other device ended control, or gave up asking.
@@ -508,6 +548,8 @@ class ControlHost {
     }
 
     _idleTimer?.cancel();
+    _silenceTimer?.cancel();
+    _stallTimer?.cancel();
     await _injector.dispose();
     await _changes.close();
   }
@@ -530,19 +572,113 @@ class ControlHost {
     _emit();
   }
 
-  Future<void> _inject(String deviceId, List<InputAction> actions) async {
+  Future<void> _inject(
+    String deviceId,
+    List<InputAction> actions,
+    DateTime receivedAt,
+  ) async {
     if (actions.isEmpty || _active?.deviceId != deviceId) {
       return;
     }
 
+    final isLate = _clock().difference(receivedAt) > _staleMotion;
+    final wanted = [
+      for (final action in actions)
+        if (!isLate || !_isMotion(action)) action,
+    ];
+    if (_stuck != null) {
+      _waitingReleases.addAll(wanted.where(_isRelease));
+      _stallTimer ??= Timer(injectTimeout, () => _onStall(deviceId));
+      return;
+    }
+
+    if (wanted.isEmpty) {
+      return;
+    }
+
+    wanted.forEach(_held.track);
+    final call = _injector.inject(wanted);
     try {
-      await _injector.inject(actions);
+      await call.timeout(injectTimeout);
+      _troubles = 0;
+    } on TimeoutException {
+      printWarning('Injecting remote input is stuck');
+      await _onStuck(deviceId, call);
     } on Object catch (error) {
       printWarning('Injecting remote input failed', error);
+      _troubles++;
       final status = await refreshStatus();
-      if (!status.isReady && _active?.deviceId == deviceId) {
+      final givesUp = !status.isReady || _troubles >= _maxTroubles;
+      if (givesUp && _active?.deviceId == deviceId) {
         await _end(.failed, notify: .STOP_REASON_FAILED);
       }
+    }
+  }
+
+  Future<void> _onStuck(String deviceId, Future<void> call) async {
+    _troubles++;
+    _stuck = call;
+    _stallTimer?.cancel();
+    _stallTimer = Timer(injectTimeout, () => _onStall(deviceId));
+    _waitingReleases.clear();
+    unawaited(
+      call
+          .then<void>((_) {}, onError: (Object _) {})
+          .whenComplete(() => _onUnstuck(deviceId, call)),
+    );
+    if (_troubles >= _maxTroubles && _active?.deviceId == deviceId) {
+      await _end(.failed, notify: .STOP_REASON_FAILED);
+    }
+  }
+
+  void _onStall(String deviceId) {
+    _stallTimer = null;
+    if (_stuck == null || _active?.deviceId != deviceId) {
+      return;
+    }
+
+    printWarning('Injecting remote input stayed stuck; control ends');
+    unawaited(_end(.failed, notify: .STOP_REASON_FAILED));
+  }
+
+  /// The stuck call returned: the releases that came meanwhile go out, so
+  /// nothing stays held; the rest of that input is gone.
+  void _onUnstuck(String deviceId, Future<void> call) {
+    if (!identical(_stuck, call)) {
+      return;
+    }
+
+    _stuck = null;
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    final releases = [..._waitingReleases];
+    _waitingReleases.clear();
+    if (releases.isEmpty) {
+      return;
+    }
+
+    final now = _clock();
+    _injecting = _injecting.then((_) => _inject(deviceId, releases, now));
+  }
+
+  static bool _isMotion(InputAction action) =>
+      action is MoveAction || action is ScrollAction;
+
+  static bool _isRelease(InputAction action) => switch (action) {
+    ButtonAction(pressed: false) || KeyAction(pressed: false) => true,
+    ModifiersAction(:final held) => held.isEmpty,
+    _ => false,
+  };
+
+  /// Never waits on a stuck injector for longer than [injectTimeout]; the
+  /// release still goes out once the injector is free again.
+  Future<void> _releaseAll() async {
+    _held.releaseAll();
+    _waitingReleases.clear();
+    try {
+      await _injector.releaseAll().timeout(injectTimeout);
+    } on Object catch (error) {
+      printWarning('Releasing held keys failed', error);
     }
   }
 
@@ -556,6 +692,11 @@ class ControlHost {
     _active = null;
     _idleTimer?.cancel();
     _idleTimer = null;
+    _silenceTimer?.cancel();
+    _silenceTimer = null;
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    _troubles = 0;
     final record = ControlRecord(
       deviceId: active.deviceId,
       deviceName: active.deviceName,
@@ -566,12 +707,7 @@ class ControlHost {
     _lastRecord = record;
     _emit();
 
-    try {
-      await _injector.releaseAll();
-    } on Object catch (error) {
-      printWarning('Releasing held keys failed', error);
-    }
-
+    await _releaseAll();
     await _settings.addRecord(record);
     if (notify != null) {
       await _send(active.deviceId, ControlStop(reason: notify));
@@ -616,6 +752,30 @@ class ControlHost {
     }
 
     unawaited(_end(.idle, notify: .STOP_REASON_IDLE));
+  }
+
+  void _scheduleSilenceCheck(Duration after) {
+    if (_silenceTimer != null) {
+      return;
+    }
+
+    _silenceTimer = Timer(after, _onSilenceCheck);
+  }
+
+  void _onSilenceCheck() {
+    _silenceTimer = null;
+    if (_active == null || _held.isEmpty) {
+      return;
+    }
+
+    final silentFor = _clock().difference(_heardAt);
+    if (silentFor < controllerSilence) {
+      _scheduleSilenceCheck(controllerSilence - silentFor);
+      return;
+    }
+
+    printDebug('The controller went quiet; letting go of held keys');
+    unawaited(_releaseAll());
   }
 
   void _answerStray(Session session) {

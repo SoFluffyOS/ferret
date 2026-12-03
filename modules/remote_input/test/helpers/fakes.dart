@@ -21,6 +21,11 @@ class FakeInjector implements InputInjector {
   bool failInject = false;
   bool disposed = false;
 
+  /// While set, [inject] doesn't return until it completes, like a click
+  /// that opened a modal loop.
+  Completer<void>? hang;
+  int calls = 0;
+
   @override
   Future<InjectorStatus> status() async => statusNow;
 
@@ -35,8 +40,13 @@ class FakeInjector implements InputInjector {
 
   @override
   Future<void> inject(List<InputAction> actions) async {
+    calls++;
     if (failInject) {
       throw StateError('blocked');
+    }
+
+    if (hang case final hang?) {
+      await hang.future;
     }
 
     injected.addAll(actions);
@@ -73,6 +83,23 @@ class FakeSession implements Session {
   final List<GeneratedMessage> sent = [];
   final List<GeneratedMessage> requests = [];
   bool hasClosed = false;
+
+  /// Whether pings come back; when false, [checkAlive] waits out its timeout.
+  bool answersPings = true;
+  int pings = 0;
+
+  @override
+  Future<bool> checkAlive({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    pings++;
+    if (answersPings) {
+      return true;
+    }
+
+    await Future<void>.delayed(timeout);
+    return false;
+  }
 
   List<T> sentOf<T>() => [
     for (final message in sent)
