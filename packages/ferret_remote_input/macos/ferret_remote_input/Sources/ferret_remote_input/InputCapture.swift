@@ -25,6 +25,21 @@ final class InputCapture {
 
   /// Where the pointer stays while captured.
   private var frozenAt: CGPoint?
+  private var warpedAt: TimeInterval = 0
+
+  /// At most one warp back in this long, whatever the mouse does.
+  private static let warpGap: TimeInterval = 0.05
+
+  /// macOS's own hold-back of hardware events after a warp, put back when
+  /// capture ends.
+  private static let defaultSuppression: CFTimeInterval = 0.25
+
+  /// The session-wide source, whose setting Barrier and Synergy turn off
+  /// so a warp doesn't hold the mouse back.
+  private let sessionSource = CGEventSource(stateID: .combinedSessionState)
+
+  /// Counts captures, so a late end meant for one never ends the next.
+  private var generation = 0
   private var queued: [NativeCapturedEvent] = []
   private var moveX = 0.0
   private var moveY = 0.0
@@ -95,7 +110,10 @@ final class InputCapture {
     queued.removeAll()
     (moveX, moveY, scrollX, scrollY) = (0, 0, 0, 0)
 
+    generation += 1
     frozenAt = CGEvent(source: nil)?.location
+    warpedAt = 0
+    sessionSource?.localEventsSuppressionInterval = 0
     hold()
 
     secureInputTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) {
@@ -119,6 +137,10 @@ final class InputCapture {
       }
 
       CFMachPortInvalidate(tap)
+    }
+
+    if frozenAt != nil {
+      sessionSource?.localEventsSuppressionInterval = Self.defaultSuppression
     }
 
     tap = nil
@@ -150,7 +172,13 @@ final class InputCapture {
     let location = event.location
     guard abs(location.x - frozenAt.x) >= 1 || abs(location.y - frozenAt.y) >= 1 else { return }
 
+    let now = ProcessInfo.processInfo.systemUptime
+    guard now - warpedAt >= Self.warpGap else { return }
+
+    warpedAt = now
     CGWarpMouseCursorPosition(frozenAt)
+    // Attaching right after a warp also ends its hold-back, as SDL does.
+    CGAssociateMouseAndMouseCursorPosition(1)
     hold()
   }
 
@@ -167,7 +195,7 @@ final class InputCapture {
       reenable()
       return Unmanaged.passUnretained(event)
     case .tapDisabledByUserInput:
-      DispatchQueue.main.async { [weak self] in self?.end(.tapFailed) }
+      endLater(.tapFailed)
       return Unmanaged.passUnretained(event)
     case .keyDown, .keyUp:
       return key(event, pressed: type == .keyDown)
@@ -205,7 +233,7 @@ final class InputCapture {
       && !flags.contains(.maskCommand)
     if pressed, isSwitch, code == Self.escapeKey {
       swallowedKeys.insert(code)
-      DispatchQueue.main.async { [weak self] in self?.end(.homeKey) }
+      endLater(.homeKey)
       return nil
     }
 
@@ -248,7 +276,16 @@ final class InputCapture {
       return
     }
 
-    DispatchQueue.main.async { [weak self] in self?.end(.tapFailed) }
+    endLater(.tapFailed)
+  }
+
+  private func endLater(_ reason: NativeCaptureEnd) {
+    let generation = generation
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.generation == generation else { return }
+
+      self.end(reason)
+    }
   }
 
   private func queue(
