@@ -7,8 +7,8 @@ import 'package:test/test.dart';
 import 'support/loopback.dart';
 import 'support/recording_delegate.dart';
 
-/// Without multicast (an iPhone without Apple's multicast entitlement, or
-/// a network that drops it), LocalSend apps find a receiver by asking
+/// Without multicast (a network that drops it, or an iPhone build without
+/// Apple's multicast entitlement), LocalSend apps find a receiver by asking
 /// every address over HTTP. The server has to answer that on its own.
 void main() {
   late LocalSendIdentity identity;

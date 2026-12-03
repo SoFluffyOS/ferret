@@ -140,7 +140,7 @@ class _DevicePickerDialogState extends State<DevicePickerDialog> {
                     child: GhostButton(
                       mainAxisSize: .min,
                       label: l10n.pickerSearchAgain,
-                      onPressed: () => unawaited(viewModel.scan()),
+                      onPressed: () => unawaited(viewModel.scan(ask: true)),
                     ),
                   ),
                 Spacing.v8,

@@ -8,7 +8,8 @@ import 'package:protocol/protocol.dart';
 import 'package:transport/transport.dart';
 
 /// A Mac and an iPhone on one network where multicast never leaves the
-/// iPhone (no multicast entitlement) and only Bonjour gets through: each
+/// iPhone (a build without the multicast entitlement, or a network that
+/// drops it) and only Bonjour gets through: each
 /// shows up in the other's Nearby, and the Mac pairs with the iPhone from
 /// its row.
 void main() {

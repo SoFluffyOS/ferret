@@ -56,8 +56,7 @@ class QuickShareBridge {
 
   /// Whether Drop offers Quick Share here: only on computers, where phones
   /// have no other built-in way to send. Android phones and tablets have
-  /// Quick Share themselves, and iOS keeps the multicast it takes for apps
-  /// with a special entitlement.
+  /// Quick Share themselves, and iPhones have AirDrop.
   bool get isSupported => options.supported ?? _isComputer;
 
   /// Whether Quick Share is on: by default wherever it is supported.

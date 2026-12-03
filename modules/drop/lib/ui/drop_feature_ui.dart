@@ -152,7 +152,8 @@ class DropFeatureUi extends FeatureUi {
         }
 
         return context.askLocalNetwork(here);
-      };
+      }
+      ..needsLocalNetworkAsk = () => context.localNetwork?.needsAsk ?? false;
     final notices = DropNotices(
       feature: feature,
       notifier: context.notifier,

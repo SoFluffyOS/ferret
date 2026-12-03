@@ -25,8 +25,7 @@ class LocalSendOptions {
   final InternetAddress? bindAddress;
 
   /// Whether to find devices with multicast. Left out, wherever the app
-  /// may: not on an iPhone until Apple grants the multicast entitlement
-  /// ([MulticastEntitlement.iosGranted]). Without it, LocalSend devices
+  /// may ([MulticastEntitlement.allowed]). Without it, LocalSend devices
   /// find this one by asking each address, which the receive server
   /// answers, and it finds them the same way.
   bool get useMulticast => _useMulticast ?? MulticastEntitlement.allowed;

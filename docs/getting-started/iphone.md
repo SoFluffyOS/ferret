@@ -21,7 +21,7 @@ An iPhone plays by Apple's rules. Ferret follows them, and tells you where they 
 
 While Ferret is open on your iPhone, it shows up under **Nearby** on your computer. Open **+** on the computer and it shows up on the iPhone too. Tap **Pair** and check that both screens show the same six digits.
 
-Ferret finds it with Bonjour, the same way your Mac finds AirPlay speakers and printers. No special permission from Apple needed.
+Ferret finds it with Bonjour, the same way your Mac finds AirPlay speakers and printers, and with its own announce on the Wi-Fi, like on every other device.
 
 ## 🔑 The Local Network question
 
@@ -73,7 +73,7 @@ A friend with [LocalSend](../interop/localsend.md) can send to your iPhone too. 
 
 It works **while Ferret is open**. Keep it on screen while they send. Switch away and Ferret stops listening cleanly, then listens again the moment you're back.
 
-Your friend's LocalSend finds the iPhone by asking each address on the Wi-Fi. That takes a few seconds longer than usual. Not showing up? Tap refresh in LocalSend.
+Your friend's LocalSend finds the iPhone the same way it finds any other device. Not showing up? Tap refresh in LocalSend.
 
 ## 🍎 With a Mac
 

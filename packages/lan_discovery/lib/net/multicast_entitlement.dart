@@ -4,12 +4,12 @@ import 'dart:io';
 ///
 /// iOS refuses multicast and broadcast from an app without Apple's
 /// `com.apple.developer.networking.multicast` entitlement, and each try
-/// only fails. Once Apple grants it and the entitlement is in the iPhone
-/// build, set [iosGranted] to true: everything that checks [allowed]
-/// starts using multicast there.
+/// only fails. The iPhone build carries it (`Runner.entitlements`); a
+/// build without it sets [iosGranted] to false, and everything that
+/// checks [allowed] stops using multicast there.
 abstract final class MulticastEntitlement {
   /// The one switch for the iPhone build.
-  static const iosGranted = false;
+  static const iosGranted = true;
 
   /// Multicast works here: everywhere but an iPhone without the
   /// entitlement.
