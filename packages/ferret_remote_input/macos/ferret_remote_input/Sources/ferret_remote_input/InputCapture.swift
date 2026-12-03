@@ -22,6 +22,9 @@ final class InputCapture {
   private var source: CFRunLoopSource?
   private var secureInputTimer: Timer?
   private var cursorHidden = false
+
+  /// Where the pointer stays while captured.
+  private var frozenAt: CGPoint?
   private var queued: [NativeCapturedEvent] = []
   private var moveX = 0.0
   private var moveY = 0.0
@@ -54,7 +57,9 @@ final class InputCapture {
   /// The modifier bits held now, or -1 when the tap couldn't be made.
   func start() -> Int64 {
     let held = Self.bits(of: CGEventSource.flagsState(.combinedSessionState))
-    if tap != nil {
+    if let tap {
+      CGEvent.tapEnable(tap: tap, enable: true)
+      hold()
       return held
     }
 
@@ -90,10 +95,8 @@ final class InputCapture {
     queued.removeAll()
     (moveX, moveY, scrollX, scrollY) = (0, 0, 0, 0)
 
-    CGAssociateMouseAndMouseCursorPosition(0)
-    if CGDisplayHideCursor(CGMainDisplayID()) == .success {
-      cursorHidden = true
-    }
+    frozenAt = CGEvent(source: nil)?.location
+    hold()
 
     secureInputTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) {
       [weak self] _ in
@@ -105,19 +108,22 @@ final class InputCapture {
   }
 
   /// Hands everything waiting to Dart, then gives the keyboard and mouse
-  /// back.
+  /// back. The pointer comes back even when the tap is already gone, so no
+  /// path leaves it frozen or hidden.
   func stop() {
-    guard let tap else { return }
+    if let tap {
+      flush()
+      CGEvent.tapEnable(tap: tap, enable: false)
+      if let source {
+        CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+      }
 
-    flush()
-    CGEvent.tapEnable(tap: tap, enable: false)
-    if let source {
-      CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+      CFMachPortInvalidate(tap)
     }
 
-    CFMachPortInvalidate(tap)
-    self.tap = nil
+    tap = nil
     source = nil
+    frozenAt = nil
     secureInputTimer?.invalidate()
     secureInputTimer = nil
     swallowedKeys.removeAll()
@@ -126,6 +132,26 @@ final class InputCapture {
       CGDisplayShowCursor(CGMainDisplayID())
       cursorHidden = false
     }
+  }
+
+  private func hold() {
+    CGAssociateMouseAndMouseCursorPosition(0)
+    if !cursorHidden, CGDisplayHideCursor(CGMainDisplayID()) == .success {
+      cursorHidden = true
+    }
+  }
+
+  /// Apple keeps the pointer detached and hidden reliably only for the app
+  /// in front, so it can drift while Ferret is behind. A warp also holds
+  /// back hardware moves for a moment, so it happens only after a drift.
+  private func pin(_ event: CGEvent) {
+    guard let frozenAt else { return }
+
+    let location = event.location
+    guard abs(location.x - frozenAt.x) >= 1 || abs(location.y - frozenAt.y) >= 1 else { return }
+
+    CGWarpMouseCursorPosition(frozenAt)
+    hold()
   }
 
   func end(_ reason: NativeCaptureEnd) {
@@ -137,8 +163,11 @@ final class InputCapture {
 
   private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
     switch type {
-    case .tapDisabledByTimeout, .tapDisabledByUserInput:
+    case .tapDisabledByTimeout:
       reenable()
+      return Unmanaged.passUnretained(event)
+    case .tapDisabledByUserInput:
+      DispatchQueue.main.async { [weak self] in self?.end(.tapFailed) }
       return Unmanaged.passUnretained(event)
     case .keyDown, .keyUp:
       return key(event, pressed: type == .keyDown)
@@ -147,6 +176,7 @@ final class InputCapture {
     case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
       moveX += event.getDoubleValueField(.mouseEventDeltaX)
       moveY += event.getDoubleValueField(.mouseEventDeltaY)
+      pin(event)
     case .leftMouseDown, .leftMouseUp:
       queue(.button, code: 0, pressed: type == .leftMouseDown)
     case .rightMouseDown, .rightMouseUp:
@@ -213,7 +243,10 @@ final class InputCapture {
     guard let tap else { return }
 
     CGEvent.tapEnable(tap: tap, enable: true)
-    guard !CGEvent.tapIsEnabled(tap: tap) else { return }
+    guard !CGEvent.tapIsEnabled(tap: tap) else {
+      hold()
+      return
+    }
 
     DispatchQueue.main.async { [weak self] in self?.end(.tapFailed) }
   }
