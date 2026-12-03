@@ -116,6 +116,7 @@ class SharedItems {
     this.deviceId,
     this.everyDevice,
     this.keepFiles,
+    this.chooses,
   });
 
   List<String> paths;
@@ -133,6 +134,11 @@ class SharedItems {
   /// are. Otherwise they are copies to delete, or URIs to let go, once sent.
   bool? keepFiles;
 
+  /// True when the person asked to pick the device in Ferret, such as with
+  /// "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+  /// one device is connected, and offers LocalSend devices too.
+  bool? chooses;
+
   List<Object?> _toList() {
     return <Object?>[
       paths,
@@ -140,6 +146,7 @@ class SharedItems {
       deviceId,
       everyDevice,
       keepFiles,
+      chooses,
     ];
   }
 
@@ -154,6 +161,7 @@ class SharedItems {
       deviceId: result[2] as String?,
       everyDevice: result[3] as bool?,
       keepFiles: result[4] as bool?,
+      chooses: result[5] as bool?,
     );
   }
 
@@ -166,7 +174,7 @@ class SharedItems {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(paths, other.paths) && _deepEquals(text, other.text) && _deepEquals(deviceId, other.deviceId) && _deepEquals(everyDevice, other.everyDevice) && _deepEquals(keepFiles, other.keepFiles);
+    return _deepEquals(paths, other.paths) && _deepEquals(text, other.text) && _deepEquals(deviceId, other.deviceId) && _deepEquals(everyDevice, other.everyDevice) && _deepEquals(keepFiles, other.keepFiles) && _deepEquals(chooses, other.chooses);
   }
 
   @override
@@ -175,7 +183,7 @@ class SharedItems {
 
   @override
   String toString() {
-    return 'SharedItems(paths: $paths, text: $text, deviceId: $deviceId, everyDevice: $everyDevice, keepFiles: $keepFiles)';
+    return 'SharedItems(paths: $paths, text: $text, deviceId: $deviceId, everyDevice: $everyDevice, keepFiles: $keepFiles, chooses: $chooses)';
   }
 }
 

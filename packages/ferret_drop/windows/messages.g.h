@@ -74,7 +74,8 @@ class SharedItems {
     const std::string* text,
     const std::string* device_id,
     const bool* every_device,
-    const bool* keep_files);
+    const bool* keep_files,
+    const bool* chooses);
 
   const ::flutter::EncodableList& paths() const;
   void set_paths(const ::flutter::EncodableList& value_arg);
@@ -100,6 +101,13 @@ class SharedItems {
   void set_keep_files(const bool* value_arg);
   void set_keep_files(bool value_arg);
 
+  // True when the person asked to pick the device in Ferret, such as with
+  // "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+  // one device is connected, and offers LocalSend devices too.
+  const bool* chooses() const;
+  void set_chooses(const bool* value_arg);
+  void set_chooses(bool value_arg);
+
   bool operator==(const SharedItems& other) const;
   bool operator!=(const SharedItems& other) const;
   /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
@@ -117,6 +125,7 @@ class SharedItems {
   std::optional<std::string> device_id_;
   std::optional<bool> every_device_;
   std::optional<bool> keep_files_;
+  std::optional<bool> chooses_;
 };
 
 

@@ -134,7 +134,8 @@ final class ShareInbox {
 
     return SharedItems(
       paths: request.paths, text: request.text, deviceId: request.deviceId,
-      everyDevice: request.everyDevice, keepFiles: areCopies ? nil : true)
+      everyDevice: request.everyDevice, keepFiles: areCopies ? nil : true,
+      chooses: request.choose)
   }
 
   /// The device list as the extension reads it.
@@ -185,6 +186,7 @@ final class ShareInbox {
     let text: String?
     let deviceId: String?
     let everyDevice: Bool?
+    let choose: Bool?
   }
 
   private struct TargetList: Encodable {

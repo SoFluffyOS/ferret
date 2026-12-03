@@ -329,12 +329,14 @@ SharedItems::SharedItems(
   const std::string* text,
   const std::string* device_id,
   const bool* every_device,
-  const bool* keep_files)
+  const bool* keep_files,
+  const bool* chooses)
  : paths_(paths),
     text_(text ? std::optional<std::string>(*text) : std::nullopt),
     device_id_(device_id ? std::optional<std::string>(*device_id) : std::nullopt),
     every_device_(every_device ? std::optional<bool>(*every_device) : std::nullopt),
-    keep_files_(keep_files ? std::optional<bool>(*keep_files) : std::nullopt) {}
+    keep_files_(keep_files ? std::optional<bool>(*keep_files) : std::nullopt),
+    chooses_(chooses ? std::optional<bool>(*chooses) : std::nullopt) {}
 
 const EncodableList& SharedItems::paths() const {
   return paths_;
@@ -397,14 +399,28 @@ void SharedItems::set_keep_files(bool value_arg) {
 }
 
 
+const bool* SharedItems::chooses() const {
+  return chooses_ ? &(*chooses_) : nullptr;
+}
+
+void SharedItems::set_chooses(const bool* value_arg) {
+  chooses_ = value_arg ? std::optional<bool>(*value_arg) : std::nullopt;
+}
+
+void SharedItems::set_chooses(bool value_arg) {
+  chooses_ = value_arg;
+}
+
+
 EncodableList SharedItems::ToEncodableList() const {
   EncodableList list;
-  list.reserve(5);
+  list.reserve(6);
   list.push_back(EncodableValue(paths_));
   list.push_back(text_ ? EncodableValue(*text_) : EncodableValue());
   list.push_back(device_id_ ? EncodableValue(*device_id_) : EncodableValue());
   list.push_back(every_device_ ? EncodableValue(*every_device_) : EncodableValue());
   list.push_back(keep_files_ ? EncodableValue(*keep_files_) : EncodableValue());
+  list.push_back(chooses_ ? EncodableValue(*chooses_) : EncodableValue());
   return list;
 }
 
@@ -427,11 +443,15 @@ SharedItems SharedItems::FromEncodableList(const EncodableList& list) {
   if (!encodable_keep_files.IsNull()) {
     decoded.set_keep_files(std::get<bool>(encodable_keep_files));
   }
+  auto& encodable_chooses = list[5];
+  if (!encodable_chooses.IsNull()) {
+    decoded.set_chooses(std::get<bool>(encodable_chooses));
+  }
   return decoded;
 }
 
 bool SharedItems::operator==(const SharedItems& other) const {
-  return PigeonInternalDeepEquals(paths_, other.paths_) && PigeonInternalDeepEquals(text_, other.text_) && PigeonInternalDeepEquals(device_id_, other.device_id_) && PigeonInternalDeepEquals(every_device_, other.every_device_) && PigeonInternalDeepEquals(keep_files_, other.keep_files_);
+  return PigeonInternalDeepEquals(paths_, other.paths_) && PigeonInternalDeepEquals(text_, other.text_) && PigeonInternalDeepEquals(device_id_, other.device_id_) && PigeonInternalDeepEquals(every_device_, other.every_device_) && PigeonInternalDeepEquals(keep_files_, other.keep_files_) && PigeonInternalDeepEquals(chooses_, other.chooses_);
 }
 
 bool SharedItems::operator!=(const SharedItems& other) const {
@@ -445,6 +465,7 @@ size_t SharedItems::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(device_id_);
   result = result * 31 + PigeonInternalDeepHash(every_device_);
   result = result * 31 + PigeonInternalDeepHash(keep_files_);
+  result = result * 31 + PigeonInternalDeepHash(chooses_);
   return result;
 }
 
@@ -478,6 +499,13 @@ std::ostream& operator<<(
   os << ", keep_files: ";
   if (obj.keep_files_) {
     os << PigeonInternalToString(*obj.keep_files_);
+  }
+  else {
+    os << "null";
+  }
+  os << ", chooses: ";
+  if (obj.chooses_) {
+    os << PigeonInternalToString(*obj.chooses_);
   }
   else {
     os << "null";

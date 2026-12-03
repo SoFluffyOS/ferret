@@ -26,6 +26,7 @@ class SharedItems {
     this.deviceId,
     this.everyDevice,
     this.keepFiles,
+    this.chooses,
   });
 
   List<String> paths;
@@ -41,6 +42,11 @@ class SharedItems {
   /// True when [paths] are the files themselves, which must stay where they
   /// are. Otherwise they are copies to delete, or URIs to let go, once sent.
   bool? keepFiles;
+
+  /// True when the person asked to pick the device in Ferret, such as with
+  /// "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+  /// one device is connected, and offers LocalSend devices too.
+  bool? chooses;
 }
 
 /// A device the system's share sheet can offer, where the sheet lists them.

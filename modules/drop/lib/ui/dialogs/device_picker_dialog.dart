@@ -134,15 +134,13 @@ class _DevicePickerDialogState extends State<DevicePickerDialog> {
                   Text(l10n.pickerScanning, style: hint),
                 if (localSend && !scanning && nearby.isEmpty)
                   Text(l10n.pickerNoLocalSend, style: hint),
-                if (localSend && !scanning)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: GhostButton(
-                      mainAxisSize: .min,
-                      label: l10n.pickerSearchAgain,
-                      onPressed: () => unawaited(viewModel.scan(ask: true)),
-                    ),
+                if (localSend && !scanning) ...[
+                  Spacing.v8,
+                  GhostButton(
+                    label: l10n.pickerSearchAgain,
+                    onPressed: () => unawaited(viewModel.scan(ask: true)),
                   ),
+                ],
                 Spacing.v8,
                 GhostButton(
                   label: l10n.actionCancel,

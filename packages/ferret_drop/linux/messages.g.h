@@ -24,12 +24,13 @@ G_DECLARE_FINAL_TYPE(FerretDropSharedItems, ferret_drop_shared_items, FERRET_DRO
  * device_id: field in this object.
  * every_device: field in this object.
  * keep_files: field in this object.
+ * chooses: field in this object.
  *
  * Creates a new #SharedItems object.
  *
  * Returns: a new #FerretDropSharedItems
  */
-FerretDropSharedItems* ferret_drop_shared_items_new(FlValue* paths, const gchar* text, const gchar* device_id, gboolean* every_device, gboolean* keep_files);
+FerretDropSharedItems* ferret_drop_shared_items_new(FlValue* paths, const gchar* text, const gchar* device_id, gboolean* every_device, gboolean* keep_files, gboolean* chooses);
 
 /**
  * ferret_drop_shared_items_get_paths
@@ -82,6 +83,18 @@ gboolean* ferret_drop_shared_items_get_every_device(FerretDropSharedItems* objec
  * Returns: the field value.
  */
 gboolean* ferret_drop_shared_items_get_keep_files(FerretDropSharedItems* object);
+
+/**
+ * ferret_drop_shared_items_get_chooses
+ * @object: a #FerretDropSharedItems.
+ *
+ * True when the person asked to pick the device in Ferret, such as with
+ * "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+ * one device is connected, and offers LocalSend devices too.
+ *
+ * Returns: the field value.
+ */
+gboolean* ferret_drop_shared_items_get_chooses(FerretDropSharedItems* object);
 
 /**
  * ferret_drop_shared_items_equals:

@@ -203,6 +203,10 @@ struct SharedItems: Hashable, CustomStringConvertible {
   /// True when [paths] are the files themselves, which must stay where they
   /// are. Otherwise they are copies to delete, or URIs to let go, once sent.
   var keepFiles: Bool? = nil
+  /// True when the person asked to pick the device in Ferret, such as with
+  /// "Choose in Ferret" in the iPhone's share sheet: Ferret asks even when
+  /// one device is connected, and offers LocalSend devices too.
+  var chooses: Bool? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -212,13 +216,15 @@ struct SharedItems: Hashable, CustomStringConvertible {
     let deviceId: String? = nilOrValue(pigeonVar_list[2])
     let everyDevice: Bool? = nilOrValue(pigeonVar_list[3])
     let keepFiles: Bool? = nilOrValue(pigeonVar_list[4])
+    let chooses: Bool? = nilOrValue(pigeonVar_list[5])
 
     return SharedItems(
       paths: paths,
       text: text,
       deviceId: deviceId,
       everyDevice: everyDevice,
-      keepFiles: keepFiles
+      keepFiles: keepFiles,
+      chooses: chooses
     )
   }
   func toList() -> [Any?] {
@@ -228,13 +234,14 @@ struct SharedItems: Hashable, CustomStringConvertible {
       deviceId,
       everyDevice,
       keepFiles,
+      chooses,
     ]
   }
   static func == (lhs: SharedItems, rhs: SharedItems) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.paths, rhs.paths) && MessagesPigeonInternal.deepEquals(lhs.text, rhs.text) && MessagesPigeonInternal.deepEquals(lhs.deviceId, rhs.deviceId) && MessagesPigeonInternal.deepEquals(lhs.everyDevice, rhs.everyDevice) && MessagesPigeonInternal.deepEquals(lhs.keepFiles, rhs.keepFiles)
+    return MessagesPigeonInternal.deepEquals(lhs.paths, rhs.paths) && MessagesPigeonInternal.deepEquals(lhs.text, rhs.text) && MessagesPigeonInternal.deepEquals(lhs.deviceId, rhs.deviceId) && MessagesPigeonInternal.deepEquals(lhs.everyDevice, rhs.everyDevice) && MessagesPigeonInternal.deepEquals(lhs.keepFiles, rhs.keepFiles) && MessagesPigeonInternal.deepEquals(lhs.chooses, rhs.chooses)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -244,10 +251,11 @@ struct SharedItems: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: deviceId, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: everyDevice, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: keepFiles, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: chooses, hasher: &hasher)
   }
 
   public var description: String {
-    return "SharedItems(paths: \(String(describing: paths)), text: \(String(describing: text)), deviceId: \(String(describing: deviceId)), everyDevice: \(String(describing: everyDevice)), keepFiles: \(String(describing: keepFiles)))"
+    return "SharedItems(paths: \(String(describing: paths)), text: \(String(describing: text)), deviceId: \(String(describing: deviceId)), everyDevice: \(String(describing: everyDevice)), keepFiles: \(String(describing: keepFiles)), chooses: \(String(describing: chooses)))"
   }
 }
 

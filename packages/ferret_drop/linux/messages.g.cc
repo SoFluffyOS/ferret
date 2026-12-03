@@ -294,6 +294,7 @@ struct _FerretDropSharedItems {
   gchar* device_id;
   gboolean* every_device;
   gboolean* keep_files;
+  gboolean* chooses;
 };
 
 G_DEFINE_TYPE(FerretDropSharedItems, ferret_drop_shared_items, G_TYPE_OBJECT)
@@ -305,6 +306,7 @@ static void ferret_drop_shared_items_dispose(GObject* object) {
   g_clear_pointer(&self->device_id, g_free);
   g_clear_pointer(&self->every_device, g_free);
   g_clear_pointer(&self->keep_files, g_free);
+  g_clear_pointer(&self->chooses, g_free);
   G_OBJECT_CLASS(ferret_drop_shared_items_parent_class)->dispose(object);
 }
 
@@ -315,7 +317,7 @@ static void ferret_drop_shared_items_class_init(FerretDropSharedItemsClass* klas
   G_OBJECT_CLASS(klass)->dispose = ferret_drop_shared_items_dispose;
 }
 
-FerretDropSharedItems* ferret_drop_shared_items_new(FlValue* paths, const gchar* text, const gchar* device_id, gboolean* every_device, gboolean* keep_files) {
+FerretDropSharedItems* ferret_drop_shared_items_new(FlValue* paths, const gchar* text, const gchar* device_id, gboolean* every_device, gboolean* keep_files, gboolean* chooses) {
   FerretDropSharedItems* self = FERRET_DROP_SHARED_ITEMS(g_object_new(ferret_drop_shared_items_get_type(), nullptr));
   self->paths = fl_value_ref(paths);
   if (text != nullptr) {
@@ -343,6 +345,13 @@ FerretDropSharedItems* ferret_drop_shared_items_new(FlValue* paths, const gchar*
   }
   else {
     self->keep_files = nullptr;
+  }
+  if (chooses != nullptr) {
+    self->chooses = static_cast<gboolean*>(malloc(sizeof(gboolean)));
+    *self->chooses = *chooses;
+  }
+  else {
+    self->chooses = nullptr;
   }
   return self;
 }
@@ -372,6 +381,11 @@ gboolean* ferret_drop_shared_items_get_keep_files(FerretDropSharedItems* self) {
   return self->keep_files;
 }
 
+gboolean* ferret_drop_shared_items_get_chooses(FerretDropSharedItems* self) {
+  g_return_val_if_fail(FERRET_DROP_IS_SHARED_ITEMS(self), nullptr);
+  return self->chooses;
+}
+
 static FlValue* ferret_drop_shared_items_to_list(FerretDropSharedItems* self) {
   FlValue* values = fl_value_new_list();
   fl_value_append_take(values, fl_value_ref(self->paths));
@@ -379,6 +393,7 @@ static FlValue* ferret_drop_shared_items_to_list(FerretDropSharedItems* self) {
   fl_value_append_take(values, self->device_id != nullptr ? fl_value_new_string(self->device_id) : fl_value_new_null());
   fl_value_append_take(values, self->every_device != nullptr ? fl_value_new_bool(*self->every_device) : fl_value_new_null());
   fl_value_append_take(values, self->keep_files != nullptr ? fl_value_new_bool(*self->keep_files) : fl_value_new_null());
+  fl_value_append_take(values, self->chooses != nullptr ? fl_value_new_bool(*self->chooses) : fl_value_new_null());
   return values;
 }
 
@@ -409,7 +424,14 @@ static FerretDropSharedItems* ferret_drop_shared_items_new_from_list(FlValue* va
     keep_files_value = fl_value_get_bool(value4);
     keep_files = &keep_files_value;
   }
-  return ferret_drop_shared_items_new(paths, text, device_id, every_device, keep_files);
+  FlValue* value5 = fl_value_get_list_value(values, 5);
+  gboolean* chooses = nullptr;
+  gboolean chooses_value;
+  if (fl_value_get_type(value5) != FL_VALUE_TYPE_NULL) {
+    chooses_value = fl_value_get_bool(value5);
+    chooses = &chooses_value;
+  }
+  return ferret_drop_shared_items_new(paths, text, device_id, every_device, keep_files, chooses);
 }
 
 gboolean ferret_drop_shared_items_equals(FerretDropSharedItems* a, FerretDropSharedItems* b) {
@@ -440,6 +462,12 @@ gboolean ferret_drop_shared_items_equals(FerretDropSharedItems* a, FerretDropSha
   if (a->keep_files != nullptr && *a->keep_files != *b->keep_files) {
     return FALSE;
   }
+  if ((a->chooses == nullptr) != (b->chooses == nullptr)) {
+    return FALSE;
+  }
+  if (a->chooses != nullptr && *a->chooses != *b->chooses) {
+    return FALSE;
+  }
   return TRUE;
 }
 
@@ -451,6 +479,7 @@ guint ferret_drop_shared_items_hash(FerretDropSharedItems* self) {
   result = result * 31 + (self->device_id != nullptr ? g_str_hash(self->device_id) : 0);
   result = result * 31 + (self->every_device != nullptr ? static_cast<guint>(*self->every_device) : 0);
   result = result * 31 + (self->keep_files != nullptr ? static_cast<guint>(*self->keep_files) : 0);
+  result = result * 31 + (self->chooses != nullptr ? static_cast<guint>(*self->chooses) : 0);
   return result;
 }
 
@@ -490,6 +519,13 @@ gchar* ferret_drop_shared_items_to_string(FerretDropSharedItems* self) {
   g_string_append(str, ", keep_files: ");
   if (self->keep_files != nullptr) {
     g_string_append(str, *self->keep_files ? "true" : "false");
+  }
+  else {
+    g_string_append(str, "null");
+  }
+  g_string_append(str, ", chooses: ");
+  if (self->chooses != nullptr) {
+    g_string_append(str, *self->chooses ? "true" : "false");
   }
   else {
     g_string_append(str, "null");
