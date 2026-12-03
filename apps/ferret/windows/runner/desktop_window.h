@@ -47,6 +47,7 @@ class DesktopWindow {
                                              LPARAM lparam);
   void Show();
   void Hide();
+  void Toggle();
   void SavePlacement();
   bool SetTray(const flutter::EncodableMap& arguments);
   bool ShowIcon();

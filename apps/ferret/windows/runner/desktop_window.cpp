@@ -156,7 +156,8 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
         return 0;
       }
       last_activate_ = now;
-      Invoke("tray.activate");
+      // Natively, so the icon still answers while Dart is busy or stuck.
+      Toggle();
       return 0;
     }
     case WM_CONTEXTMENU:
@@ -184,11 +185,7 @@ void DesktopWindow::OnCall(
   } else if (method == "window.hide") {
     Hide();
   } else if (method == "window.toggle") {
-    if (::IsWindowVisible(window_) && ::GetForegroundWindow() == window_) {
-      Hide();
-    } else {
-      Show();
-    }
+    Toggle();
   } else if (method == "window.quit") {
     SavePlacement();
     hide_on_close_ = false;
@@ -297,6 +294,14 @@ void DesktopWindow::Show() {
 void DesktopWindow::Hide() {
   SavePlacement();
   ::ShowWindow(window_, SW_HIDE);
+}
+
+void DesktopWindow::Toggle() {
+  if (::IsWindowVisible(window_) && ::GetForegroundWindow() == window_) {
+    Hide();
+    return;
+  }
+  Show();
 }
 
 void DesktopWindow::SavePlacement() {
