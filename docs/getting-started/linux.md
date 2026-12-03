@@ -29,15 +29,15 @@ It puts the newest AppImage in `~/.local/opt/ferret`, links `ferret` and `ferret
 
 Rather pick a package? Both install the same Ferret, with the app icon, the tray, and **Send with Ferret** in your file manager. Get them from the [latest release](https://github.com/SoFluffyOS/ferret/releases/latest).
 
-> 1. **AppImage** (no install): `chmod +x Ferret-0.3.0-x86_64.AppImage`, then run it
-> 2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ./ferret_0.3.0_amd64.deb`
+> 1. **AppImage** (no install): `chmod +x Ferret-0.4.0-x86_64.AppImage`, then run it
+> 2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ./ferret_0.4.0_amd64.deb`
 
 ### Flatpak
 
 The Flatpak isn't on the release page yet. Build it yourself with `scripts/package_linux.sh flatpak`, then:
 
 ```sh
-flatpak install --user ferret-0.3.0-x86_64.flatpak
+flatpak install --user ferret-0.4.0-x86_64.flatpak
 flatpak run io.sofluffy.ferret
 ```
 
@@ -51,14 +51,14 @@ The sandbox only lets Ferret reach the network, `Downloads/Ferret` for the files
 ### AppImage
 
 ```sh
-chmod +x Ferret-0.3.0-x86_64.AppImage
-./Ferret-0.3.0-x86_64.AppImage
+chmod +x Ferret-0.4.0-x86_64.AppImage
+./Ferret-0.4.0-x86_64.AppImage
 ```
 
 No `libfuse2` needed. Want the command line too? Link the AppImage as `ferret-cli` and it runs that instead:
 
 ```sh
-ln -s ~/Apps/Ferret-0.3.0-x86_64.AppImage ~/.local/bin/ferret-cli
+ln -s ~/Apps/Ferret-0.4.0-x86_64.AppImage ~/.local/bin/ferret-cli
 ```
 
 **Start at login** points at the AppImage file itself, so keep it where it is or turn the switch off and on again after moving it.
@@ -66,7 +66,7 @@ ln -s ~/Apps/Ferret-0.3.0-x86_64.AppImage ~/.local/bin/ferret-cli
 ### .deb
 
 ```sh
-sudo apt install ./ferret_0.3.0_amd64.deb
+sudo apt install ./ferret_0.4.0_amd64.deb
 ```
 
 You get `ferret` and `ferret-cli` on your `PATH`, and the firewall profiles: `sudo ufw allow Ferret`, or `sudo firewall-cmd --permanent --add-service=ferret && sudo firewall-cmd --reload`. It pulls in `wl-clipboard`, so copies on KDE Plasma and Sway sync by themselves.

@@ -11,7 +11,7 @@ export 'package:ferret_cli/cli_environment.dart';
 export 'package:ferret_cli/completion/completion.dart';
 export 'package:ferret_cli/exit_codes.dart';
 
-const String cliVersion = '0.3.0';
+const String cliVersion = '0.4.0';
 
 CommandRunner<int> buildRunner(
   CliEnvironment environment, {

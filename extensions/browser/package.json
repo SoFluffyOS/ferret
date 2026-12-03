@@ -1,6 +1,6 @@
 {
   "name": "ferret-browser-extension",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Send tabs to your devices with Ferret, and open the pages they send here.",
   "license": "GPL-3.0-only",

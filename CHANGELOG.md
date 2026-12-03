@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Added
 
 - 🎟️ **Send once without pairing**: a Ferret device that isn't paired can send files, a link or copied text to yours after you tap **Allow once**. Both screens show the same six digits, every offer asks first, and nothing is remembered.
