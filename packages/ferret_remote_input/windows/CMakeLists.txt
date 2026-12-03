@@ -30,6 +30,7 @@ list(APPEND PLUGIN_SOURCES
 # on PLUGIN_NAME above).
 add_library(${PLUGIN_NAME} SHARED
   "include/ferret_remote_input/ferret_remote_input_plugin_c_api.h"
+  "include/ferret_remote_input/injected_input.h"
   "ferret_remote_input_plugin_c_api.cpp"
   ${PLUGIN_SOURCES}
 )

@@ -70,5 +70,31 @@ TEST(InputBuilder, TextIsTypedAsUnicode) {
   EXPECT_EQ(inputs[4].ki.wVk, VK_RETURN);
 }
 
+TEST(InputBuilder, EveryInputCarriesFerretsSignature) {
+  InputBuilder builder;
+  NativeInputEvent text(NativeEventKind::kText, 0, 0, 0, false, 0);
+  text.set_text("a\n");
+  std::vector<INPUT> inputs;
+  for (const NativeInputEvent& event :
+       {Event(NativeEventKind::kMove, 3, 4, 0, false),
+        Event(NativeEventKind::kButton, 0, 0, 0, true),
+        Event(NativeEventKind::kScroll, 0, kPixelsPerNotch, 0, false),
+        Event(NativeEventKind::kKey, 0, 0, VK_LEFT, true), text}) {
+    std::vector<INPUT> built = builder.Build(event);
+    inputs.insert(inputs.end(), built.begin(), built.end());
+  }
+  std::vector<INPUT> releases = builder.ReleaseAll();
+  inputs.insert(inputs.end(), releases.begin(), releases.end());
+
+  ASSERT_EQ(inputs.size(), 10u);
+  for (const INPUT& input : inputs) {
+    if (input.type == INPUT_MOUSE) {
+      EXPECT_EQ(input.mi.dwExtraInfo, kInjectedInputSignature);
+    } else {
+      EXPECT_EQ(input.ki.dwExtraInfo, kInjectedInputSignature);
+    }
+  }
+}
+
 }  // namespace test
 }  // namespace ferret_remote_input

@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "include/ferret_remote_input/injected_input.h"
 #include "messages.g.h"
 
 namespace ferret_remote_input {

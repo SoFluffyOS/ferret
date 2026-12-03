@@ -27,7 +27,8 @@ class DesktopWindow {
   // Shows the window at start, unless autostart asked for --hidden.
   void ShowAtStart();
 
-  // Handles the close button and the tray icon's messages.
+  // Handles the close button, the tray icon's messages, and clicks Ferret
+  // itself injected on the frame.
   std::optional<LRESULT> HandleMessage(UINT message, WPARAM wparam,
                                        LPARAM lparam);
 
@@ -42,6 +43,8 @@ class DesktopWindow {
   void OnCall(const flutter::MethodCall<flutter::EncodableValue>& call,
               std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                   result);
+  std::optional<LRESULT> HandleInjectedInput(UINT message, WPARAM wparam,
+                                             LPARAM lparam);
   void Show();
   void Hide();
   void SavePlacement();
@@ -58,6 +61,7 @@ class DesktopWindow {
   bool show_maximized_ = false;
   bool tray_added_ = false;
   DWORD last_activate_ = 0;
+  WPARAM pressed_caption_button_ = HTNOWHERE;
   std::wstring tray_tooltip_;
   std::vector<TrayItem> tray_items_;
   UINT taskbar_created_;
