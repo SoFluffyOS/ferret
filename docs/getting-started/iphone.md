@@ -73,7 +73,7 @@ A friend with [LocalSend](../interop/localsend.md) can send to your iPhone too. 
 
 It works **while Ferret is open**. Keep it on screen while they send. Switch away and Ferret stops listening cleanly, then listens again the moment you're back.
 
-Your friend's LocalSend finds the iPhone by asking each address on the Wi-Fi. That takes a few seconds longer than usual. Not showing up? Tap refresh in LocalSend.
+Your friend's LocalSend finds the iPhone the same way it finds any other device. Not showing up? Tap refresh in LocalSend.
 
 ## 🍎 With a Mac
 
