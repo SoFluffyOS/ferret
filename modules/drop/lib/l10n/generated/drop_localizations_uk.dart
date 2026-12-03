@@ -76,10 +76,10 @@ class DropLocalizationsUk extends DropLocalizations {
   String get actionRevealFinder => 'Показати у Finder';
 
   @override
-  String get guestTitle => 'Отримати файл від гостя';
+  String get guestTitle => 'Отримати файл через Quick Share або LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'Отримати файл через LocalSend';
 
   @override
   String get guestBody =>

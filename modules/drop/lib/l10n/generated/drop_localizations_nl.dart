@@ -77,10 +77,10 @@ class DropLocalizationsNl extends DropLocalizations {
   String get actionRevealFinder => 'Toon in Finder';
 
   @override
-  String get guestTitle => 'Een bestand van een gast ontvangen';
+  String get guestTitle => 'Een bestand ontvangen met Quick Share of LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'Een bestand ontvangen met LocalSend';
 
   @override
   String get guestBody =>

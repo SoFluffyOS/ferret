@@ -76,10 +76,10 @@ class DropLocalizationsTr extends DropLocalizations {
   String get actionRevealFinder => 'Finder’da göster';
 
   @override
-  String get guestTitle => 'Misafirden dosya al';
+  String get guestTitle => 'Quick Share veya LocalSend ile dosya al';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'LocalSend ile dosya al';
 
   @override
   String get guestBody =>

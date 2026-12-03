@@ -75,10 +75,10 @@ class DropLocalizationsJa extends DropLocalizations {
   String get actionRevealFinder => 'Finder で表示';
 
   @override
-  String get guestTitle => 'ゲストからファイルを受信';
+  String get guestTitle => 'Quick Share または LocalSend でファイルを受信';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'LocalSend でファイルを受信';
 
   @override
   String get guestBody =>

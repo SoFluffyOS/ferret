@@ -75,10 +75,10 @@ class DropLocalizationsZh extends DropLocalizations {
   String get actionRevealFinder => '在访达中显示';
 
   @override
-  String get guestTitle => '接收访客的文件';
+  String get guestTitle => '通过 Quick Share 或 LocalSend 接收文件';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => '通过 LocalSend 接收文件';
 
   @override
   String get guestBody =>
@@ -886,7 +886,10 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   String get actionRevealFinder => '在 Finder 中顯示';
 
   @override
-  String get guestTitle => '接收訪客傳來的檔案';
+  String get guestTitle => '透過 Quick Share 或 LocalSend 接收檔案';
+
+  @override
+  String get guestTitleLocalSend => '透過 LocalSend 接收檔案';
 
   @override
   String get guestBody =>

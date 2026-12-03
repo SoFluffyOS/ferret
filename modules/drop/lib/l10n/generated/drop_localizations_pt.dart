@@ -77,10 +77,10 @@ class DropLocalizationsPt extends DropLocalizations {
   String get actionRevealFinder => 'Mostrar no Finder';
 
   @override
-  String get guestTitle => 'Receber um arquivo de um convidado';
+  String get guestTitle => 'Receber um arquivo pelo Quick Share ou LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'Receber um arquivo pelo LocalSend';
 
   @override
   String get guestBody =>

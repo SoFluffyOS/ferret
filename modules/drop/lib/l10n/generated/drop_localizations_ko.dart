@@ -75,10 +75,10 @@ class DropLocalizationsKo extends DropLocalizations {
   String get actionRevealFinder => 'Finder에서 보기';
 
   @override
-  String get guestTitle => '손님에게서 파일 받기';
+  String get guestTitle => 'Quick Share 또는 LocalSend로 파일 받기';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'LocalSend로 파일 받기';
 
   @override
   String get guestBody =>

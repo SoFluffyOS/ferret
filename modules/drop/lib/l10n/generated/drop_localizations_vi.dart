@@ -75,10 +75,10 @@ class DropLocalizationsVi extends DropLocalizations {
   String get actionRevealFinder => 'Hiện trong Finder';
 
   @override
-  String get guestTitle => 'Nhận tệp từ khách';
+  String get guestTitle => 'Nhận tệp qua Quick Share hoặc LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'Nhận tệp qua LocalSend';
 
   @override
   String get guestBody =>

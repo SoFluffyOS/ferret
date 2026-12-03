@@ -75,10 +75,10 @@ class DropLocalizationsTh extends DropLocalizations {
   String get actionRevealFinder => 'แสดงใน Finder';
 
   @override
-  String get guestTitle => 'รับไฟล์จากแขก';
+  String get guestTitle => 'รับไฟล์ผ่าน Quick Share หรือ LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'รับไฟล์ผ่าน LocalSend';
 
   @override
   String get guestBody =>

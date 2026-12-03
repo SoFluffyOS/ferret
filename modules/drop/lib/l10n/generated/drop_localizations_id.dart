@@ -77,10 +77,10 @@ class DropLocalizationsId extends DropLocalizations {
   String get actionRevealFinder => 'Tampilkan di Finder';
 
   @override
-  String get guestTitle => 'Terima file dari tamu';
+  String get guestTitle => 'Terima file lewat Quick Share atau LocalSend';
 
   @override
-  String get guestTitleLocalSend => 'Receive a file with LocalSend';
+  String get guestTitleLocalSend => 'Terima file lewat LocalSend';
 
   @override
   String get guestBody =>
