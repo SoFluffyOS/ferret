@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- 📋 **Recent clips opens once**: pressing its keyboard shortcut again shows Ferret without stacking another Recent clips page, so one Back is enough.
 - 🖱️ **Control ends cleanly when the other computer stops answering**: your Mac gets its pointer back within seconds instead of after a minute, keys and buttons are let go, and input that piled up isn't replayed when the other computer wakes. The Mac's pointer also stays put while you control the other screen, even with another app in front.
 
 ## [0.4.0] - 2026-12-03

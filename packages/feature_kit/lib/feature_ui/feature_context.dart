@@ -93,15 +93,36 @@ class FeatureContext {
   }
 
   /// Opens [page] on top of the app, such as a file picker result or a
-  /// conversation.
-  Future<T?> push<T>(Widget page) async {
+  /// conversation. A page with a [name] opens once per window: asked for
+  /// again, such as with a keyboard shortcut, nothing new opens and this
+  /// returns null. Nothing closes either: what was opened on top of it, a
+  /// pairing code to compare or a restart to cancel, may still matter.
+  Future<T?> push<T>(Widget page, {String? name}) async {
     final navigator = navigatorKey.currentState;
     if (navigator == null) {
       return null;
     }
 
-    return navigator.push(ferretRoute<T>(page));
+    if (name == null) {
+      return navigator.push(ferretRoute<T>(page));
+    }
+
+    final open = (navigator, name);
+    if (!_namedOpen.add(open)) {
+      return null;
+    }
+
+    try {
+      return await navigator.push(
+        ferretRoute<T>(page, settings: RouteSettings(name: name)),
+      );
+    } finally {
+      _namedOpen.remove(open);
+    }
   }
+
+  /// Named pages open right now, by the window's navigator.
+  final Set<(NavigatorState, String)> _namedOpen = {};
 
   /// Shows a section of the device [deviceId] (a `FeatureSection.id`):
   /// pushed on a phone, selected next to the device list in a window.
