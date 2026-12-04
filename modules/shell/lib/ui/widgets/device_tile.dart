@@ -30,6 +30,7 @@ class DeviceTile extends StatelessWidget {
     this.onFix,
     this.focusNode,
     this.isPinned = false,
+    this.opensWindow = false,
   });
 
   final DeviceStatus status;
@@ -55,6 +56,11 @@ class DeviceTile extends StatelessWidget {
 
   /// Opens the device's page.
   final VoidCallback? onTap;
+
+  /// Whether [onTap] shows the page in Ferret's window rather than here,
+  /// as from the Mac's popover: the row then shows that it opens elsewhere
+  /// instead of a chevron, which promises a page in place.
+  final bool opensWindow;
 
   /// Finds out why it isn't connected.
   final VoidCallback? onFix;
@@ -165,12 +171,23 @@ class DeviceTile extends StatelessWidget {
                   Spacing.h8,
                   RowActionButton(label: l10n.deviceFix, onPressed: onFix),
                 ],
-                if (status.isConnected && onTap != null) ...[
+                if (status.isConnected && onTap != null && !opensWindow) ...[
                   Spacing.h8,
                   DirectionalIcon(
                     LucideIcons.chevronRight,
                     size: Spacing.d16,
                     color: palette.mutedText,
+                  ),
+                ],
+                if (status.isConnected && onTap != null && opensWindow) ...[
+                  Spacing.h8,
+                  FluffyTooltip(
+                    message: l10n.homeOpenWindow,
+                    child: DirectionalIcon(
+                      LucideIcons.squareArrowOutUpRight,
+                      size: Spacing.d16,
+                      color: palette.mutedText,
+                    ),
                   ),
                 ],
               ],

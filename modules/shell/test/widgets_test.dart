@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:protocol/protocol.dart' show Presence;
 import 'package:shell/shell.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'test_app.dart';
 
@@ -85,6 +86,32 @@ void main() {
       expect(wakes, 1);
     },
   );
+
+  testWidgets('a row that opens the window shows that, not a chevron', (
+    tester,
+  ) async {
+    final status = DeviceStatus(_device(), _FakeSession());
+    await tester.pumpWidget(
+      testApp(
+        Column(
+          children: [
+            DeviceTile(status: status, onTap: () {}),
+            DeviceTile(status: status, onTap: () {}, opensWindow: true),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+    expect(find.byIcon(LucideIcons.squareArrowOutUpRight), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is FluffyTooltip && widget.message == 'Open Ferret window',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a pinned device shows a pin by its name, in both lists', (
     tester,

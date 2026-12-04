@@ -69,6 +69,9 @@ class _DevicesFrameState extends State<DevicesFrame> {
     };
     final firstConnected = devices.where((status) => status.isConnected);
     final preferences = context.read<EngineHost>().preferences;
+    final opensWindow = context.read<WindowNavRegistry>().opensElsewhere(
+      View.of(context).viewId,
+    );
     final replaced = context.select<EngineHost, Set<String>>(
       (host) => {for (final successor in host.successors) successor.old.id},
     );
@@ -111,6 +114,7 @@ class _DevicesFrameState extends State<DevicesFrame> {
                       onTap: () => widget.onOpen(status),
                       onFix: () => widget.onFix(status),
                       isPinned: preferences.isPinned(status.device.id),
+                      opensWindow: opensWindow,
                     ),
                   ),
                 );

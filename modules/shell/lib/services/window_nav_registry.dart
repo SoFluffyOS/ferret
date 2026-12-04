@@ -65,6 +65,18 @@ class WindowNavRegistry {
     unawaited(appViews.moveToWindow());
   }
 
+  /// Whether [open] from the view [viewId] shows its destination in
+  /// another window: from the Mac's popover, which hands pages to the
+  /// window.
+  bool opensElsewhere(int viewId) {
+    final appViews = _appViews;
+    if (appViews == null || !appViews.canOpenWindow) {
+      return false;
+    }
+
+    return appViews.window?.viewId != viewId;
+  }
+
   Future<void> openSection(String deviceId, String sectionId) async =>
       open(DeviceDestination(deviceId, sectionId: sectionId));
 
