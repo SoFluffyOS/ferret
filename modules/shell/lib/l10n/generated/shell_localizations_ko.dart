@@ -372,61 +372,76 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorNetworkOk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac이 Wi-Fi나 유선 네트워크에 연결돼 있어요',
-      'windows': '이 PC가 Wi-Fi나 유선 네트워크에 연결돼 있어요',
-      'phone': '이 휴대폰이 Wi-Fi에 연결돼 있어요',
-      'tablet': '이 태블릿이 Wi-Fi에 연결돼 있어요',
-      'other': '이 컴퓨터가 Wi-Fi나 유선 네트워크에 연결돼 있어요',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac이 Wi-Fi나 유선 네트워크에 연결돼 있어요',
+        'windows': '이 PC가 Wi-Fi나 유선 네트워크에 연결돼 있어요',
+        'phone': '이 휴대폰이 Wi-Fi에 연결돼 있어요',
+        'tablet': '이 태블릿이 Wi-Fi에 연결돼 있어요',
+        'other': '이 컴퓨터가 Wi-Fi나 유선 네트워크에 연결돼 있어요',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String doctorNetworkProblem(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac이',
-      'windows': '이 PC가',
-      'phone': '이 휴대폰이',
-      'tablet': '이 태블릿이',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac이',
+        'windows': '이 PC가',
+        'phone': '이 휴대폰이',
+        'tablet': '이 태블릿이',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '$_temp0 네트워크에 연결돼 있지 않아요. Wi-Fi나 이더넷에 연결하세요.';
   }
 
   @override
   String doctorMobileDataAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 모바일 데이터를 쓰고 있는데, Ferret이 기기를 찾으려면 Wi-Fi가 필요해요. 기기들과 같은 Wi-Fi에 연결하세요.';
   }
 
   @override
   String doctorMobileData(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 모바일 데이터를 쓰고 있는데, Ferret이 $device 기기를 찾으려면 Wi-Fi가 필요해요. 같은 Wi-Fi에 연결하거나, 내 VPN으로 $device에 연결하세요.';
   }
 
   @override
   String doctorMobileDataVpn(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 모바일 데이터를 쓰고 있어요. Ferret이 VPN으로 $device에 연결을 시도할 거예요.';
   }
 
@@ -442,25 +457,31 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorSameNetworkOk(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac이',
-      'windows': '이 PC가',
-      'phone': '이 휴대폰이',
-      'tablet': '이 태블릿이',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac이',
+        'windows': '이 PC가',
+        'phone': '이 휴대폰이',
+        'tablet': '이 태블릿이',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '지난번에는 $device 기기와 $_temp0 같은 Wi-Fi에 있었어요';
   }
 
   @override
   String doctorSameNetworkWarning(String device, String address, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'phone': '이 휴대폰을',
-      'tablet': '이 태블릿을',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'phone': '이 휴대폰을',
+        'tablet': '이 태블릿을',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device의 마지막 접속은 다른 네트워크($address)였어요. $device 기기와 $_temp0 같은 Wi-Fi에 연결하세요.';
   }
 
@@ -487,13 +508,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorAcceptedProblem(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'phone': '이 휴대폰을',
-      'tablet': '이 태블릿을',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'phone': '이 휴대폰을',
+        'tablet': '이 태블릿을',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device에서 응답했지만 $_temp0 더 이상 알지 못해요. 초기화되었거나 다시 설치됐을 수 있어요. 다시 페어링하세요.';
   }
 
@@ -609,10 +633,13 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String settingsStartOnBoot(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '태블릿',
-      'other': '휴대폰',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '태블릿',
+        'other': '휴대폰',
+      },
+    );
     return '$_temp0을 켤 때 함께 시작';
   }
 
@@ -783,11 +810,14 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String thisDeviceShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 다른 계정도 Ferret을 사용해요. 계정마다 기기가 따로 있어요.';
   }
 
@@ -796,11 +826,14 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String thisDeviceOnlyMeHint(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac은',
-      'windows': '이 PC는',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac은',
+        'windows': '이 PC는',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 나만 사용해요. 기기별로 끈 경우를 제외하고 미리보기가 다시 표시되고, 이름에서 계정이 빠져요. 다른 계정에서 Ferret이 확인되면 다시 공용으로 표시돼요.';
   }
 
@@ -814,21 +847,27 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String privateCoverDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 숨김';
   }
 
   @override
   String previewsTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 미리보기 표시';
   }
 
@@ -839,11 +878,14 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String previewsSharedDefault(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '처음에는 꺼져 있어요. $_temp0 다른 계정도 Ferret을 사용하기 때문이에요.';
   }
 
@@ -861,10 +903,13 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String deviceIsolatedWifi(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'phone': '이 휴대폰의 핫스팟을 켜고 다른 기기에서 연결하세요.',
-      'other': '휴대폰의 핫스팟을 사용해 보세요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'phone': '이 휴대폰의 핫스팟을 켜고 다른 기기에서 연결하세요.',
+        'other': '휴대폰의 핫스팟을 사용해 보세요.',
+      },
+    );
     return '이 Wi-Fi는 기기끼리 서로 보이지 않게 막고 있는 것 같아요. $_temp0';
   }
 
@@ -894,13 +939,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String deviceForgetConfirmBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac이',
-      'windows': '이 PC가',
-      'phone': '이 휴대폰이',
-      'tablet': '이 태블릿이',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac이',
+        'windows': '이 PC가',
+        'phone': '이 휴대폰이',
+        'tablet': '이 태블릿이',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '$device 기기와 $_temp0 서로를 잊어요. 언제든 다시 페어링할 수 있어요.';
   }
 
@@ -909,13 +957,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorNotAnsweringSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'phone': '이 휴대폰을',
-      'tablet': '이 태블릿을',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'phone': '이 휴대폰을',
+        'tablet': '이 태블릿을',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '이렇게 해 보세요:\n1. $device에서 Ferret을 여세요.\n2. $device 기기와 $_temp0 같은 Wi-Fi에 연결하세요.\n3. 게스트 Wi-Fi와 회사 Wi-Fi는 기기끼리 막는 경우가 많아요. 집 Wi-Fi나 휴대폰 핫스팟을 써 보세요.';
   }
 
@@ -1036,13 +1087,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String groupJoinAskDetail(String asker, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에',
-      'windows': '이 PC에',
-      'phone': '이 휴대폰에',
-      'tablet': '이 태블릿에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에',
+        'windows': '이 PC에',
+        'phone': '이 휴대폰에',
+        'tablet': '이 태블릿에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$asker에 허용한 항목이 그대로 적용돼요. 나중에를 누르면 $_temp0 추가하지 않아요.';
   }
 
@@ -1051,13 +1105,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String groupJoinAddTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에',
-      'windows': '이 PC에',
-      'phone': '이 휴대폰에',
-      'tablet': '이 태블릿에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에',
+        'windows': '이 PC에',
+        'phone': '이 휴대폰에',
+        'tablet': '이 태블릿에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$_temp0 $device 추가';
   }
 
@@ -1066,25 +1123,31 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String groupJoinNotNowTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에',
-      'windows': '이 PC에',
-      'phone': '이 휴대폰에',
-      'tablet': '이 태블릿에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에',
+        'windows': '이 PC에',
+        'phone': '이 휴대폰에',
+        'tablet': '이 태블릿에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$_temp0 $device 추가 안 함';
   }
 
   @override
   String groupRemoveAsk(String asker, String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$asker에서 $_temp0 $device 제거를 요청했어요';
   }
 
@@ -1097,13 +1160,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String groupRemoveTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 $device 제거';
   }
 
@@ -1112,13 +1178,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String groupKeepTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac과',
-      'windows': '이 PC와',
-      'phone': '이 휴대폰과',
-      'tablet': '이 태블릿과',
-      'other': '이 컴퓨터와',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac과',
+        'windows': '이 PC와',
+        'phone': '이 휴대폰과',
+        'tablet': '이 태블릿과',
+        'other': '이 컴퓨터와',
+      },
+    );
     return '$_temp0 $device의 페어링 유지';
   }
 
@@ -1153,13 +1222,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String deviceForgetHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0만 페어링 해제';
   }
 
@@ -1182,13 +1254,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorIsolated(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '이 Wi-Fi는 기기끼리 막고 있어서 $_temp0 $device 기기에 연결할 수 없어요. 카페, 호텔, 게스트 Wi-Fi가 자주 그래요. 두 기기를 집 Wi-Fi나 휴대폰 핫스팟에 연결하세요.';
   }
 
@@ -1198,37 +1273,46 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorNothingWrong(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서는',
-      'windows': '이 PC에서는',
-      'phone': '이 휴대폰에서는',
-      'tablet': '이 태블릿에서는',
-      'other': '이 컴퓨터에서는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서는',
+        'windows': '이 PC에서는',
+        'phone': '이 휴대폰에서는',
+        'tablet': '이 태블릿에서는',
+        'other': '이 컴퓨터에서는',
+      },
+    );
     return '$_temp0 모두 정상으로 보여요. $device에서 Ferret을 여세요.';
   }
 
   @override
   String doctorNetworkIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac의',
-      'windows': '이 PC의',
-      'phone': '이 휴대폰의',
-      'tablet': '이 태블릿의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac의',
+        'windows': '이 PC의',
+        'phone': '이 휴대폰의',
+        'tablet': '이 태블릿의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '$_temp0 네트워크를 확인하는 중이에요.';
   }
 
   @override
   String doctorNetworkAllGood(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서는',
-      'windows': '이 PC에서는',
-      'phone': '이 휴대폰에서는',
-      'tablet': '이 태블릿에서는',
-      'other': '이 컴퓨터에서는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서는',
+        'windows': '이 PC에서는',
+        'phone': '이 휴대폰에서는',
+        'tablet': '이 태블릿에서는',
+        'other': '이 컴퓨터에서는',
+      },
+    );
     return '$_temp0 모두 정상으로 보여요. 다른 기기에서 같은 Wi-Fi로 Ferret을 여세요.';
   }
 
@@ -1286,10 +1370,13 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String settingsLanguageNote(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '메뉴, 메뉴 막대 아이콘, 알림은 다음에 Ferret을 시작할 때 바뀌어요.',
-      'other': '메뉴, 트레이 아이콘, 알림은 다음에 Ferret을 시작할 때 바뀌어요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '메뉴, 메뉴 막대 아이콘, 알림은 다음에 Ferret을 시작할 때 바뀌어요.',
+        'other': '메뉴, 트레이 아이콘, 알림은 다음에 Ferret을 시작할 때 바뀌어요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1478,13 +1565,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String devicesStaleConfirm(String names, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 $names 제거할까요?';
   }
 
@@ -1500,25 +1590,31 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String deviceRenameTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 쓸 이름';
   }
 
   @override
   String deviceRenameBody(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '이 이름은 $_temp0만 쓰여요. $device의 이름은 그대로예요.';
   }
 
@@ -1635,10 +1731,13 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String footerKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPadOS',
-      'other': 'iOS',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPadOS',
+        'other': 'iOS',
+      },
+    );
     return '동기화하려면 Ferret을 열어 두세요. 그렇지 않으면 $_temp0가 동기화를 멈춰요.';
   }
 
@@ -1839,10 +1938,13 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String settingsStartAtLoginBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '메뉴 막대에서 시작돼서 필요하기 전에 기기가 연결돼요.',
-      'other': '트레이에서 시작돼서 필요하기 전에 기기가 연결돼요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '메뉴 막대에서 시작돼서 필요하기 전에 기기가 연결돼요.',
+        'other': '트레이에서 시작돼서 필요하기 전에 기기가 연결돼요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1886,13 +1988,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String accessIntro(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에',
-      'windows': '이 PC에',
-      'phone': '이 휴대폰에',
-      'tablet': '이 태블릿에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에',
+        'windows': '이 PC에',
+        'phone': '이 휴대폰에',
+        'tablet': '이 태블릿에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$device에서 $_temp0 접근할 수 있는 건 여기서 켜 둔 기능뿐이고, 네트워크에서 직접 연결돼요. 하나를 끄면 양쪽 기기에서 바로 멈춰요.';
   }
 
@@ -1958,11 +2063,14 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String menubarTipControlled(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device에서 $_temp0 제어하고 있어요';
   }
 
@@ -1984,37 +2092,46 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String updateThereBody(String name, String version, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac과',
-      'windows': '이 PC와',
-      'phone': '이 휴대폰과',
-      'tablet': '이 태블릿과',
-      'other': '이 컴퓨터와',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac과',
+        'windows': '이 PC와',
+        'phone': '이 휴대폰과',
+        'tablet': '이 태블릿과',
+        'other': '이 컴퓨터와',
+      },
+    );
     return '$name의 Ferret($version)은 이전 버전이라서 $_temp0 더 이상 통신할 수 없어요. 설치한 곳에서 업데이트한 다음 한 번 열어 보세요. 자동으로 다시 연결돼요.';
   }
 
   @override
   String updateHereTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 Ferret 업데이트';
   }
 
   @override
   String updateHereBody(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$name의 Ferret이 더 최신이라서 $_temp0 아직 통신할 수 없어요. 여기서 Ferret을 업데이트하면 자동으로 다시 연결돼요.';
   }
 
@@ -2064,25 +2181,31 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String doctorHotspot(String phone, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '이 휴대폰에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '이 휴대폰에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '공유하는 Wi-Fi가 없나요? $phone의 핫스팟을 켜고 $_temp0 연결하세요. Ferret은 그 위에서도 동작하고, 내 기기끼리 주고받는 데이터는 모바일 데이터를 쓰지 않아요.';
   }
 
   @override
   String doctorHotspotAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에서',
-      'windows': '이 PC에서',
-      'phone': '다른 기기에서',
-      'tablet': '이 태블릿에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에서',
+        'windows': '이 PC에서',
+        'phone': '다른 기기에서',
+        'tablet': '이 태블릿에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '공유하는 Wi-Fi가 없나요? 휴대폰의 핫스팟을 켜고 $_temp0 연결하세요. Ferret은 그 위에서도 동작하고, 내 기기끼리 주고받는 데이터는 모바일 데이터를 쓰지 않아요.';
   }
 
@@ -2107,13 +2230,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String webcamSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac에',
-      'windows': '이 PC에',
-      'phone': '이 휴대폰에',
-      'tablet': '이 태블릿에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac에',
+        'windows': '이 PC에',
+        'phone': '이 휴대폰에',
+        'tablet': '이 태블릿에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '1. USB 케이블로 $device 기기를 $_temp0 연결하세요.\n2. $device에서 화면 위쪽에서 아래로 내리고 USB 알림을 탭하세요.\n3. 웹캠을 선택하세요.\n4. 화상 앱에서 카메라로 휴대폰을 선택하세요.';
   }
 
@@ -2206,13 +2332,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String vpnPrivacy(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac의',
-      'windows': '이 PC의',
-      'phone': '이 휴대폰의',
-      'tablet': '이 태블릿의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac의',
+        'windows': '이 PC의',
+        'phone': '이 휴대폰의',
+        'tablet': '이 태블릿의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '$device에 VPN 주소를 요청해요. $_temp0 주소는 이 스위치를 켠 기기에만 전달돼요.';
   }
 
@@ -2349,12 +2478,15 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String bootFailedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'linux': '이 컴퓨터를',
-      'other': '이 기기를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'linux': '이 컴퓨터를',
+        'other': '이 기기를',
+      },
+    );
     return '준비하는 중에 문제가 생겼어요. 다시 시도하세요. 계속되면 $_temp0 다시 시작하세요.';
   }
 
@@ -2363,13 +2495,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String movedTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac은',
-      'windows': '이 PC는',
-      'phone': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac은',
+        'windows': '이 PC는',
+        'phone': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 새 기기가 됐어요';
   }
 
@@ -2401,13 +2536,32 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String promptSameName(String here, String name) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': '이 Mac의',
-      'windows': '이 PC의',
-      'phone': '이 휴대폰의',
-      'tablet': '이 태블릿의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': '이 Mac의',
+        'windows': '이 PC의',
+        'phone': '이 휴대폰의',
+        'tablet': '이 태블릿의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '이름이 같은 기기가 있어요: $name. 구분하려면 $_temp0 이름을 바꾸세요.';
   }
+
+  @override
+  String get activityClear => '비우기';
+
+  @override
+  String get activityUndo => '실행 취소';
+
+  @override
+  String get activityClearHint => '끝난 항목을 모두 지워요. 진행 중인 통화와 전송은 남아요.';
+
+  @override
+  String get settingsActivityShow => '활동 보기';
+
+  @override
+  String get settingsActivityShowBody =>
+      '기기에서 최근에 일어난 일을 기기 아래에 보여 줘요. 끄면 전송처럼 지금 진행 중인 것만 보여요.';
 }

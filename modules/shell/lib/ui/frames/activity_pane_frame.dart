@@ -69,40 +69,43 @@ class _ActivityPaneFrameState extends State<ActivityPaneFrame> {
       return const SizedBox.shrink();
     }
 
-    return FeatureChangesListener(
-      features: scope.features,
-      builder: (context) {
-        final fillsPane =
-            DeviceSections.of(
-              context,
-              scope.features,
-              scope.featureContext,
-              device,
-            ).any(
-              (section) =>
-                  section.id == selection.sectionId && section.fillsPane,
-            );
-        if (fillsPane && screenSize != .extraLarge) {
-          return const SizedBox.shrink();
-        }
+    return ListenableBuilder(
+      listenable: ActivityClears.of(scope.featureContext),
+      builder: (context, _) => FeatureChangesListener(
+        features: scope.features,
+        builder: (context) {
+          final fillsPane =
+              DeviceSections.of(
+                context,
+                scope.features,
+                scope.featureContext,
+                device,
+              ).any(
+                (section) =>
+                    section.id == selection.sectionId && section.fillsPane,
+              );
+          if (fillsPane && screenSize != .extraLarge) {
+            return const SizedBox.shrink();
+          }
 
-        final feed = ActivityFeed.gather(
-          context,
-          scope.features,
-          scope.featureContext,
-        ).withDevice(device.device.id);
+          final feed = ActivityFeed.gather(
+            context,
+            scope.features,
+            scope.featureContext,
+          ).withDevice(device.device.id);
 
-        return SizedBox(
-          width: PaneWidths.activity,
-          child: _Pane(
-            feed: feed,
-            deviceName: device.device.name,
-            onSeeAll: () => context.read<WindowNavViewModel>().select(
-              const ActivityDestination(),
+          return SizedBox(
+            width: PaneWidths.activity,
+            child: _Pane(
+              feed: feed,
+              deviceName: device.device.name,
+              onSeeAll: () => context.read<WindowNavViewModel>().select(
+                const ActivityDestination(),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

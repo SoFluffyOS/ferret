@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret tourne ici dans WSL. Le réseau de WSL empêche vos appareils de se trouver, même quand tout le reste semble correct. Associez depuis votre autre appareil, ou activez le réseau en miroir dans WSL.",
   "deviceAttentionReason": "Connecté · {feature} : {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Ce Mac} windows{Cet ordinateur} phone{Ce téléphone} tablet{Cette tablette} other{Cet ordinateur}} s’appelle aussi {name}. Donnez-lui un autre nom pour les distinguer."
+  "promptSameName": "{here, select, mac{Ce Mac} windows{Cet ordinateur} phone{Ce téléphone} tablet{Cette tablette} other{Cet ordinateur}} s’appelle aussi {name}. Donnez-lui un autre nom pour les distinguer.",
+  "activityClear": "Vider",
+  "activityUndo": "Annuler",
+  "activityClearHint": "Retire tout ce qui est terminé. Les appels et transferts en cours restent.",
+  "settingsActivityShow": "Afficher l’activité",
+  "settingsActivityShowBody": "Ce qui s’est passé récemment avec vos appareils, sous ceux-ci. Désactivé, seul ce qui est en cours s’affiche, comme un transfert."
 }

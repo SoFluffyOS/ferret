@@ -97,6 +97,28 @@ class ActivityItem {
   /// or a notification. See [PrivateContent].
   final PrivateContent? private;
 
+  /// This line taken away by [onDismiss] instead, for a line that had no
+  /// way to go.
+  ActivityItem withDismiss(VoidCallback onDismiss) => ActivityItem(
+    id: id,
+    icon: icon,
+    title: title,
+    detail: detail,
+    at: at,
+    pinned: pinned,
+    needsYou: needsYou,
+    leading: leading,
+    trailing: trailing,
+    progress: progress,
+    tone: tone,
+    actions: actions,
+    onTap: onTap,
+    onDismiss: onDismiss,
+    deviceId: deviceId,
+    files: files,
+    private: private,
+  );
+
   /// This line with [private]'s cover as its title, [detail] in place of
   /// the content, and no picture or files.
   ActivityItem covered(String detail) => ActivityItem(

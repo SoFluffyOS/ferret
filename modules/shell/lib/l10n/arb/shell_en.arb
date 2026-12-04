@@ -2111,5 +2111,25 @@
         "type": "String"
       }
     }
+  },
+  "activityClear": "Clear",
+  "@activityClear": {
+    "description": "Button on the Activity page that takes away every line that is over"
+  },
+  "activityUndo": "Undo",
+  "@activityUndo": {
+    "description": "Takes the place of Clear for a few seconds, to bring the cleared lines back"
+  },
+  "activityClearHint": "Takes away everything that's over. Calls and transfers in progress stay.",
+  "@activityClearHint": {
+    "description": "Tooltip of Clear on the Activity page"
+  },
+  "settingsActivityShow": "Show Activity",
+  "@settingsActivityShow": {
+    "description": "Settings switch: whether the Activity section shows past lines below the devices"
+  },
+  "settingsActivityShowBody": "What happened lately with your devices, under them. Off, only what's going on now shows, such as a transfer.",
+  "@settingsActivityShowBody": {
+    "description": "Explains the Show Activity switch"
   }
 }

@@ -537,5 +537,10 @@
   "doctorWsl": "O Ferret está rodando dentro do WSL aqui. A rede do WSL impede seus dispositivos de se encontrarem, mesmo quando todo o resto parece certo. Pareie pelo outro dispositivo ou ative a rede espelhada no WSL.",
   "deviceAttentionReason": "Conectado · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Este Mac} windows{Este PC} phone{Este celular} tablet{Este tablet} other{Este computador}} também se chama {name}. Renomeie para distinguir."
+  "promptSameName": "{here, select, mac{Este Mac} windows{Este PC} phone{Este celular} tablet{Este tablet} other{Este computador}} também se chama {name}. Renomeie para distinguir.",
+  "activityClear": "Limpar",
+  "activityUndo": "Desfazer",
+  "activityClearHint": "Remove tudo o que já terminou. Chamadas e transferências em andamento ficam.",
+  "settingsActivityShow": "Mostrar Atividade",
+  "settingsActivityShowBody": "O que aconteceu há pouco com seus dispositivos, abaixo deles. Desativado, só aparece o que está em andamento, como uma transferência."
 }

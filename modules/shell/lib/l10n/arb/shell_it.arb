@@ -537,5 +537,10 @@
   "doctorWsl": "Qui Ferret è in esecuzione dentro WSL. La rete di WSL impedisce ai tuoi dispositivi di trovarsi, anche quando tutto il resto sembra a posto. Esegui l’accoppiamento dall’altro dispositivo, oppure attiva la rete in modalità mirrored in WSL.",
   "deviceAttentionReason": "Connesso · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "Anche {here, select, mac{questo Mac} windows{questo PC} phone{questo telefono} tablet{questo tablet} other{questo computer}} si chiama {name}. Rinominalo per distinguerli."
+  "promptSameName": "Anche {here, select, mac{questo Mac} windows{questo PC} phone{questo telefono} tablet{questo tablet} other{questo computer}} si chiama {name}. Rinominalo per distinguerli.",
+  "activityClear": "Svuota",
+  "activityUndo": "Annulla",
+  "activityClearHint": "Toglie tutto ciò che è finito. Chiamate e trasferimenti in corso restano.",
+  "settingsActivityShow": "Mostra Attività",
+  "settingsActivityShowBody": "Le ultime cose successe con i tuoi dispositivi, sotto di loro. Se disattivato, si vede solo ciò che è in corso, come un trasferimento."
 }

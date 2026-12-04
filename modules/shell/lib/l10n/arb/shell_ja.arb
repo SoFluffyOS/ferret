@@ -537,5 +537,10 @@
   "doctorWsl": "ここでは Ferret が WSL の中で動いています。ほかに問題がなさそうでも、WSL のネットワークが原因でデバイス同士が見つけ合えません。もう一方のデバイスからペアリングするか、WSL でミラーモードのネットワークをオンにしてください。",
   "deviceAttentionReason": "接続済み · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{この Mac} windows{この PC} phone{このスマートフォン} tablet{このタブレット} other{このパソコン}}も「{name}」という名前です。区別できるよう、名前を変更してください。"
+  "promptSameName": "{here, select, mac{この Mac} windows{この PC} phone{このスマートフォン} tablet{このタブレット} other{このパソコン}}も「{name}」という名前です。区別できるよう、名前を変更してください。",
+  "activityClear": "消去",
+  "activityUndo": "取り消す",
+  "activityClearHint": "終わったものをすべて消します。通話中や転送中のものは残ります。",
+  "settingsActivityShow": "アクティビティを表示",
+  "settingsActivityShowBody": "デバイスで最近あったことを、デバイスの下に表示します。オフにすると、転送など進行中のものだけが表示されます。"
 }

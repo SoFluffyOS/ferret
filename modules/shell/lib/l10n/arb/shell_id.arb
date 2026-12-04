@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret berjalan di dalam WSL di sini. Jaringan WSL membuat perangkat Anda tidak dapat saling menemukan, meski yang lain tampak baik. Pasangkan dari perangkat Anda yang lain, atau aktifkan mirrored networking di WSL.",
   "deviceAttentionReason": "Terhubung · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Mac ini} windows{PC ini} phone{Ponsel ini} tablet{Tablet ini} other{Komputer ini}} juga bernama {name}. Ubah namanya agar mudah dibedakan."
+  "promptSameName": "{here, select, mac{Mac ini} windows{PC ini} phone{Ponsel ini} tablet{Tablet ini} other{Komputer ini}} juga bernama {name}. Ubah namanya agar mudah dibedakan.",
+  "activityClear": "Kosongkan",
+  "activityUndo": "Urungkan",
+  "activityClearHint": "Menghapus semua yang sudah selesai. Panggilan dan transfer yang sedang berjalan tetap ada.",
+  "settingsActivityShow": "Tampilkan Aktivitas",
+  "settingsActivityShowBody": "Hal terbaru yang terjadi dengan perangkat Anda, di bawahnya. Jika dimatikan, hanya yang sedang berlangsung yang tampil, seperti transfer."
 }
