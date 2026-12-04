@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret se ejecuta dentro de WSL aquí. La red de WSL impide que tus dispositivos se encuentren entre sí, aunque todo lo demás parezca estar bien. Vincula desde tu otro dispositivo o activa la red en modo espejo en WSL.",
   "deviceAttentionReason": "Conectado · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Este Mac} windows{Este PC} phone{Este teléfono} tablet{Esta tableta} other{Este equipo}} también se llama {name}. Renómbralo para distinguirlos."
+  "promptSameName": "{here, select, mac{Este Mac} windows{Este PC} phone{Este teléfono} tablet{Esta tableta} other{Este equipo}} también se llama {name}. Renómbralo para distinguirlos.",
+  "activityClear": "Vaciar",
+  "activityUndo": "Deshacer",
+  "activityClearHint": "Quita todo lo que ya terminó. Las llamadas y transferencias en curso se quedan.",
+  "settingsActivityShow": "Mostrar Actividad",
+  "settingsActivityShowBody": "Lo último que pasó con tus dispositivos, debajo de ellos. Desactivado, solo se ve lo que está en curso, como una transferencia."
 }

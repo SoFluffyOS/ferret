@@ -376,61 +376,76 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorNetworkOk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac は Wi-Fi またはケーブルでつながっています',
-      'windows': 'この PC は Wi-Fi またはケーブルでつながっています',
-      'phone': 'このスマートフォンは Wi-Fi につながっています',
-      'tablet': 'このタブレットは Wi-Fi につながっています',
-      'other': 'このパソコンは Wi-Fi またはケーブルでつながっています',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac は Wi-Fi またはケーブルでつながっています',
+        'windows': 'この PC は Wi-Fi またはケーブルでつながっています',
+        'phone': 'このスマートフォンは Wi-Fi につながっています',
+        'tablet': 'このタブレットは Wi-Fi につながっています',
+        'other': 'このパソコンは Wi-Fi またはケーブルでつながっています',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String doctorNetworkProblem(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0はネットワークにつながっていません。Wi-Fi またはイーサネットに接続してください。';
   }
 
   @override
   String doctorMobileDataAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0はモバイルデータ通信を使っています。Ferret がデバイスを見つけるには Wi-Fi が必要です。ほかのデバイスと同じ Wi-Fi に接続してください。';
   }
 
   @override
   String doctorMobileData(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0はモバイルデータ通信を使っています。Ferret が$deviceを見つけるには Wi-Fi が必要です。同じ Wi-Fi に接続するか、ご自分の VPN 経由で$deviceにつないでください。';
   }
 
   @override
   String doctorMobileDataVpn(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0はモバイルデータ通信を使っています。Ferret は VPN 経由で$deviceへの接続を試みます。';
   }
 
@@ -446,25 +461,31 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorSameNetworkOk(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '前回、$deviceと$_temp0は同じ Wi-Fi に接続していました';
   }
 
   @override
   String doctorSameNetworkWarning(String device, String address, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceは前回、別のネットワーク($address)にいました。$deviceと$_temp0を同じ Wi-Fi に接続してください。';
   }
 
@@ -491,13 +512,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorAcceptedProblem(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceは応答しましたが、$_temp0をもう覚えていません。リセットされたか、再インストールされた可能性があります。もう一度ペアリングしてください。';
   }
 
@@ -615,10 +639,13 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String settingsStartOnBoot(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'タブレット',
-      'other': 'スマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'タブレット',
+        'other': 'スマートフォン',
+      },
+    );
     return '$_temp0の起動時に開始';
   }
 
@@ -789,11 +816,14 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String thisDeviceShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0のほかのアカウントも Ferret を使っています。デバイスはアカウントごとに別々です。';
   }
 
@@ -802,11 +832,14 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String thisDeviceOnlyMeHint(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0を使うのは自分だけです。デバイスごとにオフにしていない限り、プレビューが再び表示され、名前からアカウントが外れます。ここでほかのアカウントの Ferret を検出した場合は、再び共有と見なされます。';
   }
 
@@ -820,21 +853,27 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String privateCoverDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0では非表示';
   }
 
   @override
   String previewsTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0にプレビューを表示';
   }
 
@@ -845,11 +884,14 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String previewsSharedDefault(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0のほかのアカウントも Ferret を使っているため、最初はオフです。';
   }
 
@@ -867,10 +909,13 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String deviceIsolatedWifi(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'phone': 'このスマートフォンのインターネット共有をオンにして、もう一方のデバイスから接続してください。',
-      'other': 'スマートフォンのインターネット共有を試してください。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'phone': 'このスマートフォンのインターネット共有をオンにして、もう一方のデバイスから接続してください。',
+        'other': 'スマートフォンのインターネット共有を試してください。',
+      },
+    );
     return 'この Wi-Fi は、デバイス同士を分離しているようです。$_temp0';
   }
 
@@ -900,13 +945,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String deviceForgetConfirmBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceと$_temp0は、お互いを忘れます。いつでも、もう一度ペアリングできます。';
   }
 
@@ -915,13 +963,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorNotAnsweringSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '次の手順をお試しください。\n1. $deviceで Ferret を開く。\n2. $deviceと$_temp0を同じ Wi-Fi に接続する。\n3. ゲスト用や会社の Wi-Fi は、デバイス同士を分離していることがよくあります。自宅の Wi-Fi か、スマートフォンのインターネット共有を試してください。';
   }
 
@@ -1042,13 +1093,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String groupJoinAskDetail(String asker, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$askerが使える機能が、そのまま使えるようになります。「今はしない」を選ぶと、$_temp0には追加されません。';
   }
 
@@ -1057,13 +1111,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String groupJoinAddTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceを$_temp0に追加';
   }
 
@@ -1072,25 +1129,31 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String groupJoinNotNowTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceを$_temp0に追加しない';
   }
 
   @override
   String groupRemoveAsk(String asker, String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$askerが、$deviceを$_temp0から削除しようとしています';
   }
 
@@ -1103,13 +1166,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String groupRemoveTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceを$_temp0から削除';
   }
 
@@ -1118,13 +1184,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String groupKeepTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceと$_temp0のペアリングを残す';
   }
 
@@ -1159,13 +1228,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String deviceForgetHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0でのみペアリングを解除';
   }
 
@@ -1188,13 +1260,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorIsolated(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return 'この Wi-Fi はデバイス同士を分離しているため、$_temp0から$deviceに接続できません。カフェ、ホテル、ゲスト用の Wi-Fi でよくあります。両方を自宅の Wi-Fi か、スマートフォンのインターネット共有に接続してください。';
   }
 
@@ -1204,37 +1279,46 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorNothingWrong(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0に問題は見つかりませんでした。$deviceで Ferret を開いてください。';
   }
 
   @override
   String doctorNetworkIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0のネットワークを確認しています。';
   }
 
   @override
   String doctorNetworkAllGood(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0に問題は見つかりませんでした。同じ Wi-Fi に接続した、もう一方のデバイスで Ferret を開いてください。';
   }
 
@@ -1292,10 +1376,13 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String settingsLanguageNote(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'メニュー、メニューバーのアイコン、通知は、次に Ferret を起動したときに切り替わります。',
-      'other': 'メニュー、トレイのアイコン、通知は、次に Ferret を起動したときに切り替わります。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'メニュー、メニューバーのアイコン、通知は、次に Ferret を起動したときに切り替わります。',
+        'other': 'メニュー、トレイのアイコン、通知は、次に Ferret を起動したときに切り替わります。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1485,13 +1572,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String devicesStaleConfirm(String names, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$namesを$_temp0から削除しますか？';
   }
 
@@ -1507,25 +1597,31 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String deviceRenameTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0での名前';
   }
 
   @override
   String deviceRenameBody(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return 'この名前は$_temp0でのみ使われます。$device自身の名前は変わりません。';
   }
 
@@ -1643,10 +1739,13 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String footerKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPadOS',
-      'other': 'iOS',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPadOS',
+        'other': 'iOS',
+      },
+    );
     return '同期するには Ferret を開いたままにしてください。開いていないと、$_temp0が同期を一時停止します。';
   }
 
@@ -1848,10 +1947,13 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String settingsStartAtLoginBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'メニューバーで開くため、必要になる前にデバイスが接続されます。',
-      'other': 'トレイで開始するため、必要になる前にデバイスが接続されます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'メニューバーで開くため、必要になる前にデバイスが接続されます。',
+        'other': 'トレイで開始するため、必要になる前にデバイスが接続されます。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1895,13 +1997,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String accessIntro(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0に届くのは、ここでオンにしたものだけで、ネットワーク内で直接つながります。オフにすると、両方のデバイスですぐに止まります。';
   }
 
@@ -1967,11 +2072,14 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String menubarTipControlled(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0を操作中';
   }
 
@@ -1993,37 +2101,46 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String updateThereBody(String name, String version, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$nameの Ferret は古いバージョン($version)のため、$_temp0とはもう通信できません。インストールした場所からアップデートして、一度開いてください。自動でもう一度つながります。';
   }
 
   @override
   String updateHereTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0の Ferret をアップデート';
   }
 
   @override
   String updateHereBody(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$nameの Ferret のほうが新しいバージョンのため、$_temp0はまだ通信できません。ここで Ferret をアップデートすると、自動でもう一度つながります。';
   }
 
@@ -2073,25 +2190,31 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String doctorHotspot(String phone, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '共有できる Wi-Fi がありませんか？ $phoneのインターネット共有をオンにして、$_temp0から接続してください。Ferret はそれでも動作し、デバイス間でやりとりするデータにモバイルデータ通信は使われません。';
   }
 
   @override
   String doctorHotspotAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'もう一方のデバイス',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'もう一方のデバイス',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '共有できる Wi-Fi がありませんか？ スマートフォンのインターネット共有をオンにして、$_temp0から接続してください。Ferret はそれでも動作し、デバイス間でやりとりするデータにモバイルデータ通信は使われません。';
   }
 
@@ -2116,13 +2239,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String webcamSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '1. $deviceを、USB ケーブルで$_temp0につなぐ。\n2. $deviceで画面の上から下に引き下げて、USB の通知をタップする。\n3.「Web カメラ」を選ぶ。\n4. ビデオアプリで、カメラとしてスマートフォンを選ぶ。';
   }
 
@@ -2215,13 +2341,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String vpnPrivacy(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceに VPN のアドレスを求めます。$_temp0自身のアドレスは、このスイッチをオンにしたデバイスにのみ渡されます。';
   }
 
@@ -2358,12 +2487,15 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String bootFailedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'linux': 'このパソコン',
-      'other': 'このデバイス',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'linux': 'このパソコン',
+        'other': 'このデバイス',
+      },
+    );
     return '準備中に問題が発生しました。もう一度お試しください。何度も起きる場合は、$_temp0を再起動してください。';
   }
 
@@ -2372,13 +2504,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String movedTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0は新しいデバイスになりました';
   }
 
@@ -2410,13 +2545,32 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String promptSameName(String here, String name) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'phone': 'このスマートフォン',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'phone': 'このスマートフォン',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0も「$name」という名前です。区別できるよう、名前を変更してください。';
   }
+
+  @override
+  String get activityClear => '消去';
+
+  @override
+  String get activityUndo => '取り消す';
+
+  @override
+  String get activityClearHint => '終わったものをすべて消します。通話中や転送中のものは残ります。';
+
+  @override
+  String get settingsActivityShow => 'アクティビティを表示';
+
+  @override
+  String get settingsActivityShowBody =>
+      'デバイスで最近あったことを、デバイスの下に表示します。オフにすると、転送など進行中のものだけが表示されます。';
 }

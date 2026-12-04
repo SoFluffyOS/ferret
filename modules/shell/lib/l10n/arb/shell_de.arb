@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret läuft hier in WSL. Das Netzwerk von WSL verhindert, dass deine Geräte einander finden, auch wenn sonst alles richtig aussieht. Kopple vom anderen Gerät aus oder schalte in WSL das gespiegelte Netzwerk („Mirrored“) ein.",
   "deviceAttentionReason": "Verbunden · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Dieser Mac} windows{Dieser PC} phone{Dieses Telefon} tablet{Dieses Tablet} other{Dieser Computer}} heißt auch {name}. Wähle einen anderen Namen, damit du die beiden auseinanderhältst."
+  "promptSameName": "{here, select, mac{Dieser Mac} windows{Dieser PC} phone{Dieses Telefon} tablet{Dieses Tablet} other{Dieser Computer}} heißt auch {name}. Wähle einen anderen Namen, damit du die beiden auseinanderhältst.",
+  "activityClear": "Leeren",
+  "activityUndo": "Widerrufen",
+  "activityClearHint": "Entfernt alles, was vorbei ist. Laufende Anrufe und Übertragungen bleiben.",
+  "settingsActivityShow": "Aktivität zeigen",
+  "settingsActivityShowBody": "Was zuletzt mit deinen Geräten passiert ist, unter ihnen. Aus zeigt nur, was gerade läuft, etwa eine Übertragung."
 }

@@ -464,43 +464,46 @@ class _ShelfBoxFrameState extends State<ShelfBoxFrame>
     final gap = Spacing.d4;
     final row = Listener(
       onPointerSignal: _scrollSideways,
-      child: SingleChildScrollView(
+      child: ScrollEdgeFade(
         controller: _scroll,
-        scrollDirection: .horizontal,
-        padding: EdgeInsets.fromLTRB(
-          ShelfBoxFrame.inset,
-          0,
-          ShelfBoxFrame.inset,
-          ShelfBoxFrame.inset,
-        ),
-        child: Row(
-          crossAxisAlignment: .start,
-          children: [
-            ShelfTile(
-              key: const ValueKey('shelf-all'),
-              thumb: _StackThumb(count: items.length),
-              label: l10n.allTile(items.length),
-              tooltip: l10n.dragAll(items.length),
-              labelStyle: TextStyle(color: palette.link, fontWeight: .w600),
-              onTap: () {
-                _byPointer = true;
-                _focus.requestFocus();
-                viewModel.selectAll();
-              },
-              onDragStart: () => unawaited(viewModel.drag(viewId, items)),
-            ),
-            for (final item in items) ...[
-              SizedBox(width: gap),
-              _tile(
-                context,
-                viewModel,
-                item,
-                viewId: viewId,
-                isSelected: selected.contains(item.id),
-                isFresh: fresh.contains(item.id),
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: .horizontal,
+          padding: EdgeInsets.fromLTRB(
+            ShelfBoxFrame.inset,
+            0,
+            ShelfBoxFrame.inset,
+            ShelfBoxFrame.inset,
+          ),
+          child: Row(
+            crossAxisAlignment: .start,
+            children: [
+              ShelfTile(
+                key: const ValueKey('shelf-all'),
+                thumb: _StackThumb(count: items.length),
+                label: l10n.allTile(items.length),
+                tooltip: l10n.dragAll(items.length),
+                labelStyle: TextStyle(color: palette.link, fontWeight: .w600),
+                onTap: () {
+                  _byPointer = true;
+                  _focus.requestFocus();
+                  viewModel.selectAll();
+                },
+                onDragStart: () => unawaited(viewModel.drag(viewId, items)),
               ),
+              for (final item in items) ...[
+                SizedBox(width: gap),
+                _tile(
+                  context,
+                  viewModel,
+                  item,
+                  viewId: viewId,
+                  isSelected: selected.contains(item.id),
+                  isFresh: fresh.contains(item.id),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

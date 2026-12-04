@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret burada WSL içinde çalışıyor. WSL’in ağı, geri kalan her şey yolunda görünse bile cihazlarının birbirini bulmasını engeller. Diğer cihazından eşleştir ya da WSL’de yansıtılmış ağı aç.",
   "deviceAttentionReason": "Bağlı · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Bu Mac’in} windows{Bu bilgisayarın} phone{Bu telefonun} tablet{Bu tabletin} other{Bu bilgisayarın}} adı da {name}. Ayırt etmek için yeniden adlandır."
+  "promptSameName": "{here, select, mac{Bu Mac’in} windows{Bu bilgisayarın} phone{Bu telefonun} tablet{Bu tabletin} other{Bu bilgisayarın}} adı da {name}. Ayırt etmek için yeniden adlandır.",
+  "activityClear": "Temizle",
+  "activityUndo": "Geri al",
+  "activityClearHint": "Biten her şeyi kaldırır. Süren aramalar ve aktarımlar kalır.",
+  "settingsActivityShow": "Etkinliği göster",
+  "settingsActivityShowBody": "Cihazlarınla son olanlar, onların altında. Kapalıyken yalnızca şu an süren şeyler görünür, örneğin bir aktarım."
 }

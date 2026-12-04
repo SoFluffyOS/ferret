@@ -1,4 +1,5 @@
 export 'package:shell/services/active_navigator_key.dart';
+export 'package:shell/services/activity_clears.dart';
 export 'package:shell/services/activity_feed.dart';
 export 'package:shell/services/app_quit.dart';
 export 'package:shell/services/app_views.dart';

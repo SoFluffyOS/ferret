@@ -537,5 +537,10 @@
 "doctorWsl": "Ferret draait hier in WSL. Het netwerk van WSL zorgt dat je apparaten elkaar niet vinden, ook als verder alles goed lijkt. Koppel vanaf je andere apparaat, of zet gespiegeld netwerken (mirrored networking) in WSL aan.",
 "deviceAttentionReason": "Verbonden · {feature}: {reason}",
 "deviceWithKind": "{name} · {kind}",
-"promptSameName": "{here, select, mac{Deze Mac} windows{Deze pc} phone{Deze telefoon} tablet{Deze tablet} other{Deze computer}} heet ook {name}. Geef het een andere naam om ze uit elkaar te houden."
+"promptSameName": "{here, select, mac{Deze Mac} windows{Deze pc} phone{Deze telefoon} tablet{Deze tablet} other{Deze computer}} heet ook {name}. Geef het een andere naam om ze uit elkaar te houden.",
+"activityClear": "Wissen",
+"activityUndo": "Ongedaan maken",
+"activityClearHint": "Haalt alles weg wat voorbij is. Lopende gesprekken en overdrachten blijven staan.",
+"settingsActivityShow": "Activiteit tonen",
+"settingsActivityShowBody": "Wat er onlangs met je apparaten gebeurde, eronder. Uit toont alleen wat nu bezig is, zoals een overdracht."
 }

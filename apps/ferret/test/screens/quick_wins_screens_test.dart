@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clipboard/clipboard.dart';
 import 'package:feature_kit/feature_kit.dart';
@@ -154,6 +155,10 @@ Future<void> _recentClips(
       session,
       _clip(9, 'hunter2', phoneId, sensitive: true),
     );
+    final photo = File(
+      '../ferret_docs/web/images/social-landing.png',
+    ).readAsBytesSync();
+    await clipboard.feature.onEnvelope(session, _imageClip(10, photo, phoneId));
   });
   final home = tester.element(find.byType(HomePage));
   clipboard.appActions(home, rig.featureContext).single.onPressed?.call();
@@ -318,6 +323,27 @@ final _screens = <String, _Script>{
     );
   },
 };
+
+Envelope _imageClip(int index, List<int> png, String from) {
+  final push = ClipPush(
+    item: ClipItem(
+      id: 'clip-$index',
+      kind: .CLIP_KIND_IMAGE,
+      image: png,
+      imageMime: 'image/png',
+      sourceDeviceId: from,
+      createdAtMs: Int64(DateTime.now().millisecondsSinceEpoch),
+    ),
+    expiresInMs: Int64(120000),
+  );
+
+  return Envelope(
+    id: Int64(index + 1),
+    feature: ClipboardFeature.featureId,
+    type: push.payloadType,
+    payload: push.toPayload(),
+  );
+}
 
 Envelope _clip(int index, String text, String from, {bool sensitive = false}) {
   final push = ClipPush(

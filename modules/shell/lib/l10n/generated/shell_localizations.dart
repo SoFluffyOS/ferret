@@ -3350,6 +3350,36 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'{here, select, mac{This Mac} windows{This PC} phone{This phone} tablet{This tablet} other{This computer}} is called {name} too. Rename it to tell them apart.'**
   String promptSameName(String here, String name);
+
+  /// Button on the Activity page that takes away every line that is over
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get activityClear;
+
+  /// Takes the place of Clear for a few seconds, to bring the cleared lines back
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get activityUndo;
+
+  /// Tooltip of Clear on the Activity page
+  ///
+  /// In en, this message translates to:
+  /// **'Takes away everything that\'s over. Calls and transfers in progress stay.'**
+  String get activityClearHint;
+
+  /// Settings switch: whether the Activity section shows past lines below the devices
+  ///
+  /// In en, this message translates to:
+  /// **'Show Activity'**
+  String get settingsActivityShow;
+
+  /// Explains the Show Activity switch
+  ///
+  /// In en, this message translates to:
+  /// **'What happened lately with your devices, under them. Off, only what\'s going on now shows, such as a transfer.'**
+  String get settingsActivityShowBody;
 }
 
 class _ShellLocalizationsDelegate

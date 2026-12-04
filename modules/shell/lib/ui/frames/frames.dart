@@ -1,5 +1,6 @@
 export 'package:shell/ui/frames/activity_frame.dart';
 export 'package:shell/ui/frames/activity_pane_frame.dart';
+export 'package:shell/ui/frames/activity_settings.dart';
 export 'package:shell/ui/frames/app_views_frame.dart';
 export 'package:shell/ui/frames/background_settings.dart';
 export 'package:shell/ui/frames/battery_settings.dart';

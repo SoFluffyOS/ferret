@@ -1,6 +1,7 @@
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/l10n/l10n.dart';
+import 'package:shell/services/activity_clears.dart';
 import 'package:shell/services/group_request_items.dart';
 import 'package:shell/services/private_previews.dart';
 
@@ -17,6 +18,8 @@ class ActivityFeed {
   /// Asks each of [features] what it did, adds what the person's other
   /// devices ask of this one, and sorts the answers. Private
   /// lines from a device whose previews are off here show their cover.
+  /// Lines the person took away stay away ([ActivityClears]), and every
+  /// line that is over can be taken away, also one its feature keeps.
   factory ActivityFeed.gather(
     BuildContext context,
     List<FeatureUi> features,
@@ -24,16 +27,32 @@ class ActivityFeed {
   ) {
     final previews = PrivatePreviews(featureContext.engine.settings);
     final hidden = context.shellL10n.privateCoverDetail(ThisComputer.here);
+    final clears = ActivityClears.of(featureContext);
+    ActivityItem shown(FeatureUi feature, ActivityItem item) {
+      final covered = switch (item.private) {
+        final private? when !previews.showsFrom(private.deviceId) =>
+          item.covered(hidden),
+        _ => item,
+      };
+      final isOver = !item.pinned && !item.needsYou;
+      late final ActivityItem line;
+      line = ActivityClears.named(
+        feature.featureId,
+        switch (isOver && covered.onDismiss == null) {
+          true => covered.withDismiss(() => clears.dismiss(line)),
+          false => covered,
+        },
+      );
+
+      return line;
+    }
 
     return ActivityFeed.of([
       ...GroupRequestItems.of(context, featureContext.engine),
       for (final feature in features)
         for (final item in feature.activity(context, featureContext))
-          switch (item.private) {
-            final private? when !previews.showsFrom(private.deviceId) =>
-              item.covered(hidden),
-            _ => item,
-          },
+          if (shown(feature, item) case final line when !clears.hides(line))
+            line,
     ]);
   }
 
