@@ -600,7 +600,11 @@ class ControlHost {
         if (!isLate || !_isMotion(action)) action,
     ];
     if (_stuck != null) {
-      _waitingReleases.addAll(wanted.where(_isRelease));
+      for (final action in wanted) {
+        if (_releaseOf(action) case final release?) {
+          _waitingReleases.add(release);
+        }
+      }
       _stallTimer ??= Timer(injectTimeout, () => _onStall(deviceId));
       return;
     }
@@ -676,6 +680,32 @@ class ControlHost {
 
   static bool _isMotion(InputAction action) =>
       action is MoveAction || action is ScrollAction;
+
+  /// What of [action] still goes out once a stuck call returns: releases
+  /// only. A modifier snapshot keeps just the modifiers it lets go of, so
+  /// Control stays held neither when Control+Shift becomes Shift, nor when
+  /// a new modifier came in the same snapshot.
+  InputAction? _releaseOf(InputAction action) {
+    if (action is! ModifiersAction) {
+      return switch (_isRelease(action)) {
+        true => action,
+        false => null,
+      };
+    }
+
+    var before = _held.modifiers;
+    for (final waiting in _waitingReleases) {
+      if (waiting case ModifiersAction(:final held)) {
+        before = held;
+      }
+    }
+    final kept = before.intersection(action.held);
+    if (kept.length == before.length) {
+      return null;
+    }
+
+    return ModifiersAction(kept);
+  }
 
   static bool _isRelease(InputAction action) => switch (action) {
     ButtonAction(pressed: false) || KeyAction(pressed: false) => true,

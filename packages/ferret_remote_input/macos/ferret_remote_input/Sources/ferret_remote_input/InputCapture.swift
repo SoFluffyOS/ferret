@@ -27,6 +27,10 @@ final class InputCapture {
   private var frozenAt: CGPoint?
   private var warpedAt: TimeInterval = 0
 
+  /// The motion event right after a warp can carry the warp's own jump in
+  /// its deltas, which would reach the other screen as a move back.
+  private var skipsNextMotion = false
+
   /// At most one warp back in this long, whatever the mouse does.
   private static let warpGap: TimeInterval = 0.05
 
@@ -113,6 +117,7 @@ final class InputCapture {
     generation += 1
     frozenAt = CGEvent(source: nil)?.location
     warpedAt = 0
+    skipsNextMotion = false
     sessionSource?.localEventsSuppressionInterval = 0
     hold()
 
@@ -177,6 +182,7 @@ final class InputCapture {
 
     warpedAt = now
     CGWarpMouseCursorPosition(frozenAt)
+    skipsNextMotion = true
     // Attaching right after a warp also ends its hold-back, as SDL does.
     CGAssociateMouseAndMouseCursorPosition(1)
     hold()
@@ -202,8 +208,12 @@ final class InputCapture {
     case .flagsChanged:
       queue(.modifiers, modifiers: Self.bits(of: event.flags))
     case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
-      moveX += event.getDoubleValueField(.mouseEventDeltaX)
-      moveY += event.getDoubleValueField(.mouseEventDeltaY)
+      if skipsNextMotion {
+        skipsNextMotion = false
+      } else {
+        moveX += event.getDoubleValueField(.mouseEventDeltaX)
+        moveY += event.getDoubleValueField(.mouseEventDeltaY)
+      }
       pin(event)
     case .leftMouseDown, .leftMouseUp:
       queue(.button, code: 0, pressed: type == .leftMouseDown)

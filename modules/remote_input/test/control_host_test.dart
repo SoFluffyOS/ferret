@@ -438,6 +438,46 @@ void main() {
       });
     });
 
+    test('a modifier let go meanwhile is let go, a new one is not', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.control, .shift}),
+          ]),
+        );
+        async.flushMicrotasks();
+
+        final hang = injector.hang = Completer<void>();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        elapse(async, const Duration(milliseconds: 1600));
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.shift}),
+          ]),
+        );
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.shift, .alt}),
+          ]),
+        );
+        async.flushMicrotasks();
+
+        injector.hang = null;
+        hang.complete();
+        async.flushMicrotasks();
+
+        expect(injector.injected.last, const ModifiersAction({.shift}));
+        expect(
+          injector.injected.whereType<ModifiersAction>(),
+          hasLength(2),
+        );
+      });
+    });
+
     test('staying stuck ends control and tells the controller', () {
       fakeAsync((async) {
         startControl(async);
