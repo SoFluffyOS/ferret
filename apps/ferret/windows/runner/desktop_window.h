@@ -11,9 +11,11 @@
 #include <string>
 #include <vector>
 
-// A later launch posts this registered message to the running Ferret's
-// window, which shows itself, so no second Ferret starts (main.cpp).
+// A later launch sends this registered message to the running Ferret's
+// window, which shows itself when wparam is non-zero and answers
+// kShowRunningAnswer, so no second Ferret starts (main.cpp).
 constexpr wchar_t kShowRunningMessage[] = L"io.sofluffy.ferret.show";
+constexpr LRESULT kShowRunningAnswer = 0x46455252;
 
 // The window's side of the io.sofluffy.ferret/desktop channel: the tray
 // icon and its menu, hiding to the tray on close while the icon exists,

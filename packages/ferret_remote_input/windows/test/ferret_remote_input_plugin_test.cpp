@@ -83,16 +83,28 @@ TEST(InputBuilder, EveryInputCarriesFerretsSignature) {
     std::vector<INPUT> built = builder.Build(event);
     inputs.insert(inputs.end(), built.begin(), built.end());
   }
-  std::vector<INPUT> releases = builder.ReleaseAll();
-  inputs.insert(inputs.end(), releases.begin(), releases.end());
-
-  ASSERT_EQ(inputs.size(), 10u);
+  ASSERT_EQ(inputs.size(), 8u);
   for (const INPUT& input : inputs) {
     if (input.type == INPUT_MOUSE) {
       EXPECT_EQ(input.mi.dwExtraInfo, kInjectedInputSignature);
     } else {
       EXPECT_EQ(input.ki.dwExtraInfo, kInjectedInputSignature);
     }
+  }
+
+  // Letting go of what is held because control ended is told apart, so a
+  // window doesn't take it for a click.
+  std::vector<INPUT> releases = builder.ReleaseAll();
+  ASSERT_EQ(releases.size(), 2u);
+  for (const INPUT& input : releases) {
+    if (input.type == INPUT_MOUSE) {
+      EXPECT_EQ(input.mi.dwExtraInfo, kInjectedReleaseSignature);
+    } else {
+      EXPECT_EQ(input.ki.dwExtraInfo, kInjectedReleaseSignature);
+    }
+    EXPECT_TRUE(IsInjectedInput(static_cast<LPARAM>(
+        input.type == INPUT_MOUSE ? input.mi.dwExtraInfo
+                                  : input.ki.dwExtraInfo)));
   }
 }
 

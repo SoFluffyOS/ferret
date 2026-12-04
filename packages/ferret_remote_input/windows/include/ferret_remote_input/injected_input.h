@@ -13,8 +13,19 @@ namespace ferret_remote_input {
 // that only the blocked thread could send.
 constexpr ULONG_PTR kInjectedInputSignature = 0x46455252;  // "FERR"
 
+// The dwExtraInfo of the button and key releases sent when held input is
+// let go because control ended, not because the person let go. A window
+// treats such a button-up as a cancel: a caption button it held must not
+// close, minimize or maximize the window.
+constexpr ULONG_PTR kInjectedReleaseSignature = 0x46455253;  // "FERS"
+
+inline bool IsInjectedRelease(LPARAM extra_info) {
+  return static_cast<ULONG_PTR>(extra_info) == kInjectedReleaseSignature;
+}
+
 inline bool IsInjectedInput(LPARAM extra_info) {
-  return static_cast<ULONG_PTR>(extra_info) == kInjectedInputSignature;
+  return static_cast<ULONG_PTR>(extra_info) == kInjectedInputSignature ||
+         IsInjectedRelease(extra_info);
 }
 
 }  // namespace ferret_remote_input

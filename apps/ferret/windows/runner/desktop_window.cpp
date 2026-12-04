@@ -135,8 +135,10 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
   }
 
   if (show_running_ != 0 && message == show_running_) {
-    Show();
-    return 0;
+    if (wparam != 0) {
+      Show();
+    }
+    return kShowRunningAnswer;
   }
 
   if (message == taskbar_created_ && tray_added_) {
@@ -244,7 +246,8 @@ std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
     default:
       return std::nullopt;
   }
-  if (!ferret_remote_input::IsInjectedInput(::GetMessageExtraInfo())) {
+  LPARAM extra_info = ::GetMessageExtraInfo();
+  if (!ferret_remote_input::IsInjectedInput(extra_info)) {
     return std::nullopt;
   }
 
@@ -266,7 +269,9 @@ std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
       if (!IsCaptionButton(wparam)) {
         return std::nullopt;
       }
-      if (wparam != pressed) {
+      // Let go because control ended, not by the person: no click.
+      if (ferret_remote_input::IsInjectedRelease(extra_info) ||
+          wparam != pressed) {
         return 0;
       }
       WPARAM command = SC_CLOSE;

@@ -10,20 +10,28 @@ namespace {
 constexpr wchar_t kWindowTitle[] = L"Ferret";
 
 // Asks the running Ferret, even one hidden in the tray, to show its window
-// (or only checks it is there when |show| is false). Natively, so it works
-// while that Ferret's Dart is busy. False when its window isn't up yet or
-// won't take the message: this launch then asks through Dart instead.
+// (only to answer when |show| is false). True only once it answered, so
+// this launch never ends with nothing on screen; otherwise it asks through
+// Dart instead. Only Ferret's runner
+// gives kShowRunningAnswer, which also tells it from another window with
+// the same class and title. A sent message is delivered inside any
+// GetMessage or PeekMessage call on the receiving thread, whatever its
+// filter, so the answer comes even while that thread sits in a modal loop.
 bool WakeRunning(bool show) {
   // Win32Window's class name (win32_window.cpp).
   HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kWindowTitle);
   if (window == nullptr) {
     return false;
   }
-  if (!show) {
-    return true;
-  }
   UINT message = ::RegisterWindowMessageW(kShowRunningMessage);
-  return message != 0 && ::PostMessageW(window, message, 0, 0) != FALSE;
+  if (message == 0) {
+    return false;
+  }
+  DWORD_PTR answer = 0;
+  LRESULT sent = ::SendMessageTimeoutW(window, message, show ? 1 : 0, 0,
+                                       SMTO_BLOCK | SMTO_ABORTIFHUNG, 2000,
+                                       &answer);
+  return sent != 0 && static_cast<LRESULT>(answer) == kShowRunningAnswer;
 }
 
 }  // namespace

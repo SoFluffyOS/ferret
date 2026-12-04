@@ -135,6 +135,13 @@ std::vector<INPUT> InputBuilder::ReleaseAll() {
   }
   held_buttons_.clear();
   held_keys_.clear();
+  for (INPUT& input : inputs) {
+    if (input.type == INPUT_MOUSE) {
+      input.mi.dwExtraInfo = kInjectedReleaseSignature;
+    } else if (input.type == INPUT_KEYBOARD) {
+      input.ki.dwExtraInfo = kInjectedReleaseSignature;
+    }
+  }
   return inputs;
 }
 
