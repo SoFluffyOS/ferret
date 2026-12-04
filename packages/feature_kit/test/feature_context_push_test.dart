@@ -66,19 +66,20 @@ void main() {
     expect(find.text('Clips'), findsNothing);
   }, variant: _mac);
 
-  testWidgets('it comes back to the front from under other pages', (
+  testWidgets('a page above it, such as pairing, stays open', (
     tester,
   ) async {
     await pumpApp(tester);
 
     unawaited(feature.push<void>(_page('Clips'), name: 'clips'));
     await tester.pumpAndSettle();
-    unawaited(feature.push<void>(_page('Detail')));
+    unawaited(feature.push<void>(_page('Compare the code')));
     await tester.pumpAndSettle();
     unawaited(feature.push<void>(_page('Clips'), name: 'clips'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail'), findsNothing);
+    expect(find.text('Compare the code'), findsOneWidget);
+    await back(tester);
     expect(find.text('Clips'), findsOneWidget);
     await back(tester);
     expect(find.text('Home'), findsOneWidget);

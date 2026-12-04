@@ -94,10 +94,9 @@ class FeatureContext {
 
   /// Opens [page] on top of the app, such as a file picker result or a
   /// conversation. A page with a [name] opens once per window: asked for
-  /// again, such as with a keyboard shortcut, the open one comes back to
-  /// the front instead of another stacking on it, and this returns null.
-  /// Pages above it close; a dialog above it stays, since closing one could
-  /// drop a choice that still matters, such as cancelling a restart.
+  /// again, such as with a keyboard shortcut, nothing new opens and this
+  /// returns null. Nothing closes either: what was opened on top of it, a
+  /// pairing code to compare or a restart to cancel, may still matter.
   Future<T?> push<T>(Widget page, {String? name}) async {
     final navigator = navigatorKey.currentState;
     if (navigator == null) {
@@ -109,15 +108,10 @@ class FeatureContext {
     }
 
     final open = (navigator, name);
-    if (_namedOpen.contains(open)) {
-      navigator.popUntil(
-        (route) =>
-            route.settings.name == name || route.isFirst || route is PopupRoute,
-      );
+    if (!_namedOpen.add(open)) {
       return null;
     }
 
-    _namedOpen.add(open);
     try {
       return await navigator.push(
         ferretRoute<T>(page, settings: RouteSettings(name: name)),
