@@ -12,18 +12,25 @@ class NativeInjector implements InputInjector {
   NativeInjector.macos({RemoteInputHostApi? api})
     : _api = api ?? RemoteInputHostApi(),
       _backend = .quartz,
-      _chords = null;
+      _chords = null,
+      _releasesNatively = false;
 
   NativeInjector.windows({RemoteInputHostApi? api})
     : _api = api ?? RemoteInputHostApi(),
       _backend = .sendInput,
-      _chords = KeyChords(WindowsKeyCodes.modifiers);
+      _chords = KeyChords(WindowsKeyCodes.modifiers),
+      _releasesNatively = true;
 
   final RemoteInputHostApi _api;
   final InjectorBackend _backend;
 
   /// Windows presses modifier keys itself; macOS sets them as event flags.
   final KeyChords? _chords;
+
+  /// Windows: the plugin tracks every key and button it pressed and lets
+  /// go of them itself, tagged so a window doesn't take the release for a
+  /// click (a caption button pressed from the other device stays unclicked).
+  final bool _releasesNatively;
   final HeldInput _held = HeldInput();
 
   /// macOS: the modifier keys held on their own, set as flags natively.
@@ -77,6 +84,12 @@ class NativeInjector implements InputInjector {
   @override
   Future<void> releaseAll() async {
     final releases = _held.releaseAll();
+    if (_releasesNatively) {
+      _chords?.reset();
+      await _api.releaseAll();
+      return;
+    }
+
     final events = [
       for (final release in releases)
         ..._eventsOf(release, switch (release) {
