@@ -171,6 +171,7 @@ class ClipboardFeatureUi extends FeatureUi {
   ];
 
   Future<void> _openRecentClips(FeatureContext feature) => feature.push<void>(
+    name: 'clipboard.recent',
     ChangeNotifierProvider.value(
       value: viewModel,
       child: RecentClipsPage(
