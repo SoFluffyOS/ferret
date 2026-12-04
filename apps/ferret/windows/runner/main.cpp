@@ -9,15 +9,14 @@ namespace {
 
 constexpr wchar_t kWindowTitle[] = L"Ferret";
 
-// Asks the running Ferret, even one hidden in the tray, to show its window
-// (only to answer when |show| is false). True only once it answered, so
-// this launch never ends with nothing on screen; otherwise it asks through
-// Dart instead. Only Ferret's runner
+// Asks the running Ferret, even one hidden in the tray, to show its window.
+// True only once it answered, so this launch never ends with nothing on
+// screen; otherwise it asks through Dart instead. Only Ferret's runner
 // gives kShowRunningAnswer, which also tells it from another window with
 // the same class and title. A sent message is delivered inside any
 // GetMessage or PeekMessage call on the receiving thread, whatever its
 // filter, so the answer comes even while that thread sits in a modal loop.
-bool WakeRunning(bool show) {
+bool WakeRunning() {
   // Win32Window's class name (win32_window.cpp).
   HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", kWindowTitle);
   if (window == nullptr) {
@@ -28,7 +27,7 @@ bool WakeRunning(bool show) {
     return false;
   }
   DWORD_PTR answer = 0;
-  LRESULT sent = ::SendMessageTimeoutW(window, message, show ? 1 : 0, 0,
+  LRESULT sent = ::SendMessageTimeoutW(window, message, 1, 0,
                                        SMTO_BLOCK | SMTO_ABORTIFHUNG, 2000,
                                        &answer);
   return sent != 0 && static_cast<LRESULT>(answer) == kShowRunningAnswer;
@@ -73,7 +72,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // ends here rather than start a second engine with the same identity.
   bool sends_files =
       !command_line_arguments.empty() && command_line_arguments[0] == "send";
-  if (already_running && !sends_files && WakeRunning(!started_hidden)) {
+  // A --hidden launch (autostart) while Ferret already runs has nothing to
+  // show and nothing to start.
+  if (already_running && !sends_files && (started_hidden || WakeRunning())) {
     ::CloseHandle(running);
     ::CoUninitialize();
     return EXIT_SUCCESS;
