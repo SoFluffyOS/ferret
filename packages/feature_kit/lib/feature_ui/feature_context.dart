@@ -96,6 +96,8 @@ class FeatureContext {
   /// conversation. A page with a [name] opens once per window: asked for
   /// again, such as with a keyboard shortcut, the open one comes back to
   /// the front instead of another stacking on it, and this returns null.
+  /// Pages above it close; a dialog above it stays, since closing one could
+  /// drop a choice that still matters, such as cancelling a restart.
   Future<T?> push<T>(Widget page, {String? name}) async {
     final navigator = navigatorKey.currentState;
     if (navigator == null) {
@@ -109,7 +111,8 @@ class FeatureContext {
     final open = (navigator, name);
     if (_namedOpen.contains(open)) {
       navigator.popUntil(
-        (route) => route.settings.name == name || route.isFirst,
+        (route) =>
+            route.settings.name == name || route.isFirst || route is PopupRoute,
       );
       return null;
     }

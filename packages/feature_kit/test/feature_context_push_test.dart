@@ -84,6 +84,26 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   }, variant: _mac);
 
+  testWidgets('a dialog above it stays open', (tester) async {
+    await pumpApp(tester);
+
+    unawaited(feature.push<void>(_page('Clips'), name: 'clips'));
+    await tester.pumpAndSettle();
+    unawaited(
+      showGeneralDialog<void>(
+        context: navigatorKey.currentContext!,
+        pageBuilder: (_, _, _) => _page('Cancel restart?'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(feature.push<void>(_page('Clips'), name: 'clips'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancel restart?'), findsOneWidget);
+    await back(tester);
+    expect(find.text('Clips'), findsOneWidget);
+  }, variant: _mac);
+
   testWidgets('once closed, it opens again', (tester) async {
     await pumpApp(tester);
 
