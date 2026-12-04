@@ -10,6 +10,9 @@
 ### Changed
 
 - 🔍 **Search again** in the device list is full width, like the other buttons.
+- 🧹 **Take Activity lines away**: every line that's over has a ✕, copied clips and texts too. **Clear** on the Activity page takes them all away and can be undone for a moment; calls and transfers going on stay. **Settings → This device → Show Activity** keeps only what's going on now under your devices.
+- 🖼️ **Pictures in Recent clips**: a copied picture shows itself, not just a picture icon.
+- 🪟 **Clearer device rows on a Mac**: in the menu bar popover, a device shows that it opens in Ferret's window. The shelf fades where it scrolls on, so you can tell there's more.
 
 ### Fixed
 
