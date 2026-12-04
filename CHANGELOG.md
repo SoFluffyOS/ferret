@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- 📋 **Recent clips opens once**: pressing its keyboard shortcut again brings the open page back instead of stacking another one, so one Back is enough.
+- 📋 **Recent clips opens once**: pressing its keyboard shortcut again shows Ferret without stacking another Recent clips page, so one Back is enough.
 
 ## [0.4.0] - 2026-12-03
 
