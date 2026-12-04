@@ -790,7 +790,9 @@ class ControlHost {
     }
 
     printDebug('The controller went quiet; letting go of held keys');
-    unawaited(_releaseAll());
+    // In the input queue, so input arriving meanwhile can't be let go by
+    // this sweep while it still counts as held.
+    _injecting = _injecting.then((_) => _releaseAll());
   }
 
   void _answerStray(Session session) {

@@ -302,6 +302,19 @@ void main() {
       });
     });
 
+    test('an older computer gets no heartbeats', () {
+      fakeAsync((async) {
+        mac.featureVersion = 1;
+        startControl(async);
+
+        live.press(.left);
+        elapse(async, const Duration(milliseconds: 3500));
+
+        expect(heartbeats(), isEmpty);
+        live.dispose();
+      });
+    });
+
     test('nothing held sends nothing while idle', () {
       fakeAsync((async) {
         startControl(async);

@@ -53,7 +53,15 @@ class FakeInjector implements InputInjector {
   }
 
   @override
-  Future<void> releaseAll() async => releases++;
+  Future<void> releaseAll() async {
+    releases++;
+    if (releaseHang case final hang?) {
+      await hang.future;
+    }
+  }
+
+  /// While set, [releaseAll] doesn't return until it completes.
+  Completer<void>? releaseHang;
 
   @override
   Future<void> dispose() async => disposed = true;

@@ -354,8 +354,12 @@ class ControlClient implements InputSink {
     }
   }
 
+  /// Only a computer that asked for them: an older one counts every batch,
+  /// empty too, as input and would never time a held key out.
   void _scheduleHeartbeat(Session session, Duration after) {
-    if (_heartbeat != null || _held.isEmpty) {
+    if (_heartbeat != null ||
+        _held.isEmpty ||
+        _versionFor(session) < InputCodec.heartbeatVersion) {
       return;
     }
 

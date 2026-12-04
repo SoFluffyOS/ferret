@@ -494,6 +494,25 @@ void main() {
       });
     });
 
+    test('input arriving while it lets go waits, so it stays held', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(pixel, batchOf([InputCodec.key(.a, pressed: true)]));
+        async.flushMicrotasks();
+        final letGo = injector.releaseHang = Completer<void>();
+        elapse(async, const Duration(milliseconds: 3100));
+        expect(injector.releases, 1);
+
+        stuck.onBatch(pixel, batchOf([InputCodec.key(.b, pressed: true)]));
+        async.flushMicrotasks();
+        expect(injector.injected, const [KeyAction(.a, pressed: true)]);
+
+        letGo.complete();
+        async.flushMicrotasks();
+        expect(injector.injected.last, const KeyAction(.b, pressed: true));
+      });
+    });
+
     test('an older controller, which never says it is there, keeps it', () {
       fakeAsync((async) {
         startControl(async, version: 1);
