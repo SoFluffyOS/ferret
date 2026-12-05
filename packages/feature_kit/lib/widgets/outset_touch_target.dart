@@ -82,21 +82,25 @@ class RenderOutsetTouchTarget extends RenderShiftedBox {
   /// How much the touch target grew [child] on each axis.
   Size _growth = Size.zero;
 
-  /// The kit's grown target under [child], through boxes that only pass
-  /// their size on, or null when there is none (a pointer, or nothing to
-  /// press).
+  /// The kit's innermost grown target under [child], through boxes that
+  /// only pass their size on, or null when there is none (a pointer, or
+  /// nothing to press). A `Button` holds a target around its `Tappable`'s
+  /// own, and only the inner one sits around what it draws.
   RenderMinTouchSize? get _target {
+    RenderMinTouchSize? found;
     RenderObject? node = child;
     while (node != null) {
-      if (node is RenderMinTouchSize) {
-        return node;
+      switch (node) {
+        case RenderMinTouchSize():
+          found = node;
+          node = node.child;
+        case RenderProxyBoxMixin():
+          node = node.child;
+        case _:
+          return found;
       }
-      if (node is! RenderProxyBoxMixin) {
-        return null;
-      }
-      node = node.child;
     }
-    return null;
+    return found;
   }
 
   /// What the target draws, which [child] lays out around.

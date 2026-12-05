@@ -93,20 +93,18 @@ class WhatsNewCard extends StatelessWidget {
     final action = this.action;
     final hasAction = action != null;
     void close() => Navigator.of(context).pop();
-    final closeButton = GhostFill(
-      child: Button(
-        variant: switch (hasAction) {
-          true => .ghost,
-          false => .primary,
-        },
-        label: switch (hasAction) {
-          true => l10n.later,
-          false => l10n.close,
-        },
-        titleExpand: .shrink,
-        mainAxisSize: .max,
-        onPressed: close,
-      ),
+    final closeButton = Button(
+      variant: switch (hasAction) {
+        true => .ghost,
+        false => .primary,
+      },
+      label: switch (hasAction) {
+        true => l10n.later,
+        false => l10n.close,
+      },
+      titleExpand: .shrink,
+      mainAxisSize: .max,
+      onPressed: close,
     );
 
     return CallbackShortcuts(

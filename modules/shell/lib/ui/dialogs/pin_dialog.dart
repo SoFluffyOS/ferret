@@ -203,15 +203,13 @@ class _PinDialogCardState extends State<_PinDialogCard> {
           Row(
             children: [
               Expanded(
-                child: GhostFill(
-                  child: Button(
-                    variant: .ghost,
-                    tooltip: l10n.cancel,
-                    label: l10n.cancel,
-                    titleExpand: .shrink,
-                    mainAxisSize: .max,
-                    onPressed: _cancel,
-                  ),
+                child: Button(
+                  variant: .ghost,
+                  tooltip: l10n.cancel,
+                  label: l10n.cancel,
+                  titleExpand: .shrink,
+                  mainAxisSize: .max,
+                  onPressed: _cancel,
                 ),
               ),
               Spacing.h8,
