@@ -2773,4 +2773,85 @@ class ShellLocalizationsTr extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Tüm cihazların eşleştirmesi kaldırılır ve buraya gönderdikleri silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get forgotPageTitle => 'PIN’ini mi unuttun?';
+
+  @override
+  String get resetApproveBody =>
+      'Cihazlarından birinde onayladığında buradaki PIN kaldırılır. Cihazların ve Ferret’in sakladığı her şey olduğu gibi kalır.';
+
+  @override
+  String resetApproveOn(String device) {
+    return '$device üzerinde onayla';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '$device bekleniyor…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device reddetti.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device zamanında yanıt vermedi.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device bağlı değil.';
+  }
+
+  @override
+  String get resetCoolingDown => 'Tekrar istemeden önce bir dakika bekle.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret’in kilidi açıldı. Yeni bir PIN seç ya da kilidi kapalı bırakmak için iptal et.';
+
+  @override
+  String resetAskTitle(String device) {
+    return '$device üzerindeki Ferret PIN’i sıfırlansın mı?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return '$device başındaki biri oradaki Ferret PIN’ini unuttuğunu söylüyor. Yalnızca sensen onayla.';
+  }
+
+  @override
+  String get resetApprove => 'Onayla';
+
+  @override
+  String get resetDecline => 'Reddet';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '$device üzerinde Ferret’in kilidi açılsın mı?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN kaldırılır ve $device başındaki herkes orada Ferret’i açabilir.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Kilidi aç';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device, Ferret PIN’ini sıfırlamak istiyor';
+  }
+
+  @override
+  String get resetNoticeBody => 'Yanıtlamak için Ferret’i aç.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device üzerinde Ferret’in kilidi açıldı';
+  }
 }

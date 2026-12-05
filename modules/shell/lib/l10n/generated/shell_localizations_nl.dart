@@ -2777,4 +2777,86 @@ class ShellLocalizationsNl extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Alle apparaten worden ontkoppeld en wat ze hierheen hebben gestuurd, wordt gewist. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get forgotPageTitle => 'Pincode vergeten?';
+
+  @override
+  String get resetApproveBody =>
+      'Keur het goed op een van je apparaten en de pincode verdwijnt hier. Je apparaten en alles wat Ferret heeft bewaard, blijven.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Goedkeuren op $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Wachten op $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device zei nee.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device reageerde niet op tijd.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device is niet verbonden.';
+  }
+
+  @override
+  String get resetCoolingDown =>
+      'Wacht een minuut voordat je het opnieuw vraagt.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret is ontgrendeld. Kies een nieuwe pincode, of annuleer om de vergrendeling uit te laten.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Ferret-pincode op $device resetten?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'Iemand bij $device zegt de pincode van Ferret daar te zijn vergeten. Keur het alleen goed als jij het bent.';
+  }
+
+  @override
+  String get resetApprove => 'Goedkeuren';
+
+  @override
+  String get resetDecline => 'Weigeren';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'Ferret op $device ontgrendelen?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'De pincode verdwijnt en wie $device gebruikt, kan Ferret daar openen.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Ontgrendelen';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device vraagt om de Ferret-pincode te resetten';
+  }
+
+  @override
+  String get resetNoticeBody => 'Open Ferret om te antwoorden.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Ferret op $device ontgrendeld';
+  }
 }

@@ -2757,4 +2757,85 @@ class ShellLocalizationsTh extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'อุปกรณ์ทั้งหมดจะถูกเลิกจับคู่ และสิ่งที่ส่งมาที่นี่จะถูกล้าง ย้อนกลับไม่ได้';
+
+  @override
+  String get forgotPageTitle => 'ลืม PIN ใช่ไหม';
+
+  @override
+  String get resetApproveBody =>
+      'อนุมัติบนอุปกรณ์เครื่องใดเครื่องหนึ่งของคุณ แล้ว PIN ที่นี่จะถูกลบออก อุปกรณ์และทุกอย่างที่ Ferret เก็บไว้จะยังอยู่ครบ';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'อนุมัติบน $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'กำลังรอ $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device ปฏิเสธ';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device ไม่ตอบกลับภายในเวลาที่กำหนด';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device ไม่ได้เชื่อมต่ออยู่';
+  }
+
+  @override
+  String get resetCoolingDown => 'รอสักหนึ่งนาทีก่อนขออีกครั้ง';
+
+  @override
+  String get resetChooseBody =>
+      'ปลดล็อก Ferret แล้ว ตั้ง PIN ใหม่ หรือยกเลิกเพื่อปิดการล็อกไว้';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'รีเซ็ต PIN ของ Ferret บน $device ไหม';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'มีคนที่ $device บอกว่าลืม PIN ของ Ferret ในเครื่องนั้น อนุมัติเฉพาะเมื่อเป็นคุณเท่านั้น';
+  }
+
+  @override
+  String get resetApprove => 'อนุมัติ';
+
+  @override
+  String get resetDecline => 'ปฏิเสธ';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'ปลดล็อก Ferret บน $device ไหม';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN ของเครื่องนั้นจะถูกลบออก และใครก็ตามที่ใช้ $device อยู่จะเปิด Ferret ได้';
+  }
+
+  @override
+  String get resetConfirmAction => 'ปลดล็อก';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device ขอรีเซ็ต PIN ของ Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'เปิด Ferret เพื่อตอบ';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'ปลดล็อก Ferret บน $device แล้ว';
+  }
 }

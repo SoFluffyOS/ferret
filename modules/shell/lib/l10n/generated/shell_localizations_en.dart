@@ -2767,4 +2767,85 @@ class ShellLocalizationsEn extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Every device is unpaired and what they sent here is cleared. This can\'t be undone.';
+
+  @override
+  String get forgotPageTitle => 'Forgot your PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Approve on $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Waiting for $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device said no.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device didn\'t answer in time.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String get resetCoolingDown => 'Wait a minute before asking again.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Reset the Ferret PIN on $device?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'Someone at $device says they forgot Ferret\'s PIN there. Approve only if that\'s you.';
+  }
+
+  @override
+  String get resetApprove => 'Approve';
+
+  @override
+  String get resetDecline => 'Decline';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'Unlock Ferret on $device?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'Its PIN goes away, and whoever is at $device can open Ferret there.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Unlock';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device asks to reset its Ferret PIN';
+  }
+
+  @override
+  String get resetNoticeBody => 'Open Ferret to answer.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Ferret on $device unlocked';
+  }
 }

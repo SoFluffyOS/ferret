@@ -2718,4 +2718,85 @@ class ShellLocalizationsKo extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       '모든 기기의 페어링이 해제되고 그 기기들이 여기로 보낸 내용이 지워져요. 되돌릴 수 없어요.';
+
+  @override
+  String get forgotPageTitle => 'PIN을 잊었나요?';
+
+  @override
+  String get resetApproveBody =>
+      '내 기기 중 하나에서 승인하면 여기의 PIN이 해제돼요. 기기와 Ferret에 보관된 내용은 그대로 남아요.';
+
+  @override
+  String resetApproveOn(String device) {
+    return '$device에서 승인';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '$device의 응답을 기다리는 중…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device에서 거절했어요.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device에서 제시간에 응답하지 않았어요.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device에 연결되어 있지 않아요.';
+  }
+
+  @override
+  String get resetCoolingDown => '1분 후에 다시 요청하세요.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret 잠금이 해제됐어요. 새 PIN을 설정하거나, 취소해서 잠금을 끈 상태로 두세요.';
+
+  @override
+  String resetAskTitle(String device) {
+    return '$device의 Ferret PIN을 재설정할까요?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return '$device에서 누군가 Ferret PIN을 잊었다고 해요. 본인인 경우에만 승인하세요.';
+  }
+
+  @override
+  String get resetApprove => '승인';
+
+  @override
+  String get resetDecline => '거절';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '$device에서 Ferret 잠금을 해제할까요?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN이 해제되고, $device에서 누구나 Ferret을 열 수 있게 돼요.';
+  }
+
+  @override
+  String get resetConfirmAction => '잠금 해제';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device에서 Ferret PIN 재설정을 요청했어요';
+  }
+
+  @override
+  String get resetNoticeBody => 'Ferret을 열어 응답하세요.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device의 Ferret 잠금 해제됨';
+  }
 }

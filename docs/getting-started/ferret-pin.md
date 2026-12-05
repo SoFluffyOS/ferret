@@ -55,7 +55,22 @@ Ferret never stores your PIN itself. It keeps a salted PBKDF2-HMAC-SHA256 hash, 
 
 ## 🆘 Forgot your PIN?
 
-Tap **Forgot PIN?** under **Unlock**. Without the PIN, the only way back in is **Forget all devices and start over**:
+Tap **Forgot PIN?** under **Unlock**. Your phone is the key.
+
+1. Tap **Approve on Pixel 9**. Every connected phone and tablet gets a button, and computers too while Ferret there is unlocked.
+2. Your phone asks **Reset the Ferret PIN on Work PC?** Tap **Approve**, then **Unlock**.
+3. Ferret opens, with every device and all your history still there, and asks for a new PIN. Skip it and the lock stays off.
+
+That's it. Your phone shows **Ferret on Work PC unlocked**, so you know.
+
+A coworker at your desk doesn't have your phone, so they can't do this. And a few things keep it honest:
+
+- The question goes over the same encrypted connection as everything else, only to devices you paired.
+- Each question carries a fresh random code. An answer counts only for that code, from that device, within 2 minutes.
+- One question at a time. After a **Decline**, Ferret waits a minute before it asks again.
+- A phone whose own Ferret is locked keeps the question behind its lock screen.
+
+No phone around? **Forget all devices and start over** is still there, under the buttons:
 
 - every paired device is unpaired, and told so;
 - texts, notifications, clipboard history, Activity and the shelf are cleared on this computer;
@@ -63,7 +78,7 @@ Tap **Forgot PIN?** under **Unlock**. Without the PIN, the only way back in is *
 
 This computer keeps its name and settings. Pair your devices again and you're good to go!
 
-Deleting Ferret's files to get rid of the PIN doesn't work either. Ferret remembers that the lock is on, and a missing or broken PIN keeps it locked until you start over.
+Deleting Ferret's files to get rid of the PIN doesn't work either. Ferret remembers that the lock is on, and a missing or broken PIN keeps it locked until your phone approves or you start over.
 
 ## ⚙️ Change it or turn it off
 

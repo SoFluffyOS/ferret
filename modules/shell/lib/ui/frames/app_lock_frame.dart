@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/shell_scope.dart';
+import 'package:shell/feature/feature.dart';
 import 'package:shell/services/services.dart';
+import 'package:shell/ui/frames/app_lock_settings.dart';
 import 'package:shell/ui/pages/forgot_pin_page.dart';
 import 'package:shell/ui/pages/lock_screen_page.dart';
 
@@ -59,17 +62,62 @@ class AppLockFrame extends StatelessWidget {
     );
   }
 
-  void _forgot(BuildContext context, AppLock lock) {
+  /// "Forgot PIN?": approve on another device, or start over. Returns
+  /// what to say on the lock screen when neither happened.
+  Future<String?> _forgot(BuildContext context, AppLock lock) async {
     final scope = ShellScope.read(context);
+    final featureContext = scope.featureContext;
+    final engine = featureContext.engine;
+    final reset = engine.feature<PinResetFeature>();
     final startOver = StartOver(
       lock: lock,
       features: scope.features,
-      featureContext: scope.featureContext,
+      featureContext: featureContext,
     );
-    unawaited(
-      Navigator.of(context).push(
-        ferretRoute<void>(ForgotPinPage(onStartOver: startOver.run)),
+
+    return Navigator.of(context).push(
+      ferretRoute<String>(
+        ForgotPinPage(
+          reset: reset,
+          approvers: () => switch (reset) {
+            final reset? => reset.approversAmong(
+              engine.devices,
+              engine.displayNameOf,
+            ),
+            null => const [],
+          },
+          changes: _merged([engine.deviceChanges, ?reset?.changes]),
+          onStartOver: startOver.run,
+          onApproved: () => _approved(featureContext, lock),
+        ),
       ),
     );
+  }
+
+  static Stream<void> _merged(List<Stream<Object?>> streams) =>
+      Stream<void>.multi((listener) {
+        final subscriptions = [
+          for (final stream in streams)
+            stream.listen((_) => listener.add(null)),
+        ];
+        listener.onCancel = () async {
+          for (final subscription in subscriptions) {
+            await subscription.cancel();
+          }
+        };
+      });
+
+  /// Another device approved: the PIN goes, every pairing and all history
+  /// stay, and choosing a new PIN comes up right away.
+  Future<void> _approved(FeatureContext featureContext, AppLock lock) async {
+    await lock.reset();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final here = featureContext.navigatorKey.currentContext;
+      if (here == null || !here.mounted) {
+        return;
+      }
+
+      unawaited(AppLockSettings.offerNewPin(here, lock));
+    });
   }
 }

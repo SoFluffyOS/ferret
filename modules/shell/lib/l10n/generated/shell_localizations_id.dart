@@ -2762,4 +2762,85 @@ class ShellLocalizationsId extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Semua perangkat dilupakan dan apa yang dikirimnya ke sini dihapus. Tindakan ini tidak dapat diurungkan.';
+
+  @override
+  String get forgotPageTitle => 'Lupa PIN Anda?';
+
+  @override
+  String get resetApproveBody =>
+      'Setujui di salah satu perangkat Anda, dan PIN di sini akan dihapus. Perangkat Anda dan semua yang disimpan Ferret tetap ada.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Setujui di $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Menunggu $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device menolak.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device tidak menjawab tepat waktu.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device tidak terhubung.';
+  }
+
+  @override
+  String get resetCoolingDown => 'Tunggu satu menit sebelum meminta lagi.';
+
+  @override
+  String get resetChooseBody =>
+      'Kunci Ferret sudah dibuka. Pilih PIN baru, atau batalkan agar kunci tetap mati.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Reset PIN Ferret di $device?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'Seseorang di $device mengatakan lupa PIN Ferret di sana. Setujui hanya jika itu Anda.';
+  }
+
+  @override
+  String get resetApprove => 'Setujui';
+
+  @override
+  String get resetDecline => 'Tolak';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'Buka kunci Ferret di $device?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN-nya akan dihapus, dan siapa pun yang memakai $device bisa membuka Ferret di sana.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Buka kunci';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device meminta reset PIN Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Buka Ferret untuk menjawab.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Kunci Ferret di $device sudah dibuka';
+  }
 }

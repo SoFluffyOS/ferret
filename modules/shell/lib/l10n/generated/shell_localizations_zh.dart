@@ -2695,6 +2695,86 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get forgotConfirmBody => '所有设备都会被取消配对，它们发到这里的内容也会被清除。此操作无法撤销。';
+
+  @override
+  String get forgotPageTitle => '忘记 PIN 码了？';
+
+  @override
+  String get resetApproveBody =>
+      '在你的任一设备上批准后，这里的 PIN 码就会移除。你的设备和 Ferret 保存的所有内容都会保留。';
+
+  @override
+  String resetApproveOn(String device) {
+    return '在 $device 上批准';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '正在等待 $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device 拒绝了。';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device 没有及时回应。';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device 未连接。';
+  }
+
+  @override
+  String get resetCoolingDown => '稍等一分钟再发起请求。';
+
+  @override
+  String get resetChooseBody => 'Ferret 已解锁。设置新的 PIN 码，或取消以保持锁定关闭。';
+
+  @override
+  String resetAskTitle(String device) {
+    return '要重置 $device 上的 Ferret PIN 码吗？';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return '$device 那边有人说忘记了 Ferret 的 PIN 码。只有是你本人时才批准。';
+  }
+
+  @override
+  String get resetApprove => '批准';
+
+  @override
+  String get resetDecline => '拒绝';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '要解锁 $device 上的 Ferret 吗？';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN 码会被移除，使用 $device 的任何人都能在那里打开 Ferret。';
+  }
+
+  @override
+  String get resetConfirmAction => '解锁';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device 请求重置 Ferret PIN 码';
+  }
+
+  @override
+  String get resetNoticeBody => '打开 Ferret 来回应。';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device 上的 Ferret 已解锁';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5391,4 +5471,84 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get forgotConfirmBody => '所有裝置都會取消配對，它們傳到這裡的內容也會清除。這個動作無法復原。';
+
+  @override
+  String get forgotPageTitle => '忘記 PIN 碼了嗎？';
+
+  @override
+  String get resetApproveBody =>
+      '在你的任一裝置上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。';
+
+  @override
+  String resetApproveOn(String device) {
+    return '在 $device 上核准';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '正在等 $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device 拒絕了。';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device 沒有及時回應。';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device 未連線。';
+  }
+
+  @override
+  String get resetCoolingDown => '請等一分鐘再提出要求。';
+
+  @override
+  String get resetChooseBody => 'Ferret 已解鎖。設定新的 PIN 碼，或取消以維持鎖定關閉。';
+
+  @override
+  String resetAskTitle(String device) {
+    return '要重設 $device 上的 Ferret PIN 碼嗎？';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return '$device 那邊有人說忘記了 Ferret 的 PIN 碼。只有是你本人時才核准。';
+  }
+
+  @override
+  String get resetApprove => '核准';
+
+  @override
+  String get resetDecline => '拒絕';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '要解鎖 $device 上的 Ferret 嗎？';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN 碼會被移除，使用 $device 的任何人都能在那裡開啟 Ferret。';
+  }
+
+  @override
+  String get resetConfirmAction => '解鎖';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device 要求重設 Ferret PIN 碼';
+  }
+
+  @override
+  String get resetNoticeBody => '開啟 Ferret 來回應。';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device 上的 Ferret 已解鎖';
+  }
 }

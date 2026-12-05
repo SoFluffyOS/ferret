@@ -20,6 +20,7 @@ import 'package:shell/bootstrap/menubar_boot.dart';
 import 'package:shell/bootstrap/release_logging.dart';
 import 'package:shell/bootstrap/splash_look.dart';
 import 'package:shell/bootstrap/system_binding.dart';
+import 'package:shell/feature/feature.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/pages/pages.dart';
@@ -114,6 +115,7 @@ Future<FerretApp> _startApp({
     },
   );
   await appLock.load();
+  final pinReset = PinResetFeature(lock: appLock);
   final sharedComputer = SharedComputer(
     settings,
     environment: Platform.environment,
@@ -129,7 +131,7 @@ Future<FerretApp> _startApp({
     secrets: secrets,
     settings: settings,
     device: device,
-    features: [for (final feature in features) feature.feature],
+    features: [for (final feature in features) feature.feature, pinReset],
     discovery: discovery,
     sameAccount: SameAccount(siblingSecrets: [paths.cli.secrets]),
     multicastNeed: multicastNeed,
@@ -230,6 +232,13 @@ Future<FerretApp> _startApp({
     false => null,
   };
   featureContext.floatingPanel = floatingPanel;
+  PinResetPrompter(
+    feature: pinReset,
+    lock: appLock,
+    navigatorKey: featureContext.navigatorKey,
+    notifier: notifier,
+    l10n: _l10n,
+  ).start();
   final navigation = WindowNavRegistry(featureContext, views: views);
   for (final feature in features) {
     unawaited(feature.onAppStarted(featureContext));

@@ -22,8 +22,9 @@ class LockScreenPage extends StatefulWidget {
   final AppLock lock;
   final bool compact;
 
-  /// The way back in for someone who forgot the PIN. Null shows no link.
-  final VoidCallback? onForgot;
+  /// The way back in for someone who forgot the PIN, which may say why it
+  /// didn't open Ferret. Null shows no link.
+  final Future<String?> Function()? onForgot;
 
   @override
   State<LockScreenPage> createState() => _LockScreenPageState();
@@ -34,6 +35,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
   final FocusNode _focus = FocusNode(debugLabel: 'LockScreen');
   Timer? _ticker;
   int? _triesLeft;
+  String? _notice;
   bool _isUnlocking = false;
 
   @override
@@ -73,6 +75,18 @@ class _LockScreenPageState extends State<LockScreenPage> {
         _focus.requestFocus();
       }
       setState(() {});
+    });
+  }
+
+  Future<void> _forgot(Future<String?> Function() onForgot) async {
+    final notice = await onForgot();
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _triesLeft = null;
+      _notice = notice;
     });
   }
 
@@ -125,7 +139,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
 
     return switch (_triesLeft) {
       final left? => l10n.lockWrongPin(left),
-      null => null,
+      null => _notice,
     };
   }
 
@@ -204,7 +218,10 @@ class _LockScreenPageState extends State<LockScreenPage> {
                     ),
                     if (widget.onForgot case final onForgot?) ...[
                       Spacing.v16,
-                      TextLink(label: l10n.lockForgot, onTap: onForgot),
+                      TextLink(
+                        label: l10n.lockForgot,
+                        onTap: () => unawaited(_forgot(onForgot)),
+                      ),
                     ],
                   ],
                 ],

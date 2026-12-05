@@ -2808,4 +2808,86 @@ class ShellLocalizationsRu extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Все устройства будут отвязаны, а то, что они сюда отправили, — удалено. Это нельзя отменить.';
+
+  @override
+  String get forgotPageTitle => 'Забыли PIN-код?';
+
+  @override
+  String get resetApproveBody =>
+      'Подтвердите на одном из своих устройств, и PIN-код здесь будет снят. Ваши устройства и всё, что хранит Ferret, останутся.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Подтвердить на $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Ждём $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device отклоняет запрос.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return 'Ответ от $device не пришёл вовремя.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return 'Нет подключения к $device.';
+  }
+
+  @override
+  String get resetCoolingDown =>
+      'Подождите минуту, прежде чем запрашивать снова.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret разблокирован. Придумайте новый PIN-код или отмените, чтобы оставить блокировку выключенной.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Сбросить PIN-код Ferret на устройстве $device?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'На устройстве $device говорят, что забыли PIN-код Ferret. Подтверждайте, только если это вы.';
+  }
+
+  @override
+  String get resetApprove => 'Подтвердить';
+
+  @override
+  String get resetDecline => 'Отклонить';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'Разблокировать Ferret на устройстве $device?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN-код будет снят, и любой, кто пользуется устройством $device, сможет открыть там Ferret.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Разблокировать';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device просит сбросить PIN-код Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Откройте Ferret, чтобы ответить.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Ferret на устройстве $device разблокирован';
+  }
 }

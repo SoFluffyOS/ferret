@@ -35,6 +35,7 @@ dependencies:
   flutter_zxing: ^3.1.1
   intl: ^0.20.3
   lucide_icons_flutter: ^4.0.3
+  protobuf: ^6.1.0
   protocol:
     path: ../../packages/protocol
   provider: ^6.1.5+1

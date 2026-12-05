@@ -42,6 +42,7 @@ export 'package:shell/services/pbkdf2_sha256.dart';
 export 'package:shell/services/pin_hash.dart';
 export 'package:shell/services/pin_hasher.dart';
 export 'package:shell/services/pin_record.dart';
+export 'package:shell/services/pin_reset_prompter.dart';
 export 'package:shell/services/presence_reporter.dart';
 export 'package:shell/services/private_notifier.dart';
 export 'package:shell/services/private_previews.dart';

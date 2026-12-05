@@ -86,9 +86,26 @@ class AppLockSettings extends StatelessWidget {
 
   /// Asks for a new PIN twice, again from the start while the two differ.
   /// Null when cancelled.
+  /// Right after another device approved removing the PIN: choose a new
+  /// one, or cancel and leave the lock off.
+  static Future<void> offerNewPin(BuildContext context, AppLock lock) async {
+    final l10n = context.shellL10n;
+    final pin = await _newPin(
+      context,
+      title: l10n.pinChooseTitle,
+      message: l10n.resetChooseBody,
+    );
+    if (pin == null) {
+      return;
+    }
+
+    await lock.setPin(pin);
+  }
+
   static Future<String?> _newPin(
     BuildContext context, {
     required String title,
+    String? message,
   }) async {
     final l10n = context.shellL10n;
     String? error;
@@ -96,7 +113,7 @@ class AppLockSettings extends StatelessWidget {
       final first = await PinDialog.show(
         context,
         title: title,
-        message: l10n.pinChooseBody,
+        message: message ?? l10n.pinChooseBody,
         confirmText: l10n.pinNext,
         error: error,
       );

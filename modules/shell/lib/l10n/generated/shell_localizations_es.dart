@@ -2774,4 +2774,85 @@ class ShellLocalizationsEs extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Se desvinculan todos los dispositivos y se borra lo que enviaron aquí. No se puede deshacer.';
+
+  @override
+  String get forgotPageTitle => '¿Olvidaste tu PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Apruébalo en uno de tus dispositivos y aquí se quitará el PIN. Tus dispositivos y todo lo que Ferret guardó se quedan como están.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Aprobar en $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Esperando a $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device dijo que no.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device no respondió a tiempo.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device no está conectado.';
+  }
+
+  @override
+  String get resetCoolingDown => 'Espera un minuto antes de volver a pedirlo.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret está desbloqueado. Elige un PIN nuevo o cancela para dejar el bloqueo desactivado.';
+
+  @override
+  String resetAskTitle(String device) {
+    return '¿Restablecer el PIN de Ferret en $device?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'Alguien en $device dice que olvidó el PIN de Ferret ahí. Aprueba solo si eres tú.';
+  }
+
+  @override
+  String get resetApprove => 'Aprobar';
+
+  @override
+  String get resetDecline => 'Rechazar';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '¿Desbloquear Ferret en $device?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'Se quitará el PIN y quien esté en $device podrá abrir Ferret ahí.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Desbloquear';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device pide restablecer su PIN de Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Abre Ferret para responder.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Ferret desbloqueado en $device';
+  }
 }

@@ -2293,5 +2293,136 @@
   "forgotConfirmBody": "Every device is unpaired and what they sent here is cleared. This can't be undone.",
   "@forgotConfirmBody": {
     "description": "Body of the dialog that confirms starting over"
+  },
+  "forgotPageTitle": "Forgot your PIN?",
+  "@forgotPageTitle": {
+    "description": "Title of the page behind Forgot PIN? on the lock screen"
+  },
+  "resetApproveBody": "Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.",
+  "@resetApproveBody": {
+    "description": "On the Forgot PIN page, above one button per paired device that can approve removing the PIN"
+  },
+  "resetApproveOn": "Approve on {device}",
+  "@resetApproveOn": {
+    "description": "Button: asks the named paired device to approve removing this device's Ferret PIN",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetWaiting": "Waiting for {device}…",
+  "@resetWaiting": {
+    "description": "While the named device is asked to approve removing the PIN",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetDeclined": "{device} said no.",
+  "@resetDeclined": {
+    "description": "On the lock screen after the asked device declined removing the PIN",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetExpired": "{device} didn't answer in time.",
+  "@resetExpired": {
+    "description": "On the lock screen after nobody answered on the asked device within two minutes",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetUnreachable": "{device} isn't connected.",
+  "@resetUnreachable": {
+    "description": "On the lock screen when the asked device went away",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetCoolingDown": "Wait a minute before asking again.",
+  "@resetCoolingDown": {
+    "description": "On the lock screen when a device declined a moment ago"
+  },
+  "resetChooseBody": "Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.",
+  "@resetChooseBody": {
+    "description": "In the Choose a PIN dialog right after another device approved removing the PIN"
+  },
+  "resetAskTitle": "Reset the Ferret PIN on {device}?",
+  "@resetAskTitle": {
+    "description": "On the approving device: another of the owner's devices asks to remove its Ferret PIN",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetAskBody": "Someone at {device} says they forgot Ferret's PIN there. Approve only if that's you.",
+  "@resetAskBody": {
+    "description": "Body of the question on the approving device",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetApprove": "Approve",
+  "@resetApprove": {
+    "description": "Button on the approving device"
+  },
+  "resetDecline": "Decline",
+  "@resetDecline": {
+    "description": "Button on the approving device"
+  },
+  "resetConfirmTitle": "Unlock Ferret on {device}?",
+  "@resetConfirmTitle": {
+    "description": "Second question on the approving device, to be sure",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetConfirmBody": "Its PIN goes away, and whoever is at {device} can open Ferret there.",
+  "@resetConfirmBody": {
+    "description": "Body of the second question on the approving device",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetConfirmAction": "Unlock",
+  "@resetConfirmAction": {
+    "description": "Button that approves removing the other device's PIN"
+  },
+  "resetNoticeTitle": "{device} asks to reset its Ferret PIN",
+  "@resetNoticeTitle": {
+    "description": "Notification on the approving device when another device asks",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetNoticeBody": "Open Ferret to answer.",
+  "@resetNoticeBody": {
+    "description": "Body of that notification"
+  },
+  "resetDoneNotice": "Ferret on {device} unlocked",
+  "@resetDoneNotice": {
+    "description": "Notification on the approving device once the other device removed its PIN",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
   }
 }

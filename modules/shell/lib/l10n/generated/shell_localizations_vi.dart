@@ -2756,4 +2756,85 @@ class ShellLocalizationsVi extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'Mọi thiết bị sẽ bị hủy ghép đôi và những gì chúng đã gửi đến đây sẽ bị xóa. Không thể hoàn tác.';
+
+  @override
+  String get forgotPageTitle => 'Bạn quên mã PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Hãy đồng ý trên một trong các thiết bị của bạn, mã PIN ở đây sẽ được gỡ bỏ. Các thiết bị và mọi thứ Ferret đã lưu vẫn còn nguyên.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Đồng ý trên $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Đang chờ $device…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device đã từ chối.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device không phản hồi kịp.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device chưa kết nối.';
+  }
+
+  @override
+  String get resetCoolingDown => 'Hãy chờ một phút rồi hỏi lại.';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret đã mở khóa. Hãy chọn mã PIN mới, hoặc hủy để không bật khóa.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Đặt lại mã PIN Ferret trên $device?';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return 'Có người dùng $device cho biết đã quên mã PIN Ferret trên đó. Chỉ đồng ý nếu đó là bạn.';
+  }
+
+  @override
+  String get resetApprove => 'Đồng ý';
+
+  @override
+  String get resetDecline => 'Từ chối';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return 'Mở khóa Ferret trên $device?';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'Mã PIN sẽ được gỡ bỏ, và bất kỳ ai đang dùng $device đều có thể mở Ferret trên đó.';
+  }
+
+  @override
+  String get resetConfirmAction => 'Mở khóa';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device yêu cầu đặt lại mã PIN Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Mở Ferret để trả lời.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Đã mở khóa Ferret trên $device';
+  }
 }

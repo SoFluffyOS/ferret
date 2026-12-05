@@ -3584,6 +3584,120 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Every device is unpaired and what they sent here is cleared. This can\'t be undone.'**
   String get forgotConfirmBody;
+
+  /// Title of the page behind Forgot PIN? on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN?'**
+  String get forgotPageTitle;
+
+  /// On the Forgot PIN page, above one button per paired device that can approve removing the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.'**
+  String get resetApproveBody;
+
+  /// Button: asks the named paired device to approve removing this device's Ferret PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Approve on {device}'**
+  String resetApproveOn(String device);
+
+  /// While the named device is asked to approve removing the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {device}…'**
+  String resetWaiting(String device);
+
+  /// On the lock screen after the asked device declined removing the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'{device} said no.'**
+  String resetDeclined(String device);
+
+  /// On the lock screen after nobody answered on the asked device within two minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{device} didn\'t answer in time.'**
+  String resetExpired(String device);
+
+  /// On the lock screen when the asked device went away
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected.'**
+  String resetUnreachable(String device);
+
+  /// On the lock screen when a device declined a moment ago
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a minute before asking again.'**
+  String get resetCoolingDown;
+
+  /// In the Choose a PIN dialog right after another device approved removing the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.'**
+  String get resetChooseBody;
+
+  /// On the approving device: another of the owner's devices asks to remove its Ferret PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the Ferret PIN on {device}?'**
+  String resetAskTitle(String device);
+
+  /// Body of the question on the approving device
+  ///
+  /// In en, this message translates to:
+  /// **'Someone at {device} says they forgot Ferret\'s PIN there. Approve only if that\'s you.'**
+  String resetAskBody(String device);
+
+  /// Button on the approving device
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get resetApprove;
+
+  /// Button on the approving device
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get resetDecline;
+
+  /// Second question on the approving device, to be sure
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Ferret on {device}?'**
+  String resetConfirmTitle(String device);
+
+  /// Body of the second question on the approving device
+  ///
+  /// In en, this message translates to:
+  /// **'Its PIN goes away, and whoever is at {device} can open Ferret there.'**
+  String resetConfirmBody(String device);
+
+  /// Button that approves removing the other device's PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get resetConfirmAction;
+
+  /// Notification on the approving device when another device asks
+  ///
+  /// In en, this message translates to:
+  /// **'{device} asks to reset its Ferret PIN'**
+  String resetNoticeTitle(String device);
+
+  /// Body of that notification
+  ///
+  /// In en, this message translates to:
+  /// **'Open Ferret to answer.'**
+  String get resetNoticeBody;
+
+  /// Notification on the approving device once the other device removed its PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret on {device} unlocked'**
+  String resetDoneNotice(String device);
 }
 
 class _ShellLocalizationsDelegate

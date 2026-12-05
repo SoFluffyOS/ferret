@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package ferret.app_lock.v1;
+
+// Whether Ferret on the sender is locked behind its own PIN. Sent without
+// expecting a reply when a session opens and whenever it locks or unlocks,
+// so a device whose owner forgot its PIN knows which computers could
+// approve a reset now.
+message LockState {
+  bool locked = 1;
+}
+
+// The sender's owner forgot its Ferret PIN and asks the receiver's owner to
+// approve removing it. The receiver asks its own user, and only while Ferret
+// there is open and not locked itself, then answers with `PinResetAnswer`
+// for the same `nonce`, on the same session. Expires on the sender after
+// two minutes; a newer request replaces an older one.
+message PinResetRequest {
+  // 32 random bytes, new for each request.
+  bytes nonce = 1;
+}
+
+// The receiver's answer to a `PinResetRequest`. The sender ignores an answer
+// whose nonce isn't the one it is waiting for, that arrives on another
+// session, or that comes after the request expired.
+message PinResetAnswer {
+  bytes nonce = 1;
+  bool approved = 2;
+}
+
+// The sender gave up on its `PinResetRequest`, such as when its user tapped
+// Cancel or it expired: the receiver takes the question away.
+message PinResetCancel {
+  bytes nonce = 1;
+}
+
+// The sender took the approval for `nonce` and removed its PIN. The approving
+// device tells its user so.
+message PinResetDone {
+  bytes nonce = 1;
+}

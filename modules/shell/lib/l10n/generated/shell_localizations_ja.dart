@@ -2726,4 +2726,85 @@ class ShellLocalizationsJa extends ShellLocalizations {
   @override
   String get forgotConfirmBody =>
       'すべてのデバイスのペアリングが解除され、それらから送られたものは消去されます。この操作は取り消せません。';
+
+  @override
+  String get forgotPageTitle => 'PIN を忘れましたか？';
+
+  @override
+  String get resetApproveBody =>
+      'いずれかのデバイスで承認すると、ここでの PIN が解除されます。デバイスや Ferret に保存されたものはそのまま残ります。';
+
+  @override
+  String resetApproveOn(String device) {
+    return '$deviceで承認';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '$deviceを待っています…';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$deviceで拒否されました。';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$deviceから時間内に応答がありませんでした。';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$deviceは接続されていません。';
+  }
+
+  @override
+  String get resetCoolingDown => '1 分ほど待ってから、もう一度リクエストしてください。';
+
+  @override
+  String get resetChooseBody =>
+      'Ferret のロックを解除しました。新しい PIN を設定するか、キャンセルしてロックをオフのままにしてください。';
+
+  @override
+  String resetAskTitle(String device) {
+    return '$deviceの Ferret の PIN をリセットしますか？';
+  }
+
+  @override
+  String resetAskBody(String device) {
+    return '$deviceで、Ferret の PIN を忘れたというリクエストがありました。ご自身の場合のみ承認してください。';
+  }
+
+  @override
+  String get resetApprove => '承認';
+
+  @override
+  String get resetDecline => '拒否';
+
+  @override
+  String resetConfirmTitle(String device) {
+    return '$deviceの Ferret のロックを解除しますか？';
+  }
+
+  @override
+  String resetConfirmBody(String device) {
+    return 'PIN が解除され、$deviceを使っている人は誰でも Ferret を開けるようになります。';
+  }
+
+  @override
+  String get resetConfirmAction => 'ロック解除';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$deviceが Ferret の PIN のリセットを求めています';
+  }
+
+  @override
+  String get resetNoticeBody => 'Ferret を開いて応答してください。';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$deviceの Ferret のロックを解除しました';
+  }
 }
