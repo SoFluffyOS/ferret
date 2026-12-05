@@ -50,6 +50,10 @@ class PhotosFeature extends Feature {
   /// until the app sets it.
   ThumbnailCache? cache;
 
+  /// Counts [forgetAll] calls, so a thumbnail that arrives after starting
+  /// over isn't written back to the cache it cleared.
+  int _forgets = 0;
+
   /// How full files travel, set by the app. Without it nothing is fetched.
   PhotoTransfers? transfers;
 
@@ -110,6 +114,7 @@ class PhotosFeature extends Feature {
   /// Forgets what came from phones: the saves in Activity and every
   /// cached thumbnail. Files saved to disk stay where the owner put them.
   Future<void> forgetAll() async {
+    _forgets++;
     saves.clear();
     _localCopies.clear();
     await cache?.clear();
@@ -426,6 +431,7 @@ class PhotosFeature extends Feature {
       return null;
     }
 
+    final forgets = _forgets;
     try {
       final reply = await session.call(
         featureId,
@@ -438,7 +444,10 @@ class PhotosFeature extends Feature {
       }
 
       final bytes = Uint8List.fromList(reply.jpeg);
-      await cache?.write(deviceId, photoId, maxPx, bytes);
+      if (forgets == _forgets) {
+        await cache?.write(deviceId, photoId, maxPx, bytes);
+      }
+
       return bytes;
     } on Object catch (error) {
       printWarning('Photos: thumbnail failed: ${error.runtimeType}');

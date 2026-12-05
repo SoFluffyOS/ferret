@@ -13,7 +13,7 @@ class RingController {
   RingController({
     required FindPlatform platform,
     required FindSettings settings,
-    RingTexts Function(String requesterName)? texts,
+    RingTexts Function(String? requesterName)? texts,
     DateTime Function()? clock,
   }) : _platform = platform,
        _settings = settings,
@@ -32,7 +32,7 @@ class RingController {
   final FindPlatform _platform;
   final FindSettings _settings;
   final AudioGuard _audio;
-  final RingTexts Function(String requesterName) _texts;
+  final RingTexts Function(String? requesterName) _texts;
   final DateTime Function() _clock;
   final StreamController<LocalRing> _changes = .broadcast();
 
@@ -41,6 +41,10 @@ class RingController {
   StreamSubscription<AlertStop>? _platformStops;
   Timer? _timer;
   Future<void>? _tail;
+  bool _hidesRequester = false;
+
+  /// The alert going now, to show again with other words.
+  RingAlert? _alert;
 
   LocalRing get current => _current;
 
@@ -77,6 +81,12 @@ class RingController {
     () => _ring(requesterId, requesterName, _clamp(duration), overrideSilent),
   );
 
+  /// Leaves the requesting device's name out of the ringing notice while
+  /// [hides], such as while Ferret is locked: the notice shows on the
+  /// phone's lock screen. A ring going now shows the new words at once.
+  Future<void> hideRequester({required bool hides}) =>
+      _serial(() => _hideRequester(hides));
+
   /// Stops ringing for [reason]. Does nothing when not ringing.
   Future<LocalRing> stop(StopReason reason) => _serial(() => _stop(reason));
 
@@ -110,18 +120,18 @@ class RingController {
       );
     }
 
-    final texts = _texts(requesterName);
+    final texts = _textsFor(requesterName);
+    final alert = RingAlert(
+      title: texts.title,
+      body: texts.body,
+      foundItLabel: texts.foundIt,
+      maxDuration: _platformLimit,
+      silent: muted,
+      flashTorch: _settings.flashTorch && abilities.hasTorch,
+    );
     try {
-      await _platform.startAlert(
-        RingAlert(
-          title: texts.title,
-          body: texts.body,
-          foundItLabel: texts.foundIt,
-          maxDuration: _platformLimit,
-          silent: muted,
-          flashTorch: _settings.flashTorch && abilities.hasTorch,
-        ),
-      );
+      await _platform.startAlert(alert);
+      _alert = alert;
     } on Object catch (error) {
       printWarning('Could not ring', error);
       await _stopPlatform();
@@ -174,6 +184,42 @@ class RingController {
         endsAt: endsAt,
       ),
     );
+  }
+
+  RingTexts _textsFor(String requesterName) => switch (_hidesRequester) {
+    true => _texts(null),
+    false => _texts(requesterName),
+  };
+
+  /// Starting the alert again is the one way to change the notice's words:
+  /// the platform replaces the ring going with it.
+  Future<void> _hideRequester(bool hides) async {
+    if (hides == _hidesRequester) {
+      return;
+    }
+
+    _hidesRequester = hides;
+    final alert = _alert;
+    if (!_current.isRinging || alert == null) {
+      return;
+    }
+
+    final texts = _textsFor(_current.requesterName);
+    final updated = RingAlert(
+      title: texts.title,
+      body: texts.body,
+      foundItLabel: texts.foundIt,
+      maxDuration: alert.maxDuration,
+      silent: alert.silent,
+      vibrate: alert.vibrate,
+      flashTorch: alert.flashTorch,
+    );
+    try {
+      await _platform.startAlert(updated);
+      _alert = updated;
+    } on Object catch (error) {
+      printWarning('Could not change the ringing notice', error);
+    }
   }
 
   Future<LocalRing> _stop(StopReason reason) async {

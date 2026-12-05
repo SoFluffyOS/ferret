@@ -60,6 +60,48 @@ void main() {
     fail('The ring did not finish');
   }
 
+  test('while Ferret is locked, the notice names no device', () {
+    fakeAsync((async) {
+      final (:controller, :platform, settings: _) = setUpController(async);
+      unawaited(controller.hideRequester(hides: true));
+
+      ringNow(async, controller);
+
+      expect(platform.playing?.body, isNot(contains('Laptop')));
+    });
+  });
+
+  test('locking mid-ring takes the name off the notice, and back', () {
+    fakeAsync((async) {
+      final (:controller, :platform, settings: _) = setUpController(async);
+      ringNow(async, controller);
+      final first = platform.playing;
+      expect(first?.body, contains('Laptop'));
+
+      unawaited(controller.hideRequester(hides: true));
+      async.flushMicrotasks();
+      expect(platform.playing?.body, isNot(contains('Laptop')));
+      expect(platform.playing?.silent, first?.silent);
+      expect(platform.playing?.flashTorch, first?.flashTorch);
+      expect(controller.current.isRinging, isTrue);
+
+      unawaited(controller.hideRequester(hides: false));
+      async.flushMicrotasks();
+      expect(platform.playing?.body, contains('Laptop'));
+    });
+  });
+
+  test('locking while idle starts no alert', () {
+    fakeAsync((async) {
+      final (:controller, :platform, settings: _) = setUpController(async);
+
+      unawaited(controller.hideRequester(hides: true));
+      async.flushMicrotasks();
+
+      expect(platform.alerts, isEmpty);
+    });
+  });
+
   test('rings, then stops on its own after the duration', () {
     fakeAsync((async) {
       final (:controller, :platform, settings: _) = setUpController(async);

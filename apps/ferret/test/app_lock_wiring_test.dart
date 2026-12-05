@@ -258,6 +258,17 @@ void main() {
       isLocked: () => lock.isLocked,
     );
 
+    await engine.trustStore.save(
+      TrustedDevice(
+        id: 'aaaa-1111',
+        name: "Alice's work phone",
+        platform: .PLATFORM_ANDROID,
+        formFactor: .FORM_FACTOR_PHONE,
+        publicKey: Uint8List(32),
+        pairedAt: DateTime(2026, 11),
+      ),
+    );
+
     final event = events.eventOf(
       ScriptEventType.notificationReceived,
       'aaaa-1111',
@@ -265,11 +276,14 @@ void main() {
       content: {'text': 'Dinner at 7?'},
     );
     expect(event.toJson(includeContent: true), containsPair('title', 'Mom'));
+    final nameBefore = (event.toJson()['device']! as Map)['name'];
     lock.setLocked(locked: true);
 
     final json = event.toJson(includeContent: true);
     expect(json.containsKey('title'), isFalse);
     expect(json.containsKey('text'), isFalse);
+    expect(nameBefore, "Alice's work phone");
+    expect(json['device'], {'id': 'aaaa-1111', 'name': 'aaaa-1111'});
   });
 
   test('Tasker and Shortcuts only send the clipboard while locked', () async {

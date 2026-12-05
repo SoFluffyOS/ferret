@@ -1,6 +1,7 @@
 @TestOn('mac-os || linux')
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:core/core.dart';
@@ -278,6 +279,32 @@ void main() {
     expect(first, isNotNull);
     expect(second, first);
     expect(setup.photos.thumbnailCalls, 1);
+  });
+
+  test('a thumbnail that arrives after starting over is not cached', () async {
+    final setup = await setUpPair();
+    await setup.phoneFeature.settings.setSharesWith(
+      setup.laptopId,
+      shared: true,
+    );
+    final hold = Completer<void>();
+    setup.photos.holdThumbnails = hold;
+
+    final asked = setup.computer.thumbnail(setup.phoneId, 'p1', maxPx: 320);
+    while (setup.photos.thumbnailCalls == 0) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await setup.computer.forgetAll();
+    hold.complete();
+    final bytes = await asked;
+
+    expect(bytes, isNotNull);
+    final files = switch (cacheRoot.existsSync()) {
+      true => cacheRoot.listSync(recursive: true).whereType<File>().toList(),
+      false => <File>[],
+    };
+    cacheRoot.createSync(recursive: true);
+    expect(files, isEmpty);
   });
 
   test('saving fetches the full files through the transfer', () async {

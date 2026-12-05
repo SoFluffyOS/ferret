@@ -525,5 +525,54 @@ void main() {
       expect(find.byType(FerretDialogCard), findsNothing);
       expect(sentTo(), isEmpty);
     });
+
+    testWidgets('starting over closes a question left behind the lock', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        WidgetsApp(
+          navigatorKey: context.navigatorKey,
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          localizationsDelegates: const [
+            DropLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: DropLocalizations.supportedLocales,
+          builder: (context, child) => FluffyTheme(
+            data: FluffyThemeData.fallback(),
+            child: child ?? const SizedBox(),
+          ),
+          home: const SizedBox(),
+        ),
+      );
+      lock.setLocked(locked: true);
+      final started = await tester.runAsync(start);
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await tester.runAsync(pumpEventQueue);
+      lock.setLocked(locked: false);
+      await tester.runAsync(pumpEventQueue);
+      await tester.pumpAndSettle();
+      expect(find.byType(FerretDialogCard), findsOneWidget);
+
+      lock.setLocked(locked: true);
+      await tester.runAsync(
+        () async => started
+            ?.forgetPrivateHistory(context)
+            .timeout(
+              const Duration(seconds: 5),
+            ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FerretDialogCard), findsNothing);
+      expect(source.existsSync(), isFalse);
+      expect(sentTo(), isEmpty);
+    });
   });
 }

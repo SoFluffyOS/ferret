@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -552,6 +553,24 @@ void main() {
       expect(fallback.opened.single.id, 'a');
     });
 
+    test(
+      'a lock while the browser answers keeps the system from opening it',
+      () async {
+        final browser = _SlowBrowser();
+        final fallback = FakeOpener();
+        var locked = false;
+        final opener = BrowserFirstOpener(browser: browser, fallback: fallback)
+          ..holds = () => locked;
+
+        final opening = opener.open(webActivity('a'));
+        locked = true;
+        browser.answer.complete(false);
+
+        expect(await opening, OpenResult.deferred);
+        expect(fallback.opened, isEmpty);
+      },
+    );
+
     test('text and places never go to the browser', () async {
       final setup = await paired();
       setup.channel.say({
@@ -617,4 +636,11 @@ void main() {
       expect(failing.state.status, BrowserBridgeStatus.failed);
     });
   });
+}
+
+class _SlowBrowser implements BrowserTabOpener {
+  final Completer<bool> answer = Completer();
+
+  @override
+  Future<bool> openInBrowser(Activity activity) => answer.future;
 }

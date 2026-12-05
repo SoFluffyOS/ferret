@@ -6,10 +6,14 @@ class RingTexts {
     required this.foundIt,
   });
 
-  /// English, for when no strings were given, such as in tests.
-  factory RingTexts.english(String requesterName) => RingTexts(
+  /// English, for when no strings were given, such as in tests. No
+  /// [requesterName] while Ferret is locked.
+  factory RingTexts.english(String? requesterName) => RingTexts(
     title: 'Ferret is ringing',
-    body: '$requesterName is looking for this device.',
+    body: switch (requesterName) {
+      final name? => '$name is looking for this device.',
+      null => 'This device is ringing',
+    },
     foundIt: 'Found it',
   );
 

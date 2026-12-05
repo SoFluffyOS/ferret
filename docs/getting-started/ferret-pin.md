@@ -24,7 +24,7 @@ A **Ferret PIN** stops that. It's a PIN just for Ferret, separate from your Wind
 
 While Ferret is locked, every view shows the same lock screen: the popover, the window and the app on your phone. No device names, nothing that arrived.
 
-- **Notifications** all say **Something new · Unlock Ferret to see it**. No names, no previews, no Reply button. The ones already showing go away when Ferret locks, even from before a restart. A notice that stays while something goes on, like remote control, stays too, but covered the same way.
+- **Notifications** all say **Something new · Unlock Ferret to see it**. No names, no previews, no Reply button. The ones already showing go away when Ferret locks, even from before a restart. A notice that stays while something goes on, like remote control, stays too, but covered the same way. A [Find](../features/find.md) ring on your phone keeps its notice, so you can still tap **Found it**, but it says "This device is ringing" instead of who's looking.
 - **The menu bar or tray menu** has only **Unlock Ferret** and **Quit**. Its tooltip says just "Ferret".
 - **The Mac's menu bar** at the top of the screen has only **Unlock Ferret**, Hide, Quit and the Window menu, and the window's title says just "Ferret".
 - **Drops** on the menu bar icon, the window or the shelf are refused. ⌃⌥V only shows the lock screen.
@@ -54,7 +54,7 @@ and exits with code **77**, so a script can tell. `watch` stops the same way, al
 
 **Tasker and Shortcuts** on your phone get the same `locked` answer. One command still works: sending your phone's clipboard, like the Quick Settings tile. If Ferret is closed on your iPhone and a PIN is set, a shortcut counts as locked too, since there's no screen to unlock.
 
-Your [hooks](../features/scripting.md) still run, so your automations keep going. They get no private names while Ferret is locked: no notification titles, no callers, no file names. Same as a device whose previews are off.
+Your [hooks](../features/scripting.md) still run, so your automations keep going. They get no private names while Ferret is locked: no notification titles, no callers, no file names. Same as a device whose previews are off. A device's `name` is its id until you unlock, too.
 
 ## 📱 Typing the PIN
 

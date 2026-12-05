@@ -450,6 +450,7 @@ class ScriptEvents {
     private: private,
     content: content,
     mayName: () => _mayName(deviceId),
+    showsDeviceName: () => !_isLocked(),
   );
 }
 

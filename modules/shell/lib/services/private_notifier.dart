@@ -48,6 +48,10 @@ class PrivateNotifier implements LocalNotifier {
   /// Ongoing notices showing now, as features asked for them, such as
   /// "Controlled by Pixel · Stop".
   final Map<String, LocalNotice> _ongoing = {};
+
+  /// The latest [show] of each id still waiting for [_clearing]: a
+  /// [cancel] or a newer [show] meanwhile stops it.
+  final Map<String, Object> _waiting = {};
   bool _wasLocked = false;
   Future<void> _clearing = Future.value();
 
@@ -73,17 +77,21 @@ class PrivateNotifier implements LocalNotifier {
       _ongoing[notice.id] = notice;
     }
 
+    final turn = Object();
+    _waiting[notice.id] = turn;
     await _clearing;
-    if (notice.ongoing && !identical(_ongoing[notice.id], notice)) {
+    if (!identical(_waiting[notice.id], turn)) {
       return;
     }
 
+    _waiting.remove(notice.id);
     return _deliver(notice);
   }
 
   @override
   Future<void> cancel(String id) {
     _ongoing.remove(id);
+    _waiting.remove(id);
     return _notifier.cancel(id);
   }
 
@@ -150,6 +158,10 @@ class PrivateNotifier implements LocalNotifier {
 
   Future<void> _showOngoing() async {
     for (final notice in [..._ongoing.values]) {
+      if (!identical(_ongoing[notice.id], notice)) {
+        continue;
+      }
+
       try {
         await _deliver(notice);
       } on Object catch (error) {

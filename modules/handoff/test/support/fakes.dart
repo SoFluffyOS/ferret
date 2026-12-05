@@ -51,6 +51,9 @@ class FakeHost implements FeatureHost {
         MemorySettingsStore(settings),
       );
 
+  static Future<FakeHost> withSettings(SettingsStore settings) async =>
+      FakeHost._(await TrustStore.open(MemorySecretStore()), settings);
+
   @override
   final TrustStore trustStore;
 
@@ -82,6 +85,17 @@ class FakeHost implements FeatureHost {
   @override
   Future<void> broadcast(String featureId, GeneratedMessage message) async =>
       broadcasts.add(message);
+}
+
+/// Settings whose saves wait for [hold], like a slow `settings.json`.
+class SlowSettingsStore extends MemorySettingsStore {
+  Completer<void>? hold;
+
+  @override
+  Future<void> set(String key, Object? value) async {
+    await hold?.future;
+    await super.set(key, value);
+  }
 }
 
 class FakeOpener implements ActivityOpener {

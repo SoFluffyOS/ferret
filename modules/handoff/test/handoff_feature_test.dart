@@ -196,6 +196,31 @@ void main() {
       },
     );
 
+    test(
+      'starting over while the timeline saves brings no suggestion back',
+      () async {
+        final settings = SlowSettingsStore();
+        final feature = await startedFeature(
+          host: await FakeHost.withSettings(settings),
+          opener: FakeOpener(),
+          clock: TestClock(),
+        );
+        addTearDown(feature.stop);
+        feature.holdsOpens = () => true;
+        settings.hold = Completer<void>();
+
+        final outcome = feature.receiveContinue(pixel, webActivity('a'));
+        await pumpEventQueue();
+        final forgetting = feature.forgetAll();
+        settings.hold?.complete();
+        await outcome;
+        await forgetting;
+
+        expect(feature.timeline, isEmpty);
+        expect(feature.suggestions, isEmpty);
+      },
+    );
+
     test('with automatic opening off it waits as a suggestion', () async {
       final host = await FakeHost.create({
         HandoffSettings.openAutomatically: false,

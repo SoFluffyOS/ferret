@@ -64,6 +64,11 @@ class LeaveLock {
   Timer? _countdownTimer;
   bool _disposed = false;
 
+  /// Rises with each [clearHistory], so a countdown from before it, or a
+  /// lock still in flight, doesn't put the old phone back in Activity.
+  int _generation = 0;
+  int _countdownGeneration = 0;
+
   /// Fires when anything the UI shows may have changed.
   Stream<void> get changes => _changes.stream;
 
@@ -132,7 +137,7 @@ class LeaveLock {
     }
 
     _stopCountdown();
-    _record(countdown, .cancelled);
+    _record(countdown, .cancelled, _countdownGeneration);
   }
 
   void dismissRecord(String id) {
@@ -141,6 +146,7 @@ class LeaveLock {
   }
 
   void clearHistory() {
+    _generation++;
     _recent.clear();
     _emit();
   }
@@ -198,15 +204,17 @@ class LeaveLock {
       startedAt: startedAt,
       endsAt: startedAt.add(countdownLength),
     );
+    final generation = _generation;
+    _countdownGeneration = generation;
     _countdown = countdown;
     _countdownTimer = Timer(
       countdownLength,
-      () => unawaited(_lock(countdown)),
+      () => unawaited(_lock(countdown, generation)),
     );
     _emit();
   }
 
-  Future<void> _lock(LeaveCountdown countdown) async {
+  Future<void> _lock(LeaveCountdown countdown, int generation) async {
     _countdown = null;
     _countdownTimer = null;
     if (!_isStillGone(countdown.deviceId)) {
@@ -218,7 +226,7 @@ class LeaveLock {
     _record(countdown, switch (locked) {
       true => .locked,
       false => .failed,
-    });
+    }, generation);
   }
 
   Future<bool> _lockScreen() async {
@@ -237,8 +245,13 @@ class LeaveLock {
     _emit();
   }
 
-  void _record(LeaveCountdown countdown, LeaveLockOutcome outcome) {
-    if (_disposed) {
+  void _record(
+    LeaveCountdown countdown,
+    LeaveLockOutcome outcome,
+    int generation,
+  ) {
+    if (_disposed || generation != _generation) {
+      _emit();
       return;
     }
 

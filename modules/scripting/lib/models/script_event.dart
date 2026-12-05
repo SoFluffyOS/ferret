@@ -16,6 +16,7 @@ class ScriptEvent {
     this.private = const {},
     this.content = const {},
     this.mayName,
+    this.showsDeviceName,
   });
 
   static const int schemaVersion = 1;
@@ -46,16 +47,24 @@ class ScriptEvent {
   /// Null always allows them.
   final bool Function()? mayName;
 
+  /// Whether [deviceName] may still go out, asked like [mayName]. When it
+  /// may not, such as while Ferret is locked, `device.name` is the id.
+  /// Null always allows it.
+  final bool Function()? showsDeviceName;
+
   /// The event as JSON, with [content] only when [includeContent].
   Map<String, Object?> toJson({bool includeContent = false}) {
     final named = mayName?.call() ?? true;
+    final name = switch (showsDeviceName?.call() ?? true) {
+      true => deviceName,
+      false => null,
+    };
 
     return {
       'v': schemaVersion,
       'type': type,
       'at': at.toUtc().toIso8601String(),
-      if (deviceId case final id?)
-        'device': {'id': id, 'name': deviceName ?? id},
+      if (deviceId case final id?) 'device': {'id': id, 'name': name ?? id},
       ...fields,
       if (named) ...private,
       if (named && includeContent) ...content,

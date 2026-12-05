@@ -23,9 +23,13 @@ class _Notices implements LocalNotifier {
   final List<String> cancelled = [];
   int cancelledAll = 0;
   final StreamController<NoticeResponse> taps = .broadcast();
+  Completer<void>? gate;
 
   @override
-  Future<void> show(LocalNotice notice) async => shown.add(notice);
+  Future<void> show(LocalNotice notice) async {
+    shown.add(notice);
+    await gate?.future;
+  }
 
   @override
   Future<void> cancel(String id) async => cancelled.add(id);
@@ -203,4 +207,56 @@ void main() {
 
     expect(notices.shown.last.title, 'Pixel 7 is connected');
   });
+
+  test('a notice cancelled while notices are taken away never shows', () async {
+    final clearing = Completer<void>();
+    final slow = PrivateNotifier(
+      notices,
+      previews: PrivatePreviews(MemorySettingsStore()),
+      isAtScreen: () => true,
+      coverBody: () => 'Open Ferret to see it.',
+      cancelAll: () => clearing.future,
+      lock: lock,
+    );
+    lock.setLocked(locked: true);
+    await pumpEventQueue();
+
+    final showing = slow.show(samples[1]);
+    await slow.cancel(samples[1].id);
+    clearing.complete();
+    await showing;
+
+    expect(notices.shown, isEmpty);
+  });
+
+  test(
+    'an ongoing notice cancelled while others come back stays away',
+    () async {
+      const first = LocalNotice(
+        id: 'remote_input.control',
+        channel: .problems,
+        title: 'Controlled by Pixel 7',
+        ongoing: true,
+      );
+      const second = LocalNotice(
+        id: 'drop.sending',
+        channel: .transfers,
+        title: 'Sending to Pixel 7',
+        ongoing: true,
+      );
+      await notifier.show(first);
+      await notifier.show(second);
+      notices.gate = Completer<void>();
+
+      lock.setLocked(locked: true);
+      await pumpEventQueue();
+      final shownBefore = notices.shown.length;
+      await notifier.cancel(second.id);
+      notices.gate!.complete();
+      await pumpEventQueue();
+
+      expect(notices.shown.skip(shownBefore), isEmpty);
+      expect(notices.shown.last.id, first.id);
+    },
+  );
 }

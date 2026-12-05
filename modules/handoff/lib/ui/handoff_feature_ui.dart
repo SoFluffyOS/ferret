@@ -44,7 +44,9 @@ class HandoffFeatureUi extends FeatureUi {
       server: browserServer,
       recentPublishes: recent,
     );
-    firstOpener.browser = browser;
+    firstOpener
+      ..browser = browser
+      ..holds = () => feature.holdsOpens();
     return HandoffFeatureUi._(platform, feature, browser, recent);
   }
 

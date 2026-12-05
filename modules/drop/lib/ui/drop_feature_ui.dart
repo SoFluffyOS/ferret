@@ -254,7 +254,8 @@ class DropFeatureUi extends FeatureUi {
     }
 
     final l10n = here.dropL10n;
-    final answer = await FerretConfirmDialog.show(
+    final navigator = Navigator.of(here);
+    final asked = FerretConfirmDialog.show(
       here,
       title: l10n.heldTitle,
       message: l10n.heldBody(count),
@@ -262,7 +263,31 @@ class DropFeatureUi extends FeatureUi {
       positiveText: l10n.heldSend,
       barrierDismissible: false,
     );
-    return answer == .positive;
+    final dialog = _topRoute(navigator);
+    // Ferret may lock again with the question open: it then sits behind
+    // the lock, where nobody can answer it, and starting over waits on it.
+    final sends = await Future.any([
+      asked.then((answer) => answer == .positive),
+      forgotten.future.then((_) => false),
+    ]);
+    if (_forgets != forgets) {
+      if (dialog case final route? when route.isActive) {
+        navigator.removeRoute(route);
+      }
+
+      return false;
+    }
+
+    return sends;
+  }
+
+  static Route<Object?>? _topRoute(NavigatorState navigator) {
+    Route<Object?>? top;
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top;
   }
 
   static Future<void> _untilUnlocked(FeatureContext context) async {

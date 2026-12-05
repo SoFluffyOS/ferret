@@ -200,6 +200,40 @@ void main() {
     });
   });
 
+  test('a lock still in flight when history is cleared stays out', () {
+    withLeaveLock((async, lock) {
+      final hold = Completer<void>();
+      locker.hold = hold;
+      drop(lock);
+      async.elapse(const Duration(minutes: 2, seconds: 10));
+      expect(locker.locks, 1);
+
+      lock.clearHistory();
+      hold.complete();
+      async.flushMicrotasks();
+      expect(lock.recent, isEmpty);
+
+      locker.hold = null;
+      comeBack(lock);
+      drop(lock);
+      async.elapse(const Duration(minutes: 2, seconds: 10));
+      expect(lock.recent.single.outcome, LeaveLockOutcome.locked);
+    });
+  });
+
+  test('a countdown from before history was cleared stays out', () {
+    withLeaveLock((async, lock) {
+      drop(lock);
+      async.elapse(const Duration(minutes: 2));
+      expect(lock.countdown, isNotNull);
+
+      lock.clearHistory();
+      async.elapse(const Duration(seconds: 10));
+      expect(locker.locks, 1);
+      expect(lock.recent, isEmpty);
+    });
+  });
+
   test('a phone not chosen never locks', () {
     withLeaveLock((async, lock) {
       unawaited(settings.setLocksWhenGone('pixel', locks: false));

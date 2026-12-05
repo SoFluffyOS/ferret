@@ -117,9 +117,11 @@ void main() {
     'a run that waited its turn asks again before it gets private names',
     () async {
       final out = File('${hooks.path}/out.txt');
+      final gate = File('${hooks.path}/gate');
       await writeHook(
         'notification.received',
-        'cat >> "${out.path}"; sleep 0.2',
+        'cat >> "${out.path}"; '
+            'while [ ! -e "${gate.path}" ]; do sleep 0.01; done',
       );
       final runner = HookRunner(hooks.path);
       var named = true;
@@ -138,6 +140,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 10));
       }
       named = false;
+      await gate.create();
       await Future.wait([first, queued]);
 
       final lines = await out.readAsLines();

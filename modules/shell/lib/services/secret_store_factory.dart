@@ -46,7 +46,8 @@ SecretStore lockSecretStore(SecretStore secrets) {
     return secrets;
   }
 
-  final root = RootScopedSecretStore.lockScopeOf(Platform.environment);
+  final environment = Platform.environment;
+  final root = RootScopedSecretStore.lockScopeOf(environment);
   if (root == null) {
     return const MacKeychainStore();
   }
@@ -54,6 +55,7 @@ SecretStore lockSecretStore(SecretStore secrets) {
   return RootScopedSecretStore(
     keychain: const MacKeychainStore(),
     root: root,
+    legacyRoot: RootScopedSecretStore.legacyScopeOf(environment),
     files: secrets,
   );
 }

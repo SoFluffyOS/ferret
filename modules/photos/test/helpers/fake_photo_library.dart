@@ -13,6 +13,9 @@ class FakePhotoLibrary implements PhotoLibrary {
   PhotoLibraryAccess afterRequest = .full;
   int requests = 0;
   int thumbnailCalls = 0;
+
+  /// While set, thumbnails wait for it to complete before they reply.
+  Completer<void>? holdThumbnails;
   final List<String> exported = [];
   final StreamController<PhotoEntry> screenshots = .broadcast();
 
@@ -44,6 +47,7 @@ class FakePhotoLibrary implements PhotoLibrary {
   @override
   Future<Uint8List?> thumbnail(String id, {required int maxPx}) async {
     thumbnailCalls++;
+    await holdThumbnails?.future;
     if (!entries.any((entry) => entry.id == id)) {
       return null;
     }

@@ -743,6 +743,60 @@ void main() {
       expect(clipboard.writes, isEmpty);
       expect(feature.history, isEmpty);
     });
+
+    test(
+      'a clip still arriving when the history is cleared is not noted',
+      () async {
+        await start();
+        feature.holdsReceived = () => true;
+
+        final arriving = feature.onEnvelope(
+          pixel,
+          envelopeOf(pushOf('forgotten phone')),
+        );
+        feature.clearHistory();
+        await arriving;
+        feature.holdsReceived = () => false;
+        await feature.releaseHeld();
+
+        expect(clipboard.writes, isEmpty);
+        expect(feature.history, isEmpty);
+      },
+    );
+
+    test('a lock while the clipboard is read at unlock keeps the clip '
+        'waiting', () async {
+      await start(access: .foreground, initial: const .text('before'));
+      var locked = true;
+      feature.holdsReceived = () => locked;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      locked = false;
+      final releasing = feature.releaseHeld();
+      locked = true;
+      await releasing;
+
+      expect(clipboard.writes, isEmpty);
+
+      locked = false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes.single.text, 'from the phone');
+    });
+
+    test('where the clipboard is read only on request, a copy in the same '
+        'instant as a held clip still counts', () async {
+      await start(access: .onRequest);
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      clipboard.copy(const .text('copied in another app'));
+      await settle();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+    });
   });
 }
 

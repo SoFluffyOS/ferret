@@ -83,6 +83,10 @@ class ClipboardFeature extends Feature {
   /// there by another feature. A held clip never replaces a newer one.
   DateTime? _localCopyAt;
 
+  /// Counts [clearHistory] calls, so a clip still arriving when the
+  /// history is cleared isn't noted after it.
+  int _clears = 0;
+
   static bool _never() => false;
   bool _reading = false;
   bool _readAgain = false;
@@ -395,6 +399,7 @@ class ClipboardFeature extends Feature {
 
   /// Forgets every clip, including one waiting for Ferret to unlock.
   void clearHistory() {
+    _clears++;
     unawaited(_dropHeld());
     for (final timer in _expiryTimers.values) {
       timer.cancel();
@@ -673,6 +678,7 @@ class ClipboardFeature extends Feature {
       return;
     }
 
+    final clears = _clears;
     final hash = ClipCodec.hashOf(content);
     final alreadyHere = hash == _currentHash;
     if (!alreadyHere) {
@@ -696,6 +702,10 @@ class ClipboardFeature extends Feature {
     // like any other clip, without writing it again.
     if (alreadyHere) {
       await _dropHeld();
+      if (clears != _clears) {
+        return;
+      }
+
       _record(entry.copyWith(onClipboard: true));
       return;
     }
@@ -710,11 +720,20 @@ class ClipboardFeature extends Feature {
           at: entry.at,
         ),
       );
+      if (clears != _clears) {
+        return;
+      }
+
       _record(entry);
       return;
     }
 
-    if (!await _write(content, hash)) {
+    final written = await _write(content, hash);
+    if (clears != _clears) {
+      return;
+    }
+
+    if (!written) {
       _record(entry.copyWith(skip: .writeFailed));
       return;
     }
@@ -726,12 +745,17 @@ class ClipboardFeature extends Feature {
   /// clipboard, unless it expired meanwhile or something newer was copied.
   Future<void> releaseHeld() async {
     final held = _held;
+    final clears = _clears;
     await _dropHeld();
-    if (held == null) {
+    if (held == null || clears != _clears) {
       return;
     }
 
     if (_clock().difference(held.at) > settings.expiry) {
+      return;
+    }
+
+    if (held.overtaken) {
       return;
     }
 
@@ -740,6 +764,20 @@ class ClipboardFeature extends Feature {
     }
 
     if (await _changedSince(held)) {
+      return;
+    }
+
+    if (clears != _clears) {
+      return;
+    }
+
+    // Locked again while the clipboard was read: the clip waits for the
+    // next unlock, unless a newer one arrived meanwhile.
+    if (holdsReceived()) {
+      if (_held == null) {
+        await _hold(held);
+      }
+
       return;
     }
 
@@ -798,7 +836,12 @@ class ClipboardFeature extends Feature {
       return;
     }
 
-    _heldChanges = clipboard.changes.listen((_) => _localCopyAt = _clock());
+    // The held clip is dropped on the event itself: a copy and a clip
+    // arriving in the same clock tick would otherwise look simultaneous.
+    _heldChanges = clipboard.changes.listen((_) {
+      _localCopyAt = _clock();
+      _held?.overtaken = true;
+    });
     try {
       await clipboard.startWatching();
     } on Object catch (error) {
@@ -935,6 +978,9 @@ class _HeldClip {
 
   /// What the clipboard held as this clip arrived, when it could be read.
   String? before;
+
+  /// Whether something was copied here while this clip waited.
+  bool overtaken = false;
 }
 
 class _LocalClip {

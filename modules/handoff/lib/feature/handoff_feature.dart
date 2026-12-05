@@ -323,6 +323,10 @@ class HandoffFeature extends Feature {
       openFailed: opened == .failed,
     );
     await _timeline.add(entry);
+    if (generation != _generation) {
+      return outcome;
+    }
+
     _remember(activity.id, outcome);
     if (outcome == .CONTINUE_OUTCOME_OPENED) {
       _autoOpened.add(entry);

@@ -11,6 +11,12 @@ class BrowserFirstOpener implements ActivityOpener {
 
   final ActivityOpener fallback;
 
+  /// Checked again once the browser declined: Ferret can lock while it
+  /// answers, and [fallback] would then open the activity behind the lock.
+  bool Function() holds = _never;
+
+  static bool _never() => false;
+
   /// Set once the bridge exists, which needs the feature this opener is
   /// given to. Until then everything goes to [fallback].
   BrowserTabOpener? browser;
@@ -19,6 +25,10 @@ class BrowserFirstOpener implements ActivityOpener {
   Future<OpenResult> open(Activity activity) async {
     if (await browser?.openInBrowser(activity) ?? false) {
       return .opened;
+    }
+
+    if (holds()) {
+      return .deferred;
     }
 
     return fallback.open(activity);
