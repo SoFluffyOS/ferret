@@ -2837,4 +2837,53 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return 'Đã mở khóa Ferret trên $device';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'vân tay',
+      },
+    );
+    return 'Mở khóa bằng $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'Mã PIN của bạn cũng luôn dùng được. Sau khi Ferret khởi động, ứng dụng sẽ hỏi mã PIN một lần trước.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'vân tay',
+      },
+    );
+    return 'Dùng $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'vân tay',
+      },
+    );
+    return 'Nhập mã PIN một lần, rồi bạn có thể dùng lại $_temp0.';
+  }
+
+  @override
+  String get biometricReason => 'Mở khóa Ferret';
 }

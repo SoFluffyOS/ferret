@@ -595,5 +595,10 @@
   "resetConfirmAction": "Mở khóa",
   "resetNoticeTitle": "{device} yêu cầu đặt lại mã PIN Ferret",
   "resetNoticeBody": "Mở Ferret để trả lời.",
-  "resetDoneNotice": "Đã mở khóa Ferret trên {device}"
+  "resetDoneNotice": "Đã mở khóa Ferret trên {device}",
+  "appLockBiometrics": "Mở khóa bằng {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vân tay}}",
+  "appLockBiometricsBody": "Mã PIN của bạn cũng luôn dùng được. Sau khi Ferret khởi động, ứng dụng sẽ hỏi mã PIN một lần trước.",
+  "lockUseBiometrics": "Dùng {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vân tay}}",
+  "lockBiometricsAfterStart": "Nhập mã PIN một lần, rồi bạn có thể dùng lại {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vân tay}}.",
+  "biometricReason": "Mở khóa Ferret"
 }

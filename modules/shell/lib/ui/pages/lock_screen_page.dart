@@ -44,8 +44,13 @@ class _LockScreenPageState extends State<LockScreenPage> {
     _pin.addListener(_onTyped);
     _keepTicking();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _focus.requestFocus();
+      if (!mounted) {
+        return;
+      }
+
+      _focus.requestFocus();
+      if (!widget.compact && widget.lock.claimAutoPrompt()) {
+        unawaited(_useBiometrics());
       }
     });
   }
@@ -88,6 +93,22 @@ class _LockScreenPageState extends State<LockScreenPage> {
       _triesLeft = null;
       _notice = notice;
     });
+  }
+
+  /// The system's prompt. A failure or Cancel only leaves the PIN field.
+  Future<void> _useBiometrics() async {
+    if (_isUnlocking) {
+      return;
+    }
+
+    setState(() => _isUnlocking = true);
+    await widget.lock.unlockWithBiometrics(context.shellL10n.biometricReason);
+    if (!mounted) {
+      return;
+    }
+
+    setState(() => _isUnlocking = false);
+    _focus.requestFocus();
   }
 
   bool get _canUnlock =>
@@ -141,6 +162,40 @@ class _LockScreenPageState extends State<LockScreenPage> {
       final left? => l10n.lockWrongPin(left),
       null => _notice,
     };
+  }
+
+  /// Use Touch ID (and the like) once it may unlock, or why it may not yet.
+  List<Widget> _biometricsRow(ShellLocalizations l10n) {
+    final lock = widget.lock;
+    final kind = lock.biometricKind;
+    if (kind == null || !lock.biometricsOn || lock.isUnreadable) {
+      return const [];
+    }
+
+    if (!lock.canUseBiometrics) {
+      return [
+        Spacing.v12,
+        Text(
+          l10n.lockBiometricsAfterStart(kind.key),
+          textAlign: .center,
+          style: context.fluffyTheme.typography.base2.copyWith(
+            color: context.palette.mutedText,
+          ),
+        ),
+      ];
+    }
+
+    return [
+      Spacing.v8,
+      GhostButton(
+        label: l10n.lockUseBiometrics(kind.key),
+        tooltip: l10n.lockUseBiometrics(kind.key),
+        enable: !_isUnlocking,
+        mainAxisSize: .max,
+        titleExpand: .shrink,
+        onPressed: () => unawaited(_useBiometrics()),
+      ),
+    ];
   }
 
   @override
@@ -216,6 +271,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
                       mainAxisSize: .max,
                       onPressed: () => unawaited(_unlock()),
                     ),
+                    ..._biometricsRow(l10n),
                     if (widget.onForgot case final onForgot?) ...[
                       Spacing.v16,
                       TextLink(

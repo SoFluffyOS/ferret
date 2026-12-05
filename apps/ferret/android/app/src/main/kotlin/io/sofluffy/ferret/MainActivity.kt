@@ -4,15 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.sofluffy.ferret_system.FerretRuntime
 
 /**
  * Shows the engine the foreground service keeps running, so closing the app
- * doesn't stop Ferret and opening it again is instant.
+ * doesn't stop Ferret and opening it again is instant. A fragment activity,
+ * which the system's fingerprint prompt (local_auth) needs.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     override fun provideFlutterEngine(context: Context): FlutterEngine = FerretRuntime.ensureEngine(context)
 
     override fun shouldDestroyEngineWithHost(): Boolean = false

@@ -595,5 +595,10 @@
   "resetConfirmAction": "잠금 해제",
   "resetNoticeTitle": "{device}에서 Ferret PIN 재설정을 요청했어요",
   "resetNoticeBody": "Ferret을 열어 응답하세요.",
-  "resetDoneNotice": "{device}의 Ferret 잠금 해제됨"
+  "resetDoneNotice": "{device}의 Ferret 잠금 해제됨",
+  "appLockBiometrics": "{kind, select, touchId{Touch ID로} faceId{Face ID로} hello{Windows Hello로} other{지문으로}} 잠금 해제",
+  "appLockBiometricsBody": "PIN도 언제든 쓸 수 있어요. Ferret이 시작되면 먼저 PIN을 한 번 입력해야 해요.",
+  "lockUseBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{지문}} 사용",
+  "lockBiometricsAfterStart": "PIN을 한 번 입력하면 {kind, select, touchId{Touch ID를} faceId{Face ID를} hello{Windows Hello를} other{지문을}} 다시 쓸 수 있어요.",
+  "biometricReason": "Ferret 잠금 해제"
 }

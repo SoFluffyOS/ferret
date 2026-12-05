@@ -2838,4 +2838,53 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return 'ปลดล็อก Ferret บน $device แล้ว';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID',
+        'faceId': ' Face ID',
+        'hello': ' Windows Hello',
+        'other': 'ลายนิ้วมือ',
+      },
+    );
+    return 'ปลดล็อกด้วย$_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN ก็ยังใช้ได้เสมอ หลังจาก Ferret เริ่มทำงาน จะขอ PIN หนึ่งครั้งก่อน';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID',
+        'faceId': ' Face ID',
+        'hello': ' Windows Hello',
+        'other': 'ลายนิ้วมือ',
+      },
+    );
+    return 'ใช้$_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID ',
+        'faceId': ' Face ID ',
+        'hello': ' Windows Hello ',
+        'other': 'ลายนิ้วมือ',
+      },
+    );
+    return 'ป้อน PIN หนึ่งครั้ง แล้ว$_temp0จะใช้ได้อีกครั้ง';
+  }
+
+  @override
+  String get biometricReason => 'ปลดล็อก Ferret';
 }

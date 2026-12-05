@@ -83,6 +83,8 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Ferret shows your recent photos and screenshots on the computers you choose, only while Ferret is open. It never changes or deletes a photo.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Ferret uses Face ID to unlock itself, only when you turn on Unlock with Face ID in its settings.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Ferret connects to your own computers and phones on this Wi-Fi to sync with them, and to devices you choose to share files with.</string>
 	<key>UIApplicationSceneManifest</key>

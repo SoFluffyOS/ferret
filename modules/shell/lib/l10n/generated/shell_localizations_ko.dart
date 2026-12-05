@@ -2799,4 +2799,53 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return '$device의 Ferret 잠금 해제됨';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID로',
+        'faceId': 'Face ID로',
+        'hello': 'Windows Hello로',
+        'other': '지문으로',
+      },
+    );
+    return '$_temp0 잠금 해제';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN도 언제든 쓸 수 있어요. Ferret이 시작되면 먼저 PIN을 한 번 입력해야 해요.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': '지문',
+      },
+    );
+    return '$_temp0 사용';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID를',
+        'faceId': 'Face ID를',
+        'hello': 'Windows Hello를',
+        'other': '지문을',
+      },
+    );
+    return 'PIN을 한 번 입력하면 $_temp0 다시 쓸 수 있어요.';
+  }
+
+  @override
+  String get biometricReason => 'Ferret 잠금 해제';
 }

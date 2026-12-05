@@ -2424,5 +2424,40 @@
         "type": "String"
       }
     }
+  },
+  "appLockBiometrics": "Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}",
+  "@appLockBiometrics": {
+    "description": "Settings switch under Lock Ferret with a PIN: the system's biometric prompt may unlock Ferret too. kind names it the way this platform does",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "appLockBiometricsBody": "Your PIN always works too. After Ferret starts, it asks for the PIN once first.",
+  "@appLockBiometricsBody": {
+    "description": "Explains the Unlock with Touch ID / Face ID / Windows Hello / fingerprint switch"
+  },
+  "lockUseBiometrics": "Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}",
+  "@lockUseBiometrics": {
+    "description": "Button on the lock screen that shows the system's biometric prompt again",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "lockBiometricsAfterStart": "Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your fingerprint}} works again.",
+  "@lockBiometricsAfterStart": {
+    "description": "On the lock screen when biometrics are on but the PIN must be entered once first, after Ferret started or the PIN changed",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "biometricReason": "Unlock Ferret",
+  "@biometricReason": {
+    "description": "Shown in the system's Touch ID, Face ID, Windows Hello or fingerprint prompt"
   }
 }

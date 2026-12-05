@@ -34,6 +34,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_zxing: ^3.1.1
   intl: ^0.20.3
+  local_auth: ^3.0.2
   lucide_icons_flutter: ^4.0.3
   protobuf: ^6.1.0
   protocol:

@@ -9,9 +9,10 @@ import 'package:shell/services/services.dart';
 import 'package:shell/ui/dialogs/dialogs.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// "Lock Ferret with a PIN" in Settings: the switch, Change PIN, and how
-/// long Ferret may stay hidden before it locks. Turning it off asks for
-/// the PIN.
+/// "Lock Ferret with a PIN" in Settings: the switch, Change PIN, how long
+/// Ferret may stay hidden before it locks, and, where the device has one,
+/// unlocking with its biometric prompt (off until the owner turns it on).
+/// Turning the lock off, or biometrics on, asks for the PIN.
 class AppLockSettings extends StatelessWidget {
   const AppLockSettings({super.key});
 
@@ -22,6 +23,12 @@ class AppLockSettings extends StatelessWidget {
     );
     final minutes = context.select<AppLock?, int>(
       (lock) => lock?.hiddenMinutes ?? 0,
+    );
+    final biometricKind = context.select<AppLock?, BiometricKind?>(
+      (lock) => lock?.biometricKind,
+    );
+    final biometricsOn = context.select<AppLock?, bool>(
+      (lock) => lock?.biometricsOn ?? false,
     );
     final lock = context.read<AppLock?>();
     if (isEnabled == null || lock == null) {
@@ -45,6 +52,16 @@ class AppLockSettings extends StatelessWidget {
                 false => _turnOff(context, lock),
               }),
             ),
+            if ((isEnabled, biometricKind) case (true, final kind?))
+              SettingSwitchRow(
+                title: l10n.appLockBiometrics(kind.key),
+                body: l10n.appLockBiometricsBody,
+                value: biometricsOn,
+                onChanged: (value) => unawaited(switch (value) {
+                  true => _biometricsOn(context, lock),
+                  false => lock.setBiometrics(on: false),
+                }),
+              ),
             if (isEnabled) ...[
               GroupedRow(
                 title: l10n.appLockChange,
@@ -194,6 +211,26 @@ class AppLockSettings extends StatelessWidget {
       title: context.shellL10n.pinOffTitle,
       check: lock.disable,
     );
+  }
+
+  /// The PIN first, then the system's prompt once, so it surely works.
+  Future<void> _biometricsOn(BuildContext context, AppLock lock) async {
+    final l10n = context.shellL10n;
+    final pin = await _currentPin(
+      context,
+      title: l10n.pinCurrentTitle,
+      check: lock.checkPin,
+    );
+    if (pin == null) {
+      return;
+    }
+
+    final passed = await lock.confirmBiometrics(l10n.biometricReason);
+    if (!passed) {
+      return;
+    }
+
+    await lock.setBiometrics(on: true);
   }
 
   Future<void> _change(BuildContext context, AppLock lock) async {

@@ -3698,6 +3698,36 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Ferret on {device} unlocked'**
   String resetDoneNotice(String device);
+
+  /// Settings switch under Lock Ferret with a PIN: the system's biometric prompt may unlock Ferret too. kind names it the way this platform does
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}'**
+  String appLockBiometrics(String kind);
+
+  /// Explains the Unlock with Touch ID / Face ID / Windows Hello / fingerprint switch
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN always works too. After Ferret starts, it asks for the PIN once first.'**
+  String get appLockBiometricsBody;
+
+  /// Button on the lock screen that shows the system's biometric prompt again
+  ///
+  /// In en, this message translates to:
+  /// **'Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}'**
+  String lockUseBiometrics(String kind);
+
+  /// On the lock screen when biometrics are on but the PIN must be entered once first, after Ferret started or the PIN changed
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your fingerprint}} works again.'**
+  String lockBiometricsAfterStart(String kind);
+
+  /// Shown in the system's Touch ID, Face ID, Windows Hello or fingerprint prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Ferret'**
+  String get biometricReason;
 }
 
 class _ShellLocalizationsDelegate

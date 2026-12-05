@@ -2775,6 +2775,54 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return '$device 上的 Ferret 已解锁';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID ',
+        'faceId': '面容 ID ',
+        'hello': ' Windows Hello ',
+        'other': '指纹',
+      },
+    );
+    return '使用$_temp0解锁';
+  }
+
+  @override
+  String get appLockBiometricsBody => 'PIN 码也始终可用。Ferret 启动后，会先要求输入一次 PIN 码。';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID',
+        'faceId': '面容 ID',
+        'hello': ' Windows Hello',
+        'other': '指纹',
+      },
+    );
+    return '使用$_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID ',
+        'faceId': '面容 ID ',
+        'hello': 'Windows Hello ',
+        'other': '指纹',
+      },
+    );
+    return '输入一次 PIN 码后，$_temp0就能再次使用。';
+  }
+
+  @override
+  String get biometricReason => '解锁 Ferret';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5551,4 +5599,52 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String resetDoneNotice(String device) {
     return '$device 上的 Ferret 已解鎖';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID ',
+        'faceId': ' Face ID ',
+        'hello': ' Windows Hello ',
+        'other': '指紋',
+      },
+    );
+    return '使用$_temp0解鎖';
+  }
+
+  @override
+  String get appLockBiometricsBody => 'PIN 碼也一直可以使用。Ferret 啟動後，會先要求輸入一次 PIN 碼。';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID',
+        'faceId': ' Face ID',
+        'hello': ' Windows Hello',
+        'other': '指紋',
+      },
+    );
+    return '使用$_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID ',
+        'faceId': 'Face ID ',
+        'hello': 'Windows Hello ',
+        'other': '指紋',
+      },
+    );
+    return '輸入一次 PIN 碼後，$_temp0就能再次使用。';
+  }
+
+  @override
+  String get biometricReason => '解鎖 Ferret';
 }

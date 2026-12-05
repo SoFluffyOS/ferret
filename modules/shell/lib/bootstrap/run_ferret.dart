@@ -109,6 +109,7 @@ Future<FerretApp> _startApp({
       false => secrets,
     },
     settings: settings,
+    biometrics: SystemBiometricUnlock(),
     defaultHiddenMinutes: switch (isHandheld) {
       true => 5,
       false => 0,

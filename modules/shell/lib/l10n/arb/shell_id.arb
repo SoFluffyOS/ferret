@@ -595,5 +595,10 @@
   "resetConfirmAction": "Buka kunci",
   "resetNoticeTitle": "{device} meminta reset PIN Ferret",
   "resetNoticeBody": "Buka Ferret untuk menjawab.",
-  "resetDoneNotice": "Kunci Ferret di {device} sudah dibuka"
+  "resetDoneNotice": "Kunci Ferret di {device} sudah dibuka",
+  "appLockBiometrics": "Buka kunci dengan {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sidik jari}}",
+  "appLockBiometricsBody": "PIN Anda juga selalu bisa dipakai. Setelah Ferret dimulai, PIN diminta sekali terlebih dahulu.",
+  "lockUseBiometrics": "Gunakan {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sidik jari}}",
+  "lockBiometricsAfterStart": "Masukkan PIN Anda sekali, lalu {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sidik jari Anda}} bisa dipakai lagi.",
+  "biometricReason": "Buka kunci Ferret"
 }

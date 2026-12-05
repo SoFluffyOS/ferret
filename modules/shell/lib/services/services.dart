@@ -5,6 +5,7 @@ export 'package:shell/services/app_lock.dart';
 export 'package:shell/services/app_lock_triggers.dart';
 export 'package:shell/services/app_quit.dart';
 export 'package:shell/services/app_views.dart';
+export 'package:shell/services/biometric_unlock.dart';
 export 'package:shell/services/boot_choice.dart';
 export 'package:shell/services/connection_doctor.dart';
 export 'package:shell/services/device_action_order.dart';

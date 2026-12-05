@@ -2854,4 +2854,53 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return '$device üzerinde Ferret’in kilidi açıldı';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'Parmak izi',
+      },
+    );
+    return '$_temp0 ile kilidi aç';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN’in de her zaman çalışır. Ferret başladıktan sonra önce bir kez PIN’ini ister.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'Parmak izi',
+      },
+    );
+    return '$_temp0 kullan';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'parmak izin',
+      },
+    );
+    return 'PIN’ini bir kez gir, sonra $_temp0 yeniden çalışır.';
+  }
+
+  @override
+  String get biometricReason => 'Ferret’in kilidini aç';
 }

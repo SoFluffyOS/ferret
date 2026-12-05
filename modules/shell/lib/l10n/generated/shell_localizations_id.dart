@@ -2843,4 +2843,53 @@ class ShellLocalizationsId extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return 'Kunci Ferret di $device sudah dibuka';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'sidik jari',
+      },
+    );
+    return 'Buka kunci dengan $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN Anda juga selalu bisa dipakai. Setelah Ferret dimulai, PIN diminta sekali terlebih dahulu.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'sidik jari',
+      },
+    );
+    return 'Gunakan $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'sidik jari Anda',
+      },
+    );
+    return 'Masukkan PIN Anda sekali, lalu $_temp0 bisa dipakai lagi.';
+  }
+
+  @override
+  String get biometricReason => 'Buka kunci Ferret';
 }

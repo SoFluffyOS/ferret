@@ -595,5 +595,10 @@
   "resetConfirmAction": "Desbloquear",
   "resetNoticeTitle": "{device} pede para redefinir o PIN do Ferret",
   "resetNoticeBody": "Abra o Ferret para responder.",
-  "resetDoneNotice": "Ferret desbloqueado em {device}"
+  "resetDoneNotice": "Ferret desbloqueado em {device}",
+  "appLockBiometrics": "Desbloquear com {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{impressão digital}}",
+  "appLockBiometricsBody": "Seu PIN também sempre funciona. Quando o Ferret é aberto, ele pede o PIN uma vez antes.",
+  "lockUseBiometrics": "Usar {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{impressão digital}}",
+  "lockBiometricsAfterStart": "Digite seu PIN uma vez e {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sua impressão digital}} volta a funcionar.",
+  "biometricReason": "Desbloquear o Ferret"
 }

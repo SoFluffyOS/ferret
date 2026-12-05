@@ -595,5 +595,10 @@
   "resetConfirmAction": "Kilidi aç",
   "resetNoticeTitle": "{device}, Ferret PIN’ini sıfırlamak istiyor",
   "resetNoticeBody": "Yanıtlamak için Ferret’i aç.",
-  "resetDoneNotice": "{device} üzerinde Ferret’in kilidi açıldı"
+  "resetDoneNotice": "{device} üzerinde Ferret’in kilidi açıldı",
+  "appLockBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{Parmak izi}} ile kilidi aç",
+  "appLockBiometricsBody": "PIN’in de her zaman çalışır. Ferret başladıktan sonra önce bir kez PIN’ini ister.",
+  "lockUseBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{Parmak izi}} kullan",
+  "lockBiometricsAfterStart": "PIN’ini bir kez gir, sonra {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{parmak izin}} yeniden çalışır.",
+  "biometricReason": "Ferret’in kilidini aç"
 }

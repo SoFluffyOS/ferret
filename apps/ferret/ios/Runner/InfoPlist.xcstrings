@@ -115,6 +115,120 @@
         }
       }
     },
+    "NSFaceIDUsageDescription": {
+      "comment": "Info.plist NSFaceIDUsageDescription",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret verwendet Face ID nur zum Entsperren, wenn du in den Einstellungen von Ferret „Mit Face ID entsperren“ einschaltest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret uses Face ID to unlock itself, only when you turn on Unlock with Face ID in its settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret usa Face ID para desbloquearse, solo si activas Desbloquear con Face ID en sus ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret utilise Face ID pour se déverrouiller, uniquement si vous activez Déverrouiller avec Face ID dans ses réglages."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret memakai Face ID untuk membuka kuncinya, hanya jika Anda mengaktifkan Buka kunci dengan Face ID di pengaturannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret usa Face ID per sbloccarsi, solo se attivi Sblocca con Face ID nelle sue impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret は、設定で「Face ID でロック解除」をオンにした場合にのみ、ロック解除に Face ID を使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret은 설정에서 Face ID로 잠금 해제를 켠 경우에만 잠금 해제에 Face ID를 사용해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret gebruikt Face ID om zichzelf te ontgrendelen, alleen als je Ontgrendelen met Face ID aanzet in de instellingen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret używa Face ID do odblokowania, tylko gdy włączysz Odblokowuj za pomocą Face ID w jego ustawieniach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ferret usa o Face ID para se desbloquear, só quando você ativa Desbloquear com Face ID nas configurações dele."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret использует Face ID для разблокировки, только если вы включите «Разблокировать с помощью Face ID» в его настройках."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret ใช้ Face ID เพื่อปลดล็อก เฉพาะเมื่อคุณเปิดปลดล็อกด้วย Face ID ในการตั้งค่าของ Ferret"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret, Face ID’yi yalnızca ayarlarında Face ID ile kilidi aç’ı açtığında kilidini açmak için kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret використовує Face ID для розблокування, лише якщо ви ввімкнете «Розблоковувати за допомогою Face ID» у його налаштуваннях."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret dùng Face ID để mở khóa, chỉ khi bạn bật Mở khóa bằng Face ID trong cài đặt của Ferret."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅当你在 Ferret 设置中打开“使用面容 ID 解锁”时，Ferret 才会使用面容 ID 解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有在你於 Ferret 設定中開啟「使用 Face ID 解鎖」時，Ferret 才會使用 Face ID 解鎖。"
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription": {
       "comment": "Info.plist NSLocalNetworkUsageDescription",
       "extractionState": "manual",

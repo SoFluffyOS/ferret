@@ -595,5 +595,10 @@
   "resetConfirmAction": "ロック解除",
   "resetNoticeTitle": "{device}が Ferret の PIN のリセットを求めています",
   "resetNoticeBody": "Ferret を開いて応答してください。",
-  "resetDoneNotice": "{device}の Ferret のロックを解除しました"
+  "resetDoneNotice": "{device}の Ferret のロックを解除しました",
+  "appLockBiometrics": "{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}でロック解除",
+  "appLockBiometricsBody": "PIN もいつでも使えます。Ferret の起動後は、最初に一度 PIN を入力する必要があります。",
+  "lockUseBiometrics": "{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}を使用",
+  "lockBiometricsAfterStart": "PIN を一度入力すると、{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}が再び使えるようになります。",
+  "biometricReason": "Ferret のロックを解除"
 }

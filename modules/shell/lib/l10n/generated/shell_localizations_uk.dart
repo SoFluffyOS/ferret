@@ -2888,4 +2888,53 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return 'Ferret на пристрої $device розблоковано';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'відбитка пальця',
+      },
+    );
+    return 'Розблоковувати за допомогою $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN-код теж завжди працює. Після запуску Ferret спершу один раз попросить PIN-код.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'відбиток пальця',
+      },
+    );
+    return 'Використати $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'відбиток пальця',
+      },
+    );
+    return 'Введіть PIN-код один раз, і $_temp0 знову працюватиме.';
+  }
+
+  @override
+  String get biometricReason => 'Розблокувати Ferret';
 }

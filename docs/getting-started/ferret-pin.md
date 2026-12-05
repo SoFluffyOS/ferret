@@ -53,6 +53,18 @@ Five wrong tries in a row, and Ferret makes you wait 30 seconds. Each wrong try 
 
 Ferret never stores your PIN itself. It keeps a salted PBKDF2-HMAC-SHA256 hash, 200,000 rounds: in the keychain on a Mac, in the phone's keystore, and in Ferret's secrets file on Windows and Linux. The wrong tries are kept with it.
 
+## 👆 Unlock with Touch ID, Face ID, Windows Hello or your fingerprint
+
+Typing a PIN ten times a day gets old. Turn on **Unlock with Touch ID** under **Lock Ferret with a PIN** (it says Face ID, Windows Hello or fingerprint where that's what your device has). Ferret asks for your PIN, then shows the system prompt once to be sure.
+
+From then on the lock screen shows the prompt by itself, and **Use Touch ID** tries again. The PIN field is always there.
+
+- It's OFF until you turn it on.
+- After Ferret starts, it asks for the PIN once before Touch ID works again. Same after you change the PIN or start over.
+- A failed or cancelled prompt never counts as a wrong PIN. Cancel just leaves you at the PIN field.
+- On a Mac, an iPhone and Android, only your finger or face counts, never the device password. Windows Hello may also take your Windows Hello PIN.
+- Linux has no system prompt, so the switch isn't there.
+
 ## 🆘 Forgot your PIN?
 
 Tap **Forgot PIN?** under **Unlock**. Your phone is the key.

@@ -595,5 +595,10 @@
   "resetConfirmAction": "Déverrouiller",
   "resetNoticeTitle": "{device} demande à réinitialiser son code PIN Ferret",
   "resetNoticeBody": "Ouvrez Ferret pour répondre.",
-  "resetDoneNotice": "Ferret déverrouillé sur {device}"
+  "resetDoneNotice": "Ferret déverrouillé sur {device}",
+  "appLockBiometrics": "Déverrouiller avec {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{l’empreinte digitale}}",
+  "appLockBiometricsBody": "Votre code PIN fonctionne toujours aussi. Au démarrage, Ferret demande d’abord une fois le code PIN.",
+  "lockUseBiometrics": "Utiliser {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{l’empreinte digitale}}",
+  "lockBiometricsAfterStart": "Saisissez votre code PIN une fois, puis {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{votre empreinte digitale}} fonctionnera à nouveau.",
+  "biometricReason": "Déverrouiller Ferret"
 }

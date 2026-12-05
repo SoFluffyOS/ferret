@@ -595,5 +595,10 @@
   "resetConfirmAction": "解鎖",
   "resetNoticeTitle": "{device} 要求重設 Ferret PIN 碼",
   "resetNoticeBody": "開啟 Ferret 來回應。",
-  "resetDoneNotice": "{device} 上的 Ferret 已解鎖"
+  "resetDoneNotice": "{device} 上的 Ferret 已解鎖",
+  "appLockBiometrics": "使用{kind, select, touchId{ Touch ID } faceId{ Face ID } hello{ Windows Hello } other{指紋}}解鎖",
+  "appLockBiometricsBody": "PIN 碼也一直可以使用。Ferret 啟動後，會先要求輸入一次 PIN 碼。",
+  "lockUseBiometrics": "使用{kind, select, touchId{ Touch ID} faceId{ Face ID} hello{ Windows Hello} other{指紋}}",
+  "lockBiometricsAfterStart": "輸入一次 PIN 碼後，{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}就能再次使用。",
+  "biometricReason": "解鎖 Ferret"
 }

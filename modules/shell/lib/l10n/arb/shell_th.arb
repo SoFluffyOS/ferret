@@ -595,5 +595,10 @@
   "resetConfirmAction": "ปลดล็อก",
   "resetNoticeTitle": "{device} ขอรีเซ็ต PIN ของ Ferret",
   "resetNoticeBody": "เปิด Ferret เพื่อตอบ",
-  "resetDoneNotice": "ปลดล็อก Ferret บน {device} แล้ว"
+  "resetDoneNotice": "ปลดล็อก Ferret บน {device} แล้ว",
+  "appLockBiometrics": "ปลดล็อกด้วย{kind, select, touchId{ Touch ID} faceId{ Face ID} hello{ Windows Hello} other{ลายนิ้วมือ}}",
+  "appLockBiometricsBody": "PIN ก็ยังใช้ได้เสมอ หลังจาก Ferret เริ่มทำงาน จะขอ PIN หนึ่งครั้งก่อน",
+  "lockUseBiometrics": "ใช้{kind, select, touchId{ Touch ID} faceId{ Face ID} hello{ Windows Hello} other{ลายนิ้วมือ}}",
+  "lockBiometricsAfterStart": "ป้อน PIN หนึ่งครั้ง แล้ว{kind, select, touchId{ Touch ID } faceId{ Face ID } hello{ Windows Hello } other{ลายนิ้วมือ}}จะใช้ได้อีกครั้ง",
+  "biometricReason": "ปลดล็อก Ferret"
 }

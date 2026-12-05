@@ -119,4 +119,90 @@ void main() {
     await tester.pump();
     expect(broken.isLocked, isTrue);
   });
+
+  testWidgets('with biometrics on, the prompt comes by itself once and a '
+      'button tries again', (tester) async {
+    final biometrics = _Biometrics();
+    // Made in real time: its PIN checks chain on a future of its own zone.
+    final made = await tester.runAsync(() async {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore(),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+        biometrics: biometrics,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      return lock;
+    });
+    final withPrompt = made ?? (throw StateError('no lock'));
+    withPrompt.lock();
+    biometrics.passes = false;
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: withPrompt,
+        child: testApp(const AppLockFrame(child: Text('Mom: Dinner at 7?'))),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(biometrics.prompts, 1);
+    expect(withPrompt.isLocked, isTrue);
+    expect(find.byType(EditableText), findsOneWidget);
+
+    biometrics.passes = true;
+    await tester.tap(find.text('Use Touch ID'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(biometrics.prompts, 2);
+    expect(withPrompt.isLocked, isFalse);
+  });
+
+  testWidgets('after a start, biometrics wait for the PIN once', (
+    tester,
+  ) async {
+    final biometrics = _Biometrics();
+    final settings = MemorySettingsStore({AppLock.biometricsKey: true});
+    final secrets = MemorySecretStore();
+    final restarted = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+      biometrics: biometrics,
+    );
+    await tester.runAsync(() async {
+      await restarted.load();
+      await restarted.setPin('1234');
+      await restarted.load();
+    });
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: restarted,
+        child: testApp(const AppLockFrame(child: SizedBox())),
+      ),
+    );
+    await tester.pump();
+
+    expect(biometrics.prompts, 0);
+    expect(find.text('Use Touch ID'), findsNothing);
+    expect(find.textContaining('Enter your PIN once'), findsOneWidget);
+  });
+}
+
+class _Biometrics implements BiometricUnlock {
+  bool passes = true;
+  int prompts = 0;
+
+  @override
+  Future<BiometricKind?> available() async => BiometricKind.touchId;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return passes;
+  }
 }

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shell/services/biometric_unlock.dart';
 import 'package:shell/services/pin_hasher.dart';
 import 'package:shell/services/pin_record.dart';
 import 'package:shell/services/unlock_result.dart';
@@ -21,18 +22,24 @@ import 'package:shell/services/unlock_result.dart';
 /// When a mark is there but the record is gone or unreadable, Ferret
 /// stays locked, and only starting over ([reset]) opens it: removing a
 /// file doesn't remove the lock.
+///
+/// With [biometricsKey] on, the system's prompt ([biometrics]) unlocks it
+/// too, but only after the PIN was entered once since Ferret started, the
+/// PIN changed, or it was reset. Failed prompts never count as wrong PINs.
 class AppLock extends ChangeNotifier implements AppLockStatus {
   AppLock({
     required SecretStore secrets,
     required SettingsStore settings,
     SecretStore? markerSecrets,
     PinHasher hasher = const PinHasher(),
+    BiometricUnlock? biometrics,
     DateTime Function()? clock,
     this.defaultHiddenMinutes = 0,
   }) : _secrets = secrets,
        _settings = settings,
        _markerSecrets = markerSecrets,
        _hasher = hasher,
+       _biometrics = biometrics,
        _clock = clock ?? DateTime.now;
 
   /// Secret store key of the [PinRecord].
@@ -40,6 +47,9 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
   /// Settings and secret store key of the mark that the lock is on.
   static const onKey = 'app_lock.on';
+
+  /// Settings: whether the system's biometric prompt may unlock Ferret.
+  static const biometricsKey = 'app_lock.biometrics';
 
   /// Settings: minutes Ferret may stay hidden before it locks; 0 never.
   static const hiddenMinutesKey = 'app_lock.hidden_minutes';
@@ -59,6 +69,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   final SettingsStore _settings;
   final SecretStore? _markerSecrets;
   final PinHasher _hasher;
+  final BiometricUnlock? _biometrics;
   final DateTime Function() _clock;
 
   /// Minutes hidden before Ferret locks until the person picks.
@@ -68,6 +79,10 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   bool _isUnreadable = false;
   bool _isLocked = false;
   bool _isChecking = false;
+  bool _pinSinceStart = false;
+  BiometricKind? _biometricKind;
+  int _locks = 0;
+  int _autoPrompted = -1;
   Future<void> _checks = Future.value();
 
   /// Reads the PIN, and locks when the lock is on.
@@ -81,6 +96,8 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     _record = record;
     _isUnreadable = record == null && (marked || stored != null);
     _isLocked = isEnabled;
+    _locks++;
+    _biometricKind = await _biometrics?.available();
     if (record != null) {
       await _mark(on: true);
     }
@@ -100,6 +117,70 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   bool get isChecking => _isChecking;
 
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
+
+  /// What this device's system prompt is, or null when it has none.
+  BiometricKind? get biometricKind => _biometricKind;
+
+  /// Whether the owner let the system prompt unlock Ferret.
+  bool get biometricsOn =>
+      isEnabled &&
+      _biometricKind != null &&
+      (_settings.get<bool>(biometricsKey) ?? false);
+
+  /// Whether the system prompt may unlock Ferret right now: it's on, and
+  /// the PIN was entered once since Ferret started or the PIN changed.
+  bool get canUseBiometrics => biometricsOn && _pinSinceStart && !_isUnreadable;
+
+  /// Whether the lock screen should offer the system prompt on its own:
+  /// once each time Ferret locks, however many views show it.
+  bool claimAutoPrompt() {
+    if (!canUseBiometrics || _autoPrompted == _locks) {
+      return false;
+    }
+
+    _autoPrompted = _locks;
+    return true;
+  }
+
+  /// Turns the system prompt on or off. Turning it on needs the PIN
+  /// checked first, which counts as entering it.
+  Future<void> setBiometrics({required bool on}) async {
+    await _settings.set(biometricsKey, on);
+    if (on) {
+      _pinSinceStart = true;
+    }
+
+    notifyListeners();
+  }
+
+  /// Shows the system prompt once with [reason], before biometrics are
+  /// turned on. True once the owner passed it.
+  Future<bool> confirmBiometrics(String reason) async {
+    final biometrics = _biometrics;
+    if (biometrics == null || _biometricKind == null) {
+      return false;
+    }
+
+    return biometrics.authenticate(reason);
+  }
+
+  /// Unlocks with the system prompt, showing [reason] in it. A failed or
+  /// cancelled prompt leaves Ferret locked and counts as no try.
+  Future<bool> unlockWithBiometrics(String reason) async {
+    final biometrics = _biometrics;
+    if (!_isLocked || biometrics == null || !canUseBiometrics) {
+      return false;
+    }
+
+    final passed = await biometrics.authenticate(reason);
+    if (!passed || !_isLocked) {
+      return false;
+    }
+
+    _isLocked = false;
+    notifyListeners();
+    return true;
+  }
 
   int get failures => _record?.failures ?? 0;
 
@@ -185,6 +266,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
 
     _isLocked = true;
+    _locks++;
     notifyListeners();
   }
 
@@ -246,6 +328,8 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   Future<void> _forget() async {
     await _delete(_secrets, pinKey);
     await _mark(on: false);
+    await _settings.set(biometricsKey, null);
+    _pinSinceStart = false;
     _record = null;
     _isUnreadable = false;
     _isLocked = false;
@@ -258,6 +342,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     await _save(record);
     await _mark(on: true);
     _isUnreadable = false;
+    _pinSinceStart = false;
     notifyListeners();
   }
 
@@ -295,6 +380,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
 
     if (matches) {
+      _pinSinceStart = true;
       await _save(counted.cleared());
       notifyListeners();
       return const UnlockDone();

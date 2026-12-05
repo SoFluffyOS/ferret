@@ -595,5 +595,10 @@
 "resetConfirmAction": "Ontgrendelen",
 "resetNoticeTitle": "{device} vraagt om de Ferret-pincode te resetten",
 "resetNoticeBody": "Open Ferret om te antwoorden.",
-"resetDoneNotice": "Ferret op {device} ontgrendeld"
+"resetDoneNotice": "Ferret op {device} ontgrendeld",
+"appLockBiometrics": "Ontgrendelen met {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vingerafdruk}}",
+"appLockBiometricsBody": "Je pincode werkt ook altijd. Na het starten vraagt Ferret eerst één keer om de pincode.",
+"lockUseBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{Vingerafdruk}} gebruiken",
+"lockBiometricsAfterStart": "Voer je pincode één keer in, dan werkt {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{je vingerafdruk}} weer.",
+"biometricReason": "Ferret ontgrendelen"
 }

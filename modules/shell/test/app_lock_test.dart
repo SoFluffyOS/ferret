@@ -272,6 +272,119 @@ void main() {
     expect(await secrets.read(AppLock.pinKey), isNull);
   });
 
+  group('biometrics', () {
+    late FakeBiometrics biometrics;
+
+    AppLock withBiometrics() => AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: _fast,
+      biometrics: biometrics,
+      clock: () => now,
+    );
+
+    setUp(() => biometrics = FakeBiometrics());
+
+    test(
+      'are off until turned on, and need the PIN once after a start',
+      () async {
+        final lock = withBiometrics();
+        await lock.load();
+        await lock.setPin('1234');
+        expect(lock.biometricsOn, isFalse);
+
+        expect(await lock.checkPin('1234'), isA<UnlockDone>());
+        await lock.setBiometrics(on: true);
+        lock.lock();
+        expect(await lock.unlockWithBiometrics('Unlock Ferret'), isTrue);
+        expect(lock.isLocked, isFalse);
+
+        final restarted = withBiometrics();
+        await restarted.load();
+        expect(restarted.biometricsOn, isTrue);
+        expect(restarted.canUseBiometrics, isFalse);
+        expect(await restarted.unlockWithBiometrics('Unlock Ferret'), isFalse);
+        expect(biometrics.prompts, 1);
+
+        expect(await restarted.unlock('1234'), isA<UnlockDone>());
+        restarted.lock();
+        expect(await restarted.unlockWithBiometrics('Unlock Ferret'), isTrue);
+      },
+    );
+
+    test('a failed prompt counts as no wrong PIN', () async {
+      final lock = withBiometrics();
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      lock.lock();
+      biometrics.passes = false;
+
+      for (var index = 0; index < 8; index++) {
+        expect(await lock.unlockWithBiometrics('Unlock Ferret'), isFalse);
+      }
+
+      expect(lock.isLocked, isTrue);
+      expect(lock.failures, 0);
+      expect(lock.waitLeft, Duration.zero);
+    });
+
+    test('changing the PIN needs the new one once before biometrics', () async {
+      final lock = withBiometrics();
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+
+      await lock.changePin('1234', '5678');
+      lock.lock();
+
+      expect(lock.canUseBiometrics, isFalse);
+      expect(await lock.unlock('5678'), isA<UnlockDone>());
+      expect(lock.canUseBiometrics, isTrue);
+    });
+
+    test('the lock screen offers the prompt by itself once per lock', () async {
+      final lock = withBiometrics();
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      lock.lock();
+
+      expect(lock.claimAutoPrompt(), isTrue);
+      expect(lock.claimAutoPrompt(), isFalse);
+      await lock.unlock('1234');
+      lock.lock();
+      expect(lock.claimAutoPrompt(), isTrue);
+    });
+
+    test('turning the lock off turns biometrics off too', () async {
+      final lock = withBiometrics();
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+
+      await lock.disable('1234');
+      await lock.setPin('4321');
+
+      expect(lock.biometricsOn, isFalse);
+    });
+
+    test('a device without a prompt never offers it', () async {
+      biometrics = FakeBiometrics(kind: null);
+      final lock = withBiometrics();
+      await lock.load();
+      await lock.setPin('1234');
+      await settings.set(AppLock.biometricsKey, true);
+
+      expect(lock.biometricKind, isNull);
+      expect(lock.biometricsOn, isFalse);
+    });
+  });
+
   test('hidden delay defaults per device and follows the choice', () async {
     final phone = AppLock(
       secrets: secrets,
@@ -286,6 +399,24 @@ void main() {
     await phone.setHiddenMinutes(15);
     expect(phone.hiddenDelay, const Duration(minutes: 15));
   });
+}
+
+/// The system's prompt, answered by the test.
+class FakeBiometrics implements BiometricUnlock {
+  FakeBiometrics({this.kind = BiometricKind.touchId});
+
+  final BiometricKind? kind;
+  bool passes = true;
+  int prompts = 0;
+
+  @override
+  Future<BiometricKind?> available() async => kind;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return passes;
+  }
 }
 
 /// A PIN check that never ends, as when Ferret quits in the middle of one.

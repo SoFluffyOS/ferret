@@ -595,5 +595,10 @@
   "resetConfirmAction": "Разблокировать",
   "resetNoticeTitle": "{device} просит сбросить PIN-код Ferret",
   "resetNoticeBody": "Откройте Ferret, чтобы ответить.",
-  "resetDoneNotice": "Ferret на устройстве {device} разблокирован"
+  "resetDoneNotice": "Ferret на устройстве {device} разблокирован",
+  "appLockBiometrics": "Разблокировать с помощью {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{отпечатка пальца}}",
+  "appLockBiometricsBody": "PIN-код тоже всегда подходит. После запуска Ferret сначала один раз попросит PIN-код.",
+  "lockUseBiometrics": "Использовать {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{отпечаток пальца}}",
+  "lockBiometricsAfterStart": "Введите PIN-код один раз, и {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{отпечаток пальца}} снова заработает.",
+  "biometricReason": "Разблокировать Ferret"
 }

@@ -2848,4 +2848,53 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String resetDoneNotice(String device) {
     return 'Ferret on $device unlocked';
   }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'fingerprint',
+      },
+    );
+    return 'Unlock with $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'Your PIN always works too. After Ferret starts, it asks for the PIN once first.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'fingerprint',
+      },
+    );
+    return 'Use $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'your fingerprint',
+      },
+    );
+    return 'Enter your PIN once, then $_temp0 works again.';
+  }
+
+  @override
+  String get biometricReason => 'Unlock Ferret';
 }
