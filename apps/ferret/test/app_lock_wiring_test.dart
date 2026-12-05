@@ -197,4 +197,52 @@ void main() {
     lock.setLocked(locked: true);
     expect(events.showsNamesFrom('aaaa-1111'), isFalse);
   });
+
+  test('Tasker and Shortcuts only send the clipboard while locked', () async {
+    final engine = await FerretEngine.create(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      device: const LocalDevice(
+        name: 'Pixel 7',
+        platform: .PLATFORM_ANDROID,
+        formFactor: .FORM_FACTOR_PHONE,
+      ),
+      features: [ScriptingFeature()],
+      discovery: _NoDiscovery(),
+      port: 0,
+    );
+    await engine.start();
+    addTearDown(engine.stop);
+    final lock = _Lock()..setLocked(locked: true);
+    final requests = ScriptRequests(
+      engine,
+      ScriptRequests.controlFor(engine, lock: lock),
+      connectWait: Duration.zero,
+    );
+
+    Future<Map<String, Object?>> run(String command) => requests.run(
+      ScriptRequest(source: .shortcuts, command: command, value: 'hi'),
+    );
+
+    for (final command in [
+      CliControl.ringCommand,
+      CliControl.clipboardGetCommand,
+      CliControl.actionRunCommand,
+      CliControl.openCommand,
+      CliControl.sendFilesCommand,
+      CliControl.cameraCommand,
+    ]) {
+      expect(await run(command), containsPair('error', 'locked'));
+    }
+    expect(
+      await run(CliControl.clipboardSendCommand),
+      isNot(containsPair('error', 'locked')),
+    );
+
+    lock.setLocked(locked: false);
+    expect(
+      await run(CliControl.clipboardGetCommand),
+      isNot(containsPair('error', 'locked')),
+    );
+  });
 }

@@ -374,6 +374,15 @@ class HandoffFeature extends Feature {
     _changes.add(null);
   }
 
+  /// Forgets everything other devices offered or sent here: the
+  /// suggestions, the timeline and how earlier opens went.
+  Future<void> forgetAll() async {
+    _outcomes.clear();
+    _sendProblems.clear();
+    _announceRemoved(_board.clear(), notify: false);
+    await clearTimeline();
+  }
+
   /// Where a passive activity goes: devices whose user is active right now,
   /// or every device that offers handoff when none reports being active.
   static List<Session> passiveTargets(List<Session> sessions) {

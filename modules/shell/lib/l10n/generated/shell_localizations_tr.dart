@@ -2624,10 +2624,28 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get lockBody => 'Ferret PIN’ini gir.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Kilidi açmak için Ferret’i menü çubuğundan aç.',
+        'other': 'Kilidi açmak için Ferret’i bildirim alanından aç.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN';
 
   @override
+  String get lockKeypadDelete => 'Sil';
+
+  @override
   String get lockUnlock => 'Kilidi aç';
+
+  @override
+  String get lockUnlocking => 'Kilit açılıyor…';
 
   @override
   String lockWrongPin(int count) {
@@ -2644,6 +2662,28 @@ class ShellLocalizationsTr extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return 'Çok fazla deneme. $time sonra tekrar dene.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Çok fazla deneme. $seconds saniye sonra tekrar dene.',
+      one: 'Çok fazla deneme. 1 saniye sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Çok fazla deneme. $minutes dakika sonra tekrar dene.',
+      one: 'Çok fazla deneme. 1 dakika sonra tekrar dene.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2691,10 +2731,23 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get appLockChange => 'PIN’i değiştir';
 
   @override
-  String get appLockHidden => 'Ferret gizlendikten sonra kilitleme süresi';
+  String get appLockPinSaved => 'PIN kaydedildi';
+
+  @override
+  String get appLockPinChanged => 'PIN değiştirildi';
+
+  @override
+  String get appLockHidden => 'Gizliyken kilitle';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Ferret kilitlenmeden önce ne kadar gizli kalabilir';
 
   @override
   String get appLockNever => 'Hiçbir zaman';
+
+  @override
+  String get appLockRightAway => 'Hemen';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2738,11 +2791,23 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get pinSave => 'Kaydet';
 
   @override
+  String get pinSaveFailed => 'PIN kaydedilemedi. Tekrar dene.';
+
+  @override
   String get lockForgot => 'PIN’ini mi unuttun?';
 
   @override
   String get lockBroken =>
       'Ferret’in PIN’i okunamıyor. Baştan başlamak için “PIN’ini mi unuttun?” seçeneğini kullan.';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret şu an PIN’ini okuyamıyor.';
+
+  @override
+  String get lockTryAgain => 'Tekrar dene';
+
+  @override
+  String get lockStoreError => 'PIN kontrol edilemedi. Tekrar dene.';
 
   @override
   String get forgotTitle =>
@@ -2760,11 +2825,14 @@ class ShellLocalizationsTr extends ShellLocalizations {
         'other': 'bu bilgisayardaki',
       },
     );
-    return 'PIN olmadan yeniden girmenin tek yolu baştan başlamak. Ferret tüm cihazların eşleştirmesini kaldırır ve $_temp0 mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı temizler. Adı ve ayarları kalır. Ardından cihazlarını yeniden eşleştir.';
+    return 'Yakında telefon veya tablet yok mu? Baştan başla. Ferret tüm cihazların eşleştirmesini kaldırır ve $_temp0 mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı temizler. Adı ve ayarları kalır. Ardından cihazlarını yeniden eşleştir.';
   }
 
   @override
   String get forgotAction => 'Baştan başla';
+
+  @override
+  String get forgotStarting => 'Baştan başlanıyor…';
 
   @override
   String get forgotConfirmTitle =>
@@ -2772,14 +2840,18 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get forgotConfirmBody =>
-      'Tüm cihazların eşleştirmesi kaldırılır ve buraya gönderdikleri silinir. Bu işlem geri alınamaz.';
+      'Tüm cihazların eşleştirmesini kaldırır ve buradaki mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı siler. Bu işlem geri alınamaz.';
 
   @override
   String get forgotPageTitle => 'PIN’ini mi unuttun?';
 
   @override
   String get resetApproveBody =>
-      'Cihazlarından birinde onayladığında buradaki PIN kaldırılır. Cihazların ve Ferret’in sakladığı her şey olduğu gibi kalır.';
+      'Telefonunda veya tabletinde onayladığında buradaki PIN kaldırılır. Cihazların ve Ferret’in sakladığı her şey olduğu gibi kalır.';
+
+  @override
+  String get forgotNoApprover =>
+      'Onaylamak için Ferret’i telefonunda veya tabletinde aç.';
 
   @override
   String resetApproveOn(String device) {
@@ -2788,7 +2860,12 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return '$device bekleniyor…';
+    return '$device cihazına bak ve Onayla’ya dokun.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time sonra sona erer';
   }
 
   @override
@@ -2807,11 +2884,17 @@ class ShellLocalizationsTr extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => 'Tekrar istemeden önce bir dakika bekle.';
+  String resetCoolingDown(String time) {
+    return '$time sonra tekrar dene.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret’in kilidi açıldı. Yeni bir PIN seç ya da kilidi kapalı bırakmak için iptal et.';
+
+  @override
+  String get resetLockOff =>
+      'PIN’in sıfırlandığından beri kilit kapalı. Ayarlar’dan yeniden aç.';
 
   @override
   String resetAskTitle(String device) {
@@ -2819,9 +2902,8 @@ class ShellLocalizationsTr extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return '$device başındaki biri oradaki Ferret PIN’ini unuttuğunu söylüyor. Yalnızca sensen onayla.';
-  }
+  String get resetAskBody =>
+      'Oradaki biri Ferret PIN’ini unuttuğunu söylüyor. Yalnızca sensen onayla.';
 
   @override
   String get resetApprove => 'Onayla';
@@ -2850,7 +2932,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'Parmak izi',
+        'other': 'Yüz veya parmak izi',
       },
     );
     return '$_temp0 ile kilidi aç';
@@ -2868,7 +2950,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'Parmak izi',
+        'other': 'Yüz veya parmak izi',
       },
     );
     return '$_temp0 kullan';
@@ -2882,7 +2964,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'parmak izin',
+        'other': 'yüz veya parmak izi',
       },
     );
     return 'PIN’ini bir kez gir, sonra $_temp0 yeniden çalışır.';

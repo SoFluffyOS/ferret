@@ -587,5 +587,47 @@ void main() {
 
       expect(clipboard.writes, isEmpty);
     });
+
+    test('a held clip never replaces something copied here after it', () async {
+      await start();
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      now = now.add(const Duration(seconds: 30));
+      clipboard.copy(const .text('copied here'));
+      await settle();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.content?.text, 'copied here');
+    });
+
+    test('a held clip copied here before it still goes on at unlock', () async {
+      await start();
+      feature.holdsReceived = () => true;
+
+      clipboard.copy(const .text('copied here'));
+      await settle();
+      now = now.add(const Duration(seconds: 30));
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes.single.text, 'from the phone');
+    });
+
+    test('clearing the history forgets a held clip too', () async {
+      await start();
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('forgotten phone')));
+      feature.clearHistory();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(feature.history, isEmpty);
+    });
   });
 }

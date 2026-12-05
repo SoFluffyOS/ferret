@@ -15,10 +15,14 @@ import 'package:transport/transport.dart';
 /// either: whoever answers the request dials the paired device it needs at
 /// its last address, which is faster than waiting for mDNS.
 ///
+/// [onLock] hears whether Ferret's PIN is on. There is no screen here to
+/// type it, so with a PIN Ferret counts as locked for the whole run.
+///
 /// Throws [FerretPaused] while the person paused Ferret.
 Future<FerretEngine> startHeadless({
   required List<Feature> features,
   String appVersion = '',
+  void Function(AppLockStatus lock)? onLock,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   installReleaseLogging();
@@ -32,6 +36,7 @@ Future<FerretEngine> startHeadless({
 
   final machineId = MachineId.ofThisComputer();
   final secrets = await createSecretStore(paths);
+  onLock?.call(_HeadlessLock(isLocked: await _pinIsOn(settings, secrets)));
   final device = await describeThisDevice(
     name: settings.get<String>(SharedComputer.nameKey),
     appVersion: appVersion,
@@ -60,6 +65,31 @@ class FerretPaused implements Exception {
 
   @override
   String toString() => 'Ferret is paused';
+}
+
+Future<bool> _pinIsOn(SettingsStore settings, SecretStore secrets) async {
+  if (settings.get<bool>(AppLock.onKey) ?? false) {
+    return true;
+  }
+
+  try {
+    return await secrets.read(AppLock.onKey) != null;
+  } on Object {
+    return true;
+  }
+}
+
+class _HeadlessLock implements AppLockStatus {
+  const _HeadlessLock({required this.isLocked});
+
+  @override
+  final bool isLocked;
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 class _NoDiscovery implements Discovery {

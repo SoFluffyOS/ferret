@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shell/feature/feature.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/models/models.dart';
+import 'package:shell/services/services.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// Behind "Forgot PIN?" on the lock screen. First choice: approve on one
@@ -13,7 +14,8 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// Without one around, forget every device and start over
 /// ([onStartOver]), once confirmed.
 ///
-/// Pops with what the lock screen should say when the approval didn't come.
+/// Pops with what the lock screen should say when the approval didn't
+/// come. Cancelling the question stays here.
 class ForgotPinPage extends StatefulWidget {
   const ForgotPinPage({
     super.key,
@@ -43,6 +45,7 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   bool _isStarting = false;
   String? _waitingOn;
+  Timer? _ticker;
 
   @override
   void initState() {
@@ -53,6 +56,7 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
   /// Going back while a device is asked takes the question away there.
   @override
   void dispose() {
+    _ticker?.cancel();
     if (_waitingOn != null) {
       widget.reset?.cancel();
     }
@@ -77,14 +81,21 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
     }
 
     setState(() => _waitingOn = approver.name);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _redraw());
     final outcome = await reset.request(approver.id);
+    _ticker?.cancel();
+    _ticker = null;
     if (!mounted) {
       return;
     }
 
-    _waitingOn = null;
+    setState(() => _waitingOn = null);
     if (outcome == .approved) {
       await widget.onApproved();
+      return;
+    }
+
+    if (outcome == .cancelled) {
       return;
     }
 
@@ -93,7 +104,7 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
       .declined => l10n.resetDeclined(approver.name),
       .expired => l10n.resetExpired(approver.name),
       .unreachable => l10n.resetUnreachable(approver.name),
-      .coolingDown => l10n.resetCoolingDown,
+      .coolingDown => l10n.resetCoolingDown(LockClock.of(reset.coolingLeft)),
       .approved || .cancelled || .busy => null,
     };
     Navigator.of(context).pop(notice);
@@ -117,12 +128,30 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
     await widget.onStartOver();
   }
 
+  /// "Expires in 1:52" under the question, outside the live region so a
+  /// screen reader isn't told every second.
+  Widget _expiresIn(ShellLocalizations l10n, TextStyle style) {
+    final until = widget.reset?.waitingUntil;
+    if (until == null) {
+      return const SizedBox.shrink();
+    }
+
+    final left = until.difference(DateTime.now());
+    if (left <= Duration.zero) {
+      return const SizedBox.shrink();
+    }
+
+    return ExcludeSemantics(
+      child: Text(l10n.resetExpiresIn(LockClock.of(left)), style: style),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.shellL10n;
-    final muted = context.fluffyTheme.typography.body2.copyWith(
-      color: context.palette.mutedText,
-    );
+    final typography = context.fluffyTheme.typography;
+    final muted = typography.body2.copyWith(color: context.palette.mutedText);
+    final small = typography.base2.copyWith(color: context.palette.mutedText);
     final waitingOn = _waitingOn;
     final approvers = switch (widget.reset) {
       null => const <PinResetApprover>[],
@@ -139,6 +168,8 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
             liveRegion: true,
             child: Text(l10n.resetWaiting(waitingOn), style: muted),
           ),
+          Spacing.v8,
+          _expiresIn(l10n, small),
           Spacing.v16,
           GhostButton(
             label: l10n.cancel,
@@ -163,8 +194,24 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
           ],
           Spacing.v32,
         ],
+        if (waitingOn == null && approvers.isEmpty && widget.reset != null) ...[
+          Text(l10n.forgotNoApprover, style: small),
+          Spacing.v24,
+        ],
         if (waitingOn == null) ...[
-          SectionTitle(l10n.forgotTitle),
+          // Not a SectionTitle: that one is inset to sit over a card's
+          // rows, and here the text under it starts at the page's edge.
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.forgotTitle,
+              style: typography.base1.copyWith(
+                color: context.palette.text,
+                fontWeight: .w600,
+              ),
+            ),
+          ),
+          Spacing.v8,
           Text(l10n.forgotBody(ThisComputer.here), style: muted),
           Spacing.v16,
           Button(
@@ -177,6 +224,20 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
             enable: !_isStarting,
             onPressed: () => unawaited(_startOver()),
           ),
+          if (_isStarting) ...[
+            Spacing.v12,
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                mainAxisAlignment: .center,
+                children: [
+                  FluffySpinner(size: Spacing.d16),
+                  Spacing.h8,
+                  Text(l10n.forgotStarting, style: small),
+                ],
+              ),
+            ),
+          ],
         ],
       ],
     );

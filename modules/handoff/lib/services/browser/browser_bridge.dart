@@ -72,6 +72,7 @@ class BrowserBridge implements BrowserTabOpener {
   late final BrowserClientStore _store = BrowserClientStore(_host.settings);
   BrowserBridgeState _state = BrowserBridgeState.off;
   bool _started = false;
+  bool? _wasLocked;
 
   FeatureHost get _host => feature.host;
 
@@ -83,8 +84,15 @@ class BrowserBridge implements BrowserTabOpener {
   static bool _never() => false;
 
   /// Tells the browsers what they may see now that Ferret locked or
-  /// unlocked.
+  /// unlocked. The lock says more than that, so this only pushes when
+  /// locked actually changed.
   void lockChanged() {
+    final locked = isLocked();
+    if (locked == _wasLocked) {
+      return;
+    }
+
+    _wasLocked = locked;
     _pushDevices();
     _pushSuggestions(force: true);
   }
@@ -119,6 +127,7 @@ class BrowserBridge implements BrowserTabOpener {
     }
 
     _started = true;
+    _wasLocked = isLocked();
     _subscriptions
       ..add(feature.changes.listen((_) => _pushSuggestions()))
       ..add(_host.sessionChanges.listen((_) => _pushDevices()))

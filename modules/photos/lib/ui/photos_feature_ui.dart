@@ -60,6 +60,10 @@ class PhotosFeatureUi extends FeatureUi {
   Listenable? get uiChanges => _uiChanges;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) =>
+      feature.forgetAll();
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

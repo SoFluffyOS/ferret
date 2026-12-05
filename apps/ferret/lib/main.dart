@@ -56,11 +56,11 @@ Future<void> main(List<String> arguments) async {
     appVersion: ferretVersion,
     multicastNeed: multicastNeed,
     onStarted: (engine, lock) {
-      AndroidWidgets.attach(engine);
+      AndroidWidgets.attach(engine, lock: lock);
       CallMediaPause.attach(engine);
       CameraLinks.attach(engine);
       DropPhotoTransfers.attach(engine);
-      ScriptRequests.attach(engine);
+      ScriptRequests.attach(engine, lock: lock);
       ShelfClips.attach(engine);
       unawaited(
         CliControl.attach(

@@ -1277,6 +1277,25 @@ class MenubarHostApi {
     ;
   }
 
+  /// Closes the Quick Look panel when it is open, such as when Ferret
+  /// locks.
+  Future<void> closeQuickLook() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeQuickLook$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Starts or stops watching drags in other apps. Mouse events and the
   /// drag pasteboard's types only, so the Mac asks for no permission.
   Future<void> watchSystemDrags(bool on) async {

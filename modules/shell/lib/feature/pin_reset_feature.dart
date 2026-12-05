@@ -103,6 +103,25 @@ class PinResetFeature extends Feature {
   /// The device a question went to and waits on, or null.
   String? get waitingOn => _outgoing?.deviceId;
 
+  /// When the question [waitingOn] waits on expires, or null.
+  DateTime? get waitingUntil => _outgoing?.expiresAt;
+
+  /// How long until another question may go after the last one went
+  /// unanswered; zero when one may go now.
+  Duration get coolingLeft {
+    final until = _coolingUntil;
+    if (until == null) {
+      return Duration.zero;
+    }
+
+    final left = until.difference(_clock());
+    if (left <= Duration.zero) {
+      return Duration.zero;
+    }
+
+    return left;
+  }
+
   /// Whether Ferret on [deviceId] said it is locked; null when it never
   /// said.
   bool? isLockedOn(String deviceId) => _remoteLocked[deviceId];

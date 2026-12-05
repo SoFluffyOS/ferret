@@ -3393,17 +3393,35 @@ abstract class ShellLocalizations {
   /// **'Enter your Ferret PIN.'**
   String get lockBody;
 
+  /// On the small lock screen of the floating shelf, which has no PIN field: where to open Ferret to unlock it. here is the platform
+  ///
+  /// In en, this message translates to:
+  /// **'{here, select, macOS{Open Ferret from the menu bar to unlock.} other{Open Ferret from the tray to unlock.}}'**
+  String lockCompactHint(String here);
+
   /// Label of the field where the Ferret PIN (4 to 6 digits) is typed, on the lock screen and in PIN dialogs
   ///
   /// In en, this message translates to:
   /// **'PIN'**
   String get lockPinLabel;
 
+  /// Screen reader name of the key that removes the last digit on the lock screen's number pad
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get lockKeypadDelete;
+
   /// Button on the lock screen that checks the PIN and opens Ferret
   ///
   /// In en, this message translates to:
   /// **'Unlock'**
   String get lockUnlock;
+
+  /// Under the PIN field on the lock screen while the PIN is being checked, which takes a moment
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking…'**
+  String get lockUnlocking;
 
   /// Under the PIN field after a wrong PIN: how many more wrong tries are allowed before Ferret makes the person wait
   ///
@@ -3416,6 +3434,18 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Too many tries. Try again in {time}.'**
   String lockWait(String time);
+
+  /// What a screen reader says once when too many wrong PINs start a wait under a minute; the screen shows a ticking clock instead
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Too many tries. Try again in 1 second.} other{Too many tries. Try again in {seconds} seconds.}}'**
+  String lockWaitSeconds(int seconds);
+
+  /// What a screen reader says once when too many wrong PINs start a wait of a minute or more, rounded up; the screen shows a ticking clock instead
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Too many tries. Try again in 1 minute.} other{Too many tries. Try again in {minutes} minutes.}}'**
+  String lockWaitMinutes(int minutes);
 
   /// Menu item (menu bar, tray and the ••• menu) that locks Ferret behind its PIN right away
   ///
@@ -3465,17 +3495,41 @@ abstract class ShellLocalizations {
   /// **'Change PIN'**
   String get appLockChange;
 
+  /// Short notice after a new Ferret PIN was saved in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'PIN saved'**
+  String get appLockPinSaved;
+
+  /// Short notice after the Ferret PIN was changed in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'PIN changed'**
+  String get appLockPinChanged;
+
   /// Settings row with a picker: how long Ferret may stay closed or in the background before it locks
   ///
   /// In en, this message translates to:
-  /// **'Lock after Ferret is hidden for'**
+  /// **'Lock when hidden'**
   String get appLockHidden;
+
+  /// Tooltip of the Lock when hidden menu in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'How long Ferret may stay hidden before it locks'**
+  String get appLockHiddenTooltip;
 
   /// Choice of Lock after Ferret is hidden for: only lock on start, screen lock or by hand
   ///
   /// In en, this message translates to:
   /// **'Never'**
   String get appLockNever;
+
+  /// Choice of Lock after Ferret is hidden for: lock as soon as Ferret is closed or in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Right away'**
+  String get appLockRightAway;
 
   /// Choice of Lock after Ferret is hidden for
   ///
@@ -3543,6 +3597,12 @@ abstract class ShellLocalizations {
   /// **'Save'**
   String get pinSave;
 
+  /// Short notice when the system's secret store couldn't save the new PIN; nothing changed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the PIN. Try again.'**
+  String get pinSaveFailed;
+
   /// Link under Unlock on the lock screen that leads to the way back in without the PIN
   ///
   /// In en, this message translates to:
@@ -3555,6 +3615,24 @@ abstract class ShellLocalizations {
   /// **'Ferret\'s PIN can\'t be read. Use Forgot PIN? to start over.'**
   String get lockBroken;
 
+  /// On the lock screen when the system's secret store didn't answer, so no PIN can be checked yet; a Try again button follows
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret can\'t read your PIN right now.'**
+  String get lockStoreUnavailable;
+
+  /// Button on the lock screen: asks the system's secret store for the PIN again
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lockTryAgain;
+
+  /// After a PIN was entered but the system's secret store couldn't be read or written; no try was counted
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the PIN. Try again.'**
+  String get lockStoreError;
+
   /// Title of the page behind Forgot PIN? on the lock screen
   ///
   /// In en, this message translates to:
@@ -3564,7 +3642,7 @@ abstract class ShellLocalizations {
   /// Explains what starting over does; here is the platform name
   ///
   /// In en, this message translates to:
-  /// **'Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.'**
+  /// **'No phone or tablet nearby? Start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.'**
   String forgotBody(String here);
 
   /// Button that forgets every paired device, clears private history and removes the PIN
@@ -3572,6 +3650,12 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Start over'**
   String get forgotAction;
+
+  /// On the Forgot PIN page while Ferret forgets every device and clears its history
+  ///
+  /// In en, this message translates to:
+  /// **'Starting over…'**
+  String get forgotStarting;
 
   /// Title of the dialog that confirms starting over
   ///
@@ -3582,7 +3666,7 @@ abstract class ShellLocalizations {
   /// Body of the dialog that confirms starting over
   ///
   /// In en, this message translates to:
-  /// **'Every device is unpaired and what they sent here is cleared. This can\'t be undone.'**
+  /// **'Unpairs every device and deletes texts, notifications, clipboard history, Activity and the shelf here. This can\'t be undone.'**
   String get forgotConfirmBody;
 
   /// Title of the page behind Forgot PIN? on the lock screen
@@ -3594,8 +3678,14 @@ abstract class ShellLocalizations {
   /// On the Forgot PIN page, above one button per paired device that can approve removing the PIN
   ///
   /// In en, this message translates to:
-  /// **'Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.'**
+  /// **'Approve on your phone or tablet, and the PIN goes away here. Your devices and everything Ferret kept stay.'**
   String get resetApproveBody;
+
+  /// On the Forgot PIN page when no phone or tablet is connected that could approve removing the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Open Ferret on your phone or tablet to approve from there.'**
+  String get forgotNoApprover;
 
   /// Button: asks the named paired device to approve removing this device's Ferret PIN
   ///
@@ -3603,11 +3693,17 @@ abstract class ShellLocalizations {
   /// **'Approve on {device}'**
   String resetApproveOn(String device);
 
-  /// While the named device is asked to approve removing the PIN
+  /// While the named device is asked to approve removing the PIN: what to do there
   ///
   /// In en, this message translates to:
-  /// **'Waiting for {device}…'**
+  /// **'Check {device} and tap Approve.'**
   String resetWaiting(String device);
+
+  /// Under the waiting message on the Forgot PIN page: how long until the question to the other device expires, as minutes:seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {time}'**
+  String resetExpiresIn(String time);
 
   /// On the lock screen after the asked device declined removing the PIN
   ///
@@ -3627,11 +3723,11 @@ abstract class ShellLocalizations {
   /// **'{device} isn\'t connected.'**
   String resetUnreachable(String device);
 
-  /// On the lock screen when a device declined a moment ago
+  /// On the lock screen when asking another device again comes too soon after the last question; time is minutes:seconds
   ///
   /// In en, this message translates to:
-  /// **'Wait a minute before asking again.'**
-  String get resetCoolingDown;
+  /// **'Try again in {time}.'**
+  String resetCoolingDown(String time);
 
   /// In the Choose a PIN dialog right after another device approved removing the PIN
   ///
@@ -3639,17 +3735,23 @@ abstract class ShellLocalizations {
   /// **'Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.'**
   String get resetChooseBody;
 
+  /// Short notice after another device approved removing the PIN and the person cancelled choosing a new one
+  ///
+  /// In en, this message translates to:
+  /// **'The lock is off since your PIN was reset. Turn it on again in Settings.'**
+  String get resetLockOff;
+
   /// On the approving device: another of the owner's devices asks to remove its Ferret PIN
   ///
   /// In en, this message translates to:
   /// **'Reset the Ferret PIN on {device}?'**
   String resetAskTitle(String device);
 
-  /// Body of the question on the approving device
+  /// Body of the question on the approving device, under the asking computer's name
   ///
   /// In en, this message translates to:
-  /// **'Someone at {device} says they forgot Ferret\'s PIN there. Approve only if that\'s you.'**
-  String resetAskBody(String device);
+  /// **'Someone there says they forgot Ferret\'s PIN. Approve only if that\'s you.'**
+  String get resetAskBody;
 
   /// Button on the approving device
   ///
@@ -3684,7 +3786,7 @@ abstract class ShellLocalizations {
   /// Settings switch under Lock Ferret with a PIN: the system's biometric prompt may unlock Ferret too. kind names it the way this platform does
   ///
   /// In en, this message translates to:
-  /// **'Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}'**
+  /// **'Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{face or fingerprint}}'**
   String appLockBiometrics(String kind);
 
   /// Explains the Unlock with Touch ID / Face ID / Windows Hello / fingerprint switch
@@ -3696,13 +3798,13 @@ abstract class ShellLocalizations {
   /// Button on the lock screen that shows the system's biometric prompt again
   ///
   /// In en, this message translates to:
-  /// **'Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}'**
+  /// **'Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{face or fingerprint}}'**
   String lockUseBiometrics(String kind);
 
   /// On the lock screen when biometrics are on but the PIN must be entered once first, after Ferret started or the PIN changed
   ///
   /// In en, this message translates to:
-  /// **'Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your fingerprint}} works again.'**
+  /// **'Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your face or fingerprint}} works again.'**
   String lockBiometricsAfterStart(String kind);
 
   /// Shown in the system's Touch ID, Face ID, Windows Hello or fingerprint prompt

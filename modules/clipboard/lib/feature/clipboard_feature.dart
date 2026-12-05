@@ -73,6 +73,11 @@ class ClipboardFeature extends Feature {
   bool Function() holdsReceived = _never;
   ({ClipboardContent content, String hash, String entryId, DateTime at})? _held;
 
+  /// When the clipboard here last took something new that didn't come
+  /// from another device: copied here, picked from Recent clips or put
+  /// there by another feature. A held clip never replaces a newer one.
+  DateTime? _localCopyAt;
+
   static bool _never() => false;
   bool _reading = false;
   bool _readAgain = false;
@@ -284,6 +289,7 @@ class ClipboardFeature extends Feature {
     }
 
     _currentHash = ClipCodec.hashOf(content);
+    _localCopyAt = _clock();
     _history.update(entry.id, (old) => old.copyWith(onClipboard: true));
     _changes.add(null);
     return true;
@@ -347,6 +353,7 @@ class ClipboardFeature extends Feature {
     }
 
     _currentHash = ClipCodec.hashOf(content);
+    _localCopyAt = _clock();
     // Some clipboards keep a converted copy, such as a JPEG as PNG on
     // Linux: what reads back must not go out again either.
     final stored = switch (clipboard.access) {
@@ -375,7 +382,9 @@ class ClipboardFeature extends Feature {
     }
   }
 
+  /// Forgets every clip, including one waiting for Ferret to unlock.
   void clearHistory() {
+    _held = null;
     for (final timer in _expiryTimers.values) {
       timer.cancel();
     }
@@ -526,12 +535,16 @@ class ClipboardFeature extends Feature {
   /// A copy made here: sent when copies go out on their own, otherwise
   /// only noted for [copies].
   Future<void> _onLocalContent(ClipboardContent content) async {
+    final hash = ClipCodec.hashOf(content);
+    if (hash != _currentHash) {
+      _localCopyAt = _clock();
+    }
+
     if (settings.autoSend) {
       await _share(content, userAsked: false);
       return;
     }
 
-    final hash = ClipCodec.hashOf(content);
     if (hash == _currentHash) {
       return;
     }
@@ -696,6 +709,10 @@ class ClipboardFeature extends Feature {
     }
 
     if (_clock().difference(held.at) > settings.expiry) {
+      return;
+    }
+
+    if (_localCopyAt case final copiedAt? when copiedAt.isAfter(held.at)) {
       return;
     }
 

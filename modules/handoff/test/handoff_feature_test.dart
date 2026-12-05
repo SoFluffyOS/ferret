@@ -251,6 +251,31 @@ void main() {
       expect(feature.timeline, isEmpty);
     });
 
+    test('starting over forgets the suggestions and the history', () async {
+      final host = await FakeHost.create();
+      final ui = HandoffFeatureUi(opener: FakeOpener());
+      await ui.feature.start(host);
+      addTearDown(() async {
+        ui.dispose();
+        await ui.feature.stop();
+      });
+      await ui.feature.setOpensAutomatically(false);
+      await ui.feature.receiveContinue(pixel, webActivity('sent'));
+      await ui.feature.receivePublished(pixel, webActivity('passive'));
+      final removed = <String>[];
+      ui.feature.removals.listen((suggestion) => removed.add(suggestion.id));
+      expect(ui.feature.timeline, isNotEmpty);
+
+      await ui.forgetPrivateHistory(_NoContext());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(ui.feature.suggestions, isEmpty);
+      expect(ui.feature.timeline, isEmpty);
+      expect(removed, unorderedEquals(['sent', 'passive']));
+      final reloaded = HandoffTimeline(host.settings)..load();
+      expect(reloaded.entries, isEmpty);
+    });
+
     test('the same send twice opens once', () async {
       final opener = FakeOpener();
       final feature = await startedFeature(opener: opener, clock: TestClock());

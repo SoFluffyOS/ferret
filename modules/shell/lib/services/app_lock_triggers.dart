@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/app_lock.dart';
+import 'package:shell/services/uptime.dart';
 
 /// Locks [AppLock] on its own: when the person leaves the screen (it locks
 /// or sleeps, or another account comes in front), and once Ferret has been
@@ -9,7 +10,11 @@ import 'package:shell/services/app_lock.dart';
 ///
 /// Hidden means every view is closed on a Mac ([shownChanges]: no popover,
 /// no window), and the app in the background elsewhere, read from its
-/// lifecycle.
+/// lifecycle. With "Right away" picked it locks as soon as Ferret is
+/// hidden. Time hidden is the longer of what the clock and the time since
+/// Ferret started say, so setting the clock back doesn't keep it open.
+///
+/// Coming back also asks the system again which biometric prompt it has.
 class AppLockTriggers with WidgetsBindingObserver {
   AppLockTriggers(
     this._lock, {
@@ -17,18 +22,22 @@ class AppLockTriggers with WidgetsBindingObserver {
     Stream<bool>? shownChanges,
     bool followsLifecycle = false,
     DateTime Function()? clock,
+    Duration Function()? uptime,
   }) : _atScreenChanges = atScreenChanges,
        _shownChanges = shownChanges,
        _followsLifecycle = followsLifecycle,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _uptime = uptime ?? Uptime.following(clock);
 
   final AppLock _lock;
   final Stream<bool>? _atScreenChanges;
   final Stream<bool>? _shownChanges;
   final bool _followsLifecycle;
   final DateTime Function() _clock;
+  final Duration Function() _uptime;
   final List<StreamSubscription<bool>> _subscriptions = [];
   DateTime? _hiddenAt;
+  Duration _hiddenAtUptime = Duration.zero;
   Timer? _hiddenTimer;
 
   void start() {
@@ -88,6 +97,7 @@ class AppLockTriggers with WidgetsBindingObserver {
 
     _hiddenTimer?.cancel();
     _hiddenTimer = null;
+    unawaited(_lock.refreshBiometrics());
     final hiddenAt = _hiddenAt;
     _hiddenAt = null;
     final delay = _lock.hiddenDelay;
@@ -95,7 +105,13 @@ class AppLockTriggers with WidgetsBindingObserver {
       return;
     }
 
-    if (_clock().difference(hiddenAt) >= delay) {
+    final byClock = _clock().difference(hiddenAt);
+    final byUptime = _uptime() - _hiddenAtUptime;
+    final hidden = switch (byClock > byUptime) {
+      true => byClock,
+      false => byUptime,
+    };
+    if (hidden >= delay) {
       _lock.lock();
     }
   }
@@ -106,8 +122,14 @@ class AppLockTriggers with WidgetsBindingObserver {
     }
 
     _hiddenAt = _clock();
+    _hiddenAtUptime = _uptime();
     final delay = _lock.hiddenDelay;
     if (delay == null) {
+      return;
+    }
+
+    if (delay <= Duration.zero) {
+      _lock.lock();
       return;
     }
 

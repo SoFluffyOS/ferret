@@ -53,6 +53,11 @@ class CaptureJobs {
     _notify();
   }
 
+  void clear() {
+    _jobs.clear();
+    _notify();
+  }
+
   void _notify() {
     if (_changes.isClosed) {
       return;

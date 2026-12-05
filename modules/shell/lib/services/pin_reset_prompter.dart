@@ -18,8 +18,9 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// naming the computer that asks. Approve needs this device unlocked by
 /// its owner: its own Ferret PIN (or biometrics, when on), or else the
 /// phone's own screen lock. A phone with neither can't approve, and says
-/// so. A question that is cancelled or expires takes its notice and its
-/// dialog with it.
+/// so. A question that is cancelled or expires takes its notice, its
+/// dialog and the PIN prompt approving it with it; a question asked again
+/// waits until the one being approved is done.
 class PinResetPrompter {
   PinResetPrompter({
     required this.feature,
@@ -44,8 +45,10 @@ class PinResetPrompter {
   final Set<IncomingPinReset> _asked = Set.identity();
   Route<void>? _route;
   IncomingPinReset? _showing;
+  IncomingPinReset? _approving;
 
   static const _noticePrefix = 'app_lock.reset.';
+  static const _approvePinRoute = RouteSettings(name: 'app_lock.reset.pin');
 
   void start() {
     _subscriptions
@@ -72,8 +75,13 @@ class PinResetPrompter {
       unawaited(notifier.cancel('$_noticePrefix${gone.deviceId}'));
     }
 
+    _asked.removeWhere((item) => !waiting.contains(item));
     if (_showing case final showing? when !waiting.contains(showing)) {
       _close();
+    }
+
+    if (_approving case final approving? when !waiting.contains(approving)) {
+      _closeApprovePin();
     }
 
     for (final incoming in waiting) {
@@ -82,7 +90,7 @@ class PinResetPrompter {
       }
     }
 
-    if (lock.isLocked || _showing != null) {
+    if (lock.isLocked || _showing != null || _approving != null) {
       return;
     }
 
@@ -148,13 +156,19 @@ class PinResetPrompter {
     }
 
     final here = navigatorKey.currentContext;
+    _approving = incoming;
     _close();
-    if (here == null || !here.mounted) {
-      return;
-    }
+    try {
+      if (here == null || !here.mounted) {
+        return;
+      }
 
-    if (await _unlockToApprove(here, incoming)) {
-      await feature.answer(incoming, approve: true);
+      if (await _unlockToApprove(here, incoming)) {
+        await feature.answer(incoming, approve: true);
+      }
+    } finally {
+      _approving = null;
+      _sync();
     }
   }
 
@@ -171,7 +185,7 @@ class PinResetPrompter {
         return true;
       }
 
-      return context.mounted && await _pin(context, strings);
+      return context.mounted && await _pin(context, strings, incoming);
     }
 
     if (await biometrics.isSecured()) {
@@ -191,16 +205,21 @@ class PinResetPrompter {
     return false;
   }
 
-  Future<bool> _pin(BuildContext context, ShellLocalizations strings) async {
+  Future<bool> _pin(
+    BuildContext context,
+    ShellLocalizations strings,
+    IncomingPinReset incoming,
+  ) async {
     String? error;
-    while (context.mounted) {
+    while (context.mounted && feature.incoming.contains(incoming)) {
       final pin = await PinDialog.show(
         context,
         title: strings.resetPinTitle,
         confirmText: strings.resetApprove,
         error: error,
+        routeSettings: _approvePinRoute,
       );
-      if (pin == null) {
+      if (pin == null || !feature.incoming.contains(incoming)) {
         return false;
       }
 
@@ -229,6 +248,13 @@ class PinResetPrompter {
     }
 
     route.navigator?.removeRoute(route);
+  }
+
+  /// Closes the PIN prompt of a question that went away while it showed.
+  void _closeApprovePin() {
+    navigatorKey.currentState?.popUntil(
+      (route) => route.settings.name != _approvePinRoute.name,
+    );
   }
 
   Future<void> _onUnlocked(String deviceId) async {

@@ -6,14 +6,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
 
+import 'support/fake_biometrics.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<AppLock> lockWithPin(
     DateTime Function() clock, {
-    int minutes = 5,
+    HiddenLock hidden = HiddenLock.fiveMinutes,
   }) async {
-    final settings = MemorySettingsStore({AppLock.hiddenMinutesKey: minutes});
+    final settings = MemorySettingsStore({AppLock.hiddenLockKey: hidden.name});
     final lock = AppLock(
       secrets: MemorySecretStore(),
       settings: settings,
@@ -100,7 +102,7 @@ void main() {
       late AppLock lock;
       lockWithPin(
         async.getClock(DateTime(2026)).now,
-        minutes: 0,
+        hidden: HiddenLock.never,
       ).then((made) => lock = made);
       async.flushMicrotasks();
       final shown = StreamController<bool>.broadcast();
@@ -113,5 +115,68 @@ void main() {
 
       expect(lock.isLocked, isFalse);
     });
+  });
+
+  test('Right away locks as soon as Ferret is hidden', () async {
+    final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
+    final shown = StreamController<bool>.broadcast();
+    final triggers = AppLockTriggers(lock, shownChanges: shown.stream)..start();
+
+    shown.add(false);
+    await pumpEventQueue();
+
+    expect(lock.isLocked, isTrue);
+    triggers.dispose();
+  });
+
+  test('Right away locks a phone going to the background', () async {
+    final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
+    final triggers = AppLockTriggers(lock, followsLifecycle: true)..start();
+
+    triggers.didChangeAppLifecycleState(AppLifecycleState.paused);
+
+    expect(lock.isLocked, isTrue);
+    triggers.dispose();
+  });
+
+  test('a clock set back still counts the time hidden', () async {
+    var now = DateTime(2026);
+    var uptime = Duration.zero;
+    final lock = await lockWithPin(() => now);
+    final triggers = AppLockTriggers(
+      lock,
+      followsLifecycle: true,
+      clock: () => now,
+      uptime: () => uptime,
+    )..start();
+
+    triggers.didChangeAppLifecycleState(AppLifecycleState.paused);
+    now = now.subtract(const Duration(hours: 1));
+    uptime += const Duration(minutes: 6);
+    triggers.didChangeAppLifecycleState(AppLifecycleState.resumed);
+
+    expect(lock.isLocked, isTrue);
+    triggers.dispose();
+  });
+
+  test('coming back asks again which prompt the system has', () async {
+    final biometrics = FakeBiometrics(kind: null);
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+      biometrics: biometrics,
+    );
+    await lock.load();
+    final triggers = AppLockTriggers(lock, followsLifecycle: true)..start();
+
+    biometrics.kind = BiometricKind.fingerprint;
+    triggers
+      ..didChangeAppLifecycleState(AppLifecycleState.paused)
+      ..didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await pumpEventQueue();
+
+    expect(lock.biometricKind, BiometricKind.fingerprint);
+    triggers.dispose();
   });
 }

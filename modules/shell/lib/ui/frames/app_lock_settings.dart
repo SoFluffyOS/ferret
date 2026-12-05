@@ -21,8 +21,8 @@ class AppLockSettings extends StatelessWidget {
     final isEnabled = context.select<AppLock?, bool?>(
       (lock) => lock?.isEnabled,
     );
-    final minutes = context.select<AppLock?, int>(
-      (lock) => lock?.hiddenMinutes ?? 0,
+    final hiddenLock = context.select<AppLock?, HiddenLock>(
+      (lock) => lock?.hiddenLock ?? HiddenLock.never,
     );
     final biometricKind = context.select<AppLock?, BiometricKind?>(
       (lock) => lock?.biometricKind,
@@ -94,14 +94,14 @@ class AppLockSettings extends StatelessWidget {
                     title: l10n.appLockHidden,
                     trailing: MenuButton(
                       icon: LucideIcons.timer,
-                      tooltip: l10n.appLockHidden,
-                      label: _hiddenLabel(l10n, minutes),
+                      tooltip: l10n.appLockHiddenTooltip,
+                      label: _hiddenLabel(l10n, hiddenLock),
                       entries: [
-                        for (final choice in AppLock.hiddenChoices)
+                        for (final choice in HiddenLock.values)
                           MenuEntry(
                             label: _hiddenLabel(l10n, choice),
                             onSelected: () =>
-                                unawaited(lock.setHiddenMinutes(choice)),
+                                unawaited(lock.setHiddenLock(choice)),
                           ),
                       ],
                     ),
@@ -115,16 +115,15 @@ class AppLockSettings extends StatelessWidget {
     );
   }
 
-  static String _hiddenLabel(ShellLocalizations l10n, int minutes) =>
-      switch (minutes) {
-        0 => l10n.appLockNever,
-        _ => l10n.appLockMinutes(minutes),
+  static String _hiddenLabel(ShellLocalizations l10n, HiddenLock choice) =>
+      switch (choice) {
+        .rightAway => l10n.appLockRightAway,
+        .never => l10n.appLockNever,
+        _ => l10n.appLockMinutes(choice.delay?.inMinutes ?? 0),
       };
 
-  /// Asks for a new PIN twice, again from the start while the two differ.
-  /// Null when cancelled.
   /// Right after another device approved removing the PIN: choose a new
-  /// one, or cancel and leave the lock off.
+  /// one, or cancel and leave the lock off, which a notice then says.
   static Future<void> offerNewPin(BuildContext context, AppLock lock) async {
     final l10n = context.shellL10n;
     final pin = await _newPin(
@@ -133,11 +132,49 @@ class AppLockSettings extends StatelessWidget {
       message: l10n.resetChooseBody,
     );
     if (pin == null) {
+      if (context.mounted) {
+        context.toast(l10n.resetLockOff, duration: _longNotice);
+      }
       return;
     }
 
-    await lock.setPin(pin);
+    final saved = await lock.setPin(pin);
+    if (!context.mounted) {
+      return;
+    }
+
+    if (!saved) {
+      context.toastError(l10n.resetLockOff, duration: _longNotice);
+      return;
+    }
+
+    context.toast(l10n.appLockPinSaved, type: .success);
   }
+
+  static const _longNotice = Duration(seconds: 5);
+
+  /// Saves the first PIN and says how that went.
+  static Future<void> _save(
+    BuildContext context,
+    AppLock lock,
+    String pin,
+  ) async {
+    final saved = await lock.setPin(pin);
+    if (!context.mounted) {
+      return;
+    }
+
+    final l10n = context.shellL10n;
+    if (!saved) {
+      context.toastError(l10n.pinSaveFailed);
+      return;
+    }
+
+    context.toast(l10n.appLockPinSaved, type: .success);
+  }
+
+  /// Asks for a new PIN twice, again from the start while the two differ.
+  /// Null when cancelled.
 
   static Future<String?> _newPin(
     BuildContext context, {
@@ -186,28 +223,34 @@ class AppLockSettings extends StatelessWidget {
   }) async {
     final l10n = context.shellL10n;
     String? error;
+    DateTime? waitUntil;
     while (context.mounted) {
       final pin = await PinDialog.show(
         context,
         title: title,
         confirmText: l10n.pinNext,
         error: error,
+        waitUntil: waitUntil,
       );
       if (pin == null) {
         return null;
       }
 
-      error = switch (await check(pin)) {
-        UnlockDone() => null,
-        UnlockWrongPin(:final triesLeft) => l10n.lockWrongPin(triesLeft),
-        UnlockWaiting(:final until) => l10n.lockWait(
-          LockClock.of(until.difference(DateTime.now())),
-        ),
-        UnlockUnavailable() => l10n.lockBroken,
-      };
-      if (error == null) {
+      final result = await check(pin);
+      if (result is UnlockDone) {
         return pin;
       }
+
+      waitUntil = switch (result) {
+        UnlockWaiting(:final until) => until,
+        _ => null,
+      };
+      error = switch (result) {
+        UnlockDone() || UnlockWaiting() => null,
+        UnlockWrongPin(:final triesLeft) => l10n.lockWrongPin(triesLeft),
+        UnlockStoreError() => l10n.lockStoreError,
+        UnlockUnavailable() => l10n.lockBroken,
+      };
     }
 
     return null;
@@ -218,11 +261,11 @@ class AppLockSettings extends StatelessWidget {
       context,
       title: context.shellL10n.pinChooseTitle,
     );
-    if (pin == null) {
+    if (pin == null || !context.mounted) {
       return;
     }
 
-    await lock.setPin(pin);
+    await _save(context, lock, pin);
   }
 
   Future<void> _turnOff(BuildContext context, AppLock lock) async {
@@ -269,6 +312,16 @@ class AppLockSettings extends StatelessWidget {
       return;
     }
 
-    await lock.changePin(current, next);
+    final result = await lock.changePin(current, next);
+    if (!context.mounted) {
+      return;
+    }
+
+    if (result is! UnlockDone) {
+      context.toastError(l10n.pinSaveFailed);
+      return;
+    }
+
+    context.toast(l10n.appLockPinChanged, type: .success);
   }
 }

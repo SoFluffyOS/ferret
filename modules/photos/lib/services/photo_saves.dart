@@ -46,6 +46,11 @@ class PhotoSaves {
     _changes.add(null);
   }
 
+  void clear() {
+    _saves.clear();
+    _changes.add(null);
+  }
+
   /// Follows [progress] into the save [id] until it ends.
   Future<void> follow(String id, Stream<PhotoTransferProgress> progress) async {
     await for (final step in progress) {

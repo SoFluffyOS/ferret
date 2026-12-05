@@ -91,6 +91,10 @@ class DropFeatureUi extends FeatureUi {
   int _heldCount = 0;
   Future<bool>? _heldAnswer;
 
+  /// Counts [forgetPrivateHistory] calls, so a share held behind the lock
+  /// from before starting over is dropped instead of asked about.
+  int _forgets = 0;
+
   @override
   String get featureId => DropFeature.featureId;
 
@@ -145,10 +149,13 @@ class DropFeatureUi extends FeatureUi {
     );
   }
 
-  /// Takes the finished transfers out of Activity.
+  /// Takes the finished transfers out of Activity, and drops what was
+  /// shared while Ferret was locked: the devices it was for are gone.
   @override
-  Future<void> forgetPrivateHistory(FeatureContext context) async =>
-      feature.clearFinished();
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    _forgets++;
+    feature.clearFinished();
+  }
 
   @override
   Future<void> onAppStarted(FeatureContext context) async {
@@ -222,11 +229,16 @@ class DropFeatureUi extends FeatureUi {
   }
 
   Future<bool> _askAfterUnlock(FeatureContext context) async {
+    final forgets = _forgets;
     await context.reveal();
     await context.whenUnlocked();
     final count = _heldCount;
     _heldCount = 0;
     _heldAnswer = null;
+    if (_forgets != forgets) {
+      return false;
+    }
+
     final here = context.navigatorKey.currentContext;
     if (here == null || !here.mounted) {
       return false;
@@ -677,6 +689,7 @@ class DropFeatureUi extends FeatureUi {
         _ => paths.length + 1,
       };
       if (!await _sendAfterUnlock(context, count)) {
+        await _discard(paths, temporary: temporary);
         return;
       }
 
@@ -720,6 +733,18 @@ class DropFeatureUi extends FeatureUi {
         text: text,
         temporary: deleteAfter,
       );
+    }
+  }
+
+  /// Deletes the copies a share sheet made for Ferret, once they won't be
+  /// sent.
+  Future<void> _discard(List<String> paths, {required bool temporary}) async {
+    if (!temporary) {
+      return;
+    }
+
+    for (final path in paths) {
+      await feature.sources.discard(path);
     }
   }
 

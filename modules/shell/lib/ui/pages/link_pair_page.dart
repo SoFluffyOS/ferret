@@ -39,8 +39,9 @@ class _LinkPairPageState extends State<LinkPairPage> {
     );
   }
 
-  /// On an iPhone that hasn't looked on the network yet, says why first.
-  /// Turned down, nothing is dialed and the page goes away.
+  /// Waits for the owner while Ferret is locked. On an iPhone that hasn't
+  /// looked on the network yet, says why first. Turned down, nothing is
+  /// dialed and the page goes away.
   Future<void> _pairAfterAsking() async {
     if (!mounted) {
       return;
@@ -48,6 +49,11 @@ class _LinkPairPageState extends State<LinkPairPage> {
 
     final navigator = Navigator.of(context);
     final featureContext = ShellScope.read(context).featureContext;
+    await featureContext.whenUnlocked();
+    if (!mounted) {
+      return;
+    }
+
     if (!await featureContext.askLocalNetwork(context)) {
       navigator.maybePop();
       return;
@@ -58,8 +64,13 @@ class _LinkPairPageState extends State<LinkPairPage> {
     }
   }
 
-  void _pair(String link) =>
-      setState(() => _isLink = _viewModel.pairWithLink(link));
+  void _pair(String link) {
+    if (ShellScope.read(context).featureContext.isLocked) {
+      return;
+    }
+
+    setState(() => _isLink = _viewModel.pairWithLink(link));
+  }
 
   @override
   void dispose() {

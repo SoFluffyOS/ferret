@@ -2551,10 +2551,28 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get lockBody => '输入你的 Ferret PIN 码。';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '从菜单栏打开 Ferret 即可解锁。',
+        'other': '从系统托盘打开 Ferret 即可解锁。',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN 码';
 
   @override
+  String get lockKeypadDelete => '删除';
+
+  @override
   String get lockUnlock => '解锁';
+
+  @override
+  String get lockUnlocking => '正在解锁…';
 
   @override
   String lockWrongPin(int count) {
@@ -2571,6 +2589,28 @@ class ShellLocalizationsZh extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return '尝试次数过多。请在 $time 后重试。';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '尝试次数过多。请在 $seconds 秒后重试。',
+      one: '尝试次数过多。请在 1 秒后重试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '尝试次数过多。请在 $minutes 分钟后重试。',
+      one: '尝试次数过多。请在 1 分钟后重试。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2618,10 +2658,22 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get appLockChange => '更改 PIN 码';
 
   @override
-  String get appLockHidden => 'Ferret 隐藏多久后锁定';
+  String get appLockPinSaved => 'PIN 码已保存';
+
+  @override
+  String get appLockPinChanged => 'PIN 码已更改';
+
+  @override
+  String get appLockHidden => '隐藏时锁定';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret 隐藏多久后会锁定';
 
   @override
   String get appLockNever => '永不';
+
+  @override
+  String get appLockRightAway => '立即';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2664,10 +2716,22 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get pinSave => '保存';
 
   @override
+  String get pinSaveFailed => '无法保存 PIN 码。请重试。';
+
+  @override
   String get lockForgot => '忘记 PIN 码？';
 
   @override
   String get lockBroken => '无法读取 Ferret 的 PIN 码。使用“忘记 PIN 码？”重新开始。';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret 暂时无法读取你的 PIN 码。';
+
+  @override
+  String get lockTryAgain => '重试';
+
+  @override
+  String get lockStoreError => '无法检查 PIN 码。请重试。';
 
   @override
   String get forgotTitle => '忘记所有设备并重新开始';
@@ -2684,24 +2748,31 @@ class ShellLocalizationsZh extends ShellLocalizations {
         'other': '这台电脑',
       },
     );
-    return '没有 PIN 码，唯一的办法就是重新开始。Ferret 会取消与所有设备的配对，并清除$_temp0上的短信、通知、剪贴板历史、活动和暂存区。它的名称和设置会保留。之后再重新配对你的设备。';
+    return '附近没有手机或平板？重新开始吧。Ferret 会取消与所有设备的配对，并清除$_temp0上的短信、通知、剪贴板历史、活动和暂存区。它的名称和设置会保留。之后再重新配对你的设备。';
   }
 
   @override
   String get forgotAction => '重新开始';
 
   @override
+  String get forgotStarting => '正在重新开始…';
+
+  @override
   String get forgotConfirmTitle => '忘记所有设备？';
 
   @override
-  String get forgotConfirmBody => '所有设备都会被取消配对，它们发到这里的内容也会被清除。此操作无法撤销。';
+  String get forgotConfirmBody =>
+      '会取消与所有设备的配对，并清除这里的短信、通知、剪贴板历史、活动和暂存区。此操作无法撤销。';
 
   @override
   String get forgotPageTitle => '忘记 PIN 码了？';
 
   @override
   String get resetApproveBody =>
-      '在你的任一设备上批准后，这里的 PIN 码就会移除。你的设备和 Ferret 保存的所有内容都会保留。';
+      '在你的手机或平板上批准后，这里的 PIN 码就会移除。你的设备和 Ferret 保存的所有内容都会保留。';
+
+  @override
+  String get forgotNoApprover => '在你的手机或平板上打开 Ferret，在那里批准。';
 
   @override
   String resetApproveOn(String device) {
@@ -2710,7 +2781,12 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return '正在等待 $device…';
+    return '查看 $device，然后点按“批准”。';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time 后过期';
   }
 
   @override
@@ -2729,10 +2805,15 @@ class ShellLocalizationsZh extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => '稍等一分钟再发起请求。';
+  String resetCoolingDown(String time) {
+    return '请在 $time 后重试。';
+  }
 
   @override
   String get resetChooseBody => 'Ferret 已解锁。设置新的 PIN 码，或取消以保持锁定关闭。';
+
+  @override
+  String get resetLockOff => 'PIN 码重置后，锁定已关闭。请在设置中重新开启。';
 
   @override
   String resetAskTitle(String device) {
@@ -2740,9 +2821,7 @@ class ShellLocalizationsZh extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return '$device 那边有人说忘记了 Ferret 的 PIN 码。只有是你本人时才批准。';
-  }
+  String get resetAskBody => '那边有人说忘记了 Ferret 的 PIN 码。只有是你本人时才批准。';
 
   @override
   String get resetApprove => '批准';
@@ -2770,8 +2849,8 @@ class ShellLocalizationsZh extends ShellLocalizations {
       {
         'touchId': '触控 ID ',
         'faceId': '面容 ID ',
-        'hello': ' Windows Hello ',
-        'other': '指纹',
+        'hello': 'Windows Hello ',
+        'other': '面容或指纹',
       },
     );
     return '使用$_temp0解锁';
@@ -2788,7 +2867,7 @@ class ShellLocalizationsZh extends ShellLocalizations {
         'touchId': '触控 ID',
         'faceId': '面容 ID',
         'hello': ' Windows Hello',
-        'other': '指纹',
+        'other': '面容或指纹',
       },
     );
     return '使用$_temp0';
@@ -2802,7 +2881,7 @@ class ShellLocalizationsZh extends ShellLocalizations {
         'touchId': '触控 ID ',
         'faceId': '面容 ID ',
         'hello': 'Windows Hello ',
-        'other': '指纹',
+        'other': '面容或指纹',
       },
     );
     return '输入一次 PIN 码后，$_temp0就能再次使用。';
@@ -5396,10 +5475,28 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String get lockBody => '輸入你的 Ferret PIN 碼。';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '從選單列打開 Ferret 即可解鎖。',
+        'other': '從系統匣打開 Ferret 即可解鎖。',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN 碼';
 
   @override
+  String get lockKeypadDelete => '刪除';
+
+  @override
   String get lockUnlock => '解鎖';
+
+  @override
+  String get lockUnlocking => '正在解鎖…';
 
   @override
   String lockWrongPin(int count) {
@@ -5416,6 +5513,28 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   @override
   String lockWait(String time) {
     return '嘗試次數過多。請在 $time 後再試一次。';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '嘗試次數過多。請在 $seconds 秒後再試一次。',
+      one: '嘗試次數過多。請在 1 秒後再試一次。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '嘗試次數過多。請在 $minutes 分鐘後再試一次。',
+      one: '嘗試次數過多。請在 1 分鐘後再試一次。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5463,10 +5582,22 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String get appLockChange => '更改 PIN 碼';
 
   @override
-  String get appLockHidden => 'Ferret 隱藏多久後鎖定';
+  String get appLockPinSaved => 'PIN 碼已儲存';
+
+  @override
+  String get appLockPinChanged => 'PIN 碼已更改';
+
+  @override
+  String get appLockHidden => '隱藏時鎖定';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret 隱藏多久後會鎖定';
 
   @override
   String get appLockNever => '永不';
+
+  @override
+  String get appLockRightAway => '立即';
 
   @override
   String appLockMinutes(int minutes) {
@@ -5509,10 +5640,22 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String get pinSave => '儲存';
 
   @override
+  String get pinSaveFailed => '無法儲存 PIN 碼。請再試一次。';
+
+  @override
   String get lockForgot => '忘記 PIN 碼？';
 
   @override
   String get lockBroken => '無法讀取 Ferret 的 PIN 碼。使用「忘記 PIN 碼？」重新開始。';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret 暫時無法讀取你的 PIN 碼。';
+
+  @override
+  String get lockTryAgain => '再試一次';
+
+  @override
+  String get lockStoreError => '無法檢查 PIN 碼。請再試一次。';
 
   @override
   String get forgotTitle => '移除所有裝置並重新開始';
@@ -5529,24 +5672,31 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
         'other': '這台電腦',
       },
     );
-    return '沒有 PIN 碼，唯一的辦法就是重新開始。Ferret 會移除所有配對的裝置，並清除$_temp0上的簡訊、通知、剪貼簿記錄、活動和暫存區。名稱和設定會保留。之後再重新配對你的裝置。';
+    return '附近沒有手機或平板？重新開始吧。Ferret 會移除所有配對的裝置，並清除$_temp0上的簡訊、通知、剪貼簿記錄、活動和暫存區。名稱和設定會保留。之後再重新配對你的裝置。';
   }
 
   @override
   String get forgotAction => '重新開始';
 
   @override
+  String get forgotStarting => '正在重新開始…';
+
+  @override
   String get forgotConfirmTitle => '要移除所有裝置嗎？';
 
   @override
-  String get forgotConfirmBody => '所有裝置都會取消配對，它們傳到這裡的內容也會清除。這個動作無法復原。';
+  String get forgotConfirmBody =>
+      '會取消所有裝置的配對，並清除這裡的簡訊、通知、剪貼簿記錄、活動和暫存區。這個動作無法復原。';
 
   @override
   String get forgotPageTitle => '忘記 PIN 碼了嗎？';
 
   @override
   String get resetApproveBody =>
-      '在你的任一裝置上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。';
+      '在你的手機或平板上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。';
+
+  @override
+  String get forgotNoApprover => '在你的手機或平板上打開 Ferret，在那裡核准。';
 
   @override
   String resetApproveOn(String device) {
@@ -5555,7 +5705,12 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String resetWaiting(String device) {
-    return '正在等 $device…';
+    return '查看 $device，然後點一下「核准」。';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time 後過期';
   }
 
   @override
@@ -5574,10 +5729,15 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   }
 
   @override
-  String get resetCoolingDown => '請等一分鐘再提出要求。';
+  String resetCoolingDown(String time) {
+    return '請在 $time 後再試一次。';
+  }
 
   @override
   String get resetChooseBody => 'Ferret 已解鎖。設定新的 PIN 碼，或取消以維持鎖定關閉。';
+
+  @override
+  String get resetLockOff => 'PIN 碼重置後，鎖定已關閉。請在設定中重新開啟。';
 
   @override
   String resetAskTitle(String device) {
@@ -5585,9 +5745,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   }
 
   @override
-  String resetAskBody(String device) {
-    return '$device 那邊有人說忘記了 Ferret 的 PIN 碼。只有是你本人時才核准。';
-  }
+  String get resetAskBody => '那邊有人說忘記了 Ferret 的 PIN 碼。只有是你本人時才核准。';
 
   @override
   String get resetApprove => '核准';
@@ -5613,10 +5771,10 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
     String _temp0 = intl.Intl.selectLogic(
       kind,
       {
-        'touchId': ' Touch ID ',
-        'faceId': ' Face ID ',
-        'hello': ' Windows Hello ',
-        'other': '指紋',
+        'touchId': 'Touch ID ',
+        'faceId': 'Face ID ',
+        'hello': 'Windows Hello ',
+        'other': '臉孔或指紋',
       },
     );
     return '使用$_temp0解鎖';
@@ -5633,7 +5791,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
         'touchId': ' Touch ID',
         'faceId': ' Face ID',
         'hello': ' Windows Hello',
-        'other': '指紋',
+        'other': '臉孔或指紋',
       },
     );
     return '使用$_temp0';
@@ -5647,7 +5805,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
         'touchId': 'Touch ID ',
         'faceId': 'Face ID ',
         'hello': 'Windows Hello ',
-        'other': '指紋',
+        'other': '臉孔或指紋',
       },
     );
     return '輸入一次 PIN 碼後，$_temp0就能再次使用。';

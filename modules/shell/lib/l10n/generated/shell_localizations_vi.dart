@@ -2610,10 +2610,28 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get lockBody => 'Nhập mã PIN Ferret của bạn.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Mở Ferret từ thanh menu để mở khóa.',
+        'other': 'Mở Ferret từ khay hệ thống để mở khóa.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'Mã PIN';
 
   @override
+  String get lockKeypadDelete => 'Xóa';
+
+  @override
   String get lockUnlock => 'Mở khóa';
+
+  @override
+  String get lockUnlocking => 'Đang mở khóa…';
 
   @override
   String lockWrongPin(int count) {
@@ -2630,6 +2648,26 @@ class ShellLocalizationsVi extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return 'Thử quá nhiều lần. Hãy thử lại sau $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Thử quá nhiều lần. Hãy thử lại sau $seconds giây.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Thử quá nhiều lần. Hãy thử lại sau $minutes phút.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2677,10 +2715,23 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get appLockChange => 'Đổi mã PIN';
 
   @override
-  String get appLockHidden => 'Khóa sau khi Ferret bị ẩn';
+  String get appLockPinSaved => 'Đã lưu mã PIN';
+
+  @override
+  String get appLockPinChanged => 'Đã đổi mã PIN';
+
+  @override
+  String get appLockHidden => 'Khóa khi bị ẩn';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Ferret có thể bị ẩn bao lâu trước khi khóa';
 
   @override
   String get appLockNever => 'Không bao giờ';
+
+  @override
+  String get appLockRightAway => 'Ngay lập tức';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2723,11 +2774,24 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get pinSave => 'Lưu';
 
   @override
+  String get pinSaveFailed => 'Không lưu được mã PIN. Hãy thử lại.';
+
+  @override
   String get lockForgot => 'Quên mã PIN?';
 
   @override
   String get lockBroken =>
       'Không đọc được mã PIN của Ferret. Hãy dùng “Quên mã PIN?” để bắt đầu lại.';
+
+  @override
+  String get lockStoreUnavailable =>
+      'Ferret hiện không đọc được mã PIN của bạn.';
+
+  @override
+  String get lockTryAgain => 'Thử lại';
+
+  @override
+  String get lockStoreError => 'Không kiểm tra được mã PIN. Hãy thử lại.';
 
   @override
   String get forgotTitle => 'Quên mọi thiết bị và bắt đầu lại';
@@ -2744,25 +2808,32 @@ class ShellLocalizationsVi extends ShellLocalizations {
         'other': 'máy tính này',
       },
     );
-    return 'Không có mã PIN, cách duy nhất để vào lại là bắt đầu lại. Ferret quên mọi thiết bị đã ghép đôi và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm trên $_temp0. Tên và cài đặt vẫn giữ nguyên. Sau đó, hãy ghép đôi lại các thiết bị của bạn.';
+    return 'Không có điện thoại hay máy tính bảng ở gần? Hãy bắt đầu lại. Ferret quên mọi thiết bị đã ghép đôi và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm trên $_temp0. Tên và cài đặt vẫn giữ nguyên. Sau đó, hãy ghép đôi lại các thiết bị của bạn.';
   }
 
   @override
   String get forgotAction => 'Bắt đầu lại';
 
   @override
+  String get forgotStarting => 'Đang bắt đầu lại…';
+
+  @override
   String get forgotConfirmTitle => 'Quên mọi thiết bị?';
 
   @override
   String get forgotConfirmBody =>
-      'Mọi thiết bị sẽ bị hủy ghép đôi và những gì chúng đã gửi đến đây sẽ bị xóa. Không thể hoàn tác.';
+      'Hủy ghép đôi mọi thiết bị và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm ở đây. Không thể hoàn tác.';
 
   @override
   String get forgotPageTitle => 'Bạn quên mã PIN?';
 
   @override
   String get resetApproveBody =>
-      'Hãy đồng ý trên một trong các thiết bị của bạn, mã PIN ở đây sẽ được gỡ bỏ. Các thiết bị và mọi thứ Ferret đã lưu vẫn còn nguyên.';
+      'Hãy đồng ý trên điện thoại hoặc máy tính bảng của bạn, mã PIN ở đây sẽ được gỡ bỏ. Các thiết bị và mọi thứ Ferret đã lưu vẫn còn nguyên.';
+
+  @override
+  String get forgotNoApprover =>
+      'Hãy mở Ferret trên điện thoại hoặc máy tính bảng của bạn để đồng ý từ đó.';
 
   @override
   String resetApproveOn(String device) {
@@ -2771,7 +2842,12 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return 'Đang chờ $device…';
+    return 'Hãy kiểm tra $device và nhấn Đồng ý.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Hết hạn sau $time';
   }
 
   @override
@@ -2790,11 +2866,17 @@ class ShellLocalizationsVi extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => 'Hãy chờ một phút rồi hỏi lại.';
+  String resetCoolingDown(String time) {
+    return 'Hãy thử lại sau $time.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret đã mở khóa. Hãy chọn mã PIN mới, hoặc hủy để không bật khóa.';
+
+  @override
+  String get resetLockOff =>
+      'Khóa đã tắt kể từ khi mã PIN được đặt lại. Hãy bật lại trong Cài đặt.';
 
   @override
   String resetAskTitle(String device) {
@@ -2802,9 +2884,8 @@ class ShellLocalizationsVi extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return 'Có người dùng $device cho biết đã quên mã PIN Ferret trên đó. Chỉ đồng ý nếu đó là bạn.';
-  }
+  String get resetAskBody =>
+      'Có người ở đó cho biết đã quên mã PIN Ferret. Chỉ đồng ý nếu đó là bạn.';
 
   @override
   String get resetApprove => 'Đồng ý';
@@ -2833,7 +2914,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'vân tay',
+        'other': 'khuôn mặt hoặc vân tay',
       },
     );
     return 'Mở khóa bằng $_temp0';
@@ -2851,7 +2932,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'vân tay',
+        'other': 'khuôn mặt hoặc vân tay',
       },
     );
     return 'Dùng $_temp0';
@@ -2865,7 +2946,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'vân tay',
+        'other': 'khuôn mặt hoặc vân tay',
       },
     );
     return 'Nhập mã PIN một lần, rồi bạn có thể dùng lại $_temp0.';

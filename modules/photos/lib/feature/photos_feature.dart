@@ -107,6 +107,14 @@ class PhotosFeature extends Feature {
     unawaited(thumbnails.keepOnly(_pairedIds()));
   }
 
+  /// Forgets what came from phones: the saves in Activity and every
+  /// cached thumbnail. Files saved to disk stay where the owner put them.
+  Future<void> forgetAll() async {
+    saves.clear();
+    _localCopies.clear();
+    await cache?.clear();
+  }
+
   @override
   Future<void> stop() async {
     await _watch?.cancel();

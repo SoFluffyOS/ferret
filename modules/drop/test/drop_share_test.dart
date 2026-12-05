@@ -8,8 +8,10 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_drop/ferret_drop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'support/files.dart';
 import 'support/linked_devices.dart';
@@ -448,5 +450,66 @@ void main() {
         expect(sentTo(), isEmpty);
       },
     );
+
+    test('a held share that is dropped deletes the copy made for it', () async {
+      lock.setLocked(locked: true);
+      await start();
+      final kept = await randomFile(root, 'kept.jpg', 64);
+
+      plugin.incoming
+        ..add(SharedItems(paths: [source.path], deviceId: 'phone-id'))
+        ..add(
+          SharedItems(
+            paths: [kept.path],
+            deviceId: 'phone-id',
+            keepFiles: true,
+          ),
+        );
+      await pumpEventQueue();
+      lock.setLocked(locked: false);
+      await until(() => !source.existsSync());
+
+      expect(sentTo(), isEmpty);
+      expect(kept.existsSync(), isTrue);
+    });
+
+    testWidgets('starting over drops a held share without asking', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        WidgetsApp(
+          navigatorKey: context.navigatorKey,
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          localizationsDelegates: const [
+            DropLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: DropLocalizations.supportedLocales,
+          builder: (context, child) => FluffyTheme(
+            data: FluffyThemeData.fallback(),
+            child: child ?? const SizedBox(),
+          ),
+          home: const SizedBox(),
+        ),
+      );
+      lock.setLocked(locked: true);
+      final started = await tester.runAsync(start);
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await tester.pump();
+
+      await started?.forgetPrivateHistory(context);
+      lock.setLocked(locked: false);
+      await tester.runAsync(() => until(() => !source.existsSync()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FerretDialogCard), findsNothing);
+      expect(sentTo(), isEmpty);
+    });
   });
 }

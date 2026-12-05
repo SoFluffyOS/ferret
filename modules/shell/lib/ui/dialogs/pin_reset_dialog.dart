@@ -32,7 +32,7 @@ class PinResetDialog extends StatelessWidget {
             style: typography.title2.copyWith(color: context.palette.text),
           ),
           Spacing.v8,
-          Text(l10n.resetAskBody(deviceName)),
+          Text(l10n.resetAskBody),
         ],
       ),
       actions: [

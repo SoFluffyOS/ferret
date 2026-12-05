@@ -2620,10 +2620,28 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get lockBody => 'Enter your Ferret PIN.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Open Ferret from the menu bar to unlock.',
+        'other': 'Open Ferret from the tray to unlock.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN';
 
   @override
+  String get lockKeypadDelete => 'Delete';
+
+  @override
   String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUnlocking => 'Unlocking…';
 
   @override
   String lockWrongPin(int count) {
@@ -2640,6 +2658,28 @@ class ShellLocalizationsEn extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return 'Too many tries. Try again in $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Too many tries. Try again in $seconds seconds.',
+      one: 'Too many tries. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Too many tries. Try again in $minutes minutes.',
+      one: 'Too many tries. Try again in 1 minute.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2687,10 +2727,23 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get appLockChange => 'Change PIN';
 
   @override
-  String get appLockHidden => 'Lock after Ferret is hidden for';
+  String get appLockPinSaved => 'PIN saved';
+
+  @override
+  String get appLockPinChanged => 'PIN changed';
+
+  @override
+  String get appLockHidden => 'Lock when hidden';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'How long Ferret may stay hidden before it locks';
 
   @override
   String get appLockNever => 'Never';
+
+  @override
+  String get appLockRightAway => 'Right away';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2734,11 +2787,23 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get pinSave => 'Save';
 
   @override
+  String get pinSaveFailed => 'Couldn\'t save the PIN. Try again.';
+
+  @override
   String get lockForgot => 'Forgot PIN?';
 
   @override
   String get lockBroken =>
       'Ferret\'s PIN can\'t be read. Use Forgot PIN? to start over.';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret can\'t read your PIN right now.';
+
+  @override
+  String get lockTryAgain => 'Try again';
+
+  @override
+  String get lockStoreError => 'Couldn\'t check the PIN. Try again.';
 
   @override
   String get forgotTitle => 'Forget all devices and start over';
@@ -2755,25 +2820,32 @@ class ShellLocalizationsEn extends ShellLocalizations {
         'other': 'this computer',
       },
     );
-    return 'Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on $_temp0. Its name and settings stay. Then pair your devices again.';
+    return 'No phone or tablet nearby? Start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on $_temp0. Its name and settings stay. Then pair your devices again.';
   }
 
   @override
   String get forgotAction => 'Start over';
 
   @override
+  String get forgotStarting => 'Starting over…';
+
+  @override
   String get forgotConfirmTitle => 'Forget all devices?';
 
   @override
   String get forgotConfirmBody =>
-      'Every device is unpaired and what they sent here is cleared. This can\'t be undone.';
+      'Unpairs every device and deletes texts, notifications, clipboard history, Activity and the shelf here. This can\'t be undone.';
 
   @override
   String get forgotPageTitle => 'Forgot your PIN?';
 
   @override
   String get resetApproveBody =>
-      'Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.';
+      'Approve on your phone or tablet, and the PIN goes away here. Your devices and everything Ferret kept stay.';
+
+  @override
+  String get forgotNoApprover =>
+      'Open Ferret on your phone or tablet to approve from there.';
 
   @override
   String resetApproveOn(String device) {
@@ -2782,7 +2854,12 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return 'Waiting for $device…';
+    return 'Check $device and tap Approve.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Expires in $time';
   }
 
   @override
@@ -2801,11 +2878,17 @@ class ShellLocalizationsEn extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => 'Wait a minute before asking again.';
+  String resetCoolingDown(String time) {
+    return 'Try again in $time.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.';
+
+  @override
+  String get resetLockOff =>
+      'The lock is off since your PIN was reset. Turn it on again in Settings.';
 
   @override
   String resetAskTitle(String device) {
@@ -2813,9 +2896,8 @@ class ShellLocalizationsEn extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return 'Someone at $device says they forgot Ferret\'s PIN there. Approve only if that\'s you.';
-  }
+  String get resetAskBody =>
+      'Someone there says they forgot Ferret\'s PIN. Approve only if that\'s you.';
 
   @override
   String get resetApprove => 'Approve';
@@ -2844,7 +2926,7 @@ class ShellLocalizationsEn extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'fingerprint',
+        'other': 'face or fingerprint',
       },
     );
     return 'Unlock with $_temp0';
@@ -2862,7 +2944,7 @@ class ShellLocalizationsEn extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'fingerprint',
+        'other': 'face or fingerprint',
       },
     );
     return 'Use $_temp0';
@@ -2876,7 +2958,7 @@ class ShellLocalizationsEn extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'your fingerprint',
+        'other': 'your face or fingerprint',
       },
     );
     return 'Enter your PIN once, then $_temp0 works again.';

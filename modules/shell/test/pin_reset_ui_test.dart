@@ -58,6 +58,7 @@ void main() {
     WidgetTester tester, {
     String? phonePin,
     bool phoneSecured = true,
+    List<Duration>? cooldowns,
   }) async {
     computerLock = TestLock()..setLocked(locked: true);
     phoneBiometrics = FakeBiometrics(secured: phoneSecured);
@@ -74,7 +75,10 @@ void main() {
       }
 
       link = await LinkedPinReset.start(
-        computerFeature: PinResetFeature(lock: computerLock),
+        computerFeature: switch (cooldowns) {
+          final waits? => PinResetFeature(lock: computerLock, cooldowns: waits),
+          null => PinResetFeature(lock: computerLock),
+        },
         phoneFeature: PinResetFeature(lock: phoneLock, canApprove: true),
       );
     });
@@ -141,7 +145,7 @@ void main() {
     expect(find.text('Start over'), findsOneWidget);
     await tester.tap(find.text('Approve on Pixel 9'));
     await settle(tester);
-    expect(find.text('Waiting for Pixel 9…'), findsOneWidget);
+    expect(find.text('Check Pixel 9 and tap Approve.'), findsOneWidget);
 
     unawaited(
       link.phone.feature.answer(
@@ -190,6 +194,87 @@ void main() {
     await settle(tester);
 
     expect(notice, 'Pixel 9 said no.');
+  });
+
+  Future<String?> Function() openForgot(
+    WidgetTester tester,
+    GlobalKey<NavigatorState> navigatorKey, {
+    List<PinResetApprover> approvers = const [
+      (id: 'phone-id', name: 'Pixel 9'),
+    ],
+  }) {
+    String? notice = 'not back yet';
+    unawaited(
+      navigatorKey.currentState
+          ?.push<String>(
+            PageRouteBuilder(
+              pageBuilder: (_, _, _) => ForgotPinPage(
+                reset: link.computer.feature,
+                approvers: () => approvers,
+                changes: link.computer.feature.changes,
+                onStartOver: () async {},
+                onApproved: () async {},
+              ),
+            ),
+          )
+          .then((value) => notice = value),
+    );
+    return () async => notice;
+  }
+
+  testWidgets('with no phone around, the page says where to approve from', (
+    tester,
+  ) async {
+    await start(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey, const SizedBox()));
+    openForgot(tester, navigatorKey, approvers: const []);
+    await settle(tester);
+
+    expect(
+      find.text('Open Ferret on your phone or tablet to approve from there.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('No phone or tablet nearby?'), findsOneWidget);
+  });
+
+  testWidgets('waiting counts down, and Cancel stays on the page', (
+    tester,
+  ) async {
+    await start(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey, const SizedBox()));
+    final notice = openForgot(tester, navigatorKey);
+    await settle(tester);
+    await tester.tap(find.text('Approve on Pixel 9'));
+    await settle(tester);
+
+    expect(find.textContaining('Expires in'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+
+    expect(await notice(), 'not back yet');
+    expect(find.text('Approve on Pixel 9'), findsOneWidget);
+    expect(find.textContaining('Expires in'), findsNothing);
+  });
+
+  testWidgets('asking again too soon says how long to wait', (tester) async {
+    await start(tester, cooldowns: const [Duration(minutes: 2)]);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey, const SizedBox()));
+    openForgot(tester, navigatorKey);
+    await settle(tester);
+    await tester.tap(find.text('Approve on Pixel 9'));
+    await settle(tester);
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+
+    final notice = openForgot(tester, navigatorKey);
+    await settle(tester);
+    await tester.tap(find.text('Approve on Pixel 9').last);
+    await settle(tester);
+
+    expect(await notice(), matches(RegExp(r'^Try again in [12]:\d\d\.$')));
   });
 
   testWidgets('a phone without a Ferret PIN approves with its own screen '
@@ -270,6 +355,55 @@ void main() {
     link.computer.feature.cancel();
     await settle(tester);
     expect(find.text('Reset the Ferret PIN on Work PC?'), findsNothing);
+  });
+
+  testWidgets('a question cancelled during its PIN closes the PIN prompt', (
+    tester,
+  ) async {
+    await start(tester, phonePin: '2468');
+    await prompt(tester, GlobalKey<NavigatorState>(), _Notices());
+
+    ask();
+    await settle(tester);
+    await tester.tap(find.text('Approve'));
+    await settle(tester);
+    expect(
+      find.text("Enter this device's Ferret PIN to approve"),
+      findsOneWidget,
+    );
+
+    link.computer.feature.cancel();
+    await settle(tester);
+
+    expect(
+      find.text("Enter this device's Ferret PIN to approve"),
+      findsNothing,
+    );
+    expect(find.text('Reset the Ferret PIN on Work PC?'), findsNothing);
+  });
+
+  testWidgets('a question asked again during the PIN shows once, after it', (
+    tester,
+  ) async {
+    await start(tester, phonePin: '2468', cooldowns: const [Duration.zero]);
+    await prompt(tester, GlobalKey<NavigatorState>(), _Notices());
+
+    ask();
+    await settle(tester);
+    await tester.tap(find.text('Approve'));
+    await settle(tester);
+
+    link.computer.feature.cancel();
+    ask();
+    await settle(tester);
+
+    expect(
+      find.text("Enter this device's Ferret PIN to approve"),
+      findsNothing,
+    );
+    expect(find.text('Reset the Ferret PIN on Work PC?'), findsOneWidget);
+    link.computer.feature.cancel();
+    await settle(tester);
   });
 
   testWidgets('a locked phone asks nothing until it is unlocked', (

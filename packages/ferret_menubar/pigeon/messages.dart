@@ -292,6 +292,10 @@ abstract class MenubarHostApi {
   /// open.
   void toggleQuickLook(List<String> paths);
 
+  /// Closes the Quick Look panel when it is open, such as when Ferret
+  /// locks.
+  void closeQuickLook();
+
   /// Starts or stops watching drags in other apps. Mouse events and the
   /// drag pasteboard's types only, so the Mac asks for no permission.
   void watchSystemDrags(bool on);

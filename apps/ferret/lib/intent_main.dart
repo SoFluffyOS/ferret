@@ -2,6 +2,7 @@ import 'package:actions/actions.dart';
 import 'package:clipboard/clipboard.dart';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret/wiring/wiring.dart';
 import 'package:find/find.dart';
 import 'package:handoff/handoff.dart';
@@ -17,6 +18,7 @@ import 'package:wake/wake.dart';
 Future<void> intentMain() async {
   final boot = Stopwatch()..start();
   final FerretEngine engine;
+  AppLockStatus? lock;
   try {
     engine = await startHeadless(
       features: [
@@ -28,6 +30,7 @@ Future<void> intentMain() async {
         WakeFeatureUi().feature,
       ],
       appVersion: ferretVersion,
+      onLock: (headlessLock) => lock = headlessLock,
     );
   } on FerretPaused {
     await HeadlessIntents.reportFailed('paused');
@@ -38,5 +41,10 @@ Future<void> intentMain() async {
     return;
   }
 
-  ScriptRequests.attach(engine, headless: true, bootTime: boot.elapsed);
+  ScriptRequests.attach(
+    engine,
+    lock: lock,
+    headless: true,
+    bootTime: boot.elapsed,
+  );
 }

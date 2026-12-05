@@ -8,30 +8,37 @@ import 'package:flutter/widgets.dart';
 /// A computer's pairing QR code scanned with the phone's own camera opens
 /// Ferret with a `ferret://pair` link. This hands each such link to [open],
 /// the one Ferret started with too, and one that came while Ferret was
-/// still getting ready, each once.
+/// still getting ready, each once. While [lock] holds Ferret, links wait
+/// for the owner: someone holding the phone can't pair it with their own
+/// computer by scanning its code.
 class PairLinks {
   PairLinks({
     required Stream<Uri> links,
     required Future<Uri?> Function() initial,
     Future<Uri?> Function()? latest,
     required void Function(String link) open,
+    AppLockStatus? lock,
     DateTime Function()? now,
   }) : _links = links,
        _initial = initial,
        _latest = latest ?? _none,
        _open = open,
+       _lock = lock,
        _now = now ?? DateTime.now;
 
-  /// The phone's links, opened over whatever [navigatorKey] shows.
+  /// The phone's links, opened over whatever [navigatorKey] shows once
+  /// [lock] lets them.
   factory PairLinks.forApp(
     GlobalKey<NavigatorState> navigatorKey,
-    Widget Function(String link) page,
-  ) {
+    Widget Function(String link) page, {
+    AppLockStatus? lock,
+  }) {
     final appLinks = AppLinks();
     return PairLinks(
       links: appLinks.uriLinkStream,
       initial: appLinks.getInitialLink,
       latest: appLinks.getLatestLink,
+      lock: lock,
       open: (link) => unawaited(_push(navigatorKey, page(link))),
     );
   }
@@ -40,6 +47,8 @@ class PairLinks {
   final Future<Uri?> Function() _initial;
   final Future<Uri?> Function() _latest;
   final void Function(String link) _open;
+  final AppLockStatus? _lock;
+  final List<String> _waiting = [];
   final DateTime Function() _now;
   final Map<String, DateTime> _opened = {};
   StreamSubscription<Uri>? _subscription;
@@ -55,6 +64,7 @@ class PairLinks {
   /// one, which the plugin keeps but doesn't stream when it came before
   /// anyone listened.
   Future<void> start() async {
+    _lock?.addListener(_openWaiting);
     _subscription = _links.listen(_handle);
     for (final read in [_initial, _latest]) {
       try {
@@ -68,6 +78,8 @@ class PairLinks {
   }
 
   Future<void> dispose() async {
+    _lock?.removeListener(_openWaiting);
+    _waiting.clear();
     await _subscription?.cancel();
     _subscription = null;
   }
@@ -85,7 +97,24 @@ class PairLinks {
     }
 
     _opened[link] = now;
+    if (_isLocked) {
+      _waiting.add(link);
+      return;
+    }
+
     _open(link);
+  }
+
+  bool get _isLocked => _lock?.isLocked ?? false;
+
+  void _openWaiting() {
+    if (_isLocked) {
+      return;
+    }
+
+    final links = [..._waiting];
+    _waiting.clear();
+    links.forEach(_open);
   }
 
   static Future<Uri?> _none() async => null;

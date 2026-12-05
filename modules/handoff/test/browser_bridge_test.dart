@@ -58,6 +58,26 @@ void main() {
     return (channel: channel, token: token);
   }
 
+  test('a lock notice pushes only when locked changed', () async {
+    final setup = await paired();
+    var locked = false;
+    bridge.isLocked = () => locked;
+    final before = setup.channel.ofType('devices').length;
+
+    bridge.lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before));
+
+    locked = true;
+    bridge
+      ..lockChanged()
+      ..lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before + 1));
+
+    locked = false;
+    bridge.lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before + 2));
+  });
+
   group('pairing', () {
     test('the user allows a browser after comparing the code', () async {
       final channel = await connect();

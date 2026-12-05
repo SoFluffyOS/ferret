@@ -2140,13 +2140,30 @@
   "@lockBody": {
     "description": "Line under the heading of the lock screen"
   },
+  "lockCompactHint": "{here, select, macOS{Open Ferret from the menu bar to unlock.} other{Open Ferret from the tray to unlock.}}",
+  "@lockCompactHint": {
+    "description": "On the small lock screen of the floating shelf, which has no PIN field: where to open Ferret to unlock it. here is the platform",
+    "placeholders": {
+      "here": {
+        "type": "String"
+      }
+    }
+  },
   "lockPinLabel": "PIN",
   "@lockPinLabel": {
     "description": "Label of the field where the Ferret PIN (4 to 6 digits) is typed, on the lock screen and in PIN dialogs"
   },
+  "lockKeypadDelete": "Delete",
+  "@lockKeypadDelete": {
+    "description": "Screen reader name of the key that removes the last digit on the lock screen's number pad"
+  },
   "lockUnlock": "Unlock",
   "@lockUnlock": {
     "description": "Button on the lock screen that checks the PIN and opens Ferret"
+  },
+  "lockUnlocking": "Unlocking…",
+  "@lockUnlocking": {
+    "description": "Under the PIN field on the lock screen while the PIN is being checked, which takes a moment"
   },
   "lockWrongPin": "{count, plural, =0{Wrong PIN.} =1{Wrong PIN. 1 more try before a wait.} other{Wrong PIN. {count} more tries before a wait.}}",
   "@lockWrongPin": {
@@ -2164,6 +2181,24 @@
       "time": {
         "type": "String",
         "example": "0:28"
+      }
+    }
+  },
+  "lockWaitSeconds": "{seconds, plural, =1{Too many tries. Try again in 1 second.} other{Too many tries. Try again in {seconds} seconds.}}",
+  "@lockWaitSeconds": {
+    "description": "What a screen reader says once when too many wrong PINs start a wait under a minute; the screen shows a ticking clock instead",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "lockWaitMinutes": "{minutes, plural, =1{Too many tries. Try again in 1 minute.} other{Too many tries. Try again in {minutes} minutes.}}",
+  "@lockWaitMinutes": {
+    "description": "What a screen reader says once when too many wrong PINs start a wait of a minute or more, rounded up; the screen shows a ticking clock instead",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
       }
     }
   },
@@ -2204,13 +2239,29 @@
   "@appLockChange": {
     "description": "Settings row that changes the Ferret PIN"
   },
-  "appLockHidden": "Lock after Ferret is hidden for",
+  "appLockPinSaved": "PIN saved",
+  "@appLockPinSaved": {
+    "description": "Short notice after a new Ferret PIN was saved in Settings"
+  },
+  "appLockPinChanged": "PIN changed",
+  "@appLockPinChanged": {
+    "description": "Short notice after the Ferret PIN was changed in Settings"
+  },
+  "appLockHidden": "Lock when hidden",
   "@appLockHidden": {
     "description": "Settings row with a picker: how long Ferret may stay closed or in the background before it locks"
+  },
+  "appLockHiddenTooltip": "How long Ferret may stay hidden before it locks",
+  "@appLockHiddenTooltip": {
+    "description": "Tooltip of the Lock when hidden menu in Settings"
   },
   "appLockNever": "Never",
   "@appLockNever": {
     "description": "Choice of Lock after Ferret is hidden for: only lock on start, screen lock or by hand"
+  },
+  "appLockRightAway": "Right away",
+  "@appLockRightAway": {
+    "description": "Choice of Lock after Ferret is hidden for: lock as soon as Ferret is closed or in the background"
   },
   "appLockMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "@appLockMinutes": {
@@ -2261,6 +2312,10 @@
   "@pinSave": {
     "description": "Button of the dialog that confirms a new PIN"
   },
+  "pinSaveFailed": "Couldn't save the PIN. Try again.",
+  "@pinSaveFailed": {
+    "description": "Short notice when the system's secret store couldn't save the new PIN; nothing changed"
+  },
   "lockForgot": "Forgot PIN?",
   "@lockForgot": {
     "description": "Link under Unlock on the lock screen that leads to the way back in without the PIN"
@@ -2269,11 +2324,23 @@
   "@lockBroken": {
     "description": "On the lock screen when the lock is on but the stored PIN is missing or damaged, so no PIN can open Ferret"
   },
+  "lockStoreUnavailable": "Ferret can't read your PIN right now.",
+  "@lockStoreUnavailable": {
+    "description": "On the lock screen when the system's secret store didn't answer, so no PIN can be checked yet; a Try again button follows"
+  },
+  "lockTryAgain": "Try again",
+  "@lockTryAgain": {
+    "description": "Button on the lock screen: asks the system's secret store for the PIN again"
+  },
+  "lockStoreError": "Couldn't check the PIN. Try again.",
+  "@lockStoreError": {
+    "description": "After a PIN was entered but the system's secret store couldn't be read or written; no try was counted"
+  },
   "forgotTitle": "Forget all devices and start over",
   "@forgotTitle": {
     "description": "Title of the page behind Forgot PIN? on the lock screen"
   },
-  "forgotBody": "Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.",
+  "forgotBody": "No phone or tablet nearby? Start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.",
   "@forgotBody": {
     "description": "Explains what starting over does; here is the platform name",
     "placeholders": {
@@ -2286,11 +2353,15 @@
   "@forgotAction": {
     "description": "Button that forgets every paired device, clears private history and removes the PIN"
   },
+  "forgotStarting": "Starting over…",
+  "@forgotStarting": {
+    "description": "On the Forgot PIN page while Ferret forgets every device and clears its history"
+  },
   "forgotConfirmTitle": "Forget all devices?",
   "@forgotConfirmTitle": {
     "description": "Title of the dialog that confirms starting over"
   },
-  "forgotConfirmBody": "Every device is unpaired and what they sent here is cleared. This can't be undone.",
+  "forgotConfirmBody": "Unpairs every device and deletes texts, notifications, clipboard history, Activity and the shelf here. This can't be undone.",
   "@forgotConfirmBody": {
     "description": "Body of the dialog that confirms starting over"
   },
@@ -2298,9 +2369,13 @@
   "@forgotPageTitle": {
     "description": "Title of the page behind Forgot PIN? on the lock screen"
   },
-  "resetApproveBody": "Approve on one of your devices, and the PIN goes away here. Your devices and everything Ferret kept stay.",
+  "resetApproveBody": "Approve on your phone or tablet, and the PIN goes away here. Your devices and everything Ferret kept stay.",
   "@resetApproveBody": {
     "description": "On the Forgot PIN page, above one button per paired device that can approve removing the PIN"
+  },
+  "forgotNoApprover": "Open Ferret on your phone or tablet to approve from there.",
+  "@forgotNoApprover": {
+    "description": "On the Forgot PIN page when no phone or tablet is connected that could approve removing the PIN"
   },
   "resetApproveOn": "Approve on {device}",
   "@resetApproveOn": {
@@ -2311,12 +2386,22 @@
       }
     }
   },
-  "resetWaiting": "Waiting for {device}…",
+  "resetWaiting": "Check {device} and tap Approve.",
   "@resetWaiting": {
-    "description": "While the named device is asked to approve removing the PIN",
+    "description": "While the named device is asked to approve removing the PIN: what to do there",
     "placeholders": {
       "device": {
         "type": "String"
+      }
+    }
+  },
+  "resetExpiresIn": "Expires in {time}",
+  "@resetExpiresIn": {
+    "description": "Under the waiting message on the Forgot PIN page: how long until the question to the other device expires, as minutes:seconds",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:52"
       }
     }
   },
@@ -2347,13 +2432,23 @@
       }
     }
   },
-  "resetCoolingDown": "Wait a minute before asking again.",
+  "resetCoolingDown": "Try again in {time}.",
   "@resetCoolingDown": {
-    "description": "On the lock screen when a device declined a moment ago"
+    "description": "On the lock screen when asking another device again comes too soon after the last question; time is minutes:seconds",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:45"
+      }
+    }
   },
   "resetChooseBody": "Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.",
   "@resetChooseBody": {
     "description": "In the Choose a PIN dialog right after another device approved removing the PIN"
+  },
+  "resetLockOff": "The lock is off since your PIN was reset. Turn it on again in Settings.",
+  "@resetLockOff": {
+    "description": "Short notice after another device approved removing the PIN and the person cancelled choosing a new one"
   },
   "resetAskTitle": "Reset the Ferret PIN on {device}?",
   "@resetAskTitle": {
@@ -2364,14 +2459,9 @@
       }
     }
   },
-  "resetAskBody": "Someone at {device} says they forgot Ferret's PIN there. Approve only if that's you.",
+  "resetAskBody": "Someone there says they forgot Ferret's PIN. Approve only if that's you.",
   "@resetAskBody": {
-    "description": "Body of the question on the approving device",
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
+    "description": "Body of the question on the approving device, under the asking computer's name"
   },
   "resetApprove": "Approve",
   "@resetApprove": {
@@ -2403,7 +2493,7 @@
       }
     }
   },
-  "appLockBiometrics": "Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}",
+  "appLockBiometrics": "Unlock with {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{face or fingerprint}}",
   "@appLockBiometrics": {
     "description": "Settings switch under Lock Ferret with a PIN: the system's biometric prompt may unlock Ferret too. kind names it the way this platform does",
     "placeholders": {
@@ -2416,7 +2506,7 @@
   "@appLockBiometricsBody": {
     "description": "Explains the Unlock with Touch ID / Face ID / Windows Hello / fingerprint switch"
   },
-  "lockUseBiometrics": "Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{fingerprint}}",
+  "lockUseBiometrics": "Use {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{face or fingerprint}}",
   "@lockUseBiometrics": {
     "description": "Button on the lock screen that shows the system's biometric prompt again",
     "placeholders": {
@@ -2425,7 +2515,7 @@
       }
     }
   },
-  "lockBiometricsAfterStart": "Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your fingerprint}} works again.",
+  "lockBiometricsAfterStart": "Enter your PIN once, then {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{your face or fingerprint}} works again.",
   "@lockBiometricsAfterStart": {
     "description": "On the lock screen when biometrics are on but the PIN must be entered once first, after Ferret started or the PIN changed",
     "placeholders": {

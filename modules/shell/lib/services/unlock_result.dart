@@ -24,6 +24,15 @@ final class UnlockWaiting extends UnlockResult {
 
 /// The PIN can't be checked: Ferret's lock is on, but what it keeps of the
 /// PIN is gone or unreadable. Only starting over opens Ferret.
-final class UnlockUnavailable extends UnlockResult {
+base class UnlockUnavailable extends UnlockResult {
   const UnlockUnavailable();
+}
+
+/// The system's secret store couldn't be read or written just now, so
+/// nothing was checked and no try was counted. Trying again may work.
+///
+/// A kind of [UnlockUnavailable] so code that knows only that one still
+/// fails closed; match it first to offer trying again.
+final class UnlockStoreError extends UnlockUnavailable {
+  const UnlockStoreError();
 }

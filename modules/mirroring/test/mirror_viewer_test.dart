@@ -428,6 +428,27 @@ void main() {
     expect(decoder.frames, hasLength(2));
   });
 
+  test('while Ferret is locked, a phone\'s screen goes on undecoded, and '
+      'picks up from a keyframe once unlocked', () async {
+    await stream();
+    final asked = pixel.sentOf<KeyframeRequest>().length;
+
+    viewer.setLocked(true);
+    route
+      ..onFrame(pixel, frame(1))
+      ..onFrame(pixel, frame(2));
+    await settle();
+    expect(decoder.frames, hasLength(1));
+    expect(viewer.current?.isLive, isTrue);
+
+    viewer.setLocked(false);
+    await settle();
+    expect(pixel.sentOf<KeyframeRequest>(), hasLength(asked + 1));
+    route.onFrame(pixel, frame(3, keyframe: true));
+    await settle();
+    expect(decoder.frames, hasLength(2));
+  });
+
   test('a decoder that falls behind drops to the next keyframe', () async {
     await viewer.dispose();
     await create(withDecoder: FakeDecoder(autoShow: false));

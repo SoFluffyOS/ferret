@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
 
 import 'support/fake_biometrics.dart';
+import 'support/flaky_secret_store.dart';
 
 const _fast = PinHasher(iterations: 1000, onIsolate: false);
 
@@ -387,19 +388,374 @@ void main() {
     });
   });
 
-  test('hidden delay defaults per device and follows the choice', () async {
-    final phone = AppLock(
+  group('locking when hidden', () {
+    test('defaults per device and follows the choice', () async {
+      final phone = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: _fast,
+        defaultHiddenLock: HiddenLock.fiveMinutes,
+      );
+      expect(phone.hiddenDelay, const Duration(minutes: 5));
+
+      await phone.setHiddenLock(HiddenLock.never);
+      expect(phone.hiddenDelay, isNull);
+      await phone.setHiddenLock(HiddenLock.rightAway);
+      expect(phone.hiddenDelay, Duration.zero);
+      await phone.setHiddenLock(HiddenLock.fifteenMinutes);
+      expect(phone.hiddenDelay, const Duration(minutes: 15));
+    });
+
+    test('lists Right away first and Never last', () {
+      expect(HiddenLock.values, [
+        HiddenLock.rightAway,
+        HiddenLock.oneMinute,
+        HiddenLock.fiveMinutes,
+        HiddenLock.fifteenMinutes,
+        HiddenLock.never,
+      ]);
+    });
+
+    test('keeps what an older Ferret stored, 0 still Never', () async {
+      for (final (minutes, choice) in [
+        (0, HiddenLock.never),
+        (1, HiddenLock.oneMinute),
+        (5, HiddenLock.fiveMinutes),
+        (15, HiddenLock.fifteenMinutes),
+      ]) {
+        final older = MemorySettingsStore({
+          AppLock.oldHiddenMinutesKey: minutes,
+        });
+        final lock = AppLock(
+          secrets: MemorySecretStore(),
+          settings: older,
+          hasher: _fast,
+          defaultHiddenLock: HiddenLock.fiveMinutes,
+        );
+        expect(lock.hiddenLock, choice);
+
+        await lock.load();
+
+        expect(lock.hiddenLock, choice);
+        expect(older.get<String>(AppLock.hiddenLockKey), choice.name);
+        expect(older.get<int>(AppLock.oldHiddenMinutesKey), isNull);
+      }
+    });
+  });
+
+  group('locking again during an unlock', () {
+    test('a lock while the PIN is checked keeps Ferret locked', () async {
+      final hasher = _GatedHasher();
+      final lock = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: hasher,
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      hasher.gate = Completer();
+
+      final unlocking = lock.unlock('1234');
+      await pumpEventQueue();
+      lock.lock();
+      hasher.gate?.complete();
+
+      expect(await unlocking, isA<UnlockDone>());
+      expect(lock.isLocked, isTrue);
+      hasher.gate = null;
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
+      expect(lock.isLocked, isFalse);
+    });
+
+    test('a lock while the system prompt shows keeps it locked', () async {
+      final biometrics = FakeBiometrics();
+      final lock = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: _fast,
+        biometrics: biometrics,
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      lock.lock();
+      final answer = Completer<bool>();
+      biometrics.answer = answer;
+
+      final unlocking = lock.unlockWithBiometrics('Unlock Ferret');
+      await pumpEventQueue();
+      lock.lock();
+      answer.complete(true);
+
+      expect(await unlocking, isFalse);
+      expect(lock.isLocked, isTrue);
+    });
+  });
+
+  group('a secret store that fails', () {
+    late FlakySecretStore flaky;
+
+    AppLock flakyLock() => AppLock(
+      secrets: flaky,
+      settings: settings,
+      hasher: _fast,
+      clock: () => now,
+    );
+
+    setUp(() => flaky = FlakySecretStore());
+
+    test('to read stays locked, not broken, and is asked again', () async {
+      final first = flakyLock();
+      await first.load();
+      await first.setPin('1234');
+      flaky.failReads = true;
+
+      final restarted = flakyLock();
+      await restarted.load();
+
+      expect(restarted.isLocked, isTrue);
+      expect(restarted.isEnabled, isTrue);
+      expect(restarted.isStoreUnavailable, isTrue);
+      expect(restarted.isUnreadable, isFalse);
+      expect(await restarted.unlock('1234'), isA<UnlockStoreError>());
+      expect(restarted.isLocked, isTrue);
+
+      await restarted.retryLoad();
+      expect(restarted.isStoreUnavailable, isTrue);
+
+      flaky.failReads = false;
+      await restarted.retryLoad();
+      expect(restarted.isStoreUnavailable, isFalse);
+      expect(restarted.isLocked, isTrue);
+      expect(await restarted.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test('to read is asked again by the next try', () async {
+      final first = flakyLock();
+      await first.load();
+      await first.setPin('1234');
+      flaky.failReads = true;
+      final restarted = flakyLock();
+      await restarted.load();
+
+      flaky.failReads = false;
+
+      expect(await restarted.unlock('1234'), isA<UnlockDone>());
+      expect(restarted.isLocked, isFalse);
+    });
+
+    test('to read without any lock mark leaves Ferret open', () async {
+      flaky.failReads = true;
+      final lock = flakyLock();
+      await lock.load();
+
+      expect(lock.isEnabled, isFalse);
+      expect(lock.isLocked, isFalse);
+    });
+
+    test('to write checks no PIN and says so, without throwing', () async {
+      final lock = flakyLock();
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      flaky.failWrites = true;
+
+      expect(await lock.unlock('1234'), isA<UnlockStoreError>());
+      expect(await lock.checkPin('1234'), isA<UnlockStoreError>());
+      expect(lock.isLocked, isTrue);
+      expect(lock.failures, 0);
+
+      flaky.failWrites = false;
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test('to write the first PIN leaves the lock off', () async {
+      final lock = flakyLock();
+      await lock.load();
+      flaky.failWrites = true;
+
+      expect(await lock.setPin('1234'), isFalse);
+      expect(lock.isEnabled, isFalse);
+    });
+
+    test('to write a new PIN keeps the old one', () async {
+      final lock = flakyLock();
+      await lock.load();
+      await lock.setPin('1234');
+      flaky.writesLeft = 2;
+
+      expect(await lock.changePin('1234', '5678'), isA<UnlockStoreError>());
+      flaky.writesLeft = null;
+      lock.lock();
+      expect(await lock.unlock('5678'), isA<UnlockWrongPin>());
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test('a wait started again while writes fail throws nothing', () async {
+      final lock = flakyLock();
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      for (var index = 0; index < 5; index++) {
+        await lock.unlock('0000');
+      }
+      flaky.failWrites = true;
+
+      now = now.subtract(const Duration(days: 1));
+
+      expect(lock.waitLeft, const Duration(seconds: 30));
+      await pumpEventQueue();
+    });
+  });
+
+  test('starting over waits for a check under way', () async {
+    final hasher = _GatedHasher();
+    final lock = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: hasher,
+      clock: () => now,
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    lock.lock();
+    hasher.gate = Completer();
+
+    final checking = lock.unlock('0000');
+    await pumpEventQueue();
+    final resetting = lock.reset();
+    await pumpEventQueue();
+    hasher.gate?.complete();
+    await checking;
+    await resetting;
+
+    expect(lock.isEnabled, isFalse);
+    expect(lock.isLocked, isFalse);
+    expect(await secrets.read(AppLock.pinKey), isNull);
+  });
+
+  test('changing the PIN hashes the new one beside the check', () async {
+    final hasher = _CountingHasher();
+    final lock = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: hasher,
+      clock: () => now,
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    hasher
+      ..creates = 0
+      ..verifies = 0;
+
+    expect(await lock.changePin('1234', '5678'), isA<UnlockDone>());
+
+    expect(hasher.creates, 1);
+    expect(hasher.verifies, 1);
+  });
+
+  group('the clock moved', () {
+    late Duration uptime;
+
+    AppLock timedLock() => AppLock(
       secrets: secrets,
       settings: settings,
       hasher: _fast,
-      defaultHiddenMinutes: 5,
+      clock: () => now,
+      uptime: () => uptime,
     );
-    expect(phone.hiddenDelay, const Duration(minutes: 5));
 
-    await phone.setHiddenMinutes(0);
-    expect(phone.hiddenDelay, isNull);
-    await phone.setHiddenMinutes(15);
-    expect(phone.hiddenDelay, const Duration(minutes: 15));
+    Future<AppLock> waiting() async {
+      final lock = timedLock();
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      for (var index = 0; index < 5; index++) {
+        await lock.unlock('0000');
+      }
+      return lock;
+    }
+
+    setUp(() => uptime = Duration.zero);
+
+    test('forward doesn\'t end a wait early', () async {
+      final lock = await waiting();
+
+      now = now.add(const Duration(hours: 1));
+      expect(lock.waitLeft, const Duration(seconds: 30));
+      expect(await lock.unlock('1234'), isA<UnlockWaiting>());
+
+      uptime += const Duration(seconds: 31);
+      expect(lock.waitLeft, Duration.zero);
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test('the wait ends only once the clock agrees too', () async {
+      final lock = await waiting();
+
+      uptime += const Duration(seconds: 31);
+      expect(lock.waitLeft, const Duration(seconds: 30));
+
+      now = now.add(const Duration(seconds: 31));
+      expect(lock.waitLeft, Duration.zero);
+    });
+
+    test('forward and a restart start the wait again', () async {
+      await waiting();
+
+      now = now.add(const Duration(hours: 1));
+      final restarted = timedLock();
+      await restarted.load();
+
+      expect(restarted.waitLeft, const Duration(seconds: 30));
+      expect(await restarted.unlock('1234'), isA<UnlockWaiting>());
+      now = now.add(const Duration(seconds: 31));
+      uptime += const Duration(seconds: 31);
+      expect(await restarted.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test('a restart during a wait keeps only what is left', () async {
+      await waiting();
+
+      now = now.add(const Duration(seconds: 20));
+      final restarted = timedLock();
+      await restarted.load();
+
+      expect(restarted.waitLeft, const Duration(seconds: 10));
+    });
+  });
+
+  group('the system prompt', () {
+    test('is asked again before it shows', () async {
+      final biometrics = FakeBiometrics();
+      final lock = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: _fast,
+        biometrics: biometrics,
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      lock.lock();
+
+      biometrics.kind = null;
+
+      expect(await lock.unlockWithBiometrics('Unlock Ferret'), isFalse);
+      expect(biometrics.prompts, 0);
+      expect(lock.biometricKind, isNull);
+
+      biometrics.kind = BiometricKind.fingerprint;
+      await lock.refreshBiometrics();
+      expect(lock.biometricKind, BiometricKind.fingerprint);
+      expect(await lock.unlockWithBiometrics('Unlock Ferret'), isTrue);
+    });
   });
 }
 
@@ -409,4 +765,39 @@ class _NeverAnswers extends PinHasher {
 
   @override
   Future<bool> verify(String pin, PinHash stored) => Completer<bool>().future;
+}
+
+/// A PIN check that waits for [gate] while one is set.
+class _GatedHasher extends PinHasher {
+  _GatedHasher() : super(iterations: 10, onIsolate: false);
+
+  Completer<void>? gate;
+
+  @override
+  Future<bool> verify(String pin, PinHash stored) async {
+    if (gate case final pending?) {
+      await pending.future;
+    }
+
+    return super.verify(pin, stored);
+  }
+}
+
+class _CountingHasher extends PinHasher {
+  _CountingHasher() : super(iterations: 10, onIsolate: false);
+
+  int creates = 0;
+  int verifies = 0;
+
+  @override
+  Future<PinHash> create(String pin) {
+    creates++;
+    return super.create(pin);
+  }
+
+  @override
+  Future<bool> verify(String pin, PinHash stored) {
+    verifies++;
+    return super.verify(pin, stored);
+  }
 }

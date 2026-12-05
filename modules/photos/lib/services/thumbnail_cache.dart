@@ -84,6 +84,14 @@ class ThumbnailCache {
     await _deleteFolder(folder);
   }
 
+  /// Deletes every phone's thumbnails, such as when starting over.
+  Future<void> clear() async {
+    await _load();
+    _index = {};
+    _total = 0;
+    await _deleteFolder(root);
+  }
+
   /// Deletes the folders of phones that aren't in [deviceIds].
   Future<void> keepOnly(Set<String> deviceIds) async {
     final directory = Directory(root);

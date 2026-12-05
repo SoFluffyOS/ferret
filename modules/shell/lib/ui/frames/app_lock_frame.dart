@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +17,10 @@ import 'package:shell/ui/pages/lock_screen_page.dart';
 /// while locked, only the lock screen. The view stays built underneath,
 /// so pages and prompts are still there after unlocking, but it isn't
 /// drawn, can't be touched or focused, and screen readers don't see it.
+///
+/// On a phone with a PIN, a plain cover hides everything the moment Ferret
+/// leaves the screen, so the app switcher, and the first frame back, show
+/// nothing private.
 class AppLockFrame extends StatefulWidget {
   const AppLockFrame({
     super.key,
@@ -39,12 +44,36 @@ class AppLockFrame extends StatefulWidget {
 
 class _AppLockFrameState extends State<AppLockFrame> {
   final _navigator = GlobalKey<NavigatorState>();
+  late final AppLifecycleListener _lifecycle;
+  bool _isAway = false;
 
   @override
   void initState() {
     super.initState();
     widget.backGuard?.onBack = _back;
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
   }
+
+  /// Inactive alone, under the notification shade or a fingerprint prompt,
+  /// keeps Ferret in view; the phone's own switcher cover handles the
+  /// snapshot taken on the way out.
+  void _onLifecycle(AppLifecycleState state) {
+    final isAway = switch (state) {
+      .resumed => false,
+      .hidden || .paused || .detached => true,
+      .inactive => _isAway,
+    };
+    if (isAway == _isAway) {
+      return;
+    }
+
+    setState(() => _isAway = isAway);
+  }
+
+  static bool get _isPhone => switch (defaultTargetPlatform) {
+    .android || .iOS => true,
+    _ => false,
+  };
 
   @override
   void didUpdateWidget(AppLockFrame oldWidget) {
@@ -58,6 +87,7 @@ class _AppLockFrameState extends State<AppLockFrame> {
   @override
   void dispose() {
     widget.backGuard?.onBack = null;
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -75,6 +105,10 @@ class _AppLockFrameState extends State<AppLockFrame> {
       (lock) => lock?.isLocked ?? false,
     );
     final lock = context.read<AppLock?>();
+    final isEnabled = context.select<AppLock?, bool>(
+      (lock) => lock?.isEnabled ?? false,
+    );
+    final isCovered = _isAway && isEnabled && _isPhone;
 
     return Stack(
       fit: .expand,
@@ -107,6 +141,10 @@ class _AppLockFrameState extends State<AppLockFrame> {
                 },
               ),
             ),
+          ),
+        if (isCovered)
+          ExcludeSemantics(
+            child: ColoredBox(color: context.palette.background),
           ),
       ],
     );

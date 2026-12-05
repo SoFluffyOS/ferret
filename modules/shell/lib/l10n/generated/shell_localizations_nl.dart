@@ -2628,10 +2628,28 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get lockBody => 'Voer je Ferret-pincode in.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Open Ferret via de menubalk om te ontgrendelen.',
+        'other': 'Open Ferret via het systeemvak om te ontgrendelen.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'Pincode';
 
   @override
+  String get lockKeypadDelete => 'Verwijderen';
+
+  @override
   String get lockUnlock => 'Ontgrendelen';
+
+  @override
+  String get lockUnlocking => 'Ontgrendelen…';
 
   @override
   String lockWrongPin(int count) {
@@ -2648,6 +2666,28 @@ class ShellLocalizationsNl extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return 'Te veel pogingen. Probeer het opnieuw over $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Te veel pogingen. Probeer het opnieuw over $seconds seconden.',
+      one: 'Te veel pogingen. Probeer het opnieuw over 1 seconde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Te veel pogingen. Probeer het opnieuw over $minutes minuten.',
+      one: 'Te veel pogingen. Probeer het opnieuw over 1 minuut.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2695,10 +2735,23 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get appLockChange => 'Pincode wijzigen';
 
   @override
-  String get appLockHidden => 'Vergrendelen als Ferret verborgen is na';
+  String get appLockPinSaved => 'Pincode opgeslagen';
+
+  @override
+  String get appLockPinChanged => 'Pincode gewijzigd';
+
+  @override
+  String get appLockHidden => 'Vergrendelen als verborgen';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Hoe lang Ferret verborgen mag blijven voordat het vergrendelt';
 
   @override
   String get appLockNever => 'Nooit';
+
+  @override
+  String get appLockRightAway => 'Meteen';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2744,11 +2797,25 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get pinSave => 'Bewaren';
 
   @override
+  String get pinSaveFailed =>
+      'De pincode kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
   String get lockForgot => 'Pincode vergeten?';
 
   @override
   String get lockBroken =>
       'De pincode van Ferret kan niet worden gelezen. Kies “Pincode vergeten?” om opnieuw te beginnen.';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret kan je pincode nu niet lezen.';
+
+  @override
+  String get lockTryAgain => 'Opnieuw proberen';
+
+  @override
+  String get lockStoreError =>
+      'De pincode kon niet worden gecontroleerd. Probeer het opnieuw.';
 
   @override
   String get forgotTitle => 'Alle apparaten vergeten en opnieuw beginnen';
@@ -2765,25 +2832,32 @@ class ShellLocalizationsNl extends ShellLocalizations {
         'other': 'deze computer',
       },
     );
-    return 'Zonder pincode kom je er alleen weer in door opnieuw te beginnen. Ferret ontkoppelt alle apparaten en wist sms-berichten, meldingen, klembordgeschiedenis, Activiteit en de plank op $_temp0. De naam en instellingen blijven. Koppel daarna je apparaten opnieuw.';
+    return 'Geen telefoon of tablet in de buurt? Begin opnieuw. Ferret ontkoppelt alle apparaten en wist sms-berichten, meldingen, klembordgeschiedenis, Activiteit en de plank op $_temp0. De naam en instellingen blijven. Koppel daarna je apparaten opnieuw.';
   }
 
   @override
   String get forgotAction => 'Opnieuw beginnen';
 
   @override
+  String get forgotStarting => 'Opnieuw beginnen…';
+
+  @override
   String get forgotConfirmTitle => 'Alle apparaten vergeten?';
 
   @override
   String get forgotConfirmBody =>
-      'Alle apparaten worden ontkoppeld en wat ze hierheen hebben gestuurd, wordt gewist. Dit kan niet ongedaan worden gemaakt.';
+      'Ontkoppelt alle apparaten en wist hier sms-berichten, meldingen, klembordgeschiedenis, Activiteit en de plank. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String get forgotPageTitle => 'Pincode vergeten?';
 
   @override
   String get resetApproveBody =>
-      'Keur het goed op een van je apparaten en de pincode verdwijnt hier. Je apparaten en alles wat Ferret heeft bewaard, blijven.';
+      'Keur het goed op je telefoon of tablet en de pincode verdwijnt hier. Je apparaten en alles wat Ferret heeft bewaard, blijven.';
+
+  @override
+  String get forgotNoApprover =>
+      'Open Ferret op je telefoon of tablet om het daar goed te keuren.';
 
   @override
   String resetApproveOn(String device) {
@@ -2792,7 +2866,12 @@ class ShellLocalizationsNl extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return 'Wachten op $device…';
+    return 'Kijk op $device en tik op Goedkeuren.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Verloopt over $time';
   }
 
   @override
@@ -2811,12 +2890,17 @@ class ShellLocalizationsNl extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown =>
-      'Wacht een minuut voordat je het opnieuw vraagt.';
+  String resetCoolingDown(String time) {
+    return 'Probeer het opnieuw over $time.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret is ontgrendeld. Kies een nieuwe pincode, of annuleer om de vergrendeling uit te laten.';
+
+  @override
+  String get resetLockOff =>
+      'De vergrendeling staat uit sinds je pincode is gereset. Zet hem weer aan in Instellingen.';
 
   @override
   String resetAskTitle(String device) {
@@ -2824,9 +2908,8 @@ class ShellLocalizationsNl extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return 'Iemand bij $device zegt de pincode van Ferret daar te zijn vergeten. Keur het alleen goed als jij het bent.';
-  }
+  String get resetAskBody =>
+      'Iemand daar zegt de pincode van Ferret te zijn vergeten. Keur het alleen goed als jij het bent.';
 
   @override
   String get resetApprove => 'Goedkeuren';
@@ -2855,7 +2938,7 @@ class ShellLocalizationsNl extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'vingerafdruk',
+        'other': 'gezicht of vingerafdruk',
       },
     );
     return 'Ontgrendelen met $_temp0';
@@ -2873,7 +2956,7 @@ class ShellLocalizationsNl extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'Vingerafdruk',
+        'other': 'Gezicht of vingerafdruk',
       },
     );
     return '$_temp0 gebruiken';
@@ -2887,7 +2970,7 @@ class ShellLocalizationsNl extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'je vingerafdruk',
+        'other': 'je gezicht of vingerafdruk',
       },
     );
     return 'Voer je pincode één keer in, dan werkt $_temp0 weer.';

@@ -2581,10 +2581,28 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get lockBody => 'Ferret の PIN を入力してください。';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ロックを解除するには、メニューバーから Ferret を開いてください。',
+        'other': 'ロックを解除するには、タスクトレイから Ferret を開いてください。',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN';
 
   @override
+  String get lockKeypadDelete => '削除';
+
+  @override
   String get lockUnlock => 'ロック解除';
+
+  @override
+  String get lockUnlocking => 'ロック解除中…';
 
   @override
   String lockWrongPin(int count) {
@@ -2601,6 +2619,28 @@ class ShellLocalizationsJa extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return '試行回数が多すぎます。$time後にもう一度お試しください。';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '試行回数が多すぎます。$seconds 秒後にもう一度お試しください。',
+      one: '試行回数が多すぎます。1 秒後にもう一度お試しください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '試行回数が多すぎます。$minutes 分後にもう一度お試しください。',
+      one: '試行回数が多すぎます。1 分後にもう一度お試しください。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2648,10 +2688,22 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get appLockChange => 'PIN を変更';
 
   @override
-  String get appLockHidden => 'Ferret が非表示になってからロックするまで';
+  String get appLockPinSaved => 'PIN を保存しました';
+
+  @override
+  String get appLockPinChanged => 'PIN を変更しました';
+
+  @override
+  String get appLockHidden => '非表示時にロック';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret を非表示にしておける時間（この時間を過ぎるとロックされます）';
 
   @override
   String get appLockNever => 'しない';
+
+  @override
+  String get appLockRightAway => 'すぐに';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2694,10 +2746,22 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get pinSave => '保存';
 
   @override
+  String get pinSaveFailed => 'PIN を保存できませんでした。もう一度お試しください。';
+
+  @override
   String get lockForgot => 'PIN を忘れた場合';
 
   @override
   String get lockBroken => 'Ferret の PIN を読み取れません。「PIN を忘れた場合」から最初からやり直してください。';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret が今は PIN を読み取れません。';
+
+  @override
+  String get lockTryAgain => 'もう一度試す';
+
+  @override
+  String get lockStoreError => 'PIN を確認できませんでした。もう一度お試しください。';
 
   @override
   String get forgotTitle => 'すべてのデバイスのペアリングを解除してやり直す';
@@ -2714,25 +2778,32 @@ class ShellLocalizationsJa extends ShellLocalizations {
         'other': 'このパソコン',
       },
     );
-    return 'PIN がない場合、もう一度使えるようにするには最初からやり直すしかありません。Ferret はすべてのデバイスのペアリングを解除し、$_temp0のメッセージ、通知、クリップボードの履歴、アクティビティ、一時置き場を消去します。名前と設定はそのまま残ります。その後、デバイスをもう一度ペアリングしてください。';
+    return '近くにスマートフォンやタブレットがない場合は、最初からやり直してください。Ferret はすべてのデバイスのペアリングを解除し、$_temp0のメッセージ、通知、クリップボードの履歴、アクティビティ、一時置き場を消去します。名前と設定はそのまま残ります。その後、デバイスをもう一度ペアリングしてください。';
   }
 
   @override
   String get forgotAction => 'やり直す';
 
   @override
+  String get forgotStarting => 'やり直しています…';
+
+  @override
   String get forgotConfirmTitle => 'すべてのデバイスのペアリングを解除しますか？';
 
   @override
   String get forgotConfirmBody =>
-      'すべてのデバイスのペアリングが解除され、それらから送られたものは消去されます。この操作は取り消せません。';
+      'すべてのデバイスのペアリングを解除し、ここにあるメッセージ、通知、クリップボードの履歴、アクティビティ、一時置き場を消去します。この操作は取り消せません。';
 
   @override
   String get forgotPageTitle => 'PIN を忘れましたか？';
 
   @override
   String get resetApproveBody =>
-      'いずれかのデバイスで承認すると、ここでの PIN が解除されます。デバイスや Ferret に保存されたものはそのまま残ります。';
+      'お手持ちのスマートフォンまたはタブレットで承認すると、ここでの PIN が解除されます。デバイスや Ferret に保存されたものはそのまま残ります。';
+
+  @override
+  String get forgotNoApprover =>
+      'お手持ちのスマートフォンまたはタブレットで Ferret を開き、そこで承認してください。';
 
   @override
   String resetApproveOn(String device) {
@@ -2741,7 +2812,12 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return '$deviceを待っています…';
+    return '$deviceを確認して「承認」をタップしてください。';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'あと $timeで期限切れ';
   }
 
   @override
@@ -2760,11 +2836,16 @@ class ShellLocalizationsJa extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => '1 分ほど待ってから、もう一度リクエストしてください。';
+  String resetCoolingDown(String time) {
+    return '$time後にもう一度お試しください。';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret のロックを解除しました。新しい PIN を設定するか、キャンセルしてロックをオフのままにしてください。';
+
+  @override
+  String get resetLockOff => 'PIN がリセットされたため、ロックはオフです。設定でもう一度オンにしてください。';
 
   @override
   String resetAskTitle(String device) {
@@ -2772,9 +2853,8 @@ class ShellLocalizationsJa extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return '$deviceで、Ferret の PIN を忘れたというリクエストがありました。ご自身の場合のみ承認してください。';
-  }
+  String get resetAskBody =>
+      'そちらで、Ferret の PIN を忘れたというリクエストがありました。ご自身の場合のみ承認してください。';
 
   @override
   String get resetApprove => '承認';
@@ -2803,7 +2883,7 @@ class ShellLocalizationsJa extends ShellLocalizations {
         'touchId': 'Touch ID ',
         'faceId': 'Face ID ',
         'hello': 'Windows Hello ',
-        'other': '指紋',
+        'other': '顔または指紋',
       },
     );
     return '$_temp0でロック解除';
@@ -2821,7 +2901,7 @@ class ShellLocalizationsJa extends ShellLocalizations {
         'touchId': 'Touch ID ',
         'faceId': 'Face ID ',
         'hello': 'Windows Hello ',
-        'other': '指紋',
+        'other': '顔または指紋',
       },
     );
     return '$_temp0を使用';
@@ -2835,7 +2915,7 @@ class ShellLocalizationsJa extends ShellLocalizations {
         'touchId': 'Touch ID ',
         'faceId': 'Face ID ',
         'hello': 'Windows Hello ',
-        'other': '指紋',
+        'other': '顔または指紋',
       },
     );
     return 'PIN を一度入力すると、$_temp0が再び使えるようになります。';

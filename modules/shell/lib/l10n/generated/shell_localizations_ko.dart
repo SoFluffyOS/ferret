@@ -2572,10 +2572,28 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get lockBody => 'Ferret PIN을 입력하세요.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '잠금을 해제하려면 메뉴 막대에서 Ferret을 여세요.',
+        'other': '잠금을 해제하려면 시스템 트레이에서 Ferret을 여세요.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'PIN';
 
   @override
+  String get lockKeypadDelete => '삭제';
+
+  @override
   String get lockUnlock => '잠금 해제';
+
+  @override
+  String get lockUnlocking => '잠금 해제하는 중…';
 
   @override
   String lockWrongPin(int count) {
@@ -2592,6 +2610,28 @@ class ShellLocalizationsKo extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return '시도 횟수가 너무 많아요. $time 후에 다시 시도하세요.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '시도 횟수가 너무 많아요. $seconds초 후에 다시 시도하세요.',
+      one: '시도 횟수가 너무 많아요. 1초 후에 다시 시도하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '시도 횟수가 너무 많아요. $minutes분 후에 다시 시도하세요.',
+      one: '시도 횟수가 너무 많아요. 1분 후에 다시 시도하세요.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2639,10 +2679,22 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get appLockChange => 'PIN 변경';
 
   @override
-  String get appLockHidden => 'Ferret이 숨겨진 후 잠금까지';
+  String get appLockPinSaved => 'PIN을 저장했어요';
+
+  @override
+  String get appLockPinChanged => 'PIN을 변경했어요';
+
+  @override
+  String get appLockHidden => '숨겨지면 잠금';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret을 숨긴 채로 둘 수 있는 시간이에요. 지나면 잠겨요';
 
   @override
   String get appLockNever => '안 함';
+
+  @override
+  String get appLockRightAway => '즉시';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2685,11 +2737,23 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get pinSave => '저장';
 
   @override
+  String get pinSaveFailed => 'PIN을 저장하지 못했어요. 다시 시도하세요.';
+
+  @override
   String get lockForgot => 'PIN을 잊었나요?';
 
   @override
   String get lockBroken =>
       'Ferret PIN을 읽을 수 없어요. “PIN을 잊었나요?”를 눌러 처음부터 다시 시작하세요.';
+
+  @override
+  String get lockStoreUnavailable => '지금은 Ferret이 PIN을 읽을 수 없어요.';
+
+  @override
+  String get lockTryAgain => '다시 시도';
+
+  @override
+  String get lockStoreError => 'PIN을 확인하지 못했어요. 다시 시도하세요.';
 
   @override
   String get forgotTitle => '모든 기기 페어링 해제 후 다시 시작';
@@ -2706,25 +2770,31 @@ class ShellLocalizationsKo extends ShellLocalizations {
         'other': '이 컴퓨터',
       },
     );
-    return 'PIN 없이 다시 들어가려면 처음부터 다시 시작하는 방법밖에 없어요. Ferret은 모든 기기의 페어링을 해제하고 $_temp0의 문자, 알림, 클립보드 기록, 활동, 임시 보관함을 지워요. 이름과 설정은 그대로 남아요. 그런 다음 기기를 다시 페어링하세요.';
+    return '가까이에 휴대폰이나 태블릿이 없나요? 처음부터 다시 시작하세요. Ferret은 모든 기기의 페어링을 해제하고 $_temp0의 문자, 알림, 클립보드 기록, 활동, 임시 보관함을 지워요. 이름과 설정은 그대로 남아요. 그런 다음 기기를 다시 페어링하세요.';
   }
 
   @override
   String get forgotAction => '다시 시작';
 
   @override
+  String get forgotStarting => '다시 시작하는 중…';
+
+  @override
   String get forgotConfirmTitle => '모든 기기의 페어링을 해제할까요?';
 
   @override
   String get forgotConfirmBody =>
-      '모든 기기의 페어링이 해제되고 그 기기들이 여기로 보낸 내용이 지워져요. 되돌릴 수 없어요.';
+      '모든 기기의 페어링을 해제하고 여기의 문자, 알림, 클립보드 기록, 활동, 임시 보관함을 지워요. 되돌릴 수 없어요.';
 
   @override
   String get forgotPageTitle => 'PIN을 잊었나요?';
 
   @override
   String get resetApproveBody =>
-      '내 기기 중 하나에서 승인하면 여기의 PIN이 해제돼요. 기기와 Ferret에 보관된 내용은 그대로 남아요.';
+      '휴대폰이나 태블릿에서 승인하면 여기의 PIN이 해제돼요. 기기와 Ferret에 보관된 내용은 그대로 남아요.';
+
+  @override
+  String get forgotNoApprover => '휴대폰이나 태블릿에서 Ferret을 열어 그곳에서 승인하세요.';
 
   @override
   String resetApproveOn(String device) {
@@ -2733,7 +2803,12 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return '$device의 응답을 기다리는 중…';
+    return '$device을(를) 확인하고 승인을 누르세요.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time 후 만료';
   }
 
   @override
@@ -2752,11 +2827,16 @@ class ShellLocalizationsKo extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => '1분 후에 다시 요청하세요.';
+  String resetCoolingDown(String time) {
+    return '$time 후에 다시 시도하세요.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret 잠금이 해제됐어요. 새 PIN을 설정하거나, 취소해서 잠금을 끈 상태로 두세요.';
+
+  @override
+  String get resetLockOff => 'PIN이 재설정되어 잠금이 꺼졌어요. 설정에서 다시 켜세요.';
 
   @override
   String resetAskTitle(String device) {
@@ -2764,9 +2844,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return '$device에서 누군가 Ferret PIN을 잊었다고 해요. 본인인 경우에만 승인하세요.';
-  }
+  String get resetAskBody => '그쪽에서 누군가 Ferret PIN을 잊었다고 해요. 본인인 경우에만 승인하세요.';
 
   @override
   String get resetApprove => '승인';
@@ -2795,7 +2873,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
         'touchId': 'Touch ID로',
         'faceId': 'Face ID로',
         'hello': 'Windows Hello로',
-        'other': '지문으로',
+        'other': '얼굴 또는 지문으로',
       },
     );
     return '$_temp0 잠금 해제';
@@ -2813,7 +2891,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': '지문',
+        'other': '얼굴 또는 지문',
       },
     );
     return '$_temp0 사용';
@@ -2827,7 +2905,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
         'touchId': 'Touch ID를',
         'faceId': 'Face ID를',
         'hello': 'Windows Hello를',
-        'other': '지문을',
+        'other': '얼굴 또는 지문을',
       },
     );
     return 'PIN을 한 번 입력하면 $_temp0 다시 쓸 수 있어요.';

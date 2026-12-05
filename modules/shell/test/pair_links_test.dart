@@ -1,7 +1,23 @@
 import 'dart:async';
 
+import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/shell.dart';
+
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  _Lock({required bool locked}) : _locked = locked;
+
+  bool _locked;
+
+  @override
+  bool get isLocked => _locked;
+
+  set isLocked(bool locked) {
+    _locked = locked;
+    notifyListeners();
+  }
+}
 
 void main() {
   test(
@@ -90,5 +106,35 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(opened, ['ferret://pair?o=same', 'ferret://pair?o=same']);
+  });
+
+  test('while Ferret is locked, a pairing link waits for the owner', () async {
+    final links = StreamController<Uri>();
+    addTearDown(links.close);
+    final opened = <String>[];
+    final lock = _Lock(locked: true);
+    final pairLinks = PairLinks(
+      links: links.stream,
+      initial: () async => Uri.parse('ferret://pair?o=first'),
+      open: opened.add,
+      lock: lock,
+    );
+    addTearDown(pairLinks.dispose);
+
+    await pairLinks.start();
+    links.add(Uri.parse('ferret://pair?o=second'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(opened, isEmpty);
+
+    lock.isLocked = false;
+
+    expect(opened, ['ferret://pair?o=first', 'ferret://pair?o=second']);
+
+    lock
+      ..isLocked = true
+      ..isLocked = false;
+
+    expect(opened, hasLength(2));
   });
 }

@@ -39,8 +39,9 @@ typedef CliPicture = ({String result, String? path});
 /// Features never import each other, so the app joins them here.
 ///
 /// While Ferret is locked behind its PIN ([isLocked]) every command but
-/// `status` answers `locked`, and `watch` sends one `locked` line and
-/// ends: someone at the keyboard gets nothing a script could.
+/// `status` and those in [allowedWhileLocked] answers `locked`, and
+/// `watch` sends one `locked` line and ends: someone at the keyboard gets
+/// nothing a script could.
 class CliControl {
   CliControl({
     required List<CliDevice> Function() devices,
@@ -58,7 +59,9 @@ class CliControl {
     takePicture,
     Future<String> Function(String deviceId, String action)? media,
     bool Function()? isLocked,
+    Set<String> allowedWhileLocked = const {},
   }) : _isLocked = isLocked ?? _never,
+       _allowedWhileLocked = allowedWhileLocked,
        _devices = devices,
        _ring = ring,
        _latestClip = latestClip,
@@ -89,6 +92,7 @@ class CliControl {
   _takePicture;
   final Future<String> Function(String deviceId, String action)? _media;
   final bool Function() _isLocked;
+  final Set<String> _allowedWhileLocked;
 
   static bool _never() => false;
 
@@ -108,6 +112,12 @@ class CliControl {
   /// Whether the app runs and is locked: the one command that answers
   /// while it is.
   static const String statusCommand = 'status';
+
+  /// What a phone's Tasker and Shortcuts may still run while Ferret is
+  /// locked, like its Quick Settings tile: sending the phone's own
+  /// clipboard to the owner's devices. The phone has its own screen lock,
+  /// and nothing private comes back.
+  static const Set<String> phoneCommandsWhileLocked = {clipboardSendCommand};
 
   /// What every other command answers while Ferret is locked, and the
   /// one line `watch` sends then.
@@ -199,6 +209,7 @@ class CliControl {
   factory CliControl.forEngine(
     FerretEngine engine, {
     bool Function()? isLocked,
+    Set<String> allowedWhileLocked = const {},
   }) {
     final find = engine.feature<FindFeature>();
     final clipboard = engine.feature<ClipboardFeature>();
@@ -212,6 +223,7 @@ class CliControl {
 
     return CliControl(
       isLocked: isLocked,
+      allowedWhileLocked: allowedWhileLocked,
       devices: () => [
         for (final status in engine.devices)
           (
@@ -357,7 +369,8 @@ class CliControl {
     Map<String, Object?> arguments,
   ) async => switch (command) {
     statusCommand => {'ok': true, 'locked': _isLocked()},
-    _ when _isLocked() => lockedAnswer,
+    _ when _isLocked() && !_allowedWhileLocked.contains(command) =>
+      lockedAnswer,
     ringCommand => _ringDevice(arguments),
     clipboardGetCommand => _clipboardGet(),
     clipboardSendCommand => _clipboardSend(arguments),

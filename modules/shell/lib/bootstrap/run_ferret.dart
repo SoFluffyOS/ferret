@@ -111,12 +111,15 @@ Future<FerretApp> _startApp({
     },
     settings: settings,
     biometrics: biometrics,
-    defaultHiddenMinutes: switch (isHandheld) {
-      true => 5,
-      false => 0,
+    defaultHiddenLock: switch (isHandheld) {
+      true => HiddenLock.fiveMinutes,
+      false => HiddenLock.never,
     },
   );
   await appLock.load();
+  if (isHandheld) {
+    SwitcherPrivacy(changes: appLock, isOn: () => appLock.isEnabled).start();
+  }
   final pinReset = PinResetFeature(lock: appLock, canApprove: isHandheld);
   final sharedComputer = SharedComputer(
     settings,
@@ -217,6 +220,7 @@ Future<FerretApp> _startApp({
       PairLinks.forApp(
         featureContext.navigatorKey,
         (link) => LinkPairPage(link: link),
+        lock: appLock,
       ).start(),
     );
   }
@@ -230,6 +234,7 @@ Future<FerretApp> _startApp({
       ..dragOut = MenubarDragOut(ferretMenubar)
       ..quickLook = ferretMenubar.toggleQuickLook
       ..systemDrags = MenubarSystemDrags(ferretMenubar);
+    OnLock(appLock, () => unawaited(ferretMenubar.closeQuickLook())).start();
   }
   final floatingPanel = switch (ferretMenubar.isSupported) {
     true => FloatingPanelHost(menubar: ferretMenubar),

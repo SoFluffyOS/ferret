@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:shell/services/services.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// A field for a Ferret PIN: digits only, hidden, the number pad on a
-/// phone, and Enter to go on.
+/// A field for a Ferret PIN: digits only, hidden, and Enter to go on.
+/// [usesKeypad] keeps the system keyboard away for a [PinKeypad] that
+/// types into [controller]; the field still takes a hardware keyboard and
+/// tells screen readers how many digits it holds.
 class PinField extends StatelessWidget {
   const PinField({
     super.key,
@@ -13,6 +15,7 @@ class PinField extends StatelessWidget {
     required this.onSubmitted,
     this.focusNode,
     this.enabled = true,
+    this.usesKeypad = false,
   });
 
   final TextEditingController controller;
@@ -20,6 +23,7 @@ class PinField extends StatelessWidget {
   final String label;
   final VoidCallback onSubmitted;
   final bool enabled;
+  final bool usesKeypad;
 
   static final _notDigits = RegExp(r'\D');
 
@@ -32,7 +36,10 @@ class PinField extends StatelessWidget {
       obscureText: true,
       readOnly: !enabled,
       maxLength: AppLock.longestPin,
-      keyboardType: TextInputType.number,
+      keyboardType: switch (usesKeypad) {
+        true => TextInputType.none,
+        false => TextInputType.number,
+      },
       autoFillHints: const [],
       textInputAction: TextInputAction.done,
       onChanged: _keepDigits,

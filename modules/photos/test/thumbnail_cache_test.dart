@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photos/photos.dart';
 
@@ -62,4 +63,25 @@ void main() {
     expect(await cache.totalBytes, 0);
     expect(root.listSync(), isEmpty);
   });
+
+  test('starting over deletes every phone\'s thumbnails', () async {
+    final cache = ThumbnailCache(root.path);
+    await cache.write('pixel', 'a', 320, bytes(10));
+    await cache.write('ipad', 'a', 320, bytes(10));
+    final ui = PhotosFeatureUi(feature: PhotosFeature()..cache = cache);
+
+    await ui.forgetPrivateHistory(_NoContext());
+
+    expect(await cache.totalBytes, 0);
+    expect(await cache.read('pixel', 'a', 320), isNull);
+    expect(root.existsSync(), isFalse);
+    await cache.write('pixel', 'b', 320, bytes(10));
+    expect(await cache.read('pixel', 'b', 320), isNotNull);
+    expect(await cache.totalBytes, 10);
+  });
+}
+
+class _NoContext implements FeatureContext {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

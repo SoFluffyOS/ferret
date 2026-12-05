@@ -45,6 +45,27 @@ void main() {
       expect(snapshot.clips, isEmpty);
       expect(snapshot.computerId, 'laptop');
     });
+
+    test('none, and none to copy, while Ferret is locked', () {
+      final devices = [_device('laptop', seenAt: DateTime(2026, 11, 27))];
+
+      final snapshot = AndroidWidgets.snapshotOf(
+        devices: devices,
+        clips: [_clip],
+        isLocked: true,
+      );
+
+      expect(snapshot.clips, isEmpty);
+      expect(snapshot.computerId, 'laptop');
+      expect(
+        AndroidWidgets.showsClips(isRunning: true, isLocked: true),
+        isFalse,
+      );
+      expect(
+        AndroidWidgets.showsClips(isRunning: true, isLocked: false),
+        isTrue,
+      );
+    });
   });
 
   group('computer', () {

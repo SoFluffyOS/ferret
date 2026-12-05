@@ -59,6 +59,7 @@ class HandoffFeatureUi extends FeatureUi {
   );
   HandoffViewModel? _viewModel;
   AppLifecycleListener? _lifecycle;
+  Listenable? _appLock;
 
   @override
   String get featureId => HandoffFeature.featureId;
@@ -79,11 +80,15 @@ class HandoffFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.monitorSmartphone;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) =>
+      feature.forgetAll();
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
     final viewModel = viewModelFor(context);
     context.linkOpener = viewModel.bridge;
     browser.isLocked = () => context.isLocked;
-    context.appLock?.addListener(browser.lockChanged);
+    _appLock = context.appLock?..addListener(browser.lockChanged);
     await viewModel.bridge.start();
     await browser.start();
     if (!viewModel.supportsAssistant) {
@@ -287,6 +292,7 @@ class HandoffFeatureUi extends FeatureUi {
 
   /// Stops listening, for tests and hot restarts.
   void dispose() {
+    _appLock?.removeListener(browser.lockChanged);
     unawaited(browser.stop());
     _lifecycle?.dispose();
     _viewModel?.dispose();

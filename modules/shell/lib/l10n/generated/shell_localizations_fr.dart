@@ -2637,10 +2637,29 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get lockBody => 'Saisissez votre code PIN Ferret.';
 
   @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Ouvrez Ferret depuis la barre des menus pour déverrouiller.',
+        'other':
+            'Ouvrez Ferret depuis la zone de notification pour déverrouiller.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lockPinLabel => 'Code PIN';
 
   @override
+  String get lockKeypadDelete => 'Supprimer';
+
+  @override
   String get lockUnlock => 'Déverrouiller';
+
+  @override
+  String get lockUnlocking => 'Déverrouillage…';
 
   @override
   String lockWrongPin(int count) {
@@ -2658,6 +2677,28 @@ class ShellLocalizationsFr extends ShellLocalizations {
   @override
   String lockWait(String time) {
     return 'Trop d’essais. Réessayez dans $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Trop d’essais. Réessayez dans $seconds secondes.',
+      one: 'Trop d’essais. Réessayez dans 1 seconde.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Trop d’essais. Réessayez dans $minutes minutes.',
+      one: 'Trop d’essais. Réessayez dans 1 minute.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2705,10 +2746,23 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get appLockChange => 'Changer le code PIN';
 
   @override
-  String get appLockHidden => 'Verrouiller si Ferret est masqué depuis';
+  String get appLockPinSaved => 'Code PIN enregistré';
+
+  @override
+  String get appLockPinChanged => 'Code PIN modifié';
+
+  @override
+  String get appLockHidden => 'Verrouiller si masqué';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Durée pendant laquelle Ferret peut rester masqué avant de se verrouiller';
 
   @override
   String get appLockNever => 'Jamais';
+
+  @override
+  String get appLockRightAway => 'Immédiatement';
 
   @override
   String appLockMinutes(int minutes) {
@@ -2754,11 +2808,25 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get pinSave => 'Enregistrer';
 
   @override
+  String get pinSaveFailed =>
+      'Impossible d’enregistrer le code PIN. Réessayez.';
+
+  @override
   String get lockForgot => 'Code PIN oublié ?';
 
   @override
   String get lockBroken =>
       'Le code PIN de Ferret est illisible. Utilisez « Code PIN oublié ? » pour repartir de zéro.';
+
+  @override
+  String get lockStoreUnavailable =>
+      'Ferret ne peut pas lire votre code PIN pour le moment.';
+
+  @override
+  String get lockTryAgain => 'Réessayer';
+
+  @override
+  String get lockStoreError => 'Impossible de vérifier le code PIN. Réessayez.';
 
   @override
   String get forgotTitle => 'Oublier tous les appareils et repartir de zéro';
@@ -2775,25 +2843,32 @@ class ShellLocalizationsFr extends ShellLocalizations {
         'other': 'de cet ordinateur',
       },
     );
-    return 'Sans le code PIN, la seule façon de revenir est de repartir de zéro. Ferret oublie tous les appareils associés et efface les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt $_temp0. Son nom et ses réglages sont conservés. Associez ensuite à nouveau vos appareils.';
+    return 'Aucun téléphone ni tablette à portée ? Repartez de zéro. Ferret oublie tous les appareils associés et efface les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt $_temp0. Son nom et ses réglages sont conservés. Associez ensuite de nouveau vos appareils.';
   }
 
   @override
   String get forgotAction => 'Repartir de zéro';
 
   @override
+  String get forgotStarting => 'Retour à zéro…';
+
+  @override
   String get forgotConfirmTitle => 'Oublier tous les appareils ?';
 
   @override
   String get forgotConfirmBody =>
-      'Tous les appareils sont dissociés et ce qu’ils ont envoyé ici est effacé. Cette action est irréversible.';
+      'Dissocie tous les appareils et efface ici les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt. Cette action est irréversible.';
 
   @override
   String get forgotPageTitle => 'Vous avez oublié votre code PIN ?';
 
   @override
   String get resetApproveBody =>
-      'Approuvez sur l’un de vos appareils, et le code PIN sera retiré ici. Vos appareils et tout ce que Ferret a conservé restent en place.';
+      'Approuvez sur votre téléphone ou votre tablette, et le code PIN sera retiré ici. Vos appareils et tout ce que Ferret a conservé restent en place.';
+
+  @override
+  String get forgotNoApprover =>
+      'Ouvrez Ferret sur votre téléphone ou votre tablette pour approuver depuis là.';
 
   @override
   String resetApproveOn(String device) {
@@ -2802,7 +2877,12 @@ class ShellLocalizationsFr extends ShellLocalizations {
 
   @override
   String resetWaiting(String device) {
-    return 'En attente de $device…';
+    return 'Vérifiez $device et touchez Approuver.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Expire dans $time';
   }
 
   @override
@@ -2821,11 +2901,17 @@ class ShellLocalizationsFr extends ShellLocalizations {
   }
 
   @override
-  String get resetCoolingDown => 'Patientez une minute avant de redemander.';
+  String resetCoolingDown(String time) {
+    return 'Réessayez dans $time.';
+  }
 
   @override
   String get resetChooseBody =>
       'Ferret est déverrouillé. Choisissez un nouveau code PIN, ou annulez pour laisser le verrouillage désactivé.';
+
+  @override
+  String get resetLockOff =>
+      'Le verrouillage est désactivé depuis la réinitialisation de votre code PIN. Réactivez-le dans les Réglages.';
 
   @override
   String resetAskTitle(String device) {
@@ -2833,9 +2919,8 @@ class ShellLocalizationsFr extends ShellLocalizations {
   }
 
   @override
-  String resetAskBody(String device) {
-    return 'Quelqu’un sur $device dit avoir oublié le code PIN de Ferret. N’approuvez que si c’est vous.';
-  }
+  String get resetAskBody =>
+      'Quelqu’un là-bas dit avoir oublié le code PIN de Ferret. N’approuvez que si c’est vous.';
 
   @override
   String get resetApprove => 'Approuver';
@@ -2864,7 +2949,7 @@ class ShellLocalizationsFr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'l’empreinte digitale',
+        'other': 'le visage ou l’empreinte digitale',
       },
     );
     return 'Déverrouiller avec $_temp0';
@@ -2882,7 +2967,7 @@ class ShellLocalizationsFr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'l’empreinte digitale',
+        'other': 'le visage ou l’empreinte digitale',
       },
     );
     return 'Utiliser $_temp0';
@@ -2896,10 +2981,10 @@ class ShellLocalizationsFr extends ShellLocalizations {
         'touchId': 'Touch ID',
         'faceId': 'Face ID',
         'hello': 'Windows Hello',
-        'other': 'votre empreinte digitale',
+        'other': 'votre visage ou votre empreinte digitale',
       },
     );
-    return 'Saisissez votre code PIN une fois, puis $_temp0 fonctionnera à nouveau.';
+    return 'Saisissez votre code PIN une fois, puis vous pourrez de nouveau utiliser $_temp0.';
   }
 
   @override
