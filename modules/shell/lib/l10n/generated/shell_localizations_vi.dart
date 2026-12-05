@@ -2833,7 +2833,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'Hãy mở Ferret trên điện thoại hoặc máy tính bảng của bạn để đồng ý từ đó.';
+      'Hãy mở Ferret trên điện thoại hoặc máy tính bảng đã ghép đôi để đồng ý từ đó.';
 
   @override
   String resetApproveOn(String device) {

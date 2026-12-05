@@ -133,6 +133,8 @@ void main() {
     expect(find.text('Ferret is locked'), findsOneWidget);
     expect(isMomOpen(), isTrue);
     expect(systemCalls, isNot(contains('SystemNavigator.pop')));
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
   });
 
   testWidgets('back on the lock screen leaves the app, not the page under '

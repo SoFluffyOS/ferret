@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Hebt die Kopplung mit allen Geräten auf und löscht SMS, Benachrichtigungen, den Zwischenablageverlauf, die Aktivität und das Ablagefach hier. Das lässt sich nicht rückgängig machen.",
   "forgotPageTitle": "PIN vergessen?",
   "resetApproveBody": "Bestätige auf deinem Telefon oder Tablet, dann wird die PIN hier entfernt. Deine Geräte und alles, was Ferret gespeichert hat, bleiben erhalten.",
-  "forgotNoApprover": "Öffne Ferret auf deinem Telefon oder Tablet und bestätige dort.",
+  "forgotNoApprover": "Öffne Ferret auf einem gekoppelten Telefon oder Tablet und bestätige dort.",
   "resetApproveOn": "Auf {device} bestätigen",
   "resetWaiting": "Prüfe {device} und tippe auf „Bestätigen“.",
   "resetExpiresIn": "Läuft ab in {time}",

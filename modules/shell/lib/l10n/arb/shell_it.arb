@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Dissocia tutti i dispositivi e cancella qui messaggi, notifiche, cronologia degli appunti, Attività e area temporanea. Non si può annullare.",
   "forgotPageTitle": "Hai dimenticato il PIN?",
   "resetApproveBody": "Approva sul tuo telefono o tablet e il PIN qui verrà rimosso. I tuoi dispositivi e tutto ciò che Ferret ha conservato restano.",
-  "forgotNoApprover": "Apri Ferret sul tuo telefono o tablet per approvare da lì.",
+  "forgotNoApprover": "Apri Ferret su un telefono o tablet accoppiato per approvare da lì.",
   "resetApproveOn": "Approva su {device}",
   "resetWaiting": "Controlla {device} e tocca Approva.",
   "resetExpiresIn": "Scade tra {time}",

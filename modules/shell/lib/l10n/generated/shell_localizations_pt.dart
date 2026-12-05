@@ -2859,7 +2859,7 @@ class ShellLocalizationsPt extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'Abra o Ferret no seu celular ou tablet para aprovar por lá.';
+      'Abra o Ferret em um celular ou tablet pareado para aprovar por lá.';
 
   @override
   String resetApproveOn(String device) {

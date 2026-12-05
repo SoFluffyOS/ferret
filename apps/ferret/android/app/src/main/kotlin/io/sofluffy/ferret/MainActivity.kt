@@ -49,6 +49,14 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         showing = WeakReference(this)
         applyRecentsPrivacy()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // A key press (a hardware keyboard, a typed PIN) takes Android out
+            // of touch mode, and Android then greys the whole focused
+            // FlutterView. Flutter draws its own focus rings.
+            window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, focused ->
+                focused?.defaultFocusHighlightEnabled = false
+            }
+        }
         if (!engineWasRunning && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Dart's first frame draws this very splash (shell's BootScreen)
             // while Ferret gets ready, so it goes at once: the system's fade

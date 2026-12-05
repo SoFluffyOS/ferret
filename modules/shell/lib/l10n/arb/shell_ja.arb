@@ -593,7 +593,7 @@
   "forgotConfirmBody": "すべてのデバイスのペアリングを解除し、ここにあるメッセージ、通知、クリップボードの履歴、アクティビティ、一時置き場を消去します。この操作は取り消せません。",
   "forgotPageTitle": "PIN を忘れましたか？",
   "resetApproveBody": "お手持ちのスマートフォンまたはタブレットで承認すると、ここでの PIN が解除されます。デバイスや Ferret に保存されたものはそのまま残ります。",
-  "forgotNoApprover": "お手持ちのスマートフォンまたはタブレットで Ferret を開き、そこで承認してください。",
+  "forgotNoApprover": "ペアリング済みのスマートフォンまたはタブレットで Ferret を開き、そこで承認してください。",
   "resetApproveOn": "{device}で承認",
   "resetWaiting": "{device}を確認して「承認」をタップしてください。",
   "resetExpiresIn": "あと {time}で期限切れ",

@@ -2894,7 +2894,7 @@ class ShellLocalizationsRu extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'Откройте Ferret на телефоне или планшете и подтвердите там.';
+      'Откройте Ferret на связанном телефоне или планшете и подтвердите там.';
 
   @override
   String resetApproveOn(String device) {

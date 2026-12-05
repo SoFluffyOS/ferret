@@ -232,7 +232,9 @@ void main() {
     await settle(tester);
 
     expect(
-      find.text('Open Ferret on your phone or tablet to approve from there.'),
+      find.text(
+        'Open Ferret on a paired phone or tablet to approve from there.',
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('No phone or tablet nearby?'), findsOneWidget);

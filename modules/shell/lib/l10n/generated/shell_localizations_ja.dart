@@ -2803,7 +2803,7 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'お手持ちのスマートフォンまたはタブレットで Ferret を開き、そこで承認してください。';
+      'ペアリング済みのスマートフォンまたはタブレットで Ferret を開き、そこで承認してください。';
 
   @override
   String resetApproveOn(String device) {

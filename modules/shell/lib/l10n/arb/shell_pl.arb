@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Zapomina wszystkie urządzenia i czyści tutaj wiadomości SMS, powiadomienia, historię schowka, Aktywność i półkę. Tego nie można cofnąć.",
   "forgotPageTitle": "Nie pamiętasz kodu PIN?",
   "resetApproveBody": "Zatwierdź na telefonie lub tablecie, a PIN zostanie tu usunięty. Twoje urządzenia i wszystko, co zachował Ferret, zostają.",
-  "forgotNoApprover": "Otwórz Ferret na telefonie lub tablecie i zatwierdź tam.",
+  "forgotNoApprover": "Otwórz Ferret na sparowanym telefonie lub tablecie i zatwierdź tam.",
   "resetApproveOn": "Zatwierdź na {device}",
   "resetWaiting": "Sprawdź {device} i dotknij Zatwierdź.",
   "resetExpiresIn": "Wygasa za {time}",

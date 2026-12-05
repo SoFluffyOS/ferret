@@ -593,7 +593,7 @@
 "forgotConfirmBody": "Ontkoppelt alle apparaten en wist hier sms-berichten, meldingen, klembordgeschiedenis, Activiteit en de plank. Dit kan niet ongedaan worden gemaakt.",
 "forgotPageTitle": "Pincode vergeten?",
 "resetApproveBody": "Keur het goed op je telefoon of tablet en de pincode verdwijnt hier. Je apparaten en alles wat Ferret heeft bewaard, blijven.",
-"forgotNoApprover": "Open Ferret op je telefoon of tablet om het daar goed te keuren.",
+"forgotNoApprover": "Open Ferret op een gekoppelde telefoon of tablet om het daar goed te keuren.",
 "resetApproveOn": "Goedkeuren op {device}",
 "resetWaiting": "Kijk op {device} en tik op Goedkeuren.",
 "resetExpiresIn": "Verloopt over {time}",

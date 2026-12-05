@@ -2834,7 +2834,7 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'เปิด Ferret บนโทรศัพท์หรือแท็บเล็ตของคุณ แล้วอนุมัติจากที่นั่น';
+      'เปิด Ferret บนโทรศัพท์หรือแท็บเล็ตที่จับคู่แล้ว แล้วอนุมัติจากที่นั่น';
 
   @override
   String resetApproveOn(String device) {

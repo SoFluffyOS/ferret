@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Desvincula todos los dispositivos y borra aquí los mensajes, las notificaciones, el historial del portapapeles, la Actividad y la bandeja. No se puede deshacer.",
   "forgotPageTitle": "¿Olvidaste tu PIN?",
   "resetApproveBody": "Apruébalo en tu teléfono o tablet y aquí se quitará el PIN. Tus dispositivos y todo lo que Ferret guardó se quedan como están.",
-  "forgotNoApprover": "Abre Ferret en tu teléfono o tablet para aprobarlo desde allí.",
+  "forgotNoApprover": "Abre Ferret en un teléfono o tablet vinculado para aprobarlo desde allí.",
   "resetApproveOn": "Aprobar en {device}",
   "resetWaiting": "Revisa {device} y toca Aprobar.",
   "resetExpiresIn": "Caduca en {time}",

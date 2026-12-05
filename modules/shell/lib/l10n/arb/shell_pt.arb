@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Esquece todos os dispositivos e apaga aqui as mensagens, as notificações, o histórico da área de transferência, a Atividade e a área temporária. Não é possível desfazer.",
   "forgotPageTitle": "Esqueceu seu PIN?",
   "resetApproveBody": "Aprove no seu celular ou tablet e o PIN será removido aqui. Seus dispositivos e tudo o que o Ferret guardou continuam como estão.",
-  "forgotNoApprover": "Abra o Ferret no seu celular ou tablet para aprovar por lá.",
+  "forgotNoApprover": "Abra o Ferret em um celular ou tablet pareado para aprovar por lá.",
   "resetApproveOn": "Aprovar em {device}",
   "resetWaiting": "Confira {device} e toque em Aprovar.",
   "resetExpiresIn": "Expira em {time}",

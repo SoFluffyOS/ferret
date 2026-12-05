@@ -3684,7 +3684,7 @@ abstract class ShellLocalizations {
   /// On the Forgot PIN page when no phone or tablet is connected that could approve removing the PIN
   ///
   /// In en, this message translates to:
-  /// **'Open Ferret on your phone or tablet to approve from there.'**
+  /// **'Open Ferret on a paired phone or tablet to approve from there.'**
   String get forgotNoApprover;
 
   /// Button: asks the named paired device to approve removing this device's Ferret PIN

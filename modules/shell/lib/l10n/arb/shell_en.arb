@@ -2373,7 +2373,7 @@
   "@resetApproveBody": {
     "description": "On the Forgot PIN page, above one button per paired device that can approve removing the PIN"
   },
-  "forgotNoApprover": "Open Ferret on your phone or tablet to approve from there.",
+  "forgotNoApprover": "Open Ferret on a paired phone or tablet to approve from there.",
   "@forgotNoApprover": {
     "description": "On the Forgot PIN page when no phone or tablet is connected that could approve removing the PIN"
   },

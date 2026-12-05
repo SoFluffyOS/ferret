@@ -2851,7 +2851,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'Onaylamak için Ferret’i telefonunda veya tabletinde aç.';
+      'Onaylamak için Ferret’i eşleştirilmiş bir telefonda veya tablette aç.';
 
   @override
   String resetApproveOn(String device) {

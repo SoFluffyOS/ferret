@@ -2794,7 +2794,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
       '휴대폰이나 태블릿에서 승인하면 여기의 PIN이 해제돼요. 기기와 Ferret에 보관된 내용은 그대로 남아요.';
 
   @override
-  String get forgotNoApprover => '휴대폰이나 태블릿에서 Ferret을 열어 그곳에서 승인하세요.';
+  String get forgotNoApprover => '페어링된 휴대폰이나 태블릿에서 Ferret을 열어 그곳에서 승인하세요.';
 
   @override
   String resetApproveOn(String device) {

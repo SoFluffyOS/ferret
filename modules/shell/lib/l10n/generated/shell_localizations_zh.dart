@@ -2772,7 +2772,7 @@ class ShellLocalizationsZh extends ShellLocalizations {
       '在你的手机或平板上批准后，这里的 PIN 码就会移除。你的设备和 Ferret 保存的所有内容都会保留。';
 
   @override
-  String get forgotNoApprover => '在你的手机或平板上打开 Ferret，在那里批准。';
+  String get forgotNoApprover => '在已配对的手机或平板上打开 Ferret，在那里批准。';
 
   @override
   String resetApproveOn(String device) {
@@ -5696,7 +5696,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
       '在你的手機或平板上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。';
 
   @override
-  String get forgotNoApprover => '在你的手機或平板上打開 Ferret，在那裡核准。';
+  String get forgotNoApprover => '在已配對的手機或平板上打開 Ferret，在那裡核准。';
 
   @override
   String resetApproveOn(String device) {

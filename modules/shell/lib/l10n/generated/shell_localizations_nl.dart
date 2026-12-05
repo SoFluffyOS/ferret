@@ -2857,7 +2857,7 @@ class ShellLocalizationsNl extends ShellLocalizations {
 
   @override
   String get forgotNoApprover =>
-      'Open Ferret op je telefoon of tablet om het daar goed te keuren.';
+      'Open Ferret op een gekoppelde telefoon of tablet om het daar goed te keuren.';
 
   @override
   String resetApproveOn(String device) {

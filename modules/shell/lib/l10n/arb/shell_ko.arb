@@ -593,7 +593,7 @@
   "forgotConfirmBody": "모든 기기의 페어링을 해제하고 여기의 문자, 알림, 클립보드 기록, 활동, 임시 보관함을 지워요. 되돌릴 수 없어요.",
   "forgotPageTitle": "PIN을 잊었나요?",
   "resetApproveBody": "휴대폰이나 태블릿에서 승인하면 여기의 PIN이 해제돼요. 기기와 Ferret에 보관된 내용은 그대로 남아요.",
-  "forgotNoApprover": "휴대폰이나 태블릿에서 Ferret을 열어 그곳에서 승인하세요.",
+  "forgotNoApprover": "페어링된 휴대폰이나 태블릿에서 Ferret을 열어 그곳에서 승인하세요.",
   "resetApproveOn": "{device}에서 승인",
   "resetWaiting": "{device}을(를) 확인하고 승인을 누르세요.",
   "resetExpiresIn": "{time} 후 만료",

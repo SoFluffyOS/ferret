@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Tüm cihazların eşleştirmesini kaldırır ve buradaki mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı siler. Bu işlem geri alınamaz.",
   "forgotPageTitle": "PIN’ini mi unuttun?",
   "resetApproveBody": "Telefonunda veya tabletinde onayladığında buradaki PIN kaldırılır. Cihazların ve Ferret’in sakladığı her şey olduğu gibi kalır.",
-  "forgotNoApprover": "Onaylamak için Ferret’i telefonunda veya tabletinde aç.",
+  "forgotNoApprover": "Onaylamak için Ferret’i eşleştirilmiş bir telefonda veya tablette aç.",
   "resetApproveOn": "{device} üzerinde onayla",
   "resetWaiting": "{device} cihazına bak ve Onayla’ya dokun.",
   "resetExpiresIn": "{time} sonra sona erer",

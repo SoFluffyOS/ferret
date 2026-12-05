@@ -593,7 +593,7 @@
   "forgotConfirmBody": "會取消所有裝置的配對，並清除這裡的簡訊、通知、剪貼簿記錄、活動和暫存區。這個動作無法復原。",
   "forgotPageTitle": "忘記 PIN 碼了嗎？",
   "resetApproveBody": "在你的手機或平板上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。",
-  "forgotNoApprover": "在你的手機或平板上打開 Ferret，在那裡核准。",
+  "forgotNoApprover": "在已配對的手機或平板上打開 Ferret，在那裡核准。",
   "resetApproveOn": "在 {device} 上核准",
   "resetWaiting": "查看 {device}，然後點一下「核准」。",
   "resetExpiresIn": "{time} 後過期",

@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Dissocie tous les appareils et efface ici les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt. Cette action est irréversible.",
   "forgotPageTitle": "Vous avez oublié votre code PIN ?",
   "resetApproveBody": "Approuvez sur votre téléphone ou votre tablette, et le code PIN sera retiré ici. Vos appareils et tout ce que Ferret a conservé restent en place.",
-  "forgotNoApprover": "Ouvrez Ferret sur votre téléphone ou votre tablette pour approuver depuis là.",
+  "forgotNoApprover": "Ouvrez Ferret sur un téléphone ou une tablette associés pour approuver depuis là.",
   "resetApproveOn": "Approuver sur {device}",
   "resetWaiting": "Vérifiez {device} et touchez Approuver.",
   "resetExpiresIn": "Expire dans {time}",

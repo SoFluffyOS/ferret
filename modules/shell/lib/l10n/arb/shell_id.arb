@@ -593,7 +593,7 @@
   "forgotConfirmBody": "Melupakan semua perangkat dan menghapus pesan teks, notifikasi, riwayat papan klip, Aktivitas, dan rak sementara di sini. Tindakan ini tidak dapat diurungkan.",
   "forgotPageTitle": "Lupa PIN Anda?",
   "resetApproveBody": "Setujui di ponsel atau tablet Anda, dan PIN di sini akan dihapus. Perangkat Anda dan semua yang disimpan Ferret tetap ada.",
-  "forgotNoApprover": "Buka Ferret di ponsel atau tablet Anda untuk menyetujui dari sana.",
+  "forgotNoApprover": "Buka Ferret di ponsel atau tablet yang terpasang untuk menyetujui dari sana.",
   "resetApproveOn": "Setujui di {device}",
   "resetWaiting": "Periksa {device} dan ketuk Setujui.",
   "resetExpiresIn": "Kedaluwarsa dalam {time}",
