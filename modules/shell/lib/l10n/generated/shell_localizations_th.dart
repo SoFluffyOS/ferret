@@ -2603,4 +2603,123 @@ class ShellLocalizationsTh extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'สิ่งที่เพิ่งเกิดขึ้นกับอุปกรณ์ของคุณ แสดงไว้ใต้อุปกรณ์ ถ้าปิด จะแสดงเฉพาะสิ่งที่กำลังเกิดขึ้น เช่น การส่งไฟล์';
+
+  @override
+  String get lockTitle => 'Ferret ถูกล็อกอยู่';
+
+  @override
+  String get lockBody => 'ป้อน PIN ของ Ferret';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'ปลดล็อก';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN ไม่ถูกต้อง ลองได้อีก $count ครั้งก่อนต้องรอ',
+      one: 'PIN ไม่ถูกต้อง ลองได้อีก 1 ครั้งก่อนต้องรอ',
+      zero: 'PIN ไม่ถูกต้อง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'ลองหลายครั้งเกินไป ลองอีกครั้งใน $time';
+  }
+
+  @override
+  String get lockNow => 'ล็อกตอนนี้';
+
+  @override
+  String get menuUnlock => 'ปลดล็อก Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'มีสิ่งใหม่';
+
+  @override
+  String get lockedNoticeBody => 'ปลดล็อก Ferret เพื่อดู';
+
+  @override
+  String get appLockSection => 'ความเป็นส่วนตัว';
+
+  @override
+  String get appLockTitle => 'ล็อก Ferret ด้วย PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'หยิบโทรศัพท์ของคุณ',
+        'iOS': 'หยิบอุปกรณ์ของคุณ',
+        'other': 'นั่งที่โต๊ะของคุณ',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'การล็อกหน้าจอโทรศัพท์',
+        'iOS': 'รหัส',
+        'macOS': 'รหัสผ่าน Mac',
+        'windows': 'การลงชื่อเข้าใช้ Windows',
+        'other': 'รหัสผ่านคอมพิวเตอร์',
+      },
+    );
+    return 'Ferret จะขอ PIN ของตัวเองเมื่อเริ่มทำงานและทุกครั้งที่ล็อก เพื่อไม่ให้คนที่$_temp0อ่านหรือส่งอะไรได้ PIN นี้แยกจาก$_temp1';
+  }
+
+  @override
+  String get appLockChange => 'เปลี่ยน PIN';
+
+  @override
+  String get appLockHidden => 'ล็อกหลังจากซ่อน Ferret ไว้นาน';
+
+  @override
+  String get appLockNever => 'ไม่ล็อก';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes นาที',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'ตั้ง PIN';
+
+  @override
+  String get pinChooseBody => 'ตัวเลข 4 ถึง 6 หลัก ใช้กับ Ferret เท่านั้น';
+
+  @override
+  String get pinAgainTitle => 'ป้อน PIN อีกครั้ง';
+
+  @override
+  String get pinMismatch => 'PIN ไม่ตรงกัน ตั้งใหม่อีกครั้ง';
+
+  @override
+  String get pinFormat => 'ใช้ตัวเลข 4 ถึง 6 หลัก';
+
+  @override
+  String get pinCurrentTitle => 'ป้อน PIN ปัจจุบัน';
+
+  @override
+  String get pinNewTitle => 'ตั้ง PIN ใหม่';
+
+  @override
+  String get pinOffTitle => 'ป้อน PIN เพื่อปิดการล็อก';
+
+  @override
+  String get pinNext => 'ถัดไป';
+
+  @override
+  String get pinSave => 'บันทึก';
 }

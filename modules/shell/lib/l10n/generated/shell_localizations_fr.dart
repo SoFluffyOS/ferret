@@ -2629,4 +2629,127 @@ class ShellLocalizationsFr extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Ce qui s’est passé récemment avec vos appareils, sous ceux-ci. Désactivé, seul ce qui est en cours s’affiche, comme un transfert.';
+
+  @override
+  String get lockTitle => 'Ferret est verrouillé';
+
+  @override
+  String get lockBody => 'Saisissez votre code PIN Ferret.';
+
+  @override
+  String get lockPinLabel => 'Code PIN';
+
+  @override
+  String get lockUnlock => 'Déverrouiller';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Code PIN incorrect. Il vous reste $count essais avant de devoir patienter.',
+      one: 'Code PIN incorrect. Il vous reste 1 essai avant de devoir patienter.',
+      zero: 'Code PIN incorrect.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Trop d’essais. Réessayez dans $time.';
+  }
+
+  @override
+  String get lockNow => 'Verrouiller maintenant';
+
+  @override
+  String get menuUnlock => 'Déverrouiller Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Du nouveau';
+
+  @override
+  String get lockedNoticeBody => 'Déverrouillez Ferret pour le voir.';
+
+  @override
+  String get appLockSection => 'Confidentialité';
+
+  @override
+  String get appLockTitle => 'Verrouiller Ferret avec un code PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'qui prend votre téléphone',
+        'iOS': 'qui prend votre appareil',
+        'other': 'qui s’assoit à votre bureau',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'du verrouillage de l’écran de votre téléphone',
+        'iOS': 'de votre code d’accès',
+        'macOS': 'du mot de passe de votre Mac',
+        'windows': 'de votre connexion Windows',
+        'other': 'du mot de passe de votre ordinateur',
+      },
+    );
+    return 'Ferret demande son propre code PIN au démarrage et à chaque verrouillage, pour que personne $_temp0 ne puisse rien lire ni envoyer. Il est distinct $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Changer le code PIN';
+
+  @override
+  String get appLockHidden => 'Verrouiller si Ferret est masqué depuis';
+
+  @override
+  String get appLockNever => 'Jamais';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Choisissez un code PIN';
+
+  @override
+  String get pinChooseBody => '4 à 6 chiffres, rien que pour Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Saisissez à nouveau le code PIN';
+
+  @override
+  String get pinMismatch =>
+      'Les codes PIN ne correspondent pas. Choisissez-en un à nouveau.';
+
+  @override
+  String get pinFormat => 'Utilisez 4 à 6 chiffres.';
+
+  @override
+  String get pinCurrentTitle => 'Saisissez votre code PIN actuel';
+
+  @override
+  String get pinNewTitle => 'Choisissez un nouveau code PIN';
+
+  @override
+  String get pinOffTitle =>
+      'Saisissez votre code PIN pour désactiver le verrouillage';
+
+  @override
+  String get pinNext => 'Suivant';
+
+  @override
+  String get pinSave => 'Enregistrer';
 }

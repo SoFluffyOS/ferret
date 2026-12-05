@@ -2618,4 +2618,125 @@ class ShellLocalizationsEs extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Lo último que pasó con tus dispositivos, debajo de ellos. Desactivado, solo se ve lo que está en curso, como una transferencia.';
+
+  @override
+  String get lockTitle => 'Ferret está bloqueado';
+
+  @override
+  String get lockBody => 'Escribe tu PIN de Ferret.';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Desbloquear';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'PIN incorrecto. Te quedan $count intentos antes de tener que esperar.',
+      one: 'PIN incorrecto. Te queda 1 intento antes de tener que esperar.',
+      zero: 'PIN incorrecto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Demasiados intentos. Vuelve a intentarlo en $time.';
+  }
+
+  @override
+  String get lockNow => 'Bloquear ahora';
+
+  @override
+  String get menuUnlock => 'Desbloquear Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Algo nuevo';
+
+  @override
+  String get lockedNoticeBody => 'Desbloquea Ferret para verlo.';
+
+  @override
+  String get appLockSection => 'Privacidad';
+
+  @override
+  String get appLockTitle => 'Bloquear Ferret con un PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'que tome tu teléfono',
+        'iOS': 'que tome tu dispositivo',
+        'other': 'que se siente en tu escritorio',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'del bloqueo de pantalla de tu teléfono',
+        'iOS': 'de tu código',
+        'macOS': 'de la contraseña de tu Mac',
+        'windows': 'de tu inicio de sesión de Windows',
+        'other': 'de la contraseña de tu equipo',
+      },
+    );
+    return 'Ferret pide su propio PIN al iniciarse y cada vez que se bloquea, para que nadie $_temp0 pueda leer ni enviar nada. Es distinto $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Cambiar PIN';
+
+  @override
+  String get appLockHidden => 'Bloquear si Ferret está oculto durante';
+
+  @override
+  String get appLockNever => 'Nunca';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Elige un PIN';
+
+  @override
+  String get pinChooseBody => 'De 4 a 6 dígitos, solo para Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Vuelve a escribir el PIN';
+
+  @override
+  String get pinMismatch => 'Los PIN no coinciden. Elige uno otra vez.';
+
+  @override
+  String get pinFormat => 'Usa de 4 a 6 dígitos.';
+
+  @override
+  String get pinCurrentTitle => 'Escribe tu PIN actual';
+
+  @override
+  String get pinNewTitle => 'Elige un PIN nuevo';
+
+  @override
+  String get pinOffTitle => 'Escribe tu PIN para desactivar el bloqueo';
+
+  @override
+  String get pinNext => 'Siguiente';
+
+  @override
+  String get pinSave => 'Guardar';
 }

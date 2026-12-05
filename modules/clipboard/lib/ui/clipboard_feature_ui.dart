@@ -238,7 +238,16 @@ class ClipboardFeatureUi extends FeatureUi {
 
   /// The tile has no screen to show a result on, so the outcome goes to a
   /// quiet notice instead.
+  /// A computer's tray or shortcut sends nothing while Ferret is locked
+  /// behind its PIN, and shows the lock screen instead. A phone's Quick
+  /// Settings tile still sends: it only hands this phone's own clipboard
+  /// to the owner's computer, and the phone has its own screen lock.
   Future<void> _sendFromSystem(FeatureContext context, String? text) async {
+    if (context.isLocked && !_system.isAndroid) {
+      await context.reveal();
+      return;
+    }
+
     final result = switch (text) {
       final String text when text.isNotEmpty => await feature.sendText(text),
       _ => await feature.sendClipboard(),

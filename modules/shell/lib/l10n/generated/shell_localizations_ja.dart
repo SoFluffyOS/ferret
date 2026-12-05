@@ -2573,4 +2573,123 @@ class ShellLocalizationsJa extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'デバイスで最近あったことを、デバイスの下に表示します。オフにすると、転送など進行中のものだけが表示されます。';
+
+  @override
+  String get lockTitle => 'Ferret はロックされています';
+
+  @override
+  String get lockBody => 'Ferret の PIN を入力してください。';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'ロック解除';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN が違います。あと$count回間違えると、しばらく待つ必要があります。',
+      one: 'PIN が違います。あと1回間違えると、しばらく待つ必要があります。',
+      zero: 'PIN が違います。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '試行回数が多すぎます。$time後にもう一度お試しください。';
+  }
+
+  @override
+  String get lockNow => '今すぐロック';
+
+  @override
+  String get menuUnlock => 'Ferret のロックを解除';
+
+  @override
+  String get lockedNoticeTitle => '新しいお知らせ';
+
+  @override
+  String get lockedNoticeBody => 'Ferret のロックを解除すると表示されます。';
+
+  @override
+  String get appLockSection => 'プライバシー';
+
+  @override
+  String get appLockTitle => 'PIN で Ferret をロック';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'スマートフォンを手にした人',
+        'iOS': 'デバイスを手にした人',
+        'other': '席に座った人',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'スマートフォンの画面ロック',
+        'iOS': 'パスコード',
+        'macOS': 'Mac のパスワード',
+        'windows': 'Windows のサインイン',
+        'other': 'パソコンのパスワード',
+      },
+    );
+    return 'Ferret は起動時とロックされるたびに専用の PIN を求めます。そのため、$_temp0が何かを読んだり送ったりすることはできません。この PIN は$_temp1とは別のものです。';
+  }
+
+  @override
+  String get appLockChange => 'PIN を変更';
+
+  @override
+  String get appLockHidden => 'Ferret が非表示になってからロックするまで';
+
+  @override
+  String get appLockNever => 'しない';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes分',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'PIN を設定';
+
+  @override
+  String get pinChooseBody => 'Ferret 専用の4〜6桁の数字です。';
+
+  @override
+  String get pinAgainTitle => 'もう一度 PIN を入力';
+
+  @override
+  String get pinMismatch => 'PIN が一致しませんでした。もう一度設定してください。';
+
+  @override
+  String get pinFormat => '4〜6桁の数字を使用してください。';
+
+  @override
+  String get pinCurrentTitle => '現在の PIN を入力';
+
+  @override
+  String get pinNewTitle => '新しい PIN を設定';
+
+  @override
+  String get pinOffTitle => 'ロックをオフにするには PIN を入力';
+
+  @override
+  String get pinNext => '次へ';
+
+  @override
+  String get pinSave => '保存';
 }

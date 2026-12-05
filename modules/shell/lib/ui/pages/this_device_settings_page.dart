@@ -23,6 +23,7 @@ class ThisDeviceSettingsPage extends StatelessWidget {
         BackgroundSettings(settings: engine.settings),
         const DockSettings(),
         ActivitySettings(settings: engine.settings),
+        const AppLockSettings(),
       ],
     );
   }

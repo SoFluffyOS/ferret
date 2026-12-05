@@ -274,6 +274,7 @@ class ScreenRig {
     bool asTablet = false,
     bool asIphone = false,
     bool asIpad = false,
+    AppLock? appLock,
   }) async {
     if (screensLocale.isNotEmpty) {
       await tester.runAsync(initializeDateFormatting);
@@ -335,7 +336,7 @@ class ScreenRig {
         engine: engine,
         navigatorKey: GlobalKey<NavigatorState>(),
         notifier: QuietNotifier(),
-      );
+      )..appLock = appLock;
       for (final feature in features) {
         try {
           await feature
@@ -351,6 +352,7 @@ class ScreenRig {
         pause: PauseController(engine),
         features: features,
         featureContext: featureContext,
+        appLock: appLock,
       );
       return ScreenRig._(
         engine,

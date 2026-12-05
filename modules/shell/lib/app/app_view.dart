@@ -149,16 +149,18 @@ class _Themed extends StatelessWidget {
     // after a click on a tile.
     return FerretTheme(
       child: ScreenSizeScope(
-        child: _popoverKeys(
-          context,
-          FileDropZone(
-            menubar: menubar,
-            footer: _popoverBar(context),
-            child: PairingPromptListener(
-              navigatorKey: navigatorKey,
-              child: _UnderTitleBar(
-                isWindow: onTitle != null,
-                child: WindowShellFrame(onTitle: onTitle, child: child),
+        child: AppLockFrame(
+          child: _popoverKeys(
+            context,
+            FileDropZone(
+              menubar: menubar,
+              footer: _popoverBar(context),
+              child: PairingPromptListener(
+                navigatorKey: navigatorKey,
+                child: _UnderTitleBar(
+                  isWindow: onTitle != null,
+                  child: WindowShellFrame(onTitle: onTitle, child: child),
+                ),
               ),
             ),
           ),

@@ -11,7 +11,7 @@ import 'package:shell/services/services.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// Home's "more" menu: pause for a while (or resume), the desktop window on
-/// a Mac, Settings, and Quit.
+/// a Mac, Settings, Lock now once a Ferret PIN is set, and Quit.
 /// A menu, so nothing has to float over the popover to pause.
 class HomeMenu extends StatelessWidget {
   const HomeMenu({super.key, required this.onSettings});
@@ -26,6 +26,9 @@ class HomeMenu extends StatelessWidget {
     final pause = context.read<PauseController>();
     final canOpenWindow = context.select<AppViews?, bool>(
       (views) => views?.canOpenWindow ?? false,
+    );
+    final canLock = context.select<AppLock?, bool>(
+      (lock) => lock?.isEnabled ?? false,
     );
     final l10n = context.shellL10n;
     final canQuit = defaultTargetPlatform != .iOS;
@@ -85,6 +88,12 @@ class HomeMenu extends StatelessWidget {
           startsGroup: !canOpenWindow,
           onSelected: onSettings,
         ),
+        if (canLock)
+          MenuEntry(
+            label: l10n.lockNow,
+            icon: LucideIcons.lock,
+            onSelected: () => context.read<AppLock>().lock(),
+          ),
         if (canQuit)
           MenuEntry(
             label: switch (defaultTargetPlatform) {

@@ -102,8 +102,9 @@ void main() {
     await engine.stop();
   });
 
-  Future<DesktopBinding> start(_FakeTray tray) async {
+  Future<DesktopBinding> start(_FakeTray tray, {AppLock? lock}) async {
     final binding = DesktopBinding(
+      lock: lock,
       host: host,
       pause: pause,
       settings: engine.settings,
@@ -223,5 +224,31 @@ void main() {
       calls.map((call) => call.method),
       containsAll(['window.quit', 'window.toggle']),
     );
+  });
+
+  test('locked, the tray offers only Unlock Ferret and Quit, and its '
+      'tooltip names no device', () async {
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    final tray = _FakeTray(available: true);
+    await start(tray, lock: lock);
+
+    expect(tray.shown.last.$2.map((item) => item.id), contains('lock'));
+
+    lock.lock();
+    await pumpEventQueue();
+
+    expect(tray.shown.last.$1, 'Ferret');
+    expect(tray.shown.last.$2.map((item) => item.id), ['open', '', 'quit']);
+    expect(tray.shown.last.$2.first.title, 'Unlock Ferret');
+
+    tray.picks.add('clipboard');
+    await pumpEventQueue();
+    expect(calls.map((call) => call.method), contains('window.show'));
   });
 }

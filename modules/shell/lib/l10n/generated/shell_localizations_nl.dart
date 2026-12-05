@@ -2620,4 +2620,126 @@ class ShellLocalizationsNl extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Wat er onlangs met je apparaten gebeurde, eronder. Uit toont alleen wat nu bezig is, zoals een overdracht.';
+
+  @override
+  String get lockTitle => 'Ferret is vergrendeld';
+
+  @override
+  String get lockBody => 'Voer je Ferret-pincode in.';
+
+  @override
+  String get lockPinLabel => 'Pincode';
+
+  @override
+  String get lockUnlock => 'Ontgrendelen';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Verkeerde pincode. Nog $count pogingen voordat je moet wachten.',
+      one: 'Verkeerde pincode. Nog 1 poging voordat je moet wachten.',
+      zero: 'Verkeerde pincode.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Te veel pogingen. Probeer het opnieuw over $time.';
+  }
+
+  @override
+  String get lockNow => 'Nu vergrendelen';
+
+  @override
+  String get menuUnlock => 'Ferret ontgrendelen';
+
+  @override
+  String get lockedNoticeTitle => 'Iets nieuws';
+
+  @override
+  String get lockedNoticeBody => 'Ontgrendel Ferret om het te zien.';
+
+  @override
+  String get appLockSection => 'Privacy';
+
+  @override
+  String get appLockTitle => 'Ferret vergrendelen met een pincode';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'die je telefoon pakt',
+        'iOS': 'die je apparaat pakt',
+        'other': 'aan je bureau',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'de schermvergrendeling van je telefoon',
+        'iOS': 'je toegangscode',
+        'macOS': 'je Mac-wachtwoord',
+        'windows': 'je Windows-aanmelding',
+        'other': 'je computerwachtwoord',
+      },
+    );
+    return 'Ferret vraagt om een eigen pincode bij het starten en telkens als het vergrendelt, zodat iemand $_temp0 niets kan lezen of versturen. Deze pincode staat los van $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Pincode wijzigen';
+
+  @override
+  String get appLockHidden => 'Vergrendelen als Ferret verborgen is na';
+
+  @override
+  String get appLockNever => 'Nooit';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuten',
+      one: '1 minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Kies een pincode';
+
+  @override
+  String get pinChooseBody => '4 tot 6 cijfers, alleen voor Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Voer de pincode opnieuw in';
+
+  @override
+  String get pinMismatch =>
+      'De pincodes kwamen niet overeen. Kies er opnieuw een.';
+
+  @override
+  String get pinFormat => 'Gebruik 4 tot 6 cijfers.';
+
+  @override
+  String get pinCurrentTitle => 'Voer je huidige pincode in';
+
+  @override
+  String get pinNewTitle => 'Kies een nieuwe pincode';
+
+  @override
+  String get pinOffTitle =>
+      'Voer je pincode in om de vergrendeling uit te zetten';
+
+  @override
+  String get pinNext => 'Volgende';
+
+  @override
+  String get pinSave => 'Bewaren';
 }

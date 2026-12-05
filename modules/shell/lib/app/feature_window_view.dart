@@ -4,6 +4,7 @@ import 'package:shell/app/app_localizations.dart';
 import 'package:shell/app/ferret_theme.dart';
 import 'package:shell/app/shell_scope.dart';
 import 'package:shell/l10n/l10n.dart';
+import 'package:shell/ui/frames/app_lock_frame.dart';
 
 /// What a feature draws in a window of its own, under the app's theme and
 /// strings, with a navigator and a size of its own. It has no device list
@@ -30,7 +31,9 @@ class FeatureWindowView extends StatelessWidget {
       ),
       home: Builder(builder: window.builder),
       builder: (context, child) => FerretTheme(
-        child: ScreenSizeScope(child: child ?? const SizedBox.shrink()),
+        child: ScreenSizeScope(
+          child: AppLockFrame(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

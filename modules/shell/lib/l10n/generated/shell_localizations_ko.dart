@@ -2564,4 +2564,123 @@ class ShellLocalizationsKo extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       '기기에서 최근에 일어난 일을 기기 아래에 보여 줘요. 끄면 전송처럼 지금 진행 중인 것만 보여요.';
+
+  @override
+  String get lockTitle => 'Ferret이 잠겨 있어요';
+
+  @override
+  String get lockBody => 'Ferret PIN을 입력하세요.';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => '잠금 해제';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN이 틀렸어요. $count번 더 틀리면 잠시 기다려야 해요.',
+      one: 'PIN이 틀렸어요. 1번 더 틀리면 잠시 기다려야 해요.',
+      zero: 'PIN이 틀렸어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '시도 횟수가 너무 많아요. $time 후에 다시 시도하세요.';
+  }
+
+  @override
+  String get lockNow => '지금 잠금';
+
+  @override
+  String get menuUnlock => 'Ferret 잠금 해제';
+
+  @override
+  String get lockedNoticeTitle => '새 알림';
+
+  @override
+  String get lockedNoticeBody => 'Ferret 잠금을 해제하면 볼 수 있어요.';
+
+  @override
+  String get appLockSection => '개인정보 보호';
+
+  @override
+  String get appLockTitle => 'PIN으로 Ferret 잠그기';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '휴대폰을 집어 든 사람',
+        'iOS': '기기를 집어 든 사람',
+        'other': '자리에 앉은 사람',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '휴대폰 화면 잠금과',
+        'iOS': '암호와',
+        'macOS': 'Mac 암호와',
+        'windows': 'Windows 로그인과',
+        'other': '컴퓨터 암호와',
+      },
+    );
+    return 'Ferret은 시작할 때와 잠길 때마다 자체 PIN을 물어봐요. 그래서 $_temp0도 아무것도 읽거나 보낼 수 없어요. $_temp1 별개예요.';
+  }
+
+  @override
+  String get appLockChange => 'PIN 변경';
+
+  @override
+  String get appLockHidden => 'Ferret이 숨겨진 후 잠금까지';
+
+  @override
+  String get appLockNever => '안 함';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes분',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'PIN 설정';
+
+  @override
+  String get pinChooseBody => '4~6자리 숫자로, Ferret 전용이에요.';
+
+  @override
+  String get pinAgainTitle => 'PIN 다시 입력';
+
+  @override
+  String get pinMismatch => 'PIN이 일치하지 않아요. 다시 설정하세요.';
+
+  @override
+  String get pinFormat => '4~6자리 숫자를 사용하세요.';
+
+  @override
+  String get pinCurrentTitle => '현재 PIN 입력';
+
+  @override
+  String get pinNewTitle => '새 PIN 설정';
+
+  @override
+  String get pinOffTitle => '잠금을 끄려면 PIN 입력';
+
+  @override
+  String get pinNext => '다음';
+
+  @override
+  String get pinSave => '저장';
 }

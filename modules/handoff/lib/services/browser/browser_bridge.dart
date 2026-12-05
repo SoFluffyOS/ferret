@@ -75,6 +75,20 @@ class BrowserBridge implements BrowserTabOpener {
 
   FeatureHost get _host => feature.host;
 
+  /// Whether Ferret is locked behind its PIN: the extension then sees no
+  /// devices and no suggestions, and can't send, share or pair, so nobody
+  /// at the browser gets around the lock.
+  bool Function() isLocked = _never;
+
+  static bool _never() => false;
+
+  /// Tells the browsers what they may see now that Ferret locked or
+  /// unlocked.
+  void lockChanged() {
+    _pushDevices();
+    _pushSuggestions(force: true);
+  }
+
   /// Fires when pair requests, paired browsers or the bridge state change.
   Stream<void> get changes => _changes.stream;
 
@@ -304,6 +318,11 @@ class BrowserBridge implements BrowserTabOpener {
     }
 
     if (type == 'pair') {
+      if (isLocked()) {
+        _error(connection, replyTo, 'locked');
+        return;
+      }
+
       await _pair(connection, message, replyTo);
       return;
     }
@@ -325,6 +344,8 @@ class BrowserBridge implements BrowserTabOpener {
           're': replyTo,
           'items': _suggestions(),
         });
+      case 'send' || 'share' when isLocked():
+        _error(connection, replyTo, 'locked');
       case 'send':
         await _sendTab(connection, message, replyTo);
       case 'share':
@@ -573,6 +594,10 @@ class BrowserBridge implements BrowserTabOpener {
   }
 
   List<Map<String, Object?>> _devices() {
+    if (isLocked()) {
+      return const [];
+    }
+
     final sessions = {
       for (final session in _host.sessions) session.remoteDeviceId: session,
     };
@@ -590,10 +615,11 @@ class BrowserBridge implements BrowserTabOpener {
   }
 
   List<Map<String, Object?>> _suggestions() => [
-    for (final suggestion in feature.suggestions)
-      if (suggestion.activity.kind == .ACTIVITY_KIND_WEB &&
-          LinkRules.isWeb(suggestion.activity.uri))
-        _suggestionJson(suggestion),
+    if (!isLocked())
+      for (final suggestion in feature.suggestions)
+        if (suggestion.activity.kind == .ACTIVITY_KIND_WEB &&
+            LinkRules.isWeb(suggestion.activity.uri))
+          _suggestionJson(suggestion),
   ];
 
   Map<String, Object?> _suggestionJson(Suggestion suggestion) {

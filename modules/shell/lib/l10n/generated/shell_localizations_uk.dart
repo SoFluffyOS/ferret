@@ -2644,4 +2644,132 @@ class ShellLocalizationsUk extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Що нещодавно відбувалося з вашими пристроями, під ними. Якщо вимкнути, видно лише те, що триває, наприклад передавання.';
+
+  @override
+  String get lockTitle => 'Ferret заблоковано';
+
+  @override
+  String get lockBody => 'Введіть PIN-код Ferret.';
+
+  @override
+  String get lockPinLabel => 'PIN-код';
+
+  @override
+  String get lockUnlock => 'Розблокувати';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Неправильний PIN-код. Залишилося $count спроби, потім доведеться зачекати.',
+      many:
+          'Неправильний PIN-код. Залишилося $count спроб, потім доведеться зачекати.',
+      few:
+          'Неправильний PIN-код. Залишилося $count спроби, потім доведеться зачекати.',
+      one:
+          'Неправильний PIN-код. Залишилася $count спроба, потім доведеться зачекати.',
+      zero: 'Неправильний PIN-код.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Забагато спроб. Спробуйте ще раз через $time.';
+  }
+
+  @override
+  String get lockNow => 'Заблокувати зараз';
+
+  @override
+  String get menuUnlock => 'Розблокувати Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Щось нове';
+
+  @override
+  String get lockedNoticeBody => 'Розблокуйте Ferret, щоб побачити.';
+
+  @override
+  String get appLockSection => 'Приватність';
+
+  @override
+  String get appLockTitle => 'Блокувати Ferret PIN-кодом';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'із вашим телефоном у руках',
+        'iOS': 'із вашим пристроєм у руках',
+        'other': 'за вашим столом',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'блокуванням екрана телефона',
+        'iOS': 'кодом допуску',
+        'macOS': 'паролем до Mac',
+        'windows': 'входом у Windows',
+        'other': 'паролем до компʼютера',
+      },
+    );
+    return 'Ferret запитує власний PIN-код під час запуску й щоразу після блокування, щоб ніхто $_temp0 не міг нічого прочитати чи надіслати. Він не повʼязаний із $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Змінити PIN-код';
+
+  @override
+  String get appLockHidden => 'Блокування після приховання Ferret';
+
+  @override
+  String get appLockNever => 'Ніколи';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes хвилини',
+      many: '$minutes хвилин',
+      few: '$minutes хвилини',
+      one: '$minutes хвилина',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Придумайте PIN-код';
+
+  @override
+  String get pinChooseBody => 'Від 4 до 6 цифр, лише для Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Введіть PIN-код ще раз';
+
+  @override
+  String get pinMismatch => 'PIN-коди не збіглися. Придумайте його ще раз.';
+
+  @override
+  String get pinFormat => 'Використайте від 4 до 6 цифр.';
+
+  @override
+  String get pinCurrentTitle => 'Введіть поточний PIN-код';
+
+  @override
+  String get pinNewTitle => 'Придумайте новий PIN-код';
+
+  @override
+  String get pinOffTitle => 'Введіть PIN-код, щоб вимкнути блокування';
+
+  @override
+  String get pinNext => 'Далі';
+
+  @override
+  String get pinSave => 'Зберегти';
 }

@@ -5,6 +5,7 @@ import 'package:shell/app/app_localizations.dart';
 import 'package:shell/app/ferret_theme.dart';
 import 'package:shell/app/shell_scope.dart';
 import 'package:shell/l10n/l10n.dart';
+import 'package:shell/ui/frames/app_lock_frame.dart';
 import 'package:shell/ui/frames/panel_drop_zone.dart';
 
 /// What a feature draws in the floating panel, under the app's theme and
@@ -38,7 +39,12 @@ class FloatingPanelView extends StatelessWidget {
         child: Builder(builder: builder),
       ),
       builder: (context, child) => FerretTheme(
-        child: ScreenSizeScope(child: child ?? const SizedBox.shrink()),
+        child: ScreenSizeScope(
+          child: AppLockFrame(
+            compact: true,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

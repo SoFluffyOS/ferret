@@ -614,6 +614,9 @@ class DropFeatureUi extends FeatureUi {
   /// comes forward and asks which. When the person [chooses] in Ferret, it
   /// asks right away, even with one device connected: devices still
   /// connecting show up in the list as they do.
+  ///
+  /// While Ferret is locked behind its PIN it waits, and goes on once the
+  /// owner unlocks it: someone else at the screen can't send anything.
   Future<void> _shareTo(
     FeatureContext context, {
     List<String> paths = const [],
@@ -623,6 +626,12 @@ class DropFeatureUi extends FeatureUi {
     bool chooses = false,
     bool temporary = false,
   }) async {
+    if (context.isLocked) {
+      await context.reveal();
+      await context.whenUnlocked();
+      _sinceAwake.reset();
+    }
+
     if (!chooses) {
       await _untilConnected(deviceId);
     }

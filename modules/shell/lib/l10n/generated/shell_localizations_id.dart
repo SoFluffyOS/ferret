@@ -2608,4 +2608,123 @@ class ShellLocalizationsId extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Hal terbaru yang terjadi dengan perangkat Anda, di bawahnya. Jika dimatikan, hanya yang sedang berlangsung yang tampil, seperti transfer.';
+
+  @override
+  String get lockTitle => 'Ferret terkunci';
+
+  @override
+  String get lockBody => 'Masukkan PIN Ferret Anda.';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Buka kunci';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN salah. Sisa $count percobaan sebelum harus menunggu.',
+      one: 'PIN salah. Sisa 1 percobaan sebelum harus menunggu.',
+      zero: 'PIN salah.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Terlalu banyak percobaan. Coba lagi dalam $time.';
+  }
+
+  @override
+  String get lockNow => 'Kunci sekarang';
+
+  @override
+  String get menuUnlock => 'Buka kunci Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Ada yang baru';
+
+  @override
+  String get lockedNoticeBody => 'Buka kunci Ferret untuk melihatnya.';
+
+  @override
+  String get appLockSection => 'Privasi';
+
+  @override
+  String get appLockTitle => 'Kunci Ferret dengan PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'memegang ponsel Anda',
+        'iOS': 'memegang perangkat Anda',
+        'other': 'duduk di meja Anda',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'kunci layar ponsel Anda',
+        'iOS': 'kode sandi Anda',
+        'macOS': 'kata sandi Mac Anda',
+        'windows': 'login Windows Anda',
+        'other': 'kata sandi komputer Anda',
+      },
+    );
+    return 'Ferret meminta PIN-nya sendiri saat dimulai dan setiap kali terkunci, agar orang yang $_temp0 tidak bisa membaca atau mengirim apa pun. PIN ini terpisah dari $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Ubah PIN';
+
+  @override
+  String get appLockHidden => 'Kunci setelah Ferret tersembunyi selama';
+
+  @override
+  String get appLockNever => 'Tidak pernah';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes menit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Pilih PIN';
+
+  @override
+  String get pinChooseBody => '4 sampai 6 angka, khusus untuk Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Masukkan PIN lagi';
+
+  @override
+  String get pinMismatch => 'PIN tidak cocok. Pilih lagi.';
+
+  @override
+  String get pinFormat => 'Gunakan 4 sampai 6 angka.';
+
+  @override
+  String get pinCurrentTitle => 'Masukkan PIN saat ini';
+
+  @override
+  String get pinNewTitle => 'Pilih PIN baru';
+
+  @override
+  String get pinOffTitle => 'Masukkan PIN untuk mematikan kunci';
+
+  @override
+  String get pinNext => 'Lanjut';
+
+  @override
+  String get pinSave => 'Simpan';
 }

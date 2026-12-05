@@ -2612,4 +2612,124 @@ class ShellLocalizationsEn extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'What happened lately with your devices, under them. Off, only what\'s going on now shows, such as a transfer.';
+
+  @override
+  String get lockTitle => 'Ferret is locked';
+
+  @override
+  String get lockBody => 'Enter your Ferret PIN.';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wrong PIN. $count more tries before a wait.',
+      one: 'Wrong PIN. 1 more try before a wait.',
+      zero: 'Wrong PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Too many tries. Try again in $time.';
+  }
+
+  @override
+  String get lockNow => 'Lock now';
+
+  @override
+  String get menuUnlock => 'Unlock Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Something new';
+
+  @override
+  String get lockedNoticeBody => 'Unlock Ferret to see it.';
+
+  @override
+  String get appLockSection => 'Privacy';
+
+  @override
+  String get appLockTitle => 'Lock Ferret with a PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'phone',
+        'iOS': 'device',
+        'other': 'desk',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'your phone\'s screen lock',
+        'iOS': 'your passcode',
+        'macOS': 'your Mac password',
+        'windows': 'your Windows sign-in',
+        'other': 'your computer password',
+      },
+    );
+    return 'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your $_temp0 can\'t read or send anything. It\'s separate from $_temp1.';
+  }
+
+  @override
+  String get appLockChange => 'Change PIN';
+
+  @override
+  String get appLockHidden => 'Lock after Ferret is hidden for';
+
+  @override
+  String get appLockNever => 'Never';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Choose a PIN';
+
+  @override
+  String get pinChooseBody => '4 to 6 digits, just for Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Enter the PIN again';
+
+  @override
+  String get pinMismatch => 'The PINs didn\'t match. Choose one again.';
+
+  @override
+  String get pinFormat => 'Use 4 to 6 digits.';
+
+  @override
+  String get pinCurrentTitle => 'Enter your current PIN';
+
+  @override
+  String get pinNewTitle => 'Choose a new PIN';
+
+  @override
+  String get pinOffTitle => 'Enter your PIN to turn off the lock';
+
+  @override
+  String get pinNext => 'Next';
+
+  @override
+  String get pinSave => 'Save';
 }

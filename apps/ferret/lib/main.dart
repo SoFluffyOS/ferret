@@ -55,7 +55,7 @@ Future<void> main(List<String> arguments) async {
     ],
     appVersion: ferretVersion,
     multicastNeed: multicastNeed,
-    onStarted: (engine) {
+    onStarted: (engine, lock) {
       AndroidWidgets.attach(engine);
       CallMediaPause.attach(engine);
       CameraLinks.attach(engine);
@@ -67,6 +67,7 @@ Future<void> main(List<String> arguments) async {
           engine,
           isComputer:
               Platform.isMacOS || Platform.isWindows || Platform.isLinux,
+          lock: lock,
         ),
       );
     },

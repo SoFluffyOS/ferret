@@ -5,6 +5,7 @@ import 'package:calls/calls.dart';
 import 'package:clipboard/clipboard.dart';
 import 'package:drop/drop.dart';
 import 'package:engine/engine.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:notifications/notifications.dart';
 import 'package:scripting/scripting.dart';
 import 'package:shell/shell.dart';
@@ -17,13 +18,27 @@ import 'package:shell/shell.dart';
 /// file's path) are left out while previews from that device are off on
 /// this computer, and content (copied text, notification text) also when
 /// the item is marked private.
+///
+/// While Ferret is locked behind its PIN ([isLocked]) every device counts
+/// as one whose previews are off: hooks still run, so the owner's own
+/// automations go on, but with no names that may be private (a
+/// notification's title, a caller, a file's path) and no content, which
+/// a hook's output could show to whoever sits at the screen.
 class ScriptEvents {
-  ScriptEvents(this._engine, this._hub, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  ScriptEvents(
+    this._engine,
+    this._hub, {
+    DateTime Function()? clock,
+    bool Function()? isLocked,
+  }) : _clock = clock ?? DateTime.now,
+       _isLocked = isLocked ?? _never;
 
   final FerretEngine _engine;
   final ScriptEventHub _hub;
   final DateTime Function() _clock;
+  final bool Function() _isLocked;
+
+  static bool _never() => false;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, StreamSubscription<Object?>> _presence = {};
   final Map<String, _Link> _links = {};
@@ -38,13 +53,16 @@ class ScriptEvents {
   static const _progressEvery = Duration(seconds: 1);
 
   /// Starts reporting to [hub] on this computer.
-  static ScriptEvents? attach(FerretEngine engine) {
+  static ScriptEvents? attach(
+    FerretEngine engine, {
+    bool Function()? isLocked,
+  }) {
     final scripting = engine.feature<ScriptingFeature>();
     if (scripting == null) {
       return null;
     }
 
-    return ScriptEvents(engine, scripting.events)..start();
+    return ScriptEvents(engine, scripting.events, isLocked: isLocked)..start();
   }
 
   /// The paired devices right now, as the first line of a `watch` lists
@@ -385,8 +403,13 @@ class ScriptEvents {
     null => false,
   };
 
+  /// Whether events from [deviceId] may carry names that may be private,
+  /// for hooks and `watch`.
+  @visibleForTesting
+  bool showsNamesFrom(String deviceId) => _showsPreviewsFrom(deviceId);
+
   bool _showsPreviewsFrom(String deviceId) =>
-      PrivatePreviews(_engine.settings).showsFrom(deviceId);
+      !_isLocked() && PrivatePreviews(_engine.settings).showsFrom(deviceId);
 
   void _emit(
     String type,

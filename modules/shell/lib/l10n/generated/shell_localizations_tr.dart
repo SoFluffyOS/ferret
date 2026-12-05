@@ -2616,4 +2616,124 @@ class ShellLocalizationsTr extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Cihazlarınla son olanlar, onların altında. Kapalıyken yalnızca şu an süren şeyler görünür, örneğin bir aktarım.';
+
+  @override
+  String get lockTitle => 'Ferret kilitli';
+
+  @override
+  String get lockBody => 'Ferret PIN’ini gir.';
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockUnlock => 'Kilidi aç';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Yanlış PIN. Beklemeden önce $count deneme hakkın kaldı.',
+      one: 'Yanlış PIN. Beklemeden önce 1 deneme hakkın kaldı.',
+      zero: 'Yanlış PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Çok fazla deneme. $time sonra tekrar dene.';
+  }
+
+  @override
+  String get lockNow => 'Şimdi kilitle';
+
+  @override
+  String get menuUnlock => 'Ferret’in kilidini aç';
+
+  @override
+  String get lockedNoticeTitle => 'Yeni bir şey var';
+
+  @override
+  String get lockedNoticeBody => 'Görmek için Ferret’in kilidini aç.';
+
+  @override
+  String get appLockSection => 'Gizlilik';
+
+  @override
+  String get appLockTitle => 'Ferret’i PIN ile kilitle';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'telefonunu eline alan',
+        'iOS': 'cihazını eline alan',
+        'other': 'masana oturan',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'telefonunun ekran kilidinden',
+        'iOS': 'parolandan',
+        'macOS': 'Mac parolandan',
+        'windows': 'Windows oturum açma bilgilerinden',
+        'other': 'bilgisayar parolandan',
+      },
+    );
+    return 'Ferret açılırken ve her kilitlendiğinde kendi PIN’ini sorar; böylece $_temp0 biri hiçbir şey okuyamaz ya da gönderemez. Bu PIN, $_temp1 ayrıdır.';
+  }
+
+  @override
+  String get appLockChange => 'PIN’i değiştir';
+
+  @override
+  String get appLockHidden => 'Ferret gizlendikten sonra kilitleme süresi';
+
+  @override
+  String get appLockNever => 'Hiçbir zaman';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes dakika',
+      one: '1 dakika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'PIN seç';
+
+  @override
+  String get pinChooseBody => '4 ila 6 rakam, yalnızca Ferret için.';
+
+  @override
+  String get pinAgainTitle => 'PIN’i tekrar gir';
+
+  @override
+  String get pinMismatch => 'PIN’ler eşleşmedi. Yeniden bir PIN seç.';
+
+  @override
+  String get pinFormat => '4 ila 6 rakam kullan.';
+
+  @override
+  String get pinCurrentTitle => 'Geçerli PIN’ini gir';
+
+  @override
+  String get pinNewTitle => 'Yeni bir PIN seç';
+
+  @override
+  String get pinOffTitle => 'Kilidi kapatmak için PIN’ini gir';
+
+  @override
+  String get pinNext => 'İleri';
+
+  @override
+  String get pinSave => 'Kaydet';
 }

@@ -2543,6 +2543,125 @@ class ShellLocalizationsZh extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       '你的设备最近发生了什么，显示在设备下方。关闭后，只显示正在进行的内容，比如传输。';
+
+  @override
+  String get lockTitle => 'Ferret 已锁定';
+
+  @override
+  String get lockBody => '输入你的 Ferret PIN 码。';
+
+  @override
+  String get lockPinLabel => 'PIN 码';
+
+  @override
+  String get lockUnlock => '解锁';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN 码错误。再错 $count 次就需要等待。',
+      one: 'PIN 码错误。再错 1 次就需要等待。',
+      zero: 'PIN 码错误。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '尝试次数过多。请在 $time 后重试。';
+  }
+
+  @override
+  String get lockNow => '立即锁定';
+
+  @override
+  String get menuUnlock => '解锁 Ferret';
+
+  @override
+  String get lockedNoticeTitle => '有新内容';
+
+  @override
+  String get lockedNoticeBody => '解锁 Ferret 即可查看。';
+
+  @override
+  String get appLockSection => '隐私';
+
+  @override
+  String get appLockTitle => '用 PIN 码锁定 Ferret';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '拿到你手机的人',
+        'iOS': '拿到你设备的人',
+        'other': '坐到你桌前的人',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '手机的锁屏',
+        'iOS': '你的密码',
+        'macOS': '你的 Mac 密码',
+        'windows': '你的 Windows 登录',
+        'other': '你的电脑密码',
+      },
+    );
+    return 'Ferret 会在启动时和每次锁定时要求输入它自己的 PIN 码，这样$_temp0就无法查看或发送任何内容。它和$_temp1是分开的。';
+  }
+
+  @override
+  String get appLockChange => '更改 PIN 码';
+
+  @override
+  String get appLockHidden => 'Ferret 隐藏多久后锁定';
+
+  @override
+  String get appLockNever => '永不';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => '设置 PIN 码';
+
+  @override
+  String get pinChooseBody => '4 到 6 位数字，仅用于 Ferret。';
+
+  @override
+  String get pinAgainTitle => '再次输入 PIN 码';
+
+  @override
+  String get pinMismatch => '两次输入的 PIN 码不一致。请重新设置。';
+
+  @override
+  String get pinFormat => '请使用 4 到 6 位数字。';
+
+  @override
+  String get pinCurrentTitle => '输入当前 PIN 码';
+
+  @override
+  String get pinNewTitle => '设置新 PIN 码';
+
+  @override
+  String get pinOffTitle => '输入 PIN 码以关闭锁定';
+
+  @override
+  String get pinNext => '下一步';
+
+  @override
+  String get pinSave => '保存';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5087,4 +5206,123 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   @override
   String get settingsActivityShowBody =>
       '你的裝置最近發生了什麼，顯示在裝置下方。關閉後，只顯示正在進行的項目，例如傳輸。';
+
+  @override
+  String get lockTitle => 'Ferret 已鎖定';
+
+  @override
+  String get lockBody => '輸入你的 Ferret PIN 碼。';
+
+  @override
+  String get lockPinLabel => 'PIN 碼';
+
+  @override
+  String get lockUnlock => '解鎖';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN 碼錯誤。再錯 $count 次就需要等待。',
+      one: 'PIN 碼錯誤。再錯 1 次就需要等待。',
+      zero: 'PIN 碼錯誤。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '嘗試次數過多。請在 $time 後再試一次。';
+  }
+
+  @override
+  String get lockNow => '立即鎖定';
+
+  @override
+  String get menuUnlock => '解鎖 Ferret';
+
+  @override
+  String get lockedNoticeTitle => '有新內容';
+
+  @override
+  String get lockedNoticeBody => '解鎖 Ferret 即可查看。';
+
+  @override
+  String get appLockSection => '隱私權';
+
+  @override
+  String get appLockTitle => '使用 PIN 碼鎖定 Ferret';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '拿到你手機的人',
+        'iOS': '拿到你裝置的人',
+        'other': '坐到你桌前的人',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '手機的螢幕鎖定',
+        'iOS': '你的密碼',
+        'macOS': '你的 Mac 密碼',
+        'windows': '你的 Windows 登入',
+        'other': '你的電腦密碼',
+      },
+    );
+    return 'Ferret 會在啟動時和每次鎖定時要求輸入它自己的 PIN 碼，這樣$_temp0就無法查看或傳送任何內容。它和$_temp1是分開的。';
+  }
+
+  @override
+  String get appLockChange => '更改 PIN 碼';
+
+  @override
+  String get appLockHidden => 'Ferret 隱藏多久後鎖定';
+
+  @override
+  String get appLockNever => '永不';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分鐘',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => '設定 PIN 碼';
+
+  @override
+  String get pinChooseBody => '4 到 6 位數字，只用於 Ferret。';
+
+  @override
+  String get pinAgainTitle => '再次輸入 PIN 碼';
+
+  @override
+  String get pinMismatch => '兩次輸入的 PIN 碼不一致。請重新設定。';
+
+  @override
+  String get pinFormat => '請使用 4 到 6 位數字。';
+
+  @override
+  String get pinCurrentTitle => '輸入目前的 PIN 碼';
+
+  @override
+  String get pinNewTitle => '設定新的 PIN 碼';
+
+  @override
+  String get pinOffTitle => '輸入 PIN 碼以關閉鎖定';
+
+  @override
+  String get pinNext => '下一步';
+
+  @override
+  String get pinSave => '儲存';
 }

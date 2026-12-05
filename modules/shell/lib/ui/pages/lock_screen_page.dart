@@ -1,0 +1,207 @@
+import 'dart:async';
+
+import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shell/l10n/l10n.dart';
+import 'package:shell/services/services.dart';
+import 'package:shell/ui/widgets/widgets.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
+
+/// What every view shows while Ferret is locked: the logo, "Ferret is
+/// locked", the PIN and Unlock. Nothing about the devices or what they
+/// sent. [compact] leaves out the PIN, for a view too small to type in,
+/// such as the floating shelf.
+class LockScreenPage extends StatefulWidget {
+  const LockScreenPage({
+    super.key,
+    required this.lock,
+    this.compact = false,
+    this.footer,
+  });
+
+  final AppLock lock;
+  final bool compact;
+
+  /// Under Unlock, such as a way back in for a forgotten PIN.
+  final Widget? footer;
+
+  @override
+  State<LockScreenPage> createState() => _LockScreenPageState();
+}
+
+class _LockScreenPageState extends State<LockScreenPage> {
+  final TextEditingController _pin = .new();
+  final FocusNode _focus = FocusNode(debugLabel: 'LockScreen');
+  Timer? _ticker;
+  int? _triesLeft;
+  bool _isUnlocking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pin.addListener(_onTyped);
+    _keepTicking();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _focus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _pin.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _onTyped() => setState(() {});
+
+  /// Redraws once a second while a wait counts down.
+  void _keepTicking() {
+    _ticker?.cancel();
+    if (widget.lock.waitLeft <= Duration.zero) {
+      return;
+    }
+
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (widget.lock.waitLeft <= Duration.zero) {
+        _ticker?.cancel();
+        _ticker = null;
+        _triesLeft = null;
+        _focus.requestFocus();
+      }
+      setState(() {});
+    });
+  }
+
+  bool get _canUnlock =>
+      AppLock.isValidPin(_pin.text) &&
+      !_isUnlocking &&
+      widget.lock.waitLeft <= Duration.zero;
+
+  Future<void> _unlock() async {
+    if (!_canUnlock) {
+      return;
+    }
+
+    final pin = _pin.text;
+    setState(() {
+      _triesLeft = null;
+      _isUnlocking = true;
+    });
+    final result = await widget.lock.unlock(pin);
+    if (!mounted) {
+      return;
+    }
+
+    _isUnlocking = false;
+    _pin.clear();
+    switch (result) {
+      case UnlockDone():
+        return;
+      case UnlockWrongPin(:final triesLeft):
+        setState(() => _triesLeft = triesLeft);
+        _focus.requestFocus();
+      case UnlockWaiting():
+        setState(() {});
+        _keepTicking();
+    }
+  }
+
+  String? _status(ShellLocalizations l10n) {
+    final wait = widget.lock.waitLeft;
+    if (wait > Duration.zero) {
+      return l10n.lockWait(LockClock.of(wait));
+    }
+
+    return switch (_triesLeft) {
+      final left? => l10n.lockWrongPin(left),
+      null => null,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final typography = context.fluffyTheme.typography;
+    final l10n = context.shellL10n;
+    final status = _status(l10n);
+    final isWaiting = widget.lock.waitLeft > Duration.zero;
+
+    return ColoredBox(
+      color: palette.background,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(Spacing.d24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: PaneWidths.narrowContent,
+              ),
+              child: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  Center(child: FerretLogo(size: Spacing.d64)),
+                  Spacing.v16,
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.lockTitle,
+                      textAlign: .center,
+                      style: typography.title2.copyWith(color: palette.text),
+                    ),
+                  ),
+                  if (!widget.compact) ...[
+                    Spacing.v8,
+                    Text(
+                      l10n.lockBody,
+                      textAlign: .center,
+                      style: typography.base1.copyWith(
+                        color: palette.mutedText,
+                      ),
+                    ),
+                    Spacing.v24,
+                    MergeSemantics(
+                      child: PinField(
+                        controller: _pin,
+                        focusNode: _focus,
+                        label: l10n.lockPinLabel,
+                        enabled: !isWaiting,
+                        onSubmitted: () => unawaited(_unlock()),
+                      ),
+                    ),
+                    Spacing.v8,
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        status ?? '',
+                        textAlign: .center,
+                        style: typography.base2.copyWith(
+                          color: palette.danger,
+                        ),
+                      ),
+                    ),
+                    Spacing.v16,
+                    Button(
+                      variant: .primary,
+                      label: l10n.lockUnlock,
+                      tooltip: l10n.lockUnlock,
+                      enable: _canUnlock,
+                      titleExpand: .shrink,
+                      mainAxisSize: .max,
+                      onPressed: () => unawaited(_unlock()),
+                    ),
+                    ?widget.footer,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

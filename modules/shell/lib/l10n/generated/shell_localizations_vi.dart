@@ -2602,4 +2602,123 @@ class ShellLocalizationsVi extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Những gì vừa xảy ra với các thiết bị của bạn, ngay bên dưới chúng. Khi tắt, chỉ hiện những gì đang diễn ra, như một lượt gửi.';
+
+  @override
+  String get lockTitle => 'Ferret đang khóa';
+
+  @override
+  String get lockBody => 'Nhập mã PIN Ferret của bạn.';
+
+  @override
+  String get lockPinLabel => 'Mã PIN';
+
+  @override
+  String get lockUnlock => 'Mở khóa';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sai mã PIN. Còn $count lần thử trước khi phải chờ.',
+      one: 'Sai mã PIN. Còn 1 lần thử trước khi phải chờ.',
+      zero: 'Sai mã PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Thử quá nhiều lần. Hãy thử lại sau $time.';
+  }
+
+  @override
+  String get lockNow => 'Khóa ngay';
+
+  @override
+  String get menuUnlock => 'Mở khóa Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Có nội dung mới';
+
+  @override
+  String get lockedNoticeBody => 'Mở khóa Ferret để xem.';
+
+  @override
+  String get appLockSection => 'Quyền riêng tư';
+
+  @override
+  String get appLockTitle => 'Khóa Ferret bằng mã PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'cầm điện thoại',
+        'iOS': 'cầm thiết bị',
+        'other': 'ngồi vào bàn',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'khóa màn hình điện thoại',
+        'iOS': 'mật mã',
+        'macOS': 'mật khẩu máy Mac',
+        'windows': 'thông tin đăng nhập Windows',
+        'other': 'mật khẩu máy tính',
+      },
+    );
+    return 'Ferret hỏi mã PIN riêng khi khởi động và mỗi khi khóa, để người $_temp0 của bạn không thể đọc hay gửi gì. Mã này tách biệt với $_temp1 của bạn.';
+  }
+
+  @override
+  String get appLockChange => 'Đổi mã PIN';
+
+  @override
+  String get appLockHidden => 'Khóa sau khi Ferret bị ẩn';
+
+  @override
+  String get appLockNever => 'Không bao giờ';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes phút',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Chọn mã PIN';
+
+  @override
+  String get pinChooseBody => 'Từ 4 đến 6 chữ số, chỉ dùng cho Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Nhập lại mã PIN';
+
+  @override
+  String get pinMismatch => 'Hai mã PIN không khớp. Hãy chọn lại.';
+
+  @override
+  String get pinFormat => 'Dùng từ 4 đến 6 chữ số.';
+
+  @override
+  String get pinCurrentTitle => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get pinNewTitle => 'Chọn mã PIN mới';
+
+  @override
+  String get pinOffTitle => 'Nhập mã PIN để tắt khóa';
+
+  @override
+  String get pinNext => 'Tiếp';
+
+  @override
+  String get pinSave => 'Lưu';
 }

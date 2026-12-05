@@ -82,6 +82,8 @@ class HandoffFeatureUi extends FeatureUi {
   Future<void> onAppStarted(FeatureContext context) async {
     final viewModel = viewModelFor(context);
     context.linkOpener = viewModel.bridge;
+    browser.isLocked = () => context.isLocked;
+    context.appLock?.addListener(browser.lockChanged);
     await viewModel.bridge.start();
     await browser.start();
     if (!viewModel.supportsAssistant) {

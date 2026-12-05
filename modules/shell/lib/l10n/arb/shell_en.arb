@@ -2131,5 +2131,134 @@
   "settingsActivityShowBody": "What happened lately with your devices, under them. Off, only what's going on now shows, such as a transfer.",
   "@settingsActivityShowBody": {
     "description": "Explains the Show Activity switch"
+  },
+  "lockTitle": "Ferret is locked",
+  "@lockTitle": {
+    "description": "Heading of the lock screen every Ferret view shows while Ferret is locked behind its PIN"
+  },
+  "lockBody": "Enter your Ferret PIN.",
+  "@lockBody": {
+    "description": "Line under the heading of the lock screen"
+  },
+  "lockPinLabel": "PIN",
+  "@lockPinLabel": {
+    "description": "Label of the field where the Ferret PIN (4 to 6 digits) is typed, on the lock screen and in PIN dialogs"
+  },
+  "lockUnlock": "Unlock",
+  "@lockUnlock": {
+    "description": "Button on the lock screen that checks the PIN and opens Ferret"
+  },
+  "lockWrongPin": "{count, plural, =0{Wrong PIN.} =1{Wrong PIN. 1 more try before a wait.} other{Wrong PIN. {count} more tries before a wait.}}",
+  "@lockWrongPin": {
+    "description": "Under the PIN field after a wrong PIN: how many more wrong tries are allowed before Ferret makes the person wait",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockWait": "Too many tries. Try again in {time}.",
+  "@lockWait": {
+    "description": "Under the PIN field after too many wrong PINs; time counts down as minutes:seconds, such as 0:28",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:28"
+      }
+    }
+  },
+  "lockNow": "Lock now",
+  "@lockNow": {
+    "description": "Menu item (menu bar, tray and the ••• menu) that locks Ferret behind its PIN right away"
+  },
+  "menuUnlock": "Unlock Ferret",
+  "@menuUnlock": {
+    "description": "Menu bar or tray menu item while Ferret is locked: opens the lock screen"
+  },
+  "lockedNoticeTitle": "Something new",
+  "@lockedNoticeTitle": {
+    "description": "Title of every Ferret notification while Ferret is locked behind its PIN, in place of what it says"
+  },
+  "lockedNoticeBody": "Unlock Ferret to see it.",
+  "@lockedNoticeBody": {
+    "description": "Body of every Ferret notification while Ferret is locked behind its PIN"
+  },
+  "appLockSection": "Privacy",
+  "@appLockSection": {
+    "description": "Settings section title above the Ferret PIN switch"
+  },
+  "appLockTitle": "Lock Ferret with a PIN",
+  "@appLockTitle": {
+    "description": "Settings switch: Ferret asks for its own PIN before it shows anything"
+  },
+  "appLockBody": "Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can't read or send anything. It's separate from {here, select, android{your phone's screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.",
+  "@appLockBody": {
+    "description": "Explains the Lock Ferret with a PIN switch; here is the platform name",
+    "placeholders": {
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "appLockChange": "Change PIN",
+  "@appLockChange": {
+    "description": "Settings row that changes the Ferret PIN"
+  },
+  "appLockHidden": "Lock after Ferret is hidden for",
+  "@appLockHidden": {
+    "description": "Settings row with a picker: how long Ferret may stay closed or in the background before it locks"
+  },
+  "appLockNever": "Never",
+  "@appLockNever": {
+    "description": "Choice of Lock after Ferret is hidden for: only lock on start, screen lock or by hand"
+  },
+  "appLockMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@appLockMinutes": {
+    "description": "Choice of Lock after Ferret is hidden for",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "pinChooseTitle": "Choose a PIN",
+  "@pinChooseTitle": {
+    "description": "Title of the dialog that sets the Ferret PIN"
+  },
+  "pinChooseBody": "4 to 6 digits, just for Ferret.",
+  "@pinChooseBody": {
+    "description": "Under the title of the dialog that sets a Ferret PIN"
+  },
+  "pinAgainTitle": "Enter the PIN again",
+  "@pinAgainTitle": {
+    "description": "Title of the dialog that asks for the new PIN a second time"
+  },
+  "pinMismatch": "The PINs didn't match. Choose one again.",
+  "@pinMismatch": {
+    "description": "Shown when the PIN typed the second time differs from the first"
+  },
+  "pinFormat": "Use 4 to 6 digits.",
+  "@pinFormat": {
+    "description": "Shown when a PIN is too short"
+  },
+  "pinCurrentTitle": "Enter your current PIN",
+  "@pinCurrentTitle": {
+    "description": "Title of the dialog that asks for the PIN before changing it"
+  },
+  "pinNewTitle": "Choose a new PIN",
+  "@pinNewTitle": {
+    "description": "Title of the dialog that sets the new PIN when changing it"
+  },
+  "pinOffTitle": "Enter your PIN to turn off the lock",
+  "@pinOffTitle": {
+    "description": "Title of the dialog that asks for the PIN before Ferret stops locking"
+  },
+  "pinNext": "Next",
+  "@pinNext": {
+    "description": "Button of a PIN dialog that goes on to the next step"
+  },
+  "pinSave": "Save",
+  "@pinSave": {
+    "description": "Button of the dialog that confirms a new PIN"
   }
 }

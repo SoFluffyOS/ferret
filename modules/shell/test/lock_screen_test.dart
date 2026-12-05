@@ -1,0 +1,85 @@
+import 'package:core/core.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shell/services/services.dart';
+import 'package:shell/ui/ui.dart';
+
+import 'test_app.dart';
+
+void main() {
+  late AppLock lock;
+  late DateTime now;
+
+  Future<void> show(WidgetTester tester) async {
+    now = DateTime(2026, 12, 5);
+    lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+      clock: () => now,
+    );
+    await tester.runAsync(() async {
+      await lock.load();
+      await lock.setPin('1234');
+    });
+    lock.lock();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: lock,
+        child: testApp(
+          const AppLockFrame(child: Text('Mom: Dinner at 7?')),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> enter(WidgetTester tester, String pin) async {
+    await tester.enterText(find.byType(EditableText), pin);
+    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('shows only the lock screen while locked', (tester) async {
+    await show(tester);
+
+    expect(find.text('Ferret is locked'), findsOneWidget);
+    expect(find.text('Mom: Dinner at 7?', skipOffstage: true), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Dinner')), findsNothing);
+  });
+
+  testWidgets('a wrong PIN says how many tries are left', (tester) async {
+    await show(tester);
+
+    await enter(tester, '0000');
+
+    expect(find.textContaining('4 more tries'), findsOneWidget);
+    expect(lock.isLocked, isTrue);
+  });
+
+  testWidgets('too many wrong PINs show the wait', (tester) async {
+    await show(tester);
+
+    for (var index = 0; index < AppLock.freeTries; index++) {
+      await enter(tester, '0000');
+    }
+
+    expect(find.textContaining('Try again in 0:30'), findsOneWidget);
+    now = now.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Try again in'), findsNothing);
+  });
+
+  testWidgets('the right PIN shows the app again', (tester) async {
+    await show(tester);
+
+    await enter(tester, '1234');
+
+    expect(lock.isLocked, isFalse);
+    expect(find.text('Ferret is locked'), findsNothing);
+    expect(find.text('Mom: Dinner at 7?'), findsOneWidget);
+  });
+}

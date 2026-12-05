@@ -169,6 +169,7 @@ Allowed before pairing.
 | `bad_request` | A field is missing or invalid. |
 | `unknown_type` | The app doesn't know this message. |
 | `rate_limited` | Too many tries; `retryAfterMs` says when to try again. Closes with `4008`. |
+| `locked` | Ferret is locked behind its PIN: `pair`, `send` and `share` wait until it's unlocked. While locked, `devices` and `suggestions` come back empty. |
 
 Five `bad_request` or `unknown_type` errors on one connection close it with `4000`.
 

@@ -3380,6 +3380,168 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'What happened lately with your devices, under them. Off, only what\'s going on now shows, such as a transfer.'**
   String get settingsActivityShowBody;
+
+  /// Heading of the lock screen every Ferret view shows while Ferret is locked behind its PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret is locked'**
+  String get lockTitle;
+
+  /// Line under the heading of the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Ferret PIN.'**
+  String get lockBody;
+
+  /// Label of the field where the Ferret PIN (4 to 6 digits) is typed, on the lock screen and in PIN dialogs
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get lockPinLabel;
+
+  /// Button on the lock screen that checks the PIN and opens Ferret
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// Under the PIN field after a wrong PIN: how many more wrong tries are allowed before Ferret makes the person wait
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Wrong PIN.} =1{Wrong PIN. 1 more try before a wait.} other{Wrong PIN. {count} more tries before a wait.}}'**
+  String lockWrongPin(int count);
+
+  /// Under the PIN field after too many wrong PINs; time counts down as minutes:seconds, such as 0:28
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Try again in {time}.'**
+  String lockWait(String time);
+
+  /// Menu item (menu bar, tray and the ••• menu) that locks Ferret behind its PIN right away
+  ///
+  /// In en, this message translates to:
+  /// **'Lock now'**
+  String get lockNow;
+
+  /// Menu bar or tray menu item while Ferret is locked: opens the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Ferret'**
+  String get menuUnlock;
+
+  /// Title of every Ferret notification while Ferret is locked behind its PIN, in place of what it says
+  ///
+  /// In en, this message translates to:
+  /// **'Something new'**
+  String get lockedNoticeTitle;
+
+  /// Body of every Ferret notification while Ferret is locked behind its PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Ferret to see it.'**
+  String get lockedNoticeBody;
+
+  /// Settings section title above the Ferret PIN switch
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get appLockSection;
+
+  /// Settings switch: Ferret asks for its own PIN before it shows anything
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Ferret with a PIN'**
+  String get appLockTitle;
+
+  /// Explains the Lock Ferret with a PIN switch; here is the platform name
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can\'t read or send anything. It\'s separate from {here, select, android{your phone\'s screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.'**
+  String appLockBody(String here);
+
+  /// Settings row that changes the Ferret PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get appLockChange;
+
+  /// Settings row with a picker: how long Ferret may stay closed or in the background before it locks
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after Ferret is hidden for'**
+  String get appLockHidden;
+
+  /// Choice of Lock after Ferret is hidden for: only lock on start, screen lock or by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get appLockNever;
+
+  /// Choice of Lock after Ferret is hidden for
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String appLockMinutes(int minutes);
+
+  /// Title of the dialog that sets the Ferret PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN'**
+  String get pinChooseTitle;
+
+  /// Under the title of the dialog that sets a Ferret PIN
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 6 digits, just for Ferret.'**
+  String get pinChooseBody;
+
+  /// Title of the dialog that asks for the new PIN a second time
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get pinAgainTitle;
+
+  /// Shown when the PIN typed the second time differs from the first
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs didn\'t match. Choose one again.'**
+  String get pinMismatch;
+
+  /// Shown when a PIN is too short
+  ///
+  /// In en, this message translates to:
+  /// **'Use 4 to 6 digits.'**
+  String get pinFormat;
+
+  /// Title of the dialog that asks for the PIN before changing it
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get pinCurrentTitle;
+
+  /// Title of the dialog that sets the new PIN when changing it
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new PIN'**
+  String get pinNewTitle;
+
+  /// Title of the dialog that asks for the PIN before Ferret stops locking
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to turn off the lock'**
+  String get pinOffTitle;
+
+  /// Button of a PIN dialog that goes on to the next step
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get pinNext;
+
+  /// Button of the dialog that confirms a new PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get pinSave;
 }
 
 class _ShellLocalizationsDelegate

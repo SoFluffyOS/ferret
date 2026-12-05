@@ -25,6 +25,7 @@ class FerretApp extends StatelessWidget {
     this.featureWindows,
     this.floatingPanel,
     this.quit,
+    this.appLock,
   });
 
   final EngineHost host;
@@ -54,6 +55,10 @@ class FerretApp extends StatelessWidget {
   /// How Quit ends Ferret. Without, Quit only ends the app.
   final AppQuit? quit;
 
+  /// The Ferret PIN, which puts every view behind the lock screen while
+  /// locked. Without, Ferret never locks.
+  final AppLock? appLock;
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -70,6 +75,8 @@ class FerretApp extends StatelessWidget {
         if (floatingPanel case final floatingPanel?)
           ChangeNotifierProvider.value(value: floatingPanel),
         Provider.value(value: quit ?? AppQuit()),
+        if (appLock case final appLock?)
+          ChangeNotifierProvider.value(value: appLock),
         Provider<WindowNavRegistry>(
           create: (_) => navigation ?? WindowNavRegistry(featureContext),
           lazy: false,
