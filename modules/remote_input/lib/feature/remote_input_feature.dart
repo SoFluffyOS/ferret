@@ -92,6 +92,10 @@ class RemoteInputFeature extends Feature {
   @override
   String get id => featureId;
 
+  /// Controllers ask in this version or the computer's, whichever is lower.
+  @override
+  int get version => InputCodec.protocolVersion;
+
   @override
   List<String> get flags => [
     if (canBeControlled) controlFlag,

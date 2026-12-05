@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -175,7 +177,7 @@ void main() {
 
     test('a newer major version', () async {
       expect(
-        (await request(pixel, version: 2) as ControlDeny).reason,
+        (await request(pixel, version: 3) as ControlDeny).reason,
         DenyReason.DENY_REASON_VERSION,
       );
     });
@@ -358,6 +360,244 @@ void main() {
         pixel.sentOf<ControlStop>().last.reason,
         StopReason.STOP_REASON_IDLE,
       );
+    });
+  });
+
+  group('a stuck injector', () {
+    late DateTime fakeNow;
+    late ControlHost stuck;
+
+    void startControl(
+      FakeAsync async, {
+      int version = InputCodec.protocolVersion,
+    }) {
+      fakeNow = DateTime(2026, 11, 18);
+      stuck = ControlHost(
+        host: host,
+        featureId: RemoteInputFeature.featureId,
+        injector: injector,
+        settings: RemoteInputSettings(host.settings),
+        clock: () => fakeNow,
+      );
+      stuck.onRequest(pixel, ControlRequest(version: version));
+      async.flushMicrotasks();
+      stuck.answer(.allowOnce);
+      async.flushMicrotasks();
+    }
+
+    /// Moves both clocks in small steps, so timers see the time they fire at.
+    void elapse(FakeAsync async, Duration duration) {
+      const step = Duration(milliseconds: 50);
+      var left = duration;
+      while (left > Duration.zero) {
+        final next = switch (left < step) {
+          true => left,
+          false => step,
+        };
+        fakeNow = fakeNow.add(next);
+        async.elapse(next);
+        left -= next;
+      }
+    }
+
+    test('input behind it is dropped, not replayed, but releases go out', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(
+          pixel,
+          batchOf([InputCodec.button(.left, pressed: true)]),
+        );
+        async.flushMicrotasks();
+
+        final hang = injector.hang = Completer<void>();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(5, 0)]));
+        for (var move = 0; move < 10; move++) {
+          stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        }
+        elapse(async, const Duration(milliseconds: 1600));
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.move(1, 0),
+            InputCodec.button(.left, pressed: false),
+          ]),
+        );
+        async.flushMicrotasks();
+        expect(injector.calls, 2);
+
+        injector.hang = null;
+        hang.complete();
+        async.flushMicrotasks();
+
+        expect(injector.injected, const [
+          ButtonAction(.left, pressed: true),
+          MoveAction(5, 0),
+          ButtonAction(.left, pressed: false),
+        ]);
+        expect(stuck.active, isNotNull);
+      });
+    });
+
+    test('a modifier let go meanwhile is let go, a new one is not', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.control, .shift}),
+          ]),
+        );
+        async.flushMicrotasks();
+
+        final hang = injector.hang = Completer<void>();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        elapse(async, const Duration(milliseconds: 1600));
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.shift}),
+          ]),
+        );
+        stuck.onBatch(
+          pixel,
+          batchOf([
+            InputCodec.modifierState({.shift, .alt}),
+          ]),
+        );
+        async.flushMicrotasks();
+
+        injector.hang = null;
+        hang.complete();
+        async.flushMicrotasks();
+
+        expect(injector.injected.last, const ModifiersAction({.shift}));
+        expect(
+          injector.injected.whereType<ModifiersAction>(),
+          hasLength(2),
+        );
+      });
+    });
+
+    test('staying stuck ends control and tells the controller', () {
+      fakeAsync((async) {
+        startControl(async);
+        final hang = injector.hang = Completer<void>();
+
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        elapse(async, const Duration(milliseconds: 1600));
+        expect(stuck.active, isNotNull);
+
+        elapse(async, const Duration(milliseconds: 1600));
+        expect(stuck.active, isNull);
+        expect(stuck.lastRecord?.end, ControlEnd.failed);
+        expect(injector.releases, 1);
+        expect(
+          pixel.sentOf<ControlStop>().last.reason,
+          StopReason.STOP_REASON_FAILED,
+        );
+
+        hang.complete();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('failing again and again ends control even with access', () async {
+      await request(pixel);
+      await control.answer(.allowOnce);
+      injector.failInject = true;
+
+      for (var batch = 0; batch < 3; batch++) {
+        await control.onBatch(pixel, batchOf([InputCodec.move(1, 1)]));
+      }
+
+      expect(control.active, isNull);
+      expect(
+        pixel.sentOf<ControlStop>().single.reason,
+        StopReason.STOP_REASON_FAILED,
+      );
+    });
+
+    test('a controller gone quiet has its held keys let go', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(pixel, batchOf([InputCodec.key(.a, pressed: true)]));
+        for (var beat = 0; beat < 4; beat++) {
+          elapse(async, const Duration(seconds: 1));
+          stuck.onBatch(pixel, InputBatch());
+        }
+        expect(injector.releases, 0);
+
+        elapse(async, const Duration(milliseconds: 3100));
+
+        expect(injector.releases, 1);
+        expect(stuck.active, isNotNull);
+      });
+    });
+
+    test('input arriving while it lets go waits, so it stays held', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(pixel, batchOf([InputCodec.key(.a, pressed: true)]));
+        async.flushMicrotasks();
+        final letGo = injector.releaseHang = Completer<void>();
+        elapse(async, const Duration(milliseconds: 3100));
+        expect(injector.releases, 1);
+
+        stuck.onBatch(pixel, batchOf([InputCodec.key(.b, pressed: true)]));
+        async.flushMicrotasks();
+        expect(injector.injected, const [KeyAction(.a, pressed: true)]);
+
+        letGo.complete();
+        async.flushMicrotasks();
+        expect(injector.injected.last, const KeyAction(.b, pressed: true));
+      });
+    });
+
+    test('an older controller, which never says it is there, keeps it', () {
+      fakeAsync((async) {
+        startControl(async, version: 1);
+        stuck.onBatch(
+          pixel,
+          batchOf([InputCodec.button(.left, pressed: true)]),
+        );
+
+        elapse(async, const Duration(seconds: 10));
+
+        expect(injector.releases, 0);
+      });
+    });
+
+    test('a call stuck past the end of control spares the next one', () {
+      fakeAsync((async) {
+        startControl(async);
+        final hang = injector.hang = Completer<void>();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+        elapse(async, const Duration(milliseconds: 3200));
+        expect(stuck.active, isNull);
+
+        injector.hang = null;
+        stuck.onRequest(pixel, ControlRequest(version: 2));
+        async.flushMicrotasks();
+        stuck.answer(.allowOnce);
+        async.flushMicrotasks();
+        stuck.onBatch(pixel, batchOf([InputCodec.move(2, 0)]));
+        async.flushMicrotasks();
+
+        expect(injector.injected, const [MoveAction(2, 0)]);
+        hang.complete();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('quiet with nothing held lets nothing go', () {
+      fakeAsync((async) {
+        startControl(async);
+        stuck.onBatch(pixel, batchOf([InputCodec.move(1, 0)]));
+
+        elapse(async, const Duration(seconds: 10));
+
+        expect(injector.releases, 0);
+      });
     });
   });
 

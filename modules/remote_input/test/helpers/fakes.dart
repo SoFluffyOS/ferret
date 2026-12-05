@@ -21,6 +21,11 @@ class FakeInjector implements InputInjector {
   bool failInject = false;
   bool disposed = false;
 
+  /// While set, [inject] doesn't return until it completes, like a click
+  /// that opened a modal loop.
+  Completer<void>? hang;
+  int calls = 0;
+
   @override
   Future<InjectorStatus> status() async => statusNow;
 
@@ -35,15 +40,28 @@ class FakeInjector implements InputInjector {
 
   @override
   Future<void> inject(List<InputAction> actions) async {
+    calls++;
     if (failInject) {
       throw StateError('blocked');
+    }
+
+    if (hang case final hang?) {
+      await hang.future;
     }
 
     injected.addAll(actions);
   }
 
   @override
-  Future<void> releaseAll() async => releases++;
+  Future<void> releaseAll() async {
+    releases++;
+    if (releaseHang case final hang?) {
+      await hang.future;
+    }
+  }
+
+  /// While set, [releaseAll] doesn't return until it completes.
+  Completer<void>? releaseHang;
 
   @override
   Future<void> dispose() async => disposed = true;
@@ -74,6 +92,31 @@ class FakeSession implements Session {
   final List<GeneratedMessage> requests = [];
   bool hasClosed = false;
 
+  /// Whether pings come back; when false, [checkAlive] waits out its timeout.
+  bool answersPings = true;
+  int pings = 0;
+  final List<Duration> pingWaits = [];
+
+  /// The version of remote input the device says it speaks.
+  int featureVersion = InputCodec.protocolVersion;
+
+  @override
+  Duration? roundTrip;
+
+  @override
+  Future<bool> checkAlive({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    pings++;
+    pingWaits.add(timeout);
+    if (answersPings) {
+      return true;
+    }
+
+    await Future<void>.delayed(timeout);
+    return false;
+  }
+
   List<T> sentOf<T>() => [
     for (final message in sent)
       if (message case final T typed) typed,
@@ -96,7 +139,11 @@ class FakeSession implements Session {
       return null;
     }
 
-    return FeatureSupport(id: featureId, version: 1, flags: flags);
+    return FeatureSupport(
+      id: featureId,
+      version: featureVersion,
+      flags: flags,
+    );
   }
 
   @override

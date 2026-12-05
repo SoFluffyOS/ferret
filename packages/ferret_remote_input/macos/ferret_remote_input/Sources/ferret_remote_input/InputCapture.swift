@@ -22,6 +22,28 @@ final class InputCapture {
   private var source: CFRunLoopSource?
   private var secureInputTimer: Timer?
   private var cursorHidden = false
+
+  /// Where the pointer stays while captured.
+  private var frozenAt: CGPoint?
+  private var warpedAt: TimeInterval = 0
+
+  /// The motion event right after a warp can carry the warp's own jump in
+  /// its deltas, which would reach the other screen as a move back.
+  private var skipsNextMotion = false
+
+  /// At most one warp back in this long, whatever the mouse does.
+  private static let warpGap: TimeInterval = 0.05
+
+  /// macOS's own hold-back of hardware events after a warp, put back when
+  /// capture ends.
+  private static let defaultSuppression: CFTimeInterval = 0.25
+
+  /// The session-wide source, whose setting Barrier and Synergy turn off
+  /// so a warp doesn't hold the mouse back.
+  private let sessionSource = CGEventSource(stateID: .combinedSessionState)
+
+  /// Counts captures, so a late end meant for one never ends the next.
+  private var generation = 0
   private var queued: [NativeCapturedEvent] = []
   private var moveX = 0.0
   private var moveY = 0.0
@@ -54,7 +76,9 @@ final class InputCapture {
   /// The modifier bits held now, or -1 when the tap couldn't be made.
   func start() -> Int64 {
     let held = Self.bits(of: CGEventSource.flagsState(.combinedSessionState))
-    if tap != nil {
+    if let tap {
+      CGEvent.tapEnable(tap: tap, enable: true)
+      hold()
       return held
     }
 
@@ -90,10 +114,12 @@ final class InputCapture {
     queued.removeAll()
     (moveX, moveY, scrollX, scrollY) = (0, 0, 0, 0)
 
-    CGAssociateMouseAndMouseCursorPosition(0)
-    if CGDisplayHideCursor(CGMainDisplayID()) == .success {
-      cursorHidden = true
-    }
+    generation += 1
+    frozenAt = CGEvent(source: nil)?.location
+    warpedAt = 0
+    skipsNextMotion = false
+    sessionSource?.localEventsSuppressionInterval = 0
+    hold()
 
     secureInputTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) {
       [weak self] _ in
@@ -105,19 +131,26 @@ final class InputCapture {
   }
 
   /// Hands everything waiting to Dart, then gives the keyboard and mouse
-  /// back.
+  /// back. The pointer comes back even when the tap is already gone, so no
+  /// path leaves it frozen or hidden.
   func stop() {
-    guard let tap else { return }
+    if let tap {
+      flush()
+      CGEvent.tapEnable(tap: tap, enable: false)
+      if let source {
+        CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+      }
 
-    flush()
-    CGEvent.tapEnable(tap: tap, enable: false)
-    if let source {
-      CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+      CFMachPortInvalidate(tap)
     }
 
-    CFMachPortInvalidate(tap)
-    self.tap = nil
+    if frozenAt != nil {
+      sessionSource?.localEventsSuppressionInterval = Self.defaultSuppression
+    }
+
+    tap = nil
     source = nil
+    frozenAt = nil
     secureInputTimer?.invalidate()
     secureInputTimer = nil
     swallowedKeys.removeAll()
@@ -126,6 +159,36 @@ final class InputCapture {
       CGDisplayShowCursor(CGMainDisplayID())
       cursorHidden = false
     }
+  }
+
+  private func hold() {
+    CGAssociateMouseAndMouseCursorPosition(0)
+    BackgroundCursor.allow()
+    if !cursorHidden, CGDisplayHideCursor(CGMainDisplayID()) == .success {
+      cursorHidden = true
+    }
+  }
+
+  /// Apple keeps the pointer detached and hidden reliably only for the app
+  /// in front, so it can drift while Ferret is behind. A warp also holds
+  /// back hardware moves for a moment, so it happens only after a drift.
+  private func pin(_ event: CGEvent) {
+    guard let frozenAt else { return }
+
+    // Where the pointer really is: behind other apps, the event's own
+    // location can stay put while the pointer drifts on screen.
+    let location = CGEvent(source: nil)?.location ?? event.location
+    guard abs(location.x - frozenAt.x) >= 1 || abs(location.y - frozenAt.y) >= 1 else { return }
+
+    let now = ProcessInfo.processInfo.systemUptime
+    guard now - warpedAt >= Self.warpGap else { return }
+
+    warpedAt = now
+    CGWarpMouseCursorPosition(frozenAt)
+    skipsNextMotion = true
+    // Attaching right after a warp also ends its hold-back, as SDL does.
+    CGAssociateMouseAndMouseCursorPosition(1)
+    hold()
   }
 
   func end(_ reason: NativeCaptureEnd) {
@@ -137,16 +200,24 @@ final class InputCapture {
 
   private func handle(_ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
     switch type {
-    case .tapDisabledByTimeout, .tapDisabledByUserInput:
+    case .tapDisabledByTimeout:
       reenable()
+      return Unmanaged.passUnretained(event)
+    case .tapDisabledByUserInput:
+      endLater(.tapFailed)
       return Unmanaged.passUnretained(event)
     case .keyDown, .keyUp:
       return key(event, pressed: type == .keyDown)
     case .flagsChanged:
       queue(.modifiers, modifiers: Self.bits(of: event.flags))
     case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
-      moveX += event.getDoubleValueField(.mouseEventDeltaX)
-      moveY += event.getDoubleValueField(.mouseEventDeltaY)
+      if skipsNextMotion {
+        skipsNextMotion = false
+      } else {
+        moveX += event.getDoubleValueField(.mouseEventDeltaX)
+        moveY += event.getDoubleValueField(.mouseEventDeltaY)
+      }
+      pin(event)
     case .leftMouseDown, .leftMouseUp:
       queue(.button, code: 0, pressed: type == .leftMouseDown)
     case .rightMouseDown, .rightMouseUp:
@@ -175,7 +246,7 @@ final class InputCapture {
       && !flags.contains(.maskCommand)
     if pressed, isSwitch, code == Self.escapeKey {
       swallowedKeys.insert(code)
-      DispatchQueue.main.async { [weak self] in self?.end(.homeKey) }
+      endLater(.homeKey)
       return nil
     }
 
@@ -213,9 +284,21 @@ final class InputCapture {
     guard let tap else { return }
 
     CGEvent.tapEnable(tap: tap, enable: true)
-    guard !CGEvent.tapIsEnabled(tap: tap) else { return }
+    guard !CGEvent.tapIsEnabled(tap: tap) else {
+      hold()
+      return
+    }
 
-    DispatchQueue.main.async { [weak self] in self?.end(.tapFailed) }
+    endLater(.tapFailed)
+  }
+
+  private func endLater(_ reason: NativeCaptureEnd) {
+    let generation = generation
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.generation == generation else { return }
+
+      self.end(reason)
+    }
   }
 
   private func queue(
@@ -287,5 +370,31 @@ final class InputCapture {
     }
 
     return bits
+  }
+}
+
+/// macOS hides the pointer only for the app in front. Ferret captures
+/// from behind other apps, so it asks the window server, the way Deskflow,
+/// Barrier and lan-mouse do, to let it hide the pointer from the
+/// background. A private call, looked up at run time: where it is missing,
+/// nothing happens and the pointer may stay visible.
+private enum BackgroundCursor {
+  private typealias DefaultConnection = @convention(c) () -> Int32
+  private typealias SetProperty = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+
+  private static var allowed = false
+
+  static func allow() {
+    guard !allowed else { return }
+
+    allowed = true
+    guard let handle = dlopen(nil, RTLD_LAZY),
+      let connectionSymbol = dlsym(handle, "_CGSDefaultConnection"),
+      let setSymbol = dlsym(handle, "CGSSetConnectionProperty")
+    else { return }
+
+    let connection = unsafeBitCast(connectionSymbol, to: DefaultConnection.self)()
+    let setProperty = unsafeBitCast(setSymbol, to: SetProperty.self)
+    _ = setProperty(connection, connection, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
   }
 }

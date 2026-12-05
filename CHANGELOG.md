@@ -17,6 +17,7 @@
 ### Fixed
 
 - 📋 **Recent clips opens once**: pressing its keyboard shortcut again shows Ferret without stacking another Recent clips page, so one Back is enough.
+- 🖱️ **Control ends cleanly when the other computer stops answering**: your Mac gets its pointer back within seconds instead of after a minute, keys and buttons are let go, and input that piled up isn't replayed when the other computer wakes. The Mac's pointer also stays put while you control the other screen, even with another app in front.
 - 🪟 **No more freeze when controlling Ferret's own window on Windows**: closing, minimizing or maximizing Ferret on a PC you control from another computer works again, instead of freezing Ferret and ending control. The tray icon opens Ferret even while it's busy, and starting Ferret again brings up the one already running.
 
 ## [0.4.0] - 2026-12-03

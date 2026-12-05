@@ -23,6 +23,8 @@ class ControlClient implements InputSink {
     this.requestTimeout = const Duration(seconds: 10),
     this.consentGrace = const Duration(seconds: 15),
     this.batchInterval = const Duration(milliseconds: 16),
+    this.livenessTimeout = const Duration(seconds: 5),
+    this.heartbeatInterval = const Duration(seconds: 1),
     DateTime Function()? clock,
   }) : _host = host,
        _featureId = featureId,
@@ -39,6 +41,21 @@ class ControlClient implements InputSink {
 
   final Duration batchInterval;
 
+  /// While input goes out, the other device is pinged at most once per
+  /// [heartbeatInterval] and gets this long to answer, or a few round trips
+  /// on a slow link. Two pings in a row without an answer end control, so
+  /// a frozen computer gives the keyboard and mouse back in seconds rather
+  /// than at the session's own timeout, while a short Wi-Fi stall or the
+  /// other computer's own window drag doesn't.
+  final Duration livenessTimeout;
+
+  static const _missesToEnd = 2;
+  static const _roundTripsToWait = 4;
+
+  /// While a key or button is held, an empty batch goes out this often
+  /// when nothing else does, so the other device knows to keep holding it.
+  final Duration heartbeatInterval;
+
   final FeatureHost _host;
   final String _featureId;
   final DateTime Function() _clock;
@@ -48,6 +65,17 @@ class ControlClient implements InputSink {
   OutgoingControl? _current;
   InputBatcher? _batcher;
   Timer? _consentTimer;
+
+  /// What this side pressed and hasn't let go yet.
+  final HeldInput _held = HeldInput();
+  Timer? _heartbeat;
+  DateTime? _sentAt;
+  DateTime? _probedAt;
+
+  /// The control a ping is out for, so a ping from an earlier one never
+  /// holds up or ends this one.
+  OutgoingControl? _probingFor;
+  int _misses = 0;
 
   /// The control this device asked for or holds, if any.
   OutgoingControl? get current => _current;
@@ -88,7 +116,7 @@ class ControlClient implements InputSink {
     try {
       final reply = await session.request(
         _featureId,
-        ControlRequest(version: InputCodec.protocolVersion, mode: mode),
+        ControlRequest(version: _versionFor(session), mode: mode),
         timeout: requestTimeout,
       );
       return _onReply(session, control, reply);
@@ -289,11 +317,122 @@ class ControlClient implements InputSink {
     _batcher = InputBatcher(
       interval: batchInterval,
       clock: _clock,
-      send: (events) => unawaited(
-        _send(session.remoteDeviceId, InputBatch(events: events)),
+      send: (events) => _sendInput(session, events),
+    );
+    _probedAt = null;
+    _probingFor = null;
+    _misses = 0;
+    return _set(control.copyWith(phase: .active, always: always));
+  }
+
+  /// A computer older than this side's version turns a newer one away, so
+  /// ask in the version it says it speaks.
+  int _versionFor(Session session) {
+    final theirs = session.remoteFeature(_featureId)?.version ?? 1;
+    return theirs.clamp(1, InputCodec.protocolVersion);
+  }
+
+  void _sendInput(Session session, List<InputEvent> events) {
+    for (final event in events) {
+      _track(event);
+    }
+
+    _sentAt = _clock();
+    unawaited(_send(session.remoteDeviceId, InputBatch(events: events)));
+    _checkAlive(session);
+    _scheduleHeartbeat(session, heartbeatInterval);
+  }
+
+  void _track(InputEvent event) {
+    if (event.hasLeave()) {
+      _held.releaseAll();
+      return;
+    }
+
+    if (InputCodec.actionOf(event) case final action?) {
+      _held.track(action);
+    }
+  }
+
+  /// Only a computer that asked for them: an older one counts every batch,
+  /// empty too, as input and would never time a held key out.
+  void _scheduleHeartbeat(Session session, Duration after) {
+    if (_heartbeat != null ||
+        _held.isEmpty ||
+        _versionFor(session) < InputCodec.heartbeatVersion) {
+      return;
+    }
+
+    _heartbeat = Timer(after, () => _onHeartbeat(session));
+  }
+
+  void _onHeartbeat(Session session) {
+    _heartbeat = null;
+    final sentAt = _sentAt;
+    if (_batcher == null || _held.isEmpty || sentAt == null) {
+      return;
+    }
+
+    final quietFor = _clock().difference(sentAt);
+    if (quietFor < heartbeatInterval) {
+      _scheduleHeartbeat(session, heartbeatInterval - quietFor);
+      return;
+    }
+
+    _sendInput(session, const []);
+  }
+
+  void _checkAlive(Session session) {
+    final now = _clock();
+    final probedAt = _probedAt;
+    final control = _current;
+    if (control == null ||
+        identical(_probingFor, control) ||
+        (probedAt != null && now.difference(probedAt) < heartbeatInterval)) {
+      return;
+    }
+
+    _probingFor = control;
+    _probedAt = now;
+    unawaited(_probe(session, control));
+  }
+
+  Future<void> _probe(Session session, OutgoingControl control) async {
+    final slowLink = switch (session.roundTrip) {
+      final roundTrip? => roundTrip * _roundTripsToWait,
+      null => Duration.zero,
+    };
+    final wait = switch (slowLink > livenessTimeout) {
+      true => slowLink,
+      false => livenessTimeout,
+    };
+    final alive = await session
+        .checkAlive(timeout: wait)
+        .catchError((Object _) => false);
+    if (!identical(_probingFor, control)) {
+      return;
+    }
+
+    _probingFor = null;
+    if (alive) {
+      _misses = 0;
+      return;
+    }
+
+    _misses++;
+    if (_misses < _missesToEnd || !identical(_current, control)) {
+      return;
+    }
+
+    printWarning('${control.deviceId} stopped answering; control ends');
+    _end();
+    _set(control.copyWith(phase: .lostConnection));
+    unawaited(
+      _send(
+        control.deviceId,
+        ControlStop(reason: .STOP_REASON_CONTROLLER_DONE),
       ),
     );
-    return _set(control.copyWith(phase: .active, always: always));
   }
 
   void _onConsentOverdue(OutgoingControl waiting) {
@@ -337,6 +476,9 @@ class ControlClient implements InputSink {
     _consentTimer = null;
     _batcher?.dispose();
     _batcher = null;
+    _heartbeat?.cancel();
+    _heartbeat = null;
+    _held.releaseAll();
   }
 
   OutgoingControl _set(OutgoingControl control) {

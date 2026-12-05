@@ -6,7 +6,12 @@ import 'package:protocol/remote_input.dart';
 /// controller can't fling the pointer or type a novel.
 abstract final class InputCodec {
   /// Version of the `ferret.remote_input.v1` messages this side speaks.
-  static const protocolVersion = 1;
+  static const protocolVersion = 2;
+
+  /// From this version on, a controller sends an empty `InputBatch` about
+  /// once a second while it holds a key or button down, so the computer
+  /// can let go once it goes quiet.
+  static const heartbeatVersion = 2;
 
   static const maxEventsPerBatch = 512;
   static const maxDelta = 10000;
