@@ -163,6 +163,7 @@ final class InputCapture {
 
   private func hold() {
     CGAssociateMouseAndMouseCursorPosition(0)
+    BackgroundCursor.allow()
     if !cursorHidden, CGDisplayHideCursor(CGMainDisplayID()) == .success {
       cursorHidden = true
     }
@@ -174,7 +175,9 @@ final class InputCapture {
   private func pin(_ event: CGEvent) {
     guard let frozenAt else { return }
 
-    let location = event.location
+    // Where the pointer really is: behind other apps, the event's own
+    // location can stay put while the pointer drifts on screen.
+    let location = CGEvent(source: nil)?.location ?? event.location
     guard abs(location.x - frozenAt.x) >= 1 || abs(location.y - frozenAt.y) >= 1 else { return }
 
     let now = ProcessInfo.processInfo.systemUptime
@@ -367,5 +370,31 @@ final class InputCapture {
     }
 
     return bits
+  }
+}
+
+/// macOS hides the pointer only for the app in front. Ferret captures
+/// from behind other apps, so it asks the window server, the way Deskflow,
+/// Barrier and lan-mouse do, to let it hide the pointer from the
+/// background. A private call, looked up at run time: where it is missing,
+/// nothing happens and the pointer may stay visible.
+private enum BackgroundCursor {
+  private typealias DefaultConnection = @convention(c) () -> Int32
+  private typealias SetProperty = @convention(c) (Int32, Int32, CFString, CFTypeRef) -> Int32
+
+  private static var allowed = false
+
+  static func allow() {
+    guard !allowed else { return }
+
+    allowed = true
+    guard let handle = dlopen(nil, RTLD_LAZY),
+      let connectionSymbol = dlsym(handle, "_CGSDefaultConnection"),
+      let setSymbol = dlsym(handle, "CGSSetConnectionProperty")
+    else { return }
+
+    let connection = unsafeBitCast(connectionSymbol, to: DefaultConnection.self)()
+    let setProperty = unsafeBitCast(setSymbol, to: SetProperty.self)
+    _ = setProperty(connection, connection, "SetsCursorInBackground" as CFString, kCFBooleanTrue)
   }
 }
