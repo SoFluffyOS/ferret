@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:clipboard/l10n/l10n.dart';
 import 'package:clipboard/models/models.dart';
@@ -131,6 +132,14 @@ class RecentClipsFrame extends StatelessWidget {
       copyLabel: switch (isCopied) {
         true => l10n.copied,
         false => l10n.copy,
+      },
+      image: switch ((
+        clip.isImage && !isHidden && clip.hasContent,
+        clip.item.image,
+      )) {
+        (false, _) => null,
+        (true, final Uint8List bytes) => bytes,
+        (true, final bytes) => Uint8List.fromList(bytes),
       },
       isCopied: isCopied,
       onCopy: () => unawaited(viewModel.copyAgain(clip)),

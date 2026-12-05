@@ -1,5 +1,6 @@
 #include "desktop_window.h"
 
+#include <ferret_remote_input/injected_input.h>
 #include <flutter/standard_method_codec.h>
 #include <shellapi.h>
 #include <windowsx.h>
@@ -56,13 +57,23 @@ std::string StringOf(const flutter::EncodableMap& map, const char* key) {
   return *text;
 }
 
+bool IsCaptionButton(WPARAM hit) {
+  return hit == HTCLOSE || hit == HTMINBUTTON || hit == HTMAXBUTTON;
+}
+
+bool StartsFrameLoop(WPARAM hit) {
+  return hit == HTCAPTION || hit == HTSYSMENU || hit == HTSIZE ||
+         (hit >= HTLEFT && hit <= HTBOTTOMRIGHT);
+}
+
 }  // namespace
 
 DesktopWindow::DesktopWindow(HWND window, flutter::BinaryMessenger* messenger,
                              bool started_hidden)
     : window_(window),
       started_hidden_(started_hidden),
-      taskbar_created_(::RegisterWindowMessageW(L"TaskbarCreated")) {
+      taskbar_created_(::RegisterWindowMessageW(L"TaskbarCreated")),
+      show_running_(::RegisterWindowMessageW(kShowRunningMessage)) {
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
       messenger, kChannel, &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler(
@@ -107,6 +118,12 @@ void DesktopWindow::ShowAtStart() {
 std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
                                                     WPARAM wparam,
                                                     LPARAM lparam) {
+  std::optional<LRESULT> injected =
+      HandleInjectedInput(message, wparam, lparam);
+  if (injected) {
+    return injected;
+  }
+
   if (message == WM_CLOSE) {
     SavePlacement();
     if (!hide_on_close_ || !tray_added_) {
@@ -115,6 +132,13 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
     Hide();
     Invoke("window.closedToTray");
     return 0;
+  }
+
+  if (show_running_ != 0 && message == show_running_) {
+    if (wparam != 0) {
+      Show();
+    }
+    return kShowRunningAnswer;
   }
 
   if (message == taskbar_created_ && tray_added_) {
@@ -140,7 +164,8 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
         return 0;
       }
       last_activate_ = now;
-      Invoke("tray.activate");
+      // Natively, so the icon still answers while Dart is busy or stuck.
+      Toggle();
       return 0;
     }
     case WM_CONTEXTMENU:
@@ -168,11 +193,7 @@ void DesktopWindow::OnCall(
   } else if (method == "window.hide") {
     Hide();
   } else if (method == "window.toggle") {
-    if (::IsWindowVisible(window_) && ::GetForegroundWindow() == window_) {
-      Hide();
-    } else {
-      Show();
-    }
+    Toggle();
   } else if (method == "window.quit") {
     SavePlacement();
     hide_on_close_ = false;
@@ -193,6 +214,92 @@ void DesktopWindow::OnCall(
   result->Success();
 }
 
+// Ferret's own remote-controlled clicks arrive one SendInput at a time,
+// from Dart, which runs on this thread. A press on a caption button makes
+// DefWindowProc wait for the release in a loop that only reads mouse
+// input, so Dart never gets to send it and Ferret hangs. A right press on
+// the title bar or window icon waits the same way, and the move, size and
+// system menu loops can too. So an injected press on a caption button acts
+// on its release here, while an injected drag of the frame, any right
+// click on it, or anything else that would open the system menu is
+// ignored: the window can't be moved or resized from the other device,
+// only from this one.
+std::optional<LRESULT> DesktopWindow::HandleInjectedInput(UINT message,
+                                                          WPARAM wparam,
+                                                          LPARAM lparam) {
+  // Like a real button, a press counts only if released where it started.
+  if (message == WM_NCMOUSELEAVE ||
+      (message == WM_NCMOUSEMOVE && wparam != pressed_caption_button_)) {
+    pressed_caption_button_ = HTNOWHERE;
+    return std::nullopt;
+  }
+
+  switch (message) {
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONDBLCLK:
+    case WM_NCLBUTTONUP:
+    case WM_NCRBUTTONDOWN:
+    case WM_NCRBUTTONDBLCLK:
+    case WM_NCRBUTTONUP:
+    case WM_SYSCOMMAND:
+      break;
+    default:
+      return std::nullopt;
+  }
+  LPARAM extra_info = ::GetMessageExtraInfo();
+  if (!ferret_remote_input::IsInjectedInput(extra_info)) {
+    return std::nullopt;
+  }
+
+  switch (message) {
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONDBLCLK:
+      pressed_caption_button_ = HTNOWHERE;
+      if (IsCaptionButton(wparam)) {
+        pressed_caption_button_ = wparam;
+        return 0;
+      }
+      if (message == WM_NCLBUTTONDOWN && StartsFrameLoop(wparam)) {
+        return 0;
+      }
+      return std::nullopt;
+    case WM_NCLBUTTONUP: {
+      WPARAM pressed = pressed_caption_button_;
+      pressed_caption_button_ = HTNOWHERE;
+      if (!IsCaptionButton(wparam)) {
+        return std::nullopt;
+      }
+      // Let go because control ended, not by the person: no click.
+      if (ferret_remote_input::IsInjectedRelease(extra_info) ||
+          wparam != pressed) {
+        return 0;
+      }
+      WPARAM command = SC_CLOSE;
+      if (wparam == HTMINBUTTON) {
+        command = SC_MINIMIZE;
+      } else if (wparam == HTMAXBUTTON) {
+        command = ::IsZoomed(window_) ? SC_RESTORE : SC_MAXIMIZE;
+      }
+      ::PostMessage(window_, WM_SYSCOMMAND, command, lparam);
+      return 0;
+    }
+    case WM_NCRBUTTONDOWN:
+    case WM_NCRBUTTONDBLCLK:
+    case WM_NCRBUTTONUP:
+      return 0;
+    case WM_SYSCOMMAND: {
+      // Alt (Option on a Mac), Alt+Space or a click from the other device
+      // would open the system menu's loop.
+      WPARAM command = wparam & 0xFFF0;
+      if (command == SC_KEYMENU || command == SC_MOUSEMENU) {
+        return 0;
+      }
+      return std::nullopt;
+    }
+  }
+  return std::nullopt;
+}
+
 void DesktopWindow::Show() {
   if (::IsIconic(window_)) {
     ::ShowWindow(window_, SW_RESTORE);
@@ -205,6 +312,14 @@ void DesktopWindow::Show() {
 void DesktopWindow::Hide() {
   SavePlacement();
   ::ShowWindow(window_, SW_HIDE);
+}
+
+void DesktopWindow::Toggle() {
+  if (::IsWindowVisible(window_) && ::GetForegroundWindow() == window_) {
+    Hide();
+    return;
+  }
+  Show();
 }
 
 void DesktopWindow::SavePlacement() {

@@ -169,7 +169,7 @@ void main() {
     expect(api.injected, isEmpty);
   });
 
-  test('release all lets go of what is held, then asks the platform', () async {
+  test('release all on Windows leaves it all to the platform', () async {
     final api = FakeHostApi();
     final injector = NativeInjector.windows(api: api);
     await injector.inject(const [
@@ -180,13 +180,25 @@ void main() {
 
     await injector.releaseAll();
 
+    expect(api.injected, isEmpty);
+    expect(api.releases, 1);
+
+    // Nothing counts as held any more, so a late release isn't sent again.
+    await injector.inject(const [ButtonAction(.left, pressed: false)]);
+    expect(api.injected, isEmpty);
+  });
+
+  test('release all on macOS lets go of what is held, then asks', () async {
+    final api = FakeHostApi();
+    final injector = NativeInjector.macos(api: api);
+    await injector.inject(const [ButtonAction(.left, pressed: true)]);
+    api.injected.clear();
+
+    await injector.releaseAll();
+
     expect(
-      [for (final event in api.events) (event.kind, event.code, event.pressed)],
-      [
-        (NativeEventKind.button, 0, false),
-        (NativeEventKind.key, 0x41, false),
-        (NativeEventKind.key, 0x10, false),
-      ],
+      [for (final event in api.events) (event.kind, event.pressed)],
+      [(NativeEventKind.button, false)],
     );
     expect(api.releases, 1);
   });

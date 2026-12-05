@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret działa tu w WSL. Sieć WSL uniemożliwia urządzeniom znalezienie się nawzajem, nawet gdy wszystko inne wygląda dobrze. Sparuj z drugiego urządzenia albo włącz w WSL sieć w trybie dublowanym (mirrored).",
   "deviceAttentionReason": "Połączono · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Ten Mac} windows{Ten komputer} phone{Ten telefon} tablet{Ten tablet} other{Ten komputer}} też nazywa się {name}. Zmień nazwę, aby je odróżnić."
+  "promptSameName": "{here, select, mac{Ten Mac} windows{Ten komputer} phone{Ten telefon} tablet{Ten tablet} other{Ten komputer}} też nazywa się {name}. Zmień nazwę, aby je odróżnić.",
+  "activityClear": "Wyczyść",
+  "activityUndo": "Cofnij",
+  "activityClearHint": "Usuwa wszystko, co się skończyło. Trwające połączenia i przesyłania zostają.",
+  "settingsActivityShow": "Pokazuj aktywność",
+  "settingsActivityShowBody": "Co ostatnio działo się z Twoimi urządzeniami, pod nimi. Po wyłączeniu widać tylko to, co trwa, na przykład przesyłanie."
 }

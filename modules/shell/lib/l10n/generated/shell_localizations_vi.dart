@@ -379,61 +379,76 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorNetworkOk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này đang có Wi-Fi hoặc cáp mạng',
-      'windows': 'PC này đang có Wi-Fi hoặc cáp mạng',
-      'phone': 'Điện thoại này đang có Wi-Fi',
-      'tablet': 'Máy tính bảng này đang có Wi-Fi',
-      'other': 'Máy tính này đang có Wi-Fi hoặc cáp mạng',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này đang có Wi-Fi hoặc cáp mạng',
+        'windows': 'PC này đang có Wi-Fi hoặc cáp mạng',
+        'phone': 'Điện thoại này đang có Wi-Fi',
+        'tablet': 'Máy tính bảng này đang có Wi-Fi',
+        'other': 'Máy tính này đang có Wi-Fi hoặc cáp mạng',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String doctorNetworkProblem(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 chưa có mạng. Hãy kết nối Wi-Fi hoặc Ethernet.';
   }
 
   @override
   String doctorMobileDataAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 đang dùng dữ liệu di động, mà Ferret cần Wi-Fi để tìm thiết bị của bạn. Hãy vào cùng Wi-Fi với chúng.';
   }
 
   @override
   String doctorMobileData(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 đang dùng dữ liệu di động, mà Ferret cần Wi-Fi để tìm $device. Hãy vào cùng Wi-Fi, hoặc kết nối $device qua VPN của bạn.';
   }
 
   @override
   String doctorMobileDataVpn(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 đang dùng dữ liệu di động. Ferret sẽ thử kết nối $device qua VPN của bạn.';
   }
 
@@ -449,25 +464,31 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorSameNetworkOk(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Lần trước, $device và $_temp0 dùng chung một Wi-Fi';
   }
 
   @override
   String doctorSameNetworkWarning(String device, String address, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Lần cuối, $device ở một mạng khác ($address). Cho $device và $_temp0 dùng chung Wi-Fi.';
   }
 
@@ -494,13 +515,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorAcceptedProblem(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device có phản hồi nhưng không còn nhận ra $_temp0. Có thể thiết bị đã được đặt lại hoặc cài lại. Hãy ghép đôi lại.';
   }
 
@@ -620,10 +644,13 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String settingsStartOnBoot(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng',
-      'other': 'điện thoại',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng',
+        'other': 'điện thoại',
+      },
+    );
     return 'Khởi động cùng $_temp0';
   }
 
@@ -798,11 +825,14 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String thisDeviceShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Các tài khoản khác trên $_temp0 cũng dùng Ferret. Mỗi tài khoản có thiết bị riêng.';
   }
 
@@ -811,11 +841,14 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String thisDeviceOnlyMeHint(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Chỉ mình tôi dùng $_temp0. Nội dung xem trước hiện lại, trừ thiết bị bạn đã tắt, và tên bỏ phần tài khoản. Nếu Ferret thấy một tài khoản khác ở đây, máy lại được tính là dùng chung.';
   }
 
@@ -829,21 +862,27 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String privateCoverDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Đã ẩn trên $_temp0';
   }
 
   @override
   String previewsTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Hiện nội dung xem trước trên $_temp0';
   }
 
@@ -854,11 +893,14 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String previewsSharedDefault(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Mặc định tắt ở đây, vì các tài khoản khác trên $_temp0 cũng dùng Ferret.';
   }
 
@@ -876,10 +918,13 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String deviceIsolatedWifi(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'phone': 'Hãy bật điểm phát sóng của điện thoại này và cho thiết bị kia kết nối vào.',
-      'other': 'Hãy thử điểm phát sóng của điện thoại.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'phone': 'Hãy bật điểm phát sóng của điện thoại này và cho thiết bị kia kết nối vào.',
+        'other': 'Hãy thử điểm phát sóng của điện thoại.',
+      },
+    );
     return 'Wi-Fi này có vẻ tách các thiết bị khỏi nhau. $_temp0';
   }
 
@@ -909,13 +954,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String deviceForgetConfirmBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device và $_temp0 sẽ quên nhau. Bạn có thể ghép đôi lại bất cứ lúc nào.';
   }
 
@@ -924,13 +972,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorNotAnsweringSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Hãy thử:\n1. Trên $device, mở Ferret.\n2. Cho $device và $_temp0 dùng chung Wi-Fi.\n3. Wi-Fi khách và Wi-Fi văn phòng thường tách các thiết bị khỏi nhau. Hãy thử Wi-Fi ở nhà hoặc điểm phát sóng của điện thoại.';
   }
 
@@ -1051,13 +1102,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String groupJoinAskDetail(String asker, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Thiết bị này sẽ được dùng những gì $asker được dùng ở đây. Chọn Để sau nếu không muốn thêm nó vào $_temp0.';
   }
 
@@ -1066,13 +1120,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String groupJoinAddTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Thêm $device vào $_temp0';
   }
 
@@ -1081,25 +1138,31 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String groupJoinNotNowTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Không thêm $device vào $_temp0';
   }
 
   @override
   String groupRemoveAsk(String asker, String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$asker muốn gỡ $device khỏi $_temp0';
   }
 
@@ -1112,13 +1175,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String groupRemoveTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Gỡ $device khỏi $_temp0';
   }
 
@@ -1127,13 +1193,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String groupKeepTooltip(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Giữ $device ghép đôi với $_temp0';
   }
 
@@ -1168,13 +1237,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String deviceForgetHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Chỉ quên trên $_temp0';
   }
 
@@ -1198,13 +1270,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorIsolated(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Wi-Fi này tách các thiết bị khỏi nhau, nên $_temp0 không tới được $device. Wi-Fi quán cà phê, khách sạn và Wi-Fi khách thường như vậy. Hãy cho cả hai dùng Wi-Fi ở nhà hoặc điểm phát sóng của điện thoại.';
   }
 
@@ -1214,37 +1289,46 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorNothingWrong(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Mọi thứ trên $_temp0 đều ổn. Trên $device, hãy mở Ferret.';
   }
 
   @override
   String doctorNetworkIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Đang kiểm tra mạng trên $_temp0.';
   }
 
   @override
   String doctorNetworkAllGood(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Mọi thứ trên $_temp0 đều ổn. Hãy mở Ferret trên thiết bị kia, dùng chung Wi-Fi.';
   }
 
@@ -1302,10 +1386,13 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String settingsLanguageNote(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Menu, biểu tượng trên thanh menu và thông báo sẽ đổi vào lần tới Ferret khởi động.',
-      'other': 'Menu, biểu tượng khay hệ thống và thông báo sẽ đổi vào lần tới Ferret khởi động.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Menu, biểu tượng trên thanh menu và thông báo sẽ đổi vào lần tới Ferret khởi động.',
+        'other': 'Menu, biểu tượng khay hệ thống và thông báo sẽ đổi vào lần tới Ferret khởi động.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1499,13 +1586,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String devicesStaleConfirm(String names, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Gỡ $names khỏi $_temp0?';
   }
 
@@ -1521,25 +1611,31 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String deviceRenameTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Tên trên $_temp0';
   }
 
   @override
   String deviceRenameBody(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Chỉ $_temp0 dùng tên này. $device vẫn giữ tên riêng.';
   }
 
@@ -1659,10 +1755,13 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String footerKeepOpen(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPadOS',
-      'other': 'iOS',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPadOS',
+        'other': 'iOS',
+      },
+    );
     return 'Giữ Ferret mở để đồng bộ. Nếu không, $_temp0 sẽ tạm dừng nó.';
   }
 
@@ -1866,10 +1965,13 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String settingsStartAtLoginBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Ferret mở trên thanh menu, để thiết bị của bạn kết nối sẵn trước khi cần.',
-      'other': 'Ferret khởi động trong khay hệ thống, để các thiết bị kết nối sẵn trước khi bạn cần.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Ferret mở trên thanh menu, để thiết bị của bạn kết nối sẵn trước khi cần.',
+        'other': 'Ferret khởi động trong khay hệ thống, để các thiết bị kết nối sẵn trước khi bạn cần.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1913,13 +2015,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String accessIntro(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device chỉ tiếp cận $_temp0 qua những mục đang bật ở đây, trực tiếp trong mạng của bạn. Tắt mục nào, mục đó dừng ngay trên cả hai thiết bị.';
   }
 
@@ -1992,11 +2097,14 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String menubarTipControlled(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device đang điều khiển $_temp0';
   }
 
@@ -2018,37 +2126,46 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String updateThereBody(String name, String version, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$name đang dùng Ferret cũ ($version) mà $_temp0 không còn kết nối được. Hãy cập nhật từ nơi bạn đã cài, rồi mở lên một lần. Hai thiết bị sẽ tự kết nối lại.';
   }
 
   @override
   String updateHereTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cập nhật Ferret trên $_temp0';
   }
 
   @override
   String updateHereBody(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$name đang dùng Ferret mới hơn mà $_temp0 chưa kết nối được. Hãy cập nhật Ferret ở đây, hai thiết bị sẽ tự kết nối lại.';
   }
 
@@ -2098,25 +2215,31 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String doctorHotspot(String phone, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Không có Wi-Fi chung? Bật điểm phát sóng của $phone rồi kết nối $_temp0 vào đó. Ferret hoạt động qua điểm phát sóng, và dữ liệu giữa các thiết bị của bạn không dùng dữ liệu di động.';
   }
 
   @override
   String doctorHotspotAny(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'thiết bị kia',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'thiết bị kia',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Không có Wi-Fi chung? Bật điểm phát sóng của điện thoại rồi kết nối $_temp0 vào đó. Ferret hoạt động qua điểm phát sóng, và dữ liệu giữa các thiết bị của bạn không dùng dữ liệu di động.';
   }
 
@@ -2141,13 +2264,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String webcamSteps(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '1. Cắm $device vào $_temp0 bằng cáp USB.\n2. Trên $device, vuốt từ trên xuống và nhấn vào thông báo USB.\n3. Chọn Webcam.\n4. Trong ứng dụng gọi video, chọn điện thoại làm camera.';
   }
 
@@ -2241,13 +2367,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String vpnPrivacy(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'máy Mac này',
-      'windows': 'PC này',
-      'phone': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'máy Mac này',
+        'windows': 'PC này',
+        'phone': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Việc này hỏi $device địa chỉ VPN của nó. Địa chỉ của $_temp0 chỉ gửi tới thiết bị đã bật công tắc này cho nó.';
   }
 
@@ -2386,12 +2515,15 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String bootFailedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'linux': 'máy tính này',
-      'other': 'thiết bị này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'linux': 'máy tính này',
+        'other': 'thiết bị này',
+      },
+    );
     return 'Đã có lỗi khi chuẩn bị. Hãy thử lại. Nếu vẫn lỗi, hãy khởi động lại $_temp0.';
   }
 
@@ -2400,13 +2532,16 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String movedTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 giờ là một thiết bị mới';
   }
 
@@ -2438,13 +2573,33 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String promptSameName(String here, String name) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'mac': 'Máy Mac này',
-      'windows': 'PC này',
-      'phone': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'mac': 'Máy Mac này',
+        'windows': 'PC này',
+        'phone': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 cũng tên là $name. Đổi tên để dễ phân biệt.';
   }
+
+  @override
+  String get activityClear => 'Dọn';
+
+  @override
+  String get activityUndo => 'Hoàn tác';
+
+  @override
+  String get activityClearHint =>
+      'Xoá mọi thứ đã xong. Cuộc gọi và lượt gửi đang diễn ra vẫn được giữ lại.';
+
+  @override
+  String get settingsActivityShow => 'Hiện Hoạt động';
+
+  @override
+  String get settingsActivityShowBody =>
+      'Những gì vừa xảy ra với các thiết bị của bạn, ngay bên dưới chúng. Khi tắt, chỉ hiện những gì đang diễn ra, như một lượt gửi.';
 }

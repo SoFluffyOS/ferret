@@ -53,8 +53,9 @@ class ChannelTray implements DesktopTray {
     required List<TrayMenuItem> items,
   }) => _window.setTray(tooltip, items);
 
+  /// None: the runner shows or hides the window itself on a click.
   @override
-  Stream<void> get activations => _window.trayActivations;
+  Stream<void> get activations => const Stream.empty();
 
   @override
   Stream<String> get selections => _window.traySelections;

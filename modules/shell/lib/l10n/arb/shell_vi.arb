@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret đang chạy trong WSL. Mạng của WSL khiến các thiết bị không tìm thấy nhau, dù mọi thứ khác đều ổn. Hãy ghép đôi từ thiết bị kia, hoặc bật mirrored networking trong WSL.",
   "deviceAttentionReason": "Đã kết nối · {feature}: {reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{Máy Mac này} windows{PC này} phone{Điện thoại này} tablet{Máy tính bảng này} other{Máy tính này}} cũng tên là {name}. Đổi tên để dễ phân biệt."
+  "promptSameName": "{here, select, mac{Máy Mac này} windows{PC này} phone{Điện thoại này} tablet{Máy tính bảng này} other{Máy tính này}} cũng tên là {name}. Đổi tên để dễ phân biệt.",
+  "activityClear": "Dọn",
+  "activityUndo": "Hoàn tác",
+  "activityClearHint": "Xoá mọi thứ đã xong. Cuộc gọi và lượt gửi đang diễn ra vẫn được giữ lại.",
+  "settingsActivityShow": "Hiện Hoạt động",
+  "settingsActivityShowBody": "Những gì vừa xảy ra với các thiết bị của bạn, ngay bên dưới chúng. Khi tắt, chỉ hiện những gì đang diễn ra, như một lượt gửi."
 }

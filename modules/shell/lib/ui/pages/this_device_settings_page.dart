@@ -22,6 +22,7 @@ class ThisDeviceSettingsPage extends StatelessWidget {
         ThisDeviceCard(engine: engine),
         BackgroundSettings(settings: engine.settings),
         const DockSettings(),
+        ActivitySettings(settings: engine.settings),
       ],
     );
   }

@@ -537,5 +537,10 @@
   "doctorWsl": "Ferret 在這裡是在 WSL 中執行。即使其他一切看起來都正常，WSL 的網路仍會讓你的裝置彼此找不到。請從你的另一台裝置配對，或在 WSL 中開啟鏡像網路模式。",
   "deviceAttentionReason": "已連線 · {feature}：{reason}",
   "deviceWithKind": "{name} · {kind}",
-  "promptSameName": "{here, select, mac{這台 Mac} windows{這台電腦} phone{這支手機} tablet{這台平板} other{這台電腦}}也叫 {name}。請重新命名來區分它們。"
+  "promptSameName": "{here, select, mac{這台 Mac} windows{這台電腦} phone{這支手機} tablet{這台平板} other{這台電腦}}也叫 {name}。請重新命名來區分它們。",
+  "activityClear": "清除",
+  "activityUndo": "復原",
+  "activityClearHint": "移除所有已結束的項目。進行中的通話和傳輸會保留。",
+  "settingsActivityShow": "顯示活動",
+  "settingsActivityShowBody": "你的裝置最近發生了什麼，顯示在裝置下方。關閉後，只顯示正在進行的項目，例如傳輸。"
 }
