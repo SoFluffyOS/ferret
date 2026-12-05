@@ -67,7 +67,14 @@ class WatchCommand extends Command<int> {
 
     final stopped = Completer<int>();
     final subscription = events.listen(
-      (event) => _print(event, asJson: asJson),
+      (event) {
+        if (event case {'ok': false, 'error': 'locked'}) {
+          _locked(event, asJson: asJson, stopped: stopped);
+          return;
+        }
+
+        _print(event, asJson: asJson);
+      },
       onDone: () {
         if (!stopped.isCompleted) {
           _environment.err.writeln('The Ferret app stopped.');
@@ -84,6 +91,23 @@ class WatchCommand extends Command<int> {
     await stop.cancel();
     await subscription.cancel();
     return code;
+  }
+
+  /// The app is locked behind its PIN: it streams nothing, now or from
+  /// the moment it locked.
+  void _locked(
+    Map<String, Object?> event, {
+    required bool asJson,
+    required Completer<int> stopped,
+  }) {
+    if (asJson) {
+      _environment.out.writeln(jsonEncode(event));
+    }
+
+    _environment.err.writeln(ExitCodes.lockedMessage);
+    if (!stopped.isCompleted) {
+      stopped.complete(ExitCodes.locked);
+    }
   }
 
   void _print(Map<String, Object?> event, {required bool asJson}) {

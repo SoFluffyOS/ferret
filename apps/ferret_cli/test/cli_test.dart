@@ -225,6 +225,40 @@ void main() {
       expect(err.toString(), contains('show notices here'));
     });
 
+    test(
+      'every command exits 77 with one message while the app is locked',
+      () async {
+        final running = AppControl(home.path);
+        await running.listen(
+          (_, _) async => {'ok': false, 'error': 'locked'},
+          watch: (_) => Stream.value({'ok': false, 'error': 'locked'}),
+        );
+        addTearDown(running.dispose);
+
+        for (final command in [
+          ['ring', 'Pixel'],
+          ['clipboard', 'get'],
+          ['open', 'Pixel', 'https://example.com'],
+          ['notify', 'Pixel', 'Hi'],
+          ['lock', 'Pixel'],
+          ['media', 'Pixel'],
+          ['action', 'Family PC'],
+          ['watch'],
+          ['devices'],
+        ]) {
+          err.clear();
+          final exit = await buildRunner(environment).run(command);
+
+          expect(exit, ExitCodes.locked, reason: command.join(' '));
+          expect(
+            err.toString(),
+            contains('Ferret is locked. Unlock it to use ferret-cli.'),
+            reason: command.join(' '),
+          );
+        }
+      },
+    );
+
     test('watch --json prints each event as one line of JSON', () async {
       final running = AppControl(home.path);
       final events = StreamController<Map<String, Object?>>();
