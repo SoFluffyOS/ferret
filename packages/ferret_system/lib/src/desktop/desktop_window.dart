@@ -11,11 +11,12 @@ import 'package:flutter/services.dart';
 /// Runner methods: `window.setHideOnClose {value}`, `window.show`,
 /// `window.hide`, `window.toggle`, `window.quit`, `window.startedHidden`,
 /// `tray.set {tooltip, items}` (Windows), `tray.remove` (Windows).
-/// Runner calls: `window.closedToTray`, `tray.activate`, `tray.select {id}`.
+/// Runner calls: `window.closedToTray`, `tray.select {id}`. Clicking the
+/// tray icon shows or hides the window in the runner itself, so it still
+/// answers while Dart is busy.
 class DesktopWindow {
-  factory DesktopWindow() => _instance ??= DesktopWindow.withChannel(
-    const MethodChannel(channelName),
-  );
+  factory DesktopWindow() =>
+      _instance ??= DesktopWindow.withChannel(const MethodChannel(channelName));
 
   DesktopWindow.withChannel(this._channel) {
     _channel.setMethodCallHandler(_onCall);
@@ -27,14 +28,10 @@ class DesktopWindow {
 
   final MethodChannel _channel;
   final StreamController<void> _closedToTray = .broadcast();
-  final StreamController<void> _trayActivations = .broadcast();
   final StreamController<String> _traySelections = .broadcast();
 
   /// The window was closed and Ferret stayed in the tray.
   Stream<void> get closedToTray => _closedToTray.stream;
-
-  /// The runner's tray icon was clicked (Windows).
-  Stream<void> get trayActivations => _trayActivations.stream;
 
   /// A line of the runner's tray menu was picked, by its id (Windows).
   Stream<String> get traySelections => _traySelections.stream;
@@ -88,8 +85,6 @@ class DesktopWindow {
     switch (call.method) {
       case 'window.closedToTray':
         _closedToTray.add(null);
-      case 'tray.activate':
-        _trayActivations.add(null);
       case 'tray.select':
         if (call.arguments case {'id': final String id}) {
           _traySelections.add(id);

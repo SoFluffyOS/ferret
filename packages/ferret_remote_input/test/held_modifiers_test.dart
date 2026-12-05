@@ -95,10 +95,12 @@ void main() {
     ]);
     await injector.releaseAll();
 
+    // The plugin itself lets go of Control, tagged as a release.
     expect(
       [for (final event in api.events) (event.code, event.pressed)],
-      [(0x11, true), (0x43, true), (0x43, false), (0x11, false)],
+      [(0x11, true), (0x43, true), (0x43, false)],
     );
+    expect(api.releases, 1);
   });
 
   group('Linux commands', () {

@@ -11,6 +11,7 @@ INPUT MouseInput(DWORD flags, LONG dx = 0, LONG dy = 0, DWORD data = 0) {
   input.mi.dy = dy;
   input.mi.mouseData = data;
   input.mi.dwFlags = flags;
+  input.mi.dwExtraInfo = kInjectedInputSignature;
   return input;
 }
 
@@ -26,6 +27,7 @@ INPUT KeyInput(WORD virtual_key, bool pressed) {
   if (!pressed) {
     input.ki.dwFlags |= KEYEVENTF_KEYUP;
   }
+  input.ki.dwExtraInfo = kInjectedInputSignature;
   return input;
 }
 
@@ -38,6 +40,7 @@ INPUT UnicodeInput(wchar_t unit, bool pressed) {
   if (!pressed) {
     input.ki.dwFlags |= KEYEVENTF_KEYUP;
   }
+  input.ki.dwExtraInfo = kInjectedInputSignature;
   return input;
 }
 
@@ -132,6 +135,13 @@ std::vector<INPUT> InputBuilder::ReleaseAll() {
   }
   held_buttons_.clear();
   held_keys_.clear();
+  for (INPUT& input : inputs) {
+    if (input.type == INPUT_MOUSE) {
+      input.mi.dwExtraInfo = kInjectedReleaseSignature;
+    } else if (input.type == INPUT_KEYBOARD) {
+      input.ki.dwExtraInfo = kInjectedReleaseSignature;
+    }
+  }
   return inputs;
 }
 
