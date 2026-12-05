@@ -65,6 +65,15 @@ class ClipboardFeature extends Feature {
   /// Fingerprint of what this device's clipboard holds as far as Ferret
   /// knows: the last clip read here or written here. Drops echoes.
   String? _currentHash;
+
+  /// Whether received clips wait instead of going on this clipboard, such
+  /// as while Ferret is locked behind its PIN: someone at the screen
+  /// could paste them. They are noted in the history meanwhile, and
+  /// [releaseHeld] puts the newest on the clipboard.
+  bool Function() holdsReceived = _never;
+  ({ClipboardContent content, String hash, String entryId, DateTime at})? _held;
+
+  static bool _never() => false;
   bool _reading = false;
   bool _readAgain = false;
 
@@ -663,16 +672,55 @@ class ClipboardFeature extends Feature {
       return;
     }
 
-    try {
-      await _clipboard?.write(content);
-    } on Object catch (error) {
-      printWarning('Could not put a received clip on the clipboard', error);
+    if (holdsReceived()) {
+      _held = (content: content, hash: hash, entryId: entry.id, at: entry.at);
+      _record(entry);
+      return;
+    }
+
+    if (!await _write(content, hash)) {
       _record(entry.copyWith(skip: .writeFailed));
       return;
     }
 
-    _currentHash = hash;
     _record(entry.copyWith(onClipboard: true));
+  }
+
+  /// Puts the newest clip that arrived while [holdsReceived] on the
+  /// clipboard, unless it expired meanwhile or something newer was copied.
+  Future<void> releaseHeld() async {
+    final held = _held;
+    _held = null;
+    if (held == null) {
+      return;
+    }
+
+    if (_clock().difference(held.at) > settings.expiry) {
+      return;
+    }
+
+    if (!await _write(held.content, held.hash)) {
+      return;
+    }
+
+    if (_history.update(
+      held.entryId,
+      (entry) => entry.copyWith(onClipboard: true),
+    )) {
+      _changes.add(null);
+    }
+  }
+
+  Future<bool> _write(ClipboardContent content, String hash) async {
+    try {
+      await _clipboard?.write(content);
+    } on Object catch (error) {
+      printWarning('Could not put a received clip on the clipboard', error);
+      return false;
+    }
+
+    _currentHash = hash;
+    return true;
   }
 
   ClipSkip _skipFor(ClipboardContent content) {

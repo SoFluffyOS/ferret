@@ -54,6 +54,12 @@ class ShelfFeatureUi extends FeatureUi {
   @override
   bool hasHomeCard(FeatureContext feature) => false;
 
+  /// Empties the shelf, with its kept copies.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    await feature.store?.clear();
+  }
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     final engine = context.engine;

@@ -82,4 +82,41 @@ void main() {
     expect(find.text('Ferret is locked'), findsNothing);
     expect(find.text('Mom: Dinner at 7?'), findsOneWidget);
   });
+
+  testWidgets('offers Forgot PIN?', (tester) async {
+    await show(tester);
+
+    expect(find.text('Forgot PIN?'), findsOneWidget);
+  });
+
+  testWidgets('a lock whose PIN is gone says so and opens to no PIN', (
+    tester,
+  ) async {
+    final secrets = MemorySecretStore();
+    final settings = MemorySettingsStore();
+    final broken = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await tester.runAsync(() async {
+      await broken.load();
+      await broken.setPin('1234');
+      await secrets.delete(AppLock.pinKey);
+      await broken.load();
+    });
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: broken,
+        child: testApp(const AppLockFrame(child: SizedBox())),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining("PIN can't be read"), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), '1234');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(broken.isLocked, isTrue);
+  });
 }

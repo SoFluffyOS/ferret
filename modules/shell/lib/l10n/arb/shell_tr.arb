@@ -569,5 +569,12 @@
   "pinNewTitle": "Yeni bir PIN seç",
   "pinOffTitle": "Kilidi kapatmak için PIN’ini gir",
   "pinNext": "İleri",
-  "pinSave": "Kaydet"
+  "pinSave": "Kaydet",
+  "lockForgot": "PIN’ini mi unuttun?",
+  "lockBroken": "Ferret’in PIN’i okunamıyor. Baştan başlamak için “PIN’ini mi unuttun?” seçeneğini kullan.",
+  "forgotTitle": "Tüm cihazların eşleştirmesini kaldır ve baştan başla",
+  "forgotBody": "PIN olmadan yeniden girmenin tek yolu baştan başlamak. Ferret tüm cihazların eşleştirmesini kaldırır ve {here, select, android{bu telefondaki} iOS{bu cihazdaki} macOS{bu Mac’teki} windows{bu bilgisayardaki} other{bu bilgisayardaki}} mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı temizler. Adı ve ayarları kalır. Ardından cihazlarını yeniden eşleştir.",
+  "forgotAction": "Baştan başla",
+  "forgotConfirmTitle": "Tüm cihazların eşleştirmesi kaldırılsın mı?",
+  "forgotConfirmBody": "Tüm cihazların eşleştirmesi kaldırılır ve buraya gönderdikleri silinir. Bu işlem geri alınamaz."
 }

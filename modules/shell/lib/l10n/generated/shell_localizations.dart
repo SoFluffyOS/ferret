@@ -3542,6 +3542,48 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get pinSave;
+
+  /// Link under Unlock on the lock screen that leads to the way back in without the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get lockForgot;
+
+  /// On the lock screen when the lock is on but the stored PIN is missing or damaged, so no PIN can open Ferret
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret\'s PIN can\'t be read. Use Forgot PIN? to start over.'**
+  String get lockBroken;
+
+  /// Title of the page behind Forgot PIN? on the lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Forget all devices and start over'**
+  String get forgotTitle;
+
+  /// Explains what starting over does; here is the platform name
+  ///
+  /// In en, this message translates to:
+  /// **'Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.'**
+  String forgotBody(String here);
+
+  /// Button that forgets every paired device, clears private history and removes the PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get forgotAction;
+
+  /// Title of the dialog that confirms starting over
+  ///
+  /// In en, this message translates to:
+  /// **'Forget all devices?'**
+  String get forgotConfirmTitle;
+
+  /// Body of the dialog that confirms starting over
+  ///
+  /// In en, this message translates to:
+  /// **'Every device is unpaired and what they sent here is cleared. This can\'t be undone.'**
+  String get forgotConfirmBody;
 }
 
 class _ShellLocalizationsDelegate

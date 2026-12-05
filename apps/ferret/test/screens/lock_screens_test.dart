@@ -1,6 +1,6 @@
 // The Ferret PIN: the lock screen every view shows while Ferret is locked
-// (after a wrong PIN, and while too many tries make it wait), and the
-// settings card. Renders into temp/screens as `lock_<name>_*.png`. Run
+// (after a wrong PIN, and while too many tries make it wait), the way
+// back in behind Forgot PIN?, and the settings card. Renders into temp/screens as `lock_<name>_*.png`. Run
 // from apps/ferret:
 //
 //   flutter test test/screens/lock_screens_test.dart
@@ -49,6 +49,11 @@ final Map<String, _Script> _screens = {
     await rig.settle(tester);
     await _wrongPin(tester, AppLock.freeTries);
     await rig.settle(tester);
+  },
+  'forgot': (tester, rig, lock) async {
+    lock.lock();
+    await rig.settle(tester);
+    await rig.tapText(tester, 'Forgot PIN?');
   },
   'settings': (tester, rig, lock) async {
     await rig.open(tester, const ThisDeviceSettingsPage());

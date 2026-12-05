@@ -16,6 +16,10 @@ import 'package:shell/view_models/view_models.dart';
 /// The window's keyboard shortcuts and, on a Mac, its menu bar. Both run
 /// the same commands as the buttons, so everything a button does has a key
 /// and a menu entry.
+///
+/// While Ferret is locked the Mac keeps its menu bar and keys even though
+/// the window shows only the lock screen, so then the menu has only About,
+/// Unlock Ferret, Hide, Quit and the Window menu, and no command runs.
 class WindowMenuFrame extends StatelessWidget {
   const WindowMenuFrame({super.key, required this.child});
 
@@ -31,6 +35,9 @@ class WindowMenuFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLocked = context.select<AppLock?, bool>(
+      (lock) => lock?.isLocked ?? false,
+    );
     final nav = context.read<WindowNavViewModel>();
     final selection = context.select<WindowNavViewModel, WindowDestination?>(
       (viewModel) => viewModel.selection,
@@ -78,41 +85,43 @@ class WindowMenuFrame extends StatelessWidget {
       null => const <(String, String)>[],
     };
     final commands = <WindowCommand, VoidCallback?>{
-      .addDevice: () =>
-          nav.show(const PairPage(), title: context.shellL10n.pairTitle),
-      .sendFiles: _actionAt(context, scope, device, _sendFilesOrder),
-      .sendClipboard: _actionAt(context, scope, device, _sendClipboardOrder),
-      .takePhoto: photo?.$2,
-      .openSettings: () => nav.select(const SettingsDestination()),
-      .openActivity: () => nav.select(const ActivityDestination()),
-      .toggleSidebar: nav.toggleSidebar,
-      .toggleActivityPane: nav.toggleActivityPane,
-      .nextDevice: () => nav.selectDeviceBy(1),
-      .previousDevice: () => nav.selectDeviceBy(-1),
-      .back: () => unawaited(nav.navigatorKey.currentState?.maybePop()),
-      .fixConnection: switch (device) {
-        final DeviceStatus device => () => nav.show(
-          DoctorPage(deviceId: device.device.id),
+      if (!isLocked) ...{
+        .addDevice: () =>
+            nav.show(const PairPage(), title: context.shellL10n.pairTitle),
+        .sendFiles: _actionAt(context, scope, device, _sendFilesOrder),
+        .sendClipboard: _actionAt(context, scope, device, _sendClipboardOrder),
+        .takePhoto: photo?.$2,
+        .openSettings: () => nav.select(const SettingsDestination()),
+        .openActivity: () => nav.select(const ActivityDestination()),
+        .toggleSidebar: nav.toggleSidebar,
+        .toggleActivityPane: nav.toggleActivityPane,
+        .nextDevice: () => nav.selectDeviceBy(1),
+        .previousDevice: () => nav.selectDeviceBy(-1),
+        .back: () => unawaited(nav.navigatorKey.currentState?.maybePop()),
+        .fixConnection: switch (device) {
+          final DeviceStatus device => () => nav.show(
+            DoctorPage(deviceId: device.device.id),
+          ),
+          null => null,
+        },
+        .showShortcuts: () => nav.show(
+          const KeyboardShortcutsPage(),
+          title: context.shellL10n.shortcutsTitle,
         ),
-        null => null,
-      },
-      .showShortcuts: () => nav.show(
-        const KeyboardShortcutsPage(),
-        title: context.shellL10n.shortcutsTitle,
-      ),
-      // An iPad's window has no sponsor link (App Store 3.1.1) and no
-      // Quit: iOS apps don't quit themselves.
-      .sponsor: switch (Sponsor.isOffered) {
-        true => () => unawaited(Sponsor.open()),
-        false => null,
-      },
-      .quit: switch (defaultTargetPlatform) {
-        .iOS => null,
-        _ => () => unawaited(context.read<AppQuit>().quit()),
+        // An iPad's window has no sponsor link (App Store 3.1.1) and no
+        // Quit: iOS apps don't quit themselves.
+        .sponsor: switch (Sponsor.isOffered) {
+          true => () => unawaited(Sponsor.open()),
+          false => null,
+        },
+        .quit: switch (defaultTargetPlatform) {
+          .iOS => null,
+          _ => () => unawaited(context.read<AppQuit>().quit()),
+        },
       },
     };
     void selectSection(int index) {
-      if (sectionsDevice == null || index >= sections.length) {
+      if (isLocked || sectionsDevice == null || index >= sections.length) {
         return;
       }
 
@@ -142,7 +151,7 @@ class WindowMenuFrame extends StatelessWidget {
             value: WindowCommands(
               commands,
               labels: {
-                if (photo case (final name, _))
+                if ((isLocked, photo) case (false, (final name, _)))
                   WindowCommand.takePhoto: context.shellL10n.menuTakePhotoWith(
                     name,
                   ),
@@ -159,26 +168,80 @@ class WindowMenuFrame extends StatelessWidget {
 
     return _MenuKeeper(
       child: PlatformMenuBar(
-        menus: _menus(
-          context,
-          commands: commands,
-          sections: sections,
-          onSection: selectSection,
-          isSidebarHidden: isSidebarHidden,
-          isActivityPaneHidden: isActivityPaneHidden,
-          onCheckNetwork: () => nav.show(
-            const DoctorPage(),
-            title: context.shellL10n.doctorTitle,
+        menus: switch (isLocked) {
+          true => lockedMenus(
+            context.shellL10n,
+            onUnlock: switch (context.read<AppViews?>()) {
+              final AppViews views => () => unawaited(views.reveal()),
+              null => null,
+            },
           ),
-          takePhotoLabel: switch (photo) {
-            (final name, _) => context.shellL10n.menuTakePhotoWith(name),
-            null => context.shellL10n.menuTakePhoto,
-          },
-        ),
+          false => _menus(
+            context,
+            commands: commands,
+            sections: sections,
+            onSection: selectSection,
+            isSidebarHidden: isSidebarHidden,
+            isActivityPaneHidden: isActivityPaneHidden,
+            onCheckNetwork: () => nav.show(
+              const DoctorPage(),
+              title: context.shellL10n.doctorTitle,
+            ),
+            takePhotoLabel: switch (photo) {
+              (final name, _) => context.shellL10n.menuTakePhotoWith(name),
+              null => context.shellL10n.menuTakePhoto,
+            },
+          ),
+        },
         child: keyed,
       ),
     );
   }
+
+  /// The Mac's menu bar while Ferret is locked.
+  @visibleForTesting
+  static List<PlatformMenuItem> lockedMenus(
+    ShellLocalizations l10n, {
+    VoidCallback? onUnlock,
+  }) => [
+    PlatformMenu(
+      label: l10n.appName,
+      menus: [
+        const PlatformMenuItemGroup(
+          members: [PlatformProvidedMenuItem(type: .about)],
+        ),
+        PlatformMenuItemGroup(
+          members: [
+            PlatformMenuItem(label: l10n.menuUnlock, onSelected: onUnlock),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [
+            PlatformProvidedMenuItem(type: .hide),
+            PlatformProvidedMenuItem(type: .hideOtherApplications),
+            PlatformProvidedMenuItem(type: .showAllApplications),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [PlatformProvidedMenuItem(type: .quit)],
+        ),
+      ],
+    ),
+    PlatformMenu(
+      label: l10n.menuWindow,
+      menus: const [
+        PlatformMenuItemGroup(
+          members: [
+            PlatformProvidedMenuItem(type: .minimizeWindow),
+            PlatformProvidedMenuItem(type: .zoomWindow),
+          ],
+        ),
+        PlatformMenuItemGroup(
+          members: [PlatformProvidedMenuItem(type: .arrangeWindowsInFront)],
+        ),
+      ],
+    ),
+  ];
 
   /// The device's action features placed at [order], while it is connected.
   VoidCallback? _actionAt(

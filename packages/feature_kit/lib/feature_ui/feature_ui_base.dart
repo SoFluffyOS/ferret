@@ -33,6 +33,12 @@ abstract class FeatureUi {
   /// or start a platform listener.
   Future<void> onAppStarted(FeatureContext context) async {}
 
+  /// Clears what this feature keeps on this device from the owner's other
+  /// devices, such as saved texts, mirrored notifications or the
+  /// clipboard's history, when someone who forgot the Ferret PIN starts
+  /// over. Settings stay.
+  Future<void> forgetPrivateHistory(FeatureContext context) async {}
+
   /// The feature's name as people see it, such as "Clipboard".
   String title(BuildContext context);
 

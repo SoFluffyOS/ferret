@@ -816,4 +816,24 @@ class DropLocalizationsKo extends DropLocalizations {
     );
     return '보내는 동안 $_temp0에서 Ferret을 열어 두세요.';
   }
+
+  @override
+  String get heldTitle => 'Ferret이 잠겨 있는 동안 들어온 항목을 보낼까요?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ferret이 잠겨 있는 동안 $count개 항목이 공유됐어요.',
+      one: 'Ferret이 잠겨 있는 동안 1개 항목이 공유됐어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => '보내기';
+
+  @override
+  String get heldDiscard => '버리기';
 }

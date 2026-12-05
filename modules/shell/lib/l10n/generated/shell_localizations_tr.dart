@@ -2736,4 +2736,41 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get pinSave => 'Kaydet';
+
+  @override
+  String get lockForgot => 'PIN’ini mi unuttun?';
+
+  @override
+  String get lockBroken =>
+      'Ferret’in PIN’i okunamıyor. Baştan başlamak için “PIN’ini mi unuttun?” seçeneğini kullan.';
+
+  @override
+  String get forgotTitle =>
+      'Tüm cihazların eşleştirmesini kaldır ve baştan başla';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'bu telefondaki',
+        'iOS': 'bu cihazdaki',
+        'macOS': 'bu Mac’teki',
+        'windows': 'bu bilgisayardaki',
+        'other': 'bu bilgisayardaki',
+      },
+    );
+    return 'PIN olmadan yeniden girmenin tek yolu baştan başlamak. Ferret tüm cihazların eşleştirmesini kaldırır ve $_temp0 mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı temizler. Adı ve ayarları kalır. Ardından cihazlarını yeniden eşleştir.';
+  }
+
+  @override
+  String get forgotAction => 'Baştan başla';
+
+  @override
+  String get forgotConfirmTitle =>
+      'Tüm cihazların eşleştirmesi kaldırılsın mı?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Tüm cihazların eşleştirmesi kaldırılır ve buraya gönderdikleri silinir. Bu işlem geri alınamaz.';
 }

@@ -569,5 +569,12 @@
   "pinNewTitle": "Escolha um novo PIN",
   "pinOffTitle": "Digite seu PIN para desativar o bloqueio",
   "pinNext": "Próximo",
-  "pinSave": "Salvar"
+  "pinSave": "Salvar",
+  "lockForgot": "Esqueceu o PIN?",
+  "lockBroken": "Não é possível ler o PIN do Ferret. Use “Esqueceu o PIN?” para começar do zero.",
+  "forgotTitle": "Esquecer todos os dispositivos e começar do zero",
+  "forgotBody": "Sem o PIN, o único jeito de voltar é começar do zero. O Ferret esquece todos os dispositivos e apaga as mensagens, as notificações, o histórico da área de transferência, a Atividade e a área temporária {here, select, android{deste celular} iOS{deste dispositivo} macOS{deste Mac} windows{deste PC} other{deste computador}}. O nome e as configurações continuam. Depois, pareie seus dispositivos de novo.",
+  "forgotAction": "Começar do zero",
+  "forgotConfirmTitle": "Esquecer todos os dispositivos?",
+  "forgotConfirmBody": "Todos os dispositivos são esquecidos e o que eles enviaram para cá é apagado. Não é possível desfazer."
 }

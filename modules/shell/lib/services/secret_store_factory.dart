@@ -35,6 +35,18 @@ Future<SecretStore> createSecretStore(FerretPaths paths) async {
   );
 }
 
+/// Where the Ferret PIN's record lives: the login keychain on a Mac, kept
+/// out of the secrets file like the device key (except in a debug build,
+/// whose changing signature the keychain would ask about each time);
+/// [secrets] elsewhere.
+SecretStore lockSecretStore(SecretStore secrets) {
+  if (!Platform.isMacOS || kDebugMode) {
+    return secrets;
+  }
+
+  return const MacKeychainStore();
+}
+
 /// A [SecretStore] in the Android Keystore or the iOS Keychain.
 ///
 /// On iPhone and iPad the items stay on this device: an iCloud or computer

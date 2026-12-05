@@ -2794,4 +2794,39 @@ class ShellLocalizationsPl extends ShellLocalizations {
 
   @override
   String get pinSave => 'Zapisz';
+
+  @override
+  String get lockForgot => 'Nie pamiętasz kodu PIN?';
+
+  @override
+  String get lockBroken =>
+      'Nie można odczytać kodu PIN Ferret. Użyj opcji „Nie pamiętasz kodu PIN?”, aby zacząć od nowa.';
+
+  @override
+  String get forgotTitle => 'Zapomnij wszystkie urządzenia i zacznij od nowa';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'tym telefonie',
+        'iOS': 'tym urządzeniu',
+        'macOS': 'tym Macu',
+        'windows': 'tym komputerze',
+        'other': 'tym komputerze',
+      },
+    );
+    return 'Bez kodu PIN jedynym sposobem, by wrócić, jest zacząć od nowa. Ferret zapomina wszystkie urządzenia i czyści wiadomości SMS, powiadomienia, historię schowka, Aktywność i półkę na $_temp0. Nazwa i ustawienia zostają. Potem sparuj swoje urządzenia ponownie.';
+  }
+
+  @override
+  String get forgotAction => 'Zacznij od nowa';
+
+  @override
+  String get forgotConfirmTitle => 'Zapomnieć wszystkie urządzenia?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Wszystkie urządzenia zostaną zapomniane, a to, co tu wysłały, zostanie wyczyszczone. Tego nie można cofnąć.';
 }

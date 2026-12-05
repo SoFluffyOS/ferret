@@ -2721,4 +2721,39 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get pinSave => 'Lưu';
+
+  @override
+  String get lockForgot => 'Quên mã PIN?';
+
+  @override
+  String get lockBroken =>
+      'Không đọc được mã PIN của Ferret. Hãy dùng “Quên mã PIN?” để bắt đầu lại.';
+
+  @override
+  String get forgotTitle => 'Quên mọi thiết bị và bắt đầu lại';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'điện thoại này',
+        'iOS': 'thiết bị này',
+        'macOS': 'máy Mac này',
+        'windows': 'PC này',
+        'other': 'máy tính này',
+      },
+    );
+    return 'Không có mã PIN, cách duy nhất để vào lại là bắt đầu lại. Ferret quên mọi thiết bị đã ghép đôi và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm trên $_temp0. Tên và cài đặt vẫn giữ nguyên. Sau đó, hãy ghép đôi lại các thiết bị của bạn.';
+  }
+
+  @override
+  String get forgotAction => 'Bắt đầu lại';
+
+  @override
+  String get forgotConfirmTitle => 'Quên mọi thiết bị?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Mọi thiết bị sẽ bị hủy ghép đôi và những gì chúng đã gửi đến đây sẽ bị xóa. Không thể hoàn tác.';
 }

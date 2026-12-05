@@ -569,5 +569,12 @@
   "pinNewTitle": "Scegli un nuovo PIN",
   "pinOffTitle": "Inserisci il PIN per disattivare il blocco",
   "pinNext": "Avanti",
-  "pinSave": "Salva"
+  "pinSave": "Salva",
+  "lockForgot": "PIN dimenticato?",
+  "lockBroken": "Impossibile leggere il PIN di Ferret. Usa «PIN dimenticato?» per ricominciare da capo.",
+  "forgotTitle": "Dissocia tutti i dispositivi e ricomincia da capo",
+  "forgotBody": "Senza il PIN, l’unico modo per rientrare è ricominciare da capo. Ferret dissocia tutti i dispositivi e cancella messaggi, notifiche, cronologia degli appunti, Attività e area temporanea {here, select, android{su questo telefono} iOS{su questo dispositivo} macOS{su questo Mac} windows{su questo PC} other{su questo computer}}. Nome e impostazioni restano. Poi accoppia di nuovo i tuoi dispositivi.",
+  "forgotAction": "Ricomincia",
+  "forgotConfirmTitle": "Dissociare tutti i dispositivi?",
+  "forgotConfirmBody": "Tutti i dispositivi vengono dissociati e ciò che hanno inviato qui viene cancellato. Non si può annullare."
 }

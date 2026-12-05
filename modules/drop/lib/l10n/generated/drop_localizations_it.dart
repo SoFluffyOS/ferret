@@ -828,4 +828,26 @@ class DropLocalizationsIt extends DropLocalizations {
     );
     return 'Tieni Ferret aperto su $_temp0 mentre inviano.';
   }
+
+  @override
+  String get heldTitle =>
+      'Inviare ciò che è arrivato mentre Ferret era bloccato?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count elementi sono stati condivisi con Ferret mentre era bloccato.',
+      one: '1 elemento è stato condiviso con Ferret mentre era bloccato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Invia';
+
+  @override
+  String get heldDiscard => 'Scarta';
 }

@@ -2722,4 +2722,39 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get pinSave => 'บันทึก';
+
+  @override
+  String get lockForgot => 'ลืม PIN';
+
+  @override
+  String get lockBroken =>
+      'อ่าน PIN ของ Ferret ไม่ได้ ใช้ “ลืม PIN” เพื่อเริ่มต้นใหม่';
+
+  @override
+  String get forgotTitle => 'เลิกจับคู่อุปกรณ์ทั้งหมดและเริ่มต้นใหม่';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'โทรศัพท์เครื่องนี้',
+        'iOS': 'อุปกรณ์เครื่องนี้',
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
+    return 'หากไม่มี PIN วิธีเดียวที่จะกลับเข้าไปได้คือเริ่มต้นใหม่ Ferret จะเลิกจับคู่อุปกรณ์ทั้งหมด และล้างข้อความ การแจ้งเตือน ประวัติคลิปบอร์ด กิจกรรม และที่พักไฟล์บน$_temp0 ชื่อและการตั้งค่าจะยังอยู่ จากนั้นจับคู่อุปกรณ์ของคุณใหม่อีกครั้ง';
+  }
+
+  @override
+  String get forgotAction => 'เริ่มต้นใหม่';
+
+  @override
+  String get forgotConfirmTitle => 'เลิกจับคู่อุปกรณ์ทั้งหมดไหม';
+
+  @override
+  String get forgotConfirmBody =>
+      'อุปกรณ์ทั้งหมดจะถูกเลิกจับคู่ และสิ่งที่ส่งมาที่นี่จะถูกล้าง ย้อนกลับไม่ได้';
 }

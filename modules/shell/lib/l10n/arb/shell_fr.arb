@@ -569,5 +569,12 @@
   "pinNewTitle": "Choisissez un nouveau code PIN",
   "pinOffTitle": "Saisissez votre code PIN pour désactiver le verrouillage",
   "pinNext": "Suivant",
-  "pinSave": "Enregistrer"
+  "pinSave": "Enregistrer",
+  "lockForgot": "Code PIN oublié ?",
+  "lockBroken": "Le code PIN de Ferret est illisible. Utilisez « Code PIN oublié ? » pour repartir de zéro.",
+  "forgotTitle": "Oublier tous les appareils et repartir de zéro",
+  "forgotBody": "Sans le code PIN, la seule façon de revenir est de repartir de zéro. Ferret oublie tous les appareils associés et efface les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt {here, select, android{de ce téléphone} iOS{de cet appareil} macOS{de ce Mac} windows{de cet ordinateur} other{de cet ordinateur}}. Son nom et ses réglages sont conservés. Associez ensuite à nouveau vos appareils.",
+  "forgotAction": "Repartir de zéro",
+  "forgotConfirmTitle": "Oublier tous les appareils ?",
+  "forgotConfirmBody": "Tous les appareils sont dissociés et ce qu’ils ont envoyé ici est effacé. Cette action est irréversible."
 }

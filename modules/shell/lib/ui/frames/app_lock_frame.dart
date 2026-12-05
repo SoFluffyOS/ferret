@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:shell/app/shell_scope.dart';
 import 'package:shell/services/services.dart';
+import 'package:shell/ui/pages/forgot_pin_page.dart';
 import 'package:shell/ui/pages/lock_screen_page.dart';
 
 /// One of Ferret's views while it may be locked: [child] as usual, or,
@@ -35,17 +40,36 @@ class AppLockFrame extends StatelessWidget {
             ),
           ),
         ),
-        // The view's own overlay sits under the navigator, out of reach
-        // here, and the PIN field needs one for its cursor and selection.
+        // The view's own navigator sits under this, out of reach, and the
+        // PIN field and the way back in need one of their own.
         if ((isLocked, lock) case (true, final lock?))
-          Overlay(
-            initialEntries: [
-              OverlayEntry(
-                builder: (_) => LockScreenPage(lock: lock, compact: compact),
+          Navigator(
+            onGenerateRoute: (_) => PageRouteBuilder<void>(
+              pageBuilder: (context, _, _) => LockScreenPage(
+                lock: lock,
+                compact: compact,
+                onForgot: switch (compact) {
+                  true => null,
+                  false => () => _forgot(context, lock),
+                },
               ),
-            ],
+            ),
           ),
       ],
+    );
+  }
+
+  void _forgot(BuildContext context, AppLock lock) {
+    final scope = ShellScope.read(context);
+    final startOver = StartOver(
+      lock: lock,
+      features: scope.features,
+      featureContext: scope.featureContext,
+    );
+    unawaited(
+      Navigator.of(context).push(
+        ferretRoute<void>(ForgotPinPage(onStartOver: startOver.run)),
+      ),
     );
   }
 }

@@ -828,4 +828,24 @@ class DropLocalizationsId extends DropLocalizations {
     );
     return 'Biarkan Ferret terbuka di $_temp0 selama mereka mengirim.';
   }
+
+  @override
+  String get heldTitle => 'Kirim yang masuk saat Ferret terkunci?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item dibagikan ke Ferret saat terkunci.',
+      one: '1 item dibagikan ke Ferret saat terkunci.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Kirim';
+
+  @override
+  String get heldDiscard => 'Buang';
 }

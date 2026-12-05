@@ -21,3 +21,9 @@ final class UnlockWaiting extends UnlockResult {
 
   final DateTime until;
 }
+
+/// The PIN can't be checked: Ferret's lock is on, but what it keeps of the
+/// PIN is gone or unreadable. Only starting over opens Ferret.
+final class UnlockUnavailable extends UnlockResult {
+  const UnlockUnavailable();
+}

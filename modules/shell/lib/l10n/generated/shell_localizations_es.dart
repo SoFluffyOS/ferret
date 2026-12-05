@@ -2739,4 +2739,39 @@ class ShellLocalizationsEs extends ShellLocalizations {
 
   @override
   String get pinSave => 'Guardar';
+
+  @override
+  String get lockForgot => '¿Olvidaste el PIN?';
+
+  @override
+  String get lockBroken =>
+      'No se puede leer el PIN de Ferret. Usa “¿Olvidaste el PIN?” para empezar de nuevo.';
+
+  @override
+  String get forgotTitle => 'Olvidar todos los dispositivos y empezar de nuevo';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'este teléfono',
+        'iOS': 'este dispositivo',
+        'macOS': 'este Mac',
+        'windows': 'este PC',
+        'other': 'este equipo',
+      },
+    );
+    return 'Sin el PIN, la única forma de volver a entrar es empezar de nuevo. Ferret desvincula todos los dispositivos y borra los mensajes, las notificaciones, el historial del portapapeles, la Actividad y la bandeja de $_temp0. Su nombre y sus ajustes se mantienen. Después, vuelve a vincular tus dispositivos.';
+  }
+
+  @override
+  String get forgotAction => 'Empezar de nuevo';
+
+  @override
+  String get forgotConfirmTitle => '¿Olvidar todos los dispositivos?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Se desvinculan todos los dispositivos y se borra lo que enviaron aquí. No se puede deshacer.';
 }

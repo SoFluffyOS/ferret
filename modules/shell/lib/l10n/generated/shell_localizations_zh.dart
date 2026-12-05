@@ -2662,6 +2662,39 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get pinSave => '保存';
+
+  @override
+  String get lockForgot => '忘记 PIN 码？';
+
+  @override
+  String get lockBroken => '无法读取 Ferret 的 PIN 码。使用“忘记 PIN 码？”重新开始。';
+
+  @override
+  String get forgotTitle => '忘记所有设备并重新开始';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '这部手机',
+        'iOS': '这台设备',
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
+    return '没有 PIN 码，唯一的办法就是重新开始。Ferret 会取消与所有设备的配对，并清除$_temp0上的短信、通知、剪贴板历史、活动和暂存区。它的名称和设置会保留。之后再重新配对你的设备。';
+  }
+
+  @override
+  String get forgotAction => '重新开始';
+
+  @override
+  String get forgotConfirmTitle => '忘记所有设备？';
+
+  @override
+  String get forgotConfirmBody => '所有设备都会被取消配对，它们发到这里的内容也会被清除。此操作无法撤销。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5325,4 +5358,37 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get pinSave => '儲存';
+
+  @override
+  String get lockForgot => '忘記 PIN 碼？';
+
+  @override
+  String get lockBroken => '無法讀取 Ferret 的 PIN 碼。使用「忘記 PIN 碼？」重新開始。';
+
+  @override
+  String get forgotTitle => '移除所有裝置並重新開始';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '這支手機',
+        'iOS': '這台裝置',
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
+    return '沒有 PIN 碼，唯一的辦法就是重新開始。Ferret 會移除所有配對的裝置，並清除$_temp0上的簡訊、通知、剪貼簿記錄、活動和暫存區。名稱和設定會保留。之後再重新配對你的裝置。';
+  }
+
+  @override
+  String get forgotAction => '重新開始';
+
+  @override
+  String get forgotConfirmTitle => '要移除所有裝置嗎？';
+
+  @override
+  String get forgotConfirmBody => '所有裝置都會取消配對，它們傳到這裡的內容也會清除。這個動作無法復原。';
 }

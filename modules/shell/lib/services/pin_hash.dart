@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-/// What the secret store keeps of the Ferret PIN: never the PIN itself,
-/// only PBKDF2-HMAC-SHA256 of it with [salt] in [iterations] rounds.
+/// The Ferret PIN as a `PinRecord` keeps it: never the PIN itself, only
+/// PBKDF2-HMAC-SHA256 of it with [salt] in [iterations] rounds.
 class PinHash {
   const PinHash({
     required this.salt,
@@ -13,14 +13,10 @@ class PinHash {
   final int iterations;
   final List<int> hash;
 
-  /// The stored form, or null when [stored] isn't one.
-  static PinHash? decode(String? stored) {
-    if (stored == null) {
-      return null;
-    }
-
+  /// The hash in [json], or null when it holds none.
+  static PinHash? fromJson(Object? json) {
     try {
-      if (jsonDecode(stored)
+      if (json
           case {
             'salt': final String salt,
             'iterations': final int iterations,
@@ -40,9 +36,9 @@ class PinHash {
     return null;
   }
 
-  String encode() => jsonEncode({
+  Map<String, Object?> toJson() => {
     'salt': base64Encode(salt),
     'iterations': iterations,
     'hash': base64Encode(hash),
-  });
+  };
 }

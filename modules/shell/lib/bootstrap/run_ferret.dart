@@ -100,8 +100,13 @@ Future<FerretApp> _startApp({
   LanguagePreference.load(settings);
   final secrets = await createSecretStore(paths);
   final isHandheld = Platform.isAndroid || Platform.isIOS;
+  final lockSecrets = lockSecretStore(secrets);
   final appLock = AppLock(
-    secrets: secrets,
+    secrets: lockSecrets,
+    markerSecrets: switch (identical(lockSecrets, secrets)) {
+      true => null,
+      false => secrets,
+    },
     settings: settings,
     defaultHiddenMinutes: switch (isHandheld) {
       true => 5,
@@ -232,7 +237,14 @@ Future<FerretApp> _startApp({
 
   await views.start();
   await featureWindows.start();
-  _lockOnItsOwn(appLock, screen: screen, menubar: ferretMenubar, views: views);
+  _lockOnItsOwn(
+    appLock,
+    screen: screen,
+    menubar: ferretMenubar,
+    views: views,
+    featureWindows: featureWindows,
+    floatingPanel: floatingPanel,
+  );
   final menubar = MenubarBinding(
     host: host,
     pause: pause,
@@ -288,6 +300,8 @@ void _lockOnItsOwn(
   required ScreenSession screen,
   required FerretMenubar menubar,
   required AppViews views,
+  required FeatureWindowHost featureWindows,
+  required FloatingPanelHost? floatingPanel,
 }) {
   if (!menubar.isSupported) {
     AppLockTriggers(
@@ -298,7 +312,12 @@ void _lockOnItsOwn(
     return;
   }
 
-  final shown = ViewsShown(menubar: menubar, views: views)..start();
+  final shown = ViewsShown(
+    menubar: menubar,
+    views: views,
+    featureWindows: featureWindows,
+    floatingPanel: floatingPanel,
+  )..start();
   AppLockTriggers(
     lock,
     atScreenChanges: screen.changes,

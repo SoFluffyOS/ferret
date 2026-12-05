@@ -549,4 +549,43 @@ void main() {
       },
     );
   });
+
+  group('while Ferret is locked', () {
+    test('a received clip waits off the clipboard, and the newest goes on '
+        'it at unlock', () async {
+      await start();
+      var locked = true;
+      feature.holdsReceived = () => locked;
+
+      await feature.onEnvelope(
+        pixel,
+        envelopeOf(pushOf('first', id: 'remote-1')),
+      );
+      await feature.onEnvelope(
+        pixel,
+        envelopeOf(pushOf('second', id: 'remote-2')),
+      );
+
+      expect(clipboard.writes, isEmpty);
+      expect(feature.latest?.onClipboard, isFalse);
+
+      locked = false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes.single.text, 'second');
+      expect(feature.latest?.onClipboard, isTrue);
+    });
+
+    test('a held clip that expired stays off the clipboard', () async {
+      await start();
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('old news')));
+      now = now.add(const Duration(hours: 2));
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+    });
+  });
 }

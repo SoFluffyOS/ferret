@@ -2742,4 +2742,39 @@ class ShellLocalizationsNl extends ShellLocalizations {
 
   @override
   String get pinSave => 'Bewaren';
+
+  @override
+  String get lockForgot => 'Pincode vergeten?';
+
+  @override
+  String get lockBroken =>
+      'De pincode van Ferret kan niet worden gelezen. Kies “Pincode vergeten?” om opnieuw te beginnen.';
+
+  @override
+  String get forgotTitle => 'Alle apparaten vergeten en opnieuw beginnen';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'deze telefoon',
+        'iOS': 'dit apparaat',
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
+    return 'Zonder pincode kom je er alleen weer in door opnieuw te beginnen. Ferret ontkoppelt alle apparaten en wist sms-berichten, meldingen, klembordgeschiedenis, Activiteit en de plank op $_temp0. De naam en instellingen blijven. Koppel daarna je apparaten opnieuw.';
+  }
+
+  @override
+  String get forgotAction => 'Opnieuw beginnen';
+
+  @override
+  String get forgotConfirmTitle => 'Alle apparaten vergeten?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Alle apparaten worden ontkoppeld en wat ze hierheen hebben gestuurd, wordt gewist. Dit kan niet ongedaan worden gemaakt.';
 }

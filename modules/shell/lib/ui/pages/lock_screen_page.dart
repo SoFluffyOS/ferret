@@ -10,20 +10,20 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// What every view shows while Ferret is locked: the logo, "Ferret is
 /// locked", the PIN and Unlock. Nothing about the devices or what they
 /// sent. [compact] leaves out the PIN, for a view too small to type in,
-/// such as the floating shelf.
+/// such as the floating shelf. "Forgot PIN?" under Unlock runs [onForgot].
 class LockScreenPage extends StatefulWidget {
   const LockScreenPage({
     super.key,
     required this.lock,
     this.compact = false,
-    this.footer,
+    this.onForgot,
   });
 
   final AppLock lock;
   final bool compact;
 
-  /// Under Unlock, such as a way back in for a forgotten PIN.
-  final Widget? footer;
+  /// The way back in for someone who forgot the PIN. Null shows no link.
+  final VoidCallback? onForgot;
 
   @override
   State<LockScreenPage> createState() => _LockScreenPageState();
@@ -79,6 +79,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
   bool get _canUnlock =>
       AppLock.isValidPin(_pin.text) &&
       !_isUnlocking &&
+      !widget.lock.isUnreadable &&
       widget.lock.waitLeft <= Duration.zero;
 
   Future<void> _unlock() async {
@@ -107,10 +108,16 @@ class _LockScreenPageState extends State<LockScreenPage> {
       case UnlockWaiting():
         setState(() {});
         _keepTicking();
+      case UnlockUnavailable():
+        setState(() {});
     }
   }
 
   String? _status(ShellLocalizations l10n) {
+    if (widget.lock.isUnreadable) {
+      return l10n.lockBroken;
+    }
+
     final wait = widget.lock.waitLeft;
     if (wait > Duration.zero) {
       return l10n.lockWait(LockClock.of(wait));
@@ -128,7 +135,8 @@ class _LockScreenPageState extends State<LockScreenPage> {
     final typography = context.fluffyTheme.typography;
     final l10n = context.shellL10n;
     final status = _status(l10n);
-    final isWaiting = widget.lock.waitLeft > Duration.zero;
+    final isWaiting =
+        widget.lock.waitLeft > Duration.zero || widget.lock.isUnreadable;
 
     return ColoredBox(
       color: palette.background,
@@ -194,7 +202,10 @@ class _LockScreenPageState extends State<LockScreenPage> {
                       mainAxisSize: .max,
                       onPressed: () => unawaited(_unlock()),
                     ),
-                    ?widget.footer,
+                    if (widget.onForgot case final onForgot?) ...[
+                      Spacing.v16,
+                      TextLink(label: l10n.lockForgot, onTap: onForgot),
+                    ],
                   ],
                 ],
               ),

@@ -4,37 +4,42 @@ import 'dart:math';
 import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shell/services/pin_hash.dart';
 import 'package:shell/services/pin_hasher.dart';
+import 'package:shell/services/pin_record.dart';
 import 'package:shell/services/unlock_result.dart';
 
 /// The Ferret PIN, separate from the computer's own sign-in, and whether
 /// Ferret is locked behind it right now.
 ///
-/// The secret store keeps only a [PinHash] of the PIN. Ferret starts
-/// locked whenever a PIN is set. After [freeTries] wrong PINs in a row
-/// each check waits, from [firstWait] doubling up to [longestWait]; the
-/// count and the wait are in settings, so quitting Ferret doesn't reset
-/// them.
+/// [secrets] keeps one [PinRecord]: a hash of the PIN, never the PIN, and
+/// the wrong tries with the wait they started. After [freeTries] wrong
+/// PINs in a row each check waits, from [firstWait] doubling up to
+/// [longestWait]; a try counts before it is checked, so quitting Ferret
+/// mid-check doesn't take it back.
+///
+/// Settings and [markerSecrets] each keep a mark that the lock is on.
+/// When a mark is there but the record is gone or unreadable, Ferret
+/// stays locked, and only starting over ([reset]) opens it: removing a
+/// file doesn't remove the lock.
 class AppLock extends ChangeNotifier implements AppLockStatus {
   AppLock({
     required SecretStore secrets,
     required SettingsStore settings,
+    SecretStore? markerSecrets,
     PinHasher hasher = const PinHasher(),
     DateTime Function()? clock,
     this.defaultHiddenMinutes = 0,
   }) : _secrets = secrets,
        _settings = settings,
+       _markerSecrets = markerSecrets,
        _hasher = hasher,
        _clock = clock ?? DateTime.now;
 
-  /// Secret store key of the [PinHash].
+  /// Secret store key of the [PinRecord].
   static const pinKey = 'app_lock.pin';
 
-  /// Settings: wrong PINs in a row, and until when (milliseconds since the
-  /// epoch) nothing is checked.
-  static const failuresKey = 'app_lock.failures';
-  static const waitUntilKey = 'app_lock.wait_until';
+  /// Settings and secret store key of the mark that the lock is on.
+  static const onKey = 'app_lock.on';
 
   /// Settings: minutes Ferret may stay hidden before it locks; 0 never.
   static const hiddenMinutesKey = 'app_lock.hidden_minutes';
@@ -52,25 +57,41 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
   final SecretStore _secrets;
   final SettingsStore _settings;
+  final SecretStore? _markerSecrets;
   final PinHasher _hasher;
   final DateTime Function() _clock;
 
   /// Minutes hidden before Ferret locks until the person picks.
   final int defaultHiddenMinutes;
 
-  PinHash? _pin;
+  PinRecord? _record;
+  bool _isUnreadable = false;
   bool _isLocked = false;
   bool _isChecking = false;
   Future<void> _checks = Future.value();
 
-  /// Reads the PIN, and locks when there is one.
+  /// Reads the PIN, and locks when the lock is on.
   Future<void> load() async {
-    _pin = PinHash.decode(await _secrets.read(pinKey));
-    _isLocked = _pin != null;
+    final stored = await _read(_secrets, pinKey);
+    final record = PinRecord.decode(stored);
+    final marked =
+        (_settings.get<bool>(onKey) ?? false) ||
+        await _read(_secrets, onKey) != null ||
+        await _readMarker() != null;
+    _record = record;
+    _isUnreadable = record == null && (marked || stored != null);
+    _isLocked = isEnabled;
+    if (record != null) {
+      await _mark(on: true);
+    }
+
     notifyListeners();
   }
 
-  bool get isEnabled => _pin != null;
+  bool get isEnabled => _record != null || _isUnreadable;
+
+  /// The lock is on but its PIN can't be read: no PIN opens Ferret.
+  bool get isUnreadable => _isUnreadable;
 
   @override
   bool get isLocked => _isLocked;
@@ -80,18 +101,23 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
-  int get failures => _settings.get<int>(failuresKey) ?? 0;
+  int get failures => _record?.failures ?? 0;
 
   /// Until when nothing is checked, or null when a PIN may be tried now.
-  /// A clock set back never makes it longer than [longestWait].
+  /// A clock set back before the wait started starts it again from now,
+  /// and no wait is ever longer than [longestWait].
   DateTime? get waitUntil {
-    final stored = _settings.get<int>(waitUntilKey);
-    if (stored == null) {
+    final record = _record;
+    final until = record?.waitUntil;
+    if (record == null || until == null) {
       return null;
     }
 
     final now = _clock();
-    final until = DateTime.fromMillisecondsSinceEpoch(stored);
+    if (record.waitStartedAt case final started? when now.isBefore(started)) {
+      return _waitAgain(record, now, until.difference(started));
+    }
+
     if (!until.isAfter(now)) {
       return null;
     }
@@ -101,6 +127,19 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return latest;
     }
 
+    return until;
+  }
+
+  /// Starts a wait of [length] again at [now], once the clock went back.
+  DateTime _waitAgain(PinRecord record, DateTime now, Duration length) {
+    final capped = switch (length > longestWait) {
+      true => longestWait,
+      false => length,
+    };
+    final until = now.add(capped);
+    final again = record.waiting(from: now, until: until);
+    _record = again;
+    unawaited(_save(again));
     return until;
   }
 
@@ -196,18 +235,29 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return result;
     }
 
-    await _secrets.delete(pinKey);
-    _pin = null;
+    await _forget();
+    return result;
+  }
+
+  /// Forgets the PIN and its marks, and opens Ferret, for starting over
+  /// once everything private on this device was cleared.
+  Future<void> reset() => _forget();
+
+  Future<void> _forget() async {
+    await _delete(_secrets, pinKey);
+    await _mark(on: false);
+    _record = null;
+    _isUnreadable = false;
     _isLocked = false;
     notifyListeners();
-    return result;
   }
 
   Future<void> _store(String pin) async {
     final hash = await _hasher.create(pin);
-    await _secrets.write(pinKey, hash.encode());
-    _pin = hash;
-    await _clearFailures();
+    final record = PinRecord(hash: hash);
+    await _save(record);
+    await _mark(on: true);
+    _isUnreadable = false;
     notifyListeners();
   }
 
@@ -220,8 +270,12 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   }
 
   Future<UnlockResult> _checkNow(String pin) async {
-    final stored = _pin;
-    if (stored == null) {
+    if (_isUnreadable) {
+      return const UnlockUnavailable();
+    }
+
+    final record = _record;
+    if (record == null) {
       return const UnlockDone();
     }
 
@@ -229,40 +283,83 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return UnlockWaiting(until);
     }
 
+    final counted = record.withFailures(record.failures + 1);
+    await _save(counted);
     _isChecking = true;
     notifyListeners();
     final bool matches;
     try {
-      matches = await _hasher.verify(pin, stored);
+      matches = await _hasher.verify(pin, counted.hash);
     } finally {
       _isChecking = false;
     }
 
     if (matches) {
-      await _clearFailures();
+      await _save(counted.cleared());
       notifyListeners();
       return const UnlockDone();
     }
 
-    return _fail();
-  }
-
-  Future<UnlockResult> _fail() async {
-    final count = failures + 1;
-    await _settings.set(failuresKey, count);
+    final count = counted.failures;
     if (count < freeTries) {
       notifyListeners();
       return UnlockWrongPin(freeTries - count);
     }
 
-    final until = _clock().add(waitFor(count));
-    await _settings.set(waitUntilKey, until.millisecondsSinceEpoch);
+    final now = _clock();
+    final until = now.add(waitFor(count));
+    await _save(counted.waiting(from: now, until: until));
     notifyListeners();
     return UnlockWaiting(until);
   }
 
-  Future<void> _clearFailures() async {
-    await _settings.set(failuresKey, null);
-    await _settings.set(waitUntilKey, null);
+  Future<void> _save(PinRecord record) async {
+    _record = record;
+    await _secrets.write(pinKey, record.encode());
+  }
+
+  Future<void> _mark({required bool on}) async {
+    await _settings.set(onKey, switch (on) {
+      true => true,
+      false => null,
+    });
+    for (final store in [_secrets, ?_markerSecrets]) {
+      if (!on) {
+        await _delete(store, onKey);
+        continue;
+      }
+
+      try {
+        await store.write(onKey, '1');
+      } on Object catch (error) {
+        printWarning('The lock mark could not be saved', error);
+      }
+    }
+  }
+
+  Future<String?> _readMarker() async {
+    final store = _markerSecrets;
+    if (store == null) {
+      return null;
+    }
+
+    return _read(store, onKey);
+  }
+
+  static Future<String?> _read(SecretStore store, String key) async {
+    try {
+      return await store.read(key);
+    } on Object catch (error) {
+      printWarning('A lock item could not be read', error);
+      return null;
+    }
+  }
+
+  static Future<void> _delete(SecretStore store, String key) async {
+    try {
+      await store.delete(key);
+    } on Object catch (error) {
+      printWarning('A lock item could not be removed', error);
+    }
   }
 }

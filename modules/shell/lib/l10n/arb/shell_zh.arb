@@ -569,5 +569,12 @@
   "pinNewTitle": "设置新 PIN 码",
   "pinOffTitle": "输入 PIN 码以关闭锁定",
   "pinNext": "下一步",
-  "pinSave": "保存"
+  "pinSave": "保存",
+  "lockForgot": "忘记 PIN 码？",
+  "lockBroken": "无法读取 Ferret 的 PIN 码。使用“忘记 PIN 码？”重新开始。",
+  "forgotTitle": "忘记所有设备并重新开始",
+  "forgotBody": "没有 PIN 码，唯一的办法就是重新开始。Ferret 会取消与所有设备的配对，并清除{here, select, android{这部手机} iOS{这台设备} macOS{这台 Mac} windows{这台电脑} other{这台电脑}}上的短信、通知、剪贴板历史、活动和暂存区。它的名称和设置会保留。之后再重新配对你的设备。",
+  "forgotAction": "重新开始",
+  "forgotConfirmTitle": "忘记所有设备？",
+  "forgotConfirmBody": "所有设备都会被取消配对，它们发到这里的内容也会被清除。此操作无法撤销。"
 }

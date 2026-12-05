@@ -35,6 +35,9 @@ class _TilePhone extends Fake implements FerretSystem {
 
 class _NoContext implements FeatureContext {
   @override
+  AppLockStatus? get appLock => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

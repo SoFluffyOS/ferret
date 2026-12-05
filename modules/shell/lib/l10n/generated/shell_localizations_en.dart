@@ -2732,4 +2732,39 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String get pinSave => 'Save';
+
+  @override
+  String get lockForgot => 'Forgot PIN?';
+
+  @override
+  String get lockBroken =>
+      'Ferret\'s PIN can\'t be read. Use Forgot PIN? to start over.';
+
+  @override
+  String get forgotTitle => 'Forget all devices and start over';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'this phone',
+        'iOS': 'this device',
+        'macOS': 'this Mac',
+        'windows': 'this PC',
+        'other': 'this computer',
+      },
+    );
+    return 'Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on $_temp0. Its name and settings stay. Then pair your devices again.';
+  }
+
+  @override
+  String get forgotAction => 'Start over';
+
+  @override
+  String get forgotConfirmTitle => 'Forget all devices?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Every device is unpaired and what they sent here is cleared. This can\'t be undone.';
 }

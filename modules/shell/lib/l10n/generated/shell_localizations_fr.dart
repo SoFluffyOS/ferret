@@ -2752,4 +2752,39 @@ class ShellLocalizationsFr extends ShellLocalizations {
 
   @override
   String get pinSave => 'Enregistrer';
+
+  @override
+  String get lockForgot => 'Code PIN oublié ?';
+
+  @override
+  String get lockBroken =>
+      'Le code PIN de Ferret est illisible. Utilisez « Code PIN oublié ? » pour repartir de zéro.';
+
+  @override
+  String get forgotTitle => 'Oublier tous les appareils et repartir de zéro';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'de ce téléphone',
+        'iOS': 'de cet appareil',
+        'macOS': 'de ce Mac',
+        'windows': 'de cet ordinateur',
+        'other': 'de cet ordinateur',
+      },
+    );
+    return 'Sans le code PIN, la seule façon de revenir est de repartir de zéro. Ferret oublie tous les appareils associés et efface les messages, les notifications, l’historique du presse-papiers, l’Activité et la zone de dépôt $_temp0. Son nom et ses réglages sont conservés. Associez ensuite à nouveau vos appareils.';
+  }
+
+  @override
+  String get forgotAction => 'Repartir de zéro';
+
+  @override
+  String get forgotConfirmTitle => 'Oublier tous les appareils ?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Tous les appareils sont dissociés et ce qu’ils ont envoyé ici est effacé. Cette action est irréversible.';
 }

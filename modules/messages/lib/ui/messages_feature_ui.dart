@@ -79,6 +79,11 @@ class MessagesFeatureUi extends FeatureUi {
   @override
   IconData get icon => LucideIcons.messageSquare;
 
+  /// Deletes every phone's saved texts.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) =>
+      feature.library.forgetAll();
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     if (feature.isSource || _notices != null) {

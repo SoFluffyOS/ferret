@@ -149,6 +149,7 @@ class AppLockSettings extends StatelessWidget {
         UnlockWaiting(:final until) => l10n.lockWait(
           LockClock.of(until.difference(DateTime.now())),
         ),
+        UnlockUnavailable() => l10n.lockBroken,
       };
       if (error == null) {
         return pin;

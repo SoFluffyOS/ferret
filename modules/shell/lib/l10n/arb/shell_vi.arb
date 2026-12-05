@@ -569,5 +569,12 @@
   "pinNewTitle": "Chọn mã PIN mới",
   "pinOffTitle": "Nhập mã PIN để tắt khóa",
   "pinNext": "Tiếp",
-  "pinSave": "Lưu"
+  "pinSave": "Lưu",
+  "lockForgot": "Quên mã PIN?",
+  "lockBroken": "Không đọc được mã PIN của Ferret. Hãy dùng “Quên mã PIN?” để bắt đầu lại.",
+  "forgotTitle": "Quên mọi thiết bị và bắt đầu lại",
+  "forgotBody": "Không có mã PIN, cách duy nhất để vào lại là bắt đầu lại. Ferret quên mọi thiết bị đã ghép đôi và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm trên {here, select, android{điện thoại này} iOS{thiết bị này} macOS{máy Mac này} windows{PC này} other{máy tính này}}. Tên và cài đặt vẫn giữ nguyên. Sau đó, hãy ghép đôi lại các thiết bị của bạn.",
+  "forgotAction": "Bắt đầu lại",
+  "forgotConfirmTitle": "Quên mọi thiết bị?",
+  "forgotConfirmBody": "Mọi thiết bị sẽ bị hủy ghép đôi và những gì chúng đã gửi đến đây sẽ bị xóa. Không thể hoàn tác."
 }

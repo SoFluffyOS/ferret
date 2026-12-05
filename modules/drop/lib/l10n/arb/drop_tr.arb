@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, =1{1 bağlantı veya özel dosya dışarıda bırakıldı} other{{count} bağlantı veya özel dosya dışarıda bırakıldı}}",
   "folderFilesApp": "Dosyalar › Ferret",
-  "iphoneKeepOpen": "Gönderirlerken Ferret’i {here, select, tablet{bu iPad’de} other{bu iPhone’da}} açık tut."
+  "iphoneKeepOpen": "Gönderirlerken Ferret’i {here, select, tablet{bu iPad’de} other{bu iPhone’da}} açık tut.",
+  "heldTitle": "Ferret kilitliyken gelenler gönderilsin mi?",
+  "heldBody": "{count, plural, =1{Ferret kilitliyken onunla 1 öğe paylaşıldı.} other{Ferret kilitliyken onunla {count} öğe paylaşıldı.}}",
+  "heldSend": "Gönder",
+  "heldDiscard": "Sil"
 }

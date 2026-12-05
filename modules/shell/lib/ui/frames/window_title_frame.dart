@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 
 /// Names the window after what it shows ("Pixel 9 — Messages"), never just
-/// after the app. [onTitle] hears each new title.
+/// after the app, except while Ferret is locked: then it says only
+/// "Ferret", with no device or page. [onTitle] hears each new title.
 class WindowTitleFrame extends StatefulWidget {
   const WindowTitleFrame({
     super.key,
@@ -35,6 +37,13 @@ class _WindowTitleFrameState extends State<WindowTitleFrame> {
   }
 
   String _title(BuildContext context) {
+    final isLocked = context.select<AppLock?, bool>(
+      (lock) => lock?.isLocked ?? false,
+    );
+    if (isLocked) {
+      return context.shellL10n.appName;
+    }
+
     final title = PaneTitles.of(context);
 
     return switch (title) {

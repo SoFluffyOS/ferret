@@ -9,6 +9,7 @@ export 'package:shell/ui/pages/device_section_page.dart';
 export 'package:shell/ui/pages/device_vpn_page.dart';
 export 'package:shell/ui/pages/do_more_page.dart';
 export 'package:shell/ui/pages/doctor_page.dart';
+export 'package:shell/ui/pages/forgot_pin_page.dart';
 export 'package:shell/ui/pages/home_page.dart';
 export 'package:shell/ui/pages/keyboard_shortcuts_page.dart';
 export 'package:shell/ui/pages/link_pair_page.dart';

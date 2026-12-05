@@ -2260,5 +2260,38 @@
   "pinSave": "Save",
   "@pinSave": {
     "description": "Button of the dialog that confirms a new PIN"
+  },
+  "lockForgot": "Forgot PIN?",
+  "@lockForgot": {
+    "description": "Link under Unlock on the lock screen that leads to the way back in without the PIN"
+  },
+  "lockBroken": "Ferret's PIN can't be read. Use Forgot PIN? to start over.",
+  "@lockBroken": {
+    "description": "On the lock screen when the lock is on but the stored PIN is missing or damaged, so no PIN can open Ferret"
+  },
+  "forgotTitle": "Forget all devices and start over",
+  "@forgotTitle": {
+    "description": "Title of the page behind Forgot PIN? on the lock screen"
+  },
+  "forgotBody": "Without the PIN, the only way back in is to start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on {here, select, android{this phone} iOS{this device} macOS{this Mac} windows{this PC} other{this computer}}. Its name and settings stay. Then pair your devices again.",
+  "@forgotBody": {
+    "description": "Explains what starting over does; here is the platform name",
+    "placeholders": {
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotAction": "Start over",
+  "@forgotAction": {
+    "description": "Button that forgets every paired device, clears private history and removes the PIN"
+  },
+  "forgotConfirmTitle": "Forget all devices?",
+  "@forgotConfirmTitle": {
+    "description": "Title of the dialog that confirms starting over"
+  },
+  "forgotConfirmBody": "Every device is unpaired and what they sent here is cleared. This can't be undone.",
+  "@forgotConfirmBody": {
+    "description": "Body of the dialog that confirms starting over"
   }
 }

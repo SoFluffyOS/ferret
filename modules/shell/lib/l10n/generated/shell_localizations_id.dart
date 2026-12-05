@@ -2727,4 +2727,39 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get pinSave => 'Simpan';
+
+  @override
+  String get lockForgot => 'Lupa PIN?';
+
+  @override
+  String get lockBroken =>
+      'PIN Ferret tidak dapat dibaca. Gunakan “Lupa PIN?” untuk memulai dari awal.';
+
+  @override
+  String get forgotTitle => 'Lupakan semua perangkat dan mulai dari awal';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'ponsel ini',
+        'iOS': 'perangkat ini',
+        'macOS': 'Mac ini',
+        'windows': 'PC ini',
+        'other': 'komputer ini',
+      },
+    );
+    return 'Tanpa PIN, satu-satunya cara untuk masuk lagi adalah memulai dari awal. Ferret melupakan semua perangkat dan menghapus pesan teks, notifikasi, riwayat papan klip, Aktivitas, dan rak sementara di $_temp0. Nama dan pengaturannya tetap ada. Setelah itu, pasangkan lagi perangkat Anda.';
+  }
+
+  @override
+  String get forgotAction => 'Mulai dari awal';
+
+  @override
+  String get forgotConfirmTitle => 'Lupakan semua perangkat?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Semua perangkat dilupakan dan apa yang dikirimnya ke sini dihapus. Tindakan ini tidak dapat diurungkan.';
 }

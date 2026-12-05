@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, other{{count} tautan atau file khusus dilewati}}",
   "folderFilesApp": "File › Ferret",
-  "iphoneKeepOpen": "Biarkan Ferret terbuka di {here, select, tablet{iPad ini} other{iPhone ini}} selama mereka mengirim."
+  "iphoneKeepOpen": "Biarkan Ferret terbuka di {here, select, tablet{iPad ini} other{iPhone ini}} selama mereka mengirim.",
+  "heldTitle": "Kirim yang masuk saat Ferret terkunci?",
+  "heldBody": "{count, plural, =1{1 item dibagikan ke Ferret saat terkunci.} other{{count} item dibagikan ke Ferret saat terkunci.}}",
+  "heldSend": "Kirim",
+  "heldDiscard": "Buang"
 }

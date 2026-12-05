@@ -569,5 +569,12 @@
   "pinNewTitle": "Neue PIN wählen",
   "pinOffTitle": "PIN eingeben, um die Sperre auszuschalten",
   "pinNext": "Weiter",
-  "pinSave": "Speichern"
+  "pinSave": "Speichern",
+  "lockForgot": "PIN vergessen?",
+  "lockBroken": "Die PIN von Ferret kann nicht gelesen werden. Wähle „PIN vergessen?“, um neu anzufangen.",
+  "forgotTitle": "Kopplung mit allen Geräten aufheben und neu anfangen",
+  "forgotBody": "Ohne die PIN kommst du nur wieder hinein, wenn du neu anfängst. Ferret hebt die Kopplung mit allen Geräten auf und löscht SMS, Benachrichtigungen, den Zwischenablageverlauf, die Aktivität und das Ablagefach auf {here, select, android{diesem Telefon} iOS{diesem Gerät} macOS{diesem Mac} windows{diesem PC} other{diesem Computer}}. Name und Einstellungen bleiben erhalten. Kopple danach deine Geräte erneut.",
+  "forgotAction": "Neu anfangen",
+  "forgotConfirmTitle": "Kopplung mit allen Geräten aufheben?",
+  "forgotConfirmBody": "Die Kopplung mit allen Geräten wird aufgehoben und alles, was sie hierher gesendet haben, wird gelöscht. Das lässt sich nicht rückgängig machen."
 }

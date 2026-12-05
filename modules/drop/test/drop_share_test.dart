@@ -49,6 +49,18 @@ class _FakePlugin extends FerretDrop {
       published.add(targets);
 }
 
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  bool _locked = false;
+
+  @override
+  bool get isLocked => _locked;
+
+  void setLocked({required bool locked}) {
+    _locked = locked;
+    notifyListeners();
+  }
+}
+
 /// Handoff's side: whether a device opens links.
 class _FakeOpener implements LinkOpener {
   _FakeOpener({required this.opens});
@@ -395,5 +407,46 @@ void main() {
       expect(sentTo(), ['phone-id']);
       expect(source.existsSync(), isTrue);
     });
+  });
+
+  group('while Ferret is locked', () {
+    late _Lock lock;
+
+    setUp(() {
+      lock = _Lock();
+      context.appLock = lock;
+    });
+
+    test('the share sheet lists no devices', () async {
+      await start();
+
+      lock.setLocked(locked: true);
+      await pumpEventQueue();
+      expect(plugin.published.last, isEmpty);
+
+      lock.setLocked(locked: false);
+      await pumpEventQueue();
+      expect(plugin.published.last.single.name, 'Phone');
+    });
+
+    test(
+      'a share waits, and nothing goes without the owner saying so',
+      () async {
+        lock.setLocked(locked: true);
+        await start();
+
+        plugin.incoming.add(
+          SharedItems(paths: [source.path], deviceId: 'phone-id'),
+        );
+        await pumpEventQueue();
+        expect(sentTo(), isEmpty);
+
+        // No window to ask in: what was held is dropped, never sent.
+        lock.setLocked(locked: false);
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(sentTo(), isEmpty);
+      },
+    );
   });
 }

@@ -569,5 +569,12 @@
   "pinNewTitle": "Wybierz nowy PIN",
   "pinOffTitle": "Wpisz PIN, aby wyłączyć blokadę",
   "pinNext": "Dalej",
-  "pinSave": "Zapisz"
+  "pinSave": "Zapisz",
+  "lockForgot": "Nie pamiętasz kodu PIN?",
+  "lockBroken": "Nie można odczytać kodu PIN Ferret. Użyj opcji „Nie pamiętasz kodu PIN?”, aby zacząć od nowa.",
+  "forgotTitle": "Zapomnij wszystkie urządzenia i zacznij od nowa",
+  "forgotBody": "Bez kodu PIN jedynym sposobem, by wrócić, jest zacząć od nowa. Ferret zapomina wszystkie urządzenia i czyści wiadomości SMS, powiadomienia, historię schowka, Aktywność i półkę na {here, select, android{tym telefonie} iOS{tym urządzeniu} macOS{tym Macu} windows{tym komputerze} other{tym komputerze}}. Nazwa i ustawienia zostają. Potem sparuj swoje urządzenia ponownie.",
+  "forgotAction": "Zacznij od nowa",
+  "forgotConfirmTitle": "Zapomnieć wszystkie urządzenia?",
+  "forgotConfirmBody": "Wszystkie urządzenia zostaną zapomniane, a to, co tu wysłały, zostanie wyczyszczone. Tego nie można cofnąć."
 }

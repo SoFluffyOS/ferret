@@ -2747,4 +2747,40 @@ class ShellLocalizationsDe extends ShellLocalizations {
 
   @override
   String get pinSave => 'Speichern';
+
+  @override
+  String get lockForgot => 'PIN vergessen?';
+
+  @override
+  String get lockBroken =>
+      'Die PIN von Ferret kann nicht gelesen werden. Wähle „PIN vergessen?“, um neu anzufangen.';
+
+  @override
+  String get forgotTitle =>
+      'Kopplung mit allen Geräten aufheben und neu anfangen';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'diesem Telefon',
+        'iOS': 'diesem Gerät',
+        'macOS': 'diesem Mac',
+        'windows': 'diesem PC',
+        'other': 'diesem Computer',
+      },
+    );
+    return 'Ohne die PIN kommst du nur wieder hinein, wenn du neu anfängst. Ferret hebt die Kopplung mit allen Geräten auf und löscht SMS, Benachrichtigungen, den Zwischenablageverlauf, die Aktivität und das Ablagefach auf $_temp0. Name und Einstellungen bleiben erhalten. Kopple danach deine Geräte erneut.';
+  }
+
+  @override
+  String get forgotAction => 'Neu anfangen';
+
+  @override
+  String get forgotConfirmTitle => 'Kopplung mit allen Geräten aufheben?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Die Kopplung mit allen Geräten wird aufgehoben und alles, was sie hierher gesendet haben, wird gelöscht. Das lässt sich nicht rückgängig machen.';
 }

@@ -2773,4 +2773,39 @@ class ShellLocalizationsRu extends ShellLocalizations {
 
   @override
   String get pinSave => 'Сохранить';
+
+  @override
+  String get lockForgot => 'Забыли PIN-код?';
+
+  @override
+  String get lockBroken =>
+      'Не удаётся прочитать PIN-код Ferret. Нажмите «Забыли PIN-код?», чтобы начать заново.';
+
+  @override
+  String get forgotTitle => 'Забыть все устройства и начать заново';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'этом телефоне',
+        'iOS': 'этом устройстве',
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
+    return 'Без PIN-кода вернуться можно, только начав заново. Ferret забудет все устройства и удалит сообщения, уведомления, историю буфера обмена, «Активность» и полку на $_temp0. Имя и настройки сохранятся. Затем снова подключите свои устройства.';
+  }
+
+  @override
+  String get forgotAction => 'Начать заново';
+
+  @override
+  String get forgotConfirmTitle => 'Забыть все устройства?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Все устройства будут отвязаны, а то, что они сюда отправили, — удалено. Это нельзя отменить.';
 }

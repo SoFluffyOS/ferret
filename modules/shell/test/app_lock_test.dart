@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
@@ -35,9 +37,9 @@ void main() {
 
       final stored = await secrets.read(AppLock.pinKey);
       expect(stored, isNot(contains('482913')));
-      final hash = PinHash.decode(stored);
-      expect(hash?.salt, hasLength(PinHasher.saltLength));
-      expect(hash?.iterations, 1000);
+      final record = PinRecord.decode(stored);
+      expect(record?.hash.salt, hasLength(PinHasher.saltLength));
+      expect(record?.hash.iterations, 1000);
     });
 
     test('verifies the right PIN only', () async {
@@ -140,15 +142,114 @@ void main() {
       expect(await restarted.unlock('1234'), isA<UnlockWaiting>());
     });
 
-    test('never wait longer than 15 min when the clock went back', () async {
+    test('a clock set back starts the wait again from now', () async {
       final lock = await withPin('1234');
-      await settings.set(
-        AppLock.waitUntilKey,
-        now.add(const Duration(days: 3)).millisecondsSinceEpoch,
-      );
+      lock.lock();
+      for (var index = 0; index < 5; index++) {
+        await lock.unlock('0000');
+      }
 
-      expect(lock.waitLeft, AppLock.longestWait);
+      now = now.subtract(const Duration(days: 30));
+
+      expect(lock.waitLeft, const Duration(seconds: 30));
+      now = now.add(const Duration(seconds: 31));
+      expect(lock.waitLeft, Duration.zero);
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
     });
+
+    test('count before the check, so quitting mid-check counts', () async {
+      final lock = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: const _NeverAnswers(),
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+
+      unawaited(lock.unlock('0000'));
+      await pumpEventQueue();
+
+      final restarted = newLock();
+      await restarted.load();
+      expect(restarted.failures, 1);
+    });
+  });
+
+  group('fails closed', () {
+    test(
+      'the PIN record removed, the lock stays on and no PIN opens it',
+      () async {
+        await withPin('1234');
+        await secrets.delete(AppLock.pinKey);
+
+        final restarted = newLock();
+        await restarted.load();
+
+        expect(restarted.isLocked, isTrue);
+        expect(restarted.isUnreadable, isTrue);
+        expect(await restarted.unlock('1234'), isA<UnlockUnavailable>());
+        expect(await restarted.disable('1234'), isA<UnlockUnavailable>());
+      },
+    );
+
+    test('a damaged record keeps it locked too', () async {
+      await withPin('1234');
+      await secrets.write(AppLock.pinKey, '{"salt": broken');
+
+      final restarted = newLock();
+      await restarted.load();
+
+      expect(restarted.isLocked, isTrue);
+      expect(await restarted.unlock('1234'), isA<UnlockUnavailable>());
+    });
+
+    test(
+      'the record and one mark removed, the other mark keeps it locked',
+      () async {
+        final keychain = MemorySecretStore();
+        final lock = AppLock(
+          secrets: secrets,
+          markerSecrets: keychain,
+          settings: settings,
+          hasher: _fast,
+        );
+        await lock.load();
+        await lock.setPin('1234');
+        await secrets.delete(AppLock.pinKey);
+        await secrets.delete(AppLock.onKey);
+        await settings.set(AppLock.onKey, null);
+
+        final restarted = AppLock(
+          secrets: secrets,
+          markerSecrets: keychain,
+          settings: settings,
+          hasher: _fast,
+        );
+        await restarted.load();
+
+        expect(restarted.isLocked, isTrue);
+      },
+    );
+
+    test(
+      'starting over forgets the PIN and its marks, and opens Ferret',
+      () async {
+        await withPin('1234');
+        await secrets.delete(AppLock.pinKey);
+        final broken = newLock();
+        await broken.load();
+
+        await broken.reset();
+
+        expect(broken.isLocked, isFalse);
+        expect(broken.isEnabled, isFalse);
+        final restarted = newLock();
+        await restarted.load();
+        expect(restarted.isLocked, isFalse);
+      },
+    );
   });
 
   test('changing the PIN needs the current one', () async {
@@ -185,4 +286,12 @@ void main() {
     await phone.setHiddenMinutes(15);
     expect(phone.hiddenDelay, const Duration(minutes: 15));
   });
+}
+
+/// A PIN check that never ends, as when Ferret quits in the middle of one.
+class _NeverAnswers extends PinHasher {
+  const _NeverAnswers() : super(iterations: 10, onIsolate: false);
+
+  @override
+  Future<bool> verify(String pin, PinHash stored) => Completer<bool>().future;
 }

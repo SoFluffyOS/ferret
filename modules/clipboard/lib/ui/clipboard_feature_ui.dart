@@ -60,7 +60,12 @@ class ClipboardFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.clipboard;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async =>
+      feature.clearHistory();
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
+    _holdWhileLocked(context);
     if (_system.isAndroid) {
       viewModel.canAddTile = await _system.canRequestAddTile();
     }
@@ -76,6 +81,22 @@ class ClipboardFeatureUi extends FeatureUi {
         .listen(
           (action) => unawaited(_sendFromSystem(context, action.data['text'])),
         );
+  }
+
+  /// Clips from other devices wait off the clipboard while Ferret is
+  /// locked, and the newest goes on it once the owner unlocks.
+  void _holdWhileLocked(FeatureContext context) {
+    final lock = context.appLock;
+    if (lock == null) {
+      return;
+    }
+
+    feature.holdsReceived = () => lock.isLocked;
+    lock.addListener(() {
+      if (!lock.isLocked) {
+        unawaited(feature.releaseHeld());
+      }
+    });
   }
 
   @override

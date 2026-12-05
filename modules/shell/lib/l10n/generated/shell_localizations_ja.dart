@@ -2692,4 +2692,38 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String get pinSave => '保存';
+
+  @override
+  String get lockForgot => 'PIN を忘れた場合';
+
+  @override
+  String get lockBroken => 'Ferret の PIN を読み取れません。「PIN を忘れた場合」から最初からやり直してください。';
+
+  @override
+  String get forgotTitle => 'すべてのデバイスのペアリングを解除してやり直す';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'このスマートフォン',
+        'iOS': 'このデバイス',
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
+    return 'PIN がない場合、もう一度使えるようにするには最初からやり直すしかありません。Ferret はすべてのデバイスのペアリングを解除し、$_temp0のメッセージ、通知、クリップボードの履歴、アクティビティ、一時置き場を消去します。名前と設定はそのまま残ります。その後、デバイスをもう一度ペアリングしてください。';
+  }
+
+  @override
+  String get forgotAction => 'やり直す';
+
+  @override
+  String get forgotConfirmTitle => 'すべてのデバイスのペアリングを解除しますか？';
+
+  @override
+  String get forgotConfirmBody =>
+      'すべてのデバイスのペアリングが解除され、それらから送られたものは消去されます。この操作は取り消せません。';
 }

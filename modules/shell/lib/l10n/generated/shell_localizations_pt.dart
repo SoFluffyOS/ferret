@@ -2745,4 +2745,39 @@ class ShellLocalizationsPt extends ShellLocalizations {
 
   @override
   String get pinSave => 'Salvar';
+
+  @override
+  String get lockForgot => 'Esqueceu o PIN?';
+
+  @override
+  String get lockBroken =>
+      'Não é possível ler o PIN do Ferret. Use “Esqueceu o PIN?” para começar do zero.';
+
+  @override
+  String get forgotTitle => 'Esquecer todos os dispositivos e começar do zero';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'deste celular',
+        'iOS': 'deste dispositivo',
+        'macOS': 'deste Mac',
+        'windows': 'deste PC',
+        'other': 'deste computador',
+      },
+    );
+    return 'Sem o PIN, o único jeito de voltar é começar do zero. O Ferret esquece todos os dispositivos e apaga as mensagens, as notificações, o histórico da área de transferência, a Atividade e a área temporária $_temp0. O nome e as configurações continuam. Depois, pareie seus dispositivos de novo.';
+  }
+
+  @override
+  String get forgotAction => 'Começar do zero';
+
+  @override
+  String get forgotConfirmTitle => 'Esquecer todos os dispositivos?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Todos os dispositivos são esquecidos e o que eles enviaram para cá é apagado. Não é possível desfazer.';
 }

@@ -2683,4 +2683,39 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get pinSave => '저장';
+
+  @override
+  String get lockForgot => 'PIN을 잊었나요?';
+
+  @override
+  String get lockBroken =>
+      'Ferret PIN을 읽을 수 없어요. “PIN을 잊었나요?”를 눌러 처음부터 다시 시작하세요.';
+
+  @override
+  String get forgotTitle => '모든 기기 페어링 해제 후 다시 시작';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '이 휴대폰',
+        'iOS': '이 기기',
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
+    return 'PIN 없이 다시 들어가려면 처음부터 다시 시작하는 방법밖에 없어요. Ferret은 모든 기기의 페어링을 해제하고 $_temp0의 문자, 알림, 클립보드 기록, 활동, 임시 보관함을 지워요. 이름과 설정은 그대로 남아요. 그런 다음 기기를 다시 페어링하세요.';
+  }
+
+  @override
+  String get forgotAction => '다시 시작';
+
+  @override
+  String get forgotConfirmTitle => '모든 기기의 페어링을 해제할까요?';
+
+  @override
+  String get forgotConfirmBody =>
+      '모든 기기의 페어링이 해제되고 그 기기들이 여기로 보낸 내용이 지워져요. 되돌릴 수 없어요.';
 }

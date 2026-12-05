@@ -569,5 +569,12 @@
   "pinNewTitle": "Pilih PIN baru",
   "pinOffTitle": "Masukkan PIN untuk mematikan kunci",
   "pinNext": "Lanjut",
-  "pinSave": "Simpan"
+  "pinSave": "Simpan",
+  "lockForgot": "Lupa PIN?",
+  "lockBroken": "PIN Ferret tidak dapat dibaca. Gunakan “Lupa PIN?” untuk memulai dari awal.",
+  "forgotTitle": "Lupakan semua perangkat dan mulai dari awal",
+  "forgotBody": "Tanpa PIN, satu-satunya cara untuk masuk lagi adalah memulai dari awal. Ferret melupakan semua perangkat dan menghapus pesan teks, notifikasi, riwayat papan klip, Aktivitas, dan rak sementara di {here, select, android{ponsel ini} iOS{perangkat ini} macOS{Mac ini} windows{PC ini} other{komputer ini}}. Nama dan pengaturannya tetap ada. Setelah itu, pasangkan lagi perangkat Anda.",
+  "forgotAction": "Mulai dari awal",
+  "forgotConfirmTitle": "Lupakan semua perangkat?",
+  "forgotConfirmBody": "Semua perangkat dilupakan dan apa yang dikirimnya ke sini dihapus. Tindakan ini tidak dapat diurungkan."
 }

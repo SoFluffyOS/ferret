@@ -2772,4 +2772,39 @@ class ShellLocalizationsUk extends ShellLocalizations {
 
   @override
   String get pinSave => 'Зберегти';
+
+  @override
+  String get lockForgot => 'Забули PIN-код?';
+
+  @override
+  String get lockBroken =>
+      'Не вдається прочитати PIN-код Ferret. Натисніть «Забули PIN-код?», щоб почати знову.';
+
+  @override
+  String get forgotTitle => 'Забути всі пристрої й почати знову';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'цьому телефоні',
+        'iOS': 'цьому пристрої',
+        'macOS': 'цьому Mac',
+        'windows': 'цьому ПК',
+        'other': 'цьому компʼютері',
+      },
+    );
+    return 'Без PIN-коду повернутися можна, лише почавши знову. Ferret забуде всі пристрої й очистить повідомлення, сповіщення, історію буфера обміну, «Активність» і полицю на $_temp0. Назва й налаштування залишаться. Потім знову створіть пару зі своїми пристроями.';
+  }
+
+  @override
+  String get forgotAction => 'Почати знову';
+
+  @override
+  String get forgotConfirmTitle => 'Забути всі пристрої?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Пару з усіма пристроями буде розірвано, а те, що вони сюди надіслали, — очищено. Цю дію не можна скасувати.';
 }

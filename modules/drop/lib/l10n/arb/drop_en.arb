@@ -958,5 +958,26 @@
         "type": "String"
       }
     }
+  },
+  "heldTitle": "Send what came in while Ferret was locked?",
+  "@heldTitle": {
+    "description": "Dialog title after unlocking Ferret, when files or text were shared with Ferret (share sheet, Send with Ferret) while it was locked"
+  },
+  "heldBody": "{count, plural, =1{1 item was shared with Ferret while it was locked.} other{{count} items were shared with Ferret while it was locked.}}",
+  "@heldBody": {
+    "description": "Dialog body: how many files or texts are waiting to be sent",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heldSend": "Send",
+  "@heldSend": {
+    "description": "Sends what was shared while Ferret was locked"
+  },
+  "heldDiscard": "Discard",
+  "@heldDiscard": {
+    "description": "Drops what was shared while Ferret was locked, sending nothing"
   }
 }

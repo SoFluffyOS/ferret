@@ -10,8 +10,11 @@ import 'package:shell/services/pin_hash.dart';
 class PinHasher {
   const PinHasher({this.iterations = defaultIterations, this.onIsolate = true});
 
-  /// About 100 to 250 ms on a recent computer: slow enough that guessing
-  /// a 6-digit PIN from a copied store takes days, quick enough to unlock.
+  /// About 100 to 250 ms on a recent computer, quick enough to unlock.
+  /// It slows guessing down, but can't keep a copied hash safe: a 6-digit
+  /// PIN has only a million choices, which a graphics card tries within
+  /// hours, a 4-digit one within minutes. The lock screen's own waits are
+  /// what stop guessing at the screen.
   static const int defaultIterations = 200000;
 
   static const int saltLength = 16;
