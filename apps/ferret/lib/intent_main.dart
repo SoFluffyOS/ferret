@@ -19,18 +19,25 @@ Future<void> intentMain() async {
   final boot = Stopwatch()..start();
   final FerretEngine engine;
   AppLockStatus? lock;
+  final clipboard = ClipboardFeatureUi().feature;
+  final handoff = HandoffFeatureUi().feature;
   try {
     engine = await startHeadless(
       features: [
         ActionsFeatureUi().feature,
-        ClipboardFeatureUi().feature,
+        clipboard,
         FindFeatureUi().feature,
-        HandoffFeatureUi().feature,
+        handoff,
         MediaFeatureUi().feature,
         WakeFeatureUi().feature,
       ],
       appVersion: ferretVersion,
-      onLock: (headlessLock) => lock = headlessLock,
+      // No app starts the features here, so they hear the lock from this.
+      onLock: (headlessLock) {
+        lock = headlessLock;
+        clipboard.holdsReceived = () => headlessLock.isLocked;
+        handoff.holdsOpens = () => headlessLock.isLocked;
+      },
     );
   } on FerretPaused {
     await HeadlessIntents.reportFailed('paused');

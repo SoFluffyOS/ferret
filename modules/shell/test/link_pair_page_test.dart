@@ -37,6 +37,21 @@ class _Lock extends ChangeNotifier implements AppLockStatus {
     _locked = false;
     notifyListeners();
   }
+
+  void relock() {
+    _locked = true;
+    notifyListeners();
+  }
+}
+
+class _SlowGate extends ChangeNotifier implements LocalNetworkGate {
+  final answer = Completer<bool>();
+
+  @override
+  bool get needsAsk => true;
+
+  @override
+  Future<bool> ask(BuildContext context) => answer.future;
 }
 
 class _FakeNotifier implements LocalNotifier {
@@ -85,6 +100,43 @@ void main() {
     await tester.pump();
     await tester.pump();
 
+    expect(engine.offers, isEmpty);
+
+    lock.unlock();
+    await tester.pump();
+    await tester.pump();
+
+    expect(engine.offers, hasLength(1));
+  });
+
+  testWidgets('a pairing link still pairs after Ferret locked again while '
+      'the local network question was up', (tester) async {
+    final engine = _PairingEngine();
+    final lock = _Lock()..unlock();
+    final gate = _SlowGate();
+    final link = PairingCodes.offerUri(
+      PairingOffer(secret: List.filled(PairingCodes.secretLength, 7)),
+    ).toString();
+    await tester.pumpWidget(
+      ShellScope(
+        features: const [],
+        featureContext:
+            FeatureContext(
+                engine: engine,
+                navigatorKey: GlobalKey<NavigatorState>(),
+                notifier: _FakeNotifier(),
+              )
+              ..appLock = lock
+              ..localNetwork = gate,
+        child: testApp(LinkPairPage(link: link)),
+      ),
+    );
+    await tester.pump();
+
+    lock.relock();
+    gate.answer.complete(true);
+    await tester.pump();
+    await tester.pump();
     expect(engine.offers, isEmpty);
 
     lock.unlock();

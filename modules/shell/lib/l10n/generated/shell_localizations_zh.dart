@@ -2644,6 +2644,14 @@ class ShellLocalizationsZh extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': '只有手机本身的剪贴板仍可发送。',
+        'iOS': '只有设备本身的剪贴板仍可发送。',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': '手机的锁屏',
         'iOS': '你的密码',
         'macOS': '你的 Mac 密码',
@@ -2651,7 +2659,7 @@ class ShellLocalizationsZh extends ShellLocalizations {
         'other': '你的电脑密码',
       },
     );
-    return 'Ferret 会在启动时和每次锁定时要求输入它自己的 PIN 码，这样$_temp0就无法查看或发送任何内容。它和$_temp1是分开的。';
+    return 'Ferret 会在启动时和每次锁定时要求输入它自己的 PIN 码，这样$_temp0就无法查看或发送任何内容。$_temp1它和$_temp2是分开的。';
   }
 
   @override
@@ -2732,6 +2740,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get lockStoreError => '无法检查 PIN 码。请重试。';
+
+  @override
+  String get forgotStartOverFailed => '无法重新开始。请重试。';
 
   @override
   String get forgotTitle => '忘记所有设备并重新开始';
@@ -5568,6 +5579,14 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': '只有手機本身的剪貼簿仍可傳送。',
+        'iOS': '只有裝置本身的剪貼簿仍可傳送。',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': '手機的螢幕鎖定',
         'iOS': '你的密碼',
         'macOS': '你的 Mac 密碼',
@@ -5575,7 +5594,7 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
         'other': '你的電腦密碼',
       },
     );
-    return 'Ferret 會在啟動時和每次鎖定時要求輸入它自己的 PIN 碼，這樣$_temp0就無法查看或傳送任何內容。它和$_temp1是分開的。';
+    return 'Ferret 會在啟動時和每次鎖定時要求輸入它自己的 PIN 碼，這樣$_temp0就無法查看或傳送任何內容。$_temp1它和$_temp2是分開的。';
   }
 
   @override
@@ -5656,6 +5675,9 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get lockStoreError => '無法檢查 PIN 碼。請再試一次。';
+
+  @override
+  String get forgotStartOverFailed => '無法重新開始。請再試一次。';
 
   @override
   String get forgotTitle => '移除所有裝置並重新開始';

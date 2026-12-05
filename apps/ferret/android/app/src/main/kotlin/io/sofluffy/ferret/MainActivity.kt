@@ -46,6 +46,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val engineWasRunning = FerretRuntime.isEngineRunning()
+        // After Android killed the process, super.onCreate restores the
+        // fragment, which looks its engine up in the cache at once, before
+        // getCachedEngineId runs; an empty cache there crashed the app.
+        FerretRuntime.ensureEngine(this)
         super.onCreate(savedInstanceState)
         showing = WeakReference(this)
         applyRecentsPrivacy()

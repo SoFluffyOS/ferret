@@ -90,9 +90,13 @@ class FakeOpener implements ActivityOpener {
   OpenResult result;
   final List<Activity> opened = [];
 
+  /// When set, opening doesn't answer until this completes.
+  Completer<void>? hold;
+
   @override
   Future<OpenResult> open(Activity activity) async {
     opened.add(activity);
+    await hold?.future;
     return result;
   }
 }

@@ -57,6 +57,8 @@ class ActionsFeatureUi extends FeatureUi {
   Future<void> forgetPrivateHistory(FeatureContext context) async {
     await feature.settings.clearHistory();
     await feature.actionsHost?.clearHistory();
+    feature.client?.clearHistory();
+    feature.leaveLock?.clearHistory();
   }
 
   @override

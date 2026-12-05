@@ -4,8 +4,8 @@ package ferret.app_lock.v1;
 
 // Whether Ferret on the sender is locked behind its own PIN. Sent without
 // expecting a reply when a session opens and whenever it locks or unlocks,
-// so a device whose owner forgot its PIN knows which computers could
-// approve a reset now.
+// so a device whose owner forgot its PIN knows which paired phones and
+// tablets could approve a reset now.
 message LockState {
   bool locked = 1;
 }

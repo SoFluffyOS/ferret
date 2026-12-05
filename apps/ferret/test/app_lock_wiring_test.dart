@@ -136,6 +136,45 @@ void main() {
       );
     });
 
+    test('a command that locks while it waits answers locked', () async {
+      final lock = _Lock();
+      final picture = Completer<CliPicture>();
+      final control = CliControl(
+        devices: () => devices,
+        isLocked: () => lock.isLocked,
+        takePicture: (id, {required document}) => picture.future,
+      );
+
+      final answer = control.handle(CliControl.cameraCommand, {
+        'device': 'Pixel',
+      });
+      await pumpEventQueue();
+      lock.setLocked(locked: true);
+      picture.complete((result: 'done', path: '/tmp/a.jpg'));
+
+      expect(await answer, CliControl.lockedAnswer);
+    });
+
+    test('the phone clipboard send still answers once locked', () async {
+      final lock = _Lock();
+      final sent = Completer<String>();
+      final control = CliControl(
+        devices: () => devices,
+        isLocked: () => lock.isLocked,
+        allowedWhileLocked: CliControl.phoneCommandsWhileLocked,
+        sendText: (text, id) => sent.future,
+      );
+
+      final answer = control.handle(CliControl.clipboardSendCommand, {
+        'text': 'hi',
+      });
+      await pumpEventQueue();
+      lock.setLocked(locked: true);
+      sent.complete('sent');
+
+      expect(await answer, isNot(CliControl.lockedAnswer));
+    });
+
     test('watch sends one locked line and ends', () async {
       final lock = _Lock()..setLocked(locked: true);
 
@@ -196,6 +235,41 @@ void main() {
     expect(events.showsNamesFrom('aaaa-1111'), isTrue);
     lock.setLocked(locked: true);
     expect(events.showsNamesFrom('aaaa-1111'), isFalse);
+  });
+
+  test('an event made before the lock goes out without its names', () async {
+    final engine = await FerretEngine.create(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      device: const LocalDevice(
+        name: 'MacBook Air',
+        platform: .PLATFORM_MACOS,
+        formFactor: .FORM_FACTOR_LAPTOP,
+      ),
+      features: [ScriptingFeature()],
+      discovery: _NoDiscovery(),
+      port: 0,
+    );
+    addTearDown(engine.stop);
+    final lock = _Lock();
+    final events = ScriptEvents(
+      engine,
+      ScriptEventHub(),
+      isLocked: () => lock.isLocked,
+    );
+
+    final event = events.eventOf(
+      ScriptEventType.notificationReceived,
+      'aaaa-1111',
+      private: {'title': 'Mom'},
+      content: {'text': 'Dinner at 7?'},
+    );
+    expect(event.toJson(includeContent: true), containsPair('title', 'Mom'));
+    lock.setLocked(locked: true);
+
+    final json = event.toJson(includeContent: true);
+    expect(json.containsKey('title'), isFalse);
+    expect(json.containsKey('text'), isFalse);
   });
 
   test('Tasker and Shortcuts only send the clipboard while locked', () async {

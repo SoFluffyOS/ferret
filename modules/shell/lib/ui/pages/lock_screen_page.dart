@@ -99,10 +99,18 @@ class _LockScreenPageState extends State<LockScreenPage> {
     super.dispose();
   }
 
+  /// A wait may start without this page, after Try again read it or from
+  /// another view, so the countdown starts here too.
   void _redraw() {
-    if (mounted) {
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+
+    setState(() {
+      if (_ticker == null && _isWaiting) {
+        _keepTicking();
+      }
+    });
   }
 
   void _onTyped() => setState(() {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:feature_kit/feature_kit.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,6 +154,47 @@ void main() {
       expect(arrivals, isEmpty);
       expect(feature.timeline.single.direction, TimelineDirection.received);
     });
+
+    test('while Ferret is locked it waits as a suggestion', () async {
+      final opener = FakeOpener();
+      final feature = await startedFeature(opener: opener, clock: TestClock());
+      addTearDown(feature.stop);
+      feature.holdsOpens = () => true;
+
+      final outcome = await feature.receiveContinue(pixel, webActivity('a'));
+
+      expect(outcome, ContinueOutcome.CONTINUE_OUTCOME_SUGGESTED);
+      expect(opener.opened, isEmpty);
+      expect(feature.suggestions.single.isExplicit, isTrue);
+    });
+
+    test('until the app starts, the UI opens nothing on its own', () {
+      final ui = HandoffFeatureUi(opener: FakeOpener());
+      addTearDown(ui.dispose);
+
+      expect(ui.feature.holdsOpens(), isTrue);
+    });
+
+    test(
+      'an open still on its way when starting over leaves no trace',
+      () async {
+        final opener = FakeOpener()..hold = Completer<void>();
+        final feature = await startedFeature(
+          opener: opener,
+          clock: TestClock(),
+        );
+        addTearDown(feature.stop);
+
+        final outcome = feature.receiveContinue(pixel, webActivity('a'));
+        await pumpEventQueue();
+        await feature.forgetAll();
+        opener.hold?.complete();
+        await outcome;
+
+        expect(feature.timeline, isEmpty);
+        expect(feature.suggestions, isEmpty);
+      },
+    );
 
     test('with automatic opening off it waits as a suggestion', () async {
       final host = await FakeHost.create({

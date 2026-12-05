@@ -9,6 +9,7 @@ import 'package:shell/shell.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'support/fake_biometrics.dart';
+import 'support/flaky_secret_store.dart';
 import 'support/linked_pin_reset.dart';
 
 class _Notices implements LocalNotifier {
@@ -59,12 +60,13 @@ void main() {
     String? phonePin,
     bool phoneSecured = true,
     List<Duration>? cooldowns,
+    SecretStore? phoneSecrets,
   }) async {
     computerLock = TestLock()..setLocked(locked: true);
     phoneBiometrics = FakeBiometrics(secured: phoneSecured);
     await tester.runAsync(() async {
       phoneLock = AppLock(
-        secrets: MemorySecretStore(),
+        secrets: phoneSecrets ?? MemorySecretStore(),
         settings: MemorySettingsStore(),
         hasher: const PinHasher(iterations: 10, onIsolate: false),
         biometrics: phoneBiometrics,
@@ -82,6 +84,7 @@ void main() {
         phoneFeature: PinResetFeature(lock: phoneLock, canApprove: true),
       );
     });
+    addTearDown(link.stop);
   }
 
   Future<PinResetPrompter> prompt(
@@ -157,6 +160,43 @@ void main() {
 
     expect(approved, isTrue);
     expect(notice, 'not back yet');
+  });
+
+  testWidgets('an approval whose PIN cannot be removed goes back to the lock '
+      'screen and says so', (tester) async {
+    await start(tester);
+    String? notice = 'not back yet';
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey, const SizedBox()));
+    unawaited(
+      navigatorKey.currentState
+          ?.push<String>(
+            PageRouteBuilder(
+              pageBuilder: (_, _, _) => ForgotPinPage(
+                reset: link.computer.feature,
+                approvers: () => [(id: 'phone-id', name: 'Pixel 9')],
+                changes: link.computer.feature.changes,
+                onStartOver: () async {},
+                onApproved: () async =>
+                    throw StateError('The Ferret PIN could not be removed'),
+              ),
+            ),
+          )
+          .then((value) => notice = value),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Approve on Pixel 9'));
+    await settle(tester);
+
+    unawaited(
+      link.phone.feature.answer(
+        link.phone.feature.incoming.single,
+        approve: true,
+      ),
+    );
+    await settle(tester);
+
+    expect(notice, "Couldn't check the PIN. Try again.");
   });
 
   testWidgets('a decline goes back to the lock screen with a message', (
@@ -325,6 +365,50 @@ void main() {
     await settle(tester);
 
     expect(asked, PinResetOutcome.approved);
+  });
+
+  testWidgets('cancelling the screen lock brings the question back', (
+    tester,
+  ) async {
+    await start(tester);
+    phoneBiometrics.passes = false;
+    await prompt(tester, GlobalKey<NavigatorState>(), _Notices());
+
+    ask();
+    await settle(tester);
+    await tester.tap(find.text('Approve'));
+    await settle(tester);
+
+    expect(phoneBiometrics.prompts, 1);
+    expect(asked, isNull);
+    expect(find.text('Reset the Ferret PIN on Work PC?'), findsOneWidget);
+    link.computer.feature.cancel();
+    await settle(tester);
+  });
+
+  testWidgets('a PIN that can\'t be checked just now says to try again', (
+    tester,
+  ) async {
+    final phoneSecrets = FlakySecretStore();
+    await start(tester, phonePin: '2468', phoneSecrets: phoneSecrets);
+    await prompt(tester, GlobalKey<NavigatorState>(), _Notices());
+
+    ask();
+    await settle(tester);
+    await tester.tap(find.text('Approve'));
+    await settle(tester);
+    phoneSecrets.failWrites = true;
+    await tester.enterText(find.byType(EditableText), '2468');
+    await tester.runAsync(() async {
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await settle(tester);
+
+    expect(find.text("Couldn't check the PIN. Try again."), findsOneWidget);
+    expect(asked, isNull);
+    link.computer.feature.cancel();
+    await settle(tester);
   });
 
   testWidgets('a phone with no lock at all can\'t approve, and says so', (

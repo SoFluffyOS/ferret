@@ -239,6 +239,24 @@ void main() {
     expect(gallery.items.first.id, 'new');
   });
 
+  test('starting over leaves no photos in a gallery', () async {
+    final setup = await setUpPair(entries: library(3));
+    await setup.phoneFeature.settings.setSharesWith(
+      setup.laptopId,
+      shared: true,
+    );
+    final gallery = PhotoGalleryViewModel(setup.computer, setup.phoneId);
+    addTearDown(gallery.dispose);
+    await gallery.load();
+    final loading = gallery.load();
+
+    gallery.reset();
+    await loading;
+
+    expect(gallery.items, isEmpty);
+    expect(gallery.state, GalleryState.loading);
+  });
+
   test('a thumbnail is asked for once, then comes from the cache', () async {
     final setup = await setUpPair();
     await setup.phoneFeature.settings.setSharesWith(

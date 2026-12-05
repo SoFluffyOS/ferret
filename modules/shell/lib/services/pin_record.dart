@@ -37,15 +37,22 @@ class PinRecord {
       return null;
     }
 
-    return switch (json) {
-      {'failures': final int failures} when failures >= 0 => PinRecord(
+    if (json case {'failures': final int failures} when failures >= 0) {
+      final waitUntil = json['wait_until'];
+      final waitStartedAt = json['wait_started_at'];
+      if (!_isTime(waitUntil) || !_isTime(waitStartedAt)) {
+        return null;
+      }
+
+      return PinRecord(
         hash: hash,
         failures: failures,
-        waitUntil: _time(json['wait_until']),
-        waitStartedAt: _time(json['wait_started_at']),
-      ),
-      _ => PinRecord(hash: hash),
-    };
+        waitUntil: _time(waitUntil),
+        waitStartedAt: _time(waitStartedAt),
+      );
+    }
+
+    return PinRecord(hash: hash);
   }
 
   String encode() => jsonEncode({
@@ -71,6 +78,18 @@ class PinRecord {
       );
 
   PinRecord cleared() => PinRecord(hash: hash);
+
+  /// The furthest a [DateTime] reaches from 1970 either way.
+  static const _furthestMilliseconds = 8640000000000000;
+
+  /// Whether a stored wait time is one a [DateTime] can hold; one that
+  /// isn't a number is left out as before.
+  static bool _isTime(Object? value) => switch (value) {
+    final int milliseconds =>
+      milliseconds >= -_furthestMilliseconds &&
+          milliseconds <= _furthestMilliseconds,
+    _ => true,
+  };
 
   static DateTime? _time(Object? value) => switch (value) {
     final int milliseconds => DateTime.fromMillisecondsSinceEpoch(milliseconds),

@@ -65,6 +65,8 @@ class AppLockTriggers with WidgetsBindingObserver {
     _hiddenTimer?.cancel();
   }
 
+  /// Inactive is a view that shows without focus: coming back from
+  /// hidden ends the time hidden, while only losing focus changes nothing.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
@@ -72,6 +74,8 @@ class AppLockTriggers with WidgetsBindingObserver {
         onShown(true);
       case .hidden || .paused || .detached:
         onShown(false);
+      case .inactive when _hiddenAt != null:
+        onShown(true);
       case .inactive:
         return;
     }

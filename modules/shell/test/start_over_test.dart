@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:protocol/protocol.dart';
 import 'package:shell/services/services.dart';
 
+import 'support/flaky_secret_store.dart';
 import 'support/memory_discovery.dart';
 
 class _NoFeature extends Feature {
@@ -37,6 +38,19 @@ class _TextsUi extends FeatureUi {
   @override
   Future<void> forgetPrivateHistory(FeatureContext context) async =>
       forgotten++;
+}
+
+class _StuckDeletes extends MemorySecretStore {
+  bool failDeletes = true;
+
+  @override
+  Future<void> delete(String key) async {
+    if (failDeletes) {
+      throw StateError('The store did not answer');
+    }
+
+    return super.delete(key);
+  }
 }
 
 class _Quiet implements LocalNotifier {
@@ -104,5 +118,104 @@ void main() {
     expect(lock.isLocked, isFalse);
     expect(lock.isEnabled, isFalse);
     expect(engine.identity.deviceId, identity);
+  });
+
+  test('a start over whose unpair failed to save unpairs that device on '
+      'the next try', () async {
+    final secrets = FlakySecretStore();
+    final settings = MemorySettingsStore();
+    final engine = await FerretEngine.create(
+      secrets: secrets,
+      settings: settings,
+      device: const LocalDevice(
+        name: 'MacBook Air',
+        platform: .PLATFORM_MACOS,
+        formFactor: .FORM_FACTOR_LAPTOP,
+      ),
+      discovery: MemoryDiscoveryBus().join(),
+      port: 0,
+    );
+    addTearDown(engine.stop);
+    await engine.trustStore.save(
+      TrustedDevice(
+        id: 'a',
+        name: 'Phone a',
+        platform: .PLATFORM_ANDROID,
+        formFactor: .FORM_FACTOR_PHONE,
+        publicKey: Uint8List(32),
+        pairedAt: DateTime(2026, 11, 1),
+      ),
+    );
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: settings,
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    lock.lock();
+    final startOver = StartOver(
+      lock: lock,
+      features: const [],
+      featureContext: FeatureContext(
+        engine: engine,
+        navigatorKey: GlobalKey<NavigatorState>(),
+        notifier: _Quiet(),
+      ),
+    );
+
+    secrets.writesLeft = 1;
+    await expectLater(startOver.run(), throwsStateError);
+    expect(lock.isEnabled, isTrue);
+
+    secrets.writesLeft = null;
+    await startOver.run();
+
+    final saved = await TrustStore.open(secrets);
+    expect(saved.devices, isEmpty);
+    expect(lock.isEnabled, isFalse);
+  });
+
+  test('a PIN that cannot be removed keeps Ferret locked, and starting '
+      'over again works once the store answers', () async {
+    final engine = await FerretEngine.create(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      device: const LocalDevice(
+        name: 'MacBook Air',
+        platform: .PLATFORM_MACOS,
+        formFactor: .FORM_FACTOR_LAPTOP,
+      ),
+      discovery: MemoryDiscoveryBus().join(),
+      port: 0,
+    );
+    addTearDown(engine.stop);
+    final secrets = _StuckDeletes();
+    final lock = AppLock(
+      secrets: secrets,
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    lock.lock();
+    final startOver = StartOver(
+      lock: lock,
+      features: const [],
+      featureContext: FeatureContext(
+        engine: engine,
+        navigatorKey: GlobalKey<NavigatorState>(),
+        notifier: _Quiet(),
+      ),
+    );
+
+    await expectLater(startOver.run(), throwsStateError);
+    expect(lock.isLocked, isTrue);
+    expect(lock.isEnabled, isTrue);
+
+    secrets.failDeletes = false;
+    await startOver.run();
+    expect(lock.isLocked, isFalse);
+    expect(lock.isEnabled, isFalse);
   });
 }

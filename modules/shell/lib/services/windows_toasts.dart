@@ -90,6 +90,9 @@ class WindowsToasts {
   /// [id] is gone, so the next notice for it gets a toast of its own.
   void forget(int id) => _withProgress.remove(id);
 
+  /// Every toast is gone.
+  void forgetAll() => _withProgress.clear();
+
   static Map<String, String> _texts(LocalNotice notice) => {
     titleKey: notice.title,
     bodyKey: notice.body,

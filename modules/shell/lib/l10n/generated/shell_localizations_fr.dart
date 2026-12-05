@@ -2732,6 +2732,14 @@ class ShellLocalizationsFr extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Seul l’envoi du presse-papiers du téléphone lui-même reste possible.',
+        'iOS': ' Seul l’envoi du presse-papiers de l’appareil lui-même reste possible.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'du verrouillage de l’écran de votre téléphone',
         'iOS': 'de votre code d’accès',
         'macOS': 'du mot de passe de votre Mac',
@@ -2739,7 +2747,7 @@ class ShellLocalizationsFr extends ShellLocalizations {
         'other': 'du mot de passe de votre ordinateur',
       },
     );
-    return 'Ferret demande son propre code PIN au démarrage et à chaque verrouillage, pour que personne $_temp0 ne puisse rien lire ni envoyer. Il est distinct $_temp1.';
+    return 'Ferret demande son propre code PIN au démarrage et à chaque verrouillage, pour que personne $_temp0 ne puisse rien lire ni envoyer.$_temp1 Il est distinct $_temp2.';
   }
 
   @override
@@ -2827,6 +2835,10 @@ class ShellLocalizationsFr extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'Impossible de vérifier le code PIN. Réessayez.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Impossible de repartir de zéro. Réessayez.';
 
   @override
   String get forgotTitle => 'Oublier tous les appareils et repartir de zéro';

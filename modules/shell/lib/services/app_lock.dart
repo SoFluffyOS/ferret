@@ -211,7 +211,8 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
   /// Unlocks with the system prompt, showing [reason] in it. A failed or
   /// cancelled prompt leaves Ferret locked and counts as no try, and so
-  /// does Ferret locking again while the prompt shows.
+  /// does Ferret locking again or biometrics turned off while the prompt
+  /// shows.
   Future<bool> unlockWithBiometrics(String reason) async {
     final biometrics = _biometrics;
     if (!_isLocked || biometrics == null || !canUseBiometrics) {
@@ -225,7 +226,10 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
 
     final passed = await biometrics.authenticate(reason);
-    if (!passed || !_isLocked || requests != _lockRequests) {
+    if (!passed ||
+        !_isLocked ||
+        requests != _lockRequests ||
+        !canUseBiometrics) {
       return false;
     }
 
@@ -377,14 +381,26 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   Future<UnlockResult> checkPin(String pin) => _serial(() => _checkNow(pin));
 
   /// Sets the first PIN, and with it the lock. Ferret stays unlocked.
-  /// False when the secret store couldn't save it: nothing changed then.
+  /// False when the secret store couldn't save it, or a PIN is set
+  /// already (one set up elsewhere meanwhile): nothing changed then.
   Future<bool> setPin(String pin) async {
     if (!isValidPin(pin)) {
       throw ArgumentError('A PIN has 4 to 6 digits');
     }
 
     final hash = await _hasher.create(pin);
-    return _serial(() => _storeNow(hash));
+    return _serial(() async {
+      if (isEnabled) {
+        return false;
+      }
+
+      final stored = await _read(_secrets, pinKey);
+      if (stored.failed || stored.value != null) {
+        return false;
+      }
+
+      return _storeNow(hash);
+    });
   }
 
   /// Replaces the PIN with [next] once [current] is the PIN.
@@ -413,25 +429,41 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     });
   }
 
-  /// Turns the lock off, once [pin] is the PIN.
+  /// Turns the lock off, once [pin] is the PIN. [UnlockStoreError] when
+  /// the PIN couldn't be removed: it still holds then.
   Future<UnlockResult> disable(String pin) => _serial(() async {
     final result = await _checkNow(pin);
     if (result is! UnlockDone) {
       return result;
     }
 
-    await _forgetNow();
+    if (!await _forgetNow()) {
+      return const UnlockStoreError();
+    }
+
     return result;
   });
 
   /// Forgets the PIN and its marks, and opens Ferret, for starting over
   /// once everything private on this device was cleared.
-  Future<void> reset() => _serial(_forgetNow);
+  ///
+  /// Throws a [StateError] when the PIN or a mark couldn't be removed:
+  /// Ferret stays locked then, and calling it again may work.
+  Future<void> reset() => _serial(() async {
+    if (!await _forgetNow()) {
+      throw StateError('The Ferret PIN could not be removed');
+    }
+  });
 
-  Future<void> _forgetNow() async {
-    await _delete(_secrets, pinKey);
-    await _mark(on: false);
-    await _settings.set(biometricsKey, null);
+  /// False when something couldn't be removed. The marks go first and the
+  /// record last, so whatever stays still holds the lock on its own, and
+  /// trying again picks up where this stopped.
+  Future<bool> _forgetNow() async {
+    if (!await _unmark() || !await _delete(_secrets, pinKey)) {
+      return false;
+    }
+
+    await _saveSetting(biometricsKey, null);
     _pinSinceStart = false;
     _record = null;
     _waitUptime = null;
@@ -439,6 +471,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     _isStoreUnavailable = false;
     _isLocked = false;
     notifyListeners();
+    return true;
   }
 
   Future<bool> _storeNow(PinHash hash) async {
@@ -449,7 +482,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
     _record = record;
     _waitUptime = null;
-    await _mark(on: true);
+    await _markOn();
     _isUnreadable = false;
     _isStoreUnavailable = false;
     _pinSinceStart = false;
@@ -462,15 +495,27 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   ///
   /// With nothing queued the task starts at once rather than after a
   /// future made earlier, which may belong to another zone.
+  ///
+  /// The task takes its place in the queue before it starts, so one it
+  /// queues while starting (saving a wait the clock moved) runs after it,
+  /// and whatever comes next waits for both.
   Future<T> _serial<T>(Future<T> Function() task) {
-    final result = switch (_queued) {
-      0 => task(),
-      _ => _queue.then((_) => task()),
-    };
+    final previous = _queue;
+    final isIdle = _queued == 0;
+    final done = Completer<void>();
     _queued++;
-    _queue = result
-        .then<void>((_) {}, onError: (Object _) {})
-        .whenComplete(() => _queued--);
+    _queue = done.future;
+
+    final result = switch (isIdle) {
+      true => task(),
+      false => previous.then((_) => task()),
+    };
+    unawaited(
+      result.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+        _queued--;
+        done.complete();
+      }),
+    );
     return result;
   }
 
@@ -498,7 +543,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
 
     final counted = record.withFailures(record.failures + 1);
-    if (!await _write(counted)) {
+    if (!await _write(_provisional(counted))) {
       return const UnlockStoreError();
     }
 
@@ -536,6 +581,19 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     return UnlockWaiting(until);
   }
 
+  /// What [counted] is saved as while its PIN is checked: with the wait a
+  /// wrong one would start already in it, so quitting Ferret mid-check
+  /// doesn't skip the wait. A right PIN clears it again.
+  PinRecord _provisional(PinRecord counted) {
+    final wait = waitFor(counted.failures);
+    if (wait <= Duration.zero) {
+      return counted;
+    }
+
+    final now = _clock();
+    return counted.waiting(from: now, until: now.add(wait));
+  }
+
   /// Reads the record and the marks. A store that fails to answer leaves
   /// the lock on when anything says it is, rather than calling the PIN
   /// gone; one that answers with nothing there and no mark leaves it off.
@@ -548,7 +606,11 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
         ownMark.value != null ||
         otherMark.value != null;
     if (stored.failed) {
-      _isStoreUnavailable = marked || otherMark.failed;
+      // A mark kept apart from the record can be removed with the files;
+      // then the record's own mark, unread, may be all that says the lock
+      // is on.
+      final ownMarkUnknown = ownMark.failed && _markerSecrets != null;
+      _isStoreUnavailable = marked || otherMark.failed || ownMarkUnknown;
       _isUnreadable = false;
       return;
     }
@@ -562,7 +624,11 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
 
     await _resumeWait(record);
-    await _mark(on: true);
+    await _markOn(
+      inSettings: _settings.get<bool>(onKey) ?? false,
+      inSecrets: ownMark.value != null,
+      inMarker: otherMark.value != null,
+    );
   }
 
   /// After a start, a wait the clock says is still on goes on for what is
@@ -636,22 +702,52 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     await _settings.set(oldHiddenMinutesKey, null);
   }
 
-  Future<void> _mark({required bool on}) async {
-    await _settings.set(onKey, switch (on) {
-      true => true,
-      false => null,
-    });
-    for (final store in [_secrets, ?_markerSecrets]) {
-      if (!on) {
-        await _delete(store, onKey);
-        continue;
-      }
+  /// Writes the marks that the lock is on, leaving out the ones there
+  /// already. One that can't be written is only logged: the record keeps
+  /// the lock on by itself.
+  Future<void> _markOn({
+    bool inSettings = false,
+    bool inSecrets = false,
+    bool inMarker = false,
+  }) async {
+    if (!inSettings) {
+      await _saveSetting(onKey, true);
+    }
 
-      try {
-        await store.write(onKey, '1');
-      } on Object catch (error) {
-        printWarning('The lock mark could not be saved', error);
-      }
+    if (!inSecrets) {
+      await _writeMark(_secrets);
+    }
+
+    if (_markerSecrets case final store? when !inMarker) {
+      await _writeMark(store);
+    }
+  }
+
+  /// Removes every mark; false when one stays.
+  Future<bool> _unmark() async {
+    var removed = await _saveSetting(onKey, null);
+    for (final store in [_secrets, ?_markerSecrets]) {
+      removed = await _delete(store, onKey) && removed;
+    }
+
+    return removed;
+  }
+
+  static Future<void> _writeMark(SecretStore store) async {
+    try {
+      await store.write(onKey, '1');
+    } on Object catch (error) {
+      printWarning('The lock mark could not be saved', error);
+    }
+  }
+
+  Future<bool> _saveSetting(String key, Object? value) async {
+    try {
+      await _settings.set(key, value);
+      return true;
+    } on Object catch (error) {
+      printWarning('A lock setting could not be saved', error);
+      return false;
     }
   }
 
@@ -676,11 +772,13 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     }
   }
 
-  static Future<void> _delete(SecretStore store, String key) async {
+  static Future<bool> _delete(SecretStore store, String key) async {
     try {
       await store.delete(key);
+      return true;
     } on Object catch (error) {
       printWarning('A lock item could not be removed', error);
+      return false;
     }
   }
 }

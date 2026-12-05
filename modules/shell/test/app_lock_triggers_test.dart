@@ -97,6 +97,31 @@ void main() {
     triggers.dispose();
   });
 
+  test('shown again without focus ends the time hidden', () {
+    fakeAsync((async) {
+      late AppLock lock;
+      lockWithPin(async.getClock(DateTime(2026)).now)
+          .then((made) => lock = made);
+      async.flushMicrotasks();
+      final triggers = AppLockTriggers(
+        lock,
+        clock: async.getClock(DateTime(2026)).now,
+      )..start();
+
+      triggers.didChangeAppLifecycleState(AppLifecycleState.hidden);
+      async.elapse(const Duration(minutes: 1));
+      triggers.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      async.elapse(const Duration(minutes: 10));
+      expect(lock.isLocked, isFalse);
+
+      triggers.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      triggers.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      async.elapse(const Duration(minutes: 10));
+      expect(lock.isLocked, isFalse);
+      triggers.dispose();
+    });
+  });
+
   test('Never keeps Ferret open however long it is hidden', () {
     fakeAsync((async) {
       late AppLock lock;

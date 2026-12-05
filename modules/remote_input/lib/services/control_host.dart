@@ -101,6 +101,10 @@ class ControlHost {
   DateTime _lastInputAt = DateTime.fromMillisecondsSinceEpoch(0);
   Future<void> _injecting = Future.value();
 
+  /// Advances when history is cleared, so a control still ending then
+  /// doesn't write its record back.
+  int _historyGeneration = 0;
+
   /// What this side sent down and hasn't let go yet.
   final HeldInput _held = HeldInput();
 
@@ -547,6 +551,7 @@ class ControlHost {
   }
 
   Future<void> clearHistory() async {
+    _historyGeneration++;
     await _settings.clearHistory();
     _lastRecord = null;
     _emit();
@@ -732,6 +737,7 @@ class ControlHost {
       return;
     }
 
+    final generation = _historyGeneration;
     _active = null;
     _idleTimer?.cancel();
     _idleTimer = null;
@@ -753,7 +759,10 @@ class ControlHost {
     _emit();
 
     await _releaseAll();
-    await _settings.addRecord(record);
+    if (generation == _historyGeneration) {
+      await _settings.addRecord(record);
+    }
+
     if (notify != null) {
       await _send(active.deviceId, ControlStop(reason: notify));
     }

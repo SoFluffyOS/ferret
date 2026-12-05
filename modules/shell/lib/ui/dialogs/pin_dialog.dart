@@ -157,76 +157,93 @@ class _PinDialogCardState extends State<_PinDialogCard> {
         const SingleActivator(LogicalKeyboardKey.numpadEnter): _confirm,
         const SingleActivator(LogicalKeyboardKey.escape): _cancel,
       },
-      child: FerretDialogCard(
-        title: Text(widget.title),
-        content: Column(
-          mainAxisSize: .min,
-          crossAxisAlignment: .stretch,
-          children: [
-            if (widget.message case final message?) ...[
-              Text(message),
-              Spacing.v12,
-            ],
-            MergeSemantics(
-              child: PinField(
-                controller: _pin,
-                focusNode: _focus,
-                label: l10n.lockPinLabel,
-                usesKeypad: usesKeypad,
-                onSubmitted: _confirm,
+      // On a landscape phone the system keyboard takes most of the height:
+      // the card sits above it and scrolls, so OK stays in reach.
+      child: Padding(
+        padding: .only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: FerretDialogCard(
+                title: Text(widget.title),
+                content: Column(
+                  mainAxisSize: .min,
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    if (widget.message case final message?) ...[
+                      Text(message),
+                      Spacing.v12,
+                    ],
+                    MergeSemantics(
+                      child: PinField(
+                        controller: _pin,
+                        focusNode: _focus,
+                        label: l10n.lockPinLabel,
+                        usesKeypad: usesKeypad,
+                        onSubmitted: _confirm,
+                      ),
+                    ),
+                    if (error case final error?) ...[
+                      Spacing.v8,
+                      // While a wait ticks down, a screen reader hears it once.
+                      Semantics(
+                        liveRegion: true,
+                        label: switch (_isWaiting) {
+                          true => PinDialog.spokenWait(l10n, _waitAtStart),
+                          false => error,
+                        },
+                        child: ExcludeSemantics(
+                          child: Text(
+                            error,
+                            style: typography.base2.copyWith(
+                              color: palette.danger,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (usesKeypad) ...[
+                      Spacing.v16,
+                      PinKeypad(
+                        controller: _pin,
+                        deleteLabel: l10n.lockKeypadDelete,
+                      ),
+                    ],
+                  ],
+                ),
+                actions: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Button(
+                          variant: .ghost,
+                          tooltip: l10n.cancel,
+                          label: l10n.cancel,
+                          titleExpand: .shrink,
+                          mainAxisSize: .max,
+                          onPressed: _cancel,
+                        ),
+                      ),
+                      Spacing.h8,
+                      Expanded(
+                        child: Button(
+                          variant: .primary,
+                          tooltip: widget.confirmText,
+                          label: widget.confirmText,
+                          titleExpand: .shrink,
+                          mainAxisSize: .max,
+                          enable: !_isWaiting,
+                          onPressed: _confirm,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            if (error case final error?) ...[
-              Spacing.v8,
-              // While a wait ticks down, a screen reader hears it once.
-              Semantics(
-                liveRegion: true,
-                label: switch (_isWaiting) {
-                  true => PinDialog.spokenWait(l10n, _waitAtStart),
-                  false => error,
-                },
-                child: ExcludeSemantics(
-                  child: Text(
-                    error,
-                    style: typography.base2.copyWith(color: palette.danger),
-                  ),
-                ),
-              ),
-            ],
-            if (usesKeypad) ...[
-              Spacing.v16,
-              PinKeypad(controller: _pin, deleteLabel: l10n.lockKeypadDelete),
-            ],
-          ],
-        ),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: Button(
-                  variant: .ghost,
-                  tooltip: l10n.cancel,
-                  label: l10n.cancel,
-                  titleExpand: .shrink,
-                  mainAxisSize: .max,
-                  onPressed: _cancel,
-                ),
-              ),
-              Spacing.h8,
-              Expanded(
-                child: Button(
-                  variant: .primary,
-                  tooltip: widget.confirmText,
-                  label: widget.confirmText,
-                  titleExpand: .shrink,
-                  mainAxisSize: .max,
-                  enable: !_isWaiting,
-                  onPressed: _confirm,
-                ),
-              ),
-            ],
           ),
-        ],
+        ),
       ),
     );
   }

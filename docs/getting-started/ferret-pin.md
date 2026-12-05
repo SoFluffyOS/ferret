@@ -15,7 +15,7 @@ A **Ferret PIN** stops that. It's a PIN just for Ferret, separate from your Wind
 ## 🔑 When Ferret locks
 
 - **When it starts.** Every time, as long as a PIN is set.
-- **When your computer locks**, sleeps, or someone else's account comes in front.
+- **When your computer locks**, sleeps, or someone else's account comes in front. On Linux, Ferret only knows the screen locked when your desktop tells systemd-logind, like GNOME and KDE do. If yours doesn't, use **Lock now** or **Lock when hidden**.
 - That covers **Lock this computer when my phone leaves** too: the computer locks, so Ferret does.
 - **After it's hidden for a while**, if you want. Pick **Right away**, 1, 5 or 15 minutes under **Lock when hidden**. On a computer, hidden means the window, the popover and any phone screen window are closed. On a phone, it means Ferret is in the background. Phones start at 5 minutes, computers at **Never**.
 - **By hand.** **Lock now** sits in the menu bar or tray menu, and in the ••• menu.
@@ -24,7 +24,7 @@ A **Ferret PIN** stops that. It's a PIN just for Ferret, separate from your Wind
 
 While Ferret is locked, every view shows the same lock screen: the popover, the window and the app on your phone. No device names, nothing that arrived.
 
-- **Notifications** all say **Something new · Unlock Ferret to see it**. No names, no previews, no Reply button. The ones already showing go away when Ferret locks.
+- **Notifications** all say **Something new · Unlock Ferret to see it**. No names, no previews, no Reply button. The ones already showing go away when Ferret locks, even from before a restart. A notice that stays while something goes on, like remote control, stays too, but covered the same way.
 - **The menu bar or tray menu** has only **Unlock Ferret** and **Quit**. Its tooltip says just "Ferret".
 - **The Mac's menu bar** at the top of the screen has only **Unlock Ferret**, Hide, Quit and the Window menu, and the window's title says just "Ferret".
 - **Drops** on the menu bar icon, the window or the shelf are refused. ⌃⌥V only shows the lock screen.
@@ -32,12 +32,15 @@ While Ferret is locked, every view shows the same lock screen: the popover, the 
 - **Copied text from your phone** waits too. The newest clip goes on the clipboard once you unlock, unless you copied something newer on this computer meanwhile.
 - **Requests from your own devices**, like your phone asking to control this computer, never show a question someone else could answer. They wait behind the lock screen and expire if you don't come back in time.
 - **The browser extension** sees no devices and no suggestions, and can't send a tab.
+- **Pages your phone continues here** don't open by themselves, even with automatic opening on. They wait in Activity until you unlock.
 - **Pairing links.** Scanning a computer's code with your phone's camera opens Ferret, but nothing pairs until you unlock.
 - **The app switcher** on your phone shows no picture of Ferret while a PIN is set. On Android 12 and older, that also keeps Ferret out of screenshots and screen sharing.
 - **The Recent clips widget** on Android shows no clips, and a tap copies nothing.
 - **Quick Look** on a Mac closes, and a phone's screen in its own window stops being decoded until you unlock.
 
-Easy, right? And nothing stops in the background. Your devices stay connected, clipboard and files keep syncing, transfers finish. What arrives waits for you behind the lock.
+Easy, right? And the lock doesn't stop anything in the background. Your devices stay connected, clipboard and files keep syncing, transfers finish. What arrives waits for you behind the lock.
+
+On an iPhone, iOS still pauses Ferret soon after you switch away, PIN or not. See [Ferret on iPhone](iphone.md).
 
 ## ⌨️ ferret-cli while locked
 
@@ -47,7 +50,7 @@ Every command answers with:
 Ferret is locked. Unlock it to use ferret-cli.
 ```
 
-and exits with code **77**, so a script can tell. `watch` prints one `{"ok":false,"error":"locked"}` line and stops, also when Ferret locks while it's watching.
+and exits with code **77**, so a script can tell. `watch` stops the same way, also when Ferret locks while it's watching. With `--json`, it first prints one `{"ok":false,"error":"locked"}` line.
 
 **Tasker and Shortcuts** on your phone get the same `locked` answer. One command still works: sending your phone's clipboard, like the Quick Settings tile. If Ferret is closed on your iPhone and a PIN is set, a shortcut counts as locked too, since there's no screen to unlock.
 
@@ -69,7 +72,7 @@ Changing your computer's clock doesn't skip a wait either. If Ferret restarts on
 
 If the keychain or keystore doesn't answer when Ferret starts, Ferret stays locked and says it can't read your PIN right now. Tap **Try again**, or just try your PIN: Ferret asks the store again either way, and a try it couldn't check never counts as wrong.
 
-Ferret never stores your PIN itself. It keeps a salted PBKDF2-HMAC-SHA256 hash, 200,000 rounds: in the keychain on a Mac, in the phone's keystore, and in Ferret's secrets file on Windows and Linux. The wrong tries are kept with it.
+Ferret never stores your PIN itself. It keeps a salted PBKDF2-HMAC-SHA256 hash, 200,000 rounds: in the keychain on a Mac, in the phone's keystore, and in Ferret's secrets file on Windows and Linux. The wrong tries are kept with it. A data folder you set with `FERRET_HOME` gets its own PIN.
 
 ## 👆 Unlock with Touch ID, Face ID, Windows Hello or your face
 
@@ -117,7 +120,9 @@ No phone or tablet nearby? **Forget all devices and start over** is still there,
 
 This computer keeps its name and settings. Pair your devices again and you're good to go!
 
-Deleting Ferret's files to get rid of the PIN doesn't work either. Ferret remembers that the lock is on, and a missing or broken PIN keeps it locked until your phone approves or you start over.
+Deleting a file to get rid of the PIN doesn't work either. Ferret remembers that the lock is on in more than one place, and a missing or broken PIN keeps it locked until your phone approves or you start over.
+
+On Windows and Linux, the PIN and those marks all live in Ferret's data folder. Delete the whole folder and Ferret opens without a PIN, but as a brand new Ferret: no settings, no paired devices. On a Mac, the PIN stays in the keychain, so Ferret stays locked.
 
 ## ⚙️ Change it or turn it off
 

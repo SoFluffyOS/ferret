@@ -1,3 +1,4 @@
+import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:shell/services/app_lock.dart';
 
@@ -17,10 +18,26 @@ class StartOver {
   final List<FeatureUi> features;
   final FeatureContext featureContext;
 
+  /// Devices a run began to unpair but didn't finish. The trust store
+  /// drops a device from its list before saving that, so a failed save
+  /// leaves it off the list here yet still paired on disk.
+  static final Map<String, TrustedDevice> _unfinished = {};
+
   Future<void> run() async {
     final engine = featureContext.engine;
-    for (final device in [...engine.trustStore.devices]) {
+    final trustStore = engine.trustStore;
+    for (final device in trustStore.devices) {
+      _unfinished[device.id] = device;
+    }
+
+    for (final device in [..._unfinished.values]) {
+      // Back on the list, the unpair below saves the list without it.
+      if (!trustStore.isTrusted(device.id)) {
+        await trustStore.save(device);
+      }
+
       await engine.unpair(device.id);
+      _unfinished.remove(device.id);
     }
 
     for (final feature in features) {

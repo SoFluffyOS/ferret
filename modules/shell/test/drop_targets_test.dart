@@ -24,6 +24,11 @@ TrustedDevice _device(String id, String name) => TrustedDevice(
   pairedAt: DateTime(2026),
 );
 
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  @override
+  bool isLocked = false;
+}
+
 class _FakeSession implements Session {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -123,6 +128,7 @@ void main() {
     Size size = const Size(380, 560),
     Widget child = const Text('Home'),
     bool? desktopDrop,
+    AppLockStatus? appLock,
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -137,7 +143,7 @@ void main() {
             engine: _FakeEngine(),
             navigatorKey: GlobalKey<NavigatorState>(),
             notifier: _FakeNotifier(),
-          ),
+          )..appLock = appLock,
           child: testApp(
             FileDropZone(
               menubar: menubar,
@@ -285,6 +291,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(feature.drops, isEmpty);
     expect(find.text('Old tablet is offline'), findsNothing);
+  });
+
+  testWidgets('a drag that leaves after Ferret locked takes its tiles away', (
+    tester,
+  ) async {
+    final lock = _Lock();
+    await pumpZone(tester, devices: [pixel, ipad], appLock: lock);
+    menubar.onDragEntered(_viewId, 10, 10, 1, .files, false);
+    await settle(tester);
+    expect(find.byType(DropTargetTile), findsWidgets);
+
+    lock.isLocked = true;
+    menubar.onDragExited(_viewId);
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+
+    expect(find.byType(DropTargetTile), findsNothing);
   });
 
   testWidgets('an offline tile refuses the drop', (tester) async {

@@ -2757,6 +2757,14 @@ class ShellLocalizationsRu extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Можно отправить только буфер обмена самого телефона.',
+        'iOS': ' Можно отправить только буфер обмена самого устройства.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'блокировкой экрана телефона',
         'iOS': 'код-паролем',
         'macOS': 'паролем от Mac',
@@ -2764,7 +2772,7 @@ class ShellLocalizationsRu extends ShellLocalizations {
         'other': 'паролем от компьютера',
       },
     );
-    return 'Ferret запрашивает свой PIN-код при запуске и каждый раз после блокировки, чтобы никто $_temp0 не мог ничего прочитать или отправить. Он не связан с $_temp1.';
+    return 'Ferret запрашивает свой PIN-код при запуске и каждый раз после блокировки, чтобы никто $_temp0 не мог ничего прочитать или отправить.$_temp1 Он не связан с $_temp2.';
   }
 
   @override
@@ -2853,6 +2861,10 @@ class ShellLocalizationsRu extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'Не удалось проверить PIN-код. Повторите попытку.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Не удалось начать заново. Повторите попытку.';
 
   @override
   String get forgotTitle => 'Забыть все устройства и начать заново';

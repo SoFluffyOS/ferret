@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:shell/services/private_previews.dart';
 
@@ -13,36 +14,42 @@ typedef LockedCover = ({String title, String body});
 ///
 /// While Ferret is locked behind its PIN ([lock]) every notice is covered
 /// by [lockedCover], with no buttons, and taps or answers that still come
-/// in are dropped. Locking takes away the notices that already show, so
-/// nobody reads or answers them from the system's list.
+/// in are dropped. Locking, or starting locked, takes away every notice
+/// Ferret has in the system's list ([cancelAll]), from this run or an
+/// earlier one, so nobody reads or answers them there. Ongoing notices
+/// come back covered, and as they were once Ferret unlocks.
 class PrivateNotifier implements LocalNotifier {
   PrivateNotifier(
     this._notifier, {
     required PrivatePreviews previews,
     required bool Function() isAtScreen,
     required String Function() coverBody,
+    required Future<void> Function() cancelAll,
     AppLockStatus? lock,
     LockedCover Function()? lockedCover,
   }) : _previews = previews,
        _isAtScreen = isAtScreen,
        _coverBody = coverBody,
+       _cancelAll = cancelAll,
        _lock = lock,
        _lockedCover = lockedCover {
     lock?.addListener(_onLockChanged);
+    _onLockChanged();
   }
 
   final LocalNotifier _notifier;
   final PrivatePreviews _previews;
   final bool Function() _isAtScreen;
   final String Function() _coverBody;
+  final Future<void> Function() _cancelAll;
   final AppLockStatus? _lock;
   final LockedCover Function()? _lockedCover;
 
-  /// Notices showing now that a lock takes away; ongoing ones stay, since
-  /// they say something is going on, such as "Controlled by Pixel".
-  final Set<String> _showing = {};
-  static const _keptIds = 200;
+  /// Ongoing notices showing now, as features asked for them, such as
+  /// "Controlled by Pixel · Stop".
+  final Map<String, LocalNotice> _ongoing = {};
   bool _wasLocked = false;
+  Future<void> _clearing = Future.value();
 
   bool get _isLocked => _lock?.isLocked ?? false;
 
@@ -61,30 +68,22 @@ class PrivateNotifier implements LocalNotifier {
   }
 
   @override
-  Future<void> show(LocalNotice notice) {
-    if (_isLocked) {
-      return _notifier.show(_lockedNotice(notice));
+  Future<void> show(LocalNotice notice) async {
+    if (notice.ongoing) {
+      _ongoing[notice.id] = notice;
     }
 
-    if (!notice.ongoing) {
-      _showing
-        ..remove(notice.id)
-        ..add(notice.id);
-      if (_showing.length > _keptIds) {
-        _showing.remove(_showing.first);
-      }
+    await _clearing;
+    if (notice.ongoing && !identical(_ongoing[notice.id], notice)) {
+      return;
     }
 
-    if (shows(notice)) {
-      return _notifier.show(notice);
-    }
-
-    return _notifier.show(notice.covered(_coverBody()));
+    return _deliver(notice);
   }
 
   @override
   Future<void> cancel(String id) {
-    _showing.remove(id);
+    _ongoing.remove(id);
     return _notifier.cancel(id);
   }
 
@@ -93,6 +92,18 @@ class PrivateNotifier implements LocalNotifier {
       _notifier.responses.where((_) => !_isLocked);
 
   void dispose() => _lock?.removeListener(_onLockChanged);
+
+  Future<void> _deliver(LocalNotice notice) {
+    if (_isLocked) {
+      return _notifier.show(_lockedNotice(notice));
+    }
+
+    if (shows(notice)) {
+      return _notifier.show(notice);
+    }
+
+    return _notifier.show(notice.covered(_coverBody()));
+  }
 
   LocalNotice _lockedNotice(LocalNotice notice) {
     final cover = switch (_lockedCover) {
@@ -118,14 +129,32 @@ class PrivateNotifier implements LocalNotifier {
     }
 
     _wasLocked = isLocked;
-    if (!isLocked) {
-      return;
+    _clearing = _clearing.then(
+      (_) => switch (isLocked) {
+        true => _clear(),
+        false => _showOngoing(),
+      },
+    );
+    unawaited(_clearing);
+  }
+
+  Future<void> _clear() async {
+    try {
+      await _cancelAll();
+    } on Object catch (error) {
+      printWarning('Could not take notices away on lock', error);
     }
 
-    final showing = [..._showing];
-    _showing.clear();
-    for (final id in showing) {
-      unawaited(_notifier.cancel(id));
+    await _showOngoing();
+  }
+
+  Future<void> _showOngoing() async {
+    for (final notice in [..._ongoing.values]) {
+      try {
+        await _deliver(notice);
+      } on Object catch (error) {
+        printWarning('Could not show an ongoing notice again', error);
+      }
     }
   }
 }

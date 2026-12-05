@@ -27,7 +27,13 @@ class ClipboardFeatureUi extends FeatureUi {
     this.recentClipsKeys,
     FerretSystem? system,
   }) : feature = feature ?? ClipboardFeature(),
-       _givenSystem = system;
+       _givenSystem = system {
+    // The engine takes clips before the app starts this feature: until
+    // then, nobody has said Ferret is unlocked.
+    this.feature.holdsReceived = _untilStarted;
+  }
+
+  static bool _untilStarted() => true;
 
   /// The keys that open Recent clips from any app, such as "⌃⌥V", or null
   /// when there are none here. The app knows them; this module doesn't.
@@ -88,16 +94,23 @@ class ClipboardFeatureUi extends FeatureUi {
   void _holdWhileLocked(FeatureContext context) {
     final lock = context.appLock;
     if (lock == null) {
+      feature.holdsReceived = _never;
+      unawaited(feature.releaseHeld());
       return;
     }
 
-    feature.holdsReceived = () => lock.isLocked;
-    lock.addListener(() {
+    void releaseWhenUnlocked() {
       if (!lock.isLocked) {
         unawaited(feature.releaseHeld());
       }
-    });
+    }
+
+    feature.holdsReceived = () => lock.isLocked;
+    lock.addListener(releaseWhenUnlocked);
+    releaseWhenUnlocked();
   }
+
+  static bool _never() => false;
 
   @override
   Listenable get uiChanges => viewModel;

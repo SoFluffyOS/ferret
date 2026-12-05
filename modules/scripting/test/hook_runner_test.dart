@@ -112,4 +112,40 @@ void main() {
       ],
     );
   });
+
+  test(
+    'a run that waited its turn asks again before it gets private names',
+    () async {
+      final out = File('${hooks.path}/out.txt');
+      await writeHook(
+        'notification.received',
+        'cat >> "${out.path}"; sleep 0.2',
+      );
+      final runner = HookRunner(hooks.path);
+      var named = true;
+      ScriptEvent notice() => ScriptEvent(
+        type: ScriptEventType.notificationReceived,
+        at: DateTime.utc(2026, 11, 19),
+        deviceId: 'aaaa-1111',
+        deviceName: 'Pixel 7',
+        private: const {'title': 'Mom'},
+        mayName: () => named,
+      );
+
+      final first = runner.run(notice());
+      final queued = runner.run(notice());
+      while (!out.existsSync() || out.readAsStringSync().isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      named = false;
+      await Future.wait([first, queued]);
+
+      final lines = await out.readAsLines();
+      final titles = [
+        for (final line in lines)
+          (jsonDecode(line) as Map<String, Object?>)['title'],
+      ];
+      expect(titles, ['Mom', null]);
+    },
+  );
 }

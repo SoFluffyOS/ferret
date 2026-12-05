@@ -2704,6 +2704,14 @@ class ShellLocalizationsTh extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' ยกเว้นการส่งคลิปบอร์ดของโทรศัพท์เอง',
+        'iOS': ' ยกเว้นการส่งคลิปบอร์ดของอุปกรณ์เอง',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'การล็อกหน้าจอโทรศัพท์',
         'iOS': 'รหัส',
         'macOS': 'รหัสผ่าน Mac',
@@ -2711,7 +2719,7 @@ class ShellLocalizationsTh extends ShellLocalizations {
         'other': 'รหัสผ่านคอมพิวเตอร์',
       },
     );
-    return 'Ferret จะขอ PIN ของตัวเองเมื่อเริ่มทำงานและทุกครั้งที่ล็อก เพื่อไม่ให้คนที่$_temp0อ่านหรือส่งอะไรได้ PIN นี้แยกจาก$_temp1';
+    return 'Ferret จะขอ PIN ของตัวเองเมื่อเริ่มทำงานและทุกครั้งที่ล็อก เพื่อไม่ให้คนที่$_temp0อ่านหรือส่งอะไรได้$_temp1 PIN นี้แยกจาก$_temp2';
   }
 
   @override
@@ -2793,6 +2801,9 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'ตรวจสอบ PIN ไม่ได้ ลองอีกครั้ง';
+
+  @override
+  String get forgotStartOverFailed => 'เริ่มต้นใหม่ไม่ได้ ลองอีกครั้ง';
 
   @override
   String get forgotTitle => 'เลิกจับคู่อุปกรณ์ทั้งหมดและเริ่มต้นใหม่';

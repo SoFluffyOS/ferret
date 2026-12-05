@@ -23,7 +23,9 @@ import 'package:shell/shell.dart';
 /// as one whose previews are off: hooks still run, so the owner's own
 /// automations go on, but with no names that may be private (a
 /// notification's title, a caller, a file's path) and no content, which
-/// a hook's output could show to whoever sits at the screen.
+/// a hook's output could show to whoever sits at the screen. That is
+/// checked again when an event goes out ([ScriptEvent.mayName]), so a hook
+/// that waited its turn while Ferret locked gets no names either.
 class ScriptEvents {
   ScriptEvents(
     this._engine,
@@ -417,22 +419,38 @@ class ScriptEvents {
     Map<String, Object?> fields = const {},
     Map<String, Object?> private = const {},
     Map<String, Object?> content = const {},
-  }) {
-    _hub.add(
-      ScriptEvent(
-        type: type,
-        at: _clock(),
-        deviceId: deviceId,
-        deviceName: switch (deviceId) {
-          final id? => _engine.displayNameOf(id),
-          null => null,
-        },
-        fields: fields,
-        private: private,
-        content: content,
-      ),
-    );
-  }
+  }) => _hub.add(
+    eventOf(
+      type,
+      deviceId,
+      fields: fields,
+      private: private,
+      content: content,
+    ),
+  );
+
+  /// The event [_emit] sends, which asks again whether it may carry names
+  /// when it goes out.
+  @visibleForTesting
+  ScriptEvent eventOf(
+    String type,
+    String? deviceId, {
+    Map<String, Object?> fields = const {},
+    Map<String, Object?> private = const {},
+    Map<String, Object?> content = const {},
+  }) => ScriptEvent(
+    type: type,
+    at: _clock(),
+    deviceId: deviceId,
+    deviceName: switch (deviceId) {
+      final id? => _engine.displayNameOf(id),
+      null => null,
+    },
+    fields: fields,
+    private: private,
+    content: content,
+    mayName: () => _mayName(deviceId),
+  );
 }
 
 enum _Link {

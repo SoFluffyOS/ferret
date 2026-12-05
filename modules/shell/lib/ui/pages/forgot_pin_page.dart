@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/feature/feature.dart';
@@ -44,6 +45,7 @@ class ForgotPinPage extends StatefulWidget {
 class _ForgotPinPageState extends State<ForgotPinPage> {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   bool _isStarting = false;
+  bool _hasFailed = false;
   String? _waitingOn;
   Timer? _ticker;
 
@@ -91,7 +93,7 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
 
     setState(() => _waitingOn = null);
     if (outcome == .approved) {
-      await widget.onApproved();
+      await _approved();
       return;
     }
 
@@ -110,6 +112,19 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
     Navigator.of(context).pop(notice);
   }
 
+  /// A PIN that couldn't be removed keeps Ferret locked: back on the lock
+  /// screen, which says so, and Forgot PIN? is there to try again.
+  Future<void> _approved() async {
+    try {
+      await widget.onApproved();
+    } on Object catch (error) {
+      printWarning('Removing the PIN after an approval failed', error);
+      if (mounted) {
+        Navigator.of(context).pop(context.shellL10n.lockStoreError);
+      }
+    }
+  }
+
   Future<void> _startOver() async {
     final l10n = context.shellL10n;
     final answer = await FerretConfirmDialog.show(
@@ -124,8 +139,21 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
       return;
     }
 
-    setState(() => _isStarting = true);
-    await widget.onStartOver();
+    setState(() {
+      _isStarting = true;
+      _hasFailed = false;
+    });
+    try {
+      await widget.onStartOver();
+    } on Object catch (error) {
+      printWarning('Starting over failed', error);
+      if (mounted) {
+        setState(() {
+          _isStarting = false;
+          _hasFailed = true;
+        });
+      }
+    }
   }
 
   /// "Expires in 1:52" under the question, outside the live region so a
@@ -224,6 +252,17 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
             enable: !_isStarting,
             onPressed: () => unawaited(_startOver()),
           ),
+          if (_hasFailed) ...[
+            Spacing.v12,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.forgotStartOverFailed,
+                textAlign: .center,
+                style: small.copyWith(color: context.palette.danger),
+              ),
+            ),
+          ],
           if (_isStarting) ...[
             Spacing.v12,
             Semantics(

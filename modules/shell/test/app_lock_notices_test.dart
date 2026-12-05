@@ -21,6 +21,7 @@ class _Lock extends ChangeNotifier implements AppLockStatus {
 class _Notices implements LocalNotifier {
   final List<LocalNotice> shown = [];
   final List<String> cancelled = [];
+  int cancelledAll = 0;
   final StreamController<NoticeResponse> taps = .broadcast();
 
   @override
@@ -31,6 +32,8 @@ class _Notices implements LocalNotifier {
 
   @override
   Stream<NoticeResponse> get responses => taps.stream;
+
+  Future<void> cancelAll() async => cancelledAll++;
 }
 
 void main() {
@@ -38,18 +41,21 @@ void main() {
   late _Notices notices;
   late PrivateNotifier notifier;
 
+  PrivateNotifier notifierFor(_Lock lock) => PrivateNotifier(
+    notices,
+    previews: PrivatePreviews(MemorySettingsStore()),
+    isAtScreen: () => true,
+    coverBody: () => 'Open Ferret to see it.',
+    cancelAll: notices.cancelAll,
+    lock: lock,
+    lockedCover: () =>
+        (title: 'Something new', body: 'Unlock Ferret to see it.'),
+  );
+
   setUp(() {
     lock = _Lock();
     notices = _Notices();
-    notifier = PrivateNotifier(
-      notices,
-      previews: PrivatePreviews(MemorySettingsStore()),
-      isAtScreen: () => true,
-      coverBody: () => 'Open Ferret to see it.',
-      lock: lock,
-      lockedCover: () =>
-          (title: 'Something new', body: 'Unlock Ferret to see it.'),
-    );
+    notifier = notifierFor(lock);
   });
 
   const samples = [
@@ -105,17 +111,70 @@ void main() {
     },
   );
 
-  test('locking takes away the notices already showing', () async {
+  test('locking takes away every notice in the list', () async {
     for (final notice in samples) {
       await notifier.show(notice);
     }
 
     lock.setLocked(locked: true);
+    await pumpEventQueue();
 
-    expect(
-      notices.cancelled,
-      containsAll(['messages.pixel/1', 'drop.received']),
+    expect(notices.cancelledAll, 1);
+  });
+
+  test(
+    'starting locked takes away notices an earlier run left there',
+    () async {
+      final lockedAtStart = _Lock()..setLocked(locked: true);
+
+      notifierFor(lockedAtStart);
+      await pumpEventQueue();
+
+      expect(notices.cancelledAll, 1);
+    },
+  );
+
+  test('ongoing notices are covered on lock and come back on unlock', () async {
+    const control = LocalNotice(
+      id: 'remote_input.control',
+      channel: .problems,
+      title: 'Controlled by Pixel 7',
+      category: 'remote_input.control',
+      ongoing: true,
+      public: true,
     );
+    await notifier.show(control);
+
+    lock.setLocked(locked: true);
+    await pumpEventQueue();
+
+    expect(notices.shown.last.id, control.id);
+    expect(notices.shown.last.title, 'Something new');
+    expect(notices.shown.last.category, isNull);
+    expect(notices.shown.last.ongoing, isTrue);
+
+    lock.setLocked(locked: false);
+    await pumpEventQueue();
+
+    expect(notices.shown.last.title, 'Controlled by Pixel 7');
+    expect(notices.shown.last.category, 'remote_input.control');
+  });
+
+  test('a cancelled ongoing notice does not come back on lock', () async {
+    const control = LocalNotice(
+      id: 'remote_input.control',
+      channel: .problems,
+      title: 'Controlled by Pixel 7',
+      ongoing: true,
+    );
+    await notifier.show(control);
+    await notifier.cancel(control.id);
+    final shownBefore = notices.shown.length;
+
+    lock.setLocked(locked: true);
+    await pumpEventQueue();
+
+    expect(notices.shown, hasLength(shownBefore));
   });
 
   test('answers that come in while locked are dropped', () async {

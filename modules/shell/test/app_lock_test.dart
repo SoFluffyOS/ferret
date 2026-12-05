@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -729,6 +731,252 @@ void main() {
     });
   });
 
+  test('biometrics turned off while the prompt shows keep it locked', () async {
+    final biometrics = FakeBiometrics();
+    final lock = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: _fast,
+      biometrics: biometrics,
+      clock: () => now,
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    await lock.checkPin('1234');
+    await lock.setBiometrics(on: true);
+    lock.lock();
+    final answer = Completer<bool>();
+    biometrics.answer = answer;
+
+    final unlocking = lock.unlockWithBiometrics('Unlock Ferret');
+    await pumpEventQueue();
+    await lock.setBiometrics(on: false);
+    answer.complete(true);
+
+    expect(await unlocking, isFalse);
+    expect(lock.isLocked, isTrue);
+  });
+
+  group('setting the first PIN', () {
+    test('again, once one is set, changes nothing', () async {
+      final lock = await withPin('1234');
+
+      expect(await lock.setPin('5678'), isFalse);
+      lock.lock();
+      expect(await lock.unlock('1234'), isA<UnlockDone>());
+    });
+
+    test(
+      'from a setup left open while another set one, changes nothing',
+      () async {
+        final stale = newLock();
+        await stale.load();
+        await withPin('1234');
+
+        expect(await stale.setPin('5678'), isFalse);
+        final restarted = newLock();
+        await restarted.load();
+        expect(await restarted.unlock('1234'), isA<UnlockDone>());
+      },
+    );
+  });
+
+  group('removing the PIN', () {
+    late _StuckDeletes stuck;
+
+    AppLock stuckLock() => AppLock(
+      secrets: stuck,
+      settings: settings,
+      hasher: _fast,
+      clock: () => now,
+    );
+
+    setUp(() => stuck = _StuckDeletes());
+
+    test('when the record stays, says so and keeps the PIN', () async {
+      final lock = stuckLock();
+      await lock.load();
+      await lock.setPin('1234');
+      stuck.stuckKeys.add(AppLock.pinKey);
+
+      expect(await lock.disable('1234'), isA<UnlockStoreError>());
+      expect(lock.isEnabled, isTrue);
+      final restarted = stuckLock();
+      await restarted.load();
+      expect(restarted.isLocked, isTrue);
+      expect(await restarted.unlock('1234'), isA<UnlockDone>());
+
+      stuck.stuckKeys.clear();
+      expect(await lock.disable('1234'), isA<UnlockDone>());
+      expect(lock.isEnabled, isFalse);
+    });
+
+    test('when a mark stays, starting over fails and stays locked', () async {
+      final lock = stuckLock();
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      stuck.stuckKeys.add(AppLock.onKey);
+
+      await expectLater(lock.reset(), throwsStateError);
+      expect(lock.isLocked, isTrue);
+      expect(await stuck.read(AppLock.pinKey), isNotNull);
+
+      stuck.stuckKeys.clear();
+      await lock.reset();
+      expect(lock.isLocked, isFalse);
+      final restarted = stuckLock();
+      await restarted.load();
+      expect(restarted.isEnabled, isFalse);
+    });
+  });
+
+  group('settings that can\'t be written', () {
+    late _StuckSettings stuckSettings;
+
+    AppLock lockOn(SettingsStore store) =>
+        AppLock(secrets: secrets, settings: store, hasher: _fast);
+
+    setUp(() => stuckSettings = _StuckSettings());
+
+    test('don\'t stop a start with a PIN, which still locks', () async {
+      final lock = lockOn(stuckSettings);
+      await lock.load();
+      await lock.setPin('1234');
+      stuckSettings.failWrites = true;
+
+      final restarted = lockOn(stuckSettings);
+      await restarted.load();
+
+      expect(restarted.isLocked, isTrue);
+    });
+
+    test('leave a changed PIN saying it changed', () async {
+      final lock = lockOn(stuckSettings);
+      await lock.load();
+      await lock.setPin('1234');
+      stuckSettings.failWrites = true;
+
+      expect(await lock.changePin('1234', '5678'), isA<UnlockDone>());
+      lock.lock();
+      expect(await lock.unlock('5678'), isA<UnlockDone>());
+    });
+  });
+
+  test('a mark kept apart that is gone, and the record\'s own mark unread, '
+      'keep it locked', () async {
+    final keychain = FlakySecretStore();
+    final files = MemorySecretStore();
+    AppLock apart() => AppLock(
+      secrets: keychain,
+      markerSecrets: files,
+      settings: settings,
+      hasher: _fast,
+    );
+    final lock = apart();
+    await lock.load();
+    await lock.setPin('1234');
+    await files.delete(AppLock.onKey);
+    await settings.set(AppLock.onKey, null);
+    keychain.failReads = true;
+
+    final restarted = apart();
+    await restarted.load();
+
+    expect(restarted.isLocked, isTrue);
+    expect(restarted.isStoreUnavailable, isTrue);
+  });
+
+  test(
+    'a wait saved again while a check starts is in before starting over',
+    () async {
+      final gated = _GatedWrites();
+      final lock = AppLock(
+        secrets: gated,
+        settings: settings,
+        hasher: _fast,
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      lock.lock();
+      for (var index = 0; index < 5; index++) {
+        await lock.unlock('0000');
+      }
+      now = now.subtract(const Duration(days: 1));
+      gated.gate = Completer();
+
+      final checking = lock.unlock('1234');
+      final resetting = lock.reset();
+      await pumpEventQueue();
+      gated.gate?.complete();
+      await checking;
+      await resetting;
+
+      expect(await gated.read(AppLock.pinKey), isNull);
+    },
+  );
+
+  test('quitting mid-check after too many wrong PINs keeps the wait', () async {
+    final hasher = _GatedHasher();
+    final lock = AppLock(
+      secrets: secrets,
+      settings: settings,
+      hasher: hasher,
+      clock: () => now,
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    lock.lock();
+    for (var index = 0; index < 4; index++) {
+      await lock.unlock('0000');
+    }
+    hasher.gate = Completer();
+
+    unawaited(lock.unlock('0000'));
+    await pumpEventQueue();
+
+    final restarted = newLock();
+    await restarted.load();
+    expect(restarted.failures, 5);
+    expect(restarted.waitLeft, const Duration(seconds: 30));
+  });
+
+  group('a stored record', () {
+    Future<AppLock> loadedWith(Map<String, Object?> changes) async {
+      await withPin('1234');
+      final stored = await secrets.read(AppLock.pinKey);
+      final json = jsonDecode(stored ?? '{}') as Map<String, Object?>;
+      await secrets.write(AppLock.pinKey, jsonEncode({...json, ...changes}));
+      final restarted = newLock();
+      await restarted.load();
+      return restarted;
+    }
+
+    test('with an empty hash is unreadable, not a wrong PIN', () async {
+      final lock = await loadedWith({'hash': ''});
+
+      expect(lock.isUnreadable, isTrue);
+      expect(await lock.unlock('1234'), isA<UnlockUnavailable>());
+    });
+
+    test('asking for too many rounds is unreadable', () async {
+      final lock = await loadedWith({'iterations': 1 << 40});
+
+      expect(lock.isUnreadable, isTrue);
+    });
+
+    test('with a wait no clock can hold is unreadable', () async {
+      final lock = await loadedWith({
+        'failures': 5,
+        'wait_until': 9000000000000000,
+      });
+
+      expect(lock.isUnreadable, isTrue);
+      expect(lock.isLocked, isTrue);
+    });
+  });
+
   group('the system prompt', () {
     test('is asked again before it shows', () async {
       final biometrics = FakeBiometrics();
@@ -799,5 +1047,48 @@ class _CountingHasher extends PinHasher {
   Future<bool> verify(String pin, PinHash stored) {
     verifies++;
     return super.verify(pin, stored);
+  }
+}
+
+/// A secret store that can't remove [stuckKeys].
+class _StuckDeletes extends MemorySecretStore {
+  final Set<String> stuckKeys = {};
+
+  @override
+  Future<void> delete(String key) async {
+    if (stuckKeys.contains(key)) {
+      throw StateError('The store did not answer');
+    }
+
+    return super.delete(key);
+  }
+}
+
+/// Settings whose writes fail while [failWrites] is on, as a read-only
+/// settings folder does.
+class _StuckSettings extends MemorySettingsStore {
+  bool failWrites = false;
+
+  @override
+  Future<void> set(String key, Object? value) async {
+    if (failWrites) {
+      throw const FileSystemException('Read-only file system');
+    }
+
+    return super.set(key, value);
+  }
+}
+
+/// A secret store whose writes wait for [gate] while one is set.
+class _GatedWrites extends MemorySecretStore {
+  Completer<void>? gate;
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (gate case final pending?) {
+      await pending.future;
+    }
+
+    return super.write(key, value);
   }
 }

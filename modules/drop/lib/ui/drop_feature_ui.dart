@@ -95,6 +95,11 @@ class DropFeatureUi extends FeatureUi {
   /// from before starting over is dropped instead of asked about.
   int _forgets = 0;
 
+  /// Completes on the next [forgetPrivateHistory], so held shares let go
+  /// of their copies then rather than at the next unlock.
+  Completer<void>? _forgotten;
+  final Set<Future<bool>> _heldShares = {};
+
   @override
   String get featureId => DropFeature.featureId;
 
@@ -154,7 +159,10 @@ class DropFeatureUi extends FeatureUi {
   @override
   Future<void> forgetPrivateHistory(FeatureContext context) async {
     _forgets++;
+    _forgotten?.complete();
+    _forgotten = null;
     feature.clearFinished();
+    await Future.wait([..._heldShares]);
   }
 
   @override
@@ -230,8 +238,9 @@ class DropFeatureUi extends FeatureUi {
 
   Future<bool> _askAfterUnlock(FeatureContext context) async {
     final forgets = _forgets;
+    final forgotten = _forgotten ??= Completer<void>();
     await context.reveal();
-    await context.whenUnlocked();
+    await Future.any([forgotten.future, _untilUnlocked(context)]);
     final count = _heldCount;
     _heldCount = 0;
     _heldAnswer = null;
@@ -254,6 +263,12 @@ class DropFeatureUi extends FeatureUi {
       barrierDismissible: false,
     );
     return answer == .positive;
+  }
+
+  static Future<void> _untilUnlocked(FeatureContext context) async {
+    do {
+      await context.whenUnlocked();
+    } while (context.isLocked);
   }
 
   /// Keeps the system's share sheet in step with the connected devices,
@@ -688,8 +703,10 @@ class DropFeatureUi extends FeatureUi {
         null => paths.length,
         _ => paths.length + 1,
       };
-      if (!await _sendAfterUnlock(context, count)) {
-        await _discard(paths, temporary: temporary);
+      final held = _holdWhileLocked(context, count, paths, temporary);
+      _heldShares.add(held);
+      final sends = await held.whenComplete(() => _heldShares.remove(held));
+      if (!sends) {
         return;
       }
 
@@ -734,6 +751,21 @@ class DropFeatureUi extends FeatureUi {
         temporary: deleteAfter,
       );
     }
+  }
+
+  /// True once the owner said send; otherwise the copies are gone.
+  Future<bool> _holdWhileLocked(
+    FeatureContext context,
+    int count,
+    List<String> paths,
+    bool temporary,
+  ) async {
+    if (await _sendAfterUnlock(context, count)) {
+      return true;
+    }
+
+    await _discard(paths, temporary: temporary);
+    return false;
   }
 
   /// Deletes the copies a share sheet made for Ferret, once they won't be

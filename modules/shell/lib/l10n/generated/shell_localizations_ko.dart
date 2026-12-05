@@ -2665,6 +2665,14 @@ class ShellLocalizationsKo extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' 단, 휴대폰 자체의 클립보드는 보낼 수 있어요.',
+        'iOS': ' 단, 기기 자체의 클립보드는 보낼 수 있어요.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': '휴대폰 화면 잠금과',
         'iOS': '암호와',
         'macOS': 'Mac 암호와',
@@ -2672,7 +2680,7 @@ class ShellLocalizationsKo extends ShellLocalizations {
         'other': '컴퓨터 암호와',
       },
     );
-    return 'Ferret은 시작할 때와 잠길 때마다 자체 PIN을 물어봐요. 그래서 $_temp0도 아무것도 읽거나 보낼 수 없어요. $_temp1 별개예요.';
+    return 'Ferret은 시작할 때와 잠길 때마다 자체 PIN을 물어봐요. 그래서 $_temp0도 아무것도 읽거나 보낼 수 없어요.$_temp1 $_temp2 별개예요.';
   }
 
   @override
@@ -2754,6 +2762,9 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'PIN을 확인하지 못했어요. 다시 시도하세요.';
+
+  @override
+  String get forgotStartOverFailed => '다시 시작하지 못했어요. 다시 시도하세요.';
 
   @override
   String get forgotTitle => '모든 기기 페어링 해제 후 다시 시작';

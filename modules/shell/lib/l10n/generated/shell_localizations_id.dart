@@ -2709,6 +2709,16 @@ class ShellLocalizationsId extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android':
+            ' Hanya papan klip ponsel itu sendiri yang masih bisa dikirim.',
+        'iOS':
+            ' Hanya papan klip perangkat itu sendiri yang masih bisa dikirim.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'kunci layar ponsel Anda',
         'iOS': 'kode sandi Anda',
         'macOS': 'kata sandi Mac Anda',
@@ -2716,7 +2726,7 @@ class ShellLocalizationsId extends ShellLocalizations {
         'other': 'kata sandi komputer Anda',
       },
     );
-    return 'Ferret meminta PIN-nya sendiri saat dimulai dan setiap kali terkunci, agar orang yang $_temp0 tidak bisa membaca atau mengirim apa pun. PIN ini terpisah dari $_temp1.';
+    return 'Ferret meminta PIN-nya sendiri saat dimulai dan setiap kali terkunci, agar orang yang $_temp0 tidak bisa membaca atau mengirim apa pun.$_temp1 PIN ini terpisah dari $_temp2.';
   }
 
   @override
@@ -2800,6 +2810,9 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'PIN tidak dapat diperiksa. Coba lagi.';
+
+  @override
+  String get forgotStartOverFailed => 'Tidak dapat mulai dari awal. Coba lagi.';
 
   @override
   String get forgotTitle => 'Lupakan semua perangkat dan mulai dari awal';

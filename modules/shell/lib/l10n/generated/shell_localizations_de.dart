@@ -2727,6 +2727,14 @@ class ShellLocalizationsDe extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Nur das Senden der Zwischenablage des Telefons funktioniert weiter.',
+        'iOS': ' Nur das Senden der Zwischenablage des Geräts funktioniert weiter.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'der Displaysperre deines Telefons',
         'iOS': 'deinem Code',
         'macOS': 'deinem Mac-Passwort',
@@ -2734,7 +2742,7 @@ class ShellLocalizationsDe extends ShellLocalizations {
         'other': 'deinem Computerpasswort',
       },
     );
-    return 'Ferret fragt beim Start und bei jedem Sperren nach seiner eigenen PIN, damit niemand an deinem $_temp0 etwas lesen oder senden kann. Sie ist unabhängig von $_temp1.';
+    return 'Ferret fragt beim Start und bei jedem Sperren nach seiner eigenen PIN, damit niemand an deinem $_temp0 etwas lesen oder senden kann.$_temp1 Sie ist unabhängig von $_temp2.';
   }
 
   @override
@@ -2822,6 +2830,10 @@ class ShellLocalizationsDe extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'Die PIN konnte nicht geprüft werden. Versuche es erneut.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Neu anfangen hat nicht geklappt. Versuche es erneut.';
 
   @override
   String get forgotTitle =>

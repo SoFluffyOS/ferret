@@ -70,7 +70,7 @@ Notifications, texts, callers and copied text from a phone hide while the screen
 
 ## 🔢 A PIN for Ferret
 
-Turn on **Lock Ferret with a PIN** in **Settings → This device**, and Ferret asks for its own PIN when it starts, when your computer locks, and when you lock it. While it's locked, every view and every notice shows nothing, and `ferret-cli` does nothing. See [Lock Ferret with a PIN](getting-started/ferret-pin.md).
+Turn on **Lock Ferret with a PIN** in **Settings → This device**, and Ferret asks for its own PIN when it starts, when your computer locks, and when you lock it. On Linux, it only sees the computer lock when your desktop tells systemd-logind, like GNOME and KDE do. While it's locked, every view and every notice shows nothing, and `ferret-cli` does nothing. See [Lock Ferret with a PIN](getting-started/ferret-pin.md).
 
 ## 🔑 Passwords and codes
 

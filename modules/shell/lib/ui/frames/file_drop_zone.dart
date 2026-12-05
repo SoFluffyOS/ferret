@@ -144,6 +144,7 @@ class _FileDropZoneState extends State<FileDropZone> {
       onDragExited: (_) => _viewModel.exit(),
       onDragDone: (details) {
         if (_isLocked) {
+          _viewModel.exit();
           return;
         }
 
@@ -196,7 +197,17 @@ class _FileDropZoneState extends State<FileDropZone> {
 
   /// Each view has its own zone, and a drag belongs to the one it is over.
   void _onPopoverDrag(PopoverDrag drag) {
-    if (drag.viewId != _viewId || _isLocked) {
+    if (drag.viewId != _viewId) {
+      return;
+    }
+
+    // A drag that began before the lock still has to end, or its tiles
+    // stay over the popover after unlocking with no way to cancel them.
+    if (_isLocked) {
+      if (drag is! PopoverDragEntered && drag is! PopoverDragMoved) {
+        _viewModel.exit();
+      }
+
       return;
     }
 

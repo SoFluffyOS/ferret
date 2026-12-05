@@ -171,6 +171,7 @@ Future<FerretApp> _startApp({
       previews: PrivatePreviews(settings),
       isAtScreen: () => screen.isActive,
       coverBody: () => _l10n().privateCoverBody,
+      cancelAll: systemNotifier.cancelAll,
       lock: appLock,
       lockedCover: () {
         final l10n = _l10n();

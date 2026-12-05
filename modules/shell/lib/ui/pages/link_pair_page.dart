@@ -59,6 +59,8 @@ class _LinkPairPageState extends State<LinkPairPage> {
       return;
     }
 
+    // Ferret may have locked again while the question was up.
+    await featureContext.whenUnlocked();
     if (mounted) {
       _pair(widget.link);
     }

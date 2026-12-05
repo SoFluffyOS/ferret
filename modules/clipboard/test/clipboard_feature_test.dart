@@ -1,7 +1,8 @@
-import 'dart:typed_data';
-
 import 'package:clipboard/clipboard.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_clipboard/ferret_clipboard.dart';
+import 'package:ferret_system/ferret_system.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fakes.dart';
@@ -617,6 +618,119 @@ void main() {
       expect(clipboard.writes.single.text, 'from the phone');
     });
 
+    test('a held clip never replaces a copy Ferret could not see', () async {
+      await start(access: .foreground, initial: const .text('before'));
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      clipboard.content = const .text('copied in another app');
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.content?.text, 'copied in another app');
+    });
+
+    test('a held clip goes on when the clipboard did not change', () async {
+      await start(access: .foreground, initial: const .text('before'));
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes.single.text, 'from the phone');
+    });
+
+    test('where the clipboard is read only on request, a copy elsewhere '
+        'while held still counts', () async {
+      await start(access: .onRequest);
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      expect(clipboard.watching, isTrue);
+      now = now.add(const Duration(seconds: 30));
+      clipboard.copy(const .text('copied in another app'));
+      await settle();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.watching, isFalse);
+    });
+
+    test('where the clipboard is read only on request, a held clip still '
+        'goes on at unlock', () async {
+      await start(access: .onRequest);
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes.single.text, 'from the phone');
+    });
+
+    test('a newer clip already on the clipboard drops the held one', () async {
+      await start(initial: const .text('same'));
+      clipboard.copy(const .text('same'));
+      await settle();
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('older')));
+      await feature.onEnvelope(
+        pixel,
+        envelopeOf(pushOf('same', id: 'remote-2')),
+      );
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.content?.text, 'same');
+    });
+
+    test('a held clip from a device unpaired meanwhile stays off', () async {
+      await start();
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('sold phone')));
+      await feature.onPairedDevices({});
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+    });
+
+    test('until the app starts, the UI holds received clips', () async {
+      await start();
+      final ui = ClipboardFeatureUi(feature: feature, system: _Desktop());
+      addTearDown(ui.viewModel.dispose);
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('too early')));
+      expect(clipboard.writes, isEmpty);
+
+      final lock = _Lock()..isLocked = true;
+      await ui.onAppStarted(_LockContext(lock));
+      await settle();
+      expect(clipboard.writes, isEmpty);
+
+      lock.unlock();
+      await settle();
+      expect(clipboard.writes.single.text, 'too early');
+    });
+
+    test('an app started unlocked puts what came early on', () async {
+      await start();
+      final ui = ClipboardFeatureUi(feature: feature, system: _Desktop());
+      addTearDown(ui.viewModel.dispose);
+
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('too early')));
+      await ui.onAppStarted(_LockContext(_Lock()));
+      await settle();
+
+      expect(clipboard.writes.single.text, 'too early');
+    });
+
     test('clearing the history forgets a held clip too', () async {
       await start();
       feature.holdsReceived = () => true;
@@ -630,4 +744,32 @@ void main() {
       expect(feature.history, isEmpty);
     });
   });
+}
+
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  @override
+  bool isLocked = false;
+
+  void unlock() {
+    isLocked = false;
+    notifyListeners();
+  }
+}
+
+class _LockContext implements FeatureContext {
+  _LockContext(this.appLock);
+
+  @override
+  final AppLockStatus appLock;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Desktop extends Fake implements FerretSystem {
+  @override
+  bool get isAndroid => false;
+
+  @override
+  Stream<SystemAction> get actions => const Stream.empty();
 }

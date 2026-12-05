@@ -53,11 +53,15 @@ final Map<String, _Script> _screens = {
   'forgot': (tester, rig, lock) async {
     lock.lock();
     await rig.settle(tester);
-    await rig.tapText(tester, 'Forgot PIN?');
+    final page = find.byType(LockScreenPage).first;
+    final label = tester.element(page).shellL10n.lockForgot;
+    expect(await rig.tapText(tester, label), isTrue);
+    expect(find.byType(ForgotPinPage), findsOneWidget);
   },
   'settings': (tester, rig, lock) async {
     await rig.open(tester, const ThisDeviceSettingsPage());
-    final card = find.text('Lock Ferret with a PIN');
+    final page = find.byType(ThisDeviceSettingsPage);
+    final card = find.text(tester.element(page).shellL10n.appLockTitle);
     if (card.evaluate().isNotEmpty) {
       await tester.ensureVisible(card);
     }

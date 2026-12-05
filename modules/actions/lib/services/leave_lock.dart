@@ -140,6 +140,11 @@ class LeaveLock {
     _emit();
   }
 
+  void clearHistory() {
+    _recent.clear();
+    _emit();
+  }
+
   void _wait(String deviceId, Duration delay) {
     _waits.remove(deviceId)?.cancel();
     _waits[deviceId] = Timer(delay, () => unawaited(_check(deviceId)));

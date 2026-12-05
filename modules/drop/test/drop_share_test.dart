@@ -473,6 +473,20 @@ void main() {
       expect(kept.existsSync(), isTrue);
     });
 
+    test('starting over deletes a held copy before Ferret opens', () async {
+      lock.setLocked(locked: true);
+      final started = await start();
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await pumpEventQueue();
+
+      await started.forgetPrivateHistory(context);
+
+      expect(source.existsSync(), isFalse);
+      expect(sentTo(), isEmpty);
+    });
+
     testWidgets('starting over drops a held share without asking', (
       tester,
     ) async {
@@ -503,7 +517,7 @@ void main() {
       );
       await tester.pump();
 
-      await started?.forgetPrivateHistory(context);
+      await tester.runAsync(() async => started?.forgetPrivateHistory(context));
       lock.setLocked(locked: false);
       await tester.runAsync(() => until(() => !source.existsSync()));
       await tester.pumpAndSettle();

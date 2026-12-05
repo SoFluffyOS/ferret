@@ -92,6 +92,20 @@ void main() {
       expect(feature.latest?.direction, ClipDirection.sent);
     });
 
+    test('a copy in another app while Ferret is locked keeps a held clip '
+        'off', () async {
+      await start(settings: backgroundOn);
+      feature.holdsReceived = () => true;
+
+      await feature.onEnvelope(laptop, envelopeOf(pushOf('from the laptop')));
+      phone.copy('copied in the browser');
+      await settle();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+    });
+
     test('nothing is watched until the user turns it on', () async {
       await start();
 

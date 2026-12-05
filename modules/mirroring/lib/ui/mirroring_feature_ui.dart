@@ -202,6 +202,8 @@ class MirroringFeatureUi extends FeatureUi {
     await feature.settings.clearHistory();
     await feature.source?.clearHistory();
     await feature.viewer?.clearHistory();
+    feature.camera?.dismissRecord();
+    feature.display?.dismissRecord();
   }
 
   /// While Ferret is locked, a screen showing in one of its windows isn't

@@ -2717,6 +2717,14 @@ class ShellLocalizationsTr extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Yalnızca telefonun kendi panosu yine gönderilebilir.',
+        'iOS': ' Yalnızca cihazın kendi panosu yine gönderilebilir.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'telefonunun ekran kilidinden',
         'iOS': 'parolandan',
         'macOS': 'Mac parolandan',
@@ -2724,7 +2732,7 @@ class ShellLocalizationsTr extends ShellLocalizations {
         'other': 'bilgisayar parolandan',
       },
     );
-    return 'Ferret açılırken ve her kilitlendiğinde kendi PIN’ini sorar; böylece $_temp0 biri hiçbir şey okuyamaz ya da gönderemez. Bu PIN, $_temp1 ayrıdır.';
+    return 'Ferret açılırken ve her kilitlendiğinde kendi PIN’ini sorar; böylece $_temp0 biri hiçbir şey okuyamaz ya da gönderemez.$_temp1 Bu PIN, $_temp2 ayrıdır.';
   }
 
   @override
@@ -2808,6 +2816,9 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'PIN kontrol edilemedi. Tekrar dene.';
+
+  @override
+  String get forgotStartOverFailed => 'Baştan başlanamadı. Tekrar dene.';
 
   @override
   String get forgotTitle =>

@@ -79,7 +79,7 @@ The reply to `RunAction`. What a custom action printed stays on the computer.
 
 ### message `LockState`
 
-Whether Ferret on the sender is locked behind its own PIN. Sent without expecting a reply when a session opens and whenever it locks or unlocks, so a device whose owner forgot its PIN knows which computers could approve a reset now.
+Whether Ferret on the sender is locked behind its own PIN. Sent without expecting a reply when a session opens and whenever it locks or unlocks, so a device whose owner forgot its PIN knows which paired phones and tablets could approve a reset now.
 
 | Field | Type | Number | Meaning |
 |---|---|---|---|

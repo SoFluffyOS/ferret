@@ -3486,7 +3486,7 @@ abstract class ShellLocalizations {
   /// Explains the Lock Ferret with a PIN switch; here is the platform name
   ///
   /// In en, this message translates to:
-  /// **'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can\'t read or send anything. It\'s separate from {here, select, android{your phone\'s screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.'**
+  /// **'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can\'t read or send anything.{here, select, android{ Only sending the phone\'s own clipboard still works.} iOS{ Only sending the device\'s own clipboard still works.} other{}} It\'s separate from {here, select, android{your phone\'s screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.'**
   String appLockBody(String here);
 
   /// Settings row that changes the Ferret PIN
@@ -3632,6 +3632,12 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check the PIN. Try again.'**
   String get lockStoreError;
+
+  /// Under the Start over button on the Forgot PIN page when starting over failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start over. Try again.'**
+  String get forgotStartOverFailed;
 
   /// Title of the page behind Forgot PIN? on the lock screen
   ///

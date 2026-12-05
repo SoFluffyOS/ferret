@@ -2226,7 +2226,7 @@
   "@appLockTitle": {
     "description": "Settings switch: Ferret asks for its own PIN before it shows anything"
   },
-  "appLockBody": "Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can't read or send anything. It's separate from {here, select, android{your phone's screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.",
+  "appLockBody": "Ferret asks for its own PIN when it starts and whenever it locks, so someone at your {here, select, android{phone} iOS{device} other{desk}} can't read or send anything.{here, select, android{ Only sending the phone's own clipboard still works.} iOS{ Only sending the device's own clipboard still works.} other{}} It's separate from {here, select, android{your phone's screen lock} iOS{your passcode} macOS{your Mac password} windows{your Windows sign-in} other{your computer password}}.",
   "@appLockBody": {
     "description": "Explains the Lock Ferret with a PIN switch; here is the platform name",
     "placeholders": {
@@ -2335,6 +2335,10 @@
   "lockStoreError": "Couldn't check the PIN. Try again.",
   "@lockStoreError": {
     "description": "After a PIN was entered but the system's secret store couldn't be read or written; no try was counted"
+  },
+  "forgotStartOverFailed": "Couldn't start over. Try again.",
+  "@forgotStartOverFailed": {
+    "description": "Under the Start over button on the Forgot PIN page when starting over failed"
   },
   "forgotTitle": "Forget all devices and start over",
   "@forgotTitle": {

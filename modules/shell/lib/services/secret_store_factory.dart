@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shell/services/root_scoped_secret_store.dart';
 
 /// Picks where the device key and pairings live: the platform keystore on
 /// phones; on computers a file only this user can read in [paths]' secrets
@@ -38,13 +39,23 @@ Future<SecretStore> createSecretStore(FerretPaths paths) async {
 /// Where the Ferret PIN's record lives: the login keychain on a Mac, kept
 /// out of the secrets file like the device key (except in a debug build,
 /// whose changing signature the keychain would ask about each time);
-/// [secrets] elsewhere.
+/// [secrets] elsewhere. A data folder set with `FERRET_HOME` keeps its own
+/// PIN there ([RootScopedSecretStore]).
 SecretStore lockSecretStore(SecretStore secrets) {
   if (!Platform.isMacOS || kDebugMode) {
     return secrets;
   }
 
-  return const MacKeychainStore();
+  final root = RootScopedSecretStore.lockScopeOf(Platform.environment);
+  if (root == null) {
+    return const MacKeychainStore();
+  }
+
+  return RootScopedSecretStore(
+    keychain: const MacKeychainStore(),
+    root: root,
+    files: secrets,
+  );
 }
 
 /// A [SecretStore] in the Android Keystore or the iOS Keychain.

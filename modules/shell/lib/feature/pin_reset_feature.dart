@@ -253,12 +253,22 @@ class PinResetFeature extends Feature {
     _outgoing = outgoing;
     outgoing.timer = Timer(requestTimeout, () => _giveUp(.expired));
     _changes.add(null);
-    try {
-      await session.send(featureId, PinResetRequest(nonce: nonce));
-    } on Object catch (error) {
-      printWarning('Asking $deviceId to approve a PIN reset failed', error);
-      _finish(.unreachable);
-    }
+    unawaited(
+      Future.sync(
+        () => session.send(featureId, PinResetRequest(nonce: nonce)),
+      ).then<void>(
+        (_) {},
+        onError: (Object error) {
+          printWarning(
+            'Asking $deviceId to approve a PIN reset failed',
+            error,
+          );
+          if (identical(_outgoing, outgoing)) {
+            _finish(.unreachable);
+          }
+        },
+      ),
+    );
 
     return outgoing.answer.future;
   }
@@ -266,7 +276,8 @@ class PinResetFeature extends Feature {
   /// Stops waiting for an answer, and takes the question away there.
   void cancel() => _giveUp(.cancelled);
 
-  /// Answers [incoming], only while that very question still waits.
+  /// Answers [incoming], only while that very question still waits and
+  /// its device isn't blocked.
   /// Approving needs Ferret here unlocked: a locked one keeps the question
   /// until its owner unlocks it.
   Future<void> answer(
@@ -278,7 +289,7 @@ class PinResetFeature extends Feature {
     }
 
     final deviceId = incoming.deviceId;
-    if (!identical(_incoming[deviceId], incoming)) {
+    if (!identical(_incoming[deviceId], incoming) || isBlocked(deviceId)) {
       return;
     }
 

@@ -50,6 +50,7 @@ export 'package:shell/services/pin_reset_prompter.dart';
 export 'package:shell/services/presence_reporter.dart';
 export 'package:shell/services/private_notifier.dart';
 export 'package:shell/services/private_previews.dart';
+export 'package:shell/services/root_scoped_secret_store.dart';
 export 'package:shell/services/secret_store_factory.dart';
 export 'package:shell/services/settled_use.dart';
 export 'package:shell/services/shared_computer.dart';

@@ -460,6 +460,27 @@ void main() {
       );
     });
 
+    test('a command still running when history is cleared is not '
+        'recorded', () async {
+      await actions.setAllowed('pixel', actions.offered.last, allowed: true);
+      final hold = Completer<void>();
+      runner.hold = hold;
+      final reply = actions.onRun(pixel, RunAction(id: backup.id));
+      await pumpEventQueue();
+
+      await actions.clearHistory();
+      hold.complete();
+      final answered = await reply;
+
+      expect(answered.result, RunResult.RUN_RESULT_DONE);
+      expect(actions.recent, isEmpty);
+      expect(actions.history, isEmpty);
+
+      runner.hold = null;
+      await actions.onRun(pixel, RunAction(id: backup.id));
+      expect(actions.recent, hasLength(1));
+    });
+
     test('a new command line asks every device again', () async {
       await actions.setAllowed('pixel', actions.offered.last, allowed: true);
 

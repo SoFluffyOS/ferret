@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:fake_async/fake_async.dart';
@@ -30,6 +31,7 @@ void main() {
         canApprove: phoneApproves,
       ),
     );
+    addTearDown(link.stop);
     await pumpEventQueue();
   }
 
@@ -52,7 +54,8 @@ void main() {
       'unlocked only once the computer confirms', () async {
     await start();
     final unlocked = <String>[];
-    phone().unlockedElsewhere.listen(unlocked.add);
+    final subscription = phone().unlockedElsewhere.listen(unlocked.add);
+    addTearDown(subscription.cancel);
 
     final outcome = computer().request('phone-id');
     await pumpEventQueue();
@@ -115,7 +118,8 @@ void main() {
   test('a phone drops a device that asks too often, and says so', () async {
     await start();
     final tooOften = <String>[];
-    phone().askedTooOften.listen(tooOften.add);
+    final subscription = phone().askedTooOften.listen(tooOften.add);
+    addTearDown(subscription.cancel);
     final toPhone = link.computer.session;
     if (toPhone == null) {
       fail('no session');
@@ -145,8 +149,8 @@ void main() {
     await toComputer.inject(
       PinResetAnswer(nonce: List.filled(32, 7), approved: true),
     );
-    final stale = PinResetSession(from: link.phone, to: link.computer);
-    await stale.inject(
+    final stale = PinResetSession(from: link.computer, to: link.phone);
+    await toComputer.inject(
       PinResetAnswer(nonce: question().nonce, approved: true),
       over: stale,
     );
@@ -195,6 +199,61 @@ void main() {
     expect(computer().waitingOn, 'phone-id');
     computer().cancel();
     expect(await outcome, PinResetOutcome.cancelled);
+  });
+
+  test(
+    'a phone never answers a device it blocked after the question came',
+    () async {
+      await start();
+      final outcome = computer().request('phone-id');
+      await pumpEventQueue();
+      phone().isBlocked = (deviceId) => deviceId == 'computer-id';
+
+      await phone().answer(question(), approve: true);
+      await pumpEventQueue();
+
+      expect(link.phone.session?.sent.whereType<PinResetAnswer>(), isEmpty);
+      expect(computer().waitingOn, 'phone-id');
+      computer().cancel();
+      expect(await outcome, PinResetOutcome.cancelled);
+    },
+  );
+
+  test('cancelling ends a question whose send never finishes', () async {
+    await start();
+    link.computer.session?.gate = Completer();
+
+    final outcome = computer().request('phone-id');
+    await pumpEventQueue();
+    computer().cancel();
+
+    expect(await outcome, PinResetOutcome.cancelled);
+  });
+
+  test('a stale send failure leaves a newer question waiting', () async {
+    await start();
+    final oldSession = link.computer.session;
+    if (oldSession == null) {
+      fail('no session');
+    }
+
+    final gate = Completer<void>();
+    oldSession.gate = gate;
+    final first = computer().request('phone-id');
+    await pumpEventQueue();
+    computer().onSessionClosed(oldSession);
+    expect(await first, PinResetOutcome.unreachable);
+
+    link.connect();
+    final second = computer().request('phone-id');
+    await pumpEventQueue();
+    gate.completeError(StateError('closed'));
+    await pumpEventQueue();
+
+    expect(computer().waitingOn, 'phone-id');
+    expect(question().nonce, isNotEmpty);
+    computer().cancel();
+    expect(await second, PinResetOutcome.cancelled);
   });
 
   test('one question at a time', () async {

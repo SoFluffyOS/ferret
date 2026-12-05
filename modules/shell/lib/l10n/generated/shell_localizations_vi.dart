@@ -2701,6 +2701,14 @@ class ShellLocalizationsVi extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Chỉ bảng nhớ tạm của chính điện thoại là vẫn gửi được.',
+        'iOS': ' Chỉ bảng nhớ tạm của chính thiết bị là vẫn gửi được.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'khóa màn hình điện thoại',
         'iOS': 'mật mã',
         'macOS': 'mật khẩu máy Mac',
@@ -2708,7 +2716,7 @@ class ShellLocalizationsVi extends ShellLocalizations {
         'other': 'mật khẩu máy tính',
       },
     );
-    return 'Ferret hỏi mã PIN riêng khi khởi động và mỗi khi khóa, để người $_temp0 của bạn không thể đọc hay gửi gì. Mã này tách biệt với $_temp1 của bạn.';
+    return 'Ferret hỏi mã PIN riêng khi khởi động và mỗi khi khóa, để người $_temp0 của bạn không thể đọc hay gửi gì.$_temp1 Mã này tách biệt với $_temp2 của bạn.';
   }
 
   @override
@@ -2792,6 +2800,9 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'Không kiểm tra được mã PIN. Hãy thử lại.';
+
+  @override
+  String get forgotStartOverFailed => 'Không bắt đầu lại được. Hãy thử lại.';
 
   @override
   String get forgotTitle => 'Quên mọi thiết bị và bắt đầu lại';

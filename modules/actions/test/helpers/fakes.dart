@@ -37,6 +37,9 @@ class FakeRunner implements CommandRunner {
   final List<List<String>> ran = [];
   final List<Duration> timeouts = [];
 
+  /// When set, a command runs until this completes.
+  Completer<void>? hold;
+
   @override
   Future<CommandOutcome> run(
     List<String> command, {
@@ -44,6 +47,7 @@ class FakeRunner implements CommandRunner {
   }) async {
     ran.add(command);
     timeouts.add(timeout);
+    await hold?.future;
     return outcome;
   }
 

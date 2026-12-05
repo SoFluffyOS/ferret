@@ -148,7 +148,9 @@ class FerretSystemPlugin :
     }
 
     override fun updateWidgets(snapshot: WidgetSnapshotMessage) {
-        val appContext = context ?: return
+        // Dart sends the update again after an error, and a lock's update
+        // must land, or the widget keeps showing clips.
+        val appContext = context ?: throw FlutterError("detached", "No context for the widgets")
         HomeWidgets.update(appContext, snapshot)
     }
 

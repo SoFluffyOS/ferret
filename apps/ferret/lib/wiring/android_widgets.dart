@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:clipboard/clipboard.dart';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret/wiring/latest_sender.dart';
 import 'package:ferret_system/ferret_system.dart';
 
 /// Feeds Android's home screen widgets: Your computer (the first paired
@@ -15,12 +16,14 @@ import 'package:ferret_system/ferret_system.dart';
 /// No clip goes out, and none can be copied from the widget, while Ferret
 /// is paused or locked behind its PIN.
 class AndroidWidgets {
-  AndroidWidgets._(this._engine, this._clipboard, this._system, this._lock);
+  AndroidWidgets._(this._engine, this._clipboard, this._system, this._lock)
+    : _sender = LatestSender(_system.updateHomeWidgets);
 
   final FerretEngine _engine;
   final ClipboardFeature? _clipboard;
   final FerretSystem _system;
   final AppLockStatus? _lock;
+  final LatestSender<HomeWidgetSnapshot> _sender;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, DateTime> _leftAt = {};
   HomeWidgetSnapshot? _shared;
@@ -100,6 +103,7 @@ class AndroidWidgets {
   Future<void> dispose() async {
     _system.clipCopier = null;
     _lock?.removeListener(_share);
+    _sender.dispose();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
@@ -135,12 +139,9 @@ class AndroidWidgets {
       isRunning: _engine.isRunning,
       isLocked: _isLocked,
     );
-    if (snapshot == _shared) {
-      return;
-    }
 
     _shared = snapshot;
-    unawaited(_system.updateHomeWidgets(snapshot).catchError((_) {}));
+    _sender.send(snapshot);
   }
 
   bool get _isLocked => _lock?.isLocked ?? false;

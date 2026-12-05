@@ -26,7 +26,11 @@ final class PrivacyCover {
 
       let arguments = call.arguments as? [String: Any]
       self.isOn = arguments?["private"] as? Bool ?? false
-      if !self.isOn {
+      if self.isOn {
+        // The scene may already have gone inactive, before this call came,
+        // and iOS may not have taken its picture yet.
+        self.coverInactiveScenes()
+      } else {
         self.uncoverAll()
       }
       result(nil)
@@ -66,6 +70,13 @@ final class PrivacyCover {
     view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     window.addSubview(view)
     covers[key] = view
+  }
+
+  private func coverInactiveScenes() {
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes
+    where scene.activationState != .foregroundActive {
+      cover(scene)
+    }
   }
 
   private func uncover(_ scene: UIWindowScene) {

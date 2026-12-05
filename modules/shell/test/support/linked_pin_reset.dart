@@ -43,6 +43,12 @@ class LinkedPinReset {
     return link;
   }
 
+  /// Stops both features, which cancels their timers and lock listeners.
+  Future<void> stop() async {
+    await computer.feature.stop();
+    await phone.feature.stop();
+  }
+
   /// Opens a fresh pair of sessions, like a reconnect.
   void connect() {
     final toPhone = PinResetSession(from: computer, to: phone);
@@ -89,6 +95,9 @@ class PinResetSession implements Session {
   late PinResetSession peer;
   final List<GeneratedMessage> sent = [];
 
+  /// When set, every send waits for it, and fails if it fails.
+  Completer<void>? gate;
+
   @override
   String get remoteDeviceId => to.id;
 
@@ -101,6 +110,10 @@ class PinResetSession implements Session {
   @override
   Future<void> send(String feature, GeneratedMessage message) async {
     sent.add(message);
+    if (gate case final held?) {
+      await held.future;
+    }
+
     await Future<void>.delayed(Duration.zero);
     await to.feature.onEnvelope(
       peer,

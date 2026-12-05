@@ -9,11 +9,19 @@ class PinHash {
     required this.hash,
   });
 
+  /// Bytes in a SHA-256 hash.
+  static const hashLength = 32;
+
+  /// The most rounds a stored hash may ask for: ten times what Ferret
+  /// uses, so a damaged record can't keep a check running for minutes.
+  static const mostIterations = 2000000;
+
   final List<int> salt;
   final int iterations;
   final List<int> hash;
 
-  /// The hash in [json], or null when it holds none.
+  /// The hash in [json], or null when it holds none, or one no PIN could
+  /// match or that would take too long to check.
   static PinHash? fromJson(Object? json) {
     try {
       if (json
@@ -22,11 +30,16 @@ class PinHash {
             'iterations': final int iterations,
             'hash': final String hash,
           }
-          when iterations > 0) {
+          when iterations > 0 && iterations <= mostIterations) {
+        final digest = base64Decode(hash);
+        if (digest.length != hashLength) {
+          return null;
+        }
+
         return PinHash(
           salt: base64Decode(salt),
           iterations: iterations,
-          hash: base64Decode(hash),
+          hash: digest,
         );
       }
     } on FormatException {

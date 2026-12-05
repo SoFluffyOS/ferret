@@ -75,6 +75,20 @@ void main() {
     expect(find.textContaining('Try again in'), findsNothing);
   });
 
+  testWidgets('a wait started elsewhere counts down here too', (tester) async {
+    await show(tester);
+
+    for (var index = 0; index < AppLock.freeTries; index++) {
+      await lock.checkPin('0000');
+    }
+    await tester.pump();
+    expect(find.textContaining('Try again in 0:30'), findsOneWidget);
+
+    now = now.add(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Try again in'), findsNothing);
+  });
+
   testWidgets('the right PIN shows the app again', (tester) async {
     await show(tester);
 

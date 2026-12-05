@@ -2721,6 +2721,14 @@ class ShellLocalizationsNl extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Alleen het klembord van de telefoon zelf kan nog worden verstuurd.',
+        'iOS': ' Alleen het klembord van het apparaat zelf kan nog worden verstuurd.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'de schermvergrendeling van je telefoon',
         'iOS': 'je toegangscode',
         'macOS': 'je Mac-wachtwoord',
@@ -2728,7 +2736,7 @@ class ShellLocalizationsNl extends ShellLocalizations {
         'other': 'je computerwachtwoord',
       },
     );
-    return 'Ferret vraagt om een eigen pincode bij het starten en telkens als het vergrendelt, zodat iemand $_temp0 niets kan lezen of versturen. Deze pincode staat los van $_temp1.';
+    return 'Ferret vraagt om een eigen pincode bij het starten en telkens als het vergrendelt, zodat iemand $_temp0 niets kan lezen of versturen.$_temp1 Deze pincode staat los van $_temp2.';
   }
 
   @override
@@ -2816,6 +2824,10 @@ class ShellLocalizationsNl extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'De pincode kon niet worden gecontroleerd. Probeer het opnieuw.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Opnieuw beginnen is niet gelukt. Probeer het opnieuw.';
 
   @override
   String get forgotTitle => 'Alle apparaten vergeten en opnieuw beginnen';

@@ -188,6 +188,18 @@ void main() {
     });
   });
 
+  test('clearing history forgets past locks', () {
+    withLeaveLock((async, lock) {
+      drop(lock);
+      async.elapse(const Duration(minutes: 2, seconds: 10));
+      expect(lock.recent, hasLength(1));
+
+      lock.clearHistory();
+
+      expect(lock.recent, isEmpty);
+    });
+  });
+
   test('a phone not chosen never locks', () {
     withLeaveLock((async, lock) {
       unawaited(settings.setLocksWhenGone('pixel', locks: false));

@@ -40,6 +40,33 @@ class AppLockFrame extends StatefulWidget {
 
   @override
   State<AppLockFrame> createState() => _AppLockFrameState();
+
+  /// Another device approved: the PIN goes, every pairing and all history
+  /// stay, and choosing a new PIN comes up right away. The notice to the
+  /// approving device isn't awaited: a link that died silently would hold
+  /// it, and the offer, forever.
+  ///
+  /// Throws a [StateError] when the PIN couldn't be removed: Ferret stays
+  /// locked, and the approving device isn't told it unlocked.
+  @visibleForTesting
+  static Future<void> approved({
+    required GlobalKey<NavigatorState> navigatorKey,
+    required AppLock lock,
+    PinResetFeature? reset,
+  }) async {
+    await lock.reset();
+    unawaited(reset?.confirmUnlocked());
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        final here = navigatorKey.currentContext;
+        if (here == null || !here.mounted) {
+          return;
+        }
+
+        unawaited(AppLockSettings.offerNewPin(here, lock));
+      })
+      ..scheduleFrame();
+  }
 }
 
 class _AppLockFrameState extends State<AppLockFrame> {
@@ -176,7 +203,11 @@ class _AppLockFrameState extends State<AppLockFrame> {
           },
           changes: _merged([engine.deviceChanges, ?reset?.changes]),
           onStartOver: startOver.run,
-          onApproved: () => _approved(featureContext, lock, reset),
+          onApproved: () => AppLockFrame.approved(
+            navigatorKey: featureContext.navigatorKey,
+            lock: lock,
+            reset: reset,
+          ),
         ),
       ),
     );
@@ -194,23 +225,4 @@ class _AppLockFrameState extends State<AppLockFrame> {
           }
         };
       });
-
-  /// Another device approved: the PIN goes, every pairing and all history
-  /// stay, and choosing a new PIN comes up right away.
-  Future<void> _approved(
-    FeatureContext featureContext,
-    AppLock lock,
-    PinResetFeature? reset,
-  ) async {
-    await lock.reset();
-    await reset?.confirmUnlocked();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final here = featureContext.navigatorKey.currentContext;
-      if (here == null || !here.mounted) {
-        return;
-      }
-
-      unawaited(AppLockSettings.offerNewPin(here, lock));
-    });
-  }
 }

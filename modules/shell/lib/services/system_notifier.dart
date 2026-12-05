@@ -180,6 +180,39 @@ class SystemNotifier implements LocalNotifier {
     }
   }
 
+  /// Takes away every notice Ferret has in the system's list, including
+  /// ones an earlier run left there.
+  Future<void> cancelAll() async {
+    _windowsToasts.forgetAll();
+    try {
+      if (Platform.isAndroid) {
+        await _cancelOwnOnAndroid();
+        return;
+      }
+
+      await _plugin.cancelAll();
+    } on Object catch (error) {
+      printDebug('Could not cancel notifications: $error');
+    }
+  }
+
+  /// Android's cancel-all would also take the native notices other plugins
+  /// post, such as the ringing alarm (on `ferret.find`) and the screen
+  /// sharing prompt, so only notices on this notifier's channels go.
+  Future<void> _cancelOwnOnAndroid() async {
+    final channels = {
+      for (final channel in NoticeChannel.values)
+        if (channel != .find) _channelId(channel),
+    };
+
+    final active = await _plugin.getActiveNotifications();
+    for (final notice in active) {
+      if (notice.id case final id? when channels.contains(notice.channelId)) {
+        await _plugin.cancel(id: id, tag: notice.tag);
+      }
+    }
+  }
+
   DarwinInitializationSettings _darwinSettings() =>
       DarwinInitializationSettings(
         requestAlertPermission: false,
@@ -238,7 +271,7 @@ class SystemNotifier implements LocalNotifier {
     };
 
     return AndroidNotificationDetails(
-      'ferret.${notice.channel.name}',
+      _channelId(notice.channel),
       _channelName(notice.channel),
       importance: importance,
       priority: priority,
@@ -265,6 +298,8 @@ class SystemNotifier implements LocalNotifier {
         threadIdentifier: notice.groupKey,
         presentSound: !notice.silent,
       );
+
+  static String _channelId(NoticeChannel channel) => 'ferret.${channel.name}';
 
   String _channelName(NoticeChannel channel) {
     final l10n = _l10n();

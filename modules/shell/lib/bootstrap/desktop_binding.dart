@@ -87,6 +87,9 @@ class DesktopBinding {
     host.addListener(_refresh);
     pause.addListener(_refresh);
     lock?.addListener(_refresh);
+    // Ferret may have locked, or a device connected, while the tray was
+    // coming up, before anything listened.
+    await _update();
   }
 
   Future<void> dispose() async {

@@ -85,6 +85,24 @@ class PhotoGalleryViewModel extends ChangeNotifier {
     _apply(result);
   }
 
+  /// Forgets every photo and thumbnail shown, and any page still loading,
+  /// such as when starting over.
+  void reset() {
+    _generation++;
+    _items.clear();
+    _ids.clear();
+    _thumbnails.clear();
+    _selected.clear();
+    _nextCursor = null;
+    _isLoading = false;
+    _hasLoaded = false;
+    _isSelecting = false;
+    _askedForAccess = false;
+    _access = .PHOTO_ACCESS_UNSPECIFIED;
+    _problem = null;
+    _notify();
+  }
+
   /// Reads the next page, once the last one is on screen.
   Future<void> loadMore() async {
     final cursor = _nextCursor;

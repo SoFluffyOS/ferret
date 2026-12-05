@@ -30,13 +30,23 @@ class HandoffFeature extends Feature {
   /// Opens activities on this device; without one, everything that arrives
   /// becomes a suggestion.
   final ActivityOpener? opener;
+
+  /// While true, what arrives is never opened on its own, only suggested:
+  /// someone at the screen without the PIN would see it.
+  bool Function() holdsOpens = _never;
   final Duration passiveLifetime;
   final Duration explicitLifetime;
   final Duration sendTimeout;
 
   static const _rememberedOutcomes = 100;
 
+  static bool _never() => false;
+
   final DateTime Function() _now;
+
+  /// Advances on [forgetAll], so an open or send still on its way then
+  /// doesn't write its line back.
+  int _generation = 0;
   final SuggestionBoard _board = .new();
   final Map<String, ContinueOutcome> _outcomes = {};
   final Map<String, SendOutcome> _sendProblems = {};
@@ -172,7 +182,12 @@ class HandoffFeature extends Feature {
       return .unreachable;
     }
 
+    final generation = _generation;
     final outcome = await _sendTo(session, activity);
+    if (generation != _generation) {
+      return outcome;
+    }
+
     final problem = switch (outcome) {
       .failed || .unreachable => outcome,
       .opened || .suggested => null,
@@ -195,8 +210,9 @@ class HandoffFeature extends Feature {
   Future<SendOutcome> _sendTo(Session session, Activity activity) async {
     final deviceId = session.remoteDeviceId;
     final stamped = _stamp(activity, explicitLifetime);
+    final generation = _generation;
     final outcome = await _ask(session, stamped);
-    if (outcome == .unreachable) {
+    if (outcome == .unreachable || generation != _generation) {
       return outcome;
     }
 
@@ -288,12 +304,16 @@ class HandoffFeature extends Feature {
     }
 
     final now = _now();
+    final generation = _generation;
     final opened = await _openRightAway(activity);
     final outcome = switch (opened) {
       .opened => ContinueOutcome.CONTINUE_OUTCOME_OPENED,
       .failed => ContinueOutcome.CONTINUE_OUTCOME_FAILED,
       .deferred => ContinueOutcome.CONTINUE_OUTCOME_SUGGESTED,
     };
+    if (generation != _generation) {
+      return outcome;
+    }
     final entry = TimelineEntry(
       activity: activity,
       peer: from,
@@ -377,6 +397,7 @@ class HandoffFeature extends Feature {
   /// Forgets everything other devices offered or sent here: the
   /// suggestions, the timeline and how earlier opens went.
   Future<void> forgetAll() async {
+    _generation++;
     _outcomes.clear();
     _sendProblems.clear();
     _announceRemoved(_board.clear(), notify: false);
@@ -402,7 +423,7 @@ class HandoffFeature extends Feature {
   }
 
   Future<OpenResult> _openRightAway(Activity activity) async {
-    if (opener == null || !opensAutomatically) {
+    if (opener == null || !opensAutomatically || holdsOpens()) {
       return .deferred;
     }
 

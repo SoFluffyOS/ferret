@@ -48,13 +48,21 @@ class FeatureContext {
 
   /// Returns once Ferret is unlocked, at once when it is. For something
   /// that arrived while it was locked, such as files shared from another
-  /// app, and may go ahead once the owner is back.
+  /// app, and may go ahead once the owner is back. Ferret may lock again
+  /// before the caller resumes, so one that must not act while locked
+  /// checks [isLocked] after this too.
   Future<void> whenUnlocked() async {
     final lock = appLock;
-    if (lock == null || !lock.isLocked) {
+    if (lock == null) {
       return;
     }
 
+    while (lock.isLocked) {
+      await _nextUnlock(lock);
+    }
+  }
+
+  static Future<void> _nextUnlock(AppLockStatus lock) async {
     final unlocked = Completer<void>();
     void check() {
       if (!lock.isLocked && !unlocked.isCompleted) {

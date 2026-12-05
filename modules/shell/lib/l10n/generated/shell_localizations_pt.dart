@@ -2726,6 +2726,15 @@ class ShellLocalizationsPt extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android':
+            ' Só dá para enviar a área de transferência do próprio celular.',
+        'iOS': ' Só dá para enviar a área de transferência do próprio dispositivo.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'do bloqueio de tela do celular',
         'iOS': 'do seu código',
         'macOS': 'da senha do seu Mac',
@@ -2733,7 +2742,7 @@ class ShellLocalizationsPt extends ShellLocalizations {
         'other': 'da senha do seu computador',
       },
     );
-    return 'O Ferret pede seu próprio PIN ao abrir e sempre que bloqueia, para que ninguém $_temp0 consiga ler ou enviar nada. Ele é diferente $_temp1.';
+    return 'O Ferret pede seu próprio PIN ao abrir e sempre que bloqueia, para que ninguém $_temp0 consiga ler ou enviar nada.$_temp1 Ele é diferente $_temp2.';
   }
 
   @override
@@ -2818,6 +2827,10 @@ class ShellLocalizationsPt extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'Não foi possível verificar o PIN. Tente novamente.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Não foi possível começar do zero. Tente novamente.';
 
   @override
   String get forgotTitle => 'Esquecer todos os dispositivos e começar do zero';

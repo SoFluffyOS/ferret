@@ -2713,6 +2713,14 @@ class ShellLocalizationsEn extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Only sending the phone\'s own clipboard still works.',
+        'iOS': ' Only sending the device\'s own clipboard still works.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'your phone\'s screen lock',
         'iOS': 'your passcode',
         'macOS': 'your Mac password',
@@ -2720,7 +2728,7 @@ class ShellLocalizationsEn extends ShellLocalizations {
         'other': 'your computer password',
       },
     );
-    return 'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your $_temp0 can\'t read or send anything. It\'s separate from $_temp1.';
+    return 'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your $_temp0 can\'t read or send anything.$_temp1 It\'s separate from $_temp2.';
   }
 
   @override
@@ -2804,6 +2812,9 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'Couldn\'t check the PIN. Try again.';
+
+  @override
+  String get forgotStartOverFailed => 'Couldn\'t start over. Try again.';
 
   @override
   String get forgotTitle => 'Forget all devices and start over';

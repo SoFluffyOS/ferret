@@ -2776,6 +2776,14 @@ class ShellLocalizationsPl extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Nadal można wysłać tylko schowek samego telefonu.',
+        'iOS': ' Nadal można wysłać tylko schowek samego urządzenia.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'blokady ekranu telefonu',
         'iOS': 'kodu',
         'macOS': 'hasła do Maca',
@@ -2783,7 +2791,7 @@ class ShellLocalizationsPl extends ShellLocalizations {
         'other': 'hasła do komputera',
       },
     );
-    return 'Ferret prosi o własny PIN przy uruchomieniu i za każdym razem, gdy się zablokuje, więc nikt $_temp0 niczego nie przeczyta ani nie wyśle. Jest niezależny od $_temp1.';
+    return 'Ferret prosi o własny PIN przy uruchomieniu i za każdym razem, gdy się zablokuje, więc nikt $_temp0 niczego nie przeczyta ani nie wyśle.$_temp1 Jest niezależny od $_temp2.';
   }
 
   @override
@@ -2873,6 +2881,10 @@ class ShellLocalizationsPl extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'Nie udało się sprawdzić kodu PIN. Spróbuj ponownie.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Nie udało się zacząć od nowa. Spróbuj ponownie.';
 
   @override
   String get forgotTitle => 'Zapomnij wszystkie urządzenia i zacznij od nowa';

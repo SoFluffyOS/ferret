@@ -2724,6 +2724,15 @@ class ShellLocalizationsIt extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android':
+            ' Si possono ancora inviare solo gli appunti del telefono stesso.',
+        'iOS': ' Si possono ancora inviare solo gli appunti del dispositivo stesso.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'dal blocco schermo del telefono',
         'iOS': 'dal tuo codice',
         'macOS': 'dalla password del Mac',
@@ -2731,7 +2740,7 @@ class ShellLocalizationsIt extends ShellLocalizations {
         'other': 'dalla password del computer',
       },
     );
-    return 'Ferret chiede il suo PIN quando si avvia e ogni volta che si blocca, così chi $_temp0 non può leggere né inviare nulla. È separato $_temp1.';
+    return 'Ferret chiede il suo PIN quando si avvia e ogni volta che si blocca, così chi $_temp0 non può leggere né inviare nulla.$_temp1 È separato $_temp2.';
   }
 
   @override
@@ -2816,6 +2825,9 @@ class ShellLocalizationsIt extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'Impossibile verificare il PIN. Riprova.';
+
+  @override
+  String get forgotStartOverFailed => 'Impossibile ricominciare. Riprova.';
 
   @override
   String get forgotTitle => 'Dissocia tutti i dispositivi e ricomincia da capo';

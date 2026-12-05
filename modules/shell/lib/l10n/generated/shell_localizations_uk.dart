@@ -2755,6 +2755,14 @@ class ShellLocalizationsUk extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': ' Можна надіслати лише буфер обміну самого телефона.',
+        'iOS': ' Можна надіслати лише буфер обміну самого пристрою.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'блокуванням екрана телефона',
         'iOS': 'кодом допуску',
         'macOS': 'паролем до Mac',
@@ -2762,7 +2770,7 @@ class ShellLocalizationsUk extends ShellLocalizations {
         'other': 'паролем до компʼютера',
       },
     );
-    return 'Ferret запитує власний PIN-код під час запуску й щоразу після блокування, щоб ніхто $_temp0 не міг нічого прочитати чи надіслати. Він не повʼязаний із $_temp1.';
+    return 'Ferret запитує власний PIN-код під час запуску й щоразу після блокування, щоб ніхто $_temp0 не міг нічого прочитати чи надіслати.$_temp1 Він не повʼязаний із $_temp2.';
   }
 
   @override
@@ -2850,6 +2858,10 @@ class ShellLocalizationsUk extends ShellLocalizations {
   @override
   String get lockStoreError =>
       'Не вдалося перевірити PIN-код. Спробуйте ще раз.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Не вдалося почати знову. Спробуйте ще раз.';
 
   @override
   String get forgotTitle => 'Забути всі пристрої й почати знову';

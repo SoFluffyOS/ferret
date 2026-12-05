@@ -67,16 +67,31 @@ class FerretPaused implements Exception {
   String toString() => 'Ferret is paused';
 }
 
+/// Whether anything says there is a PIN: a mark, or the PIN's record
+/// itself, as a setup that stopped before its marks leaves it. An item
+/// that can't be read counts as a PIN.
 Future<bool> _pinIsOn(SettingsStore settings, SecretStore secrets) async {
   if (settings.get<bool>(AppLock.onKey) ?? false) {
     return true;
   }
 
-  try {
-    return await secrets.read(AppLock.onKey) != null;
-  } on Object {
-    return true;
+  final lockSecrets = lockSecretStore(secrets);
+  final items = [
+    (store: secrets, key: AppLock.onKey),
+    (store: lockSecrets, key: AppLock.pinKey),
+    (store: lockSecrets, key: AppLock.onKey),
+  ];
+  for (final (:store, :key) in items) {
+    try {
+      if (await store.read(key) != null) {
+        return true;
+      }
+    } on Object {
+      return true;
+    }
   }
+
+  return false;
 }
 
 class _HeadlessLock implements AppLockStatus {

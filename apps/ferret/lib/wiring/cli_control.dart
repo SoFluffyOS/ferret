@@ -367,10 +367,32 @@ class CliControl {
   Future<Map<String, Object?>> handle(
     String command,
     Map<String, Object?> arguments,
+  ) async {
+    if (command == statusCommand) {
+      return {'ok': true, 'locked': _isLocked()};
+    }
+
+    if (_isLockedFor(command)) {
+      return lockedAnswer;
+    }
+
+    final answer = await _run(command, arguments);
+    if (_isLockedFor(command)) {
+      return lockedAnswer;
+    }
+
+    return answer;
+  }
+
+  /// Whether Ferret's lock keeps [command]'s answer back, checked again
+  /// once a command that waits, such as `camera`, is done.
+  bool _isLockedFor(String command) =>
+      _isLocked() && !_allowedWhileLocked.contains(command);
+
+  Future<Map<String, Object?>> _run(
+    String command,
+    Map<String, Object?> arguments,
   ) async => switch (command) {
-    statusCommand => {'ok': true, 'locked': _isLocked()},
-    _ when _isLocked() && !_allowedWhileLocked.contains(command) =>
-      lockedAnswer,
     ringCommand => _ringDevice(arguments),
     clipboardGetCommand => _clipboardGet(),
     clipboardSendCommand => _clipboardSend(arguments),

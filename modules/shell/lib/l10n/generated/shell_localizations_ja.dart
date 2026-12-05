@@ -2674,6 +2674,14 @@ class ShellLocalizationsJa extends ShellLocalizations {
     String _temp1 = intl.Intl.selectLogic(
       here,
       {
+        'android': 'ただし、スマートフォン自身のクリップボードは送信できます。',
+        'iOS': 'ただし、デバイス自身のクリップボードは送信できます。',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
         'android': 'スマートフォンの画面ロック',
         'iOS': 'パスコード',
         'macOS': 'Mac のパスワード',
@@ -2681,7 +2689,7 @@ class ShellLocalizationsJa extends ShellLocalizations {
         'other': 'パソコンのパスワード',
       },
     );
-    return 'Ferret は起動時とロックされるたびに専用の PIN を求めます。そのため、$_temp0が何かを読んだり送ったりすることはできません。この PIN は$_temp1とは別のものです。';
+    return 'Ferret は起動時とロックされるたびに専用の PIN を求めます。そのため、$_temp0が何かを読んだり送ったりすることはできません。$_temp1この PIN は$_temp2とは別のものです。';
   }
 
   @override
@@ -2762,6 +2770,9 @@ class ShellLocalizationsJa extends ShellLocalizations {
 
   @override
   String get lockStoreError => 'PIN を確認できませんでした。もう一度お試しください。';
+
+  @override
+  String get forgotStartOverFailed => 'やり直せませんでした。もう一度お試しください。';
 
   @override
   String get forgotTitle => 'すべてのデバイスのペアリングを解除してやり直す';

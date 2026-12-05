@@ -18,7 +18,8 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// naming the computer that asks. Approve needs this device unlocked by
 /// its owner: its own Ferret PIN (or biometrics, when on), or else the
 /// phone's own screen lock. A phone with neither can't approve, and says
-/// so. A question that is cancelled or expires takes its notice, its
+/// so. Cancelling the PIN prompt or system prompt brings the question
+/// back. A question that is cancelled or expires takes its notice, its
 /// dialog and the PIN prompt approving it with it; a question asked again
 /// waits until the one being approved is done.
 class PinResetPrompter {
@@ -163,8 +164,13 @@ class PinResetPrompter {
         return;
       }
 
-      if (await _unlockToApprove(here, incoming)) {
-        await feature.answer(incoming, approve: true);
+      switch (await _unlockToApprove(here, incoming)) {
+        case .approved:
+          await feature.answer(incoming, approve: true);
+        case .cancelled:
+          _asked.remove(incoming);
+        case .impossible:
+          return;
       }
     } finally {
       _approving = null;
@@ -174,7 +180,7 @@ class PinResetPrompter {
 
   /// Whoever approves must be able to unlock this device: with its Ferret
   /// PIN (or biometrics) when it has one, else with its screen lock.
-  Future<bool> _unlockToApprove(
+  Future<_Approval> _unlockToApprove(
     BuildContext context,
     IncomingPinReset incoming,
   ) async {
@@ -182,14 +188,22 @@ class PinResetPrompter {
     final reason = strings.resetAuthReason(incoming.deviceName);
     if (lock.isEnabled) {
       if (lock.canUseBiometrics && await lock.confirmBiometrics(reason)) {
-        return true;
+        return .approved;
       }
 
-      return context.mounted && await _pin(context, strings, incoming);
+      if (context.mounted && await _pin(context, strings, incoming)) {
+        return .approved;
+      }
+
+      return .cancelled;
     }
 
     if (await biometrics.isSecured()) {
-      return biometrics.authenticate(reason, passcode: true);
+      if (await biometrics.authenticate(reason, passcode: true)) {
+        return .approved;
+      }
+
+      return .cancelled;
     }
 
     if (context.mounted) {
@@ -202,7 +216,7 @@ class PinResetPrompter {
       );
     }
 
-    return false;
+    return .impossible;
   }
 
   Future<bool> _pin(
@@ -229,6 +243,7 @@ class PinResetPrompter {
         UnlockWaiting(:final until) => strings.lockWait(
           LockClock.of(until.difference(DateTime.now())),
         ),
+        UnlockStoreError() => strings.lockStoreError,
         UnlockUnavailable() => strings.lockBroken,
       };
       if (error == null) {
@@ -280,3 +295,7 @@ class PinResetPrompter {
     );
   }
 }
+
+/// How unlocking this device to approve went: [cancelled] brings the
+/// question back, [impossible] (no lock to unlock) doesn't.
+enum _Approval { approved, cancelled, impossible }
