@@ -29,6 +29,7 @@ class AppView extends StatefulWidget {
 class _AppViewState extends State<AppView> {
   late final WindowNavViewModel _nav;
   late final WindowNavRegistry _registry;
+  late final LockBackGuard _backGuard;
 
   @override
   void initState() {
@@ -40,12 +41,14 @@ class _AppViewState extends State<AppView> {
       pageFor: (destination) => DestinationPage(destination: destination),
     );
     _registry = context.read<WindowNavRegistry>()..add(_nav);
+    _backGuard = LockBackGuard(context.read<AppLock?>());
   }
 
   @override
   void dispose() {
     _registry.remove(_nav);
     _nav.dispose();
+    _backGuard.dispose();
     super.dispose();
   }
 
@@ -55,6 +58,7 @@ class _AppViewState extends State<AppView> {
 
     return WidgetsApp(
       navigatorKey: widget.navigatorKey,
+      navigatorObservers: [_backGuard],
       title: 'Ferret',
       color: const Color(0xFFE8833A),
       debugShowCheckedModeBanner: false,
@@ -79,6 +83,7 @@ class _AppViewState extends State<AppView> {
         child: _Themed(
           navigatorKey: widget.navigatorKey,
           menubar: widget.menubar,
+          backGuard: _backGuard,
           child: child ?? const SizedBox.shrink(),
         ),
       ),
@@ -90,11 +95,13 @@ class _Themed extends StatelessWidget {
   const _Themed({
     required this.navigatorKey,
     required this.menubar,
+    required this.backGuard,
     required this.child,
   });
 
   final GlobalKey<NavigatorState> navigatorKey;
   final FerretMenubar? menubar;
+  final LockBackGuard backGuard;
   final Widget child;
 
   /// The desktop window has a title bar to keep up to date; the popover and
@@ -150,6 +157,7 @@ class _Themed extends StatelessWidget {
     return FerretTheme(
       child: ScreenSizeScope(
         child: AppLockFrame(
+          backGuard: backGuard,
           child: _popoverKeys(
             context,
             FileDropZone(

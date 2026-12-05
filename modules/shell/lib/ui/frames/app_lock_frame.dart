@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/shell_scope.dart';
@@ -15,16 +16,61 @@ import 'package:shell/ui/pages/lock_screen_page.dart';
 /// while locked, only the lock screen. The view stays built underneath,
 /// so pages and prompts are still there after unlocking, but it isn't
 /// drawn, can't be touched or focused, and screen readers don't see it.
-class AppLockFrame extends StatelessWidget {
-  const AppLockFrame({super.key, required this.child, this.compact = false});
+class AppLockFrame extends StatefulWidget {
+  const AppLockFrame({
+    super.key,
+    required this.child,
+    this.compact = false,
+    this.backGuard,
+  });
 
   final Widget child;
 
   /// Whether the lock screen leaves out the PIN, for a small view.
   final bool compact;
 
+  /// The view's guard on its navigator, where back is pressed: while
+  /// locked, back leaves "Forgot PIN?", or the app from the lock screen.
+  final LockBackGuard? backGuard;
+
+  @override
+  State<AppLockFrame> createState() => _AppLockFrameState();
+}
+
+class _AppLockFrameState extends State<AppLockFrame> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.backGuard?.onBack = _back;
+  }
+
+  @override
+  void didUpdateWidget(AppLockFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.backGuard != widget.backGuard) {
+      oldWidget.backGuard?.onBack = null;
+      widget.backGuard?.onBack = _back;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.backGuard?.onBack = null;
+    super.dispose();
+  }
+
+  Future<void> _back() async {
+    final navigator = _navigator.currentState;
+    if (navigator == null || !await navigator.maybePop()) {
+      await SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final compact = widget.compact;
     final isLocked = context.select<AppLock?, bool>(
       (lock) => lock?.isLocked ?? false,
     );
@@ -39,7 +85,10 @@ class AppLockFrame extends StatelessWidget {
             enabled: !isLocked,
             child: ExcludeFocus(
               excluding: isLocked,
-              child: ExcludeSemantics(excluding: isLocked, child: child),
+              child: ExcludeSemantics(
+                excluding: isLocked,
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -47,6 +96,7 @@ class AppLockFrame extends StatelessWidget {
         // PIN field and the way back in need one of their own.
         if ((isLocked, lock) case (true, final lock?))
           Navigator(
+            key: _navigator,
             onGenerateRoute: (_) => PageRouteBuilder<void>(
               pageBuilder: (context, _, _) => LockScreenPage(
                 lock: lock,

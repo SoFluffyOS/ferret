@@ -41,61 +41,75 @@ class AppLockSettings extends StatelessWidget {
       crossAxisAlignment: .stretch,
       children: [
         SectionTitle(l10n.appLockSection),
-        GroupedCard(
-          children: [
-            SettingSwitchRow(
-              title: l10n.appLockTitle,
-              body: l10n.appLockBody(ThisComputer.here),
-              value: isEnabled,
-              onChanged: (value) => unawaited(switch (value) {
-                true => _turnOn(context, lock),
-                false => _turnOff(context, lock),
+        // A switch moves as soon as it's tapped; when the PIN or the prompt
+        // is cancelled nothing changes, so it's drawn again to move back.
+        StatefulBuilder(
+          builder: (context, redraw) {
+            void settle(Future<void> action) => unawaited(
+              action.whenComplete(() {
+                if (context.mounted) {
+                  redraw(() {});
+                }
               }),
-            ),
-            if ((isEnabled, biometricKind) case (true, final kind?))
-              SettingSwitchRow(
-                title: l10n.appLockBiometrics(kind.key),
-                body: switch (kind) {
-                  .windowsHello => [
-                    l10n.appLockBiometricsBody,
-                    l10n.appLockHelloPin,
-                  ].join('\n'),
-                  _ => l10n.appLockBiometricsBody,
-                },
-                value: biometricsOn,
-                onChanged: (value) => unawaited(switch (value) {
-                  true => _biometricsOn(context, lock),
-                  false => lock.setBiometrics(on: false),
-                }),
-              ),
-            if (isEnabled) ...[
-              GroupedRow(
-                title: l10n.appLockChange,
-                trailing: Icon(
-                  LucideIcons.chevronRight,
-                  size: Spacing.d16,
-                  color: context.palette.mutedText,
+            );
+
+            return GroupedCard(
+              children: [
+                SettingSwitchRow(
+                  title: l10n.appLockTitle,
+                  body: l10n.appLockBody(ThisComputer.here),
+                  value: isEnabled,
+                  onChanged: (value) => settle(switch (value) {
+                    true => _turnOn(context, lock),
+                    false => _turnOff(context, lock),
+                  }),
                 ),
-                onTap: () => unawaited(_change(context, lock)),
-              ),
-              GroupedRow(
-                title: l10n.appLockHidden,
-                trailing: MenuButton(
-                  icon: LucideIcons.timer,
-                  tooltip: l10n.appLockHidden,
-                  label: _hiddenLabel(l10n, minutes),
-                  entries: [
-                    for (final choice in AppLock.hiddenChoices)
-                      MenuEntry(
-                        label: _hiddenLabel(l10n, choice),
-                        onSelected: () =>
-                            unawaited(lock.setHiddenMinutes(choice)),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ],
+                if ((isEnabled, biometricKind) case (true, final kind?))
+                  SettingSwitchRow(
+                    title: l10n.appLockBiometrics(kind.key),
+                    body: switch (kind) {
+                      .windowsHello => [
+                        l10n.appLockBiometricsBody,
+                        l10n.appLockHelloPin,
+                      ].join('\n'),
+                      _ => l10n.appLockBiometricsBody,
+                    },
+                    value: biometricsOn,
+                    onChanged: (value) => settle(switch (value) {
+                      true => _biometricsOn(context, lock),
+                      false => lock.setBiometrics(on: false),
+                    }),
+                  ),
+                if (isEnabled) ...[
+                  GroupedRow(
+                    title: l10n.appLockChange,
+                    trailing: Icon(
+                      LucideIcons.chevronRight,
+                      size: Spacing.d16,
+                      color: context.palette.mutedText,
+                    ),
+                    onTap: () => unawaited(_change(context, lock)),
+                  ),
+                  GroupedRow(
+                    title: l10n.appLockHidden,
+                    trailing: MenuButton(
+                      icon: LucideIcons.timer,
+                      tooltip: l10n.appLockHidden,
+                      label: _hiddenLabel(l10n, minutes),
+                      entries: [
+                        for (final choice in AppLock.hiddenChoices)
+                          MenuEntry(
+                            label: _hiddenLabel(l10n, choice),
+                            onSelected: () =>
+                                unawaited(lock.setHiddenMinutes(choice)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ],
     );

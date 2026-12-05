@@ -17,8 +17,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * foreground service and the Quick Settings tile, so Dart `main()` runs once
  * whichever of them starts first.
  *
- * In the app's `MainActivity`, return [ensureEngine] from
- * `provideFlutterEngine` and `false` from `shouldDestroyEngineWithHost`.
+ * In the app's `MainActivity`, call [ensureEngine] and return [ENGINE_ID]
+ * from `getCachedEngineId`, and `false` from `shouldDestroyEngineWithHost`.
  */
 object FerretRuntime {
     const val ENGINE_ID = "ferret"
