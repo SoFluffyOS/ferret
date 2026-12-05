@@ -590,9 +590,6 @@
 "resetAskBody": "Iemand bij {device} zegt de pincode van Ferret daar te zijn vergeten. Keur het alleen goed als jij het bent.",
 "resetApprove": "Goedkeuren",
 "resetDecline": "Weigeren",
-"resetConfirmTitle": "Ferret op {device} ontgrendelen?",
-"resetConfirmBody": "De pincode verdwijnt en wie {device} gebruikt, kan Ferret daar openen.",
-"resetConfirmAction": "Ontgrendelen",
 "resetNoticeTitle": "{device} vraagt om de Ferret-pincode te resetten",
 "resetNoticeBody": "Open Ferret om te antwoorden.",
 "resetDoneNotice": "Ferret op {device} ontgrendeld",
@@ -600,5 +597,12 @@
 "appLockBiometricsBody": "Je pincode werkt ook altijd. Na het starten vraagt Ferret eerst één keer om de pincode.",
 "lockUseBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{Vingerafdruk}} gebruiken",
 "lockBiometricsAfterStart": "Voer je pincode één keer in, dan werkt {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{je vingerafdruk}} weer.",
-"biometricReason": "Ferret ontgrendelen"
+"biometricReason": "Ferret ontgrendelen",
+"resetAuthReason": "Ontgrendelen van Ferret op {device} goedkeuren",
+"resetPinTitle": "Voer de Ferret-pincode van dit apparaat in om goed te keuren",
+"resetCannotTitle": "Stel eerst een vergrendeling in",
+"resetCannotBody": "Om goed te keuren heeft deze {here, select, tablet{tablet} other{telefoon}} een Ferret-pincode of een eigen schermvergrendeling nodig, zodat alleen jij ja kunt zeggen.",
+"resetCannotOk": "OK",
+"resetTooOften": "{device} heeft te vaak gevraagd om de Ferret-pincode te resetten. Nieuwe verzoeken wachten even.",
+"appLockHelloPin": "Je Windows Hello-pincode werkt ook."
 }

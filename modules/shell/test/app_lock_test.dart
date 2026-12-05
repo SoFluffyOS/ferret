@@ -4,6 +4,8 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
 
+import 'support/fake_biometrics.dart';
+
 const _fast = PinHasher(iterations: 1000, onIsolate: false);
 
 void main() {
@@ -399,24 +401,6 @@ void main() {
     await phone.setHiddenMinutes(15);
     expect(phone.hiddenDelay, const Duration(minutes: 15));
   });
-}
-
-/// The system's prompt, answered by the test.
-class FakeBiometrics implements BiometricUnlock {
-  FakeBiometrics({this.kind = BiometricKind.touchId});
-
-  final BiometricKind? kind;
-  bool passes = true;
-  int prompts = 0;
-
-  @override
-  Future<BiometricKind?> available() async => kind;
-
-  @override
-  Future<bool> authenticate(String reason) async {
-    prompts++;
-    return passes;
-  }
 }
 
 /// A PIN check that never ends, as when Ferret quits in the middle of one.

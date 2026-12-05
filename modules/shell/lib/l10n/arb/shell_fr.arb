@@ -590,9 +590,6 @@
   "resetAskBody": "Quelqu’un sur {device} dit avoir oublié le code PIN de Ferret. N’approuvez que si c’est vous.",
   "resetApprove": "Approuver",
   "resetDecline": "Refuser",
-  "resetConfirmTitle": "Déverrouiller Ferret sur {device} ?",
-  "resetConfirmBody": "Le code PIN sera retiré, et toute personne qui utilise {device} pourra y ouvrir Ferret.",
-  "resetConfirmAction": "Déverrouiller",
   "resetNoticeTitle": "{device} demande à réinitialiser son code PIN Ferret",
   "resetNoticeBody": "Ouvrez Ferret pour répondre.",
   "resetDoneNotice": "Ferret déverrouillé sur {device}",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "Votre code PIN fonctionne toujours aussi. Au démarrage, Ferret demande d’abord une fois le code PIN.",
   "lockUseBiometrics": "Utiliser {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{l’empreinte digitale}}",
   "lockBiometricsAfterStart": "Saisissez votre code PIN une fois, puis {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{votre empreinte digitale}} fonctionnera à nouveau.",
-  "biometricReason": "Déverrouiller Ferret"
+  "biometricReason": "Déverrouiller Ferret",
+  "resetAuthReason": "Approuver le déverrouillage de Ferret sur {device}",
+  "resetPinTitle": "Saisissez le code PIN Ferret de cet appareil pour approuver",
+  "resetCannotTitle": "Configurez d’abord un verrouillage",
+  "resetCannotBody": "Pour approuver, {here, select, tablet{cette tablette} other{ce téléphone}} doit avoir un code PIN Ferret ou son propre verrouillage de l’écran, pour que personne d’autre que vous ne puisse dire oui.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "{device} a demandé trop souvent à réinitialiser son code PIN Ferret. Ses demandes sont mises en attente un moment.",
+  "appLockHelloPin": "Votre code PIN Windows Hello fonctionne aussi."
 }

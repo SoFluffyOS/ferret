@@ -31,6 +31,9 @@ class MainActivity : FlutterFragmentActivity() {
             // The notification plugin reads a tap from the intent that starts
             // the app only when Dart starts with it; here Dart was already
             // running, so the tap goes in the way a tap on an open app does.
+            // The fragment that holds the engine is added on its own a
+            // moment later; until it is, asking for the engine throws.
+            supportFragmentManager.executePendingTransactions()
             flutterEngine?.activityControlSurface?.onNewIntent(intent)
         }
     }

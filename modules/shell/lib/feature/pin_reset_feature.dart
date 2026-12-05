@@ -10,26 +10,37 @@ import 'package:protocol/protocol.dart';
 import 'package:shell/models/models.dart';
 import 'package:shell/services/pin_hasher.dart';
 
-/// "Forgot PIN?" answered on another of the owner's devices: this device
-/// asks ([request]), the other asks its own user and answers ([answer]).
-/// A coworker at the desk doesn't have the owner's phone.
+/// "Forgot PIN?" answered on the owner's phone or tablet: this device asks
+/// ([request]), the phone asks its own user, who unlocks it, and answers
+/// ([answer]). A coworker at the desk doesn't have the owner's phone, and
+/// a computer never approves, since it may sit at the same desk.
 ///
 /// Each question carries a fresh random nonce. An answer counts only for
 /// that nonce, on the session the question went out on (so from that
 /// paired device, which the Noise session authenticates), and before the
-/// question expires. One question waits at a time, and after a "no" the
-/// next waits [declineCooldown].
+/// question expires. One question waits at a time; after a "no", a cancel
+/// or no answer, the next waits [cooldowns], longer each time. A phone
+/// drops questions from a device that asks more than [maxAsks] times in
+/// [askWindow]. A device the owner turned everything off for takes no
+/// part ([isBlocked]).
 ///
 /// It also tells paired devices whether Ferret here is locked
-/// ([LockState]), so a device that forgot its PIN only asks computers
-/// where someone could answer now.
+/// ([LockState]).
 class PinResetFeature extends Feature {
   PinResetFeature({
     required AppLockStatus lock,
     DateTime Function()? clock,
     Random? random,
     this.requestTimeout = const Duration(minutes: 2),
-    this.declineCooldown = const Duration(minutes: 1),
+    this.cooldowns = const [
+      Duration(minutes: 1),
+      Duration(minutes: 2),
+      Duration(minutes: 5),
+      Duration(minutes: 15),
+    ],
+    this.maxAsks = 3,
+    this.askWindow = const Duration(minutes: 10),
+    this.canApprove = false,
   }) : _lock = lock,
        _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
@@ -38,13 +49,34 @@ class PinResetFeature extends Feature {
   static const nonceLength = 32;
 
   final Duration requestTimeout;
-  final Duration declineCooldown;
+
+  /// How long asking again waits after one, two, three or more questions
+  /// in a row that didn't end in an approval.
+  final List<Duration> cooldowns;
+
+  /// More questions than this from one device within [askWindow] are
+  /// dropped on this side.
+  final int maxAsks;
+  final Duration askWindow;
+
+  /// Whether this device may approve: a phone or a tablet.
+  final bool canApprove;
+
+  /// Whether the owner turned everything off for a device, which then
+  /// neither asks nor answers. Set by the shell once the engine exists.
+  bool Function(String deviceId) isBlocked = _never;
+
+  static bool _never(String deviceId) => false;
 
   final AppLockStatus _lock;
   final DateTime Function() _clock;
   final Random _random;
   final StreamController<void> _changes = .broadcast();
   final StreamController<String> _unlocked = .broadcast();
+  final StreamController<String> _tooOften = .broadcast();
+  final Map<String, List<DateTime>> _asks = {};
+  ({Session session, List<int> nonce})? _approvedHere;
+  int _misses = 0;
   final Map<String, IncomingPinReset> _incoming = {};
   final Map<String, Timer> _incomingTimers = {};
   final Map<String, bool> _remoteLocked = {};
@@ -62,6 +94,9 @@ class PinResetFeature extends Feature {
   /// The devices that took this device's approval and unlocked, by id.
   Stream<String> get unlockedElsewhere => _unlocked.stream;
 
+  /// The devices whose questions were dropped for coming too often.
+  Stream<String> get askedTooOften => _tooOften.stream;
+
   /// Questions from other devices waiting here, oldest first.
   List<IncomingPinReset> get incoming => [..._incoming.values];
 
@@ -72,40 +107,26 @@ class PinResetFeature extends Feature {
   /// said.
   bool? isLockedOn(String deviceId) => _remoteLocked[deviceId];
 
-  /// Which of [devices] could approve now, phones and tablets first, then
-  /// computers whose Ferret said it is unlocked, named by [nameOf].
+  /// Which of [devices] could approve now: connected phones and tablets
+  /// that know the question, named by [nameOf].
   List<PinResetApprover> approversAmong(
     List<DeviceStatus> devices,
     String Function(String deviceId) nameOf,
   ) {
-    final handheld = <PinResetApprover>[];
-    final computers = <PinResetApprover>[];
-    for (final status in devices) {
-      final id = status.device.id;
-      if (!status.isConnected || !canAsk(id)) {
-        continue;
-      }
-
-      final approver = (id: id, name: nameOf(id));
-      final isHandheld =
-          status.device.formFactor == .FORM_FACTOR_PHONE ||
-          status.device.formFactor == .FORM_FACTOR_TABLET;
-      if (isHandheld) {
-        handheld.add(approver);
-        continue;
-      }
-
-      if (isLockedOn(id) == false) {
-        computers.add(approver);
-      }
-    }
-
-    return [...handheld, ...computers];
+    return [
+      for (final status in devices)
+        if (status.isConnected &&
+            canAsk(status.device.id) &&
+            (status.device.formFactor == .FORM_FACTOR_PHONE ||
+                status.device.formFactor == .FORM_FACTOR_TABLET))
+          (id: status.device.id, name: nameOf(status.device.id)),
+    ];
   }
 
   /// Whether [deviceId] is connected and knows the question.
   bool canAsk(String deviceId) =>
-      host.sessionFor(deviceId)?.supports(featureId) ?? false;
+      !isBlocked(deviceId) &&
+      (host.sessionFor(deviceId)?.supports(featureId) ?? false);
 
   @override
   Future<void> onStart() async {
@@ -124,7 +145,7 @@ class PinResetFeature extends Feature {
 
   @override
   void onSessionOpened(Session session) {
-    if (session.supports(featureId)) {
+    if (_reaches(session)) {
       unawaited(_sendState(session, locked: _lock.isLocked));
     }
   }
@@ -197,7 +218,7 @@ class PinResetFeature extends Feature {
     }
 
     final session = host.sessionFor(deviceId);
-    if (session == null || !session.supports(featureId)) {
+    if (session == null || !canAsk(deviceId)) {
       return .unreachable;
     }
 
@@ -226,15 +247,19 @@ class PinResetFeature extends Feature {
   /// Stops waiting for an answer, and takes the question away there.
   void cancel() => _giveUp(.cancelled);
 
-  /// Answers [deviceId]'s question. Approving needs Ferret here unlocked:
-  /// a locked one keeps the question until its owner unlocks it.
-  Future<void> answer(String deviceId, {required bool approve}) async {
+  /// Answers [incoming], only while that very question still waits.
+  /// Approving needs Ferret here unlocked: a locked one keeps the question
+  /// until its owner unlocks it.
+  Future<void> answer(
+    IncomingPinReset incoming, {
+    required bool approve,
+  }) async {
     if (approve && _lock.isLocked) {
       return;
     }
 
-    final incoming = _incoming[deviceId];
-    if (incoming == null) {
+    final deviceId = incoming.deviceId;
+    if (!identical(_incoming[deviceId], incoming)) {
       return;
     }
 
@@ -255,11 +280,23 @@ class PinResetFeature extends Feature {
   }
 
   void _onRequest(Session session, List<int> nonce) {
-    if (nonce.length != nonceLength) {
+    final deviceId = session.remoteDeviceId;
+    if (!canApprove || nonce.length != nonceLength || isBlocked(deviceId)) {
       return;
     }
 
-    final deviceId = session.remoteDeviceId;
+    final now = _clock();
+    final recent = [
+      for (final at in _asks[deviceId] ?? const <DateTime>[])
+        if (now.difference(at) < askWindow) at,
+    ];
+    if (recent.length >= maxAsks) {
+      _asks[deviceId] = recent;
+      _tooOften.add(deviceId);
+      return;
+    }
+
+    _asks[deviceId] = [...recent, now];
     _dropIncoming(deviceId);
     _incoming[deviceId] = IncomingPinReset(
       deviceId: deviceId,
@@ -279,6 +316,7 @@ class PinResetFeature extends Feature {
     final outgoing = _outgoing;
     final counts =
         outgoing != null &&
+        !isBlocked(session.remoteDeviceId) &&
         identical(outgoing.session, session) &&
         session.remoteDeviceId == outgoing.deviceId &&
         _clock().isBefore(outgoing.expiresAt) &&
@@ -289,17 +327,30 @@ class PinResetFeature extends Feature {
     }
 
     if (!answer.approved) {
-      _coolingUntil = _clock().add(declineCooldown);
       _finish(.declined);
       return;
     }
 
-    unawaited(
-      session
-          .send(featureId, PinResetDone(nonce: outgoing.nonce))
-          .then<void>((_) {}, onError: (Object _) {}),
-    );
+    _approvedHere = (session: session, nonce: outgoing.nonce);
     _finish(.approved);
+  }
+
+  /// Tells the approving device the PIN is gone, once it really is.
+  Future<void> confirmUnlocked() async {
+    final approved = _approvedHere;
+    _approvedHere = null;
+    if (approved == null) {
+      return;
+    }
+
+    try {
+      await approved.session.send(
+        featureId,
+        PinResetDone(nonce: approved.nonce),
+      );
+    } on Object catch (error) {
+      printDebug('Telling the approving device failed: $error');
+    }
   }
 
   /// Ends the question here and takes it away on the other device.
@@ -325,12 +376,31 @@ class PinResetFeature extends Feature {
 
     _outgoing = null;
     outgoing.timer?.cancel();
+    _coolDown(outcome);
     if (!outgoing.answer.isCompleted) {
       outgoing.answer.complete(outcome);
     }
 
     _changes.add(null);
   }
+
+  /// No approval: asking again waits, longer each time in a row.
+  void _coolDown(PinResetOutcome outcome) {
+    switch (outcome) {
+      case .approved:
+        _misses = 0;
+        _coolingUntil = null;
+      case .declined || .cancelled || .expired:
+        _misses++;
+        final step = min(_misses, cooldowns.length) - 1;
+        _coolingUntil = _clock().add(cooldowns[step]);
+      case .unreachable || .busy || .coolingDown:
+        return;
+    }
+  }
+
+  bool _reaches(Session session) =>
+      session.supports(featureId) && !isBlocked(session.remoteDeviceId);
 
   void _dropIncoming(String deviceId) {
     _incoming.remove(deviceId);
@@ -344,7 +414,7 @@ class PinResetFeature extends Feature {
     }
 
     for (final session in host.sessions) {
-      if (session.supports(featureId)) {
+      if (_reaches(session)) {
         unawaited(_sendState(session, locked: locked));
       }
     }

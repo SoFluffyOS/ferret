@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:engine/engine.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shell/feature/feature.dart';
 
 /// What one paired device may use on this one, feature by feature, and
 /// turning things off for it.
@@ -30,11 +31,25 @@ class DeviceAccessViewModel extends ChangeNotifier {
 
   bool get allOff => featureIds.isNotEmpty && offCount == featureIds.length;
 
-  Future<void> setAllowed(String featureId, bool allowed) =>
-      _access.setAllowed(deviceId, featureId, allowed: allowed);
+  /// Turning any feature back on lets the device approve a forgotten
+  /// Ferret PIN again too.
+  Future<void> setAllowed(String featureId, bool allowed) async {
+    await _access.setAllowed(deviceId, featureId, allowed: allowed);
+    if (allowed) {
+      await _access.setAllowed(
+        deviceId,
+        PinResetFeature.featureId,
+        allowed: true,
+      );
+    }
+  }
 
-  /// One tap for "this device gets nothing from me", short of forgetting it.
-  Future<void> turnAllOff() => _access.blockAll(deviceId, featureIds);
+  /// One tap for "this device gets nothing from me", short of forgetting
+  /// it: not even approving a forgotten Ferret PIN, which isn't listed.
+  Future<void> turnAllOff() => _access.blockAll(deviceId, [
+    ...featureIds,
+    PinResetFeature.featureId,
+  ]);
 
   Future<void> turnAllOn() => _access.forget(deviceId);
 

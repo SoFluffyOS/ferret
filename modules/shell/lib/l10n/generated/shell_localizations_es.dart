@@ -2831,19 +2831,6 @@ class ShellLocalizationsEs extends ShellLocalizations {
   String get resetDecline => 'Rechazar';
 
   @override
-  String resetConfirmTitle(String device) {
-    return '¿Desbloquear Ferret en $device?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'Se quitará el PIN y quien esté en $device podrá abrir Ferret ahí.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Desbloquear';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device pide restablecer su PIN de Ferret';
   }
@@ -2904,4 +2891,39 @@ class ShellLocalizationsEs extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Desbloquear Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Aprobar el desbloqueo de Ferret en $device';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Introduce el PIN de Ferret de este dispositivo para aprobar';
+
+  @override
+  String get resetCannotTitle => 'Primero configura un bloqueo';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
+    return 'Para aprobar, $_temp0 necesita un PIN de Ferret o su propio bloqueo de pantalla, para que solo tú puedas decir que sí.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device pidió demasiadas veces restablecer su PIN de Ferret. Sus solicitudes esperarán un rato.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Tu PIN de Windows Hello también sirve.';
 }

@@ -28,15 +28,21 @@ abstract interface class BiometricUnlock {
   /// What this device offers, or null when it has nothing set up.
   Future<BiometricKind?> available();
 
+  /// Whether the device has a screen lock of its own (a passcode, a PIN,
+  /// a pattern), so its owner can prove it's them.
+  Future<bool> isSecured();
+
   /// Shows the system prompt with [reason]. True once the owner passed it;
-  /// false when it failed or was cancelled.
-  Future<bool> authenticate(String reason);
+  /// false when it failed or was cancelled. With [passcode] the device's
+  /// own passcode counts too.
+  Future<bool> authenticate(String reason, {bool passcode = false});
 }
 
 /// [BiometricUnlock] through `local_auth`. Linux has no such prompt. On a
-/// Mac, an iPhone or Android only biometrics count, never the device's
-/// own password, which someone at an unlocked computer may not know but
-/// shouldn't need to; Windows Hello can't be limited that way.
+/// Mac, an iPhone or Android only biometrics count, unless [authenticate]
+/// is asked to take the passcode. Windows Hello can't be limited that way,
+/// nor say whether a face or a finger is enrolled, so there it may be just
+/// the Windows Hello PIN, which the settings say.
 class SystemBiometricUnlock implements BiometricUnlock {
   SystemBiometricUnlock({LocalAuthentication? auth})
     : _auth = auth ?? LocalAuthentication();
@@ -83,11 +89,25 @@ class SystemBiometricUnlock implements BiometricUnlock {
   }
 
   @override
-  Future<bool> authenticate(String reason) async {
+  Future<bool> isSecured() async {
+    if (Platform.isLinux) {
+      return false;
+    }
+
+    try {
+      return await _auth.isDeviceSupported();
+    } on Object catch (error) {
+      printWarning('The screen lock could not be checked', error);
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> authenticate(String reason, {bool passcode = false}) async {
     try {
       return await _auth.authenticate(
         localizedReason: reason,
-        biometricOnly: !Platform.isWindows,
+        biometricOnly: !passcode && !Platform.isWindows,
         persistAcrossBackgrounding: true,
       );
     } on Object catch (error) {

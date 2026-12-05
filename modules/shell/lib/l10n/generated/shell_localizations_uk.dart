@@ -2864,19 +2864,6 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get resetDecline => 'Відхилити';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Розблокувати Ferret на пристрої $device?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN-код буде знято, і будь-хто з доступом до пристрою $device зможе відкрити там Ferret.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Розблокувати';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device просить скинути PIN-код Ferret';
   }
@@ -2937,4 +2924,39 @@ class ShellLocalizationsUk extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Розблокувати Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Підтвердьте розблокування Ferret на пристрої $device';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Введіть PIN-код Ferret цього пристрою, щоб підтвердити';
+
+  @override
+  String get resetCannotTitle => 'Спершу налаштуйте блокування';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'планшеті',
+        'other': 'телефоні',
+      },
+    );
+    return 'Щоб підтверджувати, на цьому $_temp0 потрібен PIN-код Ferret або власне блокування екрана. Так підтвердити зможете лише ви.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return 'Пристрій $device надто часто просив скинути PIN-код Ferret. Його запити на якийсь час відкладено.';
+  }
+
+  @override
+  String get appLockHelloPin => 'PIN-код Windows Hello теж підходить.';
 }

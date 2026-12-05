@@ -2830,19 +2830,6 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get resetDecline => 'Reddet';
 
   @override
-  String resetConfirmTitle(String device) {
-    return '$device üzerinde Ferret’in kilidi açılsın mı?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN kaldırılır ve $device başındaki herkes orada Ferret’i açabilir.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Kilidi aç';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device, Ferret PIN’ini sıfırlamak istiyor';
   }
@@ -2903,4 +2890,38 @@ class ShellLocalizationsTr extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Ferret’in kilidini aç';
+
+  @override
+  String resetAuthReason(String device) {
+    return '$device üzerinde Ferret kilidinin açılmasını onayla';
+  }
+
+  @override
+  String get resetPinTitle => 'Onaylamak için bu cihazın Ferret PIN’ini gir';
+
+  @override
+  String get resetCannotTitle => 'Önce bir kilit ayarla';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablette',
+        'other': 'telefonda',
+      },
+    );
+    return 'Onaylamak için bu $_temp0 bir Ferret PIN’i ya da kendi ekran kilidi olmalı; böylece yalnızca sen evet diyebilirsin.';
+  }
+
+  @override
+  String get resetCannotOk => 'Tamam';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device, Ferret PIN’ini sıfırlamak için çok sık istekte bulundu. İstekleri bir süre bekletilecek.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Windows Hello PIN’in de çalışır.';
 }

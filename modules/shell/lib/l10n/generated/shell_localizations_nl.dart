@@ -2835,19 +2835,6 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get resetDecline => 'Weigeren';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Ferret op $device ontgrendelen?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'De pincode verdwijnt en wie $device gebruikt, kan Ferret daar openen.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Ontgrendelen';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device vraagt om de Ferret-pincode te resetten';
   }
@@ -2908,4 +2895,39 @@ class ShellLocalizationsNl extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Ferret ontgrendelen';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Ontgrendelen van Ferret op $device goedkeuren';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Voer de Ferret-pincode van dit apparaat in om goed te keuren';
+
+  @override
+  String get resetCannotTitle => 'Stel eerst een vergrendeling in';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet',
+        'other': 'telefoon',
+      },
+    );
+    return 'Om goed te keuren heeft deze $_temp0 een Ferret-pincode of een eigen schermvergrendeling nodig, zodat alleen jij ja kunt zeggen.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device heeft te vaak gevraagd om de Ferret-pincode te resetten. Nieuwe verzoeken wachten even.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Je Windows Hello-pincode werkt ook.';
 }

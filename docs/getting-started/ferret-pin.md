@@ -62,15 +62,16 @@ From then on the lock screen shows the prompt by itself, and **Use Touch ID** tr
 - It's OFF until you turn it on.
 - After Ferret starts, it asks for the PIN once before Touch ID works again. Same after you change the PIN or start over.
 - A failed or cancelled prompt never counts as a wrong PIN. Cancel just leaves you at the PIN field.
-- On a Mac, an iPhone and Android, only your finger or face counts, never the device password. Windows Hello may also take your Windows Hello PIN.
+- On a Mac, an iPhone and Android, only your finger or face counts, never the device password.
+- Windows Hello can't tell Ferret whether a face or a finger is set up, so the switch says it plainly: your Windows Hello PIN works too.
 - Linux has no system prompt, so the switch isn't there.
 
 ## 🆘 Forgot your PIN?
 
 Tap **Forgot PIN?** under **Unlock**. Your phone is the key.
 
-1. Tap **Approve on Pixel 9**. Every connected phone and tablet gets a button, and computers too while Ferret there is unlocked.
-2. Your phone asks **Reset the Ferret PIN on Work PC?** Tap **Approve**, then **Unlock**.
+1. Tap **Approve on Pixel 9**. Every connected phone and tablet gets a button. Computers never do: one could sit at the same desk.
+2. Your phone asks **Reset the Ferret PIN on Work PC?**, with the computer's name in big letters. Tap **Approve**, then unlock your phone: with its own Ferret PIN (or Touch ID, if that's on), or with its screen lock when it has no Ferret PIN.
 3. Ferret opens, with every device and all your history still there, and asks for a new PIN. Skip it and the lock stays off.
 
 That's it. Your phone shows **Ferret on Work PC unlocked**, so you know.
@@ -79,8 +80,11 @@ A coworker at your desk doesn't have your phone, so they can't do this. And a fe
 
 - The question goes over the same encrypted connection as everything else, only to devices you paired.
 - Each question carries a fresh random code. An answer counts only for that code, from that device, within 2 minutes.
-- One question at a time. After a **Decline**, Ferret waits a minute before it asks again.
+- One question at a time. After a **Decline**, a cancel or no answer, asking again waits 1, then 2, 5 and 15 minutes.
+- Your phone ignores a computer that asks more than 3 times in 10 minutes, and tells you quietly.
 - A phone whose own Ferret is locked keeps the question behind its lock screen.
+- A phone with no Ferret PIN and no screen lock can't approve. It says so.
+- **Turn everything off** for a device covers this too: it can't ask or approve.
 
 No phone around? **Forget all devices and start over** is still there, under the buttons:
 

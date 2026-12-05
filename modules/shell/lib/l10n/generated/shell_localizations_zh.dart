@@ -2751,19 +2751,6 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get resetDecline => '拒绝';
 
   @override
-  String resetConfirmTitle(String device) {
-    return '要解锁 $device 上的 Ferret 吗？';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN 码会被移除，使用 $device 的任何人都能在那里打开 Ferret。';
-  }
-
-  @override
-  String get resetConfirmAction => '解锁';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device 请求重置 Ferret PIN 码';
   }
@@ -2823,6 +2810,40 @@ class ShellLocalizationsZh extends ShellLocalizations {
 
   @override
   String get biometricReason => '解锁 Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return '批准解锁 $device 上的 Ferret';
+  }
+
+  @override
+  String get resetPinTitle => '输入这台设备的 Ferret PIN 码以批准';
+
+  @override
+  String get resetCannotTitle => '先设置锁定';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '平板',
+        'other': '手机',
+      },
+    );
+    return '要批准，这台$_temp0需要设置 Ferret PIN 码或它自己的锁屏，这样只有你能同意。';
+  }
+
+  @override
+  String get resetCannotOk => '好';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device 请求重置 Ferret PIN 码的次数太多了。它的请求要先等一会儿。';
+  }
+
+  @override
+  String get appLockHelloPin => '你的 Windows Hello PIN 码也可以用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5575,19 +5596,6 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   String get resetDecline => '拒絕';
 
   @override
-  String resetConfirmTitle(String device) {
-    return '要解鎖 $device 上的 Ferret 嗎？';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN 碼會被移除，使用 $device 的任何人都能在那裡開啟 Ferret。';
-  }
-
-  @override
-  String get resetConfirmAction => '解鎖';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device 要求重設 Ferret PIN 碼';
   }
@@ -5647,4 +5655,38 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get biometricReason => '解鎖 Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return '核准解鎖 $device 上的 Ferret';
+  }
+
+  @override
+  String get resetPinTitle => '輸入這台裝置的 Ferret PIN 碼以核准';
+
+  @override
+  String get resetCannotTitle => '先設定鎖定';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '平板電腦',
+        'other': '手機',
+      },
+    );
+    return '要核准，這台$_temp0需要設定 Ferret PIN 碼或它自己的螢幕鎖定，這樣只有你能同意。';
+  }
+
+  @override
+  String get resetCannotOk => '好';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device 要求重設 Ferret PIN 碼的次數太多了。它的要求要先等一會兒。';
+  }
+
+  @override
+  String get appLockHelloPin => '你的 Windows Hello PIN 碼也可以用。';
 }

@@ -590,9 +590,6 @@
   "resetAskBody": "Ktoś przy urządzeniu {device} twierdzi, że zapomniał tam kodu PIN Ferret. Zatwierdź tylko, jeśli to twoja prośba.",
   "resetApprove": "Zatwierdź",
   "resetDecline": "Odrzuć",
-  "resetConfirmTitle": "Odblokować Ferret na urządzeniu {device}?",
-  "resetConfirmBody": "PIN zostanie usunięty i każdy, kto ma dostęp do urządzenia {device}, będzie mógł tam otworzyć Ferret.",
-  "resetConfirmAction": "Odblokuj",
   "resetNoticeTitle": "{device} prosi o zresetowanie kodu PIN Ferret",
   "resetNoticeBody": "Otwórz Ferret, aby odpowiedzieć.",
   "resetDoneNotice": "Odblokowano Ferret na urządzeniu {device}",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "Kod PIN też zawsze działa. Po uruchomieniu Ferret najpierw raz poprosi o kod PIN.",
   "lockUseBiometrics": "Użyj {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{odcisku palca}}",
   "lockBiometricsAfterStart": "Wpisz PIN raz, a potem {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{odcisk palca}} znów zadziała.",
-  "biometricReason": "Odblokuj Ferret"
+  "biometricReason": "Odblokuj Ferret",
+  "resetAuthReason": "Zatwierdź odblokowanie Ferret na urządzeniu {device}",
+  "resetPinTitle": "Wpisz kod PIN Ferret tego urządzenia, aby zatwierdzić",
+  "resetCannotTitle": "Najpierw ustaw blokadę",
+  "resetCannotBody": "Aby zatwierdzić, {here, select, tablet{ten tablet} other{ten telefon}} musi mieć PIN Ferret albo własną blokadę ekranu, żeby decyzja należała tylko do ciebie.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "Urządzenie {device} zbyt często prosiło o zresetowanie kodu PIN Ferret. Kolejne prośby muszą chwilę poczekać.",
+  "appLockHelloPin": "Kod PIN Windows Hello też działa."
 }

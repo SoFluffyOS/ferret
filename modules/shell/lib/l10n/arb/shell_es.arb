@@ -590,9 +590,6 @@
   "resetAskBody": "Alguien en {device} dice que olvidó el PIN de Ferret ahí. Aprueba solo si eres tú.",
   "resetApprove": "Aprobar",
   "resetDecline": "Rechazar",
-  "resetConfirmTitle": "¿Desbloquear Ferret en {device}?",
-  "resetConfirmBody": "Se quitará el PIN y quien esté en {device} podrá abrir Ferret ahí.",
-  "resetConfirmAction": "Desbloquear",
   "resetNoticeTitle": "{device} pide restablecer su PIN de Ferret",
   "resetNoticeBody": "Abre Ferret para responder.",
   "resetDoneNotice": "Ferret desbloqueado en {device}",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "Tu PIN también funciona siempre. Cuando Ferret se inicia, primero pide el PIN una vez.",
   "lockUseBiometrics": "Usar {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{huella digital}}",
   "lockBiometricsAfterStart": "Escribe tu PIN una vez y {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{tu huella digital}} volverá a funcionar.",
-  "biometricReason": "Desbloquear Ferret"
+  "biometricReason": "Desbloquear Ferret",
+  "resetAuthReason": "Aprobar el desbloqueo de Ferret en {device}",
+  "resetPinTitle": "Introduce el PIN de Ferret de este dispositivo para aprobar",
+  "resetCannotTitle": "Primero configura un bloqueo",
+  "resetCannotBody": "Para aprobar, {here, select, tablet{esta tableta} other{este teléfono}} necesita un PIN de Ferret o su propio bloqueo de pantalla, para que solo tú puedas decir que sí.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "{device} pidió demasiadas veces restablecer su PIN de Ferret. Sus solicitudes esperarán un rato.",
+  "appLockHelloPin": "Tu PIN de Windows Hello también sirve."
 }

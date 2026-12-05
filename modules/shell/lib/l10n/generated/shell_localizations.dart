@@ -3663,24 +3663,6 @@ abstract class ShellLocalizations {
   /// **'Decline'**
   String get resetDecline;
 
-  /// Second question on the approving device, to be sure
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock Ferret on {device}?'**
-  String resetConfirmTitle(String device);
-
-  /// Body of the second question on the approving device
-  ///
-  /// In en, this message translates to:
-  /// **'Its PIN goes away, and whoever is at {device} can open Ferret there.'**
-  String resetConfirmBody(String device);
-
-  /// Button that approves removing the other device's PIN
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock'**
-  String get resetConfirmAction;
-
   /// Notification on the approving device when another device asks
   ///
   /// In en, this message translates to:
@@ -3728,6 +3710,48 @@ abstract class ShellLocalizations {
   /// In en, this message translates to:
   /// **'Unlock Ferret'**
   String get biometricReason;
+
+  /// Shown in the phone's own biometric or passcode prompt when approving that another device's Ferret PIN goes away
+  ///
+  /// In en, this message translates to:
+  /// **'Approve unlocking Ferret on {device}'**
+  String resetAuthReason(String device);
+
+  /// Title of the PIN dialog on the approving phone, which has a Ferret PIN of its own
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this device\'s Ferret PIN to approve'**
+  String get resetPinTitle;
+
+  /// Dialog title on a phone that can't approve, because it has neither a Ferret PIN nor a screen lock
+  ///
+  /// In en, this message translates to:
+  /// **'Set a lock first'**
+  String get resetCannotTitle;
+
+  /// Explains why this phone can't approve
+  ///
+  /// In en, this message translates to:
+  /// **'To approve, this {here, select, tablet{tablet} other{phone}} needs a Ferret PIN or its own screen lock, so only you can say yes.'**
+  String resetCannotBody(String here);
+
+  /// Closes that dialog
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get resetCannotOk;
+
+  /// Quiet notification on the phone when a device asked more than 3 times in 10 minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{device} asked too often to reset its Ferret PIN. Its requests wait a while.'**
+  String resetTooOften(String device);
+
+  /// Under the Unlock with Windows Hello switch: Windows Hello may accept its own PIN, not only a face or fingerprint
+  ///
+  /// In en, this message translates to:
+  /// **'Your Windows Hello PIN works too.'**
+  String get appLockHelloPin;
 }
 
 class _ShellLocalizationsDelegate

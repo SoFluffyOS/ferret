@@ -2819,19 +2819,6 @@ class ShellLocalizationsId extends ShellLocalizations {
   String get resetDecline => 'Tolak';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Buka kunci Ferret di $device?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN-nya akan dihapus, dan siapa pun yang memakai $device bisa membuka Ferret di sana.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Buka kunci';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device meminta reset PIN Ferret';
   }
@@ -2892,4 +2879,39 @@ class ShellLocalizationsId extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Buka kunci Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Setujui membuka kunci Ferret di $device';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Masukkan PIN Ferret perangkat ini untuk menyetujui';
+
+  @override
+  String get resetCannotTitle => 'Atur kunci terlebih dahulu';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet',
+        'other': 'ponsel',
+      },
+    );
+    return 'Untuk menyetujui, $_temp0 ini memerlukan PIN Ferret atau kunci layarnya sendiri, agar hanya Anda yang bisa menyetujui.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device terlalu sering meminta reset PIN Ferret. Permintaannya ditunda sebentar.';
+  }
+
+  @override
+  String get appLockHelloPin => 'PIN Windows Hello Anda juga bisa digunakan.';
 }

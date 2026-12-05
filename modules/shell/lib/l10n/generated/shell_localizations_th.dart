@@ -2814,19 +2814,6 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get resetDecline => 'ปฏิเสธ';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'ปลดล็อก Ferret บน $device ไหม';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN ของเครื่องนั้นจะถูกลบออก และใครก็ตามที่ใช้ $device อยู่จะเปิด Ferret ได้';
-  }
-
-  @override
-  String get resetConfirmAction => 'ปลดล็อก';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device ขอรีเซ็ต PIN ของ Ferret';
   }
@@ -2887,4 +2874,38 @@ class ShellLocalizationsTh extends ShellLocalizations {
 
   @override
   String get biometricReason => 'ปลดล็อก Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'อนุมัติการปลดล็อก Ferret บน $device';
+  }
+
+  @override
+  String get resetPinTitle => 'ป้อน PIN ของ Ferret ในอุปกรณ์นี้เพื่ออนุมัติ';
+
+  @override
+  String get resetCannotTitle => 'ตั้งค่าการล็อกก่อน';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'แท็บเล็ต',
+        'other': 'โทรศัพท์',
+      },
+    );
+    return '$_temp0เครื่องนี้ต้องมี PIN ของ Ferret หรือการล็อกหน้าจอของตัวเองจึงจะอนุมัติได้ เพื่อให้มีแค่คุณที่ตอบตกลงได้';
+  }
+
+  @override
+  String get resetCannotOk => 'ตกลง';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device ขอรีเซ็ต PIN ของ Ferret บ่อยเกินไป คำขอจากเครื่องนั้นจะต้องรอสักพัก';
+  }
+
+  @override
+  String get appLockHelloPin => 'ใช้ PIN ของ Windows Hello ได้ด้วย';
 }

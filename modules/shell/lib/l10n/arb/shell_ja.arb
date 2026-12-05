@@ -590,9 +590,6 @@
   "resetAskBody": "{device}で、Ferret の PIN を忘れたというリクエストがありました。ご自身の場合のみ承認してください。",
   "resetApprove": "承認",
   "resetDecline": "拒否",
-  "resetConfirmTitle": "{device}の Ferret のロックを解除しますか？",
-  "resetConfirmBody": "PIN が解除され、{device}を使っている人は誰でも Ferret を開けるようになります。",
-  "resetConfirmAction": "ロック解除",
   "resetNoticeTitle": "{device}が Ferret の PIN のリセットを求めています",
   "resetNoticeBody": "Ferret を開いて応答してください。",
   "resetDoneNotice": "{device}の Ferret のロックを解除しました",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN もいつでも使えます。Ferret の起動後は、最初に一度 PIN を入力する必要があります。",
   "lockUseBiometrics": "{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}を使用",
   "lockBiometricsAfterStart": "PIN を一度入力すると、{kind, select, touchId{Touch ID } faceId{Face ID } hello{Windows Hello } other{指紋}}が再び使えるようになります。",
-  "biometricReason": "Ferret のロックを解除"
+  "biometricReason": "Ferret のロックを解除",
+  "resetAuthReason": "{device}の Ferret のロック解除を承認",
+  "resetPinTitle": "このデバイスの Ferret の PIN を入力して承認",
+  "resetCannotTitle": "先にロックを設定",
+  "resetCannotBody": "承認するには、この{here, select, tablet{タブレット} other{スマートフォン}}に Ferret の PIN か画面ロックが必要です。本人だけが承認できるようにするためです。",
+  "resetCannotOk": "OK",
+  "resetTooOften": "{device}から Ferret の PIN リセットのリクエストが多すぎます。しばらくリクエストを保留します。",
+  "appLockHelloPin": "Windows Hello の PIN も使えます。"
 }

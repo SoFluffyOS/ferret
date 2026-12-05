@@ -55,7 +55,13 @@ class AppLockSettings extends StatelessWidget {
             if ((isEnabled, biometricKind) case (true, final kind?))
               SettingSwitchRow(
                 title: l10n.appLockBiometrics(kind.key),
-                body: l10n.appLockBiometricsBody,
+                body: switch (kind) {
+                  .windowsHello => [
+                    l10n.appLockBiometricsBody,
+                    l10n.appLockHelloPin,
+                  ].join('\n'),
+                  _ => l10n.appLockBiometricsBody,
+                },
                 value: biometricsOn,
                 onChanged: (value) => unawaited(switch (value) {
                   true => _biometricsOn(context, lock),

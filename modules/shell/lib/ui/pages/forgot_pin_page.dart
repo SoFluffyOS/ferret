@@ -8,9 +8,8 @@ import 'package:shell/models/models.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// Behind "Forgot PIN?" on the lock screen. First choice: approve on one
-/// of the owner's other devices ([reset]), which keeps every pairing and
-/// all history and runs [onApproved]. Phones and tablets come first;
-/// computers only while Ferret there is unlocked, so someone can answer.
+/// of the owner's phones or tablets ([reset]), which keeps every pairing
+/// and all history and runs [onApproved].
 /// Without one around, forget every device and start over
 /// ([onStartOver]), once confirmed.
 ///
@@ -51,8 +50,13 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
     _subscriptions.add(widget.changes.listen((_) => _redraw()));
   }
 
+  /// Going back while a device is asked takes the question away there.
   @override
   void dispose() {
+    if (_waitingOn != null) {
+      widget.reset?.cancel();
+    }
+
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -78,6 +82,7 @@ class _ForgotPinPageState extends State<ForgotPinPage> {
       return;
     }
 
+    _waitingOn = null;
     if (outcome == .approved) {
       await widget.onApproved();
       return;

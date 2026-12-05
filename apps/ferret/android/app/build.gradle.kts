@@ -90,6 +90,9 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // AppCompat themes, which the fingerprint prompt needs on Android 9 and
+    // below.
+    implementation("androidx.appcompat:appcompat:1.7.1")
 }
 
 flutter {

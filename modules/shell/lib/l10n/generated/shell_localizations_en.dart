@@ -2824,19 +2824,6 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get resetDecline => 'Decline';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Unlock Ferret on $device?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'Its PIN goes away, and whoever is at $device can open Ferret there.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Unlock';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device asks to reset its Ferret PIN';
   }
@@ -2897,4 +2884,38 @@ class ShellLocalizationsEn extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Unlock Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Approve unlocking Ferret on $device';
+  }
+
+  @override
+  String get resetPinTitle => 'Enter this device\'s Ferret PIN to approve';
+
+  @override
+  String get resetCannotTitle => 'Set a lock first';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet',
+        'other': 'phone',
+      },
+    );
+    return 'To approve, this $_temp0 needs a Ferret PIN or its own screen lock, so only you can say yes.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device asked too often to reset its Ferret PIN. Its requests wait a while.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Your Windows Hello PIN works too.';
 }

@@ -590,9 +590,6 @@
   "resetAskBody": "Có người dùng {device} cho biết đã quên mã PIN Ferret trên đó. Chỉ đồng ý nếu đó là bạn.",
   "resetApprove": "Đồng ý",
   "resetDecline": "Từ chối",
-  "resetConfirmTitle": "Mở khóa Ferret trên {device}?",
-  "resetConfirmBody": "Mã PIN sẽ được gỡ bỏ, và bất kỳ ai đang dùng {device} đều có thể mở Ferret trên đó.",
-  "resetConfirmAction": "Mở khóa",
   "resetNoticeTitle": "{device} yêu cầu đặt lại mã PIN Ferret",
   "resetNoticeBody": "Mở Ferret để trả lời.",
   "resetDoneNotice": "Đã mở khóa Ferret trên {device}",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "Mã PIN của bạn cũng luôn dùng được. Sau khi Ferret khởi động, ứng dụng sẽ hỏi mã PIN một lần trước.",
   "lockUseBiometrics": "Dùng {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vân tay}}",
   "lockBiometricsAfterStart": "Nhập mã PIN một lần, rồi bạn có thể dùng lại {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{vân tay}}.",
-  "biometricReason": "Mở khóa Ferret"
+  "biometricReason": "Mở khóa Ferret",
+  "resetAuthReason": "Đồng ý mở khóa Ferret trên {device}",
+  "resetPinTitle": "Nhập mã PIN Ferret của thiết bị này để đồng ý",
+  "resetCannotTitle": "Hãy đặt khóa trước",
+  "resetCannotBody": "Để đồng ý, {here, select, tablet{máy tính bảng} other{điện thoại}} này cần có mã PIN Ferret hoặc khóa màn hình riêng, để chỉ bạn mới có thể đồng ý.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "{device} đã yêu cầu đặt lại mã PIN Ferret quá nhiều lần. Các yêu cầu từ thiết bị đó sẽ phải chờ một lúc.",
+  "appLockHelloPin": "Mã PIN Windows Hello của bạn cũng dùng được."
 }

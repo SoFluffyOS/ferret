@@ -2381,28 +2381,6 @@
   "@resetDecline": {
     "description": "Button on the approving device"
   },
-  "resetConfirmTitle": "Unlock Ferret on {device}?",
-  "@resetConfirmTitle": {
-    "description": "Second question on the approving device, to be sure",
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
-  "resetConfirmBody": "Its PIN goes away, and whoever is at {device} can open Ferret there.",
-  "@resetConfirmBody": {
-    "description": "Body of the second question on the approving device",
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
-  "resetConfirmAction": "Unlock",
-  "@resetConfirmAction": {
-    "description": "Button that approves removing the other device's PIN"
-  },
   "resetNoticeTitle": "{device} asks to reset its Ferret PIN",
   "@resetNoticeTitle": {
     "description": "Notification on the approving device when another device asks",
@@ -2459,5 +2437,48 @@
   "biometricReason": "Unlock Ferret",
   "@biometricReason": {
     "description": "Shown in the system's Touch ID, Face ID, Windows Hello or fingerprint prompt"
+  },
+  "resetAuthReason": "Approve unlocking Ferret on {device}",
+  "@resetAuthReason": {
+    "description": "Shown in the phone's own biometric or passcode prompt when approving that another device's Ferret PIN goes away",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPinTitle": "Enter this device's Ferret PIN to approve",
+  "@resetPinTitle": {
+    "description": "Title of the PIN dialog on the approving phone, which has a Ferret PIN of its own"
+  },
+  "resetCannotTitle": "Set a lock first",
+  "@resetCannotTitle": {
+    "description": "Dialog title on a phone that can't approve, because it has neither a Ferret PIN nor a screen lock"
+  },
+  "resetCannotBody": "To approve, this {here, select, tablet{tablet} other{phone}} needs a Ferret PIN or its own screen lock, so only you can say yes.",
+  "@resetCannotBody": {
+    "description": "Explains why this phone can't approve",
+    "placeholders": {
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "resetCannotOk": "OK",
+  "@resetCannotOk": {
+    "description": "Closes that dialog"
+  },
+  "resetTooOften": "{device} asked too often to reset its Ferret PIN. Its requests wait a while.",
+  "@resetTooOften": {
+    "description": "Quiet notification on the phone when a device asked more than 3 times in 10 minutes",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appLockHelloPin": "Your Windows Hello PIN works too.",
+  "@appLockHelloPin": {
+    "description": "Under the Unlock with Windows Hello switch: Windows Hello may accept its own PIN, not only a face or fingerprint"
   }
 }

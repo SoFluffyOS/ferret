@@ -12,7 +12,10 @@ void main() {
   late TestLock phoneLock;
   late LinkedPinReset link;
 
-  Future<void> start({DateTime Function()? clock}) async {
+  Future<void> start({
+    DateTime Function()? clock,
+    bool phoneApproves = true,
+  }) async {
     computerLock = TestLock()..setLocked(locked: true);
     phoneLock = TestLock();
     link = await LinkedPinReset.start(
@@ -21,13 +24,18 @@ void main() {
         clock: clock,
         random: Random(1),
       ),
-      phoneFeature: PinResetFeature(lock: phoneLock, clock: clock),
+      phoneFeature: PinResetFeature(
+        lock: phoneLock,
+        clock: clock,
+        canApprove: phoneApproves,
+      ),
     );
     await pumpEventQueue();
   }
 
   PinResetFeature computer() => link.computer.feature;
   PinResetFeature phone() => link.phone.feature;
+  IncomingPinReset question() => phone().incoming.single;
 
   test('each side hears whether the other is locked', () async {
     await start();
@@ -41,41 +49,87 @@ void main() {
   });
 
   test('the phone approves, the computer hears it, and the phone hears it '
-      'unlocked', () async {
+      'unlocked only once the computer confirms', () async {
     await start();
     final unlocked = <String>[];
     phone().unlockedElsewhere.listen(unlocked.add);
 
     final outcome = computer().request('phone-id');
     await pumpEventQueue();
-    expect(phone().incoming.single.deviceName, 'Work PC');
+    expect(question().deviceName, 'Work PC');
     expect(computer().waitingOn, 'phone-id');
 
-    await phone().answer('computer-id', approve: true);
+    await phone().answer(question(), approve: true);
 
     expect(await outcome, PinResetOutcome.approved);
     await pumpEventQueue();
+    expect(unlocked, isEmpty);
+
+    await computer().confirmUnlocked();
+    await pumpEventQueue();
     expect(unlocked, ['computer-id']);
     expect(phone().incoming, isEmpty);
-    expect(computer().waitingOn, isNull);
   });
 
-  test('a decline is refused, and asking again waits a minute', () async {
+  test(
+    'only phones and tablets are offered, and only they take a question',
+    () async {
+      await start(phoneApproves: false);
+
+      final outcome = computer().request('phone-id');
+      await pumpEventQueue();
+
+      expect(phone().incoming, isEmpty);
+      computer().cancel();
+      expect(await outcome, PinResetOutcome.cancelled);
+    },
+  );
+
+  test('asking again waits longer after each miss', () async {
     var now = DateTime(2026, 12, 5, 9);
     await start(clock: () => now);
 
-    final outcome = computer().request('phone-id');
-    await pumpEventQueue();
-    await phone().answer('computer-id', approve: false);
+    Future<void> miss() async {
+      final outcome = computer().request('phone-id');
+      await pumpEventQueue();
+      await phone().answer(question(), approve: false);
+      expect(await outcome, PinResetOutcome.declined);
+    }
 
-    expect(await outcome, PinResetOutcome.declined);
+    await miss();
     expect(await computer().request('phone-id'), PinResetOutcome.coolingDown);
-    now = now.add(const Duration(minutes: 2));
-    final again = computer().request('phone-id');
+    now = now.add(const Duration(minutes: 1, seconds: 1));
+    await miss();
+    now = now.add(const Duration(minutes: 1, seconds: 1));
+    expect(await computer().request('phone-id'), PinResetOutcome.coolingDown);
+    now = now.add(const Duration(minutes: 1));
+
+    final cancelled = computer().request('phone-id');
     await pumpEventQueue();
-    expect(phone().incoming, hasLength(1));
     computer().cancel();
-    expect(await again, PinResetOutcome.cancelled);
+    expect(await cancelled, PinResetOutcome.cancelled);
+    now = now.add(const Duration(minutes: 4));
+    expect(await computer().request('phone-id'), PinResetOutcome.coolingDown);
+  });
+
+  test('a phone drops a device that asks too often, and says so', () async {
+    await start();
+    final tooOften = <String>[];
+    phone().askedTooOften.listen(tooOften.add);
+    final toPhone = link.computer.session;
+    if (toPhone == null) {
+      fail('no session');
+    }
+
+    for (var index = 0; index < 4; index++) {
+      await toPhone.send(
+        PinResetFeature.featureId,
+        PinResetRequest(nonce: List.filled(32, index)),
+      );
+    }
+
+    expect(question().nonce, List.filled(32, 2));
+    expect(tooOften, ['computer-id']);
   });
 
   test('an answer for another nonce or on another session counts for '
@@ -93,7 +147,7 @@ void main() {
     );
     final stale = PinResetSession(from: link.phone, to: link.computer);
     await stale.inject(
-      PinResetAnswer(nonce: phone().incoming.single.nonce, approved: true),
+      PinResetAnswer(nonce: question().nonce, approved: true),
       over: stale,
     );
     await pumpEventQueue();
@@ -103,6 +157,44 @@ void main() {
     expect(await outcome, PinResetOutcome.cancelled);
     await pumpEventQueue();
     expect(phone().incoming, isEmpty);
+  });
+
+  test('an answer to a question that was replaced does nothing', () async {
+    var now = DateTime(2026, 12, 5, 9);
+    await start(clock: () => now);
+    final first = computer().request('phone-id');
+    await pumpEventQueue();
+    final old = question();
+    computer().cancel();
+    await first;
+    now = now.add(const Duration(minutes: 2));
+    final second = computer().request('phone-id');
+    await pumpEventQueue();
+
+    await phone().answer(old, approve: true);
+    await pumpEventQueue();
+
+    expect(computer().waitingOn, 'phone-id');
+    computer().cancel();
+    expect(await second, PinResetOutcome.cancelled);
+  });
+
+  test('a device everything is off for neither asks nor answers', () async {
+    await start();
+    computer().isBlocked = (deviceId) => deviceId == 'phone-id';
+
+    expect(computer().canAsk('phone-id'), isFalse);
+    expect(await computer().request('phone-id'), PinResetOutcome.unreachable);
+
+    computer().isBlocked = (_) => false;
+    final outcome = computer().request('phone-id');
+    await pumpEventQueue();
+    computer().isBlocked = (deviceId) => deviceId == 'phone-id';
+    await phone().answer(question(), approve: true);
+    await pumpEventQueue();
+    expect(computer().waitingOn, 'phone-id');
+    computer().cancel();
+    expect(await outcome, PinResetOutcome.cancelled);
   });
 
   test('one question at a time', () async {
@@ -124,7 +216,7 @@ void main() {
         outcome = computer().request('phone-id');
       });
       async.elapse(const Duration(milliseconds: 10));
-      expect(phone().incoming, hasLength(1));
+      final old = question();
 
       async.elapse(const Duration(minutes: 2, seconds: 1));
       PinResetOutcome? ended;
@@ -134,7 +226,7 @@ void main() {
       expect(ended, PinResetOutcome.expired);
       expect(phone().incoming, isEmpty);
 
-      phone().answer('computer-id', approve: true);
+      phone().answer(old, approve: true);
       async.elapse(const Duration(milliseconds: 10));
       expect(computer().waitingOn, isNull);
     });
@@ -146,7 +238,7 @@ void main() {
     final outcome = computer().request('phone-id');
     await pumpEventQueue();
 
-    await phone().answer('computer-id', approve: true);
+    await phone().answer(question(), approve: true);
     await pumpEventQueue();
 
     expect(phone().incoming, hasLength(1));

@@ -1,10 +1,12 @@
 import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/ui.dart';
 
+import 'support/fake_biometrics.dart';
 import 'test_app.dart';
 
 void main() {
@@ -122,7 +124,7 @@ void main() {
 
   testWidgets('with biometrics on, the prompt comes by itself once and a '
       'button tries again', (tester) async {
-    final biometrics = _Biometrics();
+    final biometrics = FakeBiometrics();
     // Made in real time: its PIN checks chain on a future of its own zone.
     final made = await tester.runAsync(() async {
       final lock = AppLock(
@@ -165,7 +167,7 @@ void main() {
   testWidgets('after a start, biometrics wait for the PIN once', (
     tester,
   ) async {
-    final biometrics = _Biometrics();
+    final biometrics = FakeBiometrics();
     final settings = MemorySettingsStore({AppLock.biometricsKey: true});
     final secrets = MemorySecretStore();
     final restarted = AppLock(
@@ -191,18 +193,48 @@ void main() {
     expect(find.text('Use Touch ID'), findsNothing);
     expect(find.textContaining('Enter your PIN once'), findsOneWidget);
   });
-}
 
-class _Biometrics implements BiometricUnlock {
-  bool passes = true;
-  int prompts = 0;
+  testWidgets('on Android in the background the prompt waits for the front', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final biometrics = FakeBiometrics();
+    final made = await tester.runAsync(() async {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore(),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+        biometrics: biometrics,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      return lock;
+    });
+    final lock = made ?? (throw StateError('no lock'));
+    lock.lock();
+    biometrics.passes = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: lock,
+        child: testApp(const AppLockFrame(child: SizedBox())),
+      ),
+    );
+    await tester.pump();
+    expect(biometrics.prompts, 0);
 
-  @override
-  Future<BiometricKind?> available() async => BiometricKind.touchId;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
 
-  @override
-  Future<bool> authenticate(String reason) async {
-    prompts++;
-    return passes;
-  }
+    expect(biometrics.prompts, 1);
+  });
 }

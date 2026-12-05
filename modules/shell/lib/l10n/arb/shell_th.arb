@@ -590,9 +590,6 @@
   "resetAskBody": "มีคนที่ {device} บอกว่าลืม PIN ของ Ferret ในเครื่องนั้น อนุมัติเฉพาะเมื่อเป็นคุณเท่านั้น",
   "resetApprove": "อนุมัติ",
   "resetDecline": "ปฏิเสธ",
-  "resetConfirmTitle": "ปลดล็อก Ferret บน {device} ไหม",
-  "resetConfirmBody": "PIN ของเครื่องนั้นจะถูกลบออก และใครก็ตามที่ใช้ {device} อยู่จะเปิด Ferret ได้",
-  "resetConfirmAction": "ปลดล็อก",
   "resetNoticeTitle": "{device} ขอรีเซ็ต PIN ของ Ferret",
   "resetNoticeBody": "เปิด Ferret เพื่อตอบ",
   "resetDoneNotice": "ปลดล็อก Ferret บน {device} แล้ว",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN ก็ยังใช้ได้เสมอ หลังจาก Ferret เริ่มทำงาน จะขอ PIN หนึ่งครั้งก่อน",
   "lockUseBiometrics": "ใช้{kind, select, touchId{ Touch ID} faceId{ Face ID} hello{ Windows Hello} other{ลายนิ้วมือ}}",
   "lockBiometricsAfterStart": "ป้อน PIN หนึ่งครั้ง แล้ว{kind, select, touchId{ Touch ID } faceId{ Face ID } hello{ Windows Hello } other{ลายนิ้วมือ}}จะใช้ได้อีกครั้ง",
-  "biometricReason": "ปลดล็อก Ferret"
+  "biometricReason": "ปลดล็อก Ferret",
+  "resetAuthReason": "อนุมัติการปลดล็อก Ferret บน {device}",
+  "resetPinTitle": "ป้อน PIN ของ Ferret ในอุปกรณ์นี้เพื่ออนุมัติ",
+  "resetCannotTitle": "ตั้งค่าการล็อกก่อน",
+  "resetCannotBody": "{here, select, tablet{แท็บเล็ต} other{โทรศัพท์}}เครื่องนี้ต้องมี PIN ของ Ferret หรือการล็อกหน้าจอของตัวเองจึงจะอนุมัติได้ เพื่อให้มีแค่คุณที่ตอบตกลงได้",
+  "resetCannotOk": "ตกลง",
+  "resetTooOften": "{device} ขอรีเซ็ต PIN ของ Ferret บ่อยเกินไป คำขอจากเครื่องนั้นจะต้องรอสักพัก",
+  "appLockHelloPin": "ใช้ PIN ของ Windows Hello ได้ด้วย"
 }

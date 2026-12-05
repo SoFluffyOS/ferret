@@ -590,9 +590,6 @@
   "resetAskBody": "{device} 那边有人说忘记了 Ferret 的 PIN 码。只有是你本人时才批准。",
   "resetApprove": "批准",
   "resetDecline": "拒绝",
-  "resetConfirmTitle": "要解锁 {device} 上的 Ferret 吗？",
-  "resetConfirmBody": "PIN 码会被移除，使用 {device} 的任何人都能在那里打开 Ferret。",
-  "resetConfirmAction": "解锁",
   "resetNoticeTitle": "{device} 请求重置 Ferret PIN 码",
   "resetNoticeBody": "打开 Ferret 来回应。",
   "resetDoneNotice": "{device} 上的 Ferret 已解锁",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN 码也始终可用。Ferret 启动后，会先要求输入一次 PIN 码。",
   "lockUseBiometrics": "使用{kind, select, touchId{触控 ID} faceId{面容 ID} hello{ Windows Hello} other{指纹}}",
   "lockBiometricsAfterStart": "输入一次 PIN 码后，{kind, select, touchId{触控 ID } faceId{面容 ID } hello{Windows Hello } other{指纹}}就能再次使用。",
-  "biometricReason": "解锁 Ferret"
+  "biometricReason": "解锁 Ferret",
+  "resetAuthReason": "批准解锁 {device} 上的 Ferret",
+  "resetPinTitle": "输入这台设备的 Ferret PIN 码以批准",
+  "resetCannotTitle": "先设置锁定",
+  "resetCannotBody": "要批准，这台{here, select, tablet{平板} other{手机}}需要设置 Ferret PIN 码或它自己的锁屏，这样只有你能同意。",
+  "resetCannotOk": "好",
+  "resetTooOften": "{device} 请求重置 Ferret PIN 码的次数太多了。它的请求要先等一会儿。",
+  "appLockHelloPin": "你的 Windows Hello PIN 码也可以用。"
 }

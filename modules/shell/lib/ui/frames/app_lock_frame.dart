@@ -88,7 +88,7 @@ class AppLockFrame extends StatelessWidget {
           },
           changes: _merged([engine.deviceChanges, ?reset?.changes]),
           onStartOver: startOver.run,
-          onApproved: () => _approved(featureContext, lock),
+          onApproved: () => _approved(featureContext, lock, reset),
         ),
       ),
     );
@@ -109,8 +109,13 @@ class AppLockFrame extends StatelessWidget {
 
   /// Another device approved: the PIN goes, every pairing and all history
   /// stay, and choosing a new PIN comes up right away.
-  Future<void> _approved(FeatureContext featureContext, AppLock lock) async {
+  Future<void> _approved(
+    FeatureContext featureContext,
+    AppLock lock,
+    PinResetFeature? reset,
+  ) async {
     await lock.reset();
+    await reset?.confirmUnlocked();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final here = featureContext.navigatorKey.currentContext;
       if (here == null || !here.mounted) {

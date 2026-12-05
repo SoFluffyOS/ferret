@@ -102,6 +102,7 @@ Future<FerretApp> _startApp({
   final secrets = await createSecretStore(paths);
   final isHandheld = Platform.isAndroid || Platform.isIOS;
   final lockSecrets = lockSecretStore(secrets);
+  final biometrics = SystemBiometricUnlock();
   final appLock = AppLock(
     secrets: lockSecrets,
     markerSecrets: switch (identical(lockSecrets, secrets)) {
@@ -109,14 +110,14 @@ Future<FerretApp> _startApp({
       false => secrets,
     },
     settings: settings,
-    biometrics: SystemBiometricUnlock(),
+    biometrics: biometrics,
     defaultHiddenMinutes: switch (isHandheld) {
       true => 5,
       false => 0,
     },
   );
   await appLock.load();
-  final pinReset = PinResetFeature(lock: appLock);
+  final pinReset = PinResetFeature(lock: appLock, canApprove: isHandheld);
   final sharedComputer = SharedComputer(
     settings,
     environment: Platform.environment,
@@ -139,6 +140,8 @@ Future<FerretApp> _startApp({
     machineId: await machineId,
   );
   onEngine(engine);
+  pinReset.isBlocked = (deviceId) =>
+      engine.access.isBlocked(deviceId, PinResetFeature.featureId);
   final localNetwork = await _localNetworkAsk(discovery, engine, settings);
   sharedComputer.follow(engine, computerName: described.name);
   final pause = PauseController(engine);
@@ -236,6 +239,7 @@ Future<FerretApp> _startApp({
   PinResetPrompter(
     feature: pinReset,
     lock: appLock,
+    biometrics: biometrics,
     navigatorKey: featureContext.navigatorKey,
     notifier: notifier,
     l10n: _l10n,

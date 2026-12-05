@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
@@ -37,6 +38,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
   int? _triesLeft;
   String? _notice;
   bool _isUnlocking = false;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void initState() {
@@ -49,15 +51,14 @@ class _LockScreenPageState extends State<LockScreenPage> {
       }
 
       _focus.requestFocus();
-      if (!widget.compact && widget.lock.claimAutoPrompt()) {
-        unawaited(_useBiometrics());
-      }
+      _offerBiometrics();
     });
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _lifecycle?.dispose();
     _pin.dispose();
     _focus.dispose();
     super.dispose();
@@ -93,6 +94,28 @@ class _LockScreenPageState extends State<LockScreenPage> {
       _triesLeft = null;
       _notice = notice;
     });
+  }
+
+  /// The system's prompt, once per lock. Android shows it only over an
+  /// activity in front, so there it waits until Ferret comes to the front
+  /// instead of using up the lock's one offer.
+  void _offerBiometrics() {
+    if (widget.compact || !widget.lock.canUseBiometrics) {
+      return;
+    }
+
+    final inFront = switch (WidgetsBinding.instance.lifecycleState) {
+      null || AppLifecycleState.resumed => true,
+      _ => false,
+    };
+    if (defaultTargetPlatform == .android && !inFront) {
+      _lifecycle ??= AppLifecycleListener(onResume: _offerBiometrics);
+      return;
+    }
+
+    if (widget.lock.claimAutoPrompt()) {
+      unawaited(_useBiometrics());
+    }
   }
 
   /// The system's prompt. A failure or Cancel only leaves the PIN field.

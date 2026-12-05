@@ -2775,19 +2775,6 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get resetDecline => '거절';
 
   @override
-  String resetConfirmTitle(String device) {
-    return '$device에서 Ferret 잠금을 해제할까요?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'PIN이 해제되고, $device에서 누구나 Ferret을 열 수 있게 돼요.';
-  }
-
-  @override
-  String get resetConfirmAction => '잠금 해제';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device에서 Ferret PIN 재설정을 요청했어요';
   }
@@ -2848,4 +2835,38 @@ class ShellLocalizationsKo extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Ferret 잠금 해제';
+
+  @override
+  String resetAuthReason(String device) {
+    return '$device의 Ferret 잠금 해제 승인';
+  }
+
+  @override
+  String get resetPinTitle => '승인하려면 이 기기의 Ferret PIN을 입력하세요';
+
+  @override
+  String get resetCannotTitle => '먼저 잠금을 설정하세요';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '태블릿',
+        'other': '휴대폰',
+      },
+    );
+    return '승인하려면 이 $_temp0에 Ferret PIN이나 자체 화면 잠금이 있어야 해요. 그래야 본인만 승인할 수 있어요.';
+  }
+
+  @override
+  String get resetCannotOk => '확인';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device에서 Ferret PIN 재설정을 너무 자주 요청했어요. 요청은 잠시 보류돼요.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Windows Hello PIN도 사용할 수 있어요.';
 }

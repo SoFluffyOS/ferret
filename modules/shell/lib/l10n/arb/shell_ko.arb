@@ -590,9 +590,6 @@
   "resetAskBody": "{device}에서 누군가 Ferret PIN을 잊었다고 해요. 본인인 경우에만 승인하세요.",
   "resetApprove": "승인",
   "resetDecline": "거절",
-  "resetConfirmTitle": "{device}에서 Ferret 잠금을 해제할까요?",
-  "resetConfirmBody": "PIN이 해제되고, {device}에서 누구나 Ferret을 열 수 있게 돼요.",
-  "resetConfirmAction": "잠금 해제",
   "resetNoticeTitle": "{device}에서 Ferret PIN 재설정을 요청했어요",
   "resetNoticeBody": "Ferret을 열어 응답하세요.",
   "resetDoneNotice": "{device}의 Ferret 잠금 해제됨",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN도 언제든 쓸 수 있어요. Ferret이 시작되면 먼저 PIN을 한 번 입력해야 해요.",
   "lockUseBiometrics": "{kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{지문}} 사용",
   "lockBiometricsAfterStart": "PIN을 한 번 입력하면 {kind, select, touchId{Touch ID를} faceId{Face ID를} hello{Windows Hello를} other{지문을}} 다시 쓸 수 있어요.",
-  "biometricReason": "Ferret 잠금 해제"
+  "biometricReason": "Ferret 잠금 해제",
+  "resetAuthReason": "{device}의 Ferret 잠금 해제 승인",
+  "resetPinTitle": "승인하려면 이 기기의 Ferret PIN을 입력하세요",
+  "resetCannotTitle": "먼저 잠금을 설정하세요",
+  "resetCannotBody": "승인하려면 이 {here, select, tablet{태블릿} other{휴대폰}}에 Ferret PIN이나 자체 화면 잠금이 있어야 해요. 그래야 본인만 승인할 수 있어요.",
+  "resetCannotOk": "확인",
+  "resetTooOften": "{device}에서 Ferret PIN 재설정을 너무 자주 요청했어요. 요청은 잠시 보류돼요.",
+  "appLockHelloPin": "Windows Hello PIN도 사용할 수 있어요."
 }

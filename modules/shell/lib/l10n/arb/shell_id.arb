@@ -590,9 +590,6 @@
   "resetAskBody": "Seseorang di {device} mengatakan lupa PIN Ferret di sana. Setujui hanya jika itu Anda.",
   "resetApprove": "Setujui",
   "resetDecline": "Tolak",
-  "resetConfirmTitle": "Buka kunci Ferret di {device}?",
-  "resetConfirmBody": "PIN-nya akan dihapus, dan siapa pun yang memakai {device} bisa membuka Ferret di sana.",
-  "resetConfirmAction": "Buka kunci",
   "resetNoticeTitle": "{device} meminta reset PIN Ferret",
   "resetNoticeBody": "Buka Ferret untuk menjawab.",
   "resetDoneNotice": "Kunci Ferret di {device} sudah dibuka",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN Anda juga selalu bisa dipakai. Setelah Ferret dimulai, PIN diminta sekali terlebih dahulu.",
   "lockUseBiometrics": "Gunakan {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sidik jari}}",
   "lockBiometricsAfterStart": "Masukkan PIN Anda sekali, lalu {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{sidik jari Anda}} bisa dipakai lagi.",
-  "biometricReason": "Buka kunci Ferret"
+  "biometricReason": "Buka kunci Ferret",
+  "resetAuthReason": "Setujui membuka kunci Ferret di {device}",
+  "resetPinTitle": "Masukkan PIN Ferret perangkat ini untuk menyetujui",
+  "resetCannotTitle": "Atur kunci terlebih dahulu",
+  "resetCannotBody": "Untuk menyetujui, {here, select, tablet{tablet} other{ponsel}} ini memerlukan PIN Ferret atau kunci layarnya sendiri, agar hanya Anda yang bisa menyetujui.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "{device} terlalu sering meminta reset PIN Ferret. Permintaannya ditunda sebentar.",
+  "appLockHelloPin": "PIN Windows Hello Anda juga bisa digunakan."
 }

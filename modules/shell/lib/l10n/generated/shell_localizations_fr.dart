@@ -2844,19 +2844,6 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get resetDecline => 'Refuser';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Déverrouiller Ferret sur $device ?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'Le code PIN sera retiré, et toute personne qui utilise $device pourra y ouvrir Ferret.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Déverrouiller';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device demande à réinitialiser son code PIN Ferret';
   }
@@ -2917,4 +2904,40 @@ class ShellLocalizationsFr extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Déverrouiller Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Approuver le déverrouillage de Ferret sur $device';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Saisissez le code PIN Ferret de cet appareil pour approuver';
+
+  @override
+  String get resetCannotTitle => 'Configurez d’abord un verrouillage';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'cette tablette',
+        'other': 'ce téléphone',
+      },
+    );
+    return 'Pour approuver, $_temp0 doit avoir un code PIN Ferret ou son propre verrouillage de l’écran, pour que personne d’autre que vous ne puisse dire oui.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device a demandé trop souvent à réinitialiser son code PIN Ferret. Ses demandes sont mises en attente un moment.';
+  }
+
+  @override
+  String get appLockHelloPin =>
+      'Votre code PIN Windows Hello fonctionne aussi.';
 }

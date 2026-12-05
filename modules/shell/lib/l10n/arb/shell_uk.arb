@@ -590,9 +590,6 @@
   "resetAskBody": "На пристрої {device} кажуть, що забули там PIN-код Ferret. Підтверджуйте, лише якщо це ви.",
   "resetApprove": "Підтвердити",
   "resetDecline": "Відхилити",
-  "resetConfirmTitle": "Розблокувати Ferret на пристрої {device}?",
-  "resetConfirmBody": "PIN-код буде знято, і будь-хто з доступом до пристрою {device} зможе відкрити там Ferret.",
-  "resetConfirmAction": "Розблокувати",
   "resetNoticeTitle": "{device} просить скинути PIN-код Ferret",
   "resetNoticeBody": "Відкрийте Ferret, щоб відповісти.",
   "resetDoneNotice": "Ferret на пристрої {device} розблоковано",
@@ -600,5 +597,12 @@
   "appLockBiometricsBody": "PIN-код теж завжди працює. Після запуску Ferret спершу один раз попросить PIN-код.",
   "lockUseBiometrics": "Використати {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{відбиток пальця}}",
   "lockBiometricsAfterStart": "Введіть PIN-код один раз, і {kind, select, touchId{Touch ID} faceId{Face ID} hello{Windows Hello} other{відбиток пальця}} знову працюватиме.",
-  "biometricReason": "Розблокувати Ferret"
+  "biometricReason": "Розблокувати Ferret",
+  "resetAuthReason": "Підтвердьте розблокування Ferret на пристрої {device}",
+  "resetPinTitle": "Введіть PIN-код Ferret цього пристрою, щоб підтвердити",
+  "resetCannotTitle": "Спершу налаштуйте блокування",
+  "resetCannotBody": "Щоб підтверджувати, на цьому {here, select, tablet{планшеті} other{телефоні}} потрібен PIN-код Ferret або власне блокування екрана. Так підтвердити зможете лише ви.",
+  "resetCannotOk": "OK",
+  "resetTooOften": "Пристрій {device} надто часто просив скинути PIN-код Ferret. Його запити на якийсь час відкладено.",
+  "appLockHelloPin": "PIN-код Windows Hello теж підходить."
 }

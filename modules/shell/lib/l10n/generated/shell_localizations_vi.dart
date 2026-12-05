@@ -2813,19 +2813,6 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get resetDecline => 'Từ chối';
 
   @override
-  String resetConfirmTitle(String device) {
-    return 'Mở khóa Ferret trên $device?';
-  }
-
-  @override
-  String resetConfirmBody(String device) {
-    return 'Mã PIN sẽ được gỡ bỏ, và bất kỳ ai đang dùng $device đều có thể mở Ferret trên đó.';
-  }
-
-  @override
-  String get resetConfirmAction => 'Mở khóa';
-
-  @override
   String resetNoticeTitle(String device) {
     return '$device yêu cầu đặt lại mã PIN Ferret';
   }
@@ -2886,4 +2873,38 @@ class ShellLocalizationsVi extends ShellLocalizations {
 
   @override
   String get biometricReason => 'Mở khóa Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Đồng ý mở khóa Ferret trên $device';
+  }
+
+  @override
+  String get resetPinTitle => 'Nhập mã PIN Ferret của thiết bị này để đồng ý';
+
+  @override
+  String get resetCannotTitle => 'Hãy đặt khóa trước';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng',
+        'other': 'điện thoại',
+      },
+    );
+    return 'Để đồng ý, $_temp0 này cần có mã PIN Ferret hoặc khóa màn hình riêng, để chỉ bạn mới có thể đồng ý.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device đã yêu cầu đặt lại mã PIN Ferret quá nhiều lần. Các yêu cầu từ thiết bị đó sẽ phải chờ một lúc.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Mã PIN Windows Hello của bạn cũng dùng được.';
 }
