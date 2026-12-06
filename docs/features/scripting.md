@@ -61,6 +61,7 @@ ferret-cli ring "$(ferret-cli devices --names | fzf)"
 | `67` | No device has that name, or several do |
 | `69` | The Ferret app isn't running |
 | `75` | The device isn't connected right now. Try again later |
+| `77` | The Ferret app is locked behind its [PIN](../getting-started/ferret-pin.md#️-ferret-cli-while-locked). Unlock it, then try again. With `"ran": true` it already ran, so check first |
 
 Answers go to stdout, problems go to stderr, always with what to do next. `--json` answers carry an `error` you can match on, such as `not_connected` or `unknown_device`.
 
