@@ -54,6 +54,28 @@ void main() {
     expect(lines.last, 'device.connected|Pixel 7');
   });
 
+  test(
+    'a hook gets the device id as its name while names are hidden',
+    () async {
+      final out = File('${hooks.path}/out.txt');
+      await writeHook(
+        'device.connected',
+        'echo "\$FERRET_DEVICE_NAME" > "${out.path}"',
+      );
+      final hidden = ScriptEvent(
+        type: ScriptEventType.deviceConnected,
+        at: DateTime.utc(2026, 11, 19),
+        deviceId: 'aaaa-1111',
+        deviceName: 'Pixel 7',
+        showsDeviceName: () => false,
+      );
+
+      await HookRunner(hooks.path).run(hidden);
+
+      expect(await out.readAsString(), 'aaaa-1111\n');
+    },
+  );
+
   test('a hook that runs too long is stopped', () async {
     await writeHook('device.connected', 'sleep 30');
 

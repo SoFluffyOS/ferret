@@ -50,6 +50,10 @@ class TrustStore {
 
   final SecretStore _store;
   final Map<String, TrustedDevice> _devices;
+
+  /// Whether the last save of [_devices] failed, so the list on disk may
+  /// differ from the one here.
+  bool _unsaved = false;
   final Map<String, ForgottenDevice> _forgotten;
   final StreamController<List<TrustedDevice>> _changes = .broadcast();
 
@@ -126,8 +130,11 @@ class TrustStore {
     await _persist();
   }
 
+  /// Removes [deviceId]. When an earlier save failed, the list is saved
+  /// again even if the device is already gone from it here: the one on
+  /// disk may still have it.
   Future<void> remove(String deviceId) async {
-    if (_devices.remove(deviceId) == null) {
+    if (_devices.remove(deviceId) == null && !_unsaved) {
       return;
     }
 
@@ -177,7 +184,9 @@ class TrustStore {
 
   Future<void> _persist() async {
     final json = [for (final device in _devices.values) device.toJson()];
+    _unsaved = true;
     await _store.write(_storageKey, jsonEncode(json));
+    _unsaved = false;
     _changes.add(devices);
   }
 

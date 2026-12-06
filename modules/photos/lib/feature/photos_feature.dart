@@ -422,6 +422,7 @@ class PhotosFeature extends Feature {
     String photoId, {
     required int maxPx,
   }) async {
+    final forgets = _forgets;
     if (await cache?.read(deviceId, photoId, maxPx) case final cached?) {
       return cached;
     }
@@ -431,7 +432,6 @@ class PhotosFeature extends Feature {
       return null;
     }
 
-    final forgets = _forgets;
     try {
       final reply = await session.call(
         featureId,

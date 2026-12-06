@@ -169,10 +169,17 @@ void main() {
     expect(lock.isEnabled, isTrue);
 
     secrets.writesLeft = null;
+    final retryFrom = secrets.written.length;
     await startOver.run();
 
     final saved = await TrustStore.open(secrets);
     expect(saved.devices, isEmpty);
+    final trustedWrites = [
+      for (final (key, value) in secrets.written.skip(retryFrom))
+        if (key == 'ferret.trusted_devices') value,
+    ];
+    expect(trustedWrites, isNotEmpty);
+    expect(trustedWrites.where((list) => list.contains('Phone a')), isEmpty);
     expect(lock.isEnabled, isFalse);
   });
 

@@ -631,6 +631,26 @@ void main() {
       expect(clipboard.content?.text, 'copied in another app');
     });
 
+    test('a clip held again after a relock keeps what the clipboard held '
+        'as it arrived', () async {
+      await start(access: .foreground, initial: const .text('before'));
+      feature.holdsReceived = () => true;
+      await feature.onEnvelope(pixel, envelopeOf(pushOf('from the phone')));
+
+      // Locked again while unlocking reads the clipboard, and another app
+      // copies just after that read.
+      clipboard.onRead = () {
+        clipboard.onRead = null;
+        clipboard.content = const .text('copied in another app');
+      };
+      await feature.releaseHeld();
+      feature.holdsReceived = () => false;
+      await feature.releaseHeld();
+
+      expect(clipboard.writes, isEmpty);
+      expect(clipboard.content?.text, 'copied in another app');
+    });
+
     test('a held clip goes on when the clipboard did not change', () async {
       await start(access: .foreground, initial: const .text('before'));
       feature.holdsReceived = () => true;

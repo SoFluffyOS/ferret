@@ -91,6 +91,48 @@ void main() {
     });
   });
 
+  test('unlocking then locking again never shows the name', () {
+    fakeAsync((async) {
+      final (:controller, :platform, settings: _) = setUpController(async);
+      unawaited(controller.hideRequester(hides: true));
+      ringNow(async, controller);
+      final hold = Completer<void>();
+      platform.holdStart = hold;
+      unawaited(controller.stop(.STOP_REASON_STOPPED_REMOTELY));
+      unawaited(
+        controller.ring(requesterId: 'laptop', requesterName: 'Laptop'),
+      );
+      async.flushMicrotasks();
+
+      unawaited(controller.hideRequester(hides: false));
+      unawaited(controller.hideRequester(hides: true));
+      platform.holdStart = null;
+      hold.complete();
+      async.flushMicrotasks();
+
+      expect(controller.current.isRinging, isTrue);
+      expect(
+        platform.alerts.where((alert) => alert.body.contains('Laptop')),
+        isEmpty,
+      );
+    });
+  });
+
+  test('a notice that cannot change stops the ring', () {
+    fakeAsync((async) {
+      final (:controller, :platform, settings: _) = setUpController(async);
+      ringNow(async, controller);
+
+      platform.failStart = true;
+      unawaited(controller.hideRequester(hides: true));
+      async.flushMicrotasks();
+
+      expect(controller.current.phase, LocalRingPhase.stopped);
+      expect(controller.current.reason, StopReason.STOP_REASON_FAILED);
+      expect(platform.playing, isNull);
+    });
+  });
+
   test('locking while idle starts no alert', () {
     fakeAsync((async) {
       final (:controller, :platform, settings: _) = setUpController(async);

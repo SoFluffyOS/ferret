@@ -38,6 +38,9 @@ class FakeFindPlatform implements FindPlatform {
   int dndOpened = 0;
   int fullScreenOpened = 0;
   bool failStart = false;
+
+  /// While set, starting an alert waits for it.
+  Completer<void>? holdStart;
   bool failOpen = false;
   RingAlert? playing;
   final StreamController<AlertStop> _stops = .broadcast();
@@ -71,6 +74,7 @@ class FakeFindPlatform implements FindPlatform {
 
   @override
   Future<void> startAlert(RingAlert alert) async {
+    await holdStart?.future;
     if (failStart) {
       throw StateError('no sound');
     }

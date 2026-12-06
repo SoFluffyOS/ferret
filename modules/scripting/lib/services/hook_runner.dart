@@ -159,7 +159,7 @@ class HookRunner {
     'FERRET_EVENT': event.type,
     'FERRET_EVENT_VERSION': '${ScriptEvent.schemaVersion}',
     'FERRET_DEVICE_ID': ?event.deviceId,
-    'FERRET_DEVICE_NAME': ?event.deviceName,
+    'FERRET_DEVICE_NAME': ?event.shownDeviceName,
   };
 
   /// The runnable file for [type], or null.

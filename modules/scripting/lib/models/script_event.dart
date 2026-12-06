@@ -52,19 +52,23 @@ class ScriptEvent {
   /// Null always allows it.
   final bool Function()? showsDeviceName;
 
+  /// The device's name as it may go out now: its id while
+  /// [showsDeviceName] says no.
+  String? get shownDeviceName => switch (showsDeviceName?.call() ?? true) {
+    true => deviceName,
+    false => deviceId,
+  };
+
   /// The event as JSON, with [content] only when [includeContent].
   Map<String, Object?> toJson({bool includeContent = false}) {
     final named = mayName?.call() ?? true;
-    final name = switch (showsDeviceName?.call() ?? true) {
-      true => deviceName,
-      false => null,
-    };
 
     return {
       'v': schemaVersion,
       'type': type,
       'at': at.toUtc().toIso8601String(),
-      if (deviceId case final id?) 'device': {'id': id, 'name': name ?? id},
+      if (deviceId case final id?)
+        'device': {'id': id, 'name': shownDeviceName ?? id},
       ...fields,
       if (named) ...private,
       if (named && includeContent) ...content,

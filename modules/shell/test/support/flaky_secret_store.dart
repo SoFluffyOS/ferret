@@ -9,6 +9,9 @@ class FlakySecretStore extends MemorySecretStore {
   /// When set, this many more writes go through, and the ones after fail.
   int? writesLeft;
 
+  /// Each value written, by key, in order, including ones that failed.
+  final List<(String, String)> written = [];
+
   @override
   Future<String?> read(String key) async {
     if (failReads) {
@@ -20,6 +23,7 @@ class FlakySecretStore extends MemorySecretStore {
 
   @override
   Future<void> write(String key, String value) async {
+    written.add((key, value));
     if (writesLeft case final left?) {
       writesLeft = left - 1;
     }

@@ -807,8 +807,19 @@ class ClipboardFeature extends Feature {
       return;
     }
 
+    // Held again after a relock: the clipboard now may hold a later copy,
+    // which must not become what the clip is compared with.
+    if (held.beforeRead) {
+      return;
+    }
+
     final before = await _read();
-    if (identical(_held, held) && before != null) {
+    if (!identical(_held, held)) {
+      return;
+    }
+
+    held.beforeRead = true;
+    if (before != null) {
       held.before = ClipCodec.hashOf(before);
     }
   }
@@ -978,6 +989,10 @@ class _HeldClip {
 
   /// What the clipboard held as this clip arrived, when it could be read.
   String? before;
+
+  /// Whether [before] was read as this clip arrived, even if it came back
+  /// empty.
+  bool beforeRead = false;
 
   /// Whether something was copied here while this clip waited.
   bool overtaken = false;

@@ -41,7 +41,13 @@ class RingController {
   StreamSubscription<AlertStop>? _platformStops;
   Timer? _timer;
   Future<void>? _tail;
+
+  /// Whether the notice going now leaves the requester out.
   bool _hidesRequester = false;
+
+  /// What [hideRequester] last asked for, which a queued change reads when
+  /// it runs, so a change overtaken by a later one never shows the name.
+  bool _wantsHidden = false;
 
   /// The alert going now, to show again with other words.
   RingAlert? _alert;
@@ -84,8 +90,10 @@ class RingController {
   /// Leaves the requesting device's name out of the ringing notice while
   /// [hides], such as while Ferret is locked: the notice shows on the
   /// phone's lock screen. A ring going now shows the new words at once.
-  Future<void> hideRequester({required bool hides}) =>
-      _serial(() => _hideRequester(hides));
+  Future<void> hideRequester({required bool hides}) {
+    _wantsHidden = hides;
+    return _serial(_hideRequester);
+  }
 
   /// Stops ringing for [reason]. Does nothing when not ringing.
   Future<LocalRing> stop(StopReason reason) => _serial(() => _stop(reason));
@@ -120,6 +128,7 @@ class RingController {
       );
     }
 
+    _hidesRequester = _wantsHidden;
     final texts = _textsFor(requesterName);
     final alert = RingAlert(
       title: texts.title,
@@ -193,7 +202,8 @@ class RingController {
 
   /// Starting the alert again is the one way to change the notice's words:
   /// the platform replaces the ring going with it.
-  Future<void> _hideRequester(bool hides) async {
+  Future<void> _hideRequester() async {
+    final hides = _wantsHidden;
     if (hides == _hidesRequester) {
       return;
     }
@@ -219,6 +229,7 @@ class RingController {
       _alert = updated;
     } on Object catch (error) {
       printWarning('Could not change the ringing notice', error);
+      await _stop(.STOP_REASON_FAILED);
     }
   }
 

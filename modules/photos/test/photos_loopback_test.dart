@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -112,6 +113,7 @@ void main() {
   setUpPair({
     List<PhotoEntry>? entries,
     PhotoLibraryAccess access = .full,
+    ThumbnailCache? cache,
   }) async {
     final photos = FakePhotoLibrary(
       entries: entries ?? library(5),
@@ -121,7 +123,7 @@ void main() {
     final phoneTransfers = FakeTransfers();
     final computer = PhotosFeature(
       library: const UnsupportedPhotoLibrary(),
-      cache: ThumbnailCache(cacheRoot.path),
+      cache: cache ?? ThumbnailCache(cacheRoot.path),
       transfers: computerTransfers,
       now: () => now,
     );
@@ -307,6 +309,28 @@ void main() {
     expect(files, isEmpty);
   });
 
+  test('a thumbnail asked for while starting over is not cached', () async {
+    final cache = _HeldReadCache(cacheRoot.path);
+    final setup = await setUpPair(cache: cache);
+    await setup.phoneFeature.settings.setSharesWith(
+      setup.laptopId,
+      shared: true,
+    );
+
+    final asked = setup.computer.thumbnail(setup.phoneId, 'p1', maxPx: 320);
+    await setup.computer.forgetAll();
+    cache.readHeld.complete();
+    final bytes = await asked;
+
+    expect(bytes, isNotNull);
+    final files = switch (cacheRoot.existsSync()) {
+      true => cacheRoot.listSync(recursive: true).whereType<File>().toList(),
+      false => <File>[],
+    };
+    cacheRoot.createSync(recursive: true);
+    expect(files, isEmpty);
+  });
+
   test('saving fetches the full files through the transfer', () async {
     final setup = await setUpPair();
     await setup.phoneFeature.settings.setSharesWith(
@@ -446,4 +470,16 @@ void main() {
 
     expect(setup.computer.localCopy(setup.phoneId, 'p0'), isNull);
   });
+}
+
+class _HeldReadCache extends ThumbnailCache {
+  _HeldReadCache(super.root);
+
+  final readHeld = Completer<void>();
+
+  @override
+  Future<Uint8List?> read(String deviceId, String photoId, int maxPx) async {
+    await readHeld.future;
+    return super.read(deviceId, photoId, maxPx);
+  }
 }
