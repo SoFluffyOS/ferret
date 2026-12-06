@@ -54,6 +54,7 @@ class TrustStore {
   /// Whether the last save of [_devices] failed, so the list on disk may
   /// differ from the one here.
   bool _unsaved = false;
+  int _saves = 0;
   final Map<String, ForgottenDevice> _forgotten;
   final StreamController<List<TrustedDevice>> _changes = .broadcast();
 
@@ -184,9 +185,14 @@ class TrustStore {
 
   Future<void> _persist() async {
     final json = [for (final device in _devices.values) device.toJson()];
+    final save = ++_saves;
     _unsaved = true;
     await _store.write(_storageKey, jsonEncode(json));
-    _unsaved = false;
+    // An older save finishing after a newer one failed proves nothing.
+    if (save == _saves) {
+      _unsaved = false;
+    }
+
     _changes.add(devices);
   }
 
