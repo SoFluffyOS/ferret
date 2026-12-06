@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 
 - 🔒 **Ferret PIN**: lock Ferret with its own 4–6 digit PIN in **Settings**, so someone at your phone or computer can't read your clips, texts or notifications, or send anything but the phone's own clipboard. It locks when Ferret starts, on **Lock now**, and when it's been hidden for the time you pick. Touch ID, Face ID, Windows Hello or a fingerprint can unlock it too. Forgot it? Approve on a paired phone or tablet, or start over.
