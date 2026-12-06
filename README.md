@@ -161,6 +161,8 @@ Open Ferret on two devices on the same Wi-Fi, tap **Pair**, and check that both 
 
 Ferret talks only to devices you paired, directly on your network, end-to-end encrypted. Nothing goes through a server. The one exception you turn on yourself: sharing with Quick Share and LocalSend devices nearby, and each of their offers asks you first.
 
+Someone at your unlocked phone or computer? Give Ferret its own PIN, and it shows a lock screen instead of your clips, texts and notifications. It stops a quick look, not someone who digs through your files, so still lock your screen when you walk away. See [Lock Ferret with a PIN](docs/getting-started/ferret-pin.md).
+
 Every byte that goes anywhere else is listed under **What leaves this device** on the [privacy page](docs/privacy.md). What Ferret protects you from, and what it doesn't, is on the [security page](docs/spec/security.md).
 
 ## 🛠️ Build from source
