@@ -52,6 +52,8 @@ Ferret is locked. Unlock it to use ferret-cli.
 
 and exits with code **77**, so a script can tell. `watch` stops the same way, also when Ferret locks while it's watching. With `--json`, it first prints one `{"ok":false,"error":"locked"}` line.
 
+If Ferret locks while a command is still running, such as a photo or an action on your computer, the command already happened but its answer stays back. ferret-cli says so, still with code 77, and `--json` adds `"ran":true`, so a script knows not to just try again.
+
 **Tasker and Shortcuts** on your phone get the same `locked` answer. One command still works: sending your phone's clipboard, like the Quick Settings tile. If Ferret is closed on your iPhone and a PIN is set, a shortcut counts as locked too, since there's no screen to unlock.
 
 Your [hooks](../features/scripting.md) still run, so your automations keep going. They get no private names while Ferret is locked: no notification titles, no callers, no file names. Same as a device whose previews are off. A device's `name` is its id until you unlock, too.

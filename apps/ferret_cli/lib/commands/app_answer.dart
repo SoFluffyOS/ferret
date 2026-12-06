@@ -62,6 +62,7 @@ abstract final class AppAnswer {
   static String problemOf(Map<String, Object?> answer) {
     final device = answer['device'];
     return switch ((answer['error'], answer['result'])) {
+      ('locked', _) when answer['ran'] == true => ExitCodes.lockedAfterMessage,
       ('locked', _) => ExitCodes.lockedMessage,
       ('unknown_device', _) =>
         'No paired device has that name. "ferret-cli devices" lists them.',

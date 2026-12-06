@@ -23,15 +23,28 @@ class StartOver {
   /// again saves the list once more, without putting it back first.
   static final Set<String> _unfinished = {};
 
+  static const _maxPasses = 5;
+
   Future<void> run() async {
     final engine = featureContext.engine;
-    _unfinished.addAll([
-      for (final device in engine.trustStore.devices) device.id,
-    ]);
+    // A device can join while this runs, such as one introduced by a
+    // device being unpaired, so the list is read again until it's empty.
+    for (var pass = 0; pass < _maxPasses; pass++) {
+      _unfinished.addAll([
+        for (final device in engine.trustStore.devices) device.id,
+      ]);
+      if (_unfinished.isEmpty) {
+        break;
+      }
 
-    for (final id in [..._unfinished]) {
-      await engine.unpair(id);
-      _unfinished.remove(id);
+      for (final id in [..._unfinished]) {
+        await engine.unpair(id);
+        _unfinished.remove(id);
+      }
+    }
+
+    if (engine.trustStore.devices.isNotEmpty) {
+      throw StateError('Devices kept joining while starting over');
     }
 
     for (final feature in features) {

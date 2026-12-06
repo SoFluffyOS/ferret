@@ -152,7 +152,7 @@ void main() {
       lock.setLocked(locked: true);
       picture.complete((result: 'done', path: '/tmp/a.jpg'));
 
-      expect(await answer, CliControl.lockedAnswer);
+      expect(await answer, CliControl.lockedAfterAnswer);
     });
 
     test('the phone clipboard send still answers once locked', () async {

@@ -126,6 +126,15 @@ class CliControl {
     'error': 'locked',
   };
 
+  /// What a command answers when Ferret locked while it ran: what it
+  /// did stays back, but the caller knows it ran and not to just try
+  /// again.
+  static const Map<String, Object?> lockedAfterAnswer = {
+    'ok': false,
+    'error': 'locked',
+    'ran': true,
+  };
+
   /// What `media` can do to a device's player, `toggle` when it names
   /// nothing.
   static const List<String> mediaActions = ['toggle', 'next', 'previous'];
@@ -378,7 +387,7 @@ class CliControl {
 
     final answer = await _run(command, arguments);
     if (_isLockedFor(command)) {
-      return lockedAnswer;
+      return lockedAfterAnswer;
     }
 
     return answer;

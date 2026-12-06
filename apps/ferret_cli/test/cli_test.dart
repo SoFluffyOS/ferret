@@ -259,6 +259,19 @@ void main() {
       },
     );
 
+    test('a command the app ran before it locked says so', () async {
+      final running = AppControl(home.path);
+      await running.listen(
+        (_, _) async => {'ok': false, 'error': 'locked', 'ran': true},
+      );
+      addTearDown(running.dispose);
+
+      final exit = await buildRunner(environment).run(['ring', 'Pixel']);
+
+      expect(exit, ExitCodes.locked);
+      expect(err.toString(), contains('It already ran'));
+    });
+
     test('watch --json prints each event as one line of JSON', () async {
       final running = AppControl(home.path);
       final events = StreamController<Map<String, Object?>>();

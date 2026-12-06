@@ -120,6 +120,61 @@ void main() {
     expect(engine.identity.deviceId, identity);
   });
 
+  test('a device that joins while starting over is unpaired too', () async {
+    final settings = MemorySettingsStore();
+    final engine = await FerretEngine.create(
+      secrets: MemorySecretStore(),
+      settings: settings,
+      device: const LocalDevice(
+        name: 'MacBook Air',
+        platform: .PLATFORM_MACOS,
+        formFactor: .FORM_FACTOR_LAPTOP,
+      ),
+      discovery: MemoryDiscoveryBus().join(),
+      port: 0,
+    );
+    addTearDown(engine.stop);
+    TrustedDevice phone(String id) => TrustedDevice(
+      id: id,
+      name: 'Phone $id',
+      platform: .PLATFORM_ANDROID,
+      formFactor: .FORM_FACTOR_PHONE,
+      publicKey: Uint8List(32),
+      pairedAt: DateTime(2026, 11, 1),
+    );
+    await engine.trustStore.save(phone('a'));
+    var joined = false;
+    final joining = engine.trustStore.changes.listen((devices) async {
+      if (!joined && devices.isEmpty) {
+        joined = true;
+        await engine.trustStore.save(phone('late'));
+      }
+    });
+    addTearDown(joining.cancel);
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: settings,
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    lock.lock();
+
+    await StartOver(
+      lock: lock,
+      features: const [],
+      featureContext: FeatureContext(
+        engine: engine,
+        navigatorKey: GlobalKey<NavigatorState>(),
+        notifier: _Quiet(),
+      ),
+    ).run();
+
+    expect(joined, isTrue);
+    expect(engine.trustStore.devices, isEmpty);
+    expect(lock.isEnabled, isFalse);
+  });
+
   test('a start over whose unpair failed to save unpairs that device on '
       'the next try', () async {
     final secrets = FlakySecretStore();
