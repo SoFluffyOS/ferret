@@ -33,6 +33,7 @@ void main() {
     previews: previews,
     isAtScreen: () => atScreen,
     coverBody: () => 'Open Ferret to see it.',
+    cancelAll: () async {},
   );
 
   const private = PrivateContent(_pixel, cover: 'New text on Pixel 7');

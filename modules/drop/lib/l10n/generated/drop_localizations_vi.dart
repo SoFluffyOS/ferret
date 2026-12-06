@@ -813,4 +813,24 @@ class DropLocalizationsVi extends DropLocalizations {
     );
     return 'Hãy giữ Ferret mở trên $_temp0 trong lúc họ gửi.';
   }
+
+  @override
+  String get heldTitle => 'Gửi những gì đến trong lúc Ferret đang khóa?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Có $count mục được chia sẻ với Ferret trong lúc khóa.',
+      one: 'Có 1 mục được chia sẻ với Ferret trong lúc khóa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Gửi';
+
+  @override
+  String get heldDiscard => 'Bỏ';
 }

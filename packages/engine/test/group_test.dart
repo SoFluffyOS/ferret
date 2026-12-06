@@ -482,6 +482,19 @@ void main() {
       expect(trustStore.isTrusted(pixel.id), isFalse);
     });
 
+    test(
+      'a device whose introducer was unpaired meanwhile never joins',
+      () async {
+        final tablet = await introduced('Tablet');
+        final proposal = await roster.review(Introduce(devices: [tablet]), mac);
+
+        await trustStore.remove(mac.id);
+
+        expect(await roster.join(proposal.joins.single), isFalse);
+        expect(trustStore.isTrusted(tablet.id), isFalse);
+      },
+    );
+
     test('drops an entry whose id does not come from its key', () async {
       final pixel = await introduced('Pixel 7');
       final other = await introduced('Other');

@@ -1250,6 +1250,30 @@ abstract class DropLocalizations {
   /// In en, this message translates to:
   /// **'Keep Ferret open on {here, select, tablet{this iPad} other{this iPhone}} while they send.'**
   String iphoneKeepOpen(String here);
+
+  /// Dialog title after unlocking Ferret, when files or text were shared with Ferret (share sheet, Send with Ferret) while it was locked
+  ///
+  /// In en, this message translates to:
+  /// **'Send what came in while Ferret was locked?'**
+  String get heldTitle;
+
+  /// Dialog body: how many files or texts are waiting to be sent
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item was shared with Ferret while it was locked.} other{{count} items were shared with Ferret while it was locked.}}'**
+  String heldBody(int count);
+
+  /// Sends what was shared while Ferret was locked
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get heldSend;
+
+  /// Drops what was shared while Ferret was locked, sending nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get heldDiscard;
 }
 
 class _DropLocalizationsDelegate

@@ -87,6 +87,18 @@ class DropFeatureUi extends FeatureUi {
   String? _publishedTargets;
   StreamSubscription<Transfer>? _offers;
   final Set<String> _revealed = {};
+  FeatureContext? _context;
+  int _heldCount = 0;
+  Future<bool>? _heldAnswer;
+
+  /// Counts [forgetPrivateHistory] calls, so a share held behind the lock
+  /// from before starting over is dropped instead of asked about.
+  int _forgets = 0;
+
+  /// Completes on the next [forgetPrivateHistory], so held shares let go
+  /// of their copies then rather than at the next unlock.
+  Completer<void>? _forgotten;
+  final Set<Future<bool>> _heldShares = {};
 
   @override
   String get featureId => DropFeature.featureId;
@@ -142,6 +154,17 @@ class DropFeatureUi extends FeatureUi {
     );
   }
 
+  /// Takes the finished transfers out of Activity, and drops what was
+  /// shared while Ferret was locked: the devices it was for are gone.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    _forgets++;
+    _forgotten?.complete();
+    _forgotten = null;
+    feature.clearFinished();
+    await Future.wait([..._heldShares]);
+  }
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     final viewModel = _dropViewModel
@@ -172,7 +195,9 @@ class DropFeatureUi extends FeatureUi {
       (transfer) => _revealOfferToCompare(context, transfer),
     );
     _sinceAwake.start();
+    _context = context;
     viewModel.addListener(_publishShareTargets);
+    context.appLock?.addListener(_publishShareTargets);
     _publishShareTargets();
     await _takeSendCommands(context);
   }
@@ -204,21 +229,91 @@ class DropFeatureUi extends FeatureUi {
     await _shareTo(context, paths: paths);
   }
 
+  /// Waits for the owner to unlock Ferret, then asks once about all that
+  /// was shared meanwhile ([count] more items now). True to send.
+  Future<bool> _sendAfterUnlock(FeatureContext context, int count) {
+    _heldCount += count;
+    return _heldAnswer ??= _askAfterUnlock(context);
+  }
+
+  Future<bool> _askAfterUnlock(FeatureContext context) async {
+    final forgets = _forgets;
+    final forgotten = _forgotten ??= Completer<void>();
+    await context.reveal();
+    await Future.any([forgotten.future, _untilUnlocked(context)]);
+    final count = _heldCount;
+    _heldCount = 0;
+    _heldAnswer = null;
+    if (_forgets != forgets) {
+      return false;
+    }
+
+    final here = context.navigatorKey.currentContext;
+    if (here == null || !here.mounted) {
+      return false;
+    }
+
+    final l10n = here.dropL10n;
+    final navigator = Navigator.of(here);
+    final asked = FerretConfirmDialog.show(
+      here,
+      title: l10n.heldTitle,
+      message: l10n.heldBody(count),
+      negativeText: l10n.heldDiscard,
+      positiveText: l10n.heldSend,
+      barrierDismissible: false,
+    );
+    final dialog = _topRoute(navigator);
+    // Ferret may lock again with the question open: it then sits behind
+    // the lock, where nobody can answer it, and starting over waits on it.
+    final sends = await Future.any([
+      asked.then((answer) => answer == .positive),
+      forgotten.future.then((_) => false),
+    ]);
+    if (_forgets != forgets) {
+      if (dialog case final route? when route.isActive) {
+        navigator.removeRoute(route);
+      }
+
+      return false;
+    }
+
+    return sends;
+  }
+
+  static Route<Object?>? _topRoute(NavigatorState navigator) {
+    Route<Object?>? top;
+    navigator.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top;
+  }
+
+  static Future<void> _untilUnlocked(FeatureContext context) async {
+    do {
+      await context.whenUnlocked();
+    } while (context.isLocked);
+  }
+
   /// Keeps the system's share sheet in step with the connected devices,
   /// where it lists them (Finder's Share menu, Android's Direct Share row).
+  /// While Ferret is locked it lists none, so their names don't show.
   void _publishShareTargets() {
+    final isLocked = _context?.isLocked ?? false;
     final targets = [
       for (final target in _dropViewModel.targets)
-        ShareTarget(
-          deviceId: target.deviceId,
-          name: target.name,
-          kind: switch (target.formFactor) {
-            .FORM_FACTOR_PHONE => 'phone',
-            .FORM_FACTOR_TABLET => 'tablet',
-            .FORM_FACTOR_DESKTOP || .FORM_FACTOR_SERVER => 'desktop',
-            _ => 'laptop',
-          },
-        ),
+        if (!isLocked)
+          ShareTarget(
+            deviceId: target.deviceId,
+            name: target.name,
+            kind: switch (target.formFactor) {
+              .FORM_FACTOR_PHONE => 'phone',
+              .FORM_FACTOR_TABLET => 'tablet',
+              .FORM_FACTOR_DESKTOP || .FORM_FACTOR_SERVER => 'desktop',
+              _ => 'laptop',
+            },
+          ),
     ];
     final signature = [
       for (final target in targets)
@@ -575,6 +670,7 @@ class DropFeatureUi extends FeatureUi {
     await _handedOver?.cancel();
     await _handoff?.dispose();
     _viewModel?.removeListener(_publishShareTargets);
+    _context?.appLock?.removeListener(_publishShareTargets);
     await _notices?.dispose();
     _viewModel?.dispose();
   }
@@ -614,6 +710,10 @@ class DropFeatureUi extends FeatureUi {
   /// comes forward and asks which. When the person [chooses] in Ferret, it
   /// asks right away, even with one device connected: devices still
   /// connecting show up in the list as they do.
+  ///
+  /// While Ferret is locked behind its PIN it waits, and once the owner
+  /// unlocks it Ferret asks whether to send what came in meanwhile:
+  /// someone else at the screen can't send anything.
   Future<void> _shareTo(
     FeatureContext context, {
     List<String> paths = const [],
@@ -623,6 +723,21 @@ class DropFeatureUi extends FeatureUi {
     bool chooses = false,
     bool temporary = false,
   }) async {
+    if (context.isLocked) {
+      final count = switch (text) {
+        null => paths.length,
+        _ => paths.length + 1,
+      };
+      final held = _holdWhileLocked(context, count, paths, temporary);
+      _heldShares.add(held);
+      final sends = await held.whenComplete(() => _heldShares.remove(held));
+      if (!sends) {
+        return;
+      }
+
+      _sinceAwake.reset();
+    }
+
     if (!chooses) {
       await _untilConnected(deviceId);
     }
@@ -660,6 +775,33 @@ class DropFeatureUi extends FeatureUi {
         text: text,
         temporary: deleteAfter,
       );
+    }
+  }
+
+  /// True once the owner said send; otherwise the copies are gone.
+  Future<bool> _holdWhileLocked(
+    FeatureContext context,
+    int count,
+    List<String> paths,
+    bool temporary,
+  ) async {
+    if (await _sendAfterUnlock(context, count)) {
+      return true;
+    }
+
+    await _discard(paths, temporary: temporary);
+    return false;
+  }
+
+  /// Deletes the copies a share sheet made for Ferret, once they won't be
+  /// sent.
+  Future<void> _discard(List<String> paths, {required bool temporary}) async {
+    if (!temporary) {
+      return;
+    }
+
+    for (final path in paths) {
+      await feature.sources.discard(path);
     }
   }
 

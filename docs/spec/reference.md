@@ -75,6 +75,49 @@ The reply to `RunAction`. What a custom action printed stays on the computer.
 | `result` | `RunResult` | 1 |  |
 | `exit_code` | `optional sint32` | 2 | How a custom action's command ended. Only set when it ran to its end. |
 
+## `ferret.app_lock.v1`
+
+### message `LockState`
+
+Whether Ferret on the sender is locked behind its own PIN. Sent without expecting a reply when a session opens and whenever it locks or unlocks, so a device whose owner forgot its PIN knows which paired phones and tablets could approve a reset now.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `locked` | `bool` | 1 |  |
+
+### message `PinResetRequest`
+
+The sender's owner forgot its Ferret PIN and asks the receiver's owner to approve removing it. The receiver asks its own user, and only while Ferret there is open and not locked itself, then answers with `PinResetAnswer` for the same `nonce`, on the same session. Expires on the sender after two minutes; a newer request replaces an older one.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `nonce` | `bytes` | 1 | 32 random bytes, new for each request. |
+
+### message `PinResetAnswer`
+
+The receiver's answer to a `PinResetRequest`. The sender ignores an answer whose nonce isn't the one it is waiting for, that arrives on another session, or that comes after the request expired.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `nonce` | `bytes` | 1 |  |
+| `approved` | `bool` | 2 |  |
+
+### message `PinResetCancel`
+
+The sender gave up on its `PinResetRequest`, such as when its user tapped Cancel or it expired: the receiver takes the question away.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `nonce` | `bytes` | 1 |  |
+
+### message `PinResetDone`
+
+The sender took the approval for `nonce` and removed its PIN. The approving device tells its user so.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `nonce` | `bytes` | 1 |  |
+
 ## `ferret.calls.v1`
 
 ### enum `CallDirection`

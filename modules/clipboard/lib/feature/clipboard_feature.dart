@@ -65,6 +65,29 @@ class ClipboardFeature extends Feature {
   /// Fingerprint of what this device's clipboard holds as far as Ferret
   /// knows: the last clip read here or written here. Drops echoes.
   String? _currentHash;
+
+  /// Whether received clips wait instead of going on this clipboard, such
+  /// as while Ferret is locked behind its PIN: someone at the screen
+  /// could paste them. They are noted in the history meanwhile, and
+  /// [releaseHeld] puts the newest on the clipboard.
+  bool Function() holdsReceived = _never;
+  _HeldClip? _held;
+
+  /// Change events on a clipboard Ferret may not read on its own (iOS):
+  /// listened to only while a clip is held, so a copy made elsewhere
+  /// meanwhile still counts as newer.
+  StreamSubscription<void>? _heldChanges;
+
+  /// When the clipboard here last took something new that didn't come
+  /// from another device: copied here, picked from Recent clips or put
+  /// there by another feature. A held clip never replaces a newer one.
+  DateTime? _localCopyAt;
+
+  /// Counts [clearHistory] calls, so a clip still arriving when the
+  /// history is cleared isn't noted after it.
+  int _clears = 0;
+
+  static bool _never() => false;
   bool _reading = false;
   bool _readAgain = false;
 
@@ -139,6 +162,7 @@ class ClipboardFeature extends Feature {
     _tierChanges = null;
     await _stopBackgroundWatching();
     await _stopWatching();
+    await _stopHeldWatching();
     _waitTimer?.cancel();
     for (final timer in _expiryTimers.values) {
       timer.cancel();
@@ -275,6 +299,7 @@ class ClipboardFeature extends Feature {
     }
 
     _currentHash = ClipCodec.hashOf(content);
+    _localCopyAt = _clock();
     _history.update(entry.id, (old) => old.copyWith(onClipboard: true));
     _changes.add(null);
     return true;
@@ -338,6 +363,7 @@ class ClipboardFeature extends Feature {
     }
 
     _currentHash = ClipCodec.hashOf(content);
+    _localCopyAt = _clock();
     // Some clipboards keep a converted copy, such as a JPEG as PNG on
     // Linux: what reads back must not go out again either.
     final stored = switch (clipboard.access) {
@@ -352,9 +378,14 @@ class ClipboardFeature extends Feature {
   }
 
   /// Clips that came from a device that is no longer paired go from
-  /// Recent clips: what someone copied on a sold phone stays off this one.
+  /// Recent clips: what someone copied on a sold phone stays off this one,
+  /// a clip still waiting for Ferret to unlock too.
   @override
   Future<void> onPairedDevices(Set<String> deviceIds) async {
+    if (_held case final held? when !deviceIds.contains(held.deviceId)) {
+      await _dropHeld();
+    }
+
     final removed = _history.removeWhere(
       (entry) =>
           entry.direction == .received &&
@@ -366,7 +397,10 @@ class ClipboardFeature extends Feature {
     }
   }
 
+  /// Forgets every clip, including one waiting for Ferret to unlock.
   void clearHistory() {
+    _clears++;
+    unawaited(_dropHeld());
     for (final timer in _expiryTimers.values) {
       timer.cancel();
     }
@@ -419,9 +453,12 @@ class ClipboardFeature extends Feature {
       return;
     }
 
-    unawaited(
-      _share(.text(clip.text, sensitive: clip.sensitive), userAsked: false),
-    );
+    final content = ClipboardContent.text(clip.text, sensitive: clip.sensitive);
+    if (ClipCodec.hashOf(content) != _currentHash) {
+      _localCopyAt = _clock();
+    }
+
+    unawaited(_share(content, userAsked: false));
   }
 
   /// What the power-up reads when Android won't let the app itself, such as
@@ -517,12 +554,16 @@ class ClipboardFeature extends Feature {
   /// A copy made here: sent when copies go out on their own, otherwise
   /// only noted for [copies].
   Future<void> _onLocalContent(ClipboardContent content) async {
+    final hash = ClipCodec.hashOf(content);
+    if (hash != _currentHash) {
+      _localCopyAt = _clock();
+    }
+
     if (settings.autoSend) {
       await _share(content, userAsked: false);
       return;
     }
 
-    final hash = ClipCodec.hashOf(content);
     if (hash == _currentHash) {
       return;
     }
@@ -637,6 +678,7 @@ class ClipboardFeature extends Feature {
       return;
     }
 
+    final clears = _clears;
     final hash = ClipCodec.hashOf(content);
     final alreadyHere = hash == _currentHash;
     if (!alreadyHere) {
@@ -659,20 +701,195 @@ class ClipboardFeature extends Feature {
     // Already on this clipboard, such as through WSLg's own bridge: noted
     // like any other clip, without writing it again.
     if (alreadyHere) {
+      await _dropHeld();
+      if (clears != _clears) {
+        return;
+      }
+
       _record(entry.copyWith(onClipboard: true));
       return;
     }
 
-    try {
-      await _clipboard?.write(content);
-    } on Object catch (error) {
-      printWarning('Could not put a received clip on the clipboard', error);
+    if (holdsReceived()) {
+      await _hold(
+        _HeldClip(
+          content: content,
+          hash: hash,
+          entryId: entry.id,
+          deviceId: session.remoteDeviceId,
+          at: entry.at,
+        ),
+      );
+      if (clears != _clears) {
+        return;
+      }
+
+      _record(entry);
+      return;
+    }
+
+    final written = await _write(content, hash);
+    if (clears != _clears) {
+      return;
+    }
+
+    if (!written) {
       _record(entry.copyWith(skip: .writeFailed));
       return;
     }
 
-    _currentHash = hash;
     _record(entry.copyWith(onClipboard: true));
+  }
+
+  /// Puts the newest clip that arrived while [holdsReceived] on the
+  /// clipboard, unless it expired meanwhile or something newer was copied.
+  Future<void> releaseHeld() async {
+    final held = _held;
+    final clears = _clears;
+    await _dropHeld();
+    if (held == null || clears != _clears) {
+      return;
+    }
+
+    if (_clock().difference(held.at) > settings.expiry) {
+      return;
+    }
+
+    if (held.overtaken) {
+      return;
+    }
+
+    if (_localCopyAt case final copiedAt? when copiedAt.isAfter(held.at)) {
+      return;
+    }
+
+    if (await _changedSince(held)) {
+      return;
+    }
+
+    if (clears != _clears) {
+      return;
+    }
+
+    // Locked again while the clipboard was read: the clip waits for the
+    // next unlock, unless a newer one arrived meanwhile.
+    if (holdsReceived()) {
+      if (_held == null) {
+        await _hold(held);
+      }
+
+      return;
+    }
+
+    if (!await _write(held.content, held.hash)) {
+      return;
+    }
+
+    if (_history.update(
+      held.entryId,
+      (entry) => entry.copyWith(onClipboard: true),
+    )) {
+      _changes.add(null);
+    }
+  }
+
+  /// Notes what the clipboard holds as [held] starts waiting, since
+  /// copies made in other apps aren't always seen as they happen.
+  Future<void> _hold(_HeldClip held) async {
+    _held = held;
+    final clipboard = _clipboard;
+    if (clipboard == null) {
+      return;
+    }
+
+    if (clipboard.access == .onRequest) {
+      await _startHeldWatching(clipboard);
+      return;
+    }
+
+    // Held again after a relock: the clipboard now may hold a later copy,
+    // which must not become what the clip is compared with.
+    if (held.beforeRead) {
+      return;
+    }
+
+    final before = await _read();
+    if (!identical(_held, held)) {
+      return;
+    }
+
+    held.beforeRead = true;
+    if (before != null) {
+      held.before = ClipCodec.hashOf(before);
+    }
+  }
+
+  /// Whether the clipboard took something else since [held] arrived. An
+  /// unchanged copy time alone doesn't prove it: a copy in another app
+  /// isn't always seen.
+  Future<bool> _changedSince(_HeldClip held) async {
+    final clipboard = _clipboard;
+    if (clipboard == null || clipboard.access == .onRequest) {
+      return false;
+    }
+
+    final now = await _read();
+    if (now == null) {
+      return false;
+    }
+
+    final hash = ClipCodec.hashOf(now);
+    return hash != held.hash && hash != (held.before ?? _currentHash);
+  }
+
+  Future<void> _startHeldWatching(ClipboardPlatform clipboard) async {
+    if (_heldChanges != null || _clipboardChanges != null) {
+      return;
+    }
+
+    // The held clip is dropped on the event itself: a copy and a clip
+    // arriving in the same clock tick would otherwise look simultaneous.
+    _heldChanges = clipboard.changes.listen((_) {
+      _localCopyAt = _clock();
+      _held?.overtaken = true;
+    });
+    try {
+      await clipboard.startWatching();
+    } on Object catch (error) {
+      printWarning('Could not watch the clipboard', error);
+    }
+  }
+
+  Future<void> _dropHeld() async {
+    _held = null;
+    await _stopHeldWatching();
+  }
+
+  Future<void> _stopHeldWatching() async {
+    final subscription = _heldChanges;
+    if (subscription == null) {
+      return;
+    }
+
+    _heldChanges = null;
+    await subscription.cancel();
+    try {
+      await _clipboard?.stopWatching();
+    } on Object catch (error) {
+      printWarning('Could not stop watching the clipboard', error);
+    }
+  }
+
+  Future<bool> _write(ClipboardContent content, String hash) async {
+    try {
+      await _clipboard?.write(content);
+    } on Object catch (error) {
+      printWarning('Could not put a received clip on the clipboard', error);
+      return false;
+    }
+
+    _currentHash = hash;
+    return true;
   }
 
   ClipSkip _skipFor(ClipboardContent content) {
@@ -755,6 +972,32 @@ class ClipboardFeature extends Feature {
 }
 
 /// The last clip copied here, and the devices that got it.
+class _HeldClip {
+  _HeldClip({
+    required this.content,
+    required this.hash,
+    required this.entryId,
+    required this.deviceId,
+    required this.at,
+  });
+
+  final ClipboardContent content;
+  final String hash;
+  final String entryId;
+  final String deviceId;
+  final DateTime at;
+
+  /// What the clipboard held as this clip arrived, when it could be read.
+  String? before;
+
+  /// Whether [before] was read as this clip arrived, even if it came back
+  /// empty.
+  bool beforeRead = false;
+
+  /// Whether something was copied here while this clip waited.
+  bool overtaken = false;
+}
+
 class _LocalClip {
   _LocalClip(this.item, this.at, this.reached);
 

@@ -15,6 +15,7 @@ import io.sofluffy.ferret_system.WidgetSnapshotMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.getAndUpdate
@@ -56,6 +57,8 @@ object HomeWidgets {
     private const val PREFS = "ferret_home_widgets"
     private const val KEY_COMPUTER = "computer"
     private const val HEARTBEAT_MS = 60_000L
+    private const val REDRAW_TRIES = 3
+    private const val REDRAW_RETRY_MS = 1_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val main = Handler(Looper.getMainLooper())
@@ -63,6 +66,10 @@ object HomeWidgets {
     private var loaded = false
     private var appContext: Context? = null
     private var beating = false
+
+    /** Whether the last redraw gave up, so the widgets may show old clips. */
+    @Volatile
+    private var redrawFailed = false
 
     @Volatile
     private var nightMode: Int? = null
@@ -94,7 +101,7 @@ object HomeWidgets {
             save(context, computer)
         }
         followConnection(computer)
-        if (previous.with(computer, snapshot.clips) == previous) {
+        if (previous.with(computer, snapshot.clips) == previous && !redrawFailed) {
             return
         }
 
@@ -155,15 +162,29 @@ object HomeWidgets {
         redraw(context)
     }
 
+    /**
+     * Draws the widgets from [current], trying again a few times: a lock
+     * empties the clips, and a redraw that failed would leave their text on
+     * the home screen. After the last try the next snapshot redraws even
+     * when it is the same.
+     */
     private fun redraw(context: Context) {
         val appContext = context.applicationContext
         scope.launch {
-            try {
-                RecentClipsWidget().updateAll(appContext)
-                YourComputerWidget().updateAll(appContext)
-            } catch (error: RuntimeException) {
-                Log.d(TAG, "Widget redraw skipped", error)
+            for (attempt in 1..REDRAW_TRIES) {
+                try {
+                    RecentClipsWidget().updateAll(appContext)
+                    YourComputerWidget().updateAll(appContext)
+                    redrawFailed = false
+                    return@launch
+                } catch (error: RuntimeException) {
+                    Log.d(TAG, "Widget redraw failed, try $attempt", error)
+                }
+                if (attempt < REDRAW_TRIES) {
+                    delay(REDRAW_RETRY_MS * attempt)
+                }
             }
+            redrawFailed = true
         }
     }
 

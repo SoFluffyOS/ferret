@@ -15,7 +15,7 @@ import 'package:protocol/protocol.dart';
 class FindFeature extends Feature {
   FindFeature({
     FindPlatform Function()? platform,
-    RingTexts Function(String requesterName)? texts,
+    RingTexts Function(String? requesterName)? texts,
     DateTime Function()? clock,
     this.requestTimeout = const Duration(seconds: 10),
   }) : _createPlatform = platform ?? FindPlatform.current,
@@ -35,7 +35,7 @@ class FindFeature extends Feature {
   final Duration requestTimeout;
 
   final FindPlatform Function() _createPlatform;
-  final RingTexts Function(String requesterName)? _texts;
+  final RingTexts Function(String? requesterName)? _texts;
   final DateTime Function() _clock;
   final StreamController<void> _changes = .broadcast();
   final Map<String, OutgoingRing> _outgoing = {};
@@ -270,6 +270,11 @@ class FindFeature extends Feature {
   Future<void> foundIt() async {
     await _controller.stop(.STOP_REASON_FOUND);
   }
+
+  /// Leaves the requesting device's name out of the ringing notice while
+  /// Ferret is locked behind its PIN.
+  Future<void> hideRequester({required bool hides}) =>
+      _controller.hideRequester(hides: hides);
 
   /// Rings this device briefly, to check it is loud enough.
   Future<LocalRing> testRing() => _controller.ring(

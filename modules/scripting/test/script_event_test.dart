@@ -39,6 +39,26 @@ void main() {
       expect(event.toJson(includeContent: true)['text'], 'secret');
     });
 
+    test('a device name that may not go out is the id', () {
+      var shows = true;
+      final event = ScriptEvent(
+        type: ScriptEventType.battery,
+        at: at,
+        deviceId: 'aaaa-1111',
+        deviceName: "Alice's work phone",
+        showsDeviceName: () => shows,
+      );
+      final before = event.toJson()['device'];
+
+      shows = false;
+
+      expect(before, {'id': 'aaaa-1111', 'name': "Alice's work phone"});
+      expect(event.toJson()['device'], {
+        'id': 'aaaa-1111',
+        'name': 'aaaa-1111',
+      });
+    });
+
     test('an event about no device has no device field', () {
       final event = ScriptEvent(type: ScriptEventType.ready, at: at);
 

@@ -819,4 +819,24 @@ class DropLocalizationsTh extends DropLocalizations {
     );
     return 'เปิด Ferret ค้างไว้บน$_temp0ขณะที่เขาส่ง';
   }
+
+  @override
+  String get heldTitle => 'ส่งสิ่งที่เข้ามาขณะ Ferret ล็อกอยู่ไหม';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มีการแชร์ $count รายการกับ Ferret ขณะที่ล็อกอยู่',
+      one: 'มีการแชร์ 1 รายการกับ Ferret ขณะที่ล็อกอยู่',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'ส่ง';
+
+  @override
+  String get heldDiscard => 'ทิ้ง';
 }

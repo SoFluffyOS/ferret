@@ -4,6 +4,7 @@ import 'package:args/command_runner.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_cli/cli_environment.dart';
 import 'package:ferret_cli/commands/app_devices.dart';
+import 'package:ferret_cli/exit_codes.dart';
 
 /// Lists paired devices: the ones the Ferret app running here reaches, and
 /// the ones this command line paired with on its own for `daemon`.
@@ -38,12 +39,18 @@ class DevicesCommand extends Command<int> {
   @override
   Future<int> run() async {
     final (identity, trust) = await _environment.openStores();
-    final appDevices = await AppDevices.read(_environment.appRoot);
+    final (devices: appDevices, :locked) = await AppDevices.read(
+      _environment.appRoot,
+    );
     final own = trust.devices;
+    final code = switch (locked) {
+      true => ExitCodes.locked,
+      false => ExitCodes.ok,
+    };
 
     if (argResults?['names'] == true) {
       _printNames(appDevices, own);
-      return 0;
+      return code;
     }
 
     if (argResults?['json'] == true) {
@@ -56,15 +63,20 @@ class DevicesCommand extends Command<int> {
               'running': true,
               'devices': [for (final device in devices) _appJson(device)],
             },
+            null when locked => {'running': true, 'locked': true},
             null => {'running': false},
           },
         }),
       );
-      return 0;
+      return code;
     }
 
-    _printWords(identity, appDevices, own);
-    return 0;
+    if (locked) {
+      _environment.err.writeln(ExitCodes.lockedMessage);
+    }
+
+    _printWords(identity, appDevices, own, locked: locked);
+    return code;
   }
 
   void _printNames(
@@ -84,10 +96,11 @@ class DevicesCommand extends Command<int> {
   void _printWords(
     DeviceIdentity identity,
     List<Map<String, Object?>>? appDevices,
-    List<TrustedDevice> own,
-  ) {
+    List<TrustedDevice> own, {
+    required bool locked,
+  }) {
     final out = _environment.out;
-    if (appDevices == null && own.isNotEmpty) {
+    if (appDevices == null && own.isNotEmpty && !locked) {
       _environment.err.writeln(
         "The Ferret app isn't running here, so its devices aren't listed. "
         'Open it to see them.',
@@ -121,7 +134,7 @@ class DevicesCommand extends Command<int> {
       }
     }
 
-    if (appDevices == null && own.isEmpty) {
+    if (appDevices == null && own.isEmpty && !locked) {
       out.writeln(
         'No paired devices yet. Open the Ferret app, or run "ferret-cli '
         'offer" to pair this command line on its own.',

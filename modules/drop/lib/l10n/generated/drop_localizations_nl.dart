@@ -829,4 +829,26 @@ class DropLocalizationsNl extends DropLocalizations {
     );
     return 'Laat Ferret open staan op $_temp0 terwijl ze versturen.';
   }
+
+  @override
+  String get heldTitle =>
+      'Versturen wat binnenkwam terwijl Ferret vergrendeld was?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Er zijn $count items met Ferret gedeeld terwijl het vergrendeld was.',
+      one: 'Er is 1 item met Ferret gedeeld terwijl het vergrendeld was.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Versturen';
+
+  @override
+  String get heldDiscard => 'Weggooien';
 }

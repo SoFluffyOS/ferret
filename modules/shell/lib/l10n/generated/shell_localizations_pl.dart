@@ -2665,4 +2665,421 @@ class ShellLocalizationsPl extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Co ostatnio działo się z Twoimi urządzeniami, pod nimi. Po wyłączeniu widać tylko to, co trwa, na przykład przesyłanie.';
+
+  @override
+  String get lockTitle => 'Ferret jest zablokowany';
+
+  @override
+  String get lockBody => 'Wpisz PIN do Ferret.';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Aby odblokować, otwórz Ferret z paska menu.',
+        'other': 'Aby odblokować, otwórz Ferret z zasobnika systemowego.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockKeypadDelete => 'Usuń';
+
+  @override
+  String get lockUnlock => 'Odblokuj';
+
+  @override
+  String get lockUnlocking => 'Odblokowywanie…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Nieprawidłowy PIN. Jeszcze $count próby, potem trzeba będzie poczekać.',
+      many:
+          'Nieprawidłowy PIN. Jeszcze $count prób, potem trzeba będzie poczekać.',
+      few:
+          'Nieprawidłowy PIN. Jeszcze $count próby, potem trzeba będzie poczekać.',
+      one:
+          'Nieprawidłowy PIN. Jeszcze $count próba, potem trzeba będzie poczekać.',
+      zero: 'Nieprawidłowy PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Za dużo prób. Spróbuj ponownie za $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Za dużo prób. Spróbuj ponownie za $seconds sekundy.',
+      many: 'Za dużo prób. Spróbuj ponownie za $seconds sekund.',
+      few: 'Za dużo prób. Spróbuj ponownie za $seconds sekundy.',
+      one: 'Za dużo prób. Spróbuj ponownie za $seconds sekundę.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Za dużo prób. Spróbuj ponownie za $minutes minuty.',
+      many: 'Za dużo prób. Spróbuj ponownie za $minutes minut.',
+      few: 'Za dużo prób. Spróbuj ponownie za $minutes minuty.',
+      one: 'Za dużo prób. Spróbuj ponownie za $minutes minutę.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => 'Zablokuj teraz';
+
+  @override
+  String get menuUnlock => 'Odblokuj Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Coś nowego';
+
+  @override
+  String get lockedNoticeBody => 'Odblokuj Ferret, aby to zobaczyć.';
+
+  @override
+  String get appLockSection => 'Prywatność';
+
+  @override
+  String get appLockTitle => 'Blokuj Ferret kodem PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'z dostępem do telefonu',
+        'iOS': 'z dostępem do urządzenia',
+        'other': 'przy biurku',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': ' Nadal można wysłać tylko schowek samego telefonu.',
+        'iOS': ' Nadal można wysłać tylko schowek samego urządzenia.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'blokady ekranu telefonu',
+        'iOS': 'kodu',
+        'macOS': 'hasła do Maca',
+        'windows': 'logowania do Windows',
+        'other': 'hasła do komputera',
+      },
+    );
+    return 'Ferret prosi o własny PIN przy uruchomieniu i za każdym razem, gdy się zablokuje, więc nikt $_temp0 niczego nie przeczyta ani nie wyśle.$_temp1 Jest niezależny od $_temp2.';
+  }
+
+  @override
+  String get appLockChange => 'Zmień PIN';
+
+  @override
+  String get appLockPinSaved => 'PIN zapisany';
+
+  @override
+  String get appLockPinChanged => 'PIN zmieniony';
+
+  @override
+  String get appLockHidden => 'Blokada po ukryciu';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Jak długo Ferret może pozostać ukryty, zanim się zablokuje';
+
+  @override
+  String get appLockNever => 'Nigdy';
+
+  @override
+  String get appLockRightAway => 'Natychmiast';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuty',
+      many: '$minutes minut',
+      few: '$minutes minuty',
+      one: '$minutes minuta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Wybierz PIN';
+
+  @override
+  String get pinChooseBody => 'Od 4 do 6 cyfr, tylko dla Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Wpisz PIN jeszcze raz';
+
+  @override
+  String get pinMismatch =>
+      'Kody PIN się nie zgadzają. Wybierz PIN jeszcze raz.';
+
+  @override
+  String get pinFormat => 'Użyj od 4 do 6 cyfr.';
+
+  @override
+  String get pinCurrentTitle => 'Wpisz obecny PIN';
+
+  @override
+  String get pinNewTitle => 'Wybierz nowy PIN';
+
+  @override
+  String get pinOffTitle => 'Wpisz PIN, aby wyłączyć blokadę';
+
+  @override
+  String get pinNext => 'Dalej';
+
+  @override
+  String get pinSave => 'Zapisz';
+
+  @override
+  String get pinSaveFailed =>
+      'Nie udało się zapisać kodu PIN. Spróbuj ponownie.';
+
+  @override
+  String get lockForgot => 'Nie pamiętasz kodu PIN?';
+
+  @override
+  String get lockBroken =>
+      'Nie można odczytać kodu PIN Ferret. Użyj opcji „Nie pamiętasz kodu PIN?”, aby zacząć od nowa.';
+
+  @override
+  String get lockStoreUnavailable =>
+      'Ferret nie może teraz odczytać twojego kodu PIN.';
+
+  @override
+  String get lockTryAgain => 'Spróbuj ponownie';
+
+  @override
+  String get lockStoreError =>
+      'Nie udało się sprawdzić kodu PIN. Spróbuj ponownie.';
+
+  @override
+  String get forgotStartOverFailed =>
+      'Nie udało się zacząć od nowa. Spróbuj ponownie.';
+
+  @override
+  String get forgotTitle => 'Zapomnij wszystkie urządzenia i zacznij od nowa';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'tym telefonie',
+        'iOS': 'tym urządzeniu',
+        'macOS': 'tym Macu',
+        'windows': 'tym komputerze',
+        'other': 'tym komputerze',
+      },
+    );
+    return 'Nie masz w pobliżu telefonu ani tabletu? Zacznij od nowa. Ferret zapomina wszystkie urządzenia i czyści wiadomości SMS, powiadomienia, historię schowka, Aktywność i półkę na $_temp0. Nazwa i ustawienia zostają. Potem sparuj swoje urządzenia ponownie.';
+  }
+
+  @override
+  String get forgotAction => 'Zacznij od nowa';
+
+  @override
+  String get forgotStarting => 'Zaczynanie od nowa…';
+
+  @override
+  String get forgotConfirmTitle => 'Zapomnieć wszystkie urządzenia?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Zapomina wszystkie urządzenia i czyści tutaj wiadomości SMS, powiadomienia, historię schowka, Aktywność i półkę. Tego nie można cofnąć.';
+
+  @override
+  String get forgotPageTitle => 'Nie pamiętasz kodu PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Zatwierdź na telefonie lub tablecie, a PIN zostanie tu usunięty. Twoje urządzenia i wszystko, co zachował Ferret, zostają.';
+
+  @override
+  String get forgotNoApprover =>
+      'Otwórz Ferret na sparowanym telefonie lub tablecie i zatwierdź tam.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Zatwierdź na $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Sprawdź $device i dotknij Zatwierdź.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Wygasa za $time';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device odpowiada: nie.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return 'Brak odpowiedzi od $device w wyznaczonym czasie.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device nie ma połączenia.';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return 'Spróbuj ponownie za $time.';
+  }
+
+  @override
+  String get resetChooseBody =>
+      'Ferret jest odblokowany. Wybierz nowy PIN lub anuluj, aby zostawić blokadę wyłączoną.';
+
+  @override
+  String get resetLockOff =>
+      'Blokada jest wyłączona od zresetowania kodu PIN. Włącz ją ponownie w Ustawieniach.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Zresetować PIN Ferret na urządzeniu $device?';
+  }
+
+  @override
+  String get resetAskBody =>
+      'Ktoś tam twierdzi, że zapomniał kodu PIN Ferret. Zatwierdź tylko, jeśli to twoja prośba.';
+
+  @override
+  String get resetApprove => 'Zatwierdź';
+
+  @override
+  String get resetDecline => 'Odrzuć';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device prosi o zresetowanie kodu PIN Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Otwórz Ferret, aby odpowiedzieć.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Odblokowano Ferret na urządzeniu $device';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'twarzy lub odcisku palca',
+      },
+    );
+    return 'Odblokowuj za pomocą $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'Kod PIN też zawsze działa. Po uruchomieniu Ferret najpierw raz poprosi o kod PIN.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'twarzy lub odcisku palca',
+      },
+    );
+    return 'Użyj $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'twarzy lub odcisku palca',
+      },
+    );
+    return 'Wpisz PIN raz, a potem znów możesz używać $_temp0.';
+  }
+
+  @override
+  String get biometricReason => 'Odblokuj Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Zatwierdź odblokowanie Ferret na urządzeniu $device';
+  }
+
+  @override
+  String get resetPinTitle =>
+      'Wpisz kod PIN Ferret tego urządzenia, aby zatwierdzić';
+
+  @override
+  String get resetCannotTitle => 'Najpierw ustaw blokadę';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'ten tablet',
+        'other': 'ten telefon',
+      },
+    );
+    return 'Aby zatwierdzić, $_temp0 musi mieć PIN Ferret albo własną blokadę ekranu, żeby decyzja należała tylko do ciebie.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return 'Urządzenie $device zbyt często prosiło o zresetowanie kodu PIN Ferret. Kolejne prośby muszą chwilę poczekać.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Kod PIN Windows Hello też działa.';
 }

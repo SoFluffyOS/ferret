@@ -52,6 +52,12 @@ class CameraFeatureUi extends FeatureUi {
   @override
   Listenable? get uiChanges => _uiChanges;
 
+  /// Takes the pictures asked of phones out of Activity. The files stay
+  /// where they were saved.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async =>
+      feature.jobs.clear();
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     for (final subscription in _subscriptions) {

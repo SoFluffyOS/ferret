@@ -151,16 +151,22 @@ class DeviceRoster {
   }
 
   /// Trusts a device [review] proposed. False when that no longer fits,
-  /// such as when it was paired or removed meanwhile.
+  /// such as when it was paired or removed meanwhile, or the device that
+  /// introduced it is no longer paired.
   Future<bool> join(DeviceJoined joined) async {
     final device = joined.device;
     final forgotten = _trustStore.forgottenOf(device.id);
     if (_trustStore.isTrusted(device.id) ||
+        !_trustStore.isTrusted(joined.introducer.id) ||
         (forgotten != null && !device.pairedAt.isAfter(forgotten.at))) {
       return false;
     }
 
     await beforeJoin?.call(device.id, joined.introducer);
+    if (!_trustStore.isTrusted(joined.introducer.id)) {
+      return false;
+    }
+
     await _trustStore.save(device);
     return true;
   }

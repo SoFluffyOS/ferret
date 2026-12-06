@@ -814,6 +814,26 @@ class DropLocalizationsZh extends DropLocalizations {
     );
     return '发送期间，请让 Ferret 在$_temp0上保持打开。';
   }
+
+  @override
+  String get heldTitle => '发送 Ferret 锁定期间收到的内容？';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ferret 锁定期间收到 $count 项分享的内容。',
+      one: 'Ferret 锁定期间收到 1 项分享的内容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => '发送';
+
+  @override
+  String get heldDiscard => '丢弃';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1622,4 +1642,24 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
     );
     return '傳送期間，請讓 Ferret 在$_temp0上保持開啟。';
   }
+
+  @override
+  String get heldTitle => '要傳送 Ferret 鎖定期間收到的內容嗎？';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ferret 鎖定期間收到 $count 項分享的內容。',
+      one: 'Ferret 鎖定期間收到 1 項分享的內容。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => '傳送';
+
+  @override
+  String get heldDiscard => '捨棄';
 }

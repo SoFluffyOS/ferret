@@ -101,6 +101,9 @@ class MirrorViewer {
   /// Nothing here can be seen, such as after Home on a phone.
   bool _hidden = false;
 
+  /// Ferret is locked behind its PIN, see [setLocked].
+  bool _locked = false;
+
   /// The feed came through a route this computer can open again, not
   /// from a device that started it itself.
   bool _reopenable = false;
@@ -321,16 +324,36 @@ class MirrorViewer {
     _applyHidden();
   }
 
+  /// Says whether Ferret is locked behind its PIN. While it is, whatever
+  /// shows here, a phone's screen or another computer's display, goes on
+  /// without being decoded, and picks up from a keyframe once unlocked.
+  void setLocked(bool locked) {
+    if (_locked == locked) {
+      return;
+    }
+
+    _locked = locked;
+    _applyHidden();
+  }
+
   void _applyHidden() {
     final current = _current;
-    final pauses = _hidden && current != null && current.isDisplay;
+    final hidesDisplay = _hidden && current != null && current.isDisplay;
     final player = _player;
-    if (pauses && current.isLive) {
+    if (current != null && current.isLive && (hidesDisplay || _locked)) {
       player?.pause();
-      _hiddenTimer ??= Timer(
-        hiddenDisplayLimit,
-        () => unawaited(_stopHidden()),
-      );
+      if (!hidesDisplay) {
+        _hiddenTimer?.cancel();
+        _hiddenTimer = null;
+      }
+
+      if (hidesDisplay) {
+        _hiddenTimer ??= Timer(
+          hiddenDisplayLimit,
+          () => unawaited(_stopHidden()),
+        );
+      }
+
       if (current.phase == .starting) {
         _waitTimer?.cancel();
         _waitTimer = null;

@@ -30,4 +30,44 @@ void main() {
       throwsA(isA<FerretPaused>()),
     );
   });
+
+  test('with a PIN on, a headless run counts as locked', () async {
+    final paths = FerretPaths(folder.path);
+    final settings = await paths.create(paths.settings);
+    await File(
+      '${settings.path}/settings.json',
+    ).writeAsString(jsonEncode({AppLock.onKey: true}));
+    AppLockStatus? heard;
+
+    try {
+      final engine = await startHeadless(
+        features: const [],
+        onLock: (lock) => heard = lock,
+      );
+      await engine.shutdown();
+    } on Object {
+      // Only what the lock said matters here.
+    }
+
+    expect(heard?.isLocked, isTrue);
+  });
+
+  test('a PIN record without its marks counts as locked too', () async {
+    final paths = FerretPaths(folder.path);
+    final secrets = await paths.create(paths.secrets);
+    await FileSecretStore(secrets.path).write(AppLock.pinKey, '{}');
+    AppLockStatus? heard;
+
+    try {
+      final engine = await startHeadless(
+        features: const [],
+        onLock: (lock) => heard = lock,
+      );
+      await engine.shutdown();
+    } on Object {
+      // Only what the lock said matters here.
+    }
+
+    expect(heard?.isLocked, isTrue);
+  });
 }

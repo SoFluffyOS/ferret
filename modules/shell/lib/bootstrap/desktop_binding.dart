@@ -20,6 +20,7 @@ class DesktopBinding {
     required this.settings,
     required this.notifier,
     AppQuit? quit,
+    this.lock,
     DesktopTray? tray,
     DesktopWindow? window,
     FerretSystem? system,
@@ -40,11 +41,16 @@ class DesktopBinding {
   static const pauseId = 'pause';
   static const clipboardId = 'clipboard';
   static const quitId = 'quit';
+  static const lockId = 'lock';
 
   final EngineHost host;
   final PauseController pause;
   final SettingsStore settings;
   final LocalNotifier notifier;
+
+  /// The Ferret PIN: while locked the tray offers only Unlock Ferret and
+  /// Quit, and its tooltip says only "Ferret".
+  final AppLock? lock;
   final DesktopTray _tray;
   final DesktopWindow _window;
   final AppQuit? _quit;
@@ -80,11 +86,16 @@ class DesktopBinding {
       ..add(_tray.presence.listen((shows) => unawaited(_trayChanged(shows))));
     host.addListener(_refresh);
     pause.addListener(_refresh);
+    lock?.addListener(_refresh);
+    // Ferret may have locked, or a device connected, while the tray was
+    // coming up, before anything listened.
+    await _update();
   }
 
   Future<void> dispose() async {
     host.removeListener(_refresh);
     pause.removeListener(_refresh);
+    lock?.removeListener(_refresh);
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
@@ -126,7 +137,20 @@ class DesktopBinding {
     await _tray.show(tooltip: menu.$1, items: menu.$2);
   }
 
+  bool get _isLocked => lock?.isLocked ?? false;
+
   (String, List<TrayMenuItem>) _menu() {
+    if (_isLocked) {
+      return (
+        _l10n.appName,
+        [
+          TrayMenuItem(id: openId, title: _l10n.menuUnlock),
+          const TrayMenuItem.separator(),
+          TrayMenuItem(id: quitId, title: _l10n.menuQuit),
+        ],
+      );
+    }
+
     final connected = [
       for (final status in host.devices)
         if (status.isConnected) status.device.name,
@@ -160,6 +184,8 @@ class DesktopBinding {
             false => _l10n.pauseOneHour,
           },
         ),
+        if (lock?.isEnabled ?? false)
+          TrayMenuItem(id: lockId, title: _l10n.lockNow),
         const TrayMenuItem.separator(),
         TrayMenuItem(id: quitId, title: _l10n.menuQuit),
       ],
@@ -167,6 +193,11 @@ class DesktopBinding {
   }
 
   Future<void> _onMenu(String id) async {
+    if (_isLocked && id != quitId) {
+      await _window.show();
+      return;
+    }
+
     switch (id) {
       case openId:
         await _window.show();
@@ -176,6 +207,8 @@ class DesktopBinding {
         await pause.resume();
       case pauseId:
         await pause.pause(duration: const Duration(hours: 1));
+      case lockId:
+        lock?.lock();
       case quitId:
         await _quitApp();
     }

@@ -198,8 +198,31 @@ class MirroringFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.screenShare;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    await feature.settings.clearHistory();
+    await feature.source?.clearHistory();
+    await feature.viewer?.clearHistory();
+    feature.camera?.dismissRecord();
+    feature.display?.dismissRecord();
+  }
+
+  /// While Ferret is locked, a screen showing in one of its windows isn't
+  /// decoded: the window shows only the lock screen anyway.
+  void _pauseWhileLocked(FeatureContext context) {
+    final lock = context.appLock;
+    if (lock == null) {
+      return;
+    }
+
+    void apply() => feature.viewer?.setLocked(lock.isLocked);
+    lock.addListener(apply);
+    apply();
+  }
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
+    _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),
     );

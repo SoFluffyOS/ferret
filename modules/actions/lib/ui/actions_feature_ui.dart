@@ -52,6 +52,15 @@ class ActionsFeatureUi extends FeatureUi {
   @override
   IconData get icon => LucideIcons.power;
 
+  /// Who ran what here, and what it printed, came from other devices.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    await feature.settings.clearHistory();
+    await feature.actionsHost?.clearHistory();
+    feature.client?.clearHistory();
+    feature.leaveLock?.clearHistory();
+  }
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     final actionsHost = feature.actionsHost;

@@ -809,6 +809,9 @@ protocol MenubarHostApi {
   /// Shows the files at [paths] in Quick Look, or closes it when it is
   /// open.
   func toggleQuickLook(paths: [String]) throws
+  /// Closes the Quick Look panel when it is open, such as when Ferret
+  /// locks.
+  func closeQuickLook() throws
   /// Starts or stops watching drags in other apps. Mouse events and the
   /// drag pasteboard's types only, so the Mac asks for no permission.
   func watchSystemDrags(on: Bool) throws
@@ -1324,6 +1327,21 @@ class MenubarHostApiSetup {
       }
     } else {
       toggleQuickLookChannel.setMessageHandler(nil)
+    }
+    /// Closes the Quick Look panel when it is open, such as when Ferret
+    /// locks.
+    let closeQuickLookChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeQuickLook\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeQuickLookChannel.setMessageHandler { _, reply in
+        do {
+          try api.closeQuickLook()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      closeQuickLookChannel.setMessageHandler(nil)
     }
     /// Starts or stops watching drags in other apps. Mouse events and the
     /// drag pasteboard's types only, so the Mac asks for no permission.

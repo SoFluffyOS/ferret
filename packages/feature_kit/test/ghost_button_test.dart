@@ -35,29 +35,21 @@ Future<void> _pump(
 );
 
 void main() {
-  testWidgets('in dark mode it shows the surface under it, not black', (
-    tester,
-  ) async {
-    await _pump(tester, .dark);
-    expect(_fill(tester)?.a, 0);
-    expect(find.text('Cancel'), findsOneWidget);
-  });
+  for (final brightness in Brightness.values) {
+    testWidgets('in ${brightness.name} mode it shows the surface under it', (
+      tester,
+    ) async {
+      await _pump(tester, brightness);
+      expect(_fill(tester)?.a, 0);
+      expect(find.text('Cancel'), findsOneWidget);
+    });
+  }
 
-  testWidgets('in light mode it keeps the kit fill', (tester) async {
-    await _pump(tester, .light);
-    expect(_fill(tester), FluffyThemeData.fallback().colors.neutral1);
-  });
-
-  testWidgets('a filled button left out of GhostFill keeps its fill', (
-    tester,
-  ) async {
+  testWidgets('a filled button keeps its fill', (tester) async {
     await _pump(
       tester,
       .dark,
-      button: GhostFill(
-        applies: false,
-        child: Button(variant: .primary, label: 'Pair', onPressed: () {}),
-      ),
+      button: Button(variant: .primary, label: 'Pair', onPressed: () {}),
     );
     expect(_fill(tester), FluffyThemeData.fallback().colors.primary);
   });

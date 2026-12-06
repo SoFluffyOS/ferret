@@ -75,6 +75,12 @@ class NotificationsFeatureUi extends FeatureUi {
 
   /// Access can be taken away in Android Settings, so the phone reads it
   /// again every time the user comes back.
+  /// Clears the mirrored notifications and their notices here.
+  @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    await _inbox?.clearAll();
+  }
+
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     if (!feature.isSource) {

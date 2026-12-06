@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, =1{1 link of speciaal bestand overgeslagen} other{{count} links of speciale bestanden overgeslagen}}",
   "folderFilesApp": "Bestanden › Ferret",
-  "iphoneKeepOpen": "Laat Ferret open staan op {here, select, tablet{deze iPad} other{deze iPhone}} terwijl ze versturen."
+  "iphoneKeepOpen": "Laat Ferret open staan op {here, select, tablet{deze iPad} other{deze iPhone}} terwijl ze versturen.",
+  "heldTitle": "Versturen wat binnenkwam terwijl Ferret vergrendeld was?",
+  "heldBody": "{count, plural, =1{Er is 1 item met Ferret gedeeld terwijl het vergrendeld was.} other{Er zijn {count} items met Ferret gedeeld terwijl het vergrendeld was.}}",
+  "heldSend": "Versturen",
+  "heldDiscard": "Weggooien"
 }

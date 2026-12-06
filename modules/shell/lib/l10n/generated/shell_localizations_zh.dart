@@ -2543,6 +2543,397 @@ class ShellLocalizationsZh extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       '你的设备最近发生了什么，显示在设备下方。关闭后，只显示正在进行的内容，比如传输。';
+
+  @override
+  String get lockTitle => 'Ferret 已锁定';
+
+  @override
+  String get lockBody => '输入你的 Ferret PIN 码。';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '从菜单栏打开 Ferret 即可解锁。',
+        'other': '从系统托盘打开 Ferret 即可解锁。',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'PIN 码';
+
+  @override
+  String get lockKeypadDelete => '删除';
+
+  @override
+  String get lockUnlock => '解锁';
+
+  @override
+  String get lockUnlocking => '正在解锁…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN 码错误。再错 $count 次就需要等待。',
+      one: 'PIN 码错误。再错 1 次就需要等待。',
+      zero: 'PIN 码错误。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '尝试次数过多。请在 $time 后重试。';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '尝试次数过多。请在 $seconds 秒后重试。',
+      one: '尝试次数过多。请在 1 秒后重试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '尝试次数过多。请在 $minutes 分钟后重试。',
+      one: '尝试次数过多。请在 1 分钟后重试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => '立即锁定';
+
+  @override
+  String get menuUnlock => '解锁 Ferret';
+
+  @override
+  String get lockedNoticeTitle => '有新内容';
+
+  @override
+  String get lockedNoticeBody => '解锁 Ferret 即可查看。';
+
+  @override
+  String get appLockSection => '隐私';
+
+  @override
+  String get appLockTitle => '用 PIN 码锁定 Ferret';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '拿到你手机的人',
+        'iOS': '拿到你设备的人',
+        'other': '坐到你桌前的人',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '只有手机本身的剪贴板仍可发送。',
+        'iOS': '只有设备本身的剪贴板仍可发送。',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '手机的锁屏',
+        'iOS': '你的密码',
+        'macOS': '你的 Mac 密码',
+        'windows': '你的 Windows 登录',
+        'other': '你的电脑密码',
+      },
+    );
+    return 'Ferret 会在启动时和每次锁定时要求输入它自己的 PIN 码，这样$_temp0就无法查看或发送任何内容。$_temp1它和$_temp2是分开的。';
+  }
+
+  @override
+  String get appLockChange => '更改 PIN 码';
+
+  @override
+  String get appLockPinSaved => 'PIN 码已保存';
+
+  @override
+  String get appLockPinChanged => 'PIN 码已更改';
+
+  @override
+  String get appLockHidden => '隐藏时锁定';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret 隐藏多久后会锁定';
+
+  @override
+  String get appLockNever => '永不';
+
+  @override
+  String get appLockRightAway => '立即';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => '设置 PIN 码';
+
+  @override
+  String get pinChooseBody => '4 到 6 位数字，仅用于 Ferret。';
+
+  @override
+  String get pinAgainTitle => '再次输入 PIN 码';
+
+  @override
+  String get pinMismatch => '两次输入的 PIN 码不一致。请重新设置。';
+
+  @override
+  String get pinFormat => '请使用 4 到 6 位数字。';
+
+  @override
+  String get pinCurrentTitle => '输入当前 PIN 码';
+
+  @override
+  String get pinNewTitle => '设置新 PIN 码';
+
+  @override
+  String get pinOffTitle => '输入 PIN 码以关闭锁定';
+
+  @override
+  String get pinNext => '下一步';
+
+  @override
+  String get pinSave => '保存';
+
+  @override
+  String get pinSaveFailed => '无法保存 PIN 码。请重试。';
+
+  @override
+  String get lockForgot => '忘记 PIN 码？';
+
+  @override
+  String get lockBroken => '无法读取 Ferret 的 PIN 码。使用“忘记 PIN 码？”重新开始。';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret 暂时无法读取你的 PIN 码。';
+
+  @override
+  String get lockTryAgain => '重试';
+
+  @override
+  String get lockStoreError => '无法检查 PIN 码。请重试。';
+
+  @override
+  String get forgotStartOverFailed => '无法重新开始。请重试。';
+
+  @override
+  String get forgotTitle => '忘记所有设备并重新开始';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '这部手机',
+        'iOS': '这台设备',
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
+    return '附近没有手机或平板？重新开始吧。Ferret 会取消与所有设备的配对，并清除$_temp0上的短信、通知、剪贴板历史、活动和暂存区。它的名称和设置会保留。之后再重新配对你的设备。';
+  }
+
+  @override
+  String get forgotAction => '重新开始';
+
+  @override
+  String get forgotStarting => '正在重新开始…';
+
+  @override
+  String get forgotConfirmTitle => '忘记所有设备？';
+
+  @override
+  String get forgotConfirmBody =>
+      '会取消与所有设备的配对，并清除这里的短信、通知、剪贴板历史、活动和暂存区。此操作无法撤销。';
+
+  @override
+  String get forgotPageTitle => '忘记 PIN 码了？';
+
+  @override
+  String get resetApproveBody =>
+      '在你的手机或平板上批准后，这里的 PIN 码就会移除。你的设备和 Ferret 保存的所有内容都会保留。';
+
+  @override
+  String get forgotNoApprover => '在已配对的手机或平板上打开 Ferret，在那里批准。';
+
+  @override
+  String resetApproveOn(String device) {
+    return '在 $device 上批准';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '查看 $device，然后点按“批准”。';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time 后过期';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device 拒绝了。';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device 没有及时回应。';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device 未连接。';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return '请在 $time 后重试。';
+  }
+
+  @override
+  String get resetChooseBody => 'Ferret 已解锁。设置新的 PIN 码，或取消以保持锁定关闭。';
+
+  @override
+  String get resetLockOff => 'PIN 码重置后，锁定已关闭。请在设置中重新开启。';
+
+  @override
+  String resetAskTitle(String device) {
+    return '要重置 $device 上的 Ferret PIN 码吗？';
+  }
+
+  @override
+  String get resetAskBody => '那边有人说忘记了 Ferret 的 PIN 码。只有是你本人时才批准。';
+
+  @override
+  String get resetApprove => '批准';
+
+  @override
+  String get resetDecline => '拒绝';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device 请求重置 Ferret PIN 码';
+  }
+
+  @override
+  String get resetNoticeBody => '打开 Ferret 来回应。';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device 上的 Ferret 已解锁';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID ',
+        'faceId': '面容 ID ',
+        'hello': 'Windows Hello ',
+        'other': '面容或指纹',
+      },
+    );
+    return '使用$_temp0解锁';
+  }
+
+  @override
+  String get appLockBiometricsBody => 'PIN 码也始终可用。Ferret 启动后，会先要求输入一次 PIN 码。';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID',
+        'faceId': '面容 ID',
+        'hello': ' Windows Hello',
+        'other': '面容或指纹',
+      },
+    );
+    return '使用$_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': '触控 ID ',
+        'faceId': '面容 ID ',
+        'hello': 'Windows Hello ',
+        'other': '面容或指纹',
+      },
+    );
+    return '输入一次 PIN 码后，$_temp0就能再次使用。';
+  }
+
+  @override
+  String get biometricReason => '解锁 Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return '批准解锁 $device 上的 Ferret';
+  }
+
+  @override
+  String get resetPinTitle => '输入这台设备的 Ferret PIN 码以批准';
+
+  @override
+  String get resetCannotTitle => '先设置锁定';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '平板',
+        'other': '手机',
+      },
+    );
+    return '要批准，这台$_temp0需要设置 Ferret PIN 码或它自己的锁屏，这样只有你能同意。';
+  }
+
+  @override
+  String get resetCannotOk => '好';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device 请求重置 Ferret PIN 码的次数太多了。它的请求要先等一会儿。';
+  }
+
+  @override
+  String get appLockHelloPin => '你的 Windows Hello PIN 码也可以用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5087,4 +5478,395 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
   @override
   String get settingsActivityShowBody =>
       '你的裝置最近發生了什麼，顯示在裝置下方。關閉後，只顯示正在進行的項目，例如傳輸。';
+
+  @override
+  String get lockTitle => 'Ferret 已鎖定';
+
+  @override
+  String get lockBody => '輸入你的 Ferret PIN 碼。';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '從選單列打開 Ferret 即可解鎖。',
+        'other': '從系統匣打開 Ferret 即可解鎖。',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'PIN 碼';
+
+  @override
+  String get lockKeypadDelete => '刪除';
+
+  @override
+  String get lockUnlock => '解鎖';
+
+  @override
+  String get lockUnlocking => '正在解鎖…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'PIN 碼錯誤。再錯 $count 次就需要等待。',
+      one: 'PIN 碼錯誤。再錯 1 次就需要等待。',
+      zero: 'PIN 碼錯誤。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return '嘗試次數過多。請在 $time 後再試一次。';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '嘗試次數過多。請在 $seconds 秒後再試一次。',
+      one: '嘗試次數過多。請在 1 秒後再試一次。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '嘗試次數過多。請在 $minutes 分鐘後再試一次。',
+      one: '嘗試次數過多。請在 1 分鐘後再試一次。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => '立即鎖定';
+
+  @override
+  String get menuUnlock => '解鎖 Ferret';
+
+  @override
+  String get lockedNoticeTitle => '有新內容';
+
+  @override
+  String get lockedNoticeBody => '解鎖 Ferret 即可查看。';
+
+  @override
+  String get appLockSection => '隱私權';
+
+  @override
+  String get appLockTitle => '使用 PIN 碼鎖定 Ferret';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '拿到你手機的人',
+        'iOS': '拿到你裝置的人',
+        'other': '坐到你桌前的人',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '只有手機本身的剪貼簿仍可傳送。',
+        'iOS': '只有裝置本身的剪貼簿仍可傳送。',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '手機的螢幕鎖定',
+        'iOS': '你的密碼',
+        'macOS': '你的 Mac 密碼',
+        'windows': '你的 Windows 登入',
+        'other': '你的電腦密碼',
+      },
+    );
+    return 'Ferret 會在啟動時和每次鎖定時要求輸入它自己的 PIN 碼，這樣$_temp0就無法查看或傳送任何內容。$_temp1它和$_temp2是分開的。';
+  }
+
+  @override
+  String get appLockChange => '更改 PIN 碼';
+
+  @override
+  String get appLockPinSaved => 'PIN 碼已儲存';
+
+  @override
+  String get appLockPinChanged => 'PIN 碼已更改';
+
+  @override
+  String get appLockHidden => '隱藏時鎖定';
+
+  @override
+  String get appLockHiddenTooltip => 'Ferret 隱藏多久後會鎖定';
+
+  @override
+  String get appLockNever => '永不';
+
+  @override
+  String get appLockRightAway => '立即';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分鐘',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => '設定 PIN 碼';
+
+  @override
+  String get pinChooseBody => '4 到 6 位數字，只用於 Ferret。';
+
+  @override
+  String get pinAgainTitle => '再次輸入 PIN 碼';
+
+  @override
+  String get pinMismatch => '兩次輸入的 PIN 碼不一致。請重新設定。';
+
+  @override
+  String get pinFormat => '請使用 4 到 6 位數字。';
+
+  @override
+  String get pinCurrentTitle => '輸入目前的 PIN 碼';
+
+  @override
+  String get pinNewTitle => '設定新的 PIN 碼';
+
+  @override
+  String get pinOffTitle => '輸入 PIN 碼以關閉鎖定';
+
+  @override
+  String get pinNext => '下一步';
+
+  @override
+  String get pinSave => '儲存';
+
+  @override
+  String get pinSaveFailed => '無法儲存 PIN 碼。請再試一次。';
+
+  @override
+  String get lockForgot => '忘記 PIN 碼？';
+
+  @override
+  String get lockBroken => '無法讀取 Ferret 的 PIN 碼。使用「忘記 PIN 碼？」重新開始。';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret 暫時無法讀取你的 PIN 碼。';
+
+  @override
+  String get lockTryAgain => '再試一次';
+
+  @override
+  String get lockStoreError => '無法檢查 PIN 碼。請再試一次。';
+
+  @override
+  String get forgotStartOverFailed => '無法重新開始。請再試一次。';
+
+  @override
+  String get forgotTitle => '移除所有裝置並重新開始';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': '這支手機',
+        'iOS': '這台裝置',
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
+    return '附近沒有手機或平板？重新開始吧。Ferret 會移除所有配對的裝置，並清除$_temp0上的簡訊、通知、剪貼簿記錄、活動和暫存區。名稱和設定會保留。之後再重新配對你的裝置。';
+  }
+
+  @override
+  String get forgotAction => '重新開始';
+
+  @override
+  String get forgotStarting => '正在重新開始…';
+
+  @override
+  String get forgotConfirmTitle => '要移除所有裝置嗎？';
+
+  @override
+  String get forgotConfirmBody =>
+      '會取消所有裝置的配對，並清除這裡的簡訊、通知、剪貼簿記錄、活動和暫存區。這個動作無法復原。';
+
+  @override
+  String get forgotPageTitle => '忘記 PIN 碼了嗎？';
+
+  @override
+  String get resetApproveBody =>
+      '在你的手機或平板上核准後，這裡的 PIN 碼就會移除。你的裝置和 Ferret 保存的所有內容都會保留。';
+
+  @override
+  String get forgotNoApprover => '在已配對的手機或平板上打開 Ferret，在那裡核准。';
+
+  @override
+  String resetApproveOn(String device) {
+    return '在 $device 上核准';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '查看 $device，然後點一下「核准」。';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time 後過期';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device 拒絕了。';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device 沒有及時回應。';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device 未連線。';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return '請在 $time 後再試一次。';
+  }
+
+  @override
+  String get resetChooseBody => 'Ferret 已解鎖。設定新的 PIN 碼，或取消以維持鎖定關閉。';
+
+  @override
+  String get resetLockOff => 'PIN 碼重置後，鎖定已關閉。請在設定中重新開啟。';
+
+  @override
+  String resetAskTitle(String device) {
+    return '要重設 $device 上的 Ferret PIN 碼嗎？';
+  }
+
+  @override
+  String get resetAskBody => '那邊有人說忘記了 Ferret 的 PIN 碼。只有是你本人時才核准。';
+
+  @override
+  String get resetApprove => '核准';
+
+  @override
+  String get resetDecline => '拒絕';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device 要求重設 Ferret PIN 碼';
+  }
+
+  @override
+  String get resetNoticeBody => '開啟 Ferret 來回應。';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device 上的 Ferret 已解鎖';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID ',
+        'faceId': 'Face ID ',
+        'hello': 'Windows Hello ',
+        'other': '臉孔或指紋',
+      },
+    );
+    return '使用$_temp0解鎖';
+  }
+
+  @override
+  String get appLockBiometricsBody => 'PIN 碼也一直可以使用。Ferret 啟動後，會先要求輸入一次 PIN 碼。';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': ' Touch ID',
+        'faceId': ' Face ID',
+        'hello': ' Windows Hello',
+        'other': '臉孔或指紋',
+      },
+    );
+    return '使用$_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID ',
+        'faceId': 'Face ID ',
+        'hello': 'Windows Hello ',
+        'other': '臉孔或指紋',
+      },
+    );
+    return '輸入一次 PIN 碼後，$_temp0就能再次使用。';
+  }
+
+  @override
+  String get biometricReason => '解鎖 Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return '核准解鎖 $device 上的 Ferret';
+  }
+
+  @override
+  String get resetPinTitle => '輸入這台裝置的 Ferret PIN 碼以核准';
+
+  @override
+  String get resetCannotTitle => '先設定鎖定';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '平板電腦',
+        'other': '手機',
+      },
+    );
+    return '要核准，這台$_temp0需要設定 Ferret PIN 碼或它自己的螢幕鎖定，這樣只有你能同意。';
+  }
+
+  @override
+  String get resetCannotOk => '好';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device 要求重設 Ferret PIN 碼的次數太多了。它的要求要先等一會兒。';
+  }
+
+  @override
+  String get appLockHelloPin => '你的 Windows Hello PIN 碼也可以用。';
 }

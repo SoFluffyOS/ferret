@@ -37,6 +37,11 @@ typedef CliPicture = ({String result, String? path});
 /// `media`, `wake`, `open`, `notify`, `camera`, `watch`) from the running
 /// app, and the same commands from Tasker and Shortcuts on a phone.
 /// Features never import each other, so the app joins them here.
+///
+/// While Ferret is locked behind its PIN ([isLocked]) every command but
+/// `status` and those in [allowedWhileLocked] answers `locked`, and
+/// `watch` sends one `locked` line and ends: someone at the keyboard gets
+/// nothing a script could.
 class CliControl {
   CliControl({
     required List<CliDevice> Function() devices,
@@ -53,7 +58,11 @@ class CliControl {
     Future<CliPicture> Function(String deviceId, {required bool document})?
     takePicture,
     Future<String> Function(String deviceId, String action)? media,
-  }) : _devices = devices,
+    bool Function()? isLocked,
+    Set<String> allowedWhileLocked = const {},
+  }) : _isLocked = isLocked ?? _never,
+       _allowedWhileLocked = allowedWhileLocked,
+       _devices = devices,
        _ring = ring,
        _latestClip = latestClip,
        _sendText = sendText,
@@ -82,6 +91,10 @@ class CliControl {
   final Future<CliPicture> Function(String deviceId, {required bool document})?
   _takePicture;
   final Future<String> Function(String deviceId, String action)? _media;
+  final bool Function() _isLocked;
+  final Set<String> _allowedWhileLocked;
+
+  static bool _never() => false;
 
   static const String ringCommand = 'ring';
   static const String clipboardGetCommand = 'clipboard_get';
@@ -96,6 +109,32 @@ class CliControl {
   static const String lockCommand = 'lock';
   static const String mediaCommand = 'media';
 
+  /// Whether the app runs and is locked: the one command that answers
+  /// while it is.
+  static const String statusCommand = 'status';
+
+  /// What a phone's Tasker and Shortcuts may still run while Ferret is
+  /// locked, like its Quick Settings tile: sending the phone's own
+  /// clipboard to the owner's devices. The phone has its own screen lock,
+  /// and nothing private comes back.
+  static const Set<String> phoneCommandsWhileLocked = {clipboardSendCommand};
+
+  /// What every other command answers while Ferret is locked, and the
+  /// one line `watch` sends then.
+  static const Map<String, Object?> lockedAnswer = {
+    'ok': false,
+    'error': 'locked',
+  };
+
+  /// What a command answers when Ferret locked while it ran: what it
+  /// did stays back, but the caller knows it ran and not to just try
+  /// again.
+  static const Map<String, Object?> lockedAfterAnswer = {
+    'ok': false,
+    'error': 'locked',
+    'ran': true,
+  };
+
   /// What `media` can do to a device's player, `toggle` when it names
   /// nothing.
   static const List<String> mediaActions = ['toggle', 'next', 'previous'];
@@ -105,22 +144,24 @@ class CliControl {
   static Future<AppControl?> attach(
     FerretEngine engine, {
     required bool isComputer,
+    AppLockStatus? lock,
   }) async {
     if (!isComputer) {
       return null;
     }
 
-    final control = CliControl.forEngine(engine);
+    bool isLocked() => lock?.isLocked ?? false;
+    final control = CliControl.forEngine(engine, isLocked: isLocked);
     final paths = await AppPaths.get();
     final server = AppControl(paths.root);
     final hub = engine.feature<ScriptingFeature>()?.events;
-    final events = ScriptEvents.attach(engine);
+    final events = ScriptEvents.attach(engine, isLocked: isLocked);
     await server.listen(
       control.handle,
       watch: switch ((hub, events)) {
-        (final hub?, final events?) => (arguments) => hub.watch(
-          arguments,
-          devices: events.devices,
+        (final hub?, final events?) => (arguments) => watchUnlessLocked(
+          () => hub.watch(arguments, devices: events.devices),
+          lock: lock,
         ),
         _ => null,
       },
@@ -128,7 +169,57 @@ class CliControl {
     return server;
   }
 
-  factory CliControl.forEngine(FerretEngine engine) {
+  /// [watch]'s events while Ferret is unlocked. Locked, or once it locks,
+  /// the stream sends [lockedAnswer] and ends.
+  static Stream<Map<String, Object?>> watchUnlessLocked(
+    Stream<Map<String, Object?>> Function() watch, {
+    required AppLockStatus? lock,
+  }) {
+    if (lock == null) {
+      return watch();
+    }
+
+    return Stream.multi((listener) {
+      if (lock.isLocked) {
+        listener
+          ..add(lockedAnswer)
+          ..close();
+        return;
+      }
+
+      StreamSubscription<Map<String, Object?>>? events;
+      void onLockChanged() {
+        if (!lock.isLocked) {
+          return;
+        }
+
+        lock.removeListener(onLockChanged);
+        unawaited(events?.cancel());
+        listener
+          ..add(lockedAnswer)
+          ..close();
+      }
+
+      lock.addListener(onLockChanged);
+      events = watch().listen(
+        listener.add,
+        onDone: () {
+          lock.removeListener(onLockChanged);
+          listener.close();
+        },
+      );
+      listener.onCancel = () {
+        lock.removeListener(onLockChanged);
+        return events?.cancel();
+      };
+    });
+  }
+
+  factory CliControl.forEngine(
+    FerretEngine engine, {
+    bool Function()? isLocked,
+    Set<String> allowedWhileLocked = const {},
+  }) {
     final find = engine.feature<FindFeature>();
     final clipboard = engine.feature<ClipboardFeature>();
     final actions = engine.feature<ActionsFeature>();
@@ -140,6 +231,8 @@ class CliControl {
     final media = engine.feature<MediaFeature>();
 
     return CliControl(
+      isLocked: isLocked,
+      allowedWhileLocked: allowedWhileLocked,
       devices: () => [
         for (final status in engine.devices)
           (
@@ -281,6 +374,31 @@ class CliControl {
   }
 
   Future<Map<String, Object?>> handle(
+    String command,
+    Map<String, Object?> arguments,
+  ) async {
+    if (command == statusCommand) {
+      return {'ok': true, 'locked': _isLocked()};
+    }
+
+    if (_isLockedFor(command)) {
+      return lockedAnswer;
+    }
+
+    final answer = await _run(command, arguments);
+    if (_isLockedFor(command)) {
+      return lockedAfterAnswer;
+    }
+
+    return answer;
+  }
+
+  /// Whether Ferret's lock keeps [command]'s answer back, checked again
+  /// once a command that waits, such as `camera`, is done.
+  bool _isLockedFor(String command) =>
+      _isLocked() && !_allowedWhileLocked.contains(command);
+
+  Future<Map<String, Object?>> _run(
     String command,
     Map<String, Object?> arguments,
   ) async => switch (command) {

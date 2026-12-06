@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, one{Pominięto {count} link lub plik specjalny} few{Pominięto {count} linki lub pliki specjalne} many{Pominięto {count} linków lub plików specjalnych} other{Pominięto {count} linku lub pliku specjalnego}}",
   "folderFilesApp": "Pliki › Ferret",
-  "iphoneKeepOpen": "Zostaw Ferret otwarty na {here, select, tablet{tym iPadzie} other{tym iPhonie}}, dopóki wysyłają."
+  "iphoneKeepOpen": "Zostaw Ferret otwarty na {here, select, tablet{tym iPadzie} other{tym iPhonie}}, dopóki wysyłają.",
+  "heldTitle": "Wysłać to, co przyszło, gdy Ferret był zablokowany?",
+  "heldBody": "{count, plural, =1{Gdy Ferret był zablokowany, udostępniono mu 1 element.} one{Gdy Ferret był zablokowany, udostępniono mu {count} element.} few{Gdy Ferret był zablokowany, udostępniono mu {count} elementy.} many{Gdy Ferret był zablokowany, udostępniono mu {count} elementów.} other{Gdy Ferret był zablokowany, udostępniono mu {count} elementu.}}",
+  "heldSend": "Wyślij",
+  "heldDiscard": "Odrzuć"
 }

@@ -56,6 +56,9 @@ class _FileDropZoneState extends State<FileDropZone> {
   bool get _usesDesktopDrop =>
       widget.desktopDrop ?? (Platform.isWindows || Platform.isLinux);
 
+  /// Nothing is sent or kept while Ferret is locked behind its PIN.
+  bool get _isLocked => ShellScope.read(context).featureContext.isLocked;
+
   /// The menubar icon's drops are the popover's, which is the main view.
   bool get _isMainView =>
       _viewId ==
@@ -130,14 +133,27 @@ class _FileDropZoneState extends State<FileDropZone> {
     }
 
     return DropTarget(
-      onDragEntered: (details) => _viewModel.enter(details.localPosition),
+      onDragEntered: (details) {
+        if (_isLocked) {
+          return;
+        }
+
+        _viewModel.enter(details.localPosition);
+      },
       onDragUpdated: (details) => _viewModel.move(details.localPosition),
       onDragExited: (_) => _viewModel.exit(),
-      onDragDone: (details) => unawaited(
-        _viewModel.drop([
-          for (final file in details.files) file.path,
-        ], details.localPosition),
-      ),
+      onDragDone: (details) {
+        if (_isLocked) {
+          _viewModel.exit();
+          return;
+        }
+
+        unawaited(
+          _viewModel.drop([
+            for (final file in details.files) file.path,
+          ], details.localPosition),
+        );
+      },
       child: content,
     );
   }
@@ -168,6 +184,10 @@ class _FileDropZoneState extends State<FileDropZone> {
 
   void _onAllowedChanged(bool allowed) {
     final viewId = _viewId;
+    if (allowed && _isLocked) {
+      return;
+    }
+
     if (viewId == null) {
       return;
     }
@@ -178,6 +198,16 @@ class _FileDropZoneState extends State<FileDropZone> {
   /// Each view has its own zone, and a drag belongs to the one it is over.
   void _onPopoverDrag(PopoverDrag drag) {
     if (drag.viewId != _viewId) {
+      return;
+    }
+
+    // A drag that began before the lock still has to end, or its tiles
+    // stay over the popover after unlocking with no way to cancel them.
+    if (_isLocked) {
+      if (drag is! PopoverDragEntered && drag is! PopoverDragMoved) {
+        _viewModel.exit();
+      }
+
       return;
     }
 
@@ -218,6 +248,11 @@ class _FileDropZoneState extends State<FileDropZone> {
       return;
     }
 
+    if (_isLocked) {
+      await widget.menubar?.show();
+      return;
+    }
+
     final scope = ShellScope.read(context);
     final mode = MenubarDrops(scope.featureContext.engine.settings).iconDrop;
     final outcome = await _viewModel.dropOnIcon(
@@ -232,6 +267,11 @@ class _FileDropZoneState extends State<FileDropZone> {
   /// than not, so they stay on the shelf.
   Future<void> _onIconText(String text, {required bool isLink}) async {
     if (!_isMainView) {
+      return;
+    }
+
+    if (_isLocked) {
+      await widget.menubar?.show();
       return;
     }
 
@@ -278,7 +318,7 @@ class _FileDropZoneState extends State<FileDropZone> {
     List<String> paths,
     String? deviceId,
   ) async {
-    if (!mounted) {
+    if (!mounted || _isLocked) {
       return null;
     }
 
@@ -304,7 +344,7 @@ class _FileDropZoneState extends State<FileDropZone> {
     String? deviceId, {
     required bool isLink,
   }) async {
-    if (!mounted) {
+    if (!mounted || _isLocked) {
       return null;
     }
 

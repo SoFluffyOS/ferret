@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, =1{1 个链接或特殊文件未包含} other{{count} 个链接或特殊文件未包含}}",
   "folderFilesApp": "文件 › Ferret",
-  "iphoneKeepOpen": "发送期间，请让 Ferret 在{here, select, tablet{这台 iPad} other{这部 iPhone}}上保持打开。"
+  "iphoneKeepOpen": "发送期间，请让 Ferret 在{here, select, tablet{这台 iPad} other{这部 iPhone}}上保持打开。",
+  "heldTitle": "发送 Ferret 锁定期间收到的内容？",
+  "heldBody": "{count, plural, =1{Ferret 锁定期间收到 1 项分享的内容。} other{Ferret 锁定期间收到 {count} 项分享的内容。}}",
+  "heldSend": "发送",
+  "heldDiscard": "丢弃"
 }

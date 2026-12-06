@@ -8,8 +8,10 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_drop/ferret_drop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'support/files.dart';
 import 'support/linked_devices.dart';
@@ -47,6 +49,18 @@ class _FakePlugin extends FerretDrop {
   @override
   Future<void> setShareTargets(List<ShareTarget> targets) async =>
       published.add(targets);
+}
+
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  bool _locked = false;
+
+  @override
+  bool get isLocked => _locked;
+
+  void setLocked({required bool locked}) {
+    _locked = locked;
+    notifyListeners();
+  }
 }
 
 /// Handoff's side: whether a device opens links.
@@ -394,6 +408,171 @@ void main() {
 
       expect(sentTo(), ['phone-id']);
       expect(source.existsSync(), isTrue);
+    });
+  });
+
+  group('while Ferret is locked', () {
+    late _Lock lock;
+
+    setUp(() {
+      lock = _Lock();
+      context.appLock = lock;
+    });
+
+    test('the share sheet lists no devices', () async {
+      await start();
+
+      lock.setLocked(locked: true);
+      await pumpEventQueue();
+      expect(plugin.published.last, isEmpty);
+
+      lock.setLocked(locked: false);
+      await pumpEventQueue();
+      expect(plugin.published.last.single.name, 'Phone');
+    });
+
+    test(
+      'a share waits, and nothing goes without the owner saying so',
+      () async {
+        lock.setLocked(locked: true);
+        await start();
+
+        plugin.incoming.add(
+          SharedItems(paths: [source.path], deviceId: 'phone-id'),
+        );
+        await pumpEventQueue();
+        expect(sentTo(), isEmpty);
+
+        // No window to ask in: what was held is dropped, never sent.
+        lock.setLocked(locked: false);
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(sentTo(), isEmpty);
+      },
+    );
+
+    test('a held share that is dropped deletes the copy made for it', () async {
+      lock.setLocked(locked: true);
+      await start();
+      final kept = await randomFile(root, 'kept.jpg', 64);
+
+      plugin.incoming
+        ..add(SharedItems(paths: [source.path], deviceId: 'phone-id'))
+        ..add(
+          SharedItems(
+            paths: [kept.path],
+            deviceId: 'phone-id',
+            keepFiles: true,
+          ),
+        );
+      await pumpEventQueue();
+      lock.setLocked(locked: false);
+      await until(() => !source.existsSync());
+
+      expect(sentTo(), isEmpty);
+      expect(kept.existsSync(), isTrue);
+    });
+
+    test('starting over deletes a held copy before Ferret opens', () async {
+      lock.setLocked(locked: true);
+      final started = await start();
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await pumpEventQueue();
+
+      await started.forgetPrivateHistory(context);
+
+      expect(source.existsSync(), isFalse);
+      expect(sentTo(), isEmpty);
+    });
+
+    testWidgets('starting over drops a held share without asking', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        WidgetsApp(
+          navigatorKey: context.navigatorKey,
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          localizationsDelegates: const [
+            DropLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: DropLocalizations.supportedLocales,
+          builder: (context, child) => FluffyTheme(
+            data: FluffyThemeData.fallback(),
+            child: child ?? const SizedBox(),
+          ),
+          home: const SizedBox(),
+        ),
+      );
+      lock.setLocked(locked: true);
+      final started = await tester.runAsync(start);
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await tester.pump();
+
+      await tester.runAsync(() async => started?.forgetPrivateHistory(context));
+      lock.setLocked(locked: false);
+      await tester.runAsync(() => until(() => !source.existsSync()));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FerretDialogCard), findsNothing);
+      expect(sentTo(), isEmpty);
+    });
+
+    testWidgets('starting over closes a question left behind the lock', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        WidgetsApp(
+          navigatorKey: context.navigatorKey,
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          localizationsDelegates: const [
+            DropLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: DropLocalizations.supportedLocales,
+          builder: (context, child) => FluffyTheme(
+            data: FluffyThemeData.fallback(),
+            child: child ?? const SizedBox(),
+          ),
+          home: const SizedBox(),
+        ),
+      );
+      lock.setLocked(locked: true);
+      final started = await tester.runAsync(start);
+      plugin.incoming.add(
+        SharedItems(paths: [source.path], deviceId: 'phone-id'),
+      );
+      await tester.runAsync(pumpEventQueue);
+      lock.setLocked(locked: false);
+      await tester.runAsync(pumpEventQueue);
+      await tester.pumpAndSettle();
+      expect(find.byType(FerretDialogCard), findsOneWidget);
+
+      lock.setLocked(locked: true);
+      await tester.runAsync(
+        () async => started
+            ?.forgetPrivateHistory(context)
+            .timeout(
+              const Duration(seconds: 5),
+            ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FerretDialogCard), findsNothing);
+      expect(source.existsSync(), isFalse);
+      expect(sentTo(), isEmpty);
     });
   });
 }

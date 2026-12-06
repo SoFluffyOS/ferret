@@ -21,6 +21,11 @@ class ThumbnailCache {
   int _total = 0;
   int _clock = 0;
 
+  /// Advances on [clear]: a write that started before it doesn't count
+  /// its file into the fresh index.
+  int _generation = 0;
+  final Set<Future<void>> _writing = {};
+
   /// Bytes held right now.
   Future<int> get totalBytes async {
     await _load();
@@ -55,6 +60,22 @@ class ThumbnailCache {
       return;
     }
 
+    final writing = _write(deviceId, photoId, maxPx, bytes);
+    _writing.add(writing);
+    try {
+      await writing;
+    } finally {
+      _writing.remove(writing);
+    }
+  }
+
+  Future<void> _write(
+    String deviceId,
+    String photoId,
+    int maxPx,
+    Uint8List bytes,
+  ) async {
+    final generation = _generation;
     final index = await _load();
     final path = _pathOf(deviceId, photoId, maxPx);
     try {
@@ -62,6 +83,10 @@ class ThumbnailCache {
       await File(path).writeAsBytes(bytes, flush: true);
     } on FileSystemException catch (error) {
       printWarning('Photos: could not cache a thumbnail: ${error.osError}');
+      return;
+    }
+
+    if (generation != _generation) {
       return;
     }
 
@@ -82,6 +107,26 @@ class ThumbnailCache {
     }
 
     await _deleteFolder(folder);
+  }
+
+  /// Deletes every phone's thumbnails, such as when starting over, once
+  /// the writes already under way are done. Throws when the folder can't
+  /// be deleted.
+  Future<void> clear() async {
+    await _load();
+    _generation++;
+    await Future.wait([..._writing]);
+    _index = {};
+    _total = 0;
+    try {
+      await Directory(root).delete(recursive: true);
+    } on PathNotFoundException {
+      return;
+    } on FileSystemException {
+      // What is left on disk is read again next time.
+      _index = null;
+      rethrow;
+    }
   }
 
   /// Deletes the folders of phones that aren't in [deviceIds].

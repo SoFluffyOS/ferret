@@ -351,6 +351,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.quickLook.toggle(paths: paths)
     }
 
+    func closeQuickLook() throws {
+        Self.quickLook.close()
+    }
+
     func watchSystemDrags(on: Bool) throws {
         if on {
             Self.dragWatcher.start()

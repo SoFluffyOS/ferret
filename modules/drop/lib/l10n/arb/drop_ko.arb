@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "{count, plural, =1{링크 또는 특수 파일 1개 제외됨} other{링크 또는 특수 파일 {count}개 제외됨}}",
   "folderFilesApp": "파일 › Ferret",
-  "iphoneKeepOpen": "보내는 동안 {here, select, tablet{이 iPad} other{이 iPhone}}에서 Ferret을 열어 두세요."
+  "iphoneKeepOpen": "보내는 동안 {here, select, tablet{이 iPad} other{이 iPhone}}에서 Ferret을 열어 두세요.",
+  "heldTitle": "Ferret이 잠겨 있는 동안 들어온 항목을 보낼까요?",
+  "heldBody": "{count, plural, =1{Ferret이 잠겨 있는 동안 1개 항목이 공유됐어요.} other{Ferret이 잠겨 있는 동안 {count}개 항목이 공유됐어요.}}",
+  "heldSend": "보내기",
+  "heldDiscard": "버리기"
 }

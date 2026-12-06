@@ -2612,4 +2612,403 @@ class ShellLocalizationsEn extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'What happened lately with your devices, under them. Off, only what\'s going on now shows, such as a transfer.';
+
+  @override
+  String get lockTitle => 'Ferret is locked';
+
+  @override
+  String get lockBody => 'Enter your Ferret PIN.';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Open Ferret from the menu bar to unlock.',
+        'other': 'Open Ferret from the tray to unlock.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockKeypadDelete => 'Delete';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockUnlocking => 'Unlocking…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wrong PIN. $count more tries before a wait.',
+      one: 'Wrong PIN. 1 more try before a wait.',
+      zero: 'Wrong PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Too many tries. Try again in $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Too many tries. Try again in $seconds seconds.',
+      one: 'Too many tries. Try again in 1 second.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Too many tries. Try again in $minutes minutes.',
+      one: 'Too many tries. Try again in 1 minute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => 'Lock now';
+
+  @override
+  String get menuUnlock => 'Unlock Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Something new';
+
+  @override
+  String get lockedNoticeBody => 'Unlock Ferret to see it.';
+
+  @override
+  String get appLockSection => 'Privacy';
+
+  @override
+  String get appLockTitle => 'Lock Ferret with a PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'phone',
+        'iOS': 'device',
+        'other': 'desk',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': ' Only sending the phone\'s own clipboard still works.',
+        'iOS': ' Only sending the device\'s own clipboard still works.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'your phone\'s screen lock',
+        'iOS': 'your passcode',
+        'macOS': 'your Mac password',
+        'windows': 'your Windows sign-in',
+        'other': 'your computer password',
+      },
+    );
+    return 'Ferret asks for its own PIN when it starts and whenever it locks, so someone at your $_temp0 can\'t read or send anything.$_temp1 It\'s separate from $_temp2.';
+  }
+
+  @override
+  String get appLockChange => 'Change PIN';
+
+  @override
+  String get appLockPinSaved => 'PIN saved';
+
+  @override
+  String get appLockPinChanged => 'PIN changed';
+
+  @override
+  String get appLockHidden => 'Lock when hidden';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'How long Ferret may stay hidden before it locks';
+
+  @override
+  String get appLockNever => 'Never';
+
+  @override
+  String get appLockRightAway => 'Right away';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Choose a PIN';
+
+  @override
+  String get pinChooseBody => '4 to 6 digits, just for Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Enter the PIN again';
+
+  @override
+  String get pinMismatch => 'The PINs didn\'t match. Choose one again.';
+
+  @override
+  String get pinFormat => 'Use 4 to 6 digits.';
+
+  @override
+  String get pinCurrentTitle => 'Enter your current PIN';
+
+  @override
+  String get pinNewTitle => 'Choose a new PIN';
+
+  @override
+  String get pinOffTitle => 'Enter your PIN to turn off the lock';
+
+  @override
+  String get pinNext => 'Next';
+
+  @override
+  String get pinSave => 'Save';
+
+  @override
+  String get pinSaveFailed => 'Couldn\'t save the PIN. Try again.';
+
+  @override
+  String get lockForgot => 'Forgot PIN?';
+
+  @override
+  String get lockBroken =>
+      'Ferret\'s PIN can\'t be read. Use Forgot PIN? to start over.';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret can\'t read your PIN right now.';
+
+  @override
+  String get lockTryAgain => 'Try again';
+
+  @override
+  String get lockStoreError => 'Couldn\'t check the PIN. Try again.';
+
+  @override
+  String get forgotStartOverFailed => 'Couldn\'t start over. Try again.';
+
+  @override
+  String get forgotTitle => 'Forget all devices and start over';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'this phone',
+        'iOS': 'this device',
+        'macOS': 'this Mac',
+        'windows': 'this PC',
+        'other': 'this computer',
+      },
+    );
+    return 'No phone or tablet nearby? Start over. Ferret unpairs every device and clears texts, notifications, clipboard history, Activity and the shelf on $_temp0. Its name and settings stay. Then pair your devices again.';
+  }
+
+  @override
+  String get forgotAction => 'Start over';
+
+  @override
+  String get forgotStarting => 'Starting over…';
+
+  @override
+  String get forgotConfirmTitle => 'Forget all devices?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Unpairs every device and deletes texts, notifications, clipboard history, Activity and the shelf here. This can\'t be undone.';
+
+  @override
+  String get forgotPageTitle => 'Forgot your PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Approve on your phone or tablet, and the PIN goes away here. Your devices and everything Ferret kept stay.';
+
+  @override
+  String get forgotNoApprover =>
+      'Open Ferret on a paired phone or tablet to approve from there.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Approve on $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Check $device and tap Approve.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device said no.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device didn\'t answer in time.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device isn\'t connected.';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return 'Try again in $time.';
+  }
+
+  @override
+  String get resetChooseBody =>
+      'Ferret is unlocked. Choose a new PIN, or cancel to leave the lock off.';
+
+  @override
+  String get resetLockOff =>
+      'The lock is off since your PIN was reset. Turn it on again in Settings.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Reset the Ferret PIN on $device?';
+  }
+
+  @override
+  String get resetAskBody =>
+      'Someone there says they forgot Ferret\'s PIN. Approve only if that\'s you.';
+
+  @override
+  String get resetApprove => 'Approve';
+
+  @override
+  String get resetDecline => 'Decline';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device asks to reset its Ferret PIN';
+  }
+
+  @override
+  String get resetNoticeBody => 'Open Ferret to answer.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Ferret on $device unlocked';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'face or fingerprint',
+      },
+    );
+    return 'Unlock with $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'Your PIN always works too. After Ferret starts, it asks for the PIN once first.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'face or fingerprint',
+      },
+    );
+    return 'Use $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'your face or fingerprint',
+      },
+    );
+    return 'Enter your PIN once, then $_temp0 works again.';
+  }
+
+  @override
+  String get biometricReason => 'Unlock Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Approve unlocking Ferret on $device';
+  }
+
+  @override
+  String get resetPinTitle => 'Enter this device\'s Ferret PIN to approve';
+
+  @override
+  String get resetCannotTitle => 'Set a lock first';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet',
+        'other': 'phone',
+      },
+    );
+    return 'To approve, this $_temp0 needs a Ferret PIN or its own screen lock, so only you can say yes.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device asked too often to reset its Ferret PIN. Its requests wait a while.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Your Windows Hello PIN works too.';
 }

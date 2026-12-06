@@ -68,6 +68,10 @@ Turn one off and it stops RIGHT AWAY, on both devices: Ferret reconnects, the ot
 
 Notifications, texts, callers and copied text from a phone hide while the screen is locked or another account is in front. **Show previews on this computer**, at the bottom of **What Pixel 7 can use**, covers them all the time; it starts off on a computer where other accounts run Ferret. See [A computer the family shares](getting-started/shared-computer.md).
 
+## 🔢 A PIN for Ferret
+
+Turn on **Lock Ferret with a PIN** in **Settings → This device**, and Ferret asks for its own PIN when it starts, when your computer locks, and when you lock it. On Linux, it only sees the computer lock when your desktop tells systemd-logind, like GNOME and KDE do. While it's locked, every view and every notice shows nothing, and `ferret-cli` does nothing. See [Lock Ferret with a PIN](getting-started/ferret-pin.md).
+
 ## 🔑 Passwords and codes
 
 - **Passwords you copy** stay here. Password managers mark them as private (`org.nspasteboard.ConcealedType` on a Mac, "sensitive" on Android 13 and later, the KeePassXC and KDE hints on Linux), and Ferret skips them unless you turn on **Include passwords**. See [Clipboard](features/clipboard.md).

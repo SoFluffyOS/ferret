@@ -815,4 +815,24 @@ class DropLocalizationsJa extends DropLocalizations {
     );
     return '送信中は、$_temp0で Ferret を開いたままにしてください。';
   }
+
+  @override
+  String get heldTitle => 'Ferret のロック中に届いたものを送信しますか？';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ロック中に $count 件の項目が Ferret に共有されました。',
+      one: 'ロック中に 1 件の項目が Ferret に共有されました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => '送信';
+
+  @override
+  String get heldDiscard => '破棄';
 }

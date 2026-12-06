@@ -67,6 +67,12 @@ class RemoteInputFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.mousePointer2;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async {
+    await feature.settings.clearHistory();
+    await feature.controlHost?.clearHistory();
+  }
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
     if (feature.screenSwitch case final screenSwitch?) {
       _screenNotices = ScreenNotices(

@@ -11,6 +11,7 @@
 		0E55733788F402592EEDC182 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E4521553C460B716C51B61 /* WidgetSnapshot.swift */; };
 		12BADA54958D15AF5B650713 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6DF3B898ED648B1F56E9D39D /* Localizable.xcstrings */; };
 		138C56CF12BBC6D97C501E77 /* BackgroundUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */; };
+		7782DA17802ACE1FDC84D9C1 /* PrivacyCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC3E98682BD7E28447FBEDA /* PrivacyCover.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		248F74E51A6527903A3C5FDB /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 97A4F2BE14A9CB807ACB2791 /* Foundation.framework */; };
 		2920853A9521772F0709326E /* SharePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849BEF80CB9565D5338C5E24 /* SharePickerView.swift */; };
@@ -139,6 +140,7 @@
 		97D93A5D4F4D7FEEFF37989D /* Share.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Share.xcconfig; sourceTree = "<group>"; };
 		A1F0E0C1D2B3A4F5E6D7C802 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA09BB0083663D34D33F4CCB /* IntentLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IntentLog.swift; sourceTree = "<group>"; };
+		7EC3E98682BD7E28447FBEDA /* PrivacyCover.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrivacyCover.swift; sourceTree = "<group>"; };
 		AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundUploader.swift; sourceTree = "<group>"; };
 		AFCD2696B058525CEC24AB6B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B7C1A0E2F3D4C5B6A7980102 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -285,6 +287,7 @@
 				AA09BB0083663D34D33F4CCB /* IntentLog.swift */,
 				61E61BAA1C3CCF0D1C0CC30C /* WidgetActions.swift */,
 				AB1C9DD1EF9F1DCD479C3B36 /* BackgroundUploader.swift */,
+				7EC3E98682BD7E28447FBEDA /* PrivacyCover.swift */,
 				5124C4EAF746BFC2BC543336 /* UploadStaging.swift */,
 				5A7C33411E6B845A8D5E074E /* LastPhoto.swift */,
 			);
@@ -558,6 +561,7 @@
 				0E55733788F402592EEDC182 /* WidgetSnapshot.swift in Sources */,
 				0AB164153477135D93152C90 /* WidgetIntents.swift in Sources */,
 				138C56CF12BBC6D97C501E77 /* BackgroundUploader.swift in Sources */,
+				7782DA17802ACE1FDC84D9C1 /* PrivacyCover.swift in Sources */,
 				B6C7F12A4234382EA1B6BED5 /* TransferActivityAttributes.swift in Sources */,
 				F932E50CF7C63E75298A6A1B /* UploadStaging.swift in Sources */,
 				6A04552AE184D34C9F8E5E37 /* LastPhoto.swift in Sources */,

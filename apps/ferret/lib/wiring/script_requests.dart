@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret/wiring/android_widgets.dart';
 import 'package:ferret/wiring/cli_control.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,10 @@ import 'package:scripting/scripting.dart';
 /// commands as `ferret-cli`. Tasker can't show an answer, so a request
 /// that didn't work says why in a notice; Shortcuts shows the answer
 /// itself.
+///
+/// While Ferret is locked behind its PIN, only
+/// [CliControl.phoneCommandsWhileLocked] run; everything else answers
+/// `locked`.
 class ScriptRequests {
   ScriptRequests(
     this._engine,
@@ -52,6 +57,7 @@ class ScriptRequests {
   /// `ferret-cli` instead.
   static ScriptRequests? attach(
     FerretEngine engine, {
+    required AppLockStatus? lock,
     bool headless = false,
     Duration bootTime = Duration.zero,
   }) {
@@ -61,7 +67,7 @@ class ScriptRequests {
 
     final requests = ScriptRequests(
       engine,
-      CliControl.forEngine(engine),
+      controlFor(engine, lock: lock),
       headless: headless,
       bootTime: bootTime,
     );
@@ -75,6 +81,16 @@ class ScriptRequests {
 
     return requests;
   }
+
+  /// The commands a phone's scripts run, held by [lock] like the app.
+  static CliControl controlFor(
+    FerretEngine engine, {
+    required AppLockStatus? lock,
+  }) => CliControl.forEngine(
+    engine,
+    isLocked: () => lock?.isLocked ?? false,
+    allowedWhileLocked: CliControl.phoneCommandsWhileLocked,
+  );
 
   /// Runs [request] and answers like `ferret-cli --json` would. While
   /// Ferret is paused it answers `paused` at once: nothing would connect.

@@ -27,7 +27,13 @@ class ClipboardFeatureUi extends FeatureUi {
     this.recentClipsKeys,
     FerretSystem? system,
   }) : feature = feature ?? ClipboardFeature(),
-       _givenSystem = system;
+       _givenSystem = system {
+    // The engine takes clips before the app starts this feature: until
+    // then, nobody has said Ferret is unlocked.
+    this.feature.holdsReceived = _untilStarted;
+  }
+
+  static bool _untilStarted() => true;
 
   /// The keys that open Recent clips from any app, such as "⌃⌥V", or null
   /// when there are none here. The app knows them; this module doesn't.
@@ -60,7 +66,12 @@ class ClipboardFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.clipboard;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) async =>
+      feature.clearHistory();
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
+    _holdWhileLocked(context);
     if (_system.isAndroid) {
       viewModel.canAddTile = await _system.canRequestAddTile();
     }
@@ -77,6 +88,29 @@ class ClipboardFeatureUi extends FeatureUi {
           (action) => unawaited(_sendFromSystem(context, action.data['text'])),
         );
   }
+
+  /// Clips from other devices wait off the clipboard while Ferret is
+  /// locked, and the newest goes on it once the owner unlocks.
+  void _holdWhileLocked(FeatureContext context) {
+    final lock = context.appLock;
+    if (lock == null) {
+      feature.holdsReceived = _never;
+      unawaited(feature.releaseHeld());
+      return;
+    }
+
+    void releaseWhenUnlocked() {
+      if (!lock.isLocked) {
+        unawaited(feature.releaseHeld());
+      }
+    }
+
+    feature.holdsReceived = () => lock.isLocked;
+    lock.addListener(releaseWhenUnlocked);
+    releaseWhenUnlocked();
+  }
+
+  static bool _never() => false;
 
   @override
   Listenable get uiChanges => viewModel;
@@ -238,7 +272,16 @@ class ClipboardFeatureUi extends FeatureUi {
 
   /// The tile has no screen to show a result on, so the outcome goes to a
   /// quiet notice instead.
+  /// A computer's tray or shortcut sends nothing while Ferret is locked
+  /// behind its PIN, and shows the lock screen instead. A phone's Quick
+  /// Settings tile still sends: it only hands this phone's own clipboard
+  /// to the owner's computer, and the phone has its own screen lock.
   Future<void> _sendFromSystem(FeatureContext context, String? text) async {
+    if (context.isLocked && !_system.isAndroid) {
+      await context.reveal();
+      return;
+    }
+
     final result = switch (text) {
       final String text when text.isNotEmpty => await feature.sendText(text),
       _ => await feature.sendClipboard(),

@@ -17,6 +17,18 @@ class _FakeEngine implements FerretEngine {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Lock extends ChangeNotifier implements AppLockStatus {
+  bool _locked = false;
+
+  @override
+  bool get isLocked => _locked;
+
+  void setLocked({required bool locked}) {
+    _locked = locked;
+    notifyListeners();
+  }
+}
+
 class _QuietNotifier implements LocalNotifier {
   @override
   Future<void> show(LocalNotice notice) async {}
@@ -72,6 +84,41 @@ void main() {
     await tester.pump();
     expect(ui.hasHomeCard(context), isFalse);
 
+    await tester.runAsync(ui.dispose);
+    await tester.runAsync(ui.feature.stop);
+  });
+
+  testWidgets('the ringing notice names no device while Ferret is locked', (
+    tester,
+  ) async {
+    final host = await tester.runAsync(FakeHost.create);
+    if (host == null) {
+      fail('The host should start');
+    }
+
+    final pixel = FakeSession('pixel', name: 'Pixel');
+    host.sessions = [pixel];
+    final platform = FakeFindPlatform();
+    final ui = FindFeatureUi(feature: FindFeature(platform: () => platform));
+    await ui.feature.start(host);
+    final lock = _Lock()..setLocked(locked: true);
+    final context = FeatureContext(
+      engine: _FakeEngine(),
+      navigatorKey: GlobalKey<NavigatorState>(),
+      notifier: _QuietNotifier(),
+    )..appLock = lock;
+    await ui.onAppStarted(context);
+
+    await ui.feature.onEnvelope(pixel, envelopeOf(RingRequest()));
+    await tester.pump();
+    final whileLocked = platform.playing?.body;
+    lock.setLocked(locked: false);
+    await tester.pump();
+
+    expect(whileLocked, isNot(contains('Pixel')));
+    expect(platform.playing?.body, contains('Pixel'));
+
+    await ui.feature.foundIt();
     await tester.runAsync(ui.dispose);
     await tester.runAsync(ui.feature.stop);
   });

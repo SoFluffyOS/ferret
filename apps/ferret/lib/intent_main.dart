@@ -2,6 +2,7 @@ import 'package:actions/actions.dart';
 import 'package:clipboard/clipboard.dart';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret/wiring/wiring.dart';
 import 'package:find/find.dart';
 import 'package:handoff/handoff.dart';
@@ -17,17 +18,26 @@ import 'package:wake/wake.dart';
 Future<void> intentMain() async {
   final boot = Stopwatch()..start();
   final FerretEngine engine;
+  AppLockStatus? lock;
+  final clipboard = ClipboardFeatureUi().feature;
+  final handoff = HandoffFeatureUi().feature;
   try {
     engine = await startHeadless(
       features: [
         ActionsFeatureUi().feature,
-        ClipboardFeatureUi().feature,
+        clipboard,
         FindFeatureUi().feature,
-        HandoffFeatureUi().feature,
+        handoff,
         MediaFeatureUi().feature,
         WakeFeatureUi().feature,
       ],
       appVersion: ferretVersion,
+      // No app starts the features here, so they hear the lock from this.
+      onLock: (headlessLock) {
+        lock = headlessLock;
+        clipboard.holdsReceived = () => headlessLock.isLocked;
+        handoff.holdsOpens = () => headlessLock.isLocked;
+      },
     );
   } on FerretPaused {
     await HeadlessIntents.reportFailed('paused');
@@ -38,5 +48,10 @@ Future<void> intentMain() async {
     return;
   }
 
-  ScriptRequests.attach(engine, headless: true, bootTime: boot.elapsed);
+  ScriptRequests.attach(
+    engine,
+    lock: lock,
+    headless: true,
+    bootTime: boot.elapsed,
+  );
 }

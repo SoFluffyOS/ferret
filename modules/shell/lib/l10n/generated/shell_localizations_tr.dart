@@ -2616,4 +2616,405 @@ class ShellLocalizationsTr extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Cihazlarınla son olanlar, onların altında. Kapalıyken yalnızca şu an süren şeyler görünür, örneğin bir aktarım.';
+
+  @override
+  String get lockTitle => 'Ferret kilitli';
+
+  @override
+  String get lockBody => 'Ferret PIN’ini gir.';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Kilidi açmak için Ferret’i menü çubuğundan aç.',
+        'other': 'Kilidi açmak için Ferret’i bildirim alanından aç.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'PIN';
+
+  @override
+  String get lockKeypadDelete => 'Sil';
+
+  @override
+  String get lockUnlock => 'Kilidi aç';
+
+  @override
+  String get lockUnlocking => 'Kilit açılıyor…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Yanlış PIN. Beklemeden önce $count deneme hakkın kaldı.',
+      one: 'Yanlış PIN. Beklemeden önce 1 deneme hakkın kaldı.',
+      zero: 'Yanlış PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Çok fazla deneme. $time sonra tekrar dene.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Çok fazla deneme. $seconds saniye sonra tekrar dene.',
+      one: 'Çok fazla deneme. 1 saniye sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Çok fazla deneme. $minutes dakika sonra tekrar dene.',
+      one: 'Çok fazla deneme. 1 dakika sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => 'Şimdi kilitle';
+
+  @override
+  String get menuUnlock => 'Ferret’in kilidini aç';
+
+  @override
+  String get lockedNoticeTitle => 'Yeni bir şey var';
+
+  @override
+  String get lockedNoticeBody => 'Görmek için Ferret’in kilidini aç.';
+
+  @override
+  String get appLockSection => 'Gizlilik';
+
+  @override
+  String get appLockTitle => 'Ferret’i PIN ile kilitle';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'telefonunu eline alan',
+        'iOS': 'cihazını eline alan',
+        'other': 'masana oturan',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': ' Yalnızca telefonun kendi panosu yine gönderilebilir.',
+        'iOS': ' Yalnızca cihazın kendi panosu yine gönderilebilir.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'telefonunun ekran kilidinden',
+        'iOS': 'parolandan',
+        'macOS': 'Mac parolandan',
+        'windows': 'Windows oturum açma bilgilerinden',
+        'other': 'bilgisayar parolandan',
+      },
+    );
+    return 'Ferret açılırken ve her kilitlendiğinde kendi PIN’ini sorar; böylece $_temp0 biri hiçbir şey okuyamaz ya da gönderemez.$_temp1 Bu PIN, $_temp2 ayrıdır.';
+  }
+
+  @override
+  String get appLockChange => 'PIN’i değiştir';
+
+  @override
+  String get appLockPinSaved => 'PIN kaydedildi';
+
+  @override
+  String get appLockPinChanged => 'PIN değiştirildi';
+
+  @override
+  String get appLockHidden => 'Gizliyken kilitle';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Ferret kilitlenmeden önce ne kadar gizli kalabilir';
+
+  @override
+  String get appLockNever => 'Hiçbir zaman';
+
+  @override
+  String get appLockRightAway => 'Hemen';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes dakika',
+      one: '1 dakika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'PIN seç';
+
+  @override
+  String get pinChooseBody => '4 ila 6 rakam, yalnızca Ferret için.';
+
+  @override
+  String get pinAgainTitle => 'PIN’i tekrar gir';
+
+  @override
+  String get pinMismatch => 'PIN’ler eşleşmedi. Yeniden bir PIN seç.';
+
+  @override
+  String get pinFormat => '4 ila 6 rakam kullan.';
+
+  @override
+  String get pinCurrentTitle => 'Geçerli PIN’ini gir';
+
+  @override
+  String get pinNewTitle => 'Yeni bir PIN seç';
+
+  @override
+  String get pinOffTitle => 'Kilidi kapatmak için PIN’ini gir';
+
+  @override
+  String get pinNext => 'İleri';
+
+  @override
+  String get pinSave => 'Kaydet';
+
+  @override
+  String get pinSaveFailed => 'PIN kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get lockForgot => 'PIN’ini mi unuttun?';
+
+  @override
+  String get lockBroken =>
+      'Ferret’in PIN’i okunamıyor. Baştan başlamak için “PIN’ini mi unuttun?” seçeneğini kullan.';
+
+  @override
+  String get lockStoreUnavailable => 'Ferret şu an PIN’ini okuyamıyor.';
+
+  @override
+  String get lockTryAgain => 'Tekrar dene';
+
+  @override
+  String get lockStoreError => 'PIN kontrol edilemedi. Tekrar dene.';
+
+  @override
+  String get forgotStartOverFailed => 'Baştan başlanamadı. Tekrar dene.';
+
+  @override
+  String get forgotTitle =>
+      'Tüm cihazların eşleştirmesini kaldır ve baştan başla';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'bu telefondaki',
+        'iOS': 'bu cihazdaki',
+        'macOS': 'bu Mac’teki',
+        'windows': 'bu bilgisayardaki',
+        'other': 'bu bilgisayardaki',
+      },
+    );
+    return 'Yakında telefon veya tablet yok mu? Baştan başla. Ferret tüm cihazların eşleştirmesini kaldırır ve $_temp0 mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı temizler. Adı ve ayarları kalır. Ardından cihazlarını yeniden eşleştir.';
+  }
+
+  @override
+  String get forgotAction => 'Baştan başla';
+
+  @override
+  String get forgotStarting => 'Baştan başlanıyor…';
+
+  @override
+  String get forgotConfirmTitle =>
+      'Tüm cihazların eşleştirmesi kaldırılsın mı?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Tüm cihazların eşleştirmesini kaldırır ve buradaki mesajları, bildirimleri, pano geçmişini, Etkinlik listesini ve rafı siler. Bu işlem geri alınamaz.';
+
+  @override
+  String get forgotPageTitle => 'PIN’ini mi unuttun?';
+
+  @override
+  String get resetApproveBody =>
+      'Telefonunda veya tabletinde onayladığında buradaki PIN kaldırılır. Cihazların ve Ferret’in sakladığı her şey olduğu gibi kalır.';
+
+  @override
+  String get forgotNoApprover =>
+      'Onaylamak için Ferret’i eşleştirilmiş bir telefonda veya tablette aç.';
+
+  @override
+  String resetApproveOn(String device) {
+    return '$device üzerinde onayla';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return '$device cihazına bak ve Onayla’ya dokun.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return '$time sonra sona erer';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device reddetti.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device zamanında yanıt vermedi.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device bağlı değil.';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return '$time sonra tekrar dene.';
+  }
+
+  @override
+  String get resetChooseBody =>
+      'Ferret’in kilidi açıldı. Yeni bir PIN seç ya da kilidi kapalı bırakmak için iptal et.';
+
+  @override
+  String get resetLockOff =>
+      'PIN’in sıfırlandığından beri kilit kapalı. Ayarlar’dan yeniden aç.';
+
+  @override
+  String resetAskTitle(String device) {
+    return '$device üzerindeki Ferret PIN’i sıfırlansın mı?';
+  }
+
+  @override
+  String get resetAskBody =>
+      'Oradaki biri Ferret PIN’ini unuttuğunu söylüyor. Yalnızca sensen onayla.';
+
+  @override
+  String get resetApprove => 'Onayla';
+
+  @override
+  String get resetDecline => 'Reddet';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device, Ferret PIN’ini sıfırlamak istiyor';
+  }
+
+  @override
+  String get resetNoticeBody => 'Yanıtlamak için Ferret’i aç.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return '$device üzerinde Ferret’in kilidi açıldı';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'Yüz veya parmak izi',
+      },
+    );
+    return '$_temp0 ile kilidi aç';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'PIN’in de her zaman çalışır. Ferret başladıktan sonra önce bir kez PIN’ini ister.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'Yüz veya parmak izi',
+      },
+    );
+    return '$_temp0 kullan';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'yüz veya parmak izi',
+      },
+    );
+    return 'PIN’ini bir kez gir, sonra $_temp0 yeniden çalışır.';
+  }
+
+  @override
+  String get biometricReason => 'Ferret’in kilidini aç';
+
+  @override
+  String resetAuthReason(String device) {
+    return '$device üzerinde Ferret kilidinin açılmasını onayla';
+  }
+
+  @override
+  String get resetPinTitle => 'Onaylamak için bu cihazın Ferret PIN’ini gir';
+
+  @override
+  String get resetCannotTitle => 'Önce bir kilit ayarla';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablette',
+        'other': 'telefonda',
+      },
+    );
+    return 'Onaylamak için bu $_temp0 bir Ferret PIN’i ya da kendi ekran kilidi olmalı; böylece yalnızca sen evet diyebilirsin.';
+  }
+
+  @override
+  String get resetCannotOk => 'Tamam';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device, Ferret PIN’ini sıfırlamak için çok sık istekte bulundu. İstekleri bir süre bekletilecek.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Windows Hello PIN’in de çalışır.';
 }

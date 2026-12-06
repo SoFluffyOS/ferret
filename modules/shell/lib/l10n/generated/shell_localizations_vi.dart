@@ -2602,4 +2602,401 @@ class ShellLocalizationsVi extends ShellLocalizations {
   @override
   String get settingsActivityShowBody =>
       'Những gì vừa xảy ra với các thiết bị của bạn, ngay bên dưới chúng. Khi tắt, chỉ hiện những gì đang diễn ra, như một lượt gửi.';
+
+  @override
+  String get lockTitle => 'Ferret đang khóa';
+
+  @override
+  String get lockBody => 'Nhập mã PIN Ferret của bạn.';
+
+  @override
+  String lockCompactHint(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Mở Ferret từ thanh menu để mở khóa.',
+        'other': 'Mở Ferret từ khay hệ thống để mở khóa.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockPinLabel => 'Mã PIN';
+
+  @override
+  String get lockKeypadDelete => 'Xóa';
+
+  @override
+  String get lockUnlock => 'Mở khóa';
+
+  @override
+  String get lockUnlocking => 'Đang mở khóa…';
+
+  @override
+  String lockWrongPin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sai mã PIN. Còn $count lần thử trước khi phải chờ.',
+      one: 'Sai mã PIN. Còn 1 lần thử trước khi phải chờ.',
+      zero: 'Sai mã PIN.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWait(String time) {
+    return 'Thử quá nhiều lần. Hãy thử lại sau $time.';
+  }
+
+  @override
+  String lockWaitSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: 'Thử quá nhiều lần. Hãy thử lại sau $seconds giây.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lockWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Thử quá nhiều lần. Hãy thử lại sau $minutes phút.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lockNow => 'Khóa ngay';
+
+  @override
+  String get menuUnlock => 'Mở khóa Ferret';
+
+  @override
+  String get lockedNoticeTitle => 'Có nội dung mới';
+
+  @override
+  String get lockedNoticeBody => 'Mở khóa Ferret để xem.';
+
+  @override
+  String get appLockSection => 'Quyền riêng tư';
+
+  @override
+  String get appLockTitle => 'Khóa Ferret bằng mã PIN';
+
+  @override
+  String appLockBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'cầm điện thoại',
+        'iOS': 'cầm thiết bị',
+        'other': 'ngồi vào bàn',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': ' Chỉ bảng nhớ tạm của chính điện thoại là vẫn gửi được.',
+        'iOS': ' Chỉ bảng nhớ tạm của chính thiết bị là vẫn gửi được.',
+        'other': '',
+      },
+    );
+    String _temp2 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'khóa màn hình điện thoại',
+        'iOS': 'mật mã',
+        'macOS': 'mật khẩu máy Mac',
+        'windows': 'thông tin đăng nhập Windows',
+        'other': 'mật khẩu máy tính',
+      },
+    );
+    return 'Ferret hỏi mã PIN riêng khi khởi động và mỗi khi khóa, để người $_temp0 của bạn không thể đọc hay gửi gì.$_temp1 Mã này tách biệt với $_temp2 của bạn.';
+  }
+
+  @override
+  String get appLockChange => 'Đổi mã PIN';
+
+  @override
+  String get appLockPinSaved => 'Đã lưu mã PIN';
+
+  @override
+  String get appLockPinChanged => 'Đã đổi mã PIN';
+
+  @override
+  String get appLockHidden => 'Khóa khi bị ẩn';
+
+  @override
+  String get appLockHiddenTooltip =>
+      'Ferret có thể bị ẩn bao lâu trước khi khóa';
+
+  @override
+  String get appLockNever => 'Không bao giờ';
+
+  @override
+  String get appLockRightAway => 'Ngay lập tức';
+
+  @override
+  String appLockMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes phút',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinChooseTitle => 'Chọn mã PIN';
+
+  @override
+  String get pinChooseBody => 'Từ 4 đến 6 chữ số, chỉ dùng cho Ferret.';
+
+  @override
+  String get pinAgainTitle => 'Nhập lại mã PIN';
+
+  @override
+  String get pinMismatch => 'Hai mã PIN không khớp. Hãy chọn lại.';
+
+  @override
+  String get pinFormat => 'Dùng từ 4 đến 6 chữ số.';
+
+  @override
+  String get pinCurrentTitle => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get pinNewTitle => 'Chọn mã PIN mới';
+
+  @override
+  String get pinOffTitle => 'Nhập mã PIN để tắt khóa';
+
+  @override
+  String get pinNext => 'Tiếp';
+
+  @override
+  String get pinSave => 'Lưu';
+
+  @override
+  String get pinSaveFailed => 'Không lưu được mã PIN. Hãy thử lại.';
+
+  @override
+  String get lockForgot => 'Quên mã PIN?';
+
+  @override
+  String get lockBroken =>
+      'Không đọc được mã PIN của Ferret. Hãy dùng “Quên mã PIN?” để bắt đầu lại.';
+
+  @override
+  String get lockStoreUnavailable =>
+      'Ferret hiện không đọc được mã PIN của bạn.';
+
+  @override
+  String get lockTryAgain => 'Thử lại';
+
+  @override
+  String get lockStoreError => 'Không kiểm tra được mã PIN. Hãy thử lại.';
+
+  @override
+  String get forgotStartOverFailed => 'Không bắt đầu lại được. Hãy thử lại.';
+
+  @override
+  String get forgotTitle => 'Quên mọi thiết bị và bắt đầu lại';
+
+  @override
+  String forgotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'android': 'điện thoại này',
+        'iOS': 'thiết bị này',
+        'macOS': 'máy Mac này',
+        'windows': 'PC này',
+        'other': 'máy tính này',
+      },
+    );
+    return 'Không có điện thoại hay máy tính bảng ở gần? Hãy bắt đầu lại. Ferret quên mọi thiết bị đã ghép đôi và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm trên $_temp0. Tên và cài đặt vẫn giữ nguyên. Sau đó, hãy ghép đôi lại các thiết bị của bạn.';
+  }
+
+  @override
+  String get forgotAction => 'Bắt đầu lại';
+
+  @override
+  String get forgotStarting => 'Đang bắt đầu lại…';
+
+  @override
+  String get forgotConfirmTitle => 'Quên mọi thiết bị?';
+
+  @override
+  String get forgotConfirmBody =>
+      'Hủy ghép đôi mọi thiết bị và xóa tin nhắn, thông báo, lịch sử bảng nhớ tạm, Hoạt động và kệ tạm ở đây. Không thể hoàn tác.';
+
+  @override
+  String get forgotPageTitle => 'Bạn quên mã PIN?';
+
+  @override
+  String get resetApproveBody =>
+      'Hãy đồng ý trên điện thoại hoặc máy tính bảng của bạn, mã PIN ở đây sẽ được gỡ bỏ. Các thiết bị và mọi thứ Ferret đã lưu vẫn còn nguyên.';
+
+  @override
+  String get forgotNoApprover =>
+      'Hãy mở Ferret trên điện thoại hoặc máy tính bảng đã ghép đôi để đồng ý từ đó.';
+
+  @override
+  String resetApproveOn(String device) {
+    return 'Đồng ý trên $device';
+  }
+
+  @override
+  String resetWaiting(String device) {
+    return 'Hãy kiểm tra $device và nhấn Đồng ý.';
+  }
+
+  @override
+  String resetExpiresIn(String time) {
+    return 'Hết hạn sau $time';
+  }
+
+  @override
+  String resetDeclined(String device) {
+    return '$device đã từ chối.';
+  }
+
+  @override
+  String resetExpired(String device) {
+    return '$device không phản hồi kịp.';
+  }
+
+  @override
+  String resetUnreachable(String device) {
+    return '$device chưa kết nối.';
+  }
+
+  @override
+  String resetCoolingDown(String time) {
+    return 'Hãy thử lại sau $time.';
+  }
+
+  @override
+  String get resetChooseBody =>
+      'Ferret đã mở khóa. Hãy chọn mã PIN mới, hoặc hủy để không bật khóa.';
+
+  @override
+  String get resetLockOff =>
+      'Khóa đã tắt kể từ khi mã PIN được đặt lại. Hãy bật lại trong Cài đặt.';
+
+  @override
+  String resetAskTitle(String device) {
+    return 'Đặt lại mã PIN Ferret trên $device?';
+  }
+
+  @override
+  String get resetAskBody =>
+      'Có người ở đó cho biết đã quên mã PIN Ferret. Chỉ đồng ý nếu đó là bạn.';
+
+  @override
+  String get resetApprove => 'Đồng ý';
+
+  @override
+  String get resetDecline => 'Từ chối';
+
+  @override
+  String resetNoticeTitle(String device) {
+    return '$device yêu cầu đặt lại mã PIN Ferret';
+  }
+
+  @override
+  String get resetNoticeBody => 'Mở Ferret để trả lời.';
+
+  @override
+  String resetDoneNotice(String device) {
+    return 'Đã mở khóa Ferret trên $device';
+  }
+
+  @override
+  String appLockBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'khuôn mặt hoặc vân tay',
+      },
+    );
+    return 'Mở khóa bằng $_temp0';
+  }
+
+  @override
+  String get appLockBiometricsBody =>
+      'Mã PIN của bạn cũng luôn dùng được. Sau khi Ferret khởi động, ứng dụng sẽ hỏi mã PIN một lần trước.';
+
+  @override
+  String lockUseBiometrics(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'khuôn mặt hoặc vân tay',
+      },
+    );
+    return 'Dùng $_temp0';
+  }
+
+  @override
+  String lockBiometricsAfterStart(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'touchId': 'Touch ID',
+        'faceId': 'Face ID',
+        'hello': 'Windows Hello',
+        'other': 'khuôn mặt hoặc vân tay',
+      },
+    );
+    return 'Nhập mã PIN một lần, rồi bạn có thể dùng lại $_temp0.';
+  }
+
+  @override
+  String get biometricReason => 'Mở khóa Ferret';
+
+  @override
+  String resetAuthReason(String device) {
+    return 'Đồng ý mở khóa Ferret trên $device';
+  }
+
+  @override
+  String get resetPinTitle => 'Nhập mã PIN Ferret của thiết bị này để đồng ý';
+
+  @override
+  String get resetCannotTitle => 'Hãy đặt khóa trước';
+
+  @override
+  String resetCannotBody(String here) {
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng',
+        'other': 'điện thoại',
+      },
+    );
+    return 'Để đồng ý, $_temp0 này cần có mã PIN Ferret hoặc khóa màn hình riêng, để chỉ bạn mới có thể đồng ý.';
+  }
+
+  @override
+  String get resetCannotOk => 'OK';
+
+  @override
+  String resetTooOften(String device) {
+    return '$device đã yêu cầu đặt lại mã PIN Ferret quá nhiều lần. Các yêu cầu từ thiết bị đó sẽ phải chờ một lúc.';
+  }
+
+  @override
+  String get appLockHelloPin => 'Mã PIN Windows Hello của bạn cũng dùng được.';
 }

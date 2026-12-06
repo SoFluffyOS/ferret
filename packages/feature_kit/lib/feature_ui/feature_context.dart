@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_ui/drag_out.dart';
 import 'package:feature_kit/feature_ui/drop_receiver.dart';
@@ -35,6 +37,46 @@ class FeatureContext {
   /// in front, or the person hid that device's previews here.
   bool showsPreviewsFrom(String deviceId) =>
       _showsPreviewsFrom?.call(deviceId) ?? true;
+
+  /// Ferret's PIN lock. Null until the shell set it, and in an app without
+  /// one, which never locks.
+  AppLockStatus? appLock;
+
+  /// Whether Ferret is locked behind its PIN: nothing someone at the screen
+  /// asks for may run, and nothing private may show.
+  bool get isLocked => appLock?.isLocked ?? false;
+
+  /// Returns once Ferret is unlocked, at once when it is. For something
+  /// that arrived while it was locked, such as files shared from another
+  /// app, and may go ahead once the owner is back. Ferret may lock again
+  /// before the caller resumes, so one that must not act while locked
+  /// checks [isLocked] after this too.
+  Future<void> whenUnlocked() async {
+    final lock = appLock;
+    if (lock == null) {
+      return;
+    }
+
+    while (lock.isLocked) {
+      await _nextUnlock(lock);
+    }
+  }
+
+  static Future<void> _nextUnlock(AppLockStatus lock) async {
+    final unlocked = Completer<void>();
+    void check() {
+      if (!lock.isLocked && !unlocked.isCompleted) {
+        unlocked.complete();
+      }
+    }
+
+    lock.addListener(check);
+    try {
+      await unlocked.future;
+    } finally {
+      lock.removeListener(check);
+    }
+  }
 
   /// Ends Ferret the way its own Quit does: features stop and connected
   /// devices get a goodbye. Null until the shell set it.

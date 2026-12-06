@@ -84,6 +84,10 @@ class ActionsHost {
   Timer? _countdownTimer;
   bool _disposed = false;
 
+  /// Advances when history is cleared: an action admitted before then
+  /// doesn't record how it ended.
+  int _generation = 0;
+
   /// Fires when anything the UI shows may have changed.
   Stream<void> get changes => _changes.stream;
 
@@ -323,6 +327,7 @@ class ActionsHost {
   }
 
   Future<void> clearHistory() async {
+    _generation++;
     _recent.clear();
     await _settings.clearHistory();
     _emit();
@@ -341,25 +346,32 @@ class ActionsHost {
       }
     }
 
+    final generation = _generation;
     final deviceName = _host.displayNameOf(deviceId);
     if (needsAnswer) {
       final refusal = await _ask(deviceId, deviceName, action);
       if (refusal != null) {
-        return _finish(deviceId, deviceName, action, refusal);
+        return _finish(deviceId, deviceName, action, refusal, generation);
       }
     }
 
     if (action.countsDown && !await _countDown(deviceId, deviceName, action)) {
-      return _finish(deviceId, deviceName, action, .RUN_RESULT_CANCELLED);
+      return _finish(
+        deviceId,
+        deviceName,
+        action,
+        .RUN_RESULT_CANCELLED,
+        generation,
+      );
     }
 
     if (action.leavesReach) {
-      unawaited(_leave(deviceId, deviceName, action));
+      unawaited(_leave(deviceId, deviceName, action, generation));
       return RunActionReply(result: .RUN_RESULT_DONE);
     }
 
     if (action.kind == .ACTION_KIND_CUSTOM) {
-      return _runCustom(deviceId, deviceName, action);
+      return _runCustom(deviceId, deviceName, action, generation);
     }
 
     final isLock = action.kind == .ACTION_KIND_LOCK;
@@ -386,6 +398,7 @@ class ActionsHost {
         true => .RUN_RESULT_DONE,
         false => .RUN_RESULT_FAILED,
       },
+      generation,
       // A line for every volume step would bury everything else.
       record: !worked || !action.isSound,
     );
@@ -477,6 +490,7 @@ class ActionsHost {
     String deviceId,
     String deviceName,
     OfferedAction action,
+    int generation,
   ) async {
     await Future<void>.delayed(leaveDelay);
     if (_disposed) {
@@ -487,7 +501,7 @@ class ActionsHost {
     await _finish(deviceId, deviceName, action, switch (worked) {
       true => .RUN_RESULT_DONE,
       false => .RUN_RESULT_FAILED,
-    });
+    }, generation);
   }
 
   Future<bool> _runBuiltIn(OfferedAction action) async {
@@ -524,6 +538,7 @@ class ActionsHost {
     String deviceId,
     String deviceName,
     OfferedAction action,
+    int generation,
   ) async {
     final command = CommandLine.resolve(CommandLine.split(action.commandLine));
     final outcome = await _runner.run(command, timeout: commandTimeout);
@@ -538,6 +553,7 @@ class ActionsHost {
       deviceName,
       action,
       result,
+      generation,
       exitCode: outcome.exitCode,
       output: outcome.lastLine,
     );
@@ -547,12 +563,13 @@ class ActionsHost {
     String deviceId,
     String deviceName,
     OfferedAction action,
-    RunResult result, {
+    RunResult result,
+    int generation, {
     int? exitCode,
     String output = '',
     bool record = true,
   }) async {
-    if (record && !_disposed) {
+    if (record && !_disposed && generation == _generation) {
       final entry = ActionRecord(
         deviceId: deviceId,
         deviceName: deviceName,

@@ -15,10 +15,14 @@ import 'package:transport/transport.dart';
 /// either: whoever answers the request dials the paired device it needs at
 /// its last address, which is faster than waiting for mDNS.
 ///
+/// [onLock] hears whether Ferret's PIN is on. There is no screen here to
+/// type it, so with a PIN Ferret counts as locked for the whole run.
+///
 /// Throws [FerretPaused] while the person paused Ferret.
 Future<FerretEngine> startHeadless({
   required List<Feature> features,
   String appVersion = '',
+  void Function(AppLockStatus lock)? onLock,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   installReleaseLogging();
@@ -32,6 +36,7 @@ Future<FerretEngine> startHeadless({
 
   final machineId = MachineId.ofThisComputer();
   final secrets = await createSecretStore(paths);
+  onLock?.call(_HeadlessLock(isLocked: await _pinIsOn(settings, secrets)));
   final device = await describeThisDevice(
     name: settings.get<String>(SharedComputer.nameKey),
     appVersion: appVersion,
@@ -60,6 +65,46 @@ class FerretPaused implements Exception {
 
   @override
   String toString() => 'Ferret is paused';
+}
+
+/// Whether anything says there is a PIN: a mark, or the PIN's record
+/// itself, as a setup that stopped before its marks leaves it. An item
+/// that can't be read counts as a PIN.
+Future<bool> _pinIsOn(SettingsStore settings, SecretStore secrets) async {
+  if (settings.get<bool>(AppLock.onKey) ?? false) {
+    return true;
+  }
+
+  final lockSecrets = lockSecretStore(secrets);
+  final items = [
+    (store: secrets, key: AppLock.onKey),
+    (store: lockSecrets, key: AppLock.pinKey),
+    (store: lockSecrets, key: AppLock.onKey),
+  ];
+  for (final (:store, :key) in items) {
+    try {
+      if (await store.read(key) != null) {
+        return true;
+      }
+    } on Object {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+class _HeadlessLock implements AppLockStatus {
+  const _HeadlessLock({required this.isLocked});
+
+  @override
+  final bool isLocked;
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 class _NoDiscovery implements Discovery {

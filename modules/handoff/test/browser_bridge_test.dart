@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,26 @@ void main() {
 
     return (channel: channel, token: token);
   }
+
+  test('a lock notice pushes only when locked changed', () async {
+    final setup = await paired();
+    var locked = false;
+    bridge.isLocked = () => locked;
+    final before = setup.channel.ofType('devices').length;
+
+    bridge.lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before));
+
+    locked = true;
+    bridge
+      ..lockChanged()
+      ..lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before + 1));
+
+    locked = false;
+    bridge.lockChanged();
+    expect(setup.channel.ofType('devices'), hasLength(before + 2));
+  });
 
   group('pairing', () {
     test('the user allows a browser after comparing the code', () async {
@@ -532,6 +553,24 @@ void main() {
       expect(fallback.opened.single.id, 'a');
     });
 
+    test(
+      'a lock while the browser answers keeps the system from opening it',
+      () async {
+        final browser = _SlowBrowser();
+        final fallback = FakeOpener();
+        var locked = false;
+        final opener = BrowserFirstOpener(browser: browser, fallback: fallback)
+          ..holds = () => locked;
+
+        final opening = opener.open(webActivity('a'));
+        locked = true;
+        browser.answer.complete(false);
+
+        expect(await opening, OpenResult.deferred);
+        expect(fallback.opened, isEmpty);
+      },
+    );
+
     test('text and places never go to the browser', () async {
       final setup = await paired();
       setup.channel.say({
@@ -597,4 +636,11 @@ void main() {
       expect(failing.state.status, BrowserBridgeStatus.failed);
     });
   });
+}
+
+class _SlowBrowser implements BrowserTabOpener {
+  final Completer<bool> answer = Completer();
+
+  @override
+  Future<bool> openInBrowser(Activity activity) => answer.future;
 }

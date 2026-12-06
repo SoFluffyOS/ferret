@@ -54,6 +54,7 @@ abstract final class AppAnswer {
       'no_clip' => ExitCodes.noInput,
       'unknown_device' || 'ambiguous_device' => ExitCodes.noDevice,
       'nothing_to_send' => ExitCodes.usage,
+      'locked' => ExitCodes.locked,
       _ => ExitCodes.failed,
     };
   }
@@ -61,6 +62,8 @@ abstract final class AppAnswer {
   static String problemOf(Map<String, Object?> answer) {
     final device = answer['device'];
     return switch ((answer['error'], answer['result'])) {
+      ('locked', _) when answer['ran'] == true => ExitCodes.lockedAfterMessage,
+      ('locked', _) => ExitCodes.lockedMessage,
       ('unknown_device', _) =>
         'No paired device has that name. "ferret-cli devices" lists them.',
       ('ambiguous_device', _) =>

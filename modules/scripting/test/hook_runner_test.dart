@@ -54,6 +54,28 @@ void main() {
     expect(lines.last, 'device.connected|Pixel 7');
   });
 
+  test(
+    'a hook gets the device id as its name while names are hidden',
+    () async {
+      final out = File('${hooks.path}/out.txt');
+      await writeHook(
+        'device.connected',
+        'echo "\$FERRET_DEVICE_NAME" > "${out.path}"',
+      );
+      final hidden = ScriptEvent(
+        type: ScriptEventType.deviceConnected,
+        at: DateTime.utc(2026, 11, 19),
+        deviceId: 'aaaa-1111',
+        deviceName: 'Pixel 7',
+        showsDeviceName: () => false,
+      );
+
+      await HookRunner(hooks.path).run(hidden);
+
+      expect(await out.readAsString(), 'aaaa-1111\n');
+    },
+  );
+
   test('a hook that runs too long is stopped', () async {
     await writeHook('device.connected', 'sleep 30');
 
@@ -112,4 +134,43 @@ void main() {
       ],
     );
   });
+
+  test(
+    'a run that waited its turn asks again before it gets private names',
+    () async {
+      final out = File('${hooks.path}/out.txt');
+      final gate = File('${hooks.path}/gate');
+      await writeHook(
+        'notification.received',
+        'cat >> "${out.path}"; '
+            'while [ ! -e "${gate.path}" ]; do sleep 0.01; done',
+      );
+      final runner = HookRunner(hooks.path);
+      var named = true;
+      ScriptEvent notice() => ScriptEvent(
+        type: ScriptEventType.notificationReceived,
+        at: DateTime.utc(2026, 11, 19),
+        deviceId: 'aaaa-1111',
+        deviceName: 'Pixel 7',
+        private: const {'title': 'Mom'},
+        mayName: () => named,
+      );
+
+      final first = runner.run(notice());
+      final queued = runner.run(notice());
+      while (!out.existsSync() || out.readAsStringSync().isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      named = false;
+      await gate.create();
+      await Future.wait([first, queued]);
+
+      final lines = await out.readAsLines();
+      final titles = [
+        for (final line in lines)
+          (jsonDecode(line) as Map<String, Object?>)['title'],
+      ];
+      expect(titles, ['Mom', null]);
+    },
+  );
 }

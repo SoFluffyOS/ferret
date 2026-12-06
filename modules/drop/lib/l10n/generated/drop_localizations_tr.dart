@@ -827,4 +827,24 @@ class DropLocalizationsTr extends DropLocalizations {
     );
     return 'Gönderirlerken Ferret’i $_temp0 açık tut.';
   }
+
+  @override
+  String get heldTitle => 'Ferret kilitliyken gelenler gönderilsin mi?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ferret kilitliyken onunla $count öğe paylaşıldı.',
+      one: 'Ferret kilitliyken onunla 1 öğe paylaşıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Gönder';
+
+  @override
+  String get heldDiscard => 'Sil';
 }

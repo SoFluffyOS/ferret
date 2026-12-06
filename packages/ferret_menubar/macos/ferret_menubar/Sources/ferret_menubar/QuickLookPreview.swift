@@ -24,6 +24,13 @@ final class QuickLookPreview: NSObject, QLPreviewPanelDataSource, QLPreviewPanel
         panel.makeKeyAndOrderFront(nil)
     }
 
+    /// Closes the panel when it is open.
+    func close() {
+        guard QLPreviewPanel.sharedPreviewPanelExists(), let panel = QLPreviewPanel.shared(), panel.isVisible else { return }
+
+        panel.orderOut(nil)
+    }
+
     func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int {
         urls.count
     }

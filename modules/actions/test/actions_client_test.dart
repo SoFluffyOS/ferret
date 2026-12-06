@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:actions/actions.dart';
 import 'package:ferret_actions/ferret_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:protobuf/protobuf.dart';
 import 'package:protocol/actions.dart';
 
 import 'helpers/fakes.dart';
@@ -107,6 +110,22 @@ void main() {
     final outgoing = await feature.run('mac', backup);
 
     expect(outgoing?.exitCode, 3);
+  });
+
+  test('clearing history forgets requests, answers on their way too', () async {
+    mac.answer = (_) => RunActionReply(result: .RUN_RESULT_DONE);
+    await feature.run('mac', mute);
+    final answer = Completer<GeneratedMessage>();
+    mac.answer = (_) => answer.future;
+    final pending = feature.run('mac', sleep);
+    await pumpEventQueue();
+    expect(feature.client?.outgoing, hasLength(2));
+
+    feature.client?.clearHistory();
+    answer.complete(RunActionReply(result: .RUN_RESULT_DONE));
+    await pending;
+
+    expect(feature.client?.outgoing, isEmpty);
   });
 
   test('the wait covers the question, the countdown and the command', () {

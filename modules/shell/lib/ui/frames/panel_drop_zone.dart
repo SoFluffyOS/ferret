@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shell/app/shell_scope.dart';
 import 'package:shell/models/models.dart';
 import 'package:shell/services/services.dart';
 
@@ -53,6 +54,11 @@ class _PanelDropZoneState extends State<PanelDropZone> {
 
   void _onDrag(PopoverDrag drag) {
     if (drag.viewId != _viewId) {
+      return;
+    }
+
+    if (ShellScope.read(context).featureContext.isLocked) {
+      _hover(null);
       return;
     }
 

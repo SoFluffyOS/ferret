@@ -28,6 +28,10 @@ class ActionsClient {
   final Map<String, OutgoingAction> _outgoing = {};
   final StreamController<void> _changes = .broadcast();
 
+  /// Advances when history is cleared, so an answer still on its way
+  /// can't bring back what was asked before.
+  int _generation = 0;
+
   Stream<void> get changes => _changes.stream;
 
   /// What [deviceId] offers right now, or empty.
@@ -62,6 +66,7 @@ class ActionsClient {
 
   /// Asks [deviceId] to run [action] and waits for how it went.
   Future<OutgoingAction> run(String deviceId, Action action) async {
+    final generation = _generation;
     final deviceName = _host.displayNameOf(deviceId);
     final asked = OutgoingAction(
       deviceId: deviceId,
@@ -84,10 +89,21 @@ class ActionsClient {
         false => null,
       },
     );
+    if (generation != _generation) {
+      return answered;
+    }
+
     _outgoing[answered.id] = answered;
     _emit();
 
     return answered;
+  }
+
+  /// Forgets what this device asked for, answers still on their way too.
+  void clearHistory() {
+    _generation++;
+    _outgoing.clear();
+    _emit();
   }
 
   void dismiss(String outgoingId) {

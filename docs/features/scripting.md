@@ -196,7 +196,7 @@ chmod +x ~/.sofluffy/ferret/hooks/device.connected
 Easy, right? Ferret runs it each time, with:
 
 - The event's JSON on stdin, exactly like `watch --json` prints it.
-- `FERRET_EVENT`, `FERRET_EVENT_VERSION`, `FERRET_DEVICE_ID` and `FERRET_DEVICE_NAME` in the environment.
+- `FERRET_EVENT`, `FERRET_EVENT_VERSION`, `FERRET_DEVICE_ID` and `FERRET_DEVICE_NAME` in the environment. While Ferret is locked, `FERRET_DEVICE_NAME` is the device id, like `device.name`.
 
 A hook in Python reads its event like this:
 

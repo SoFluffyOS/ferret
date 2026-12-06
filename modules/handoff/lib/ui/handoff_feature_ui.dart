@@ -34,18 +34,25 @@ class HandoffFeatureUi extends FeatureUi {
     final firstOpener = BrowserFirstOpener(
       fallback: opener ?? PlatformActivityOpener(handoff: platform),
     );
-    final feature = HandoffFeature(opener: firstOpener);
+    // The engine takes requests before the app starts this feature: until
+    // then, nobody has said Ferret is unlocked.
+    final feature = HandoffFeature(opener: firstOpener)
+      ..holdsOpens = _untilStarted;
     final browser = BrowserBridge(
       feature: feature,
       isSupported: browserBridge ?? _isDesktop(),
       server: browserServer,
       recentPublishes: recent,
     );
-    firstOpener.browser = browser;
+    firstOpener
+      ..browser = browser
+      ..holds = () => feature.holdsOpens();
     return HandoffFeatureUi._(platform, feature, browser, recent);
   }
 
   HandoffFeatureUi._(this._handoff, this.feature, this.browser, this._recent);
+
+  static bool _untilStarted() => true;
 
   @override
   final HandoffFeature feature;
@@ -59,6 +66,7 @@ class HandoffFeatureUi extends FeatureUi {
   );
   HandoffViewModel? _viewModel;
   AppLifecycleListener? _lifecycle;
+  Listenable? _appLock;
 
   @override
   String get featureId => HandoffFeature.featureId;
@@ -79,9 +87,16 @@ class HandoffFeatureUi extends FeatureUi {
   IconData get icon => LucideIcons.monitorSmartphone;
 
   @override
+  Future<void> forgetPrivateHistory(FeatureContext context) =>
+      feature.forgetAll();
+
+  @override
   Future<void> onAppStarted(FeatureContext context) async {
     final viewModel = viewModelFor(context);
     context.linkOpener = viewModel.bridge;
+    browser.isLocked = () => context.isLocked;
+    feature.holdsOpens = () => context.isLocked;
+    _appLock = context.appLock?..addListener(browser.lockChanged);
     await viewModel.bridge.start();
     await browser.start();
     if (!viewModel.supportsAssistant) {
@@ -285,6 +300,7 @@ class HandoffFeatureUi extends FeatureUi {
 
   /// Stops listening, for tests and hot restarts.
   void dispose() {
+    _appLock?.removeListener(browser.lockChanged);
     unawaited(browser.stop());
     _lifecycle?.dispose();
     _viewModel?.dispose();

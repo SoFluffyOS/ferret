@@ -313,6 +313,10 @@ class FerretMenubar implements MenubarFlutterApi {
   Future<void> toggleQuickLook(List<String> paths) =>
       _call(() => _api.toggleQuickLook(paths));
 
+  /// Closes the Quick Look panel when it is open, such as when Ferret
+  /// locks: it would go on showing a file over the lock screen.
+  Future<void> closeQuickLook() => _call(_api.closeQuickLook);
+
   /// Starts or stops watching drags in other apps, for [systemDrags]. It
   /// asks for no permission: mouse events and the drag's types only.
   Future<void> watchSystemDrags({required bool on}) =>

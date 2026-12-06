@@ -15,6 +15,8 @@ class ScriptEvent {
     this.fields = const {},
     this.private = const {},
     this.content = const {},
+    this.mayName,
+    this.showsDeviceName,
   });
 
   static const int schemaVersion = 1;
@@ -39,16 +41,39 @@ class ScriptEvent {
   /// private.
   final Map<String, Object?> content;
 
-  /// The event as JSON, with [content] only when [includeContent].
-  Map<String, Object?> toJson({bool includeContent = false}) => {
-    'v': schemaVersion,
-    'type': type,
-    'at': at.toUtc().toIso8601String(),
-    if (deviceId case final id?) 'device': {'id': id, 'name': deviceName ?? id},
-    ...fields,
-    ...private,
-    if (includeContent) ...content,
+  /// Whether [private] and [content] may still go out, asked each time
+  /// the event is turned into JSON: a hook waiting its turn runs later,
+  /// when Ferret may have locked or previews from the device turned off.
+  /// Null always allows them.
+  final bool Function()? mayName;
+
+  /// Whether [deviceName] may still go out, asked like [mayName]. When it
+  /// may not, such as while Ferret is locked, `device.name` is the id.
+  /// Null always allows it.
+  final bool Function()? showsDeviceName;
+
+  /// The device's name as it may go out now: its id while
+  /// [showsDeviceName] says no.
+  String? get shownDeviceName => switch (showsDeviceName?.call() ?? true) {
+    true => deviceName,
+    false => deviceId,
   };
+
+  /// The event as JSON, with [content] only when [includeContent].
+  Map<String, Object?> toJson({bool includeContent = false}) {
+    final named = mayName?.call() ?? true;
+
+    return {
+      'v': schemaVersion,
+      'type': type,
+      'at': at.toUtc().toIso8601String(),
+      if (deviceId case final id?)
+        'device': {'id': id, 'name': shownDeviceName ?? id},
+      ...fields,
+      if (named) ...private,
+      if (named && includeContent) ...content,
+    };
+  }
 
   /// Whether a watcher that asked for [types] wants this event. An entry
   /// matches its own type and every type under it: `device` matches

@@ -58,6 +58,7 @@ class SettingsPage extends StatelessWidget {
           between: [
             BackgroundSettings(settings: engine.settings),
             const DockSettings(),
+            const AppLockSettings(),
           ],
         ),
       ],

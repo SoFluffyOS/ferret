@@ -33,6 +33,7 @@ class FindFeatureUi extends FeatureUi {
   RingingOverlay? _overlay;
   AppLifecycleListener? _lifecycle;
   VoidCallback? _revealOnRing;
+  FeatureContext? _context;
 
   /// The start of the ring the app was last brought to the front for.
   DateTime? _revealedFor;
@@ -69,6 +70,9 @@ class FindFeatureUi extends FeatureUi {
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(feature.refreshAbilities()),
     );
+    _context = context;
+    context.appLock?.addListener(_followLock);
+    _followLock();
     void revealOnRing() => _revealWhenRinging(context);
     _revealOnRing = revealOnRing;
     viewModel.addListener(revealOnRing);
@@ -171,9 +175,14 @@ class FindFeatureUi extends FeatureUi {
       viewModel.removeListener(revealOnRing);
     }
 
+    _context?.appLock?.removeListener(_followLock);
     _lifecycle?.dispose();
     viewModel.dispose();
   }
+
+  void _followLock() => unawaited(
+    feature.hideRequester(hides: _context?.isLocked ?? false),
+  );
 
   /// Brings Ferret to the front once per ring, so "Found it" is one click
   /// away, such as in the macOS menubar popover.
@@ -273,11 +282,14 @@ class FindFeatureUi extends FeatureUi {
     };
   }
 
-  static RingTexts _alertTexts(String requesterName) {
+  static RingTexts _alertTexts(String? requesterName) {
     final l10n = platformFindL10n();
     return RingTexts(
       title: l10n.ringingTitle,
-      body: l10n.ringingBody(requesterName),
+      body: switch (requesterName) {
+        final name? => l10n.ringingBody(name),
+        null => l10n.ringingHere,
+      },
       foundIt: l10n.foundIt,
     );
   }

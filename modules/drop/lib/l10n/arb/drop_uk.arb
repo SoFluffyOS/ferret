@@ -187,5 +187,9 @@
   "folderProgressDone": "{files} · {size}",
   "folderSkipped": "Пропущено: {count, plural, one{{count} посилання чи спеціальний файл} few{{count} посилання чи спеціальні файли} many{{count} посилань чи спеціальних файлів} other{{count} посилання чи спеціального файлу}}",
   "folderFilesApp": "Файли › Ferret",
-  "iphoneKeepOpen": "Залишайте Ferret відкритим на {here, select, tablet{цьому iPad} other{цьому iPhone}}, поки надсилаються файли."
+  "iphoneKeepOpen": "Залишайте Ferret відкритим на {here, select, tablet{цьому iPad} other{цьому iPhone}}, поки надсилаються файли.",
+  "heldTitle": "Надіслати те, що надійшло, поки Ferret був заблокований?",
+  "heldBody": "{count, plural, =1{Поки Ferret був заблокований, йому передали 1 елемент.} one{Поки Ferret був заблокований, йому передали {count} елемент.} few{Поки Ferret був заблокований, йому передали {count} елементи.} many{Поки Ferret був заблокований, йому передали {count} елементів.} other{Поки Ferret був заблокований, йому передали {count} елемента.}}",
+  "heldSend": "Надіслати",
+  "heldDiscard": "Видалити"
 }

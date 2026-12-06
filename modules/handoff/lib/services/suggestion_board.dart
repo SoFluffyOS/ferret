@@ -46,6 +46,13 @@ class SuggestionBoard {
     return removed;
   }
 
+  /// Removes every suggestion and returns them.
+  List<Suggestion> clear() {
+    final removed = [..._items];
+    _items.clear();
+    return removed;
+  }
+
   List<Suggestion> live(DateTime now) => [
     for (final item in _items)
       if (item.isLiveAt(now)) item,

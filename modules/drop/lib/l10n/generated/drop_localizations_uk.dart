@@ -830,4 +830,27 @@ class DropLocalizationsUk extends DropLocalizations {
     );
     return 'Залишайте Ferret відкритим на $_temp0, поки надсилаються файли.';
   }
+
+  @override
+  String get heldTitle =>
+      'Надіслати те, що надійшло, поки Ferret був заблокований?';
+
+  @override
+  String heldBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Поки Ferret був заблокований, йому передали $count елемента.',
+      many: 'Поки Ferret був заблокований, йому передали $count елементів.',
+      few: 'Поки Ferret був заблокований, йому передали $count елементи.',
+      one: 'Поки Ferret був заблокований, йому передали $count елемент.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heldSend => 'Надіслати';
+
+  @override
+  String get heldDiscard => 'Видалити';
 }

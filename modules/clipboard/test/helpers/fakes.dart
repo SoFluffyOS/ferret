@@ -37,7 +37,14 @@ class FakeClipboard implements ClipboardPlatform {
   Stream<void> get changes => _changes.stream;
 
   @override
-  Future<ClipboardContent?> read() async => content;
+  Future<ClipboardContent?> read() async {
+    final current = content;
+    onRead?.call();
+    return current;
+  }
+
+  /// Runs after each read, such as a copy in another app just after it.
+  void Function()? onRead;
 
   @override
   Future<void> write(ClipboardContent written) async {

@@ -601,6 +601,23 @@ void main() {
     });
   });
 
+  test('a control still letting go when history is cleared is not '
+      'recorded', () async {
+    await request(pixel);
+    await control.answer(.allowOnce);
+    final release = Completer<void>();
+    injector.releaseHang = release;
+    final ending = control.onSessionClosed('pixel');
+    await pumpEventQueue();
+
+    await control.clearHistory();
+    release.complete();
+    await ending;
+
+    expect(RemoteInputSettings(host.settings).history, isEmpty);
+    expect(control.lastRecord, isNull);
+  });
+
   test('the history keeps the newest twenty', () async {
     final settings = RemoteInputSettings(host.settings);
     for (var index = 0; index < 25; index++) {

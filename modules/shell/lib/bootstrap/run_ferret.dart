@@ -20,14 +20,15 @@ import 'package:shell/bootstrap/menubar_boot.dart';
 import 'package:shell/bootstrap/release_logging.dart';
 import 'package:shell/bootstrap/splash_look.dart';
 import 'package:shell/bootstrap/system_binding.dart';
+import 'package:shell/feature/feature.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/pages/pages.dart';
 import 'package:transport/transport.dart';
 
 /// Starts Ferret with [features]: storage, the engine, platform hooks, and
-/// the app. [onStarted] gets the running engine, for wiring between
-/// features that the app owns. [multicastNeed] is shared with features
+/// the app. [onStarted] gets the running engine and the PIN lock, for
+/// wiring between features that the app owns. [multicastNeed] is shared with features
 /// that listen to the network themselves, such as Drop's LocalSend.
 ///
 /// A phone or a Windows or Linux window draws its first frame right away,
@@ -36,7 +37,7 @@ import 'package:transport/transport.dart';
 Future<void> runFerret({
   required List<FeatureUi> features,
   String appVersion = '',
-  void Function(FerretEngine engine)? onStarted,
+  void Function(FerretEngine engine, AppLockStatus lock)? onStarted,
   MulticastNeed? multicastNeed,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,7 +64,7 @@ Future<void> runFerret({
 Future<FerretApp> _start({
   required List<FeatureUi> features,
   required String appVersion,
-  required void Function(FerretEngine engine)? onStarted,
+  required void Function(FerretEngine engine, AppLockStatus lock)? onStarted,
   required MulticastNeed? multicastNeed,
 }) async {
   FerretEngine? started;
@@ -84,7 +85,7 @@ Future<FerretApp> _start({
 Future<FerretApp> _startApp({
   required List<FeatureUi> features,
   required String appVersion,
-  required void Function(FerretEngine engine)? onStarted,
+  required void Function(FerretEngine engine, AppLockStatus lock)? onStarted,
   required MulticastNeed? multicastNeed,
   required void Function(FerretEngine engine) onEngine,
 }) async {
@@ -99,6 +100,27 @@ Future<FerretApp> _startApp({
   final settings = await JsonFileSettingsStore.open(settingsDirectory.path);
   LanguagePreference.load(settings);
   final secrets = await createSecretStore(paths);
+  final isHandheld = Platform.isAndroid || Platform.isIOS;
+  final lockSecrets = lockSecretStore(secrets);
+  final biometrics = SystemBiometricUnlock();
+  final appLock = AppLock(
+    secrets: lockSecrets,
+    markerSecrets: switch (identical(lockSecrets, secrets)) {
+      true => null,
+      false => secrets,
+    },
+    settings: settings,
+    biometrics: biometrics,
+    defaultHiddenLock: switch (isHandheld) {
+      true => HiddenLock.fiveMinutes,
+      false => HiddenLock.never,
+    },
+  );
+  await appLock.load();
+  if (isHandheld) {
+    SwitcherPrivacy(changes: appLock, isOn: () => appLock.isEnabled).start();
+  }
+  final pinReset = PinResetFeature(lock: appLock, canApprove: isHandheld);
   final sharedComputer = SharedComputer(
     settings,
     environment: Platform.environment,
@@ -114,13 +136,15 @@ Future<FerretApp> _startApp({
     secrets: secrets,
     settings: settings,
     device: device,
-    features: [for (final feature in features) feature.feature],
+    features: [for (final feature in features) feature.feature, pinReset],
     discovery: discovery,
     sameAccount: SameAccount(siblingSecrets: [paths.cli.secrets]),
     multicastNeed: multicastNeed,
     machineId: await machineId,
   );
   onEngine(engine);
+  pinReset.isBlocked = (deviceId) =>
+      engine.access.isBlocked(deviceId, PinResetFeature.featureId);
   final localNetwork = await _localNetworkAsk(discovery, engine, settings);
   sharedComputer.follow(engine, computerName: described.name);
   final pause = PauseController(engine);
@@ -146,9 +170,13 @@ Future<FerretApp> _startApp({
       systemNotifier,
       previews: PrivatePreviews(settings),
       isAtScreen: () => screen.isActive,
-      coverBody: () => lookupShellLocalizations(
-        AppLocale.pick(ShellLocalizations.supportedLocales),
-      ).privateCoverBody,
+      coverBody: () => _l10n().privateCoverBody,
+      cancelAll: systemNotifier.cancelAll,
+      lock: appLock,
+      lockedCover: () {
+        final l10n = _l10n();
+        return (title: l10n.lockedNoticeTitle, body: l10n.lockedNoticeBody);
+      },
     ),
   );
   unawaited(
@@ -184,13 +212,16 @@ Future<FerretApp> _startApp({
     notifier: notifier,
     onReveal: views.reveal,
     showsPreviewsFrom: (deviceId) =>
-        screen.isActive && PrivatePreviews(settings).showsFrom(deviceId),
-  );
+        !appLock.isLocked &&
+        screen.isActive &&
+        PrivatePreviews(settings).showsFrom(deviceId),
+  )..appLock = appLock;
   if (Platform.isAndroid || Platform.isIOS) {
     unawaited(
       PairLinks.forApp(
         featureContext.navigatorKey,
         (link) => LinkPairPage(link: link),
+        lock: appLock,
       ).start(),
     );
   }
@@ -204,12 +235,21 @@ Future<FerretApp> _startApp({
       ..dragOut = MenubarDragOut(ferretMenubar)
       ..quickLook = ferretMenubar.toggleQuickLook
       ..systemDrags = MenubarSystemDrags(ferretMenubar);
+    OnLock(appLock, () => unawaited(ferretMenubar.closeQuickLook())).start();
   }
   final floatingPanel = switch (ferretMenubar.isSupported) {
     true => FloatingPanelHost(menubar: ferretMenubar),
     false => null,
   };
   featureContext.floatingPanel = floatingPanel;
+  PinResetPrompter(
+    feature: pinReset,
+    lock: appLock,
+    biometrics: biometrics,
+    navigatorKey: featureContext.navigatorKey,
+    notifier: notifier,
+    l10n: _l10n,
+  ).start();
   final navigation = WindowNavRegistry(featureContext, views: views);
   for (final feature in features) {
     unawaited(feature.onAppStarted(featureContext));
@@ -217,6 +257,14 @@ Future<FerretApp> _startApp({
 
   await views.start();
   await featureWindows.start();
+  _lockOnItsOwn(
+    appLock,
+    screen: screen,
+    menubar: ferretMenubar,
+    views: views,
+    featureWindows: featureWindows,
+    floatingPanel: floatingPanel,
+  );
   final menubar = MenubarBinding(
     host: host,
     pause: pause,
@@ -226,6 +274,7 @@ Future<FerretApp> _startApp({
     navigation: navigation,
     menubar: ferretMenubar,
     quit: quit,
+    lock: appLock,
   );
   await menubar.start();
   await DesktopBinding(
@@ -234,6 +283,7 @@ Future<FerretApp> _startApp({
     settings: settings,
     notifier: notifier,
     quit: quit,
+    lock: appLock,
   ).start();
 
   final app = FerretApp(
@@ -246,14 +296,53 @@ Future<FerretApp> _startApp({
     featureWindows: featureWindows,
     floatingPanel: floatingPanel,
     quit: quit,
+    appLock: appLock,
     views: switch (ferretMenubar.isSupported) {
       true => views,
       false => null,
     },
   );
-  onStarted?.call(engine);
+  onStarted?.call(engine, appLock);
 
   return app;
+}
+
+ShellLocalizations _l10n() => lookupShellLocalizations(
+  AppLocale.pick(ShellLocalizations.supportedLocales),
+);
+
+/// Locks [lock] when the person leaves the screen, and once Ferret has
+/// been hidden for as long as they picked: on a Mac while neither the
+/// popover nor the window shows, elsewhere while the app is in the
+/// background.
+void _lockOnItsOwn(
+  AppLock lock, {
+  required ScreenSession screen,
+  required FerretMenubar menubar,
+  required AppViews views,
+  required FeatureWindowHost featureWindows,
+  required FloatingPanelHost? floatingPanel,
+}) {
+  if (!menubar.isSupported) {
+    AppLockTriggers(
+      lock,
+      atScreenChanges: screen.changes,
+      followsLifecycle: true,
+    ).start();
+    return;
+  }
+
+  final shown = ViewsShown(
+    menubar: menubar,
+    views: views,
+    featureWindows: featureWindows,
+    floatingPanel: floatingPanel,
+  )..start();
+  AppLockTriggers(
+    lock,
+    atScreenChanges: screen.changes,
+    shownChanges: shown.changes,
+  ).start();
 }
 
 /// On an iPhone, discovery waits for the person unless they went on
