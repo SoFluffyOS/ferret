@@ -1,2 +1,2 @@
 /// The version Ferret tells its paired devices.
-const String ferretVersion = '0.4.0';
+const String ferretVersion = '0.5.0';
