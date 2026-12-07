@@ -133,6 +133,22 @@ void main() {
     expect(lock.failures, 0);
   });
 
+  testWidgets('a screen reader hears each key and the PIN field once', (
+    tester,
+  ) async {
+    asPhone(tester);
+    final semantics = tester.ensureSemantics();
+    await show(tester);
+
+    expect(find.bySemanticsLabel(RegExp(r'^7$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('7\n7')), findsNothing);
+    expect(
+      tester.getSemantics(find.byType(EditableText)).label,
+      'PIN',
+    );
+    semantics.dispose();
+  });
+
   testWidgets('a phone types the PIN on its own number pad', (tester) async {
     asPhone(tester);
     final semantics = tester.ensureSemantics();

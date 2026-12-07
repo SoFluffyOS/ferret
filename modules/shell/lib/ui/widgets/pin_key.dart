@@ -45,7 +45,7 @@ class PinKey extends StatelessWidget {
               color: fill,
               shape: const CircleBorder(),
             ),
-            child: Center(child: child),
+            child: Center(child: ExcludeSemantics(child: child)),
           ),
         ),
       ),
