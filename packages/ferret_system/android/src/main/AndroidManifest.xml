@@ -10,6 +10,16 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application>
+        <!-- Says which Ferret device this phone is to a computer it is
+             plugged into, over adb: only the shell holds DUMP, other apps
+             can't read it. -->
+        <provider
+            android:name="io.sofluffy.ferret_system.IdentityProvider"
+            android:authorities="${applicationId}.identity"
+            android:exported="true"
+            android:readPermission="android.permission.DUMP"
+            android:writePermission="android.permission.DUMP" />
+
         <service
             android:name="io.sofluffy.ferret_system.FerretService"
             android:exported="false"

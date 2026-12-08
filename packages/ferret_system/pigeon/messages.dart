@@ -219,6 +219,10 @@ abstract class SystemHostApi {
   /// Empty follows the system again.
   void setAppLanguage(String languageTag);
 
+  /// This phone's Ferret device id, which a computer it is plugged into
+  /// reads over adb to know which paired phone is on the cable.
+  void setDeviceId(String deviceId);
+
   /// macOS 13 and later: whether Ferret opens when the user logs in.
   bool isLoginItem();
 

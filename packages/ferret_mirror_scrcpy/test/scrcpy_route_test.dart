@@ -89,6 +89,34 @@ void main() {
       await scrcpy.dispose();
     });
 
+    test('a phone with Ferret on it says which device it is, once', () async {
+      adb
+        ..found = [pixel, wireless]
+        ..ferretIds = {
+          'ABC123': ('io.sofluffy.ferret.qa', 'abcdefghijklmnop'),
+        };
+      final scrcpy = route();
+
+      final targets = await scrcpy.targets.first;
+      expect(targets.map((target) => target.ferretDeviceId), [
+        'abcdefghijklmnop',
+        null,
+      ]);
+
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(2),
+        reason: 'the app people install first, then the test build, once',
+      );
+      expect(
+        adb.asked.where((line) => line.startsWith('192.168.1.20')),
+        hasLength(2),
+        reason: 'one without Ferret is not asked every poll',
+      );
+      await scrcpy.dispose();
+    });
+
     test('are none on a phone, without asking adb', () async {
       adb.found = [pixel];
       final scrcpy = route(system: 'android');
@@ -283,6 +311,22 @@ class _FakeAdb extends AdbClient {
   bool fails = false;
   int calls = 0;
   final List<String> commands = [];
+
+  /// The Ferret device id each serial's app says, and which app says it.
+  Map<String, (String package, String deviceId)> ferretIds = {};
+  final List<String> asked = [];
+
+  @override
+  Future<String> shell(String serial, List<String> command) async {
+    final uri = command.last;
+    asked.add('$serial $uri');
+    return switch (ferretIds[serial]) {
+      (final package, final deviceId)
+          when uri == 'content://$package.identity' =>
+        'Row: 0 device_id=$deviceId',
+      _ => 'No result found.',
+    };
+  }
 
   @override
   Future<List<AdbDevice>> devices() async {

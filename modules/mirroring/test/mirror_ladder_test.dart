@@ -56,7 +56,7 @@ void main() {
     );
     await settle();
     phone = switch (usb) {
-      true => cable.target('2A13', 'Pixel'),
+      true => cable.target('2A13', 'Pixel', ferretDeviceId: 'pixel'),
       false => cable.target('192.168.1.20:41567', 'Pixel', wireless: true),
     };
     if (pluggedIn) {

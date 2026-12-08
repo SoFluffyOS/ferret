@@ -177,6 +177,8 @@ public class FerretSystemPlugin: NSObject, FlutterPlugin, SystemHostApi {
 
     func setAppLanguage(languageTag: String) throws {}
 
+    func setDeviceId(deviceId: String) throws {}
+
     func isLoginItem() throws -> Bool {
         guard #available(macOS 13.0, *) else { return false }
         return SMAppService.mainApp.status == .enabled

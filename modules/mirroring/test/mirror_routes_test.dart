@@ -99,7 +99,7 @@ void main() {
     test('a phone that is also plugged in goes over its cable, which is '
         'faster and can be clicked from the start', () async {
       await create();
-      cable.find([cable.target('2A13', 'pixel')]);
+      cable.find([cable.target('2A13', 'Pixel 8', ferretDeviceId: 'pixel')]);
       await settle();
 
       final target = routes.bestTargetFor('pixel');
@@ -108,6 +108,29 @@ void main() {
       expect(target.ferretDeviceId, 'pixel');
       expect(target.name, 'Pixel', reason: 'the name it is paired under');
     });
+
+    test('another phone of the same model on the cable never stands in for '
+        'it: one that only has its name stays behind Ferret', () async {
+      await create();
+      cable.find([cable.target('9F02', 'pixel')]);
+      await settle();
+
+      expect(routes.bestTargetFor('pixel').routeId, FerretRoute.routeId);
+    });
+
+    test(
+      'the phone that said which it is goes before one with its name',
+      () async {
+        await create();
+        cable.find([
+          cable.target('9F02', 'pixel'),
+          cable.target('2A13', 'Pixel 8', ferretDeviceId: 'pixel'),
+        ]);
+        await settle();
+
+        expect(routes.cableTargetFor('pixel')?.id, '2A13');
+      },
+    );
 
     test('Wi-Fi debugging still goes over Ferret, and only when control is '
         'asked for', () async {

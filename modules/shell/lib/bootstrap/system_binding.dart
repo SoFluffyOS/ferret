@@ -60,6 +60,7 @@ class SystemBinding with WidgetsBindingObserver {
       return;
     }
 
+    await _system.setDeviceId(engine.identity.deviceId);
     await BootChoice(
       engine.settings,
     ).adopt(hadDevices: engine.trustStore.devices.isNotEmpty);

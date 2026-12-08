@@ -58,6 +58,19 @@ class ScrcpyRoute implements ToolInstaller {
   static const String _sandboxVariable = 'APP_SANDBOX_CONTAINER_ID';
   static const Set<String> _computers = {'macos', 'windows', 'linux'};
 
+  /// The apps whose Ferret says over adb which device it is: the one
+  /// people install, then a test build.
+  static const List<String> ferretPackages = [
+    'io.sofluffy.ferret',
+    'io.sofluffy.ferret.qa',
+  ];
+
+  /// Polls before a phone that didn't say which Ferret it is is asked
+  /// again, about half a minute at the usual pace.
+  static const int askIdAgainAfter = 15;
+
+  static final RegExp _deviceIdPattern = RegExp('device_id=([a-z0-9]+)');
+
   /// How often `adb devices` is asked while someone listens to [targets].
   final Duration pollInterval;
 
@@ -77,6 +90,12 @@ class ScrcpyRoute implements ToolInstaller {
   Timer? _poll;
   List<MirrorTarget>? _lastTargets;
   bool _isPolling = false;
+  int _polls = 0;
+
+  /// The Ferret device each phone adb sees said it is, by serial, and the
+  /// poll it was asked on. A phone without a recent Ferret says nothing,
+  /// and is asked again now and then: Ferret may be installed meanwhile.
+  final Map<String, ({String? deviceId, int poll})> _ferretIds = {};
 
   @override
   String get id => routeId;
@@ -317,17 +336,71 @@ class ScrcpyRoute implements ToolInstaller {
   }
 
   Future<List<MirrorTarget>> _readyTargets() async {
-    final known = await devices();
-    return [
-      for (final device in known)
-        if (device.state == AdbDeviceState.ready)
-          MirrorTarget(
-            routeId: routeId,
-            id: device.serial,
-            name: device.name,
-            wireless: device.isWireless,
-          ),
+    if (!isSupported) {
+      return const [];
+    }
+
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return const [];
+    }
+
+    final ready = [
+      for (final device in await _devicesOf(adb))
+        if (device.state == AdbDeviceState.ready) device,
     ];
+    _polls++;
+    _ferretIds.removeWhere(
+      (serial, _) => !ready.any((device) => device.serial == serial),
+    );
+    return [
+      for (final device in ready)
+        MirrorTarget(
+          routeId: routeId,
+          id: device.serial,
+          name: device.name,
+          ferretDeviceId: await _ferretIdOf(adb, device.serial),
+          wireless: device.isWireless,
+        ),
+    ];
+  }
+
+  /// Which Ferret device the phone [serial] is, as Ferret on it says over
+  /// adb, or null for a phone without a recent Ferret.
+  Future<String?> _ferretIdOf(AdbBridge adb, String serial) async {
+    final known = _ferretIds[serial];
+    final isFresh =
+        known != null &&
+        (known.deviceId != null || _polls - known.poll < askIdAgainAfter);
+    if (isFresh) {
+      return known.deviceId;
+    }
+
+    final deviceId = await _askFerretId(adb, serial);
+    _ferretIds[serial] = (deviceId: deviceId, poll: _polls);
+    return deviceId;
+  }
+
+  Future<String?> _askFerretId(AdbBridge adb, String serial) async {
+    for (final package in ferretPackages) {
+      try {
+        final answer = await adb.shell(serial, [
+          'content',
+          'query',
+          '--uri',
+          'content://$package.identity',
+        ]);
+        if (_deviceIdPattern.firstMatch(answer) case final match?) {
+          return match.group(1);
+        }
+      } on AdbException catch (error) {
+        printWarning(
+          'Asking $serial which Ferret it is failed: ${error.message}',
+        );
+      }
+    }
+
+    return null;
   }
 
   static bool _sameTargets(
@@ -341,7 +414,8 @@ class ScrcpyRoute implements ToolInstaller {
     for (var index = 0; index < found.length; index++) {
       final isSame =
           found[index] == known[index] &&
-          found[index].name == known[index].name;
+          found[index].name == known[index].name &&
+          found[index].ferretDeviceId == known[index].ferretDeviceId;
       if (!isSame) {
         return false;
       }

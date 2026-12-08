@@ -200,6 +200,11 @@ class FerretSystemPlugin :
         return ServiceStops.recent(appContext)
     }
 
+    override fun setDeviceId(deviceId: String) {
+        val appContext = context ?: return
+        SystemPrefs(appContext).deviceId = deviceId
+    }
+
     override fun setAppLanguage(languageTag: String) {
         val appContext = context ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {

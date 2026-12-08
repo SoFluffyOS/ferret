@@ -1035,7 +1035,7 @@ void main() {
     testWidgets('goes over its cable, with the mouse and keyboard from the '
         'start', (tester) async {
       await start(tester, lookForCable: true);
-      cable.find([cable.target('2A13', 'Pixel')]);
+      cable.find([cable.target('2A13', 'Pixel', ferretDeviceId: 'pixel')]);
       await tester.pump();
       await viewModel.show('pixel', 'Pixel');
       await tester.pump();

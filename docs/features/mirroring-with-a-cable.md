@@ -85,6 +85,8 @@ Over Wi-Fi this isn't there: Android doesn't let an app turn its screen off and 
 
 A phone with Ferret on it that is also plugged in goes over the cable. It's faster than Wi-Fi, and the mouse and keyboard work from the start. Ferret says once that a cable doesn't ask each time: the debugging you allowed is the yes. If the cable can't start the picture, Ferret tries its own Wi-Fi instead, once.
 
+Ferret on the phone tells your computer which phone it is, over the cable. So a friend's phone of the same model plugged in never shows instead of yours. That needs the latest Ferret on the phone: with an older one, it stays on Wi-Fi.
+
 Over **Wi-Fi debugging** Ferret's own Wi-Fi still comes first, so the phone asks you. Want to click and type? Click **View only → Control with the cable**. When Ferret can't reach the phone at all, it uses Wi-Fi debugging by itself and tells you: "Showing over the cable instead."
 
 ## 🔐 What you are allowing

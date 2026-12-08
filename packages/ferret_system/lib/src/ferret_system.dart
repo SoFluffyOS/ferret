@@ -122,6 +122,11 @@ class FerretSystem implements SystemFlutterApi {
   Future<void> setAppLanguage(String? languageTag) =>
       _android(() => _api.setAppLanguage(languageTag ?? ''));
 
+  /// Lets a computer this phone is plugged into read its Ferret device id
+  /// over adb, to know which paired phone is on the cable.
+  Future<void> setDeviceId(String deviceId) =>
+      _android(() => _api.setDeviceId(deviceId));
+
   /// Shows [connectedDevices] in the service notification and the tile.
   Future<void> updateStatus(List<String> connectedDevices) =>
       _android(() => _api.updateStatus(connectedDevices));

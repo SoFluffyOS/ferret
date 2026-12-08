@@ -84,7 +84,8 @@ class MirrorRoutes {
 
   /// The cable's way to the paired device [deviceId]: a phone it found
   /// that says it is that device, or one with its name, the one on a real
-  /// cable before the same phone over Wi-Fi debugging. With [orOnlyOne],
+  /// cable before the same phone over Wi-Fi debugging, and before both, one
+  /// that said so rather than having the name only. With [orOnlyOne],
   /// the single phone on a cable counts too, for an owner who just
   /// followed the steps to plug that device in.
   MirrorTarget? cableTargetFor(String deviceId, {bool orOnlyOne = false}) {
@@ -92,12 +93,9 @@ class MirrorRoutes {
       for (final target in _cableTargets)
         if (_pairedIdOf(target) == deviceId) target,
     ];
-    for (final target in matches) {
-      if (!target.wireless) {
-        return _claim(target, deviceId);
-      }
-    }
-
+    matches.sort(
+      (a, b) => _rank(a, deviceId).compareTo(_rank(b, deviceId)),
+    );
     if (matches.isNotEmpty) {
       return _claim(matches.first, deviceId);
     }
@@ -112,13 +110,16 @@ class MirrorRoutes {
 
   /// The way to show the paired device [deviceId] right now. A phone
   /// plugged into this computer goes over its cable: faster than Wi-Fi,
-  /// and the mouse and keyboard work from the start. Over Wi-Fi Ferret
+  /// and the mouse and keyboard work from the start. Only one whose
+  /// Ferret said it is that device: another phone of the same model on
+  /// the cable never stands in for it. Over Wi-Fi Ferret
   /// comes first, then the phone's Wi-Fi debugging when Ferret can't
   /// reach it, or when [preferControl] says the person asked to click and
   /// type.
   MirrorTarget bestTargetFor(String deviceId, {bool preferControl = false}) {
     final cable = cableTargetFor(deviceId);
-    final isPluggedIn = cable != null && !cable.wireless;
+    final isPluggedIn =
+        cable != null && !cable.wireless && _saidItIs(cable, deviceId);
     if (cable != null &&
         (isPluggedIn || preferControl || !ferret.isConnected(deviceId))) {
       return cable;
@@ -341,6 +342,27 @@ class MirrorRoutes {
   }
 
   String _plain(String name) => name.trim().toLowerCase();
+
+  /// Ferret on the phone behind [cable] said it is [deviceId], rather
+  /// than only having its name.
+  bool _saidItIs(MirrorTarget cable, String deviceId) => _cableTargets.any(
+    (target) => target == cable && target.ferretDeviceId == deviceId,
+  );
+
+  /// How good a way [target] is to [deviceId], lowest first: a phone that
+  /// said which it is before a name, then a real cable before Wi-Fi
+  /// debugging.
+  int _rank(MirrorTarget target, String deviceId) {
+    final named = switch (target.ferretDeviceId == deviceId) {
+      true => 0,
+      false => 2,
+    };
+    final wireless = switch (target.wireless) {
+      true => 1,
+      false => 0,
+    };
+    return wireless + named;
+  }
 
   /// [target] as the paired device [deviceId], under the name it is
   /// known by here.
