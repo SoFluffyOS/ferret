@@ -496,6 +496,46 @@ void main() {
       expect(await unlocking, isFalse);
       expect(lock.isLocked, isTrue);
     });
+
+    test('says while the system prompt shows, so a Mac keeps the popover '
+        'open behind it', () async {
+      final biometrics = FakeBiometrics();
+      final lock = AppLock(
+        secrets: secrets,
+        settings: settings,
+        hasher: _fast,
+        biometrics: biometrics,
+        clock: () => now,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      lock.lock();
+      final answer = Completer<bool>();
+      biometrics.answer = answer;
+      final seen = <bool>[];
+      lock.addListener(() => seen.add(lock.isPrompting));
+
+      final unlocking = lock.unlockWithBiometrics('Unlock Ferret');
+      await pumpEventQueue();
+      expect(lock.isPrompting, isTrue);
+      answer.complete(true);
+
+      expect(await unlocking, isTrue);
+      expect(lock.isPrompting, isFalse);
+      expect(lock.isLocked, isFalse);
+      expect(seen.last, isFalse);
+
+      final failing = Completer<bool>();
+      biometrics.answer = failing;
+      final confirming = lock.confirmBiometrics('Turn on');
+      await pumpEventQueue();
+      expect(lock.isPrompting, isTrue);
+      failing.completeError(StateError('gone'));
+      await expectLater(confirming, throwsStateError);
+      expect(lock.isPrompting, isFalse);
+    });
   });
 
   group('a secret store that fails', () {

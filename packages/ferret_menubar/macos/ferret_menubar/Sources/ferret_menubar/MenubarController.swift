@@ -9,6 +9,7 @@ final class MenubarController: NSObject, NSPopoverDelegate {
     private let dragView = DragDestinationView()
     private var menuItems: [MenubarMenuItem] = []
     private var detachable = true
+    private var heldOpen = false
     private var openedByDrag = false
     private var dragLeaveTimer: Timer?
     private var iconState: MenubarIconState = .alone
@@ -91,6 +92,17 @@ final class MenubarController: NSObject, NSPopoverDelegate {
         self.detachable = detachable
     }
 
+    /// The Touch ID prompt takes the focus, and a transient popover closes
+    /// when it loses it. Once let go, the popover gets the focus back.
+    func setHeldOpen(_ heldOpen: Bool) {
+        let wasHeld = self.heldOpen
+        self.heldOpen = heldOpen
+        guard wasHeld, !heldOpen, popover.isShown else { return }
+
+        NSApp.activate(ignoringOtherApps: true)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
     func togglePopover() {
         if popover.isShown {
             hidePopover()
@@ -111,6 +123,11 @@ final class MenubarController: NSObject, NSPopoverDelegate {
 
     func hidePopover() {
         guard popover.isShown else { return }
+
+        if heldOpen {
+            popover.close()
+            return
+        }
 
         popover.performClose(nil)
     }
@@ -193,6 +210,10 @@ final class MenubarController: NSObject, NSPopoverDelegate {
 
     func popoverShouldDetach(_ popover: NSPopover) -> Bool {
         detachable
+    }
+
+    func popoverShouldClose(_ popover: NSPopover) -> Bool {
+        !heldOpen
     }
 
     func popoverDidShow(_ notification: Notification) {

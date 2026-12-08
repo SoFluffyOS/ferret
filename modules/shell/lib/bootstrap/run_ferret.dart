@@ -343,6 +343,22 @@ void _lockOnItsOwn(
     atScreenChanges: screen.changes,
     shownChanges: shown.changes,
   ).start();
+  _holdPopoverWhilePrompting(lock, menubar);
+}
+
+/// The Touch ID prompt takes the focus, which closes the popover. Ferret
+/// would then count as hidden, and with "Right away" lock again behind the
+/// prompt it just passed.
+void _holdPopoverWhilePrompting(AppLock lock, FerretMenubar menubar) {
+  var held = false;
+  lock.addListener(() {
+    if (lock.isPrompting == held) {
+      return;
+    }
+
+    held = lock.isPrompting;
+    unawaited(menubar.setHeldOpen(held));
+  });
 }
 
 /// On an iPhone, discovery waits for the person unless they went on

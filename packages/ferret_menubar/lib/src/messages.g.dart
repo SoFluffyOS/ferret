@@ -1081,6 +1081,26 @@ class MenubarHostApi {
     ;
   }
 
+  /// Keeps the popover open while something else takes the focus for a
+  /// moment, such as the system's Touch ID prompt. Closing it from Ferret
+  /// still works.
+  Future<void> setHeldOpen(bool heldOpen) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setHeldOpen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[heldOpen]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Whether a drop where the pointer is now, over the view [viewId], would
   /// be taken, so the cursor shows a copy badge or refuses.
   Future<void> setDropAllowed(int viewId, bool allowed) async {

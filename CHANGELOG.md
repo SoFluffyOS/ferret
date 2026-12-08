@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 🔒 **Touch ID asks once on a Mac**: with **Lock when hidden** set to Right away, the Touch ID prompt no longer closes Ferret's menu bar window and locks it again behind you. Pass it and Ferret is open.
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

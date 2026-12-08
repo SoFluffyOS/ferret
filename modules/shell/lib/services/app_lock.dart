@@ -94,6 +94,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   bool _isStoreUnavailable = false;
   bool _isLocked = false;
   bool _isChecking = false;
+  int _prompts = 0;
   bool _pinSinceStart = false;
   BiometricKind? _biometricKind;
   int _locks = 0;
@@ -141,6 +142,10 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
 
   /// A PIN is being checked right now, which takes a moment on purpose.
   bool get isChecking => _isChecking;
+
+  /// The system's prompt shows right now. It takes the focus, so a Mac
+  /// keeps the menubar popover open meanwhile.
+  bool get isPrompting => _prompts > 0;
 
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
@@ -206,7 +211,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return false;
     }
 
-    return biometrics.authenticate(reason);
+    return _prompt(biometrics, reason);
   }
 
   /// Unlocks with the system prompt, showing [reason] in it. A failed or
@@ -225,7 +230,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return false;
     }
 
-    final passed = await biometrics.authenticate(reason);
+    final passed = await _prompt(biometrics, reason);
     if (!passed ||
         !_isLocked ||
         requests != _lockRequests ||
@@ -236,6 +241,17 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     _isLocked = false;
     notifyListeners();
     return true;
+  }
+
+  Future<bool> _prompt(BiometricUnlock biometrics, String reason) async {
+    _prompts++;
+    notifyListeners();
+    try {
+      return await biometrics.authenticate(reason);
+    } finally {
+      _prompts--;
+      notifyListeners();
+    }
   }
 
   int get failures => _record?.failures ?? 0;

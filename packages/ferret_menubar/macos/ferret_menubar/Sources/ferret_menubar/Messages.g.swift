@@ -779,6 +779,10 @@ protocol MenubarHostApi {
   func isPictureWindowFullScreen() throws -> Bool
   /// Lets people drag the popover off into its own window.
   func setDetachable(detachable: Bool) throws
+  /// Keeps the popover open while something else takes the focus for a
+  /// moment, such as the system's Touch ID prompt. Closing it from Ferret
+  /// still works.
+  func setHeldOpen(heldOpen: Bool) throws
   /// Whether a drop where the pointer is now, over the view [viewId], would
   /// be taken, so the cursor shows a copy badge or refuses.
   func setDropAllowed(viewId: Int64, allowed: Bool) throws
@@ -1156,6 +1160,24 @@ class MenubarHostApiSetup {
       }
     } else {
       setDetachableChannel.setMessageHandler(nil)
+    }
+    /// Keeps the popover open while something else takes the focus for a
+    /// moment, such as the system's Touch ID prompt. Closing it from Ferret
+    /// still works.
+    let setHeldOpenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setHeldOpen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setHeldOpenChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let heldOpenArg = args[0] as! Bool
+        do {
+          try api.setHeldOpen(heldOpen: heldOpenArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setHeldOpenChannel.setMessageHandler(nil)
     }
     /// Whether a drop where the pointer is now, over the view [viewId], would
     /// be taken, so the cursor shows a copy badge or refuses.

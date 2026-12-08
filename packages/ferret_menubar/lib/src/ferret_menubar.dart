@@ -196,6 +196,11 @@ class FerretMenubar implements MenubarFlutterApi {
   Future<void> setDetachable(bool detachable) =>
       _call(() => _api.setDetachable(detachable));
 
+  /// Keeps the popover open while something else takes the focus for a
+  /// moment, such as the system's Touch ID prompt.
+  Future<void> setHeldOpen(bool heldOpen) =>
+      _call(() => _api.setHeldOpen(heldOpen));
+
   /// Says whether a drop where the pointer is now, over the view [viewId],
   /// would be taken.
   Future<void> setDropAllowed(int viewId, {required bool allowed}) =>
