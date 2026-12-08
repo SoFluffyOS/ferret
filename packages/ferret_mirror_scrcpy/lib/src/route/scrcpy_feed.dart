@@ -55,6 +55,8 @@ class ScrcpyFeed implements MirrorFeed {
   ScrcpySockets? _sockets;
   StreamSubscription<Uint8List>? _videoSubscription;
   StreamSubscription<Uint8List>? _audioSubscription;
+  StreamSubscription<List<int>>? _repliesSubscription;
+  final DeviceMessageReader _replies = DeviceMessageReader();
   String _lastServerLine = '';
   bool _ended = false;
 
@@ -138,6 +140,17 @@ class ScrcpyFeed implements MirrorFeed {
       _onAudio,
       onError: (Object _) => _loseAudio(),
     );
+    _repliesSubscription = sockets.replies.listen(_onReplies);
+  }
+
+  /// The device's clipboard comes to this computer, as scrcpy's own
+  /// window does it.
+  void _onReplies(List<int> chunk) {
+    for (final message in _replies.add(chunk)) {
+      if (message case DeviceClipboard(:final text) when !_ended) {
+        _events.add(FeedCopied(text));
+      }
+    }
   }
 
   /// Keeps the server's last words for a failure's detail, and ends the
@@ -237,6 +250,7 @@ class ScrcpyFeed implements MirrorFeed {
   Future<void> _cleanUp() async {
     await _videoSubscription?.cancel();
     await _audioSubscription?.cancel();
+    await _repliesSubscription?.cancel();
     _sockets?.close();
 
     if (_server case final server?) {

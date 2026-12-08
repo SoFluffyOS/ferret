@@ -19,11 +19,15 @@ void main() {
   late MirrorRoutes routes;
   late MirrorViewer viewer;
   late MirroringSettings settings;
+  late MirrorTarget phone;
 
+  /// The phone reached over Wi-Fi debugging, unless [usb]: Ferret comes
+  /// first only then, because a phone on a USB cable goes over it.
   Future<void> create({
     FutureOr<GeneratedMessage> Function(GeneratedMessage)? answer,
     bool connected = true,
     bool pluggedIn = true,
+    bool usb = false,
   }) async {
     host = await FakeHost.create(
       settings: {MirroringSettings.lookForCableKey: true},
@@ -51,8 +55,12 @@ void main() {
       settings: settings,
     );
     await settle();
+    phone = switch (usb) {
+      true => cable.target('2A13', 'Pixel'),
+      false => cable.target('192.168.1.20:41567', 'Pixel', wireless: true),
+    };
     if (pluggedIn) {
-      cable.find([cable.target('2A13', 'Pixel')]);
+      cable.find([phone]);
       await settle();
     }
   }
@@ -62,8 +70,23 @@ void main() {
     await routes.dispose();
   });
 
+  test('plugged in over USB: the cable, faster, with no question on the '
+      'phone', () async {
+    await create(usb: true);
+
+    await viewer.show('pixel');
+    cable.feeds.single.play();
+    await settle();
+
+    expect(pixel.requests, isEmpty);
+    expect(viewer.current?.way, MirrorWay.cable);
+    expect(viewer.current?.viaFallback, isFalse);
+    expect(viewer.control, control);
+  });
+
   test(
-    'connected and plugged in: Ferret asks the phone, the cable waits',
+    'connected and on Wi-Fi debugging: Ferret asks the phone, the cable '
+    'waits',
     () async {
       await create();
 
@@ -83,7 +106,7 @@ void main() {
     await settle();
 
     expect(pixel.requests, isEmpty);
-    expect(viewer.current?.way, MirrorWay.cable);
+    expect(viewer.current?.target.routeId, cable.id);
     expect(viewer.current?.deviceId, 'pixel');
     expect(viewer.current?.viaFallback, isFalse);
     expect(viewer.control, control);
@@ -100,7 +123,7 @@ void main() {
       await viewer.show('pixel', preferControl: true);
 
       expect(pixel.sentOf<Stop>(), hasLength(1));
-      expect(viewer.current?.way, MirrorWay.cable);
+      expect(viewer.current?.target.routeId, cable.id);
     },
   );
 
@@ -109,7 +132,7 @@ void main() {
 
     await viewer.show('pixel');
 
-    expect(viewer.current?.way, MirrorWay.cable);
+    expect(viewer.current?.target.routeId, cable.id);
     expect(cable.feeds, hasLength(1));
   });
 
@@ -140,7 +163,7 @@ void main() {
       await settle();
 
       expect(end.mayFallBack, isTrue);
-      expect(viewer.current?.way, MirrorWay.cable);
+      expect(viewer.current?.target.routeId, cable.id);
       expect(viewer.current?.viaFallback, isTrue);
       expect(viewer.current?.isLive, isTrue);
       expect(cable.feeds, hasLength(1));
@@ -156,7 +179,7 @@ void main() {
       await viewer.show('pixel');
       await settle();
 
-      expect(viewer.current?.way, MirrorWay.cable);
+      expect(viewer.current?.target.routeId, cable.id);
       expect(viewer.current?.viaFallback, isTrue);
     },
   );
@@ -230,7 +253,7 @@ void main() {
 
     test('over the cable a change restarts the picture and keeps the '
         'session', () async {
-      await create(connected: false);
+      await create(connected: false, usb: true);
       await viewer.show('pixel');
       cable.feeds.single.play();
       await settle();
@@ -281,7 +304,7 @@ void main() {
       expect(viewer.current?.phase, ViewPhase.reconnecting);
       expect(cable.feeds, hasLength(1));
 
-      cable.find([cable.target('2A13', 'Pixel')]);
+      cable.find([phone]);
       await settle();
       expect(cable.feeds, hasLength(2));
       cable.feeds.last.play();

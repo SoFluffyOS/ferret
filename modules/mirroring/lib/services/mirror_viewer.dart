@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/feed_player.dart';
 import 'package:mirroring/services/mirror_protocol.dart';
@@ -26,6 +27,7 @@ class MirrorViewer {
     AudioSink Function()? createAudioSink,
     List<MirrorAudioCodec>? audioCodecs,
     DateTime Function()? clock,
+    Future<void> Function(String text)? copy,
     this.consentMargin = const Duration(seconds: 5),
     this.firstPictureTimeout = const Duration(seconds: 10),
     this.statsInterval = const Duration(seconds: 1),
@@ -38,7 +40,8 @@ class MirrorViewer {
        _settings = settings,
        _createAudioSink = createAudioSink ?? AudioSink.current,
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _copy = copy ?? _copyToSystem;
 
   /// What this computer can play of a device's sound, best first. Empty
   /// where it can't play any.
@@ -76,6 +79,7 @@ class MirrorViewer {
   final MirroringSettings _settings;
   final AudioSink Function() _createAudioSink;
   final DateTime Function() _clock;
+  final Future<void> Function(String text) _copy;
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -607,6 +611,8 @@ class MirrorViewer {
         _onControlChanged(access);
       case FeedCameraChanged(:final lens, :final lenses):
         _onCameraChanged(lens, lenses);
+      case FeedCopied(:final text):
+        unawaited(_copy(text));
       case FeedAudioConfigured(:final config):
         _audioConfig = config;
         unawaited(_playSound(config));
@@ -618,6 +624,21 @@ class MirrorViewer {
         _onStats(event);
       case FeedEnded(:final reason):
         unawaited(_finish(.ofFeed(reason)));
+    }
+  }
+
+  /// What the device copied lands on this computer's clipboard, unless it
+  /// is there already, such as text this computer just pasted there.
+  static Future<void> _copyToSystem(String text) async {
+    try {
+      final current = await Clipboard.getData(Clipboard.kTextPlain);
+      if (current?.text == text) {
+        return;
+      }
+
+      await Clipboard.setData(ClipboardData(text: text));
+    } on Object catch (error) {
+      printWarning("The device's clipboard could not be copied", error);
     }
   }
 

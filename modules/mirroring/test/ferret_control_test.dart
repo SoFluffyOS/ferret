@@ -351,16 +351,16 @@ void main() {
       expect(viewer.control, isNull);
     });
 
-    test('asks, and gets clicks and keys once the phone says yes', () async {
+    test('asks by itself once the picture is up, and gets clicks and keys '
+        'once the phone says yes', () async {
       await stream();
       route.onControlState(
         pixel,
         ControlState(status: .CONTROL_STATUS_CAN_ASK),
       );
+      await settle();
       expect(viewer.current?.control, ControlAccess.canAsk);
       expect(viewer.control, isNull);
-
-      await viewer.askControl();
       expect(pixel.sentOf<ControlAsk>(), hasLength(1));
 
       route.onControlState(pixel, allowed());
@@ -371,6 +371,39 @@ void main() {
         ControlAbility.text,
         ControlAbility.buttons,
       });
+    });
+
+    test('after a no, only the Control chip asks again', () async {
+      await stream();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_CAN_ASK),
+      );
+      await settle();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_DENIED),
+      );
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_CAN_ASK),
+      );
+      await settle();
+      expect(pixel.sentOf<ControlAsk>(), hasLength(1));
+
+      await viewer.askControl();
+      expect(pixel.sentOf<ControlAsk>(), hasLength(2));
+    });
+
+    test('a phone without control set up is not asked', () async {
+      await stream();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_NEEDS_SETUP),
+      );
+      await settle();
+
+      expect(pixel.sentOf<ControlAsk>(), isEmpty);
     });
 
     test('what happens in one go leaves as one batch', () async {

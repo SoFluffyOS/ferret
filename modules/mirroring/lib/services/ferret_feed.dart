@@ -41,6 +41,7 @@ class FerretFeed
 
   _FeedState _state = .requesting;
   ControlAccess? _controlAccess;
+  bool _askedOnItsOwn = false;
   FerretControl? _control;
   int? _configId;
   Int64? _lastSequence;
@@ -262,6 +263,20 @@ class FerretFeed
         timeout: Duration(seconds: state.timeoutSeconds),
       ),
     );
+    _askControlOnce(access);
+  }
+
+  /// Control comes with the picture, as over a cable: the first time the
+  /// phone could be asked, it is. The phone still asks its owner, unless
+  /// they said Always for this computer. After a no, a stop or no answer,
+  /// only the Control chip asks again.
+  void _askControlOnce(ControlAccess access) {
+    if (_askedOnItsOwn || access != .canAsk) {
+      return;
+    }
+
+    _askedOnItsOwn = true;
+    unawaited(askControl());
   }
 
   /// Asks the phone's owner to let this computer control it.

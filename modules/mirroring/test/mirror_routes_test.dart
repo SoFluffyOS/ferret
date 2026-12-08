@@ -96,19 +96,30 @@ void main() {
       expect(target.ferretDeviceId, 'pixel');
     });
 
-    test('a phone that is also plugged in still goes over Ferret, and the '
-        'cable only when control is asked for', () async {
+    test('a phone that is also plugged in goes over its cable, which is '
+        'faster and can be clicked from the start', () async {
       await create();
       cable.find([cable.target('2A13', 'pixel')]);
       await settle();
 
-      expect(routes.bestTargetFor('pixel').routeId, FerretRoute.routeId);
+      final target = routes.bestTargetFor('pixel');
+      expect(target.routeId, 'cable');
+      expect(target.id, '2A13');
+      expect(target.ferretDeviceId, 'pixel');
+      expect(target.name, 'Pixel', reason: 'the name it is paired under');
+    });
 
-      final control = routes.bestTargetFor('pixel', preferControl: true);
-      expect(control.routeId, 'cable');
-      expect(control.id, '2A13');
-      expect(control.ferretDeviceId, 'pixel');
-      expect(control.name, 'Pixel', reason: 'the name it is paired under');
+    test('Wi-Fi debugging still goes over Ferret, and only when control is '
+        'asked for', () async {
+      await create();
+      cable.find([cable.target('192.168.1.20:41567', 'pixel', wireless: true)]);
+      await settle();
+
+      expect(routes.bestTargetFor('pixel').routeId, FerretRoute.routeId);
+      expect(
+        routes.bestTargetFor('pixel', preferControl: true).routeId,
+        'cable',
+      );
     });
 
     test('the cable when Ferret is not connected', () async {

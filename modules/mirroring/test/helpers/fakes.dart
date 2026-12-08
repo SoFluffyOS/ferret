@@ -663,13 +663,18 @@ class FakeRoute implements MirrorRoute {
   bool failOpen = false;
   bool disposed = false;
 
-  MirrorTarget target(String id, String name, {String? ferretDeviceId}) =>
-      MirrorTarget(
-        routeId: this.id,
-        id: id,
-        name: name,
-        ferretDeviceId: ferretDeviceId,
-      );
+  MirrorTarget target(
+    String id,
+    String name, {
+    String? ferretDeviceId,
+    bool wireless = false,
+  }) => MirrorTarget(
+    routeId: this.id,
+    id: id,
+    name: name,
+    ferretDeviceId: ferretDeviceId,
+    wireless: wireless,
+  );
 
   void find(List<MirrorTarget> targets) {
     found = targets;

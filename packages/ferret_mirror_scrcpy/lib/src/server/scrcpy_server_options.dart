@@ -50,9 +50,9 @@ class ScrcpyServerOptions {
   /// pinned version reads.
   ///
   /// The control socket is always open, because asking for a keyframe goes
-  /// through it. The device's clipboard is never sent here on its own.
-  /// Only what plays on the device is ever captured, never its
-  /// microphone.
+  /// through it. The device's clipboard comes back on it whenever it
+  /// changes, as in scrcpy's own window. Only what plays on the device is
+  /// ever captured, never its microphone.
   List<String> get shellCommand => [
     'CLASSPATH=$devicePath',
     'app_process',
@@ -69,7 +69,7 @@ class ScrcpyServerOptions {
       .pcm => const ['audio=true', 'audio_codec=raw', 'audio_source=output'],
     },
     'control=true',
-    'clipboard_autosync=false',
+    'clipboard_autosync=true',
     if (maxSize > 0) 'max_size=$maxSize',
     if (maxFps > 0) 'max_fps=$maxFps',
     if (videoBitRate > 0) 'video_bit_rate=$videoBitRate',

@@ -7,6 +7,8 @@ abstract final class MirrorKeys {
   static const _keyboardPage = 0x07;
   static const _firstPrintable = 0x20;
   static const _delete = 0x7F;
+  static const _usageA = 0x04;
+  static const _usageSpace = 0x2C;
 
   /// Shortcuts that stay with this computer's window: close, quit,
   /// minimise, and the picture's sizes.
@@ -58,6 +60,11 @@ abstract final class MirrorKeys {
 
     if (isBack) {
       return const PressButton(.back);
+    }
+
+    final pressed = _letterOf(event, modifiers, abilities);
+    if (pressed != null) {
+      return pressed;
     }
 
     final typed = _typedOf(event, modifiers, abilities);
@@ -203,6 +210,68 @@ abstract final class MirrorKeys {
     }
 
     return null;
+  }
+
+  /// Letters and space go as key presses, as scrcpy sends them, so a game
+  /// sees WASD held down and an app's one-key shortcuts work. The key is
+  /// the letter this computer's layout makes, not where it sits. A letter
+  /// that Caps Lock or Option turns into something else goes as text.
+  static InputAction? _letterOf(
+    KeyEvent event,
+    Set<KeyModifier> modifiers,
+    Set<ControlAbility> abilities,
+  ) {
+    final usage = _letterUsage(event.logicalKey);
+    final plain = modifiers.every((modifier) => modifier == .shift);
+    if (usage == null ||
+        !plain ||
+        !abilities.contains(ControlAbility.keys) ||
+        abilities.contains(ControlAbility.mouse)) {
+      return null;
+    }
+
+    if (event is! KeyUpEvent &&
+        event.character != _expected(event.logicalKey, modifiers)) {
+      return null;
+    }
+
+    final phase = switch (event) {
+      KeyUpEvent() => KeyPhase.up,
+      _ => KeyPhase.down,
+    };
+    return SendKey(
+      MirrorKey(
+        phase: phase,
+        usage: usage,
+        modifiers: modifiers,
+        repeat: switch (event) {
+          KeyRepeatEvent() => 1,
+          _ => 0,
+        },
+      ),
+    );
+  }
+
+  static int? _letterUsage(LogicalKeyboardKey key) {
+    final id = key.keyId;
+    if (id == LogicalKeyboardKey.space.keyId) {
+      return _usageSpace;
+    }
+
+    final a = LogicalKeyboardKey.keyA.keyId;
+    if (id < a || id > LogicalKeyboardKey.keyZ.keyId) {
+      return null;
+    }
+
+    return _usageA + id - a;
+  }
+
+  static String _expected(LogicalKeyboardKey key, Set<KeyModifier> modifiers) {
+    final letter = String.fromCharCode(key.keyId);
+    return switch (modifiers.contains(KeyModifier.shift)) {
+      true => letter.toUpperCase(),
+      false => letter,
+    };
   }
 
   /// The character [event] types, as text for the device.

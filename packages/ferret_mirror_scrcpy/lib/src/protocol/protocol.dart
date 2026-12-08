@@ -4,6 +4,7 @@ export 'package:ferret_mirror_scrcpy/src/protocol/audio_feed_assembler.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/bit_reader.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/byte_queue.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/control_message.dart';
+export 'package:ferret_mirror_scrcpy/src/protocol/device_message.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/h264_feed_assembler.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/h264_sps.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/hid_keycodes.dart';

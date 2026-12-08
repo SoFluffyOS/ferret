@@ -96,6 +96,14 @@ class FeedControlChanged extends FeedEvent {
   final Duration timeout;
 }
 
+/// The device's clipboard now holds [text], copied there by its owner or
+/// an app. Only routes that follow the device's clipboard send it.
+class FeedCopied extends FeedEvent {
+  const FeedCopied(this.text);
+
+  final String text;
+}
+
 /// The device's camera [lens] is on, out of [lenses]. Again whenever
 /// that changes.
 class FeedCameraChanged extends FeedEvent {

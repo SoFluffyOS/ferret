@@ -110,13 +110,17 @@ class MirrorRoutes {
     return _claim(unpaired.single, deviceId);
   }
 
-  /// The way to show the paired device [deviceId] right now. Ferret
-  /// first, because the phone's owner is asked there. The cable when
-  /// Ferret can't reach the phone, or when [preferControl] says the
-  /// person asked to click and type.
+  /// The way to show the paired device [deviceId] right now. A phone
+  /// plugged into this computer goes over its cable: faster than Wi-Fi,
+  /// and the mouse and keyboard work from the start. Over Wi-Fi Ferret
+  /// comes first, then the phone's Wi-Fi debugging when Ferret can't
+  /// reach it, or when [preferControl] says the person asked to click and
+  /// type.
   MirrorTarget bestTargetFor(String deviceId, {bool preferControl = false}) {
     final cable = cableTargetFor(deviceId);
-    if (cable != null && (preferControl || !ferret.isConnected(deviceId))) {
+    final isPluggedIn = cable != null && !cable.wireless;
+    if (cable != null &&
+        (isPluggedIn || preferControl || !ferret.isConnected(deviceId))) {
       return cable;
     }
 

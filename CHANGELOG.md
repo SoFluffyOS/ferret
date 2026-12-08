@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- 📋 **Copy on the phone, paste on your computer**: while a phone's screen shows over a cable, whatever it copies lands on your computer's clipboard.
+
+### Changed
+
+- 🔌 **A plugged-in phone shows over its cable**: faster than Wi-Fi, and the mouse and keyboard work from the start.
+- 🕹️ **Control comes with the picture over Wi-Fi**: Ferret asks the phone for control right away, no **Control** click first. Tapped **Always** before? It just works.
+- ⌨️ **Real key presses**: letters are typed as keys in your keyboard's layout, like scrcpy does, so a game sees `W` held down and an app's one-key shortcuts work.
+
 ### Fixed
 
 - 🔒 **Touch ID asks once on a Mac**: with **Lock when hidden** set to Right away, the Touch ID prompt no longer closes Ferret's menu bar window and locks it again behind you. Pass it and Ferret is open.

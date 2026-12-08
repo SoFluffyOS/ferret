@@ -894,8 +894,10 @@ void main() {
       expect(scroll.x, closeTo(0.5, 0.01));
     });
 
-    testWidgets('typing types text, the shortcut key pastes this '
-        'computer\'s clipboard, Escape is Back', (tester) async {
+    testWidgets('letters are key presses, symbols are text, the shortcut '
+        'key pastes this computer\'s clipboard, Escape is Back', (
+      tester,
+    ) async {
       await start(tester, lookForCable: true);
       final target = await streamOverCable(tester);
       await pumpStage(
@@ -906,20 +908,20 @@ void main() {
       await tester.pump();
 
       await tester.sendKeyEvent(.keyA, character: 'a');
-      expect(control.typed, ['a']);
+      expect(control.typed, isEmpty);
       expect(
-        control.keys,
-        isEmpty,
-        reason: 'neither the press nor the release',
+        [for (final key in control.keys) (key.phase, key.usage)],
+        const [(KeyPhase.down, 0x04), (KeyPhase.up, 0x04)],
       );
+      control.keys.clear();
+
+      await tester.sendKeyEvent(.slash, character: '/');
+      expect(control.typed, ['/']);
 
       await tester.sendKeyEvent(.enter);
       expect(
         [for (final key in control.keys) key.phase],
-        const [
-          KeyPhase.down,
-          KeyPhase.up,
-        ],
+        const [KeyPhase.down, KeyPhase.up],
       );
 
       clipboard = 'from the Mac 🦊';
@@ -998,10 +1000,31 @@ void main() {
   });
 
   group('a paired phone that is also plugged in', () {
-    testWidgets('goes over Ferret, and the chip offers the cable to click '
-        'and type', (tester) async {
+    testWidgets('goes over its cable, with the mouse and keyboard from the '
+        'start', (tester) async {
       await start(tester, lookForCable: true);
       cable.find([cable.target('2A13', 'Pixel')]);
+      await tester.pump();
+      await viewModel.show('pixel', 'Pixel');
+      await tester.pump();
+      cable.feeds.single.play();
+      await pumpStage(tester);
+      await tester.pump();
+
+      expect(
+        pixel.sentOf<StartRequest>(),
+        isEmpty,
+        reason: 'Wi-Fi is never asked',
+      );
+      expect(viewModel.sessionFor('pixel')?.way, MirrorWay.cable);
+      expect(find.text('View only'), findsNothing);
+      expect(tool(LucideIcons.chevronLeft), findsOneWidget);
+    });
+
+    testWidgets('over Wi-Fi debugging goes over Ferret, and the chip offers '
+        'the cable to click and type', (tester) async {
+      await start(tester, lookForCable: true);
+      cable.find([cable.target('192.168.1.20:41567', 'Pixel', wireless: true)]);
       await tester.pump();
       await streamOverFerret(tester);
       await pumpStage(tester);
@@ -1016,7 +1039,7 @@ void main() {
       await tester.pump();
 
       expect(pixel.sentOf<Stop>(), hasLength(1));
-      expect(viewModel.sessionFor('pixel')?.way, MirrorWay.cable);
+      expect(viewModel.sessionFor('pixel')?.target.routeId, cable.id);
       expect(find.text('View only'), findsNothing);
       expect(tool(LucideIcons.chevronLeft), findsOneWidget);
     });
@@ -1030,9 +1053,11 @@ void main() {
         answer: (_) => StartDeny(reason: .DENY_REASON_CANNOT_ASK),
       );
       await tester.runAsync(
-        () => MirroringSettings(host.settings).addCableTold('2A13'),
+        () => MirroringSettings(
+          host.settings,
+        ).addCableTold('192.168.1.20:41567'),
       );
-      cable.find([cable.target('2A13', 'Pixel')]);
+      cable.find([cable.target('192.168.1.20:41567', 'Pixel', wireless: true)]);
       await tester.pump();
       await viewModel.show('pixel', 'Pixel');
       await tester.pump();
@@ -1382,7 +1407,7 @@ void main() {
   });
 
   group('control over Ferret', () {
-    testWidgets('View only becomes Control, which asks the phone', (
+    testWidgets('control is asked for with the picture, as over a cable', (
       tester,
     ) async {
       await start(tester);
@@ -1394,14 +1419,13 @@ void main() {
       await pumpStage(tester);
 
       expect(find.text('View only'), findsNothing);
-      await tester.tap(find.text('Control'));
-      await tester.pump();
       expect(pixel.sentOf<ControlAsk>(), hasLength(1));
 
       ferret().onControlState(
         pixel,
         ControlState(status: .CONTROL_STATUS_ASKING, timeoutSeconds: 60),
       );
+      await tester.pump();
       await tester.pump();
       expect(find.text('Asking…'), findsOneWidget);
       expect(find.textContaining('tap Once or Always'), findsOneWidget);

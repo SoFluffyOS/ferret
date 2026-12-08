@@ -34,7 +34,7 @@ void main() {
         'video_codec=h264',
         'audio=false',
         'control=true',
-        'clipboard_autosync=false',
+        'clipboard_autosync=true',
       ]);
     });
 
