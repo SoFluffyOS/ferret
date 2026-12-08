@@ -240,6 +240,38 @@ void main() {
     expect(pixel.requests, hasLength(1), reason: 'Ferret is not asked again');
   });
 
+  test(
+    'the USB cable failing to start goes over Ferret instead, once',
+    () async {
+      await create(
+        usb: true,
+        answer: (_) => StartDeny(reason: .DENY_REASON_CANNOT_ASK),
+      );
+      await viewer.show('pixel');
+      await settle();
+
+      cable.feeds.single.emit(const FeedEnded(.failed));
+      await settle();
+
+      expect(pixel.requests, hasLength(1), reason: 'Ferret is asked');
+      expect(viewer.current?.viaFallback, isFalse, reason: 'not "via cable"');
+      expect(viewer.current?.isLive, isFalse);
+      expect(cable.feeds, hasLength(1), reason: 'not back to the cable');
+    },
+  );
+
+  test('stopping on the phone over USB is not worked around', () async {
+    await create(usb: true);
+    await viewer.show('pixel');
+    await settle();
+
+    cable.feeds.single.emit(const FeedEnded(.stoppedThere));
+    await settle();
+
+    expect(pixel.requests, isEmpty);
+    expect(viewer.current?.end, ViewEnd.stoppedOnPhone);
+  });
+
   group('quality presets', () {
     test('the preset in settings is what the route is asked for', () async {
       await create(connected: false);

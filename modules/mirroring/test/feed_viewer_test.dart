@@ -17,6 +17,8 @@ void main() {
   late MirrorRoutes routes;
   late MirrorViewer viewer;
   late MirrorTarget galaxy;
+  String? clipboard;
+  var clipboardWrites = 0;
   var disposedInTest = false;
 
   Future<void> create() async {
@@ -42,7 +44,14 @@ void main() {
       codecs: const [.h264],
       settings: settings,
       clock: () => DateTime(2026, 11, 18, 21, 10),
+      readClipboard: () async => clipboard,
+      writeClipboard: (text) async {
+        clipboard = text;
+        clipboardWrites++;
+      },
     );
+    clipboard = null;
+    clipboardWrites = 0;
     await settle();
   }
 
@@ -73,6 +82,57 @@ void main() {
     expect(viewer.current?.config?.width, 1080);
     expect(viewer.picture.value?.width, 1080);
     expect(viewer.control, control);
+  });
+
+  group('what the phone copies', () {
+    Future<FakeFeed> streaming() async {
+      await viewer.startTarget(galaxy);
+      final feed = cable.feeds.single..play();
+      await settle();
+      return feed;
+    }
+
+    test('lands on this computer\'s clipboard, once', () async {
+      final feed = await streaming();
+
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+
+      expect(clipboard, 'from the phone');
+      expect(clipboardWrites, 1);
+    });
+
+    test('waits while Ferret is locked, and the newest lands once it '
+        'unlocks', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('a secret'));
+      feed.emit(const FeedCopied('the newest'));
+      await settle();
+      expect(clipboard, 'already here');
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'the newest');
+    });
+
+    test('never lands over something copied here while locked', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      clipboard = 'copied here meanwhile';
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'copied here meanwhile');
+    });
   });
 
   test('a lost frame is skipped to the next keyframe, which the route is '

@@ -27,7 +27,8 @@ class MirrorViewer {
     AudioSink Function()? createAudioSink,
     List<MirrorAudioCodec>? audioCodecs,
     DateTime Function()? clock,
-    Future<void> Function(String text)? copy,
+    Future<String?> Function()? readClipboard,
+    Future<void> Function(String text)? writeClipboard,
     this.consentMargin = const Duration(seconds: 5),
     this.firstPictureTimeout = const Duration(seconds: 10),
     this.statsInterval = const Duration(seconds: 1),
@@ -41,7 +42,8 @@ class MirrorViewer {
        _createAudioSink = createAudioSink ?? AudioSink.current,
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
        _clock = clock ?? DateTime.now,
-       _copy = copy ?? _copyToSystem;
+       _readClipboard = readClipboard ?? _readSystemClipboard,
+       _writeClipboard = writeClipboard ?? _writeSystemClipboard;
 
   /// What this computer can play of a device's sound, best first. Empty
   /// where it can't play any.
@@ -79,7 +81,27 @@ class MirrorViewer {
   final MirroringSettings _settings;
   final AudioSink Function() _createAudioSink;
   final DateTime Function() _clock;
-  final Future<void> Function(String text) _copy;
+  final Future<String?> Function() _readClipboard;
+  final Future<void> Function(String text) _writeClipboard;
+
+  /// What the device copied while Ferret was locked, put on the clipboard
+  /// once it unlocks, as with copies that arrive through Ferret.
+  String? _heldCopy;
+
+  /// What this computer's clipboard held when [_heldCopy] started waiting:
+  /// anything else by the unlock was copied here meanwhile, and wins.
+  Future<String?>? _clipboardBeforeHeld;
+
+  /// Counts the device's copies, so an older one never lands over a newer.
+  int _copies = 0;
+
+  /// The phone was asked for control by itself in this viewing session,
+  /// see [_askControlOnce].
+  bool _askedControl = false;
+
+  /// The current attempt went over Ferret because the cable couldn't
+  /// start, so it doesn't fall back to that cable again.
+  bool _afterCable = false;
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -226,6 +248,7 @@ class MirrorViewer {
       await stop();
     }
 
+    _askedControl = false;
     await _open(target);
   }
 
@@ -236,6 +259,7 @@ class MirrorViewer {
 
     final attempt = ++_attempt;
     _reopenable = false;
+    _askedControl = false;
     _set(ViewSession(target: feed.target, phase: .requesting));
     _attach(feed, attempt);
   }
@@ -338,6 +362,9 @@ class MirrorViewer {
 
     _locked = locked;
     _applyHidden();
+    if (!locked) {
+      unawaited(_releaseHeldCopy());
+    }
   }
 
   void _applyHidden() {
@@ -433,8 +460,13 @@ class MirrorViewer {
     await _statsChanges.close();
   }
 
-  Future<void> _open(MirrorTarget target, {bool viaFallback = false}) async {
+  Future<void> _open(
+    MirrorTarget target, {
+    bool viaFallback = false,
+    bool afterCable = false,
+  }) async {
     final attempt = ++_attempt;
+    _afterCable = afterCable;
     final route = _routes.routeFor(target);
     _reopenable = true;
     if (route == null) {
@@ -612,7 +644,7 @@ class MirrorViewer {
       case FeedCameraChanged(:final lens, :final lenses):
         _onCameraChanged(lens, lenses);
       case FeedCopied(:final text):
-        unawaited(_copy(text));
+        unawaited(_onCopied(text));
       case FeedAudioConfigured(:final config):
         _audioConfig = config;
         unawaited(_playSound(config));
@@ -627,15 +659,71 @@ class MirrorViewer {
     }
   }
 
-  /// What the device copied lands on this computer's clipboard, unless it
-  /// is there already, such as text this computer just pasted there.
-  static Future<void> _copyToSystem(String text) async {
-    try {
-      final current = await Clipboard.getData(Clipboard.kTextPlain);
-      if (current?.text == text) {
-        return;
-      }
+  /// What the device copied lands on this computer's clipboard. While
+  /// Ferret is locked it waits instead: someone at the screen could paste
+  /// it.
+  Future<void> _onCopied(String text) async {
+    _copies++;
+    if (!_locked) {
+      await _copyHere(text);
+      return;
+    }
 
+    _clipboardBeforeHeld ??= _readClipboard();
+    _heldCopy = text;
+  }
+
+  /// Puts the newest copy that waited for the unlock on the clipboard,
+  /// unless something newer was copied here meanwhile.
+  Future<void> _releaseHeldCopy() async {
+    final text = _heldCopy;
+    final before = _clipboardBeforeHeld;
+    final copy = _copies;
+    _heldCopy = null;
+    _clipboardBeforeHeld = null;
+    if (text == null || before == null) {
+      return;
+    }
+
+    final then = await before;
+    final now = await _readClipboard();
+    if (now != then || copy != _copies) {
+      return;
+    }
+
+    // Locked again while the clipboard was read: the copy waits for the
+    // next unlock, unless a newer one arrived meanwhile.
+    if (_locked) {
+      _clipboardBeforeHeld ??= Future.value(now);
+      _heldCopy ??= text;
+      return;
+    }
+
+    await _copyHere(text);
+  }
+
+  /// [text] on this computer's clipboard, unless it is there already,
+  /// such as text this computer just pasted on the device.
+  Future<void> _copyHere(String text) async {
+    if (await _readClipboard() == text) {
+      return;
+    }
+
+    await _writeClipboard(text);
+  }
+
+  static Future<String?> _readSystemClipboard() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      return data?.text;
+    } on Object catch (error) {
+      printWarning("This computer's clipboard could not be read", error);
+      return null;
+    }
+  }
+
+  static Future<void> _writeSystemClipboard(String text) async {
+    try {
       await Clipboard.setData(ClipboardData(text: text));
     } on Object catch (error) {
       printWarning("The device's clipboard could not be copied", error);
@@ -649,6 +737,23 @@ class MirrorViewer {
     }
 
     _set(current.copyWith(control: access));
+    _askControlOnce(access);
+  }
+
+  /// Control comes with the picture, as over a cable: the first time the
+  /// phone could be asked in this viewing session, it is. The phone still
+  /// asks its owner, unless they said Always for this computer. After a
+  /// no, a stop or no answer, only the Control chip asks again, even once
+  /// a dropped connection comes back.
+  void _askControlOnce(ControlAccess access) {
+    if (_askedControl || access != .canAsk) {
+      return;
+    }
+
+    if (_feed case final ControlAsking asking) {
+      _askedControl = true;
+      unawaited(asking.askControl());
+    }
   }
 
   void _onCameraChanged(MirrorLens lens, List<MirrorLens> lenses) {
@@ -959,7 +1064,8 @@ class MirrorViewer {
   }
 
   /// Ends the current attempt, unless there is a way to go on: over the
-  /// cable when Ferret never reached the phone, or by waiting for a
+  /// cable when Ferret never reached the phone, over Ferret when the
+  /// cable couldn't start, or by waiting for a
   /// device whose connection dropped. Otherwise the picture goes away, the
   /// feed is told to stop (one that ended by itself has nothing left to
   /// do), and a session that showed anything is recorded.
@@ -969,13 +1075,14 @@ class MirrorViewer {
       return;
     }
 
-    if (_fallbackFor(current, end) case final cable?) {
+    if (_fallbackFor(current, end) case final other?) {
       final feed = _detach();
       if (feed != null) {
         await _stopFeed(feed);
       }
 
-      await _open(cable, viaFallback: true);
+      final afterCable = other.routeId == _routes.ferret.id;
+      await _open(other, viaFallback: !afterCable, afterCable: afterCable);
       return;
     }
 
@@ -1022,7 +1129,15 @@ class MirrorViewer {
     final overFerret = session.target.routeId == _routes.ferret.id;
     final tried =
         session.startedAt != null || session.isCamera || session.isDisplay;
-    if (!overFerret || tried || !end.mayFallBack) {
+    if (tried) {
+      return null;
+    }
+
+    if (!overFerret) {
+      return _ferretAfterCable(session, end);
+    }
+
+    if (_afterCable || !end.mayFallBack) {
       return null;
     }
 
@@ -1032,6 +1147,23 @@ class MirrorViewer {
     }
 
     return cable;
+  }
+
+  /// A phone plugged in by USB that its cable couldn't show goes over
+  /// Ferret instead, once, when Ferret reaches it. A no from its owner or
+  /// a stop is never one of these.
+  MirrorTarget? _ferretAfterCable(ViewSession session, ViewEnd end) {
+    final deviceId = session.target.ferretDeviceId;
+    final failed = end.mayFallBack || end == .failed;
+    if (deviceId == null ||
+        session.viaFallback ||
+        session.target.wireless ||
+        !failed ||
+        !_routes.ferret.isConnected(deviceId)) {
+      return null;
+    }
+
+    return _routes.ferret.targetFor(deviceId);
   }
 
   /// The connection dropped while pictures showed: the last one stays,

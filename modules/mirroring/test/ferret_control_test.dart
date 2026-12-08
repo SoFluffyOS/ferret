@@ -395,6 +395,37 @@ void main() {
       expect(pixel.sentOf<ControlAsk>(), hasLength(2));
     });
 
+    test('a dropped connection coming back does not ask again after a '
+        'no', () async {
+      routes.start();
+      await stream();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_CAN_ASK),
+      );
+      await settle();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_DENIED),
+      );
+      host.setSessions([]);
+      route.onSessionClosed('pixel');
+      await settle();
+
+      host.setSessions([pixel]);
+      await settle();
+      expect(pixel.requests, hasLength(2), reason: 'asked again by itself');
+      route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+      await settle();
+      route.onControlState(
+        pixel,
+        ControlState(status: .CONTROL_STATUS_CAN_ASK),
+      );
+      await settle();
+
+      expect(pixel.sentOf<ControlAsk>(), hasLength(1));
+    });
+
     test('a phone without control set up is not asked', () async {
       await stream();
       route.onControlState(

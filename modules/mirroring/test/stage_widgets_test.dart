@@ -117,7 +117,14 @@ void main() {
     decoder = FakeDecoder();
     window = FakeWindow(can: canFullScreen);
     control = FakeControl(
-      abilities: const {.pointer, .keys, .text, .buttons, .clipboard},
+      abilities: const {
+        .pointer,
+        .keys,
+        .text,
+        .buttons,
+        .clipboard,
+        .rawKeys,
+      },
     );
     cable = FakeToolRoute('adb', control: control);
     receiver = FakeReceiver('airplay', listensByDefault: false);
@@ -892,6 +899,31 @@ void main() {
       expect(scroll.phase, PointerPhase.scroll);
       expect(scroll.scrollY, 1, reason: 'fingers up scrolls down');
       expect(scroll.x, closeTo(0.5, 0.01));
+    });
+
+    testWidgets('a letter held when the shortcut key goes down is still let '
+        'go on the phone', (tester) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(.keyW, character: 'w');
+      await tester.sendKeyDownEvent(.control);
+      await tester.sendKeyUpEvent(.keyW);
+      await tester.sendKeyUpEvent(.control);
+
+      expect(
+        [
+          for (final key in control.keys)
+            if (key.usage == 0x1A) key.phase,
+        ],
+        const [KeyPhase.down, KeyPhase.up],
+      );
     });
 
     testWidgets('letters are key presses, symbols are text, the shortcut '

@@ -225,8 +225,7 @@ abstract final class MirrorKeys {
     final plain = modifiers.every((modifier) => modifier == .shift);
     if (usage == null ||
         !plain ||
-        !abilities.contains(ControlAbility.keys) ||
-        abilities.contains(ControlAbility.mouse)) {
+        !abilities.contains(ControlAbility.rawKeys)) {
       return null;
     }
 

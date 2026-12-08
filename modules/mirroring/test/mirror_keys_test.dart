@@ -5,7 +5,14 @@ import 'package:mirroring/mirroring.dart';
 
 /// How a key press on this computer becomes input for the phone.
 void main() {
-  const all = <ControlAbility>{.pointer, .keys, .text, .buttons, .clipboard};
+  const all = <ControlAbility>{
+    .pointer,
+    .keys,
+    .text,
+    .buttons,
+    .clipboard,
+    .rawKeys,
+  };
   const keysOnly = <ControlAbility>{.pointer, .keys, .buttons};
 
   KeyDownEvent down(
@@ -101,6 +108,16 @@ void main() {
       final action = act(
         down(.keyA, .keyA, character: 'a'),
         abilities: const {.pointer, .text, .buttons, .clipboard},
+      );
+
+      expect((action as SendText).text, 'a');
+    });
+
+    test('a way that takes editing keys but not every key held, like '
+        'Ferret control over Wi-Fi, gets letters as text', () {
+      final action = act(
+        down(.keyA, .keyA, character: 'a'),
+        abilities: const {.pointer, .keys, .text, .buttons},
       );
 
       expect((action as SendText).text, 'a');

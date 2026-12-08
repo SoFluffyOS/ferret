@@ -10,7 +10,7 @@
 
 - 🔌 **A plugged-in phone shows over its cable**: faster than Wi-Fi, and the mouse and keyboard work from the start.
 - 🕹️ **Control comes with the picture over Wi-Fi**: Ferret asks the phone for control right away, no **Control** click first. Tapped **Always** before? It just works.
-- ⌨️ **Real key presses**: letters are typed as keys in your keyboard's layout, like scrcpy does, so a game sees `W` held down and an app's one-key shortcuts work.
+- ⌨️ **Real key presses**: over a cable, letters are typed as keys in your keyboard's layout, like scrcpy does, so a game sees `W` held down and an app's one-key shortcuts work.
 
 ### Fixed
 

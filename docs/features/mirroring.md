@@ -137,10 +137,10 @@ This is for a phone on a cable, or one that let you control it over Wi-Fi:
 - **Click** is a touch. **Drag** is a swipe. Click and hold is a long press.
 - **Right-click** is Back. **Middle-click** is Home.
 - The **wheel** scrolls. So do **two fingers on a trackpad**.
-- **Typing types.** Letters and space are real key presses, in your keyboard's layout. Hold `W` in a game and it stays held. An app's one-key shortcuts work too.
+- **Typing types.** Over a cable, letters and space are real key presses, in your keyboard's layout. Hold `W` in a game and it stays held. An app's one-key shortcuts work too. Over Wi-Fi they're typed as text.
 - Symbols, accents and emoji go as the character they make. Accents and emoji go through the phone's clipboard. You don't have to think about it.
 - `⌘V` pastes your computer's clipboard on the phone. `⌘C`, `⌘X`, `⌘A` and `⌘Z` do on the phone what they do here.
-- **Copy on the phone, paste on your computer.** Over a cable, whatever the phone copies lands on your computer's clipboard right away. Over Wi-Fi that's [Clipboard](clipboard.md)'s job.
+- **Copy on the phone, paste on your computer.** Over a cable, whatever the phone copies lands on your computer's clipboard right away. While Ferret is locked it waits, and lands once you unlock. Over Wi-Fi that's [Clipboard](clipboard.md)'s job.
 
 ## 🕹️ Control over Wi-Fi
 

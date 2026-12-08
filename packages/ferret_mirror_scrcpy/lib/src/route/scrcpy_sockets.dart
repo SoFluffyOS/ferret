@@ -30,8 +30,9 @@ class ScrcpySockets {
   final Stream<Uint8List>? audio;
 
   /// What the server says back on the control socket, such as the
-  /// device's clipboard. Read from the start, whoever listens, so the
-  /// server never blocks on a full socket.
+  /// device's clipboard. Read from the start and held until the feed
+  /// listens, so the server never blocks on a full socket and no message
+  /// arrives cut in half.
   final Stream<List<int>> replies;
 
   /// Connects with [dial], which may fail or give a connection that closes
@@ -124,7 +125,7 @@ class ScrcpySockets {
       return null;
     }
 
-    final replies = StreamController<List<int>>.broadcast();
+    final replies = StreamController<List<int>>();
     control.input.listen(
       replies.add,
       onError: (Object _) {},

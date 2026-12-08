@@ -64,6 +64,11 @@ class _MirrorInputState extends State<MirrorInput> {
   /// Keys whose press went as text: their release has nothing to send.
   final Set<PhysicalKeyboardKey> _typedKeys = {};
 
+  /// Keys whose press went down on the device, and as what: their release
+  /// lets that same key go, whatever was pressed meanwhile, so none stays
+  /// held on the device.
+  final Map<PhysicalKeyboardKey, MirrorKey> _heldKeys = {};
+
   /// The mouse buttons each pointer pressed, for its moves and release.
   final Map<int, int> _pressed = {};
 
@@ -266,6 +271,19 @@ class _MirrorInputState extends State<MirrorInput> {
       return .handled;
     }
 
+    final held = switch (event) {
+      KeyUpEvent() => _heldKeys.remove(event.physicalKey),
+      _ => null,
+    };
+    if (held != null) {
+      _send(
+        SendKey(
+          MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
+        ),
+      );
+      return .handled;
+    }
+
     final onEscape = widget.onEscape;
     final leaves =
         onEscape != null &&
@@ -291,6 +309,10 @@ class _MirrorInputState extends State<MirrorInput> {
 
     if (action is SendText || action is PasteText) {
       _typedKeys.add(event.physicalKey);
+    }
+
+    if (action case SendKey(:final key) when key.phase == .down) {
+      _heldKeys[event.physicalKey] = key;
     }
 
     _send(action);
