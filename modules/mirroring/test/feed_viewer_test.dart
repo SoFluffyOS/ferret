@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +21,7 @@ void main() {
   late MirrorTarget galaxy;
   String? clipboard;
   var clipboardWrites = 0;
+  Completer<void>? clipboardReads;
   var disposedInTest = false;
 
   Future<void> create() async {
@@ -44,7 +47,11 @@ void main() {
       codecs: const [.h264],
       settings: settings,
       clock: () => DateTime(2026, 11, 18, 21, 10),
-      readClipboard: () async => clipboard,
+      readClipboard: () async {
+        final read = clipboard;
+        await clipboardReads?.future;
+        return read;
+      },
       writeClipboard: (text) async {
         clipboard = text;
         clipboardWrites++;
@@ -52,6 +59,7 @@ void main() {
     );
     clipboard = null;
     clipboardWrites = 0;
+    clipboardReads = null;
     await settle();
   }
 
@@ -118,6 +126,37 @@ void main() {
       viewer.setLocked(false);
       await settle();
       expect(clipboard, 'the newest');
+    });
+
+    test('Ferret locking while the clipboard is read still holds it', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+      final reads = clipboardReads = Completer();
+
+      feed.emit(const FeedCopied('a secret'));
+      await settle();
+      viewer.setLocked(true);
+      reads.complete();
+      await settle();
+      expect(clipboard, 'already here');
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'a secret');
+    });
+
+    test('copies land in the order the phone made them', () async {
+      final feed = await streaming();
+      clipboard = 'old';
+      final reads = clipboardReads = Completer();
+
+      feed
+        ..emit(const FeedCopied('new'))
+        ..emit(const FeedCopied('old'));
+      reads.complete();
+      await settle();
+
+      expect(clipboard, 'old');
     });
 
     test('never lands over something copied here while locked', () async {

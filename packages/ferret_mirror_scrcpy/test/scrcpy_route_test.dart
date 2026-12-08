@@ -97,13 +97,16 @@ void main() {
         };
       final scrcpy = route();
 
-      final targets = await scrcpy.targets.first;
-      expect(targets.map((target) => target.ferretDeviceId), [
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      // Polls every 10 ms: some, but fewer than askIdAgainAfter.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+      expect(seen.last.map((target) => target.ferretDeviceId), [
         'abcdefghijklmnop',
         null,
       ]);
 
-      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(
         adb.asked.where((line) => line.startsWith('ABC123')),
         hasLength(2),

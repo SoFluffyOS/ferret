@@ -113,6 +113,7 @@ class _MirrorInputState extends State<MirrorInput> {
       return Focus(
         focusNode: widget.focusNode,
         autofocus: true,
+        onFocusChange: _onFocusChange,
         onKeyEvent: _onKey,
         child: Listener(
           behavior: .opaque,
@@ -152,12 +153,31 @@ class _MirrorInputState extends State<MirrorInput> {
     return Focus(
       focusNode: widget.focusNode,
       autofocus: true,
+      onFocusChange: _onFocusChange,
       onKeyEvent: _onKey,
       child: pointing,
     );
   }
 
   void _send(InputAction action) => widget.onAction?.call(action);
+
+  /// A key held when something else takes the keyboard, such as the text
+  /// field, never gets its release here: it is let go on the device now.
+  void _onFocusChange(bool hasFocus) {
+    if (hasFocus) {
+      return;
+    }
+
+    for (final held in _heldKeys.values) {
+      _send(
+        SendKey(
+          MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
+        ),
+      );
+    }
+
+    _heldKeys.clear();
+  }
 
   void _onDown(PointerDownEvent event, Size size) {
     if (_isFinger(event)) {

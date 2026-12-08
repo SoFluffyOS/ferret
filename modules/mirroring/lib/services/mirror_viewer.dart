@@ -95,6 +95,9 @@ class MirrorViewer {
   /// Counts the device's copies, so an older one never lands over a newer.
   int _copies = 0;
 
+  /// The device's copies land one after another, in the order they came.
+  Future<void> _copying = Future.value();
+
   /// The phone was asked for control by itself in this viewing session,
   /// see [_askControlOnce].
   bool _askedControl = false;
@@ -644,7 +647,7 @@ class MirrorViewer {
       case FeedCameraChanged(:final lens, :final lenses):
         _onCameraChanged(lens, lenses);
       case FeedCopied(:final text):
-        unawaited(_onCopied(text));
+        _onCopied(text);
       case FeedAudioConfigured(:final config):
         _audioConfig = config;
         unawaited(_playSound(config));
@@ -662,11 +665,24 @@ class MirrorViewer {
   /// What the device copied lands on this computer's clipboard. While
   /// Ferret is locked it waits instead: someone at the screen could paste
   /// it.
-  Future<void> _onCopied(String text) async {
+  void _onCopied(String text) {
     _copies++;
+    _copying = _copying.then((_) => _copyOrHold(text));
+  }
+
+  /// [text] on this computer's clipboard, unless it is there already, such
+  /// as text this computer just pasted on the device. Ferret locking while
+  /// the clipboard is read holds it all the same.
+  Future<void> _copyOrHold(String text) async {
     if (!_locked) {
-      await _copyHere(text);
-      return;
+      final here = await _readClipboard();
+      if (!_locked) {
+        if (here != text) {
+          await _writeClipboard(text);
+        }
+
+        return;
+      }
     }
 
     _clipboardBeforeHeld ??= _readClipboard();
@@ -699,17 +715,9 @@ class MirrorViewer {
       return;
     }
 
-    await _copyHere(text);
-  }
-
-  /// [text] on this computer's clipboard, unless it is there already,
-  /// such as text this computer just pasted on the device.
-  Future<void> _copyHere(String text) async {
-    if (await _readClipboard() == text) {
-      return;
+    if (now != text) {
+      await _writeClipboard(text);
     }
-
-    await _writeClipboard(text);
   }
 
   static Future<String?> _readSystemClipboard() async {
@@ -1076,9 +1084,16 @@ class MirrorViewer {
     }
 
     if (_fallbackFor(current, end) case final other?) {
+      final attempt = _attempt;
       final feed = _detach();
       if (feed != null) {
         await _stopFeed(feed);
+      }
+
+      // Stopped, or something else shown, while the feed was cleaned up.
+      final latest = _current;
+      if (attempt != _attempt || latest == null || !latest.isLive) {
+        return;
       }
 
       final afterCable = other.routeId == _routes.ferret.id;

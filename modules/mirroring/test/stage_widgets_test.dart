@@ -926,6 +926,31 @@ void main() {
       );
     });
 
+    testWidgets('a letter held when something else takes the keyboard is '
+        'let go on the phone', (tester) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(.keyW, character: 'w');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      expect(
+        [
+          for (final key in control.keys)
+            if (key.usage == 0x1A) key.phase,
+        ],
+        const [KeyPhase.down, KeyPhase.up],
+      );
+      await tester.sendKeyUpEvent(.keyW);
+    });
+
     testWidgets('letters are key presses, symbols are text, the shortcut '
         'key pastes this computer\'s clipboard, Escape is Back', (
       tester,

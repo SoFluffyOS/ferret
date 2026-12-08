@@ -309,6 +309,9 @@ class ScrcpyRoute implements ToolInstaller {
   }
 
   void _startPolling() {
+    // A serial adb hands out again, such as a Wi-Fi debugging address,
+    // may be another phone by now.
+    _ferretIds.clear();
     unawaited(_pollOnce());
     _poll = Timer.periodic(pollInterval, (_) => unawaited(_pollOnce()));
   }

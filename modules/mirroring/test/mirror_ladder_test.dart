@@ -260,6 +260,26 @@ void main() {
     },
   );
 
+  test(
+    'Stop while the cable is cleaned up stops: Ferret is not tried after',
+    () async {
+      await create(usb: true);
+      await viewer.show('pixel');
+      await settle();
+      final cleanup = Completer<void>();
+      cable.feeds.single.stopping = cleanup.future;
+
+      cable.feeds.single.emit(const FeedEnded(.noCodec));
+      await settle();
+      await viewer.stop();
+      cleanup.complete();
+      await settle();
+
+      expect(pixel.requests, isEmpty);
+      expect(viewer.current?.isLive, isFalse);
+    },
+  );
+
   test('stopping on the phone over USB is not worked around', () async {
     await create(usb: true);
     await viewer.show('pixel');
