@@ -520,6 +520,7 @@ void main() {
       final unlocking = lock.unlockWithBiometrics('Unlock Ferret');
       await pumpEventQueue();
       expect(lock.isPrompting, isTrue);
+      expect(seen.last, isTrue);
       answer.complete(true);
 
       expect(await unlocking, isTrue);
@@ -532,9 +533,11 @@ void main() {
       final confirming = lock.confirmBiometrics('Turn on');
       await pumpEventQueue();
       expect(lock.isPrompting, isTrue);
+      expect(seen.last, isTrue);
       failing.completeError(StateError('gone'));
       await expectLater(confirming, throwsStateError);
       expect(lock.isPrompting, isFalse);
+      expect(seen.last, isFalse);
     });
   });
 

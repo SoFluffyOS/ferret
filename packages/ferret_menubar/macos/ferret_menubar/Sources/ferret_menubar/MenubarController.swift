@@ -222,6 +222,8 @@ final class MenubarController: NSObject, NSPopoverDelegate {
     }
 
     func popoverDidClose(_ notification: Notification) {
+        // A hold whose release never came can't outlive the popover.
+        heldOpen = false
         openedByDrag = false
         releaseCheck?.invalidate()
         releaseCheck = nil
