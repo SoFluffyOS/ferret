@@ -98,9 +98,13 @@ class MirrorViewer {
   /// Which of the device's copies [_heldCopy] is.
   int _heldNumber = 0;
 
-  /// The last text Ferret put on this computer's clipboard itself, which
-  /// is no copy made here.
-  String? _written;
+  /// What Ferret is putting on this computer's clipboard right now.
+  String? _writing;
+
+  /// What Ferret itself put on the clipboard while [_heldCopy] waited, or
+  /// was still putting there as it started: no copy made here. An older
+  /// write that the clipboard holds again was copied here.
+  String? _writtenWhileHeld;
 
   /// The device's copies land one after another, in the order they came.
   Future<void> _copying = Future.value();
@@ -710,12 +714,29 @@ class MirrorViewer {
 
     _heldNumber = copy;
     _heldCopy = text;
-    _clipboardBeforeHeld ??= _readClipboard();
+    if (_clipboardBeforeHeld == null) {
+      _startHolding(_readClipboard());
+    }
+  }
+
+  void _startHolding(Future<String?> clipboard) {
+    _writtenWhileHeld = _writing;
+    _clipboardBeforeHeld = clipboard;
   }
 
   Future<void> _write(String text) async {
-    _written = text;
-    await _writeClipboard(text);
+    _writing = text;
+    if (_clipboardBeforeHeld != null) {
+      _writtenWhileHeld = text;
+    }
+
+    try {
+      await _writeClipboard(text);
+    } finally {
+      if (identical(_writing, text)) {
+        _writing = null;
+      }
+    }
   }
 
   /// Puts the newest copy that waited for the unlock on the clipboard,
@@ -724,15 +745,17 @@ class MirrorViewer {
     final text = _heldCopy;
     final before = _clipboardBeforeHeld;
     final copy = _copies;
+    final written = _writtenWhileHeld;
     _heldCopy = null;
     _clipboardBeforeHeld = null;
+    _writtenWhileHeld = null;
     if (text == null || before == null) {
       return;
     }
 
     final then = await before;
     final now = await _readClipboard();
-    final copiedHere = now != then && now != _written;
+    final copiedHere = now != then && now != written;
     if (copiedHere || copy != _copies) {
       return;
     }
@@ -740,7 +763,10 @@ class MirrorViewer {
     // Locked again while the clipboard was read: the copy waits for the
     // next unlock, unless a newer one arrived meanwhile.
     if (_locked) {
-      _clipboardBeforeHeld ??= Future.value(now);
+      if (_clipboardBeforeHeld == null) {
+        _startHolding(Future.value(now));
+      }
+
       _heldCopy ??= text;
       return;
     }

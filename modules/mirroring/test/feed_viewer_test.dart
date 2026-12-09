@@ -177,6 +177,24 @@ void main() {
       expect(clipboard, 'old');
     });
 
+    test('text Ferret put on the clipboard before the lock, copied here '
+        'again while locked, still wins', () async {
+      final feed = await streaming();
+      feed.emit(const FeedCopied('A'));
+      await settle();
+      expect(clipboard, 'A');
+      clipboard = 'B';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('C'));
+      await settle();
+      clipboard = 'A';
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'A');
+    });
+
     test('never lands over something copied here while locked', () async {
       final feed = await streaming();
       clipboard = 'already here';
