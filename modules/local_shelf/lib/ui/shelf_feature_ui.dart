@@ -36,6 +36,7 @@ class ShelfFeatureUi extends FeatureUi {
   ShelfReachViewModel? _reachViewModel;
   ShelfReachHost? _reach;
   StreamSubscription<String>? _settings;
+  void Function()? _stopFollowingLock;
 
   @override
   String get featureId => ShelfFeature.featureId;
@@ -82,6 +83,12 @@ class ShelfFeatureUi extends FeatureUi {
     _settings = engine.settings.changes.listen(
       (_) => viewModel.previewsChanged(),
     );
+    // Locking and unlocking hide and show what is on it, with no setting
+    // changing.
+    _stopFollowingLock?.call();
+    final lock = context.appLock;
+    lock?.addListener(viewModel.previewsChanged);
+    _stopFollowingLock = () => lock?.removeListener(viewModel.previewsChanged);
 
     final store =
         this.store ?? ShelfStore(p.join((await AppPaths.get()).cache, 'shelf'));
