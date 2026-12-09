@@ -98,8 +98,8 @@ class AppLockTriggers with WidgetsBindingObserver {
   /// back checks how long it was away too.
   @visibleForTesting
   void onShown(bool isShown) {
-    _lock.setHidden(!isShown);
     if (!isShown) {
+      _lock.setHidden(true);
       _hidden();
       return;
     }
@@ -111,9 +111,19 @@ class AppLockTriggers with WidgetsBindingObserver {
     final lockedAlready = _lockedWhileHidden;
     _hiddenAt = null;
     _lockedWhileHidden = false;
+    // Locks before the lock screen hears Ferret shows: a Touch ID prompt
+    // it starts then is not undone by this lock.
+    if (!lockedAlready && _hiddenTooLong(hiddenAt)) {
+      _lock.lock();
+    }
+
+    _lock.setHidden(false);
+  }
+
+  bool _hiddenTooLong(DateTime? hiddenAt) {
     final delay = _lock.hiddenDelay;
-    if (hiddenAt == null || delay == null || lockedAlready) {
-      return;
+    if (hiddenAt == null || delay == null) {
+      return false;
     }
 
     final byClock = _clock().difference(hiddenAt);
@@ -122,9 +132,7 @@ class AppLockTriggers with WidgetsBindingObserver {
       true => byClock,
       false => byUptime,
     };
-    if (hidden >= delay) {
-      _lock.lock();
-    }
+    return hidden >= delay;
   }
 
   void _hidden() {

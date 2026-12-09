@@ -104,10 +104,9 @@ class MenubarBinding {
         ),
       )
       ..add(
-        _menubar.visibility.where((shown) => !shown).listen((_) {
-          _afterUnlock?.forget();
-          host.settleOrder();
-        }),
+        _menubar.visibility
+            .where((shown) => !shown)
+            .listen((_) => host.settleOrder()),
       );
     _listened
       ..add(host)

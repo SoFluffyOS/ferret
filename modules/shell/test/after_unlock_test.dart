@@ -45,13 +45,23 @@ void main() {
     expect(done, ['Recent clips']);
   });
 
-  test('hidden again before unlocking, it is forgotten', () async {
-    afterUnlock
-      ..remember(() async => done.add('Recent clips'))
-      ..forget();
+  test('every view hidden before unlocking, it is forgotten', () async {
+    afterUnlock.remember(() async => done.add('Recent clips'));
+    lock.setHidden(true);
+    lock.setHidden(false);
 
     await lock.unlock('1234');
 
     expect(done, isEmpty);
+  });
+
+  test('asked for while hidden, it is kept as Ferret shows', () async {
+    lock.setHidden(true);
+    afterUnlock.remember(() async => done.add('Recent clips'));
+    lock.setHidden(false);
+
+    await lock.unlock('1234');
+
+    expect(done, ['Recent clips']);
   });
 }
