@@ -145,6 +145,24 @@ void main() {
       expect(clipboard, 'a secret');
     });
 
+    test('something copied here while a copy waits for the unlock wins, '
+        'even with an earlier copy still on its way', () async {
+      final feed = await streaming();
+      clipboard = 'old';
+      final reads = clipboardReads = Completer();
+
+      feed.emit(const FeedCopied('earlier'));
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('held'));
+      clipboard = 'copied here';
+      reads.complete();
+      await settle();
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'copied here');
+    });
+
     test('copies land in the order the phone made them', () async {
       final feed = await streaming();
       clipboard = 'old';

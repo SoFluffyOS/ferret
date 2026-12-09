@@ -118,6 +118,23 @@ void main() {
       expect(routes.bestTargetFor('pixel').routeId, FerretRoute.routeId);
     });
 
+    test('one phone over Wi-Fi debugging and USB keeps both, and goes over '
+        'USB', () async {
+      await create();
+      cable.find([
+        cable.target(
+          '192.168.1.20:5555',
+          'Pixel 8',
+          ferretDeviceId: 'pixel',
+          wireless: true,
+        ),
+        cable.target('2A13', 'Pixel 8', ferretDeviceId: 'pixel'),
+      ]);
+      await settle();
+
+      expect(routes.bestTargetFor('pixel').id, '2A13');
+    });
+
     test(
       'the phone that said which it is goes before one with its name',
       () async {

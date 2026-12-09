@@ -298,14 +298,19 @@ class MirrorRoutes {
   static bool _never() => false;
 
   /// Everything the cable routes found. A phone two routes reach shows
-  /// once.
+  /// once; one route keeps each way it has to a phone, such as USB and
+  /// Wi-Fi debugging, for [cableTargetFor] to pick the better.
   List<MirrorTarget> get _cableTargets {
-    final seen = <String>{};
+    final owners = <String, String>{};
     final merged = <MirrorTarget>[];
     for (final route in _routes) {
       for (final target in _targets[route.id] ?? const <MirrorTarget>[]) {
         final deviceId = target.ferretDeviceId;
-        if (deviceId != null && !seen.add(deviceId)) {
+        final owner = switch (deviceId) {
+          final id? => owners.putIfAbsent(id, () => route.id),
+          null => route.id,
+        };
+        if (owner != route.id) {
           continue;
         }
 

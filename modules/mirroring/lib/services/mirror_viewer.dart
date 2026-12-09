@@ -95,6 +95,13 @@ class MirrorViewer {
   /// Counts the device's copies, so an older one never lands over a newer.
   int _copies = 0;
 
+  /// Which of the device's copies [_heldCopy] is.
+  int _heldNumber = 0;
+
+  /// The last text Ferret put on this computer's clipboard itself, which
+  /// is no copy made here.
+  String? _written;
+
   /// The device's copies land one after another, in the order they came.
   Future<void> _copying = Future.value();
 
@@ -666,27 +673,49 @@ class MirrorViewer {
   /// Ferret is locked it waits instead: someone at the screen could paste
   /// it.
   void _onCopied(String text) {
-    _copies++;
-    _copying = _copying.then((_) => _copyOrHold(text));
+    final copy = ++_copies;
+    if (_locked) {
+      _hold(copy, text);
+      return;
+    }
+
+    _copying = _copying.then((_) => _copyOrHold(copy, text));
   }
 
   /// [text] on this computer's clipboard, unless it is there already, such
   /// as text this computer just pasted on the device. Ferret locking while
   /// the clipboard is read holds it all the same.
-  Future<void> _copyOrHold(String text) async {
+  Future<void> _copyOrHold(int copy, String text) async {
     if (!_locked) {
       final here = await _readClipboard();
       if (!_locked) {
         if (here != text) {
-          await _writeClipboard(text);
+          await _write(text);
         }
 
         return;
       }
     }
 
-    _clipboardBeforeHeld ??= _readClipboard();
+    _hold(copy, text);
+  }
+
+  /// Keeps [text] for the unlock, with what the clipboard holds as it
+  /// starts waiting, read right away so a copy made here meanwhile wins.
+  /// An older copy still on its way never replaces a newer one held.
+  void _hold(int copy, String text) {
+    if (copy < _heldNumber) {
+      return;
+    }
+
+    _heldNumber = copy;
     _heldCopy = text;
+    _clipboardBeforeHeld ??= _readClipboard();
+  }
+
+  Future<void> _write(String text) async {
+    _written = text;
+    await _writeClipboard(text);
   }
 
   /// Puts the newest copy that waited for the unlock on the clipboard,
@@ -703,7 +732,8 @@ class MirrorViewer {
 
     final then = await before;
     final now = await _readClipboard();
-    if (now != then || copy != _copies) {
+    final copiedHere = now != then && now != _written;
+    if (copiedHere || copy != _copies) {
       return;
     }
 
@@ -716,7 +746,7 @@ class MirrorViewer {
     }
 
     if (now != text) {
-      await _writeClipboard(text);
+      await _write(text);
     }
   }
 
@@ -1169,7 +1199,8 @@ class MirrorViewer {
   /// a stop is never one of these.
   MirrorTarget? _ferretAfterCable(ViewSession session, ViewEnd end) {
     final deviceId = session.target.ferretDeviceId;
-    final failed = end.mayFallBack || end == .failed;
+    // A stream that closes before its first picture failed to start too.
+    final failed = end.mayFallBack || end == .failed || end == .lostConnection;
     if (deviceId == null ||
         session.viaFallback ||
         session.target.wireless ||

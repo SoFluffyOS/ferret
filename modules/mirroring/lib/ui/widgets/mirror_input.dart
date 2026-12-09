@@ -168,16 +168,16 @@ class _MirrorInputState extends State<MirrorInput> {
       return;
     }
 
-    for (final held in _heldKeys.values) {
-      _send(
-        SendKey(
-          MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
-        ),
-      );
-    }
-
+    _heldKeys.values.forEach(_letGo);
     _heldKeys.clear();
+    _typedKeys.clear();
   }
+
+  void _letGo(MirrorKey held) => _send(
+    SendKey(
+      MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
+    ),
+  );
 
   void _onDown(PointerDownEvent event, Size size) {
     if (_isFinger(event)) {
@@ -287,21 +287,17 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent && _typedKeys.remove(event.physicalKey)) {
-      return .handled;
-    }
+    if (event is KeyUpEvent) {
+      final held = _heldKeys.remove(event.physicalKey);
+      final typed = _typedKeys.remove(event.physicalKey);
+      if (held != null) {
+        _letGo(held);
+        return .handled;
+      }
 
-    final held = switch (event) {
-      KeyUpEvent() => _heldKeys.remove(event.physicalKey),
-      _ => null,
-    };
-    if (held != null) {
-      _send(
-        SendKey(
-          MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
-        ),
-      );
-      return .handled;
+      if (typed) {
+        return .handled;
+      }
     }
 
     final onEscape = widget.onEscape;
@@ -332,6 +328,11 @@ class _MirrorInputState extends State<MirrorInput> {
     }
 
     if (action case SendKey(:final key) when key.phase == .down) {
+      final before = _heldKeys[event.physicalKey];
+      if (before != null && before.usage != key.usage) {
+        _letGo(before);
+      }
+
       _heldKeys[event.physicalKey] = key;
     }
 

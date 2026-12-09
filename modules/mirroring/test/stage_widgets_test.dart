@@ -951,6 +951,57 @@ void main() {
       await tester.sendKeyUpEvent(.keyW);
     });
 
+    testWidgets('a held letter whose repeat Caps Lock turns into text is '
+        'still let go', (tester) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(.keyW, character: 'w');
+      await tester.sendKeyRepeatEvent(.keyW, character: 'W');
+      await tester.sendKeyUpEvent(.keyW);
+
+      expect(
+        [
+          for (final key in control.keys)
+            if (key.usage == 0x1A) key.phase,
+        ],
+        const [KeyPhase.down, KeyPhase.up],
+      );
+    });
+
+    testWidgets('a held key that repeats as another key lets the first go', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+      await tester.pump();
+
+      // AZERTY: the A key sits where Q is.
+      await tester.sendKeyDownEvent(.keyA, physicalKey: .keyQ, character: 'a');
+      await tester.sendKeyDownEvent(.control);
+      await tester.sendKeyRepeatEvent(.keyA, physicalKey: .keyQ);
+      await tester.sendKeyUpEvent(.keyA, physicalKey: .keyQ);
+      await tester.sendKeyUpEvent(.control);
+
+      List<KeyPhase> phasesOf(int usage) => [
+        for (final key in control.keys)
+          if (key.usage == usage) key.phase,
+      ];
+      expect(phasesOf(0x04), const [KeyPhase.down, KeyPhase.up]);
+      expect(phasesOf(0x14).last, KeyPhase.up);
+    });
+
     testWidgets('letters are key presses, symbols are text, the shortcut '
         'key pastes this computer\'s clipboard, Escape is Back', (
       tester,

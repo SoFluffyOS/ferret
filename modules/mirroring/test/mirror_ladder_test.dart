@@ -280,6 +280,20 @@ void main() {
     },
   );
 
+  test(
+    'the USB picture closing before it ever showed goes over Ferret',
+    () async {
+      await create(usb: true);
+      await viewer.show('pixel');
+      await settle();
+
+      cable.feeds.single.emit(const FeedEnded(.lostConnection));
+      await settle();
+
+      expect(pixel.requests, hasLength(1));
+    },
+  );
+
   test('stopping on the phone over USB is not worked around', () async {
     await create(usb: true);
     await viewer.show('pixel');
