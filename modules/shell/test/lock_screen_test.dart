@@ -178,6 +178,50 @@ void main() {
     expect(withPrompt.isLocked, isFalse);
   });
 
+  testWidgets('locked while hidden, the prompt waits until Ferret shows', (
+    tester,
+  ) async {
+    final biometrics = FakeBiometrics();
+    final made = await tester.runAsync(() async {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore(),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+        biometrics: biometrics,
+      );
+      await lock.load();
+      await lock.setPin('1234');
+      await lock.checkPin('1234');
+      await lock.setBiometrics(on: true);
+      return lock;
+    });
+    final withPrompt = made ?? (throw StateError('no lock'));
+    withPrompt
+      ..setHidden(true)
+      ..lock();
+    biometrics.passes = false;
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: withPrompt,
+        child: testApp(const AppLockFrame(child: Text('Mom: Dinner at 7?'))),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(biometrics.prompts, 0, reason: 'nobody sees why it asks');
+
+    withPrompt.setHidden(false);
+    await tester.pump();
+    await tester.pump();
+    expect(biometrics.prompts, 1);
+
+    withPrompt
+      ..setHidden(true)
+      ..setHidden(false);
+    await tester.pump();
+    expect(biometrics.prompts, 1, reason: 'once per lock');
+  });
+
   testWidgets('after a start, biometrics wait for the PIN once', (
     tester,
   ) async {

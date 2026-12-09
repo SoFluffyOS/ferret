@@ -40,6 +40,10 @@ class AppLockTriggers with WidgetsBindingObserver {
   Duration _hiddenAtUptime = Duration.zero;
   Timer? _hiddenTimer;
 
+  /// Ferret locked while hidden already, so coming back has nothing left
+  /// to lock: unlocking meanwhile stays unlocked.
+  bool _lockedWhileHidden = false;
+
   void start() {
     if (_atScreenChanges case final changes?) {
       _subscriptions.add(changes.listen(onAtScreen));
@@ -94,6 +98,7 @@ class AppLockTriggers with WidgetsBindingObserver {
   /// back checks how long it was away too.
   @visibleForTesting
   void onShown(bool isShown) {
+    _lock.setHidden(!isShown);
     if (!isShown) {
       _hidden();
       return;
@@ -103,9 +108,11 @@ class AppLockTriggers with WidgetsBindingObserver {
     _hiddenTimer = null;
     unawaited(_lock.refreshBiometrics());
     final hiddenAt = _hiddenAt;
+    final lockedAlready = _lockedWhileHidden;
     _hiddenAt = null;
+    _lockedWhileHidden = false;
     final delay = _lock.hiddenDelay;
-    if (hiddenAt == null || delay == null) {
+    if (hiddenAt == null || delay == null || lockedAlready) {
       return;
     }
 
@@ -133,11 +140,16 @@ class AppLockTriggers with WidgetsBindingObserver {
     }
 
     if (delay <= Duration.zero) {
-      _lock.lock();
+      _lockHidden();
       return;
     }
 
     _hiddenTimer?.cancel();
-    _hiddenTimer = Timer(delay, _lock.lock);
+    _hiddenTimer = Timer(delay, _lockHidden);
+  }
+
+  void _lockHidden() {
+    _lockedWhileHidden = true;
+    _lock.lock();
   }
 }

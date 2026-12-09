@@ -111,6 +111,10 @@ class _LockScreenPageState extends State<LockScreenPage> {
         _keepTicking();
       }
     });
+    if (_promptWaitsForFront && !widget.lock.isHidden && _isInFront) {
+      _promptWaitsForFront = false;
+      _offerBiometrics();
+    }
   }
 
   void _onTyped() => setState(() {
@@ -190,17 +194,14 @@ class _LockScreenPageState extends State<LockScreenPage> {
 
   /// The system's prompt, once per lock. Android shows it only over an
   /// activity in front, so there it waits until Ferret comes to the front
-  /// instead of using up the lock's one offer.
+  /// instead of using up the lock's one offer. A Mac's hidden popover
+  /// waits for it to show the same way.
   void _offerBiometrics() {
     if (widget.compact || !widget.lock.canUseBiometrics) {
       return;
     }
 
-    final inFront = switch (WidgetsBinding.instance.lifecycleState) {
-      null || AppLifecycleState.resumed => true,
-      _ => false,
-    };
-    if (defaultTargetPlatform == .android && !inFront) {
+    if (!_isInFront || widget.lock.isHidden) {
       _promptWaitsForFront = true;
       return;
     }
@@ -208,6 +209,18 @@ class _LockScreenPageState extends State<LockScreenPage> {
     if (widget.lock.claimAutoPrompt()) {
       unawaited(_useBiometrics());
     }
+  }
+
+  /// Android shows the system's prompt only over an activity in front.
+  bool get _isInFront {
+    if (defaultTargetPlatform != .android) {
+      return true;
+    }
+
+    return switch (WidgetsBinding.instance.lifecycleState) {
+      null || AppLifecycleState.resumed => true,
+      _ => false,
+    };
   }
 
   /// The system's prompt. A failure or Cancel only leaves the PIN field.

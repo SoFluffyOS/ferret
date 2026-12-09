@@ -154,6 +154,26 @@ void main() {
     triggers.dispose();
   });
 
+  test('Right away locks once: unlocked while hidden, showing again keeps '
+      'it open', () async {
+    final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
+    final shown = StreamController<bool>.broadcast();
+    final triggers = AppLockTriggers(lock, shownChanges: shown.stream)..start();
+
+    shown.add(false);
+    await pumpEventQueue();
+    expect(lock.isLocked, isTrue);
+    expect(lock.isHidden, isTrue);
+
+    await lock.unlock('1234');
+    shown.add(true);
+    await pumpEventQueue();
+
+    expect(lock.isLocked, isFalse);
+    expect(lock.isHidden, isFalse);
+    triggers.dispose();
+  });
+
   test('Right away locks a phone going to the background', () async {
     final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
     final triggers = AppLockTriggers(lock, followsLifecycle: true)..start();

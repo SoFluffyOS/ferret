@@ -147,6 +147,21 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   /// keeps the menubar popover open meanwhile.
   bool get isPrompting => _prompts > 0;
 
+  /// Every view of Ferret is hidden, such as a Mac's closed popover. The
+  /// lock screen keeps its system prompt until one shows: nobody is there
+  /// to see why it asks.
+  bool get isHidden => _isHidden;
+  bool _isHidden = false;
+
+  void setHidden(bool hidden) {
+    if (_isHidden == hidden) {
+      return;
+    }
+
+    _isHidden = hidden;
+    notifyListeners();
+  }
+
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
   /// What this device's system prompt is, or null when it has none. Read
@@ -179,7 +194,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   /// Whether the lock screen should offer the system prompt on its own:
   /// once each time Ferret locks, however many views show it.
   bool claimAutoPrompt() {
-    if (!canUseBiometrics || _autoPrompted == _locks) {
+    if (!canUseBiometrics || _isHidden || _autoPrompted == _locks) {
       return false;
     }
 
