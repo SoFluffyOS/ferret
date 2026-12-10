@@ -64,6 +64,11 @@ class _MirrorInputState extends State<MirrorInput> {
   /// Keys whose press went as text: their release has nothing to send.
   final Set<PhysicalKeyboardKey> _typedKeys = {};
 
+  /// Keys whose press went down on the device, and as what: their release
+  /// lets that same key go, whatever was pressed meanwhile, so none stays
+  /// held on the device.
+  final Map<PhysicalKeyboardKey, MirrorKey> _heldKeys = {};
+
   /// The mouse buttons each pointer pressed, for its moves and release.
   final Map<int, int> _pressed = {};
 
@@ -108,6 +113,7 @@ class _MirrorInputState extends State<MirrorInput> {
       return Focus(
         focusNode: widget.focusNode,
         autofocus: true,
+        onFocusChange: _onFocusChange,
         onKeyEvent: _onKey,
         child: Listener(
           behavior: .opaque,
@@ -147,12 +153,31 @@ class _MirrorInputState extends State<MirrorInput> {
     return Focus(
       focusNode: widget.focusNode,
       autofocus: true,
+      onFocusChange: _onFocusChange,
       onKeyEvent: _onKey,
       child: pointing,
     );
   }
 
   void _send(InputAction action) => widget.onAction?.call(action);
+
+  /// A key held when something else takes the keyboard, such as the text
+  /// field, never gets its release here: it is let go on the device now.
+  void _onFocusChange(bool hasFocus) {
+    if (hasFocus) {
+      return;
+    }
+
+    _heldKeys.values.forEach(_letGo);
+    _heldKeys.clear();
+    _typedKeys.clear();
+  }
+
+  void _letGo(MirrorKey held) => _send(
+    SendKey(
+      MirrorKey(phase: .up, usage: held.usage, modifiers: held.modifiers),
+    ),
+  );
 
   void _onDown(PointerDownEvent event, Size size) {
     if (_isFinger(event)) {
@@ -262,8 +287,17 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent && _typedKeys.remove(event.physicalKey)) {
-      return .handled;
+    if (event is KeyUpEvent) {
+      final held = _heldKeys.remove(event.physicalKey);
+      final typed = _typedKeys.remove(event.physicalKey);
+      if (held != null) {
+        _letGo(held);
+        return .handled;
+      }
+
+      if (typed) {
+        return .handled;
+      }
     }
 
     final onEscape = widget.onEscape;
@@ -291,6 +325,15 @@ class _MirrorInputState extends State<MirrorInput> {
 
     if (action is SendText || action is PasteText) {
       _typedKeys.add(event.physicalKey);
+    }
+
+    if (action case SendKey(:final key) when key.phase == .down) {
+      final before = _heldKeys[event.physicalKey];
+      if (before != null && before.usage != key.usage) {
+        _letGo(before);
+      }
+
+      _heldKeys[event.physicalKey] = key;
     }
 
     _send(action);

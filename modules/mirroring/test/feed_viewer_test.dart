@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +19,9 @@ void main() {
   late MirrorRoutes routes;
   late MirrorViewer viewer;
   late MirrorTarget galaxy;
+  String? clipboard;
+  var clipboardWrites = 0;
+  Completer<void>? clipboardReads;
   var disposedInTest = false;
 
   Future<void> create() async {
@@ -42,7 +47,19 @@ void main() {
       codecs: const [.h264],
       settings: settings,
       clock: () => DateTime(2026, 11, 18, 21, 10),
+      readClipboard: () async {
+        final read = clipboard;
+        await clipboardReads?.future;
+        return read;
+      },
+      writeClipboard: (text) async {
+        clipboard = text;
+        clipboardWrites++;
+      },
     );
+    clipboard = null;
+    clipboardWrites = 0;
+    clipboardReads = null;
     await settle();
   }
 
@@ -73,6 +90,138 @@ void main() {
     expect(viewer.current?.config?.width, 1080);
     expect(viewer.picture.value?.width, 1080);
     expect(viewer.control, control);
+  });
+
+  group('what the phone copies', () {
+    Future<FakeFeed> streaming() async {
+      await viewer.startTarget(galaxy);
+      final feed = cable.feeds.single..play();
+      await settle();
+      return feed;
+    }
+
+    test('lands on this computer\'s clipboard, once', () async {
+      final feed = await streaming();
+
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+
+      expect(clipboard, 'from the phone');
+      expect(clipboardWrites, 1);
+    });
+
+    test('waits while Ferret is locked, and the newest lands once it '
+        'unlocks', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('a secret'));
+      feed.emit(const FeedCopied('the newest'));
+      await settle();
+      expect(clipboard, 'already here');
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'the newest');
+    });
+
+    test('Ferret locking while the clipboard is read still holds it', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+      final reads = clipboardReads = Completer();
+
+      feed.emit(const FeedCopied('a secret'));
+      await settle();
+      viewer.setLocked(true);
+      reads.complete();
+      await settle();
+      expect(clipboard, 'already here');
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'a secret');
+    });
+
+    test('something copied here while a copy waits for the unlock wins, '
+        'even with an earlier copy still on its way', () async {
+      final feed = await streaming();
+      clipboard = 'old';
+      final reads = clipboardReads = Completer();
+
+      feed.emit(const FeedCopied('earlier'));
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('held'));
+      clipboard = 'copied here';
+      reads.complete();
+      await settle();
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'copied here');
+    });
+
+    test('copies land in the order the phone made them', () async {
+      final feed = await streaming();
+      clipboard = 'old';
+      final reads = clipboardReads = Completer();
+
+      feed
+        ..emit(const FeedCopied('new'))
+        ..emit(const FeedCopied('old'));
+      reads.complete();
+      await settle();
+
+      expect(clipboard, 'old');
+    });
+
+    test('text Ferret put on the clipboard before the lock, copied here '
+        'again while locked, still wins', () async {
+      final feed = await streaming();
+      feed.emit(const FeedCopied('A'));
+      await settle();
+      expect(clipboard, 'A');
+      clipboard = 'B';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('C'));
+      await settle();
+      clipboard = 'A';
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'A');
+    });
+
+    test('an image copied here while locked, with no text, wins', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      clipboard = null;
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, isNull);
+    });
+
+    test('never lands over something copied here while locked', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      clipboard = 'copied here meanwhile';
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'copied here meanwhile');
+    });
   });
 
   test('a lost frame is skipped to the next keyframe, which the route is '

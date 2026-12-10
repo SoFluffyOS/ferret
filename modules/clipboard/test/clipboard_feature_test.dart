@@ -344,6 +344,17 @@ void main() {
       expect(pixel.pushes, isEmpty);
     });
 
+    test('a copy made here just after put text still goes out', () async {
+      await start();
+      // Copied here before the put could read the clipboard back.
+      clipboard.storeAs = const .text('copied here');
+
+      await feature.putOnClipboard(const .text('from the phone'));
+      await settle();
+
+      expect(pixel.pushes.single.item.text, 'copied here');
+    });
+
     test('a failed put says so', () async {
       await start();
       clipboard.failWrites = true;

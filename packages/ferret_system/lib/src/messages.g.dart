@@ -1069,6 +1069,25 @@ class SystemHostApi {
     ;
   }
 
+  /// This phone's Ferret device id, which a computer it is plugged into
+  /// reads over adb to know which paired phone is on the cable.
+  Future<void> setDeviceId(String deviceId) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_system.SystemHostApi.setDeviceId$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[deviceId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// macOS 13 and later: whether Ferret opens when the user logs in.
   Future<bool> isLoginItem() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_system.SystemHostApi.isLoginItem$pigeonVar_messageChannelSuffix';

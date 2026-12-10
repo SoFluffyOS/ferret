@@ -26,9 +26,11 @@ With Ferret, the phone's screen shows up on your computer. Over your own Wi-Fi, 
 
 Ferret picks the way by itself:
 
-1. **Ferret on the phone**, over your Wi-Fi. The phone asks you every time. You can look, and click and type once the phone says yes. See **Control over Wi-Fi** below.
-2. **A cable**, when Ferret can't reach the phone. You can look, click and type. See [Show a phone with a cable](mirroring-with-a-cable.md).
+1. **A cable**, when the phone is plugged in. It's the FASTEST way, and you can click and type from the start. See [Show a phone with a cable](mirroring-with-a-cable.md).
+2. **Ferret on the phone**, over your Wi-Fi. The phone asks you every time, then asks once more to let you click and type. See **Control over Wi-Fi** below.
 3. **An iPhone or iPad** gets three steps to do on the iPhone. See [Show an iPhone's screen](mirroring-from-iphone.md).
+
+A plugged-in phone Ferret can't reach over Wi-Fi goes over the cable too.
 
 The name on top of the page says which one you got: **Wi-Fi**, **Cable** or **AirPlay**.
 
@@ -95,7 +97,7 @@ One small toolbar, and it NEVER covers the phone's screen.
 
 On Windows and Linux the keys use `Ctrl`.
 
-The phone's own buttons only show when you can press them. Over Wi-Fi you first get one chip: **Control**. Click it and the phone asks. Phone without Ferret control set up? The chip says **View only**, and a click on it says how to turn it on. Phone already plugged in? It offers **Control with the cable** too.
+The phone's own buttons only show when you can press them. Over Wi-Fi, Ferret asks the phone for control as soon as the picture is up. Said no? The **Control** chip asks again. Phone without Ferret control set up? The chip says **View only**, and a click on it says how to turn it on. Phone on Wi-Fi debugging? It offers **Control with the cable** too.
 
 Too narrow for all of it? The toolbar folds what you use least behind **•••**.
 
@@ -135,9 +137,10 @@ This is for a phone on a cable, or one that let you control it over Wi-Fi:
 - **Click** is a touch. **Drag** is a swipe. Click and hold is a long press.
 - **Right-click** is Back. **Middle-click** is Home.
 - The **wheel** scrolls. So do **two fingers on a trackpad**.
-- **Typing types.** Letters go as text, so your keyboard layout holds.
+- **Typing types.** Over a cable, letters and space are real key presses, in your keyboard's layout. Hold `W` in a game and it stays held. An app's one-key shortcuts work too. Over Wi-Fi they're typed as text.
+- Symbols, accents and emoji go as the character they make. Accents and emoji go through the phone's clipboard. You don't have to think about it.
 - `⌘V` pastes your computer's clipboard on the phone. `⌘C`, `⌘X`, `⌘A` and `⌘Z` do on the phone what they do here.
-- Accents and emoji go through the phone's clipboard. You don't have to think about it.
+- **Copy on the phone, paste on your computer.** Over a cable, whatever the phone copies lands on your computer's clipboard right away. While Ferret is locked it waits, and lands once you unlock. Over Wi-Fi that's [Clipboard](clipboard.md)'s job.
 
 ## 🕹️ Control over Wi-Fi
 
@@ -145,8 +148,8 @@ This is for a phone on a cable, or one that let you control it over Wi-Fi:
 
 No cable on the desk? Click and type on your phone over Wi-Fi anyway.
 
-1. Show the phone's screen, then click **Control** in the toolbar.
-2. The phone asks: **Let MacBook Air control Pixel 7?** Tap **Once**, **Always** or **No**.
+1. Show the phone's screen. Ferret asks the phone for control by itself.
+2. The phone asks: **Let MacBook Air control Pixel 7?** Tap **Once**, **Always** or **No**. Tapped **Always** before? It skips the question.
 3. That's it. Back, Home and Recents show up, and the mouse is a finger.
 
 Your phone needs a way to take the clicks. Ferret picks it by itself:

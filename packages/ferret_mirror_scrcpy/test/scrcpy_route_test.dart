@@ -89,6 +89,37 @@ void main() {
       await scrcpy.dispose();
     });
 
+    test('a phone with Ferret on it says which device it is, once', () async {
+      adb
+        ..found = [pixel, wireless]
+        ..ferretIds = {
+          'ABC123': ('io.sofluffy.ferret.qa', 'abcdefghijklmnop'),
+        };
+      final scrcpy = route();
+
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      // Polls every 10 ms: some, but fewer than askIdAgainAfter.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await subscription.cancel();
+      expect(seen.last.map((target) => target.ferretDeviceId), [
+        'abcdefghijklmnop',
+        null,
+      ]);
+
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(2),
+        reason: 'the app people install first, then the test build, once',
+      );
+      expect(
+        adb.asked.where((line) => line.startsWith('192.168.1.20')),
+        hasLength(2),
+        reason: 'one without Ferret is not asked every poll',
+      );
+      await scrcpy.dispose();
+    });
+
     test('are none on a phone, without asking adb', () async {
       adb.found = [pixel];
       final scrcpy = route(system: 'android');
@@ -255,6 +286,19 @@ void main() {
     });
   });
 
+  test('a feed that ended is let go', () async {
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
+    final scrcpy = route();
+
+    // Asked for a picture it can't send, it ends on its own.
+    final feed = await scrcpy.open(target, const FeedOptions(codecs: [.jpeg]));
+    expect(scrcpy.openFeeds, 1);
+
+    await feed.events.drain<void>();
+    await pumpEventQueue();
+    expect(scrcpy.openFeeds, 0);
+  });
+
   test('open refuses without adb', () async {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
 
@@ -283,6 +327,22 @@ class _FakeAdb extends AdbClient {
   bool fails = false;
   int calls = 0;
   final List<String> commands = [];
+
+  /// The Ferret device id each serial's app says, and which app says it.
+  Map<String, (String package, String deviceId)> ferretIds = {};
+  final List<String> asked = [];
+
+  @override
+  Future<String> shell(String serial, List<String> command) async {
+    final uri = command.last;
+    asked.add('$serial $uri');
+    return switch (ferretIds[serial]) {
+      (final package, final deviceId)
+          when uri == 'content://$package.identity' =>
+        'Row: 0 device_id=$deviceId',
+      _ => 'No result found.',
+    };
+  }
 
   @override
   Future<List<AdbDevice>> devices() async {

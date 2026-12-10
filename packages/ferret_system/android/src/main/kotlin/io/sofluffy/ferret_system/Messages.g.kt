@@ -716,6 +716,11 @@ interface SystemHostApi {
    * Empty follows the system again.
    */
   fun setAppLanguage(languageTag: String)
+  /**
+   * This phone's Ferret device id, which a computer it is plugged into
+   * reads over adb to know which paired phone is on the cable.
+   */
+  fun setDeviceId(deviceId: String)
   /** macOS 13 and later: whether Ferret opens when the user logs in. */
   fun isLoginItem(): Boolean
   /**
@@ -1188,6 +1193,24 @@ interface SystemHostApi {
             val languageTagArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.setAppLanguage(languageTagArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_system.SystemHostApi.setDeviceId$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val deviceIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.setDeviceId(deviceIdArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

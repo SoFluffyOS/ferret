@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:clipboard/clipboard.dart';
+import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirror_airplay/ferret_mirror_airplay.dart';
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
@@ -36,5 +38,19 @@ abstract final class MirroringWays {
       ],
     );
     return mirroring;
+  }
+
+  /// What a shown phone copies goes on the clipboard through the clipboard
+  /// feature, so it isn't sent on to other devices as a copy made here.
+  static void attach(FerretEngine engine) {
+    final mirroring = engine.feature<MirroringFeature>();
+    final clipboard = engine.feature<ClipboardFeature>();
+    if (mirroring == null || clipboard == null) {
+      return;
+    }
+
+    mirroring.putCopiedText = (text) async {
+      await clipboard.putOnClipboard(.text(text));
+    };
   }
 }

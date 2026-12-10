@@ -364,9 +364,12 @@ class ClipboardFeature extends Feature {
 
     _currentHash = ClipCodec.hashOf(content);
     _localCopyAt = _clock();
-    // Some clipboards keep a converted copy, such as a JPEG as PNG on
-    // Linux: what reads back must not go out again either.
+    // Some clipboards keep a converted copy of an image, such as a JPEG
+    // as PNG on Linux: what reads back must not go out again either. Text
+    // isn't converted, so reading it back could only find a copy made
+    // here meanwhile, which must go out.
     final stored = switch (clipboard.access) {
+      _ when !content.isImage => null,
       .always || .whileFocused => await _read(),
       _ => null,
     };

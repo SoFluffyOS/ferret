@@ -631,6 +631,9 @@ protocol SystemHostApi {
   /// `vi`, so its own notices and the system's per-app language agree.
   /// Empty follows the system again.
   func setAppLanguage(languageTag: String) throws
+  /// This phone's Ferret device id, which a computer it is plugged into
+  /// reads over adb to know which paired phone is on the cable.
+  func setDeviceId(deviceId: String) throws
   /// macOS 13 and later: whether Ferret opens when the user logs in.
   func isLoginItem() throws -> Bool
   /// macOS 13 and later: opens Ferret at login, or stops. False when the
@@ -1068,6 +1071,23 @@ class SystemHostApiSetup {
       }
     } else {
       setAppLanguageChannel.setMessageHandler(nil)
+    }
+    /// This phone's Ferret device id, which a computer it is plugged into
+    /// reads over adb to know which paired phone is on the cable.
+    let setDeviceIdChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.setDeviceId\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setDeviceIdChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let deviceIdArg = args[0] as! String
+        do {
+          try api.setDeviceId(deviceId: deviceIdArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setDeviceIdChannel.setMessageHandler(nil)
     }
     /// macOS 13 and later: whether Ferret opens when the user logs in.
     let isLoginItemChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_system.SystemHostApi.isLoginItem\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

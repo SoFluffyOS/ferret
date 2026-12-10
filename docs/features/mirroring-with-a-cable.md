@@ -65,7 +65,9 @@ Pairing is once per computer. The second address changes every time wireless deb
 
 ## 🖱️ Control the phone
 
-Click, drag and scroll on the picture like on a touch screen. Right-click is Back, middle-click is Home, two fingers on a trackpad scroll. Type on your keyboard, `⌘V` pastes.
+Click, drag and scroll on the picture like on a touch screen. Right-click is Back, middle-click is Home, two fingers on a trackpad scroll.
+
+Your keyboard works like scrcpy's: letters are real key presses, so a game sees `W` held down. `⌘V` pastes your computer's clipboard on the phone. And what the phone copies, with `⌘C` or its own Copy button, lands on your computer's clipboard. Copy there, paste here. Easy, right?
 
 The toolbar has **Back**, **Home**, **Recents**, **Rotate** and **Keyboard**. Volume, Power and the notifications panel are behind **•••**. The whole list is in [Screen](mirroring.md).
 
@@ -81,11 +83,11 @@ Over Wi-Fi this isn't there: Android doesn't let an app turn its screen off and 
 
 ## 🔀 Paired AND plugged in
 
-A phone with Ferret on it that is also plugged in still goes over Wi-Fi first. That way the phone asks you, like always.
+A phone with Ferret on it that is also plugged in goes over the cable. It's faster than Wi-Fi, and the mouse and keyboard work from the start. Ferret says once that a cable doesn't ask each time: the debugging you allowed is the yes. If the cable can't start the picture, Ferret tries its own Wi-Fi instead, once.
 
-Want to click and type? Click **View only → Control with the cable**. Ferret switches over, and says once that a cable doesn't ask each time.
+Ferret on the phone tells your computer which phone it is, over the cable. So a friend's phone of the same model plugged in never shows instead of yours. That needs the latest Ferret on the phone: with an older one, it stays on Wi-Fi.
 
-When Ferret can't reach the phone at all, it uses the cable by itself and tells you: "Showing over the cable instead."
+Over **Wi-Fi debugging** Ferret's own Wi-Fi still comes first, so the phone asks you. Want to click and type? Click **View only → Control with the cable**. When Ferret can't reach the phone at all, it uses Wi-Fi debugging by itself and tells you: "Showing over the cable instead."
 
 ## 🔐 What you are allowing
 

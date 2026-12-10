@@ -31,6 +31,10 @@ enum ControlAbility {
   buttons,
   clipboard,
 
+  /// Any key, held down and let go as it is, letters included: a game
+  /// sees WASD held. Without it, letters go as text.
+  rawKeys,
+
   /// A computer's own mouse: hovering moves its pointer, and every button
   /// clicks. Keys go as they are, shortcuts included.
   mouse,

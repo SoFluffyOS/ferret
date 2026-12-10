@@ -45,6 +45,11 @@ class SystemPrefs(context: Context) {
         get() = prefs.getLong(BOOT_STARTED_AT, NONE)
         set(value) = prefs.edit().putLong(BOOT_STARTED_AT, value).apply()
 
+    /** This phone's Ferret device id, for [IdentityProvider]. */
+    var deviceId: String?
+        get() = prefs.getString(DEVICE_ID, null)
+        set(value) = prefs.edit().putString(DEVICE_ID, value).apply()
+
     var serviceStops: List<Long>
         get() = prefs.getString(SERVICE_STOPS, "")
             .orEmpty()
@@ -62,5 +67,6 @@ class SystemPrefs(context: Context) {
         const val SERVICE_RUNNING = "service_running"
         const val BOOT_STARTED_AT = "boot_started_at"
         const val SERVICE_STOPS = "service_stops"
+        const val DEVICE_ID = "device_id"
     }
 }

@@ -157,6 +157,11 @@ void main() {
       });
       expect(system.startOnBoot, isFalse);
       expect(BootChoice(engine.settings).needsAnswer, isTrue);
+      expect(
+        system.deviceId,
+        engine.identity.deviceId,
+        reason: 'a computer it is plugged into can tell which phone it is',
+      );
 
       await tester.runAsync(() async {
         await BootChoice(engine.settings).answer(start: true);
@@ -290,6 +295,7 @@ class _FakeSystem extends Fake implements FerretSystem {
   int stopsToday = 0;
   bool running = false;
   bool? startOnBoot;
+  String? deviceId;
   int starts = 0;
 
   @override
@@ -321,6 +327,9 @@ class _FakeSystem extends Fake implements FerretSystem {
 
   @override
   Future<void> setStartOnBoot(bool enabled) async => startOnBoot = enabled;
+
+  @override
+  Future<void> setDeviceId(String deviceId) async => this.deviceId = deviceId;
 
   @override
   Future<bool> isServiceRunning() async => running;

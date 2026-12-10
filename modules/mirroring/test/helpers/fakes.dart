@@ -623,6 +623,9 @@ class FakeFeed implements MirrorFeed {
   int keyframeRequests = 0;
   int stops = 0;
 
+  /// What [stop] waits on, for a route that takes its time to clean up.
+  Future<void>? stopping;
+
   void emit(FeedEvent event) => _events.add(event);
 
   /// A config and a first keyframe, as a route without a prompt starts.
@@ -645,7 +648,10 @@ class FakeFeed implements MirrorFeed {
   Future<void> setBitrate(int bitrate) async {}
 
   @override
-  Future<void> stop() async => stops++;
+  Future<void> stop() async {
+    stops++;
+    await stopping;
+  }
 }
 
 /// A route in memory: the test says where it stands and what it finds.
@@ -663,13 +669,18 @@ class FakeRoute implements MirrorRoute {
   bool failOpen = false;
   bool disposed = false;
 
-  MirrorTarget target(String id, String name, {String? ferretDeviceId}) =>
-      MirrorTarget(
-        routeId: this.id,
-        id: id,
-        name: name,
-        ferretDeviceId: ferretDeviceId,
-      );
+  MirrorTarget target(
+    String id,
+    String name, {
+    String? ferretDeviceId,
+    bool wireless = false,
+  }) => MirrorTarget(
+    routeId: this.id,
+    id: id,
+    name: name,
+    ferretDeviceId: ferretDeviceId,
+    wireless: wireless,
+  );
 
   void find(List<MirrorTarget> targets) {
     found = targets;

@@ -13,6 +13,7 @@ class ScrcpySockets {
     this._control,
     this.video,
     this.audio,
+    this.replies,
   );
 
   static const int _attempts = 100;
@@ -27,6 +28,12 @@ class ScrcpySockets {
 
   /// What the server sends on the audio socket, or null without one.
   final Stream<Uint8List>? audio;
+
+  /// What the server says back on the control socket, such as the
+  /// device's clipboard. Read from the start and held until the feed
+  /// listens, so the server never blocks on a full socket and no message
+  /// arrives cut in half.
+  final Stream<List<int>> replies;
 
   /// Connects with [dial], which may fail or give a connection that closes
   /// without a byte while the server isn't listening yet: only the
@@ -118,10 +125,20 @@ class ScrcpySockets {
       return null;
     }
 
-    // The device's answers (clipboard acknowledgements) aren't used, but
-    // must be read so the server never blocks on a full socket.
-    control.input.listen((_) {}, onError: (Object _) {});
+    final replies = StreamController<List<int>>();
+    control.input.listen(
+      replies.add,
+      onError: (Object _) {},
+      onDone: () => unawaited(replies.close()),
+    );
 
-    return ScrcpySockets._(video, sound, control, chunks.stream, sound?.input);
+    return ScrcpySockets._(
+      video,
+      sound,
+      control,
+      chunks.stream,
+      sound?.input,
+      replies.stream,
+    );
   }
 }

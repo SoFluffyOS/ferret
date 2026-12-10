@@ -5,7 +5,14 @@ import 'package:mirroring/mirroring.dart';
 
 /// How a key press on this computer becomes input for the phone.
 void main() {
-  const all = <ControlAbility>{.pointer, .keys, .text, .buttons, .clipboard};
+  const all = <ControlAbility>{
+    .pointer,
+    .keys,
+    .text,
+    .buttons,
+    .clipboard,
+    .rawKeys,
+  };
   const keysOnly = <ControlAbility>{.pointer, .keys, .buttons};
 
   KeyDownEvent down(
@@ -39,23 +46,90 @@ void main() {
   );
 
   group('typing', () {
-    test('a letter goes as text, so the keyboard layout holds', () {
+    test('a letter goes as a key press, so games and one-key shortcuts '
+        'work', () {
+      final action = act(down(.keyA, .keyA, character: 'a'));
+
+      final key = (action as SendKey).key;
+      expect(key.phase, KeyPhase.down);
+      expect(key.usage, 0x04);
+    });
+
+    test('the key is the letter the layout makes, not where it sits', () {
+      final azerty = act(down(.keyQ, .keyA, character: 'a'));
+
+      expect((azerty as SendKey).key.usage, 0x04);
+    });
+
+    test('a capital is the letter with Shift, and space is a key too', () {
+      final capital = act(
+        down(.keyA, .keyA, character: 'A'),
+        modifiers: const {.shift},
+      );
+      final space = act(down(.space, .space, character: ' '));
+
+      expect((capital as SendKey).key.modifiers, {KeyModifier.shift});
+      expect((space as SendKey).key.usage, 0x2C);
+    });
+
+    test('a held letter repeats, and letting go lets go', () {
+      final held = act(
+        const KeyRepeatEvent(
+          physicalKey: .keyW,
+          logicalKey: .keyW,
+          character: 'w',
+          timeStamp: Duration.zero,
+        ),
+      );
+      final released = act(up(.keyW, .keyW));
+
+      expect((held as SendKey).key.repeat, 1);
+      expect((released as SendKey).key.phase, KeyPhase.up);
+    });
+
+    test('a letter Caps Lock or Option changes goes as what it makes', () {
+      final capsLock = act(down(.keyA, .keyA, character: 'A'));
+      final option = act(
+        down(.keyA, .keyA, character: 'å'),
+        modifiers: const {.alt},
+      );
+
+      expect((capsLock as SendText).text, 'A');
+      expect((option as PasteText).text, 'å');
+    });
+
+    test('a symbol goes as the character it makes', () {
+      final symbol = act(down(.digit1, .exclamation, character: '!'));
+
+      expect((symbol as SendText).text, '!');
+    });
+
+    test('without keys on that way, a letter goes as text', () {
       final action = act(
-        down(.keyQ, .keyA, character: 'a'),
+        down(.keyA, .keyA, character: 'a'),
+        abilities: const {.pointer, .text, .buttons, .clipboard},
       );
 
       expect((action as SendText).text, 'a');
     });
 
-    test('a capital and a symbol go as the character they make', () {
-      final capital = act(
-        down(.keyA, .keyA, character: 'A'),
-        modifiers: const {.shift},
+    test('a way that takes editing keys but not every key held, like '
+        'Ferret control over Wi-Fi, gets letters as text', () {
+      final action = act(
+        down(.keyA, .keyA, character: 'a'),
+        abilities: const {.pointer, .keys, .text, .buttons},
       );
-      final symbol = act(down(.digit1, .exclamation, character: '!'));
 
-      expect((capital as SendText).text, 'A');
-      expect((symbol as SendText).text, '!');
+      expect((action as SendText).text, 'a');
+    });
+
+    test('a computer gets letters as text, whatever its layout', () {
+      final action = act(
+        down(.keyA, .keyA, character: 'a'),
+        abilities: const {.pointer, .keys, .text, .mouse},
+      );
+
+      expect((action as SendText).text, 'a');
     });
 
     test('an accent or an emoji goes through the phone\'s clipboard', () {

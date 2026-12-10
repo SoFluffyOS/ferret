@@ -24,6 +24,7 @@ class ScrcpyControl implements MirrorControl, DisplayPowerControl {
     .text,
     .buttons,
     .clipboard,
+    .rawKeys,
   };
 
   /// The size of the video right now. The server maps positions from it,
