@@ -156,8 +156,10 @@ class AppLockTriggers with WidgetsBindingObserver {
     _hiddenTimer = Timer(delay, _lockHidden);
   }
 
+  /// Counts only if it locked: with no PIN yet, a PIN set while hidden
+  /// still locks on return.
   void _lockHidden() {
-    _lockedWhileHidden = true;
     _lock.lock();
+    _lockedWhileHidden = _lock.isLocked;
   }
 }

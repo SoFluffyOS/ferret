@@ -321,14 +321,14 @@ class MenubarBinding {
 
   /// A menu opened before Ferret locked may still offer more: every line
   /// but Quit shows the lock screen, and what it named happens once
-  /// Ferret unlocks.
+  /// Ferret unlocks. Lock now is done already, so it isn't kept.
   Future<void> _onLockedMenu(String id) async {
     if (id == _quit) {
       await _quitter.quit();
       return;
     }
 
-    if (id != _open) {
+    if (id != _open && id != _lockNow) {
       _afterUnlock?.remember(() => _onMenu(id));
     }
 

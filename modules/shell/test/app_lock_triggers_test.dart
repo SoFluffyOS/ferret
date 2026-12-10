@@ -263,4 +263,27 @@ void main() {
     expect(biometrics.prompts, 1);
     triggers.dispose();
   });
+
+  test(
+    'Right away with a PIN set while hidden still locks on return',
+    () async {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore({
+          AppLock.hiddenLockKey: HiddenLock.rightAway.name,
+        }),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+      );
+      await lock.load();
+      final triggers = AppLockTriggers(lock)..start();
+
+      triggers.onShown(false);
+      expect(lock.isLocked, isFalse, reason: 'no PIN yet');
+      await lock.setPin('1234');
+      triggers.onShown(true);
+
+      expect(lock.isLocked, isTrue);
+      triggers.dispose();
+    },
+  );
 }
