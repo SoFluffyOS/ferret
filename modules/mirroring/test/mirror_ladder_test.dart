@@ -294,6 +294,27 @@ void main() {
     },
   );
 
+  test(
+    'the USB cable sending its setup, then closing before a picture, goes '
+    'over Ferret',
+    () async {
+      await create(usb: true);
+      await viewer.show('pixel');
+      await settle();
+
+      cable.feeds.single.emit(
+        const FeedConfigured(
+          MirrorStreamConfig(codec: .h264, width: 1080, height: 2400),
+        ),
+      );
+      await settle();
+      cable.feeds.single.emit(const FeedEnded(.lostConnection));
+      await settle();
+
+      expect(pixel.requests, hasLength(1));
+    },
+  );
+
   test('stopping on the phone over USB is not worked around', () async {
     await create(usb: true);
     await viewer.show('pixel');

@@ -116,6 +116,10 @@ class MirrorViewer {
   /// The current attempt went over Ferret because the cable couldn't
   /// start, so it doesn't fall back to that cable again.
   bool _afterCable = false;
+
+  /// The current attempt showed a picture: its setup alone doesn't count,
+  /// since a cable may send that and close before any picture.
+  bool _hasShown = false;
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -481,6 +485,7 @@ class MirrorViewer {
   }) async {
     final attempt = ++_attempt;
     _afterCable = afterCable;
+    _hasShown = false;
     final route = _routes.routeFor(target);
     _reopenable = true;
     if (route == null) {
@@ -1080,6 +1085,7 @@ class MirrorViewer {
 
     _waitTimer?.cancel();
     _waitTimer = null;
+    _hasShown = true;
     _set(current.copyWith(phase: .streaming));
   }
 
@@ -1199,18 +1205,18 @@ class MirrorViewer {
   /// The cable's way to the phone of [session], when Ferret couldn't
   /// reach or ask it. Never after its owner answered, and never twice.
   MirrorTarget? _fallbackFor(ViewSession session, ViewEnd end) {
-    final overFerret = session.target.routeId == _routes.ferret.id;
-    final tried =
-        session.startedAt != null || session.isCamera || session.isDisplay;
-    if (tried) {
+    if (session.isCamera || session.isDisplay) {
       return null;
     }
 
-    if (!overFerret) {
-      return _ferretAfterCable(session, end);
+    if (session.target.routeId != _routes.ferret.id) {
+      return switch (_hasShown) {
+        true => null,
+        false => _ferretAfterCable(session, end),
+      };
     }
 
-    if (_afterCable || !end.mayFallBack) {
+    if (session.startedAt != null || _afterCable || !end.mayFallBack) {
       return null;
     }
 
