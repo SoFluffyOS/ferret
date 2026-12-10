@@ -106,7 +106,7 @@ class MulticastDiscovery
     socket
       ..multicastLoopback = false
       ..broadcastEnabled = true
-      ..listen(_onEvent, onError: _onSocketError);
+      ..listen((event) => _onEvent(socket, event), onError: _onSocketError);
     await _joinGroup(socket);
     _socket = socket;
 
@@ -232,12 +232,15 @@ class MulticastDiscovery
     printDebug(message);
   }
 
-  void _onEvent(RawSocketEvent event) {
+  /// Reads from [socket] rather than [_socket], which is only set once the
+  /// group is joined: a packet left unread raises the read event again in a
+  /// microtask, forever, and the join never gets to finish.
+  void _onEvent(RawDatagramSocket socket, RawSocketEvent event) {
     if (event != RawSocketEvent.read) {
       return;
     }
 
-    final datagram = _socket?.receive();
+    final datagram = socket.receive();
     if (datagram == null) {
       return;
     }

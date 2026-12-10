@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:interop_localsend/interop_localsend.dart';
 import 'package:test/test.dart';
@@ -198,6 +200,26 @@ void main() {
 
       expect(lists, [1, 0]);
     });
+
+    test('starts while packets arrive before the group is joined', () async {
+      final port = await _freePort();
+      final sender = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      final packet = _packet(_orange());
+      final flood = Timer.periodic(const Duration(milliseconds: 1), (_) {
+        sender.send(packet, sender.address, port);
+      });
+      addTearDown(() {
+        flood.cancel();
+        sender.close();
+      });
+
+      final started = await _finishesWithin(const Duration(seconds: 5), port);
+
+      expect(started, isTrue);
+    });
   });
 
   group('address scan', () {
@@ -218,4 +240,42 @@ void main() {
       expect(LegacyScanner.neighbours(InternetAddress('::1')), isEmpty);
     });
   });
+}
+
+Future<int> _freePort() async {
+  final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+  final port = socket.port;
+  socket.close();
+  return port;
+}
+
+/// Starts and stops discovery in its own isolate, since a stuck start
+/// keeps its isolate busy for good, timers included. Each round is another
+/// chance for a packet to land before the group is joined.
+Future<bool> _finishesWithin(Duration limit, int port) async {
+  final done = ReceivePort();
+  final isolate = await Isolate.spawn(_startAndStop, (done.sendPort, port));
+
+  try {
+    await done.first.timeout(limit);
+    return true;
+  } on TimeoutException {
+    return false;
+  } finally {
+    isolate.kill(priority: Isolate.immediate);
+    done.close();
+  }
+}
+
+Future<void> _startAndStop((SendPort, int) args) async {
+  final (done, port) = args;
+  final discovery = LocalSendDiscovery(self: () => _self, port: port);
+
+  for (var round = 0; round < 20; round++) {
+    await discovery.start();
+    await discovery.stop();
+  }
+  await discovery.dispose();
+
+  done.send(true);
 }
