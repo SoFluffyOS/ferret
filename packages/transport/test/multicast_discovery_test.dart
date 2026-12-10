@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:protocol/protocol.dart';
 import 'package:test/test.dart';
@@ -41,4 +43,90 @@ void main() {
 
     expect(discovery.isAnnouncing, isFalse);
   });
+
+  test('starts while packets arrive before the group is joined', () async {
+    final port = await _freePort();
+    final sender = await RawDatagramSocket.bind(
+      InternetAddress.loopbackIPv4,
+      0,
+    );
+    final flood = Timer.periodic(const Duration(milliseconds: 1), (_) {
+      sender.send(MulticastDiscovery.question, sender.address, port);
+    });
+    addTearDown(() {
+      flood.cancel();
+      sender.close();
+    });
+
+    final started = await _finishesWithin(const Duration(seconds: 5), port);
+
+    expect(started, isTrue);
+  });
+
+  test(
+    'starting twice at once leaves nothing listening once stopped',
+    () async {
+      final port = await _freePort();
+      final discovery = MulticastDiscovery(port: port);
+      final heard = <DiscoveredPeer>[];
+      final peers = discovery.peers.listen(heard.add);
+      addTearDown(peers.cancel);
+      final self = Announce(deviceId: 'abcdabcdabcdabcd');
+      await discovery.setAnnouncing(false);
+
+      await Future.wait([discovery.start(self), discovery.start(self)]);
+      await discovery.stop();
+      final sender = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(sender.close);
+      sender.send(
+        encodeAnnounce(Announce(deviceId: 'efefefefefefefef')),
+        sender.address,
+        port,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(heard, isEmpty);
+    },
+  );
+}
+
+Future<int> _freePort() async {
+  final socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+  final port = socket.port;
+  socket.close();
+  return port;
+}
+
+/// Starts and stops discovery in its own isolate, since a stuck start
+/// keeps its isolate busy for good, timers included. Each round is another
+/// chance for a packet to land before the group is joined.
+Future<bool> _finishesWithin(Duration limit, int port) async {
+  final done = ReceivePort();
+  final isolate = await Isolate.spawn(_startAndStop, (done.sendPort, port));
+
+  try {
+    await done.first.timeout(limit);
+    return true;
+  } on TimeoutException {
+    return false;
+  } finally {
+    isolate.kill(priority: Isolate.immediate);
+    done.close();
+  }
+}
+
+Future<void> _startAndStop((SendPort, int) args) async {
+  final (done, port) = args;
+  final discovery = MulticastDiscovery(port: port);
+
+  await discovery.setAnnouncing(false);
+  for (var round = 0; round < 20; round++) {
+    await discovery.start(Announce(deviceId: 'abcdabcdabcdabcd'));
+    await discovery.stop();
+  }
+
+  done.send(true);
 }

@@ -65,11 +65,16 @@ class LocalSendDiscovery {
     }
 
     final socket = await _bind();
+    if (_socket != null) {
+      socket.close();
+      return;
+    }
+
+    _socket = socket;
     socket
       ..multicastLoopback = false
-      ..listen(_onEvent, onError: _onSocketError);
+      ..listen((event) => _onEvent(socket, event), onError: _onSocketError);
     await _joinGroup(socket);
-    _socket = socket;
   }
 
   Future<void> stop() async {
@@ -269,12 +274,15 @@ class LocalSendDiscovery {
     }
   }
 
-  void _onEvent(RawSocketEvent event) {
+  /// Always reads from the [socket] that raised the event: a packet left
+  /// unread raises it again in a microtask, forever, starving everything
+  /// else.
+  void _onEvent(RawDatagramSocket socket, RawSocketEvent event) {
     if (event != RawSocketEvent.read) {
       return;
     }
 
-    final datagram = _socket?.receive();
+    final datagram = socket.receive();
     if (datagram == null) {
       return;
     }
