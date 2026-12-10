@@ -161,12 +161,27 @@ class MirroringFeature extends Feature {
   final StreamController<void> _changes = .broadcast();
   final List<StreamSubscription<void>> _subscriptions = [];
 
+  /// Puts what a shown phone copied on this computer's clipboard, set by
+  /// the app to the clipboard feature's own way: it came from a device,
+  /// so it isn't sent on to others as a copy made here. Unset, it goes
+  /// straight on the clipboard.
+  Future<void> Function(String text)? putCopiedText;
+
   MirrorSource? _source;
   CameraSource? _camera;
   MirrorViewer? _viewer;
   MirrorRoutes? _routes;
   DisplaySource? _display;
   DisplayCapture? _displayCapture;
+
+  Future<void> _putCopiedText(String text) async {
+    if (putCopiedText case final put?) {
+      await put(text);
+      return;
+    }
+
+    await MirrorViewer.writeSystemClipboard(text);
+  }
 
   @override
   String get id => featureId;
@@ -298,6 +313,7 @@ class MirroringFeature extends Feature {
       );
       final viewer = MirrorViewer(
         routes: routes,
+        writeClipboard: _putCopiedText,
         createDecoder: _createDecoder,
         codecs: _codecs ?? MirrorDecoder.platformCodecs,
         settings: settings,

@@ -2218,4 +2218,20 @@ void main() {
       expect(find.text('Show again'), findsNothing);
     });
   });
+
+  testWidgets("what a shown phone copies goes through the app's clipboard "
+      'way, so it is not sent on as a copy made here', (tester) async {
+    await start(tester, lookForCable: true);
+    final put = <String>[];
+    feature.putCopiedText = (text) async => put.add(text);
+    await streamOverCable(tester);
+
+    cable.feeds.last.emit(const FeedCopied('from the phone'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+
+    expect(put, ['from the phone']);
+  });
 }

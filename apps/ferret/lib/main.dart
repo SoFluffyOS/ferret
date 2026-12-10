@@ -60,6 +60,7 @@ Future<void> main(List<String> arguments) async {
       CallMediaPause.attach(engine);
       CameraLinks.attach(engine);
       DropPhotoTransfers.attach(engine);
+      MirroringWays.attach(engine);
       ScriptRequests.attach(engine, lock: lock);
       ShelfClips.attach(engine);
       unawaited(

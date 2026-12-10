@@ -43,7 +43,7 @@ class MirrorViewer {
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
        _clock = clock ?? DateTime.now,
        _readClipboard = readClipboard ?? _readSystemClipboard,
-       _writeClipboard = writeClipboard ?? _writeSystemClipboard;
+       _writeClipboard = writeClipboard ?? writeSystemClipboard;
 
   /// What this computer can play of a device's sound, best first. Empty
   /// where it can't play any.
@@ -793,7 +793,9 @@ class MirrorViewer {
     }
   }
 
-  static Future<void> _writeSystemClipboard(String text) async {
+  /// Puts [text] straight on this computer's clipboard, where nothing
+  /// else is told it came from a device.
+  static Future<void> writeSystemClipboard(String text) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
     } on Object catch (error) {
