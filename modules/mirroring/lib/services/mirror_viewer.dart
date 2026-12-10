@@ -1150,6 +1150,9 @@ class MirrorViewer {
     if (_fallbackFor(current, end) case final other?) {
       final attempt = _attempt;
       final feed = _detach();
+      // Its player goes with it: a setup still pending there can't fail
+      // the next attempt.
+      await _closePlayer();
       if (feed != null) {
         await _stopFeed(feed);
       }

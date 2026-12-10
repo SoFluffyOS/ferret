@@ -28,6 +28,7 @@ void main() {
     bool connected = true,
     bool pluggedIn = true,
     bool usb = false,
+    MirrorDecoder Function()? createDecoder,
   }) async {
     host = await FakeHost.create(
       settings: {MirroringSettings.lookForCableKey: true},
@@ -50,7 +51,7 @@ void main() {
     )..start();
     viewer = MirrorViewer(
       routes: routes,
-      createDecoder: FakeDecoder.new,
+      createDecoder: createDecoder ?? FakeDecoder.new,
       codecs: const [.h264, .jpeg],
       settings: settings,
     );
@@ -312,6 +313,46 @@ void main() {
       await settle();
 
       expect(pixel.requests, hasLength(1));
+    },
+  );
+
+  test(
+    "the cable's setup failing after Ferret took over doesn't end Ferret",
+    () async {
+      final gate = Completer<void>();
+      final answered = Completer<void>();
+      var made = 0;
+      await create(
+        usb: true,
+        answer: (_) async {
+          await answered.future;
+          return StartPending(timeoutSeconds: 60);
+        },
+        createDecoder: () => switch (made++) {
+          0 => FakeDecoder(failConfigure: true)..configureGate = gate,
+          _ => FakeDecoder(),
+        },
+      );
+      await viewer.show('pixel');
+      await settle();
+
+      cable.feeds.single.emit(
+        const FeedConfigured(
+          MirrorStreamConfig(codec: .h264, width: 1080, height: 2400),
+        ),
+      );
+      await settle();
+      cable.feeds.single.emit(const FeedEnded(.lostConnection));
+      await settle();
+      expect(pixel.requests, hasLength(1));
+
+      gate.complete();
+      await settle();
+      answered.complete();
+      await settle();
+
+      expect(viewer.current?.isLive, isTrue);
+      expect(viewer.current?.end, isNull);
     },
   );
 
