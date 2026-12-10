@@ -103,12 +103,20 @@ class MulticastDiscovery
     }
 
     final socket = await _bind();
+    if (_socket != null) {
+      socket.close();
+      return announceNow();
+    }
+
+    _socket = socket;
     socket
       ..multicastLoopback = false
       ..broadcastEnabled = true
       ..listen((event) => _onEvent(socket, event), onError: _onSocketError);
     await _joinGroup(socket);
-    _socket = socket;
+    if (!identical(_socket, socket)) {
+      return;
+    }
 
     _pacer.start(() => unawaited(announceNow()));
     await announceNow();
@@ -232,9 +240,9 @@ class MulticastDiscovery
     printDebug(message);
   }
 
-  /// Reads from [socket] rather than [_socket], which is only set once the
-  /// group is joined: a packet left unread raises the read event again in a
-  /// microtask, forever, and the join never gets to finish.
+  /// Always reads from the [socket] that raised the event: a packet left
+  /// unread raises it again in a microtask, forever, starving everything
+  /// else.
   void _onEvent(RawDatagramSocket socket, RawSocketEvent event) {
     if (event != RawSocketEvent.read) {
       return;

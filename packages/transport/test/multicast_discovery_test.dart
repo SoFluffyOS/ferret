@@ -62,6 +62,35 @@ void main() {
 
     expect(started, isTrue);
   });
+
+  test(
+    'starting twice at once leaves nothing listening once stopped',
+    () async {
+      final port = await _freePort();
+      final discovery = MulticastDiscovery(port: port);
+      final heard = <DiscoveredPeer>[];
+      final peers = discovery.peers.listen(heard.add);
+      addTearDown(peers.cancel);
+      final self = Announce(deviceId: 'abcdabcdabcdabcd');
+      await discovery.setAnnouncing(false);
+
+      await Future.wait([discovery.start(self), discovery.start(self)]);
+      await discovery.stop();
+      final sender = await RawDatagramSocket.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+      );
+      addTearDown(sender.close);
+      sender.send(
+        encodeAnnounce(Announce(deviceId: 'efefefefefefefef')),
+        sender.address,
+        port,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(heard, isEmpty);
+    },
+  );
 }
 
 Future<int> _freePort() async {
