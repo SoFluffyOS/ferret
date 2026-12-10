@@ -418,4 +418,8 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
     func setDetachable(detachable: Bool) throws {
         Self.controller?.setDetachable(detachable)
     }
+
+    func setHeldOpen(heldOpen: Bool) throws {
+        Self.controller?.setHeldOpen(heldOpen)
+    }
 }

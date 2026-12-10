@@ -50,6 +50,10 @@ class MenubarBinding {
   late final MenubarIconResolver _resolver = MenubarIconResolver(
     onHoldEnded: _onChanged,
   );
+  late final AfterUnlock? _afterUnlock = switch (lock) {
+    final lock? => AfterUnlock(lock),
+    null => null,
+  };
   (MenubarIconState, int, String)? _shown;
   (bool, bool, String?, String?)? _dropsShown;
   List<MenubarMenuItem>? _menuShown;
@@ -140,6 +144,7 @@ class MenubarBinding {
     }
     _listened.clear();
     _resolver.dispose();
+    _afterUnlock?.dispose();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
@@ -315,11 +320,16 @@ class MenubarBinding {
   }
 
   /// A menu opened before Ferret locked may still offer more: every line
-  /// but Quit only shows the lock screen.
+  /// but Quit shows the lock screen, and what it named happens once
+  /// Ferret unlocks. Lock now is done already, so it isn't kept.
   Future<void> _onLockedMenu(String id) async {
     if (id == _quit) {
       await _quitter.quit();
       return;
+    }
+
+    if (id != _open && id != _lockNow) {
+      _afterUnlock?.remember(() => _onMenu(id));
     }
 
     await views.reveal();
@@ -327,7 +337,12 @@ class MenubarBinding {
 
   /// ⌃⌥V from any app: the popover, on Recent clips. The clipboard feature
   /// offers that page as an app action; the shell only finds it by id.
+  /// Locked, the lock screen shows first, and Recent clips once unlocked.
   Future<void> _openRecentClips() async {
+    if (_isLocked) {
+      _afterUnlock?.remember(_openRecentClips);
+    }
+
     await views.reveal();
     if (_isLocked) {
       return;

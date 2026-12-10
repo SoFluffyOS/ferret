@@ -13,6 +13,7 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -344,4 +345,47 @@ void main() {
       });
     }
   }
+
+  testWidgets('unlocking shows what the shelf holds again, with no setting '
+      'changing', (tester) async {
+    setScreen(tester, popover, Brightness.dark);
+    mockPlugins(tester);
+    debugDefaultTargetPlatformOverride = popover.platform;
+    try {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore(),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+      );
+      await tester.runAsync(() async {
+        await lock.load();
+        await lock.setPin('1234');
+      });
+      final rig = await ScreenRig.create(
+        tester,
+        features: [
+          ...appFeatures(),
+          ShelfFeatureUi(showsPreviewsFrom: (_) => !lock.isLocked),
+        ],
+        tipsDone: true,
+        appLock: lock,
+      );
+      await rig.show(tester);
+      final viewModel = shelfViewModel(tester);
+      var heard = 0;
+      viewModel.addListener(() => heard++);
+
+      lock.lock();
+      expect(viewModel.isHidden, isTrue);
+      expect(heard, 1, reason: 'the shelf hides what it holds');
+
+      await tester.runAsync(() => lock.unlock('1234'));
+      await tester.pump();
+      expect(lock.isLocked, isFalse);
+      expect(heard, greaterThan(1), reason: 'and shows it again');
+      await rig.dispose(tester);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }

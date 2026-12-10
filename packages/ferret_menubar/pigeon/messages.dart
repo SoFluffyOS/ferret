@@ -251,6 +251,11 @@ abstract class MenubarHostApi {
   /// Lets people drag the popover off into its own window.
   void setDetachable(bool detachable);
 
+  /// Keeps the popover open while something else takes the focus for a
+  /// moment, such as the system's Touch ID prompt. Closing it from Ferret
+  /// still works.
+  void setHeldOpen(bool heldOpen);
+
   /// Whether a drop where the pointer is now, over the view [viewId], would
   /// be taken, so the cursor shows a copy badge or refuses.
   void setDropAllowed(int viewId, bool allowed);

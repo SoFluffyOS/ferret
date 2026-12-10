@@ -27,7 +27,7 @@ While Ferret is locked, every view shows the same lock screen: the popover, the 
 - **Notifications** all say **Something new · Unlock Ferret to see it**. No names, no previews, no Reply button. The ones already showing go away when Ferret locks, even from before a restart. A notice that stays while something goes on, like remote control, stays too, but covered the same way. A [Find](../features/find.md) ring on your phone keeps its notice, so you can still tap **Found it**, but it says "This device is ringing" instead of who's looking.
 - **The menu bar or tray menu** has only **Unlock Ferret** and **Quit**. Its tooltip says just "Ferret".
 - **The Mac's menu bar** at the top of the screen has only **Unlock Ferret**, Hide, Quit and the Window menu, and the window's title says just "Ferret".
-- **Drops** on the menu bar icon, the window or the shelf are refused. ⌃⌥V only shows the lock screen.
+- **Drops** on the menu bar icon, the window or the shelf are refused. ⌃⌥V shows the lock screen first, then Recent clips once you unlock.
 - **Send with Ferret**, the share sheet and Finder or Explorer hand-offs wait. Once you unlock, Ferret asks whether to send them. While it's locked, the share sheet lists no devices.
 - **Copied text from your phone** waits too. The newest clip goes on the clipboard once you unlock, unless you copied something newer on this computer meanwhile.
 - **Requests from your own devices**, like your phone asking to control this computer, never show a question someone else could answer. They wait behind the lock screen and expire if you don't come back in time.

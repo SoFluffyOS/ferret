@@ -40,6 +40,10 @@ class AppLockTriggers with WidgetsBindingObserver {
   Duration _hiddenAtUptime = Duration.zero;
   Timer? _hiddenTimer;
 
+  /// Ferret locked while hidden already, so coming back has nothing left
+  /// to lock: unlocking meanwhile stays unlocked.
+  bool _lockedWhileHidden = false;
+
   void start() {
     if (_atScreenChanges case final changes?) {
       _subscriptions.add(changes.listen(onAtScreen));
@@ -95,6 +99,7 @@ class AppLockTriggers with WidgetsBindingObserver {
   @visibleForTesting
   void onShown(bool isShown) {
     if (!isShown) {
+      _lock.setHidden(true);
       _hidden();
       return;
     }
@@ -103,10 +108,22 @@ class AppLockTriggers with WidgetsBindingObserver {
     _hiddenTimer = null;
     unawaited(_lock.refreshBiometrics());
     final hiddenAt = _hiddenAt;
+    final lockedAlready = _lockedWhileHidden;
     _hiddenAt = null;
+    _lockedWhileHidden = false;
+    // Locks before the lock screen hears Ferret shows: a Touch ID prompt
+    // it starts then is not undone by this lock.
+    if (!lockedAlready && _hiddenTooLong(hiddenAt)) {
+      _lock.lock();
+    }
+
+    _lock.setHidden(false);
+  }
+
+  bool _hiddenTooLong(DateTime? hiddenAt) {
     final delay = _lock.hiddenDelay;
     if (hiddenAt == null || delay == null) {
-      return;
+      return false;
     }
 
     final byClock = _clock().difference(hiddenAt);
@@ -115,9 +132,7 @@ class AppLockTriggers with WidgetsBindingObserver {
       true => byClock,
       false => byUptime,
     };
-    if (hidden >= delay) {
-      _lock.lock();
-    }
+    return hidden >= delay;
   }
 
   void _hidden() {
@@ -133,11 +148,18 @@ class AppLockTriggers with WidgetsBindingObserver {
     }
 
     if (delay <= Duration.zero) {
-      _lock.lock();
+      _lockHidden();
       return;
     }
 
     _hiddenTimer?.cancel();
-    _hiddenTimer = Timer(delay, _lock.lock);
+    _hiddenTimer = Timer(delay, _lockHidden);
+  }
+
+  /// Counts only if it locked: with no PIN yet, a PIN set while hidden
+  /// still locks on return.
+  void _lockHidden() {
+    _lock.lock();
+    _lockedWhileHidden = _lock.isLocked;
   }
 }

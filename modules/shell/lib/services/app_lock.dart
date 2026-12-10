@@ -94,6 +94,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   bool _isStoreUnavailable = false;
   bool _isLocked = false;
   bool _isChecking = false;
+  int _prompts = 0;
   bool _pinSinceStart = false;
   BiometricKind? _biometricKind;
   int _locks = 0;
@@ -142,6 +143,25 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   /// A PIN is being checked right now, which takes a moment on purpose.
   bool get isChecking => _isChecking;
 
+  /// The system's prompt shows right now. It takes the focus, so a Mac
+  /// keeps the menubar popover open meanwhile.
+  bool get isPrompting => _prompts > 0;
+
+  /// Every view of Ferret is hidden, such as a Mac's closed popover. The
+  /// lock screen keeps its system prompt until one shows: nobody is there
+  /// to see why it asks.
+  bool get isHidden => _isHidden;
+  bool _isHidden = false;
+
+  void setHidden(bool hidden) {
+    if (_isHidden == hidden) {
+      return;
+    }
+
+    _isHidden = hidden;
+    notifyListeners();
+  }
+
   static bool isValidPin(String pin) => _pinPattern.hasMatch(pin);
 
   /// What this device's system prompt is, or null when it has none. Read
@@ -174,7 +194,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
   /// Whether the lock screen should offer the system prompt on its own:
   /// once each time Ferret locks, however many views show it.
   bool claimAutoPrompt() {
-    if (!canUseBiometrics || _autoPrompted == _locks) {
+    if (!canUseBiometrics || _isHidden || _autoPrompted == _locks) {
       return false;
     }
 
@@ -206,7 +226,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return false;
     }
 
-    return biometrics.authenticate(reason);
+    return _prompt(biometrics, reason);
   }
 
   /// Unlocks with the system prompt, showing [reason] in it. A failed or
@@ -225,7 +245,7 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
       return false;
     }
 
-    final passed = await biometrics.authenticate(reason);
+    final passed = await _prompt(biometrics, reason);
     if (!passed ||
         !_isLocked ||
         requests != _lockRequests ||
@@ -236,6 +256,17 @@ class AppLock extends ChangeNotifier implements AppLockStatus {
     _isLocked = false;
     notifyListeners();
     return true;
+  }
+
+  Future<bool> _prompt(BiometricUnlock biometrics, String reason) async {
+    _prompts++;
+    notifyListeners();
+    try {
+      return await biometrics.authenticate(reason);
+    } finally {
+      _prompts--;
+      notifyListeners();
+    }
   }
 
   int get failures => _record?.failures ?? 0;

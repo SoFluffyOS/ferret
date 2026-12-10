@@ -154,6 +154,26 @@ void main() {
     triggers.dispose();
   });
 
+  test('Right away locks once: unlocked while hidden, showing again keeps '
+      'it open', () async {
+    final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
+    final shown = StreamController<bool>.broadcast();
+    final triggers = AppLockTriggers(lock, shownChanges: shown.stream)..start();
+
+    shown.add(false);
+    await pumpEventQueue();
+    expect(lock.isLocked, isTrue);
+    expect(lock.isHidden, isTrue);
+
+    await lock.unlock('1234');
+    shown.add(true);
+    await pumpEventQueue();
+
+    expect(lock.isLocked, isFalse);
+    expect(lock.isHidden, isFalse);
+    triggers.dispose();
+  });
+
   test('Right away locks a phone going to the background', () async {
     final lock = await lockWithPin(DateTime.now, hidden: HiddenLock.rightAway);
     final triggers = AppLockTriggers(lock, followsLifecycle: true)..start();
@@ -204,4 +224,66 @@ void main() {
     expect(lock.biometricKind, BiometricKind.fingerprint);
     triggers.dispose();
   });
+
+  test('back after the delay from a screen lock, one Touch ID unlocks: '
+      'the lock comes before the prompt', () async {
+    var now = DateTime(2026);
+    final biometrics = FakeBiometrics();
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore({
+        AppLock.hiddenLockKey: HiddenLock.fiveMinutes.name,
+      }),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+      biometrics: biometrics,
+      clock: () => now,
+    );
+    await lock.load();
+    await lock.setPin('1234');
+    await lock.setBiometrics(on: true);
+    final triggers = AppLockTriggers(lock, clock: () => now)..start();
+    Future<bool>? prompt;
+    var wasHidden = false;
+    // As the lock screen does: the prompt starts once Ferret shows.
+    lock.addListener(() {
+      if (wasHidden && !lock.isHidden && lock.isLocked) {
+        prompt ??= lock.unlockWithBiometrics('Unlock Ferret');
+      }
+      wasHidden = lock.isHidden;
+    });
+
+    triggers.onShown(false);
+    triggers.onAtScreen(false);
+    expect(lock.isLocked, isTrue);
+    now = now.add(const Duration(minutes: 6));
+    triggers.onShown(true);
+
+    expect(await prompt, isTrue);
+    expect(lock.isLocked, isFalse);
+    expect(biometrics.prompts, 1);
+    triggers.dispose();
+  });
+
+  test(
+    'Right away with a PIN set while hidden still locks on return',
+    () async {
+      final lock = AppLock(
+        secrets: MemorySecretStore(),
+        settings: MemorySettingsStore({
+          AppLock.hiddenLockKey: HiddenLock.rightAway.name,
+        }),
+        hasher: const PinHasher(iterations: 10, onIsolate: false),
+      );
+      await lock.load();
+      final triggers = AppLockTriggers(lock)..start();
+
+      triggers.onShown(false);
+      expect(lock.isLocked, isFalse, reason: 'no PIN yet');
+      await lock.setPin('1234');
+      triggers.onShown(true);
+
+      expect(lock.isLocked, isTrue);
+      triggers.dispose();
+    },
+  );
 }
