@@ -755,7 +755,9 @@ class MirrorViewer {
 
     final then = await before;
     final now = await _readClipboard();
-    final copiedHere = now != then && now != written;
+    // An image copied here reads as no text: written is null when Ferret
+    // wrote nothing, and matches nothing.
+    final copiedHere = now != then && (written == null || now != written);
     if (copiedHere || copy != _copies) {
       return;
     }

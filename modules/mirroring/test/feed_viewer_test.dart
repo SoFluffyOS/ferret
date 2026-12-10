@@ -195,6 +195,20 @@ void main() {
       expect(clipboard, 'A');
     });
 
+    test('an image copied here while locked, with no text, wins', () async {
+      final feed = await streaming();
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      feed.emit(const FeedCopied('from the phone'));
+      await settle();
+      clipboard = null;
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, isNull);
+    });
+
     test('never lands over something copied here while locked', () async {
       final feed = await streaming();
       clipboard = 'already here';
