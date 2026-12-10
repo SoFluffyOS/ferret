@@ -24,6 +24,10 @@ class DeviceMessageReader {
 
   final BytesBuilder _pending = .new(copy: false);
 
+  /// Drops the part of a message still waiting for its other bytes, as
+  /// when the connection is gone.
+  void clear() => _pending.clear();
+
   /// The messages [chunk] completes. Bytes of an unknown type can't be
   /// read past, so they and everything after them are dropped.
   List<DeviceMessage> add(List<int> chunk) {

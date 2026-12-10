@@ -286,6 +286,19 @@ void main() {
     });
   });
 
+  test('a feed that ended is let go', () async {
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
+    final scrcpy = route();
+
+    // Asked for a picture it can't send, it ends on its own.
+    final feed = await scrcpy.open(target, const FeedOptions(codecs: [.jpeg]));
+    expect(scrcpy.openFeeds, 1);
+
+    await feed.events.drain<void>();
+    await pumpEventQueue();
+    expect(scrcpy.openFeeds, 0);
+  });
+
   test('open refuses without adb', () async {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
 

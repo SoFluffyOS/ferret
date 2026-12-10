@@ -49,6 +49,15 @@ void main() {
     expect(reader.add(bytes.sublist(7)).map(textOf), ['hello']);
   });
 
+  test('cleared, a half-read message is gone', () {
+    final reader = DeviceMessageReader();
+
+    expect(reader.add(clipboard('a secret').sublist(0, 7)), isEmpty);
+    reader.clear();
+
+    expect(reader.add(clipboard('hello')).map(textOf), ['hello']);
+  });
+
   test('acknowledgements and keyboard output are read past', () {
     final reader = DeviceMessageReader();
 

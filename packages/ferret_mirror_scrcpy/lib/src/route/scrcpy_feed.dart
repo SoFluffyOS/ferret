@@ -23,7 +23,9 @@ class ScrcpyFeed implements MirrorFeed {
     required ScrcpyServerBundle serverBundle,
     required FeedOptions options,
     Random? random,
+    void Function()? onEnded,
   }) : _adb = adb,
+       _onEnded = onEnded,
        _serverBundle = serverBundle,
        _options = options,
        _serverOptions = .from(
@@ -56,6 +58,9 @@ class ScrcpyFeed implements MirrorFeed {
   StreamSubscription<Uint8List>? _videoSubscription;
   StreamSubscription<Uint8List>? _audioSubscription;
   StreamSubscription<List<int>>? _repliesSubscription;
+
+  /// Told once the feed has ended and cleaned up, so its route lets go.
+  final void Function()? _onEnded;
   final DeviceMessageReader _replies = DeviceMessageReader();
   String _lastServerLine = '';
   bool _ended = false;
@@ -243,6 +248,7 @@ class ScrcpyFeed implements MirrorFeed {
     _events.add(FeedEnded(reason, detail: detail));
     await _cleanUp();
     unawaited(_events.close());
+    _onEnded?.call();
   }
 
   /// Closing the sockets is what tells the server to end. It gets a moment
@@ -251,6 +257,7 @@ class ScrcpyFeed implements MirrorFeed {
     await _videoSubscription?.cancel();
     await _audioSubscription?.cancel();
     await _repliesSubscription?.cancel();
+    _replies.clear();
     _sockets?.close();
 
     if (_server case final server?) {

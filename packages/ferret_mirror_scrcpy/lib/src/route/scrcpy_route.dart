@@ -6,6 +6,7 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -169,20 +170,26 @@ class ScrcpyRoute implements ToolInstaller {
       throw StateError('adb is not installed: check status() first');
     }
 
-    final feed = ScrcpyFeed(
+    late final ScrcpyFeed feed;
+    feed = ScrcpyFeed(
       target: target,
       adb: adb,
       serverBundle: _serverBundle,
       options: options,
+      onEnded: () => _feeds.remove(feed),
     );
     _feeds.add(feed);
     return feed;
   }
 
+  /// How many feeds are open: one that ended is let go.
+  @visibleForTesting
+  int get openFeeds => _feeds.length;
+
   @override
   Future<void> dispose() async {
     _stopPolling();
-    await Future.wait(_feeds.map((feed) => feed.stop()));
+    await Future.wait([for (final feed in _feeds) feed.stop()]);
     _feeds.clear();
     await _changes.close();
   }
