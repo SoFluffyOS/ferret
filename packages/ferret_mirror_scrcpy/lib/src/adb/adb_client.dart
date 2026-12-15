@@ -18,6 +18,7 @@ class AdbClient implements AdbBridge {
     : _environment = environment ?? Platform.environment;
 
   static const Duration _commandTimeout = Duration(seconds: 20);
+  static const Duration _pollInterval = Duration(milliseconds: 200);
   static final RegExp _port = RegExp(r'^\d+$', multiLine: true);
 
   /// The path of the adb program.
@@ -69,12 +70,24 @@ class AdbClient implements AdbBridge {
       return;
     }
 
-    await _run(['-s', serial, 'push', file.path, devicePath]);
+    await _run(
+      ['-s', serial, 'push', file.path, devicePath],
+      timeout: null,
+      isCancelled: isCancelled,
+    );
   }
 
   @override
-  Future<String> shell(String serial, List<String> command) =>
-      _run(['-s', serial, 'shell', ...command]);
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  }) => _run([
+    '-s',
+    serial,
+    'shell',
+    ...command,
+  ], timeout: timeout ?? _commandTimeout);
 
   @override
   Future<AdbShell> startShell(String serial, List<String> command) async {
@@ -176,8 +189,16 @@ class AdbClient implements AdbBridge {
     return port;
   }
 
-  Future<String> _run(List<String> arguments) async {
-    final result = await _result(arguments);
+  Future<String> _run(
+    List<String> arguments, {
+    Duration? timeout = _commandTimeout,
+    bool Function()? isCancelled,
+  }) async {
+    final result = await _result(
+      arguments,
+      timeout: timeout,
+      isCancelled: isCancelled,
+    );
     if (result.exitCode != 0) {
       throw AdbException(
         'adb ${arguments.first} exited with ${result.exitCode}: '
@@ -191,25 +212,57 @@ class AdbClient implements AdbBridge {
   /// For commands that say how they went in words, on either stream, with
   /// exit codes that changed between adb versions.
   Future<String> _runLenient(List<String> arguments) async {
-    final result = await _result(arguments);
+    final result = await _result(arguments, timeout: _commandTimeout);
     return '${_text(result.stdout)}\n${_text(result.stderr)}'.trim();
   }
 
-  Future<ProcessResult> _result(List<String> arguments) async {
+  /// Runs adb and waits for it to exit. Past [timeout], or once
+  /// [isCancelled] says so, it is killed, and only returns once it is
+  /// gone, so nothing it still holds is cleaned up under it.
+  Future<ProcessResult> _result(
+    List<String> arguments, {
+    required Duration? timeout,
+    bool Function()? isCancelled,
+  }) async {
+    final Process process;
     try {
-      return await Process.run(
-        executable,
-        arguments,
-        // What the device prints, such as file names, comes as UTF-8
-        // whatever this computer's own encoding is.
-        stdoutEncoding: utf8,
-        stderrEncoding: utf8,
-      ).timeout(_commandTimeout);
-    } on TimeoutException {
-      throw AdbException('adb ${arguments.first} took too long');
+      process = await Process.start(executable, arguments);
     } on ProcessException catch (error) {
       throw AdbException('Could not run adb: ${error.message}');
     }
+
+    // What the device prints, such as file names, comes as UTF-8 whatever
+    // this computer's own encoding is.
+    final stdout = process.stdout.transform(utf8.decoder).join();
+    final stderr = process.stderr.transform(utf8.decoder).join();
+    final started = DateTime.now();
+    while (true) {
+      final exitCode = await process.exitCode
+          .then<int?>((code) => code)
+          .timeout(_pollInterval, onTimeout: () => null);
+      if (exitCode != null) {
+        return ProcessResult(process.pid, exitCode, await stdout, await stderr);
+      }
+
+      if (isCancelled?.call() ?? false) {
+        await _kill(process);
+        throw const CopyCancelled();
+      }
+
+      final late = switch (timeout) {
+        final timeout? => DateTime.now().difference(started) > timeout,
+        null => false,
+      };
+      if (late) {
+        await _kill(process);
+        throw AdbException('adb ${arguments.first} took too long');
+      }
+    }
+  }
+
+  static Future<void> _kill(Process process) async {
+    process.kill();
+    await process.exitCode;
   }
 
   static String _text(Object? output) => '$output'.trim();

@@ -27,19 +27,33 @@ class AdbHostClient implements AdbBridge {
   static const int _fileMode = 33188;
   static const int _syncChunkSize = 64 * 1024;
 
+  /// How long a server that is there takes to answer at most.
+  static const Duration _probeTimeout = Duration(seconds: 2);
+  static const Duration _commandTimeout = Duration(seconds: 20);
+
+  /// How long one piece of a copy, or the device's answer to it, may take.
+  static const Duration _syncTimeout = Duration(seconds: 30);
+
   final int port;
 
   /// Whether an adb server answers on [port].
   Future<bool> isRunning() async {
+    AdbHostSocket? socket;
     try {
-      final socket = await AdbHostSocket.connect(port);
-      await socket.request('host:version');
-      socket.close();
+      final connected = await AdbHostSocket.connect(port);
+      socket = connected;
+      await _within(
+        connected,
+        _probeTimeout,
+        connected.request('host:version'),
+      );
       return true;
     } on SocketException {
       return false;
     } on AdbException {
       return false;
+    } finally {
+      socket?.close();
     }
   }
 
@@ -58,7 +72,7 @@ class AdbHostClient implements AdbBridge {
     final total = await file.length();
     final socket = await _transport(serial);
     try {
-      await socket.request('sync:');
+      await _within(socket, _syncTimeout, socket.request('sync:'));
       _sendSync(socket, 'SEND', utf8.encode('$devicePath,$_fileMode'));
 
       var sent = 0;
@@ -71,26 +85,39 @@ class AdbHostClient implements AdbBridge {
 
           final end = (start + _syncChunkSize).clamp(0, chunk.length);
           _sendSync(socket, 'DATA', chunk.sublist(start, end));
-          await socket.flush();
+          await _within(socket, _syncTimeout, socket.flush());
           sent += end - start;
           onProgress?.call(sent, total);
         }
       }
+      // A cancel during the last piece, or for an empty file, still stops
+      // it: without DONE the device keeps no file.
+      if (isCancelled?.call() ?? false) {
+        throw const CopyCancelled();
+      }
+
       final modified = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       socket.add([...ascii.encode('DONE'), ..._littleEndian(modified)]);
 
-      await _readSyncStatus(socket);
+      await _within(socket, _syncTimeout, _readSyncStatus(socket));
     } finally {
       socket.close();
     }
   }
 
   @override
-  Future<String> shell(String serial, List<String> command) async {
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  }) async {
     final socket = await _transport(serial);
     try {
-      await socket.request('shell:${command.join(' ')}');
-      return utf8.decode(await socket.readToEnd(), allowMalformed: true).trim();
+      final output = _within(socket, timeout ?? _commandTimeout, () async {
+        await socket.request('shell:${command.join(' ')}');
+        return socket.readToEnd();
+      }());
+      return utf8.decode(await output, allowMalformed: true).trim();
     } finally {
       socket.close();
     }
@@ -172,17 +199,38 @@ class AdbHostClient implements AdbBridge {
   Future<String> _ask(String service) async {
     final socket = await _connect();
     try {
-      await socket.request(service);
-      return (await socket.readMessage()).trim();
+      final answer = _within(socket, _commandTimeout, () async {
+        await socket.request(service);
+        return socket.readMessage();
+      }());
+      return (await answer).trim();
     } finally {
       socket.close();
     }
   }
 
+  /// [work] on [socket], which is closed when it takes longer than
+  /// [timeout], so a server that stopped answering never holds a caller.
+  static Future<T> _within<T>(
+    AdbHostSocket socket,
+    Duration timeout,
+    Future<T> work,
+  ) => work.timeout(
+    timeout,
+    onTimeout: () {
+      socket.close();
+      throw const AdbException('adb took too long to answer');
+    },
+  );
+
   Future<AdbHostSocket> _transport(String serial) async {
     final socket = await _connect();
     try {
-      await socket.request('host:transport:$serial');
+      await _within(
+        socket,
+        _commandTimeout,
+        socket.request('host:transport:$serial'),
+      );
       return socket;
     } on AdbException {
       socket.close();

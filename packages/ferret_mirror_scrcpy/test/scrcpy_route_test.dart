@@ -331,7 +331,11 @@ class _FakeAdb extends AdbClient {
   final List<String> asked = [];
 
   @override
-  Future<String> shell(String serial, List<String> command) async {
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  }) async {
     final uri = command.last;
     asked.add('$serial $uri');
     return switch (ferretIds[serial]) {

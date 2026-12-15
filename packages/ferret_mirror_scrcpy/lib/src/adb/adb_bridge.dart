@@ -25,8 +25,13 @@ abstract interface class AdbBridge {
     bool Function()? isCancelled,
   });
 
-  /// Runs [command] on the device and returns what it printed.
-  Future<String> shell(String serial, List<String> command);
+  /// Runs [command] on the device and returns what it printed. It gives
+  /// up after [timeout], or the bridge's own default for short commands.
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  });
 
   /// Starts [command] on the device and leaves it running.
   Future<AdbShell> startShell(String serial, List<String> command);

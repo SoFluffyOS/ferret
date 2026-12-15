@@ -127,6 +127,40 @@ void main() {
     expect(server.pushed, isEmpty);
   });
 
+  test('a cancel for an empty file still stops before DONE', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/empty.apk');
+    await file.writeAsBytes(const []);
+
+    await expectLater(
+      adb.push(
+        'GOOD',
+        file,
+        '/data/local/tmp/empty.apk',
+        isCancelled: () => true,
+      ),
+      throwsA(isA<CopyCancelled>()),
+    );
+    expect(server.pushed, isEmpty);
+  });
+
+  test('a server that never answers is let go, not waited on', () async {
+    final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(silent.close);
+    final held = <Socket>[];
+    silent.listen(held.add);
+    addTearDown(() {
+      for (final socket in held) {
+        socket.destroy();
+      }
+    });
+
+    final watch = Stopwatch()..start();
+    expect(await AdbHostClient(port: silent.port).isRunning(), isFalse);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+
   test('throws the device\'s reason when a push fails', () async {
     final directory = await Directory.systemTemp.createTemp('adb_push');
     addTearDown(() => directory.delete(recursive: true));
