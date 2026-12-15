@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' as io;
+import 'dart:typed_data';
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -36,6 +37,7 @@ class MirroringFeature extends Feature {
     bool? canExtend,
     bool? canBeDisplay,
     ScreenPanel? Function()? screenPanel,
+    this.launcherApps,
     ConsentTexts Function(String deviceName, {bool withSound})? texts,
     CameraTexts Function(String deviceName, {bool withSound})? cameraTexts,
     DateTime Function()? clock,
@@ -167,6 +169,13 @@ class MirroringFeature extends Feature {
   /// straight on the clipboard.
   Future<void> Function(String text)? putCopiedText;
 
+  /// The apps this phone has a launcher icon for, with their icons, for a
+  /// computer's Ferret Desktop. Null where there are none to give.
+  final Future<List<PhoneApp>> Function()? launcherApps;
+
+  /// How long a computer waits for a phone's apps.
+  static const appListTimeout = Duration(seconds: 10);
+
   MirrorSource? _source;
   CameraSource? _camera;
   MirrorViewer? _viewer;
@@ -193,7 +202,81 @@ class MirroringFeature extends Feature {
     if (canView) viewFlag,
     if (canExtend) MirrorProtocol.extendFlag,
     if (canBeDisplay) MirrorProtocol.displayFlag,
+    if (canShare && launcherApps != null) MirrorProtocol.appsFlag,
   ];
+
+  /// What can decode an app's pictures here, and what it decodes.
+  MirrorDecoder createDecoder() => _createDecoder();
+
+  List<MirrorCodec> get codecs => _codecs ?? MirrorDecoder.platformCodecs;
+
+  /// What a phone's app copied lands on this computer's clipboard, the
+  /// same way as what a shown phone copies.
+  Future<void> putCopied(String text) => _putCopiedText(text);
+
+  /// The launcher apps of the paired phone [deviceId], with their icons,
+  /// asked over Ferret's own connection. Null when the phone can't say:
+  /// not connected, or an older Ferret.
+  Future<List<PhoneApp>?> launcherAppsOf(String deviceId) async {
+    final session = host.sessionFor(deviceId);
+    final canAnswer =
+        session
+            ?.remoteFeature(featureId)
+            ?.flags
+            .contains(MirrorProtocol.appsFlag) ??
+        false;
+    if (session == null || !canAnswer) {
+      return null;
+    }
+
+    try {
+      final reply = await session.request(
+        featureId,
+        AppListRequest(),
+        timeout: appListTimeout,
+      );
+      final list = payloadOf(reply, AppList.new);
+      if (list == null) {
+        return null;
+      }
+
+      return [
+        for (final app in list.apps)
+          PhoneApp(
+            packageName: app.packageName,
+            label: app.label,
+            icon: switch (app.iconPng.isEmpty) {
+              true => null,
+              false => Uint8List.fromList(app.iconPng),
+            },
+          ),
+      ];
+    } on Object catch (error) {
+      printWarning('Asking $deviceId for its apps failed', error);
+      return null;
+    }
+  }
+
+  /// Only while this phone lets computers see its screen: the list says
+  /// what is on it.
+  Future<AppList> _onAppListRequest() async {
+    final list = launcherApps;
+    if (list == null || !settings.enabled) {
+      return AppList();
+    }
+
+    final apps = await list();
+    return AppList(
+      apps: [
+        for (final app in apps)
+          LauncherApp(
+            packageName: app.packageName,
+            label: app.label,
+            iconPng: app.icon,
+          ),
+      ],
+    );
+  }
 
   MirroringSettings get settings => MirroringSettings(host.settings);
 
@@ -386,6 +469,10 @@ class MirroringFeature extends Feature {
     if (payloadOf(envelope, Frame.new) case final frame?) {
       _routes?.ferret.onFrame(session, frame);
       return null;
+    }
+
+    if (payloadOf(envelope, AppListRequest.new) != null) {
+      return _onAppListRequest();
     }
 
     if (payloadOf(envelope, AudioFrame.new) case final frame?) {
