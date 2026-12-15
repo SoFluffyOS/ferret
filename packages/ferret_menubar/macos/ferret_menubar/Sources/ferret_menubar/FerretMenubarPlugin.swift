@@ -101,6 +101,11 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         pictureController.onClosed = { viewId in
             Task { @MainActor in try? await flutterApi?.onPictureWindowClosed(viewId: viewId) }
         }
+        pictureController.onDragEntered = dragEntered
+        pictureController.onDragUpdated = dragUpdated
+        pictureController.onDragExited = dragExited
+        pictureController.onDragPerformed = dragPerformed
+        pictureController.onTextDropped = textDropped
         self.pictureController = pictureController
 
         let panelController = FloatingPanelController(engine: flutterViewController.engine)
@@ -278,6 +283,11 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
 
         if viewId == Self.panelController?.viewId {
             Self.panelController?.setDropAllowed(allowed)
+            return
+        }
+
+        if viewId == Self.pictureController?.viewId {
+            Self.pictureController?.setDropAllowed(allowed)
             return
         }
 
