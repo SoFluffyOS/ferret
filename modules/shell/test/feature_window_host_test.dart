@@ -50,6 +50,34 @@ class _FakeMenubarApi implements MenubarHostApi {
   @override
   Future<void> closePictureWindow() async => closed++;
 
+  final List<String> alongside = [];
+  final List<String> alongsideFocused = [];
+  final List<String> alongsideClosed = [];
+
+  @override
+  Future<int> openAlongsideWindow(
+    String id,
+    String title,
+    double width,
+    double height,
+    double minWidth,
+    double minHeight,
+    double barHeight,
+  ) async {
+    alongside.add(
+      '$id: $title, ${width.round()} × ${height.round()}, '
+      'at least ${minWidth.round()} × ${minHeight.round()}, bar ${barHeight.round()}',
+    );
+    return viewId;
+  }
+
+  @override
+  Future<void> focusAlongsideWindow(String id) async =>
+      alongsideFocused.add(id);
+
+  @override
+  Future<void> closeAlongsideWindow(String id) async => alongsideClosed.add(id);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -135,5 +163,38 @@ void main() {
     expect(api.closed, 2);
     expect(host.openId, isNull);
     expect(host.view, isNull);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('windows opened alongside stay open together, each with a '
+      'view, and one closing leaves the others', (tester) async {
+    await start(tester);
+    FeatureWindow app(String id, String name) => FeatureWindow(
+      id: id,
+      title: name,
+      contentSize: const Size(1200, 800),
+      barHeight: 32,
+      builder: (_) => Text(name),
+    );
+
+    expect(await host.openAlongside(app('gmail', 'Gmail')), isTrue);
+    expect(await host.openAlongside(app('maps', 'Maps')), isTrue);
+    expect(await host.openAlongside(app('gmail', 'Gmail')), isTrue);
+
+    expect(api.alongside, [
+      'gmail: Gmail, 1200 × 800, at least 360 × 360, bar 32',
+      'maps: Maps, 1200 × 800, at least 360 × 360, bar 32',
+    ]);
+    expect(api.alongsideFocused, ['gmail']);
+    expect(host.isOpenAlongside('gmail'), isTrue);
+    expect(host.alongside, hasLength(2));
+    expect(host.openId, isNull);
+
+    await host.closeAlongside('maps');
+    expect(api.alongsideClosed, ['maps']);
+    menubar.onAlongsideWindowClosed('maps', tester.view.viewId);
+    await tester.pump();
+
+    expect(host.isOpenAlongside('maps'), isFalse);
+    expect(host.isOpenAlongside('gmail'), isTrue);
   }, skip: !Platform.isMacOS);
 }

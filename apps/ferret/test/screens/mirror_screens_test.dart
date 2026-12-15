@@ -996,6 +996,30 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<bool> isFullScreen() async => false;
+
+  final Map<String, FeatureWindow> _alongside = {};
+
+  @override
+  Future<bool> openAlongside(FeatureWindow window) async {
+    _alongside[window.id] = window;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  bool isOpenAlongside(String id) => _alongside.containsKey(id);
+
+  @override
+  Future<void> bringAlongsideToFront(String id) async {}
+
+  @override
+  Future<void> startAlongsideDrag(String id) async {}
+
+  @override
+  Future<void> closeAlongside(String id) async {
+    _alongside.remove(id);
+    notifyListeners();
+  }
 }
 
 /// A frame as it sits on Home or in Settings: on the page's background,

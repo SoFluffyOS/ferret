@@ -376,6 +376,43 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<bool> isFullScreen() async => fullScreen;
+
+  /// The windows open next to the others, by id.
+  final Map<String, FeatureWindow> alongside = {};
+
+  @override
+  Future<bool> openAlongside(FeatureWindow window) async {
+    if (!canOpen) {
+      return false;
+    }
+
+    if (alongside.containsKey(window.id)) {
+      broughtToFront++;
+      return true;
+    }
+
+    alongside[window.id] = window;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  bool isOpenAlongside(String id) => alongside.containsKey(id);
+
+  @override
+  Future<void> bringAlongsideToFront(String id) async => broughtToFront++;
+
+  @override
+  Future<void> startAlongsideDrag(String id) async => drags++;
+
+  @override
+  Future<void> closeAlongside(String id) async {
+    if (alongside.remove(id) == null) {
+      return;
+    }
+
+    notifyListeners();
+  }
 }
 
 /// A window that remembers whether it is full screen.

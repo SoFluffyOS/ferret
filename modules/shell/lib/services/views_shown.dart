@@ -57,6 +57,7 @@ class ViewsShown {
         _isPopoverShown ||
         _views.isWindowOpen ||
         _featureWindows?.view != null ||
+        (_featureWindows?.alongside.isNotEmpty ?? false) ||
         _floatingPanel?.view != null;
     if (shown == _sent) {
       return;
