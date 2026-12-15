@@ -54,9 +54,16 @@ Ferret is open source, built on GitHub from the code you can read, and talks onl
 You need **adb**, Android's tool for talking to phones. Have Android Studio? It's in the SDK's `platform-tools` folder (on a Mac, `~/Library/Android/sdk/platform-tools`). No Android Studio? Download Google's [platform tools](https://developer.android.com/tools/releases/platform-tools) and unzip them.
 
 1. On the phone, turn on **USB debugging**. See [Turn on debugging on the phone](../features/mirroring-with-a-cable.md#-turn-on-debugging-on-the-phone).
-2. Plug it in and tap **Allow** on the phone. Only allow a computer you own.
-3. Download [Ferret-android.apk](https://github.com/SoFluffyOS/ferret/releases/latest/download/Ferret-android.apk) on the computer. It lands in your **Downloads** folder.
-4. Open a terminal in the `platform-tools` folder and run:
+2. Download [Ferret-android.apk](https://github.com/SoFluffyOS/ferret/releases/latest/download/Ferret-android.apk) on the computer. It lands in your **Downloads** folder.
+3. Open a terminal in the `platform-tools` folder, plug in the phone and run:
+
+   ```bash
+   ./adb devices    # macOS and Linux
+   adb devices      # Windows, in Command Prompt
+   ```
+
+   The phone asks whether to allow USB debugging: tap **Allow**. Only allow a computer you own. Run it again and your phone shows as `device`.
+4. Install Ferret:
 
    ```bash
    # macOS and Linux
