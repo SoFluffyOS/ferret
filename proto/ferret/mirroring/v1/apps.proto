@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package ferret.mirroring.v1;
+
+// The apps a phone has a launcher icon for, so a computer can show them in
+// Ferret Desktop's launcher with their names and icons. The computer asks;
+// the phone answers once per request. Only a phone whose feature support
+// has the `apps` flag is asked. These messages are optional in version 1 of
+// `ferret.mirroring.v1`: a phone that doesn't know them ignores them, and
+// the computer lists the apps over adb instead, by name only.
+//
+// The list is never logged. It only goes to a paired device that asked.
+
+// Asks the phone for its launcher apps.
+message AppListRequest {}
+
+// The phone's launcher apps, sorted by label.
+message AppList {
+  repeated LauncherApp apps = 1;
+}
+
+// One app with a launcher icon.
+message LauncherApp {
+  // Android's package name, such as `com.android.chrome`: what opens it.
+  string package_name = 1;
+  // The name under its icon on the phone, such as "Chrome".
+  string label = 2;
+  // Its icon as a small PNG, about 72 pixels square. Empty when the phone
+  // couldn't draw it.
+  bytes icon_png = 3;
+}
