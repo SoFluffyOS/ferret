@@ -110,6 +110,22 @@ class MirroringFeature extends Feature {
 
   /// A Mac that shows other screens, or an Android device, with an H.264
   /// decoder.
+  /// What this device decodes. Windows and Linux decode H.264 only with
+  /// a decoder the system has, so they are asked once.
+  static Future<List<MirrorCodec>> _codecsHere() async {
+    final decoders = await MirrorDecoder.h264Decoders();
+    if (decoders.isEmpty) {
+      printWarning(
+        'No H.264 decoder on this computer: phones show as JPEG pictures, '
+        'and iPhones not at all',
+      );
+      return MirrorDecoder.codecsWith(decoders);
+    }
+
+    printLog('H.264 decoders: ${decoders.join('; ')}');
+    return MirrorDecoder.codecsWith(decoders);
+  }
+
   static bool _canBeDisplayHere({
     required bool? canView,
     required List<MirrorCodec> codecs,
@@ -289,6 +305,7 @@ class MirroringFeature extends Feature {
     }
 
     if (canView || canBeDisplay) {
+      final codecs = _codecs ?? await _codecsHere();
       final routes = MirrorRoutes(
         ferret: FerretRoute(
           host: host,
@@ -315,7 +332,7 @@ class MirroringFeature extends Feature {
         routes: routes,
         writeClipboard: _putCopiedText,
         createDecoder: _createDecoder,
-        codecs: _codecs ?? MirrorDecoder.platformCodecs,
+        codecs: codecs,
         settings: settings,
         createAudioSink: _createAudioSink,
         audioCodecs: _audioCodecs,
