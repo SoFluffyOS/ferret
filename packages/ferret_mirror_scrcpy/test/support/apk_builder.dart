@@ -20,6 +20,7 @@ abstract final class ApkBuilder {
     Map<String, String> resourceLabels = const {},
     bool utf8Strings = false,
     bool damageResources = false,
+    String? split,
   }) async {
     final archive = Archive()
       ..addFile(
@@ -34,6 +35,7 @@ abstract final class ApkBuilder {
               false => labelResource,
             },
             utf8Strings: utf8Strings,
+            split: split,
           ),
         ),
       )
@@ -63,6 +65,7 @@ abstract final class ApkBuilder {
     String? label,
     int? labelResource,
     bool utf8Strings = false,
+    String? split,
   }) {
     // Attribute names with a resource id come first, as aapt2 puts them,
     // so the resource map lines up with them.
@@ -75,6 +78,8 @@ abstract final class ApkBuilder {
       packageName,
       version ?? '',
       label ?? '',
+      'split',
+      split ?? '',
     ];
     final pool = stringPool(strings, utf8Strings: utf8Strings);
     final resourceMap = _chunk(0x0180, 8, [
@@ -84,6 +89,7 @@ abstract final class ApkBuilder {
     final manifestElement = _element(3, [
       _stringAttribute(2, 5),
       if (version != null) _stringAttribute(0, 6),
+      if (split != null) _stringAttribute(8, 9),
     ]);
     final applicationElement = _element(4, [
       if (label != null) _stringAttribute(1, 7),

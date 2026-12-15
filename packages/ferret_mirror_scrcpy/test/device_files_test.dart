@@ -432,6 +432,20 @@ void main() {
       },
     );
 
+    test('says which part of an app in several files it is', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'split_config.en.apk'),
+        packageName: 'com.example.notes',
+        version: '2.1.0',
+        split: 'config.en',
+      );
+
+      final app = await files.readApp(apk.path);
+
+      expect(app?.split, 'config.en');
+      expect(app?.packageName, 'com.example.notes');
+    });
+
     test('gives nothing for a file that is no app', () async {
       final path = await fileOf('fake.apk');
 

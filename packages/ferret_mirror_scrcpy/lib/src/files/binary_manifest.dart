@@ -63,6 +63,7 @@ class _Reader {
   String? _packageName;
   String? _version;
   String? _label;
+  String? _split;
   bool isDone = false;
 
   AppPackage? get result {
@@ -75,6 +76,7 @@ class _Reader {
       packageName: packageName,
       label: _label,
       version: _version,
+      split: _split,
     );
   }
 
@@ -113,6 +115,8 @@ class _Reader {
     switch (element) {
       case 'manifest' when name == 'package' && resourceId == null:
         _packageName = _valueAt(position);
+      case 'manifest' when name == 'split' && resourceId == null:
+        _split = _valueAt(position);
       case 'manifest'
           when resourceId == BinaryManifest._versionNameId ||
               (resourceId == null && name == 'versionName'):
