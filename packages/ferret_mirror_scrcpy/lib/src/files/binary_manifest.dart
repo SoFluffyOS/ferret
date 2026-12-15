@@ -32,7 +32,7 @@ abstract final class BinaryManifest {
     while (position + 8 <= bytes.length && !reader.isDone) {
       final type = data.getUint16(position, .little);
       final size = data.getUint32(position + 4, .little);
-      if (size == 0) {
+      if (size < 8 || position + size > bytes.length) {
         break;
       }
 

@@ -21,7 +21,7 @@ class ResourceTable {
     while (position + 8 <= bytes.length) {
       final type = data.getUint16(position, .little);
       final size = data.getUint32(position + 4, .little);
-      if (size == 0) {
+      if (size < 8 || position + size > bytes.length) {
         break;
       }
 
@@ -101,7 +101,13 @@ class ResourceTable {
       return null;
     }
 
+    // Everything read stays inside this type's own chunk.
+    final chunkEnd = chunk + _data.getUint32(chunk + 4, .little);
     final entry = chunk + _data.getUint32(chunk + 16, .little) + offset;
+    if (entry + 8 > chunkEnd) {
+      return null;
+    }
+
     final flags = _data.getUint16(entry + 2, .little);
     if (flags & _compactEntry != 0) {
       return (flags >> 8, _data.getUint32(entry + 4, .little));
@@ -112,6 +118,10 @@ class ResourceTable {
     }
 
     final value = entry + _data.getUint16(entry, .little);
+    if (value + 8 > chunkEnd) {
+      return null;
+    }
+
     return (_data.getUint8(value + 3), _data.getUint32(value + 4, .little));
   }
 
@@ -160,7 +170,7 @@ class ResourceTable {
     while (position + 8 <= end) {
       final type = data.getUint16(position, .little);
       final size = data.getUint32(position + 4, .little);
-      if (size == 0) {
+      if (size < 8 || position + size > end) {
         break;
       }
 

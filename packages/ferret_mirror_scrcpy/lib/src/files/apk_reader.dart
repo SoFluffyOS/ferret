@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
@@ -14,12 +15,29 @@ abstract final class ApkReader {
   static const String _manifest = 'AndroidManifest.xml';
   static const String _resources = 'resources.arsc';
 
+  /// The most a manifest or a resource table may hold before the app is
+  /// taken for one this can't read.
+  static const int _manifestLimit = 4 * 1024 * 1024;
+  static const int _resourcesLimit = 64 * 1024 * 1024;
+
   /// What the app at [path] is, or null when it isn't one this can read.
+  /// It is read on an isolate of its own, so a big app never holds up the
+  /// window.
   static Future<AppPackage?> read(String path) async {
+    try {
+      return await Isolate.run(() => readNow(path));
+    } on Object catch (error) {
+      printWarning('Could not read an app file', error.runtimeType);
+      return null;
+    }
+  }
+
+  /// [read], on this isolate.
+  static AppPackage? readNow(String path) {
     final input = InputFileStream(path);
     try {
       final archive = ZipDecoder().decodeStream(input);
-      final manifest = archive.findFile(_manifest)?.readBytes();
+      final manifest = _bytesOf(archive.findFile(_manifest), _manifestLimit);
       if (manifest == null) {
         return null;
       }
@@ -31,26 +49,35 @@ abstract final class ApkReader {
         return plain;
       }
 
-      final table = archive.findFile(_resources)?.readBytes();
-      final resources = switch (table) {
-        final table? => _tableOf(table),
-        null => null,
-      };
+      final table = _bytesOf(archive.findFile(_resources), _resourcesLimit);
+      if (table == null) {
+        return plain;
+      }
 
-      return BinaryManifest.read(manifest, resources: resources);
-    } on Object catch (error) {
-      printWarning('Could not read an app file', error);
-      return null;
+      return _withResources(manifest, table) ?? plain;
     } finally {
-      await input.close();
+      input.closeSync();
     }
   }
 
-  static ResourceTable? _tableOf(Uint8List bytes) {
+  static Uint8List? _bytesOf(ArchiveFile? file, int limit) {
+    if (file == null || file.size > limit) {
+      return null;
+    }
+
+    return file.readBytes();
+  }
+
+  /// The app as its manifest says, with its name from [table]. Null when
+  /// the table is damaged: what the manifest says still stands.
+  static AppPackage? _withResources(Uint8List manifest, Uint8List table) {
     try {
-      return ResourceTable.read(bytes);
+      return BinaryManifest.read(
+        manifest,
+        resources: ResourceTable.read(table),
+      );
     } on Object catch (error) {
-      printWarning('Could not read an app\'s resources', error);
+      printWarning('Could not read an app\'s resources', error.runtimeType);
       return null;
     }
   }

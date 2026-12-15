@@ -19,6 +19,7 @@ abstract final class ApkBuilder {
     String? label,
     Map<String, String> resourceLabels = const {},
     bool utf8Strings = false,
+    bool damageResources = false,
   }) async {
     final archive = Archive()
       ..addFile(
@@ -38,8 +39,16 @@ abstract final class ApkBuilder {
       )
       ..addFile(ArchiveFile.bytes('classes.dex', List.filled(64, 7)));
     if (resourceLabels.isNotEmpty) {
+      final table = resourceTable(resourceLabels);
       archive.addFile(
-        ArchiveFile.bytes('resources.arsc', resourceTable(resourceLabels)),
+        ArchiveFile.bytes(
+          'resources.arsc',
+          switch (damageResources) {
+            // Cut off half way, as a broken download would be.
+            true => table.sublist(0, table.length ~/ 2),
+            false => table,
+          },
+        ),
       );
     }
 
