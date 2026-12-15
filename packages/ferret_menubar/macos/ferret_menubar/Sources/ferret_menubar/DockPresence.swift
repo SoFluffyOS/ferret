@@ -15,8 +15,14 @@ final class DockPresence {
         didSet { apply() }
     }
 
+    /// How many windows are open next to the others, such as phone apps.
+    var alongsideWindows = 0 {
+        didSet { apply() }
+    }
+
     private func apply() {
-        let shows = mode == .always || isWindowOpen || isPictureWindowOpen
+        let shows =
+            mode == .always || isWindowOpen || isPictureWindowOpen || alongsideWindows > 0
         let policy: NSApplication.ActivationPolicy = shows ? .regular : .accessory
         guard NSApp.activationPolicy() != policy else { return }
 

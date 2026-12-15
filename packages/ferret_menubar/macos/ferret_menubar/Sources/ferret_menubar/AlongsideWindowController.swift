@@ -1,0 +1,129 @@
+import Cocoa
+import FlutterMacOS
+
+/// Owns the windows that open next to the others, one per id, such as one
+/// app of a phone each: one more Flutter view on the popover's engine per
+/// window. Unlike the picture window, they resize freely, and the system
+/// keeps each one's size and place under its id.
+///
+/// With a bar, the Flutter view also runs under the transparent title bar:
+/// the top `bar` points hold the traffic lights and Flutter's controls.
+final class AlongsideWindowController: NSObject, NSWindowDelegate {
+    private let engine: FlutterEngine
+    private let dock: DockPresence
+    private var windows: [String: PictureWindow] = [:]
+    private lazy var canAddViews = MultiView.enable(on: engine)
+
+    private static let autosavePrefix = "FerretAlongsideWindow."
+
+    /// A window closed: its id and the id of its Flutter view, now gone.
+    var onClosed: ((String, Int64) -> Void)?
+
+    init(engine: FlutterEngine, dock: DockPresence) {
+        self.engine = engine
+        self.dock = dock
+        super.init()
+    }
+
+    /// Opens the window for `id`, or brings it to the front when it is
+    /// open. Returns the id of its Flutter view, or nil when this Flutter
+    /// can't draw one more.
+    func open(
+        id: String, title: String, size: NSSize, minimum: NSSize, bar: CGFloat
+    ) -> Int64? {
+        if let window = windows[id], let viewController = window.contentViewController as? FlutterViewController {
+            window.title = title
+            bringToFront(window)
+            return viewController.viewIdentifier
+        }
+
+        guard canAddViews, size.width > 0, size.height > 0 else { return nil }
+
+        var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
+        if bar > 0 {
+            style.insert(.fullSizeContentView)
+        }
+        let window = PictureWindow(
+            contentRect: NSRect(origin: .zero, size: size),
+            styleMask: style,
+            backing: .buffered,
+            defer: true)
+        // The title stays set: VoiceOver, the Window menu and Mission
+        // Control read it.
+        window.title = title
+        window.identifier = NSUserInterfaceItemIdentifier(id)
+        if bar > 0 {
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+        }
+        window.isReleasedWhenClosed = false
+        window.tabbingMode = .disallowed
+        window.collectionBehavior = [.fullScreenPrimary]
+        window.backgroundColor = .black
+        window.contentMinSize = minimum
+        window.delegate = self
+
+        let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
+        viewController.backgroundColor = .black
+        window.contentViewController = viewController
+        window.setContentSize(size)
+        window.center()
+        // Only after the first size: a saved frame wins over it.
+        window.setFrameAutosaveName(Self.autosavePrefix + id)
+        windows[id] = window
+
+        dock.alongsideWindows = windows.count
+        bringToFront(window)
+        return viewController.viewIdentifier
+    }
+
+    func focus(id: String) {
+        guard let window = windows[id] else { return }
+
+        bringToFront(window)
+    }
+
+    /// Moves the window with the pointer, from a press Flutter saw on the
+    /// bar. Flutter's view takes every click there, so it asks.
+    func drag(id: String) {
+        guard let window = windows[id],
+            let event = window.currentEvent ?? NSApp.currentEvent,
+            event.type == .leftMouseDown || event.type == .leftMouseDragged
+        else { return }
+
+        window.performDrag(with: event)
+    }
+
+    func close(id: String) {
+        windows[id]?.close()
+    }
+
+    private func bringToFront(_ window: NSWindow) {
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    // MARK: - NSWindowDelegate
+
+    /// Letting go of the view controller is what removes its view from the
+    /// engine, and Dart hears that through `PlatformDispatcher`.
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? PictureWindow,
+            let id = window.identifier?.rawValue,
+            let viewController = window.contentViewController as? FlutterViewController
+        else { return }
+
+        let viewId = viewController.viewIdentifier
+        window.delegate = nil
+        window.contentViewController = nil
+        window.contentView = NSView()
+        windows[id] = nil
+
+        dock.alongsideWindows = windows.count
+        onClosed?(id, viewId)
+    }
+}

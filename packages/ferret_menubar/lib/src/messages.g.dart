@@ -1063,6 +1063,84 @@ class MenubarHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Opens a window next to the others for [id], such as one app of a
+  /// phone, and returns the id of its Flutter view. Its first size is
+  /// [width] by [height] points; then it resizes freely, never under
+  /// [minWidth] by [minHeight], and remembers its size and place for [id].
+  /// Asked again for an [id] that is open, it comes to the front. A
+  /// [barHeight] above zero gives Flutter that many points along the top
+  /// edge, under the traffic lights, for its controls.
+  Future<int> openAlongsideWindow(String id, String title, double width, double height, double minWidth, double minHeight, double barHeight) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.openAlongsideWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, title, width, height, minWidth, minHeight, barHeight]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as int;
+  }
+
+  Future<void> focusAlongsideWindow(String id) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.focusAlongsideWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Moves the window [id] with the pointer, from a press on its bar.
+  Future<void> dragAlongsideWindow(String id) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.dragAlongsideWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Closes the window [id] and removes its Flutter view.
+  Future<void> closeAlongsideWindow(String id) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Lets people drag the popover off into its own window.
   Future<void> setDetachable(bool detachable) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setDetachable$pigeonVar_messageChannelSuffix';
@@ -1512,6 +1590,10 @@ abstract class MenubarFlutterApi {
   /// The picture window closed and its Flutter view [viewId] is gone.
   void onPictureWindowClosed(int viewId);
 
+  /// The window [id] opened next to the others closed, and its Flutter
+  /// view [viewId] is gone.
+  void onAlongsideWindowClosed(String id, int viewId);
+
   /// A drag started in another app. Ferret's own drags never show here.
   void onSystemDragStarted(MenubarSystemDrag drag);
 
@@ -1811,6 +1893,28 @@ abstract class MenubarFlutterApi {
           final int arg_viewId = args[0]! as int;
           try {
             api.onPictureWindowClosed(arg_viewId);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onAlongsideWindowClosed$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_id = args[0]! as String;
+          final int arg_viewId = args[1]! as int;
+          try {
+            api.onAlongsideWindowClosed(arg_id, arg_viewId);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

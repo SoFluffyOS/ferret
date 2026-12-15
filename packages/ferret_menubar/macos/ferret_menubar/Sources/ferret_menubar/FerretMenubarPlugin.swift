@@ -11,6 +11,7 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
     private static var controller: MenubarController?
     private static var windowController: AppWindowController?
     private static var pictureController: PictureWindowController?
+    private static var alongsideController: AlongsideWindowController?
     private static var panelController: FloatingPanelController?
     private static let dragWatcher = DragWatcher()
     private static var popoverViewId: Int64 = 0
@@ -102,6 +103,15 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
             Task { @MainActor in try? await flutterApi?.onPictureWindowClosed(viewId: viewId) }
         }
         self.pictureController = pictureController
+
+        let alongsideController = AlongsideWindowController(
+            engine: flutterViewController.engine, dock: dock)
+        alongsideController.onClosed = { id, viewId in
+            Task { @MainActor in
+                try? await flutterApi?.onAlongsideWindowClosed(id: id, viewId: viewId)
+            }
+        }
+        self.alongsideController = alongsideController
 
         let panelController = FloatingPanelController(engine: flutterViewController.engine)
         panelController.onDragEntered = dragEntered
@@ -268,6 +278,36 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
 
     func isPictureWindowFullScreen() throws -> Bool {
         Self.pictureController?.isFullScreen ?? false
+    }
+
+    func openAlongsideWindow(
+        id: String, title: String, width: Double, height: Double, minWidth: Double,
+        minHeight: Double, barHeight: Double
+    ) throws -> Int64 {
+        guard
+            let viewId = Self.alongsideController?.open(
+                id: id, title: title, size: NSSize(width: width, height: height),
+                minimum: NSSize(width: minWidth, height: minHeight), bar: CGFloat(barHeight))
+        else {
+            throw PigeonError(
+                code: "window-unsupported",
+                message: "This Flutter can't draw one more view.",
+                details: nil)
+        }
+
+        return viewId
+    }
+
+    func focusAlongsideWindow(id: String) throws {
+        Self.alongsideController?.focus(id: id)
+    }
+
+    func dragAlongsideWindow(id: String) throws {
+        Self.alongsideController?.drag(id: id)
+    }
+
+    func closeAlongsideWindow(id: String) throws {
+        Self.alongsideController?.close(id: id)
     }
 
     func setDropAllowed(viewId: Int64, allowed: Bool) throws {
