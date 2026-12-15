@@ -24,6 +24,7 @@ class MirrorViewer {
     required MirrorDecoder Function() createDecoder,
     required List<MirrorCodec> codecs,
     required MirroringSettings settings,
+    Future<List<MirrorCodec>> Function()? findCodecs,
     AudioSink Function()? createAudioSink,
     List<MirrorAudioCodec>? audioCodecs,
     DateTime Function()? clock,
@@ -38,6 +39,7 @@ class MirrorViewer {
   }) : _routes = routes,
        _createDecoder = createDecoder,
        _codecs = codecs,
+       _findCodecs = findCodecs,
        _settings = settings,
        _createAudioSink = createAudioSink ?? AudioSink.current,
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
@@ -77,7 +79,10 @@ class MirrorViewer {
 
   final MirrorRoutes _routes;
   final MirrorDecoder Function() _createDecoder;
-  final List<MirrorCodec> _codecs;
+
+  /// What this computer decodes, best first. See [_refreshCodecs].
+  List<MirrorCodec> _codecs;
+  final Future<List<MirrorCodec>> Function()? _findCodecs;
   final MirroringSettings _settings;
   final AudioSink Function() _createAudioSink;
   final DateTime Function() _clock;
@@ -535,6 +540,11 @@ class MirrorViewer {
       return;
     }
 
+    await _refreshCodecs();
+    if (!_isAsking(attempt)) {
+      return;
+    }
+
     final MirrorFeed feed;
     try {
       feed = await route.open(target, _optionsFor(target));
@@ -583,6 +593,18 @@ class MirrorViewer {
 
     _stopLooking();
     _attach(feed, attempt);
+  }
+
+  /// Asks the system what decodes here, until it has H.264: a decoder
+  /// installed while Ferret runs counts at the next screen shown, and
+  /// nothing is loaded before someone shows one.
+  Future<void> _refreshCodecs() async {
+    final findCodecs = _findCodecs;
+    if (findCodecs == null || _codecs.contains(MirrorCodec.h264)) {
+      return;
+    }
+
+    _codecs = await findCodecs();
   }
 
   /// What a route is asked for: the picture as the settings say, and the

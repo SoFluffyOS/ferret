@@ -43,6 +43,7 @@ void main() {
     FakeDecoder? withDecoder,
     FutureOr<GeneratedMessage> Function(GeneratedMessage)? answer,
     List<MirrorCodec> codecs = const [.h264, .jpeg],
+    Future<List<MirrorCodec>> Function()? findCodecs,
   }) async {
     host = await FakeHost.create();
     pixel = FakeSession(
@@ -71,6 +72,7 @@ void main() {
         return decoder;
       },
       codecs: codecs,
+      findCodecs: findCodecs,
       settings: MirroringSettings(host.settings),
       clock: () => now,
     );
@@ -522,6 +524,35 @@ void main() {
       pixel.sentOf<Stop>().single.reason,
       StopReason.STOP_REASON_VIEWER_DONE,
     );
+  });
+
+  test('a decoder installed while Ferret runs is offered from the next '
+      'screen on, and then no longer looked for', () async {
+    await viewer.dispose();
+    var asked = 0;
+    var found = const <MirrorCodec>[.jpeg];
+    await create(
+      codecs: const [.jpeg],
+      findCodecs: () async {
+        asked++;
+        return found;
+      },
+    );
+
+    await viewer.show('pixel');
+    expect((pixel.requests.single as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    found = const [.h264, .jpeg];
+    await viewer.show('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [
+      Codec.CODEC_H264,
+      Codec.CODEC_JPEG,
+    ]);
+    await viewer.stop();
+
+    await viewer.show('pixel');
+    expect(asked, 2);
   });
 
   test('the screen going off and on is shown', () async {
