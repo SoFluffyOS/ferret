@@ -641,7 +641,12 @@ class DropFeatureUi extends FeatureUi {
 
     final done = transfers.every((transfer) => transfer.status == .done);
     if (done) {
-      return const FilesSent();
+      return FilesSent(
+        names: [
+          for (final transfer in transfers)
+            for (final file in transfer.files) file.name,
+        ],
+      );
     }
 
     final total = transfers.fold(

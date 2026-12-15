@@ -66,7 +66,22 @@ void main() {
 
     expect(link.laptop.feature.transfers, hasLength(1));
     expect(link.laptop.feature.transfers.single.deviceId, 'phone-id');
-    expect(await progress?.last, isA<FilesSent>());
+    expect(
+      await progress?.last,
+      isA<FilesSent>().having((sent) => sent.names, 'names', ['photo.jpg']),
+    );
+  });
+
+  test('says only what was sent, not a file that was gone', () async {
+    final progress = await ui.onFilesDropped(context, [
+      source.path,
+      p.join(root.path, 'gone.jpg'),
+    ], deviceId: 'phone-id');
+
+    expect(
+      await progress?.last,
+      isA<FilesSent>().having((sent) => sent.names, 'names', ['photo.jpg']),
+    );
   });
 
   test('files dropped anywhere else go to every connected device', () async {
