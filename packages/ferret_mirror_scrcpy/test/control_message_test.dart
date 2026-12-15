@@ -129,6 +129,31 @@ void main() {
       );
     });
 
+    test('start app', () {
+      expect(ControlMessage.startApp('firefox'), [
+        ControlMessage.typeStartApp,
+        7,
+        ...'firefox'.codeUnits,
+      ]);
+    });
+
+    test('start app stops at 255 bytes, on a whole character', () {
+      final message = ControlMessage.startApp('é' * 200);
+
+      expect(message[1], 254);
+      expect(message.length, 256);
+    });
+
+    test('resize display', () {
+      expect(ControlMessage.resizeDisplay(1920, 1080), [
+        ControlMessage.typeResizeDisplay,
+        1920 >> 8,
+        1920 & 0xff,
+        1080 >> 8,
+        1080 & 0xff,
+      ]);
+    });
+
     test('messages without a body are one byte', () {
       expect(ControlMessage.expandNotificationPanel(), [5]);
       expect(ControlMessage.rotateDevice(), [11]);

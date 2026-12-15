@@ -14,10 +14,13 @@ abstract final class ControlMessage {
   static const int typeSetClipboard = 9;
   static const int typeSetDisplayPower = 10;
   static const int typeRotateDevice = 11;
+  static const int typeStartApp = 16;
   static const int typeResetVideo = 17;
+  static const int typeResizeDisplay = 21;
 
   /// The server's own limits, in UTF-8 bytes.
   static const int maxTextLength = 300;
+  static const int maxAppNameLength = 255;
   static const int maxClipboardLength = (1 << 18) - 14;
 
   /// What scrcpy uses for the mouse: the server treats it as a real mouse
@@ -123,6 +126,29 @@ abstract final class ControlMessage {
 
   /// Restarts the encoder, so the next picture is a keyframe.
   static Uint8List resetVideo() => Uint8List.fromList([typeResetVideo]);
+
+  /// Opens the app [packageName] on the display the server shows. An app
+  /// that is already open moves there with what it was doing.
+  static Uint8List startApp(String packageName) {
+    final bytes = _utf8Truncated(packageName, maxAppNameLength);
+    final message = Uint8List(2 + bytes.length)
+      ..[0] = typeStartApp
+      ..[1] = bytes.length;
+
+    return message..setRange(2, 2 + bytes.length, bytes);
+  }
+
+  /// Makes the display the server made [width] by [height] pixels, as
+  /// the window showing it is now. Only for a display that follows its
+  /// window (`flex_display`).
+  static Uint8List resizeDisplay(int width, int height) {
+    final message = ByteData(5)
+      ..setUint8(0, typeResizeDisplay)
+      ..setUint16(1, width.clamp(1, 0xffff))
+      ..setUint16(3, height.clamp(1, 0xffff));
+
+    return message.buffer.asUint8List();
+  }
 
   /// Sets the device's clipboard. With a [sequence] other than 0 the
   /// server acknowledges it.
