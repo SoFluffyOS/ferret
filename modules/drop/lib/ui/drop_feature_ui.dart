@@ -623,6 +623,8 @@ class DropFeatureUi extends FeatureUi {
     subscription = feature.updates
         .where((transfer) => transferIds.contains(transfer.id))
         .listen((_) => emit());
+    // Whoever stops listening lets go of the transfers' updates too.
+    controller.onCancel = subscription.cancel;
     emit();
     return controller.stream;
   }

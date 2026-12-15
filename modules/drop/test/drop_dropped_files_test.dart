@@ -86,4 +86,20 @@ void main() {
     expect(link.laptop.feature.transfers, isEmpty);
     expect(await progress?.last, isA<FilesSendFailed>());
   });
+
+  test('whoever stops following the progress lets it go, and the files '
+      'still arrive', () async {
+    final progress = await ui.onFilesDropped(context, [
+      source.path,
+    ], deviceId: 'phone-id');
+    final listening = progress?.listen((_) {});
+    await listening?.cancel();
+
+    await until(
+      () => link.laptop.feature.transfers.every(
+        (transfer) => transfer.status == .done,
+      ),
+    );
+    expect(link.laptop.feature.transfers.single.status.isActive, isFalse);
+  });
 }
