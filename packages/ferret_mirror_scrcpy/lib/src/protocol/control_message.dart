@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 /// The messages scrcpy's server reads on its control socket, as scrcpy
-/// 5.0.1 serializes them (`app/src/control_msg.c`). All numbers are
+/// 5.1 serializes them (`app/src/control_msg.c`). All numbers are
 /// big-endian.
 abstract final class ControlMessage {
   static const int typeInjectKeycode = 0;

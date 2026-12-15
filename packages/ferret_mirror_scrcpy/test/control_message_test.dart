@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/bytes.dart';
 
-/// The expected bytes are the ones in scrcpy 5.0.1's own
+/// The expected bytes are the ones in scrcpy 5.1's own
 /// `app/tests/test_control_msg_serialize.c`.
 void main() {
   group('ControlMessage', () {
@@ -85,10 +85,7 @@ void main() {
         buttons: 1,
       );
 
-      expect(
-        message,
-        hex('03 00000104 00000402 0438 0780 7fff 8000 00000001'),
-      );
+      expect(message, hex('03 00000104 00000402 0438 0780 7fff 8000 00000001'));
     });
 
     test('inject scroll keeps within 16 notches', () {

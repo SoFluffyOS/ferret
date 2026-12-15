@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The bytes are the ones scrcpy 5.0.1's `DeviceMessageWriter.java` writes.
+/// The bytes are the ones scrcpy 5.1's `DeviceMessageWriter.java` writes.
 void main() {
   List<int> clipboard(String text) {
     final bytes = utf8.encode(text);

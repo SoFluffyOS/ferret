@@ -38,14 +38,14 @@ route.targets.listen((targets) async {
 - `adb/`: `AdbBridge`, what the route needs from adb, and its two ways there: `AdbHostClient` (adb's server on port 5037) and `AdbClient` (the `adb` program). Also `AdbLocator` (PATH, `ANDROID_HOME` / `ANDROID_SDK_ROOT`, the usual install folders), `AdbInstaller` (downloads platform-tools) and `AdbDevice`.
 - `download/`: `VerifiedDownload`, which keeps a file only when its SHA-256 is the pinned one.
 - `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line).
-- `assets/`: `scrcpy-server-v5.0.1` as released, with scrcpy's licence and a notice.
+- `assets/`: `scrcpy-server-v5.1` as released, with scrcpy's licence and a notice.
 - `protocol/`: `ScrcpyDemuxer` (the video and audio sockets), `H264Sps`, `AnnexB`, `H264FeedAssembler` (packets to `FeedConfigured` and `FeedFrame`), `AudioFeedAssembler` (packets to `FeedAudioConfigured` and `FeedAudio`), `ControlMessage`, `HidKeycodes`.
 - `route/`: `ScrcpyRoute`, `ScrcpyFeed`, `ScrcpyControl`.
 
 ## How a feed starts
 
 1. The bundled server (one file, about 730 KB) is checked against its SHA-256 and pushed to `/data/local/tmp/ferret-scrcpy-server-<scid>.jar`.
-2. `shell CLASSPATH=… app_process / com.genymobile.scrcpy.Server 5.0.1 scid=<scid> tunnel_forward=true video_codec=h264 audio=false control=true clipboard_autosync=false max_size=… max_fps=… video_bit_rate=…`
+2. `shell CLASSPATH=… app_process / com.genymobile.scrcpy.Server 5.1 scid=<scid> tunnel_forward=true video_codec=h264 audio=false control=true clipboard_autosync=false max_size=… max_fps=… video_bit_rate=…`
 3. Two connections to `localabstract:scrcpy_<scid>` on the device: video first, control second. With sound, three: video, audio, control.
 4. On the video socket: one dummy byte, 64 bytes of device name, the codec id, then 12-byte headers. A header is a session packet (the video size, sent again on every rotation) or a media packet (config flag, keyframe flag, PTS, size) followed by Annex-B H.264.
 5. The config packet's SPS and PPS become a `MirrorStreamConfig` (size read from the SPS). They are also put back in front of the next keyframe, as scrcpy's own client does, so every keyframe decodes on its own.
