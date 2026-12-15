@@ -79,6 +79,15 @@ class _Rig {
   final ViewerViewModel viewModel;
 
   /// The stage's own window, as on a Mac.
+  /// The app window a screen shows, once opened.
+  AppWindowSession? gmail;
+
+  /// Ferret Desktop, whose windows open as the screen asks.
+  late final DesktopViewModel desktop = DesktopViewModel(
+    feature,
+    taskPoll: const Duration(hours: 1),
+  )..openWindow = (id, session) async => true;
+
   late final StageWindowViewModel stageWindow = StageWindowViewModel(viewModel)
     ..attach(_Windows());
 
@@ -154,6 +163,7 @@ class _Rig {
     await feature.viewer?.stop();
     await routes?.disarmReceivers();
     stageWindow.dispose();
+    desktop.dispose();
     viewModel.dispose();
   }
 
@@ -229,7 +239,72 @@ class _Rig {
     await ask();
     cable.feeds.last.play();
   }
+
+  /// Pixel 9 on a cable with its apps, Maps and Chrome open on it, a
+  /// favourite and two recent ones: Ferret Desktop's launcher, filled.
+  Future<void> plugInWithApps() async {
+    cable
+      ..find([cable.target('2A13', 'Pixel 9')])
+      ..phoneApps = _phoneApps
+      ..openTasks = const [
+        PhoneTask(taskId: 41, packageName: 'com.google.maps', displayId: 0),
+        PhoneTask(taskId: 12, packageName: 'com.android.chrome', displayId: 0),
+      ];
+    final settings = feature.settings;
+    await settings.setDesktopFavourite('pixel', 'com.slack', favourite: true);
+    await settings.setDesktopFavourite(
+      'pixel',
+      'com.spotify.music',
+      favourite: true,
+    );
+    await settings.addDesktopRecent('pixel', 'com.notion');
+    await settings.addDesktopRecent('pixel', 'com.google.gmail');
+    await Future<void>.microtask(() {});
+  }
+
+  /// Gmail opened in a window of its own, the window not drawn yet.
+  Future<AppWindowSession> openGmail() async {
+    await plugInWithApps();
+    await desktop.openLauncher('pixel', 'Pixel 9');
+    await desktop.open(_gmail);
+    final session = desktop.sessionFor(
+      DesktopViewModel.windowId('pixel', _gmail.packageName),
+    );
+    if (session == null) {
+      throw StateError('Gmail should have a window.');
+    }
+
+    return session;
+  }
 }
+
+const _gmail = PhoneApp(packageName: 'com.google.gmail', label: 'Gmail');
+
+/// What Ferret on the phone lists, by name: the icons are left out, as
+/// adb gives them.
+const _phoneApps = [
+  PhoneApp(packageName: 'com.google.calendar', label: 'Calendar'),
+  PhoneApp(packageName: 'com.android.camera', label: 'Camera'),
+  PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+  PhoneApp(packageName: 'com.google.drive', label: 'Drive'),
+  _gmail,
+  PhoneApp(packageName: 'com.google.maps', label: 'Maps'),
+  PhoneApp(packageName: 'com.notion', label: 'Notion'),
+  PhoneApp(packageName: 'com.google.photos', label: 'Photos'),
+  PhoneApp(packageName: 'com.android.settings', label: 'Settings'),
+  PhoneApp(packageName: 'com.slack', label: 'Slack'),
+  PhoneApp(packageName: 'com.spotify.music', label: 'Spotify'),
+  PhoneApp(packageName: 'com.google.youtube', label: 'YouTube'),
+];
+
+/// A computer's own sizes: Desktop isn't offered on a phone.
+const _computerWindows = [
+  _Window('popover', 380, 560),
+  _Window('window', 1000, 700),
+];
+
+/// The window an app opens in.
+const _appWindows = [_Window('app', 1000, 640)];
 
 /// One state of the stage: how to get there before the page shows, and
 /// what to click once it does.
@@ -569,8 +644,112 @@ final _screens = <_Screen>[
       deviceId: 'pixel',
       deviceName: 'Pixel 9',
       onShow: () {},
+      onDesktop: () {},
     ),
   ),
+  _Screen(
+    'desktop_01_launcher',
+    windows: _computerWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+  ),
+  _Screen(
+    'desktop_02_search',
+    windows: _computerWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+    after: (tester, rig) async {
+      await tester.enterText(find.byType(EditableText), 'g');
+      await tester.pump();
+    },
+  ),
+  _Screen(
+    'desktop_03_limit',
+    windows: _computerWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+    after: (tester, rig) async {
+      final desktop = rig.desktop;
+      await desktop.open(_gmail);
+      await desktop.open(_phoneApps[5]);
+      for (final app in [_gmail, _phoneApps[5]]) {
+        await desktop
+            .sessionFor(DesktopViewModel.windowId('pixel', app.packageName))
+            ?.start(width: 2000, height: 1280, dpi: 320);
+      }
+      rig.cable.appFeeds.last.emit(const FeedEnded(.busy));
+      await tester.pump();
+      await desktop.open(_phoneApps[2]);
+      await tester.pump();
+    },
+  ),
+  _Screen(
+    'desktop_04_needs_cable',
+    windows: _computerWindows,
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+  ),
+  _Screen(
+    'desktop_05_needs_android_10',
+    windows: _computerWindows,
+    before: (rig) async {
+      await rig.plugInWithApps();
+      rig.cable.support = const AppDisplayNeedsAndroid10(28);
+    },
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+  ),
+  for (final (name, play) in <(String, void Function(CableFeed feed))>[
+    (
+      'desktop_06_app_opening',
+      (feed) => feed.emit(const FeedAppChanged(.opening)),
+    ),
+    (
+      'desktop_07_app_shown',
+      (feed) => feed
+        ..play(width: 2000, height: 1216)
+        ..emit(const FeedAppChanged(.shown)),
+    ),
+    (
+      'desktop_08_app_stayed_on_phone',
+      (feed) => feed.emit(const FeedAppChanged(.stayedOnPhone)),
+    ),
+    ('desktop_09_app_failed', (feed) => feed.emit(const FeedEnded(.failed))),
+    (
+      'desktop_10_app_disconnected',
+      (feed) => feed.emit(const FeedEnded(.lostConnection)),
+    ),
+  ])
+    _Screen(
+      name,
+      windows: _appWindows,
+      desktop: true,
+      before: (rig) async => rig.gmail = await rig.openGmail(),
+      body: (rig) => _AppWindow(rig),
+      after: (tester, rig) async {
+        await tester.pump();
+        play(rig.cable.appFeeds.last);
+        await tester.pump();
+      },
+    ),
   _Screen(
     'mirror_32_section_while_in_window',
     body: (rig) => ScreenSectionPage(
@@ -1134,6 +1313,7 @@ Future<void> _run(
           providers: [
             ChangeNotifierProvider.value(value: rig.viewModel),
             ChangeNotifierProvider.value(value: rig.stageWindow),
+            ChangeNotifierProvider.value(value: rig.desktop),
           ],
           child: page,
         ),
@@ -1456,4 +1636,25 @@ Future<ui.Image> _drawPhoneScreen() async {
   }
 
   return recorder.endRecording().toImage(width.toInt(), height.toInt());
+}
+
+/// Gmail's window as a Mac draws it: the app's own bar, then the app.
+class _AppWindow extends StatelessWidget {
+  const _AppWindow(this.rig);
+
+  final _Rig rig;
+
+  @override
+  Widget build(BuildContext context) {
+    final session = rig.gmail;
+    if (session == null) {
+      return const SizedBox.shrink();
+    }
+
+    return AppWindowPage(
+      session: session,
+      scale: DesktopScale.normal,
+      onClose: () {},
+    );
+  }
 }

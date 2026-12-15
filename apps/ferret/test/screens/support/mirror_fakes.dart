@@ -263,10 +263,15 @@ class QuietSpeaker implements AudioSink {
   Future<void> dispose() async {}
 }
 
-/// The cable in memory: the screen says where it stands and what it finds.
-class CableRoute implements ToolInstaller {
+/// The cable in memory: the screen says where it stands and what it finds,
+/// and which apps the phone on it has for Ferret Desktop.
+class CableRoute implements ToolInstaller, AppDisplayRoute {
   final StreamController<List<MirrorTarget>> _targets = .broadcast(sync: true);
   final List<CableFeed> feeds = [];
+  final List<CableFeed> appFeeds = [];
+  AppDisplaySupport support = const AppDisplaySupported();
+  List<PhoneApp> phoneApps = const [];
+  List<PhoneTask> openTasks = const [];
   RouteStatus statusNow = const RouteReady();
   List<MirrorTarget> found = const [];
 
@@ -294,6 +299,26 @@ class CableRoute implements ToolInstaller {
   Future<MirrorFeed> open(MirrorTarget target, FeedOptions options) async {
     final feed = CableFeed(target, control: CableControl());
     feeds.add(feed);
+    return feed;
+  }
+
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
+      support;
+
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async => phoneApps;
+
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async => openTasks;
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async {
+    final feed = CableFeed(target, control: CableControl());
+    appFeeds.add(feed);
     return feed;
   }
 
