@@ -267,6 +267,20 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'คอมพิวเตอร์เครื่องนี้ยังเล่นวิดีโอไม่ได้';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'หากต้องการแสดง $device ที่นี่ ให้ติดตั้ง $package แล้วลองอีกครั้ง';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'หากต้องการแสดง $device ที่นี่ Windows ต้องมี Media Feature Pack: การตั้งค่า → ระบบ → คุณลักษณะเสริม → ดูคุณลักษณะ ติดตั้ง รีสตาร์ท PC แล้วลองอีกครั้ง';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -538,6 +552,10 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'คอมพิวเตอร์เครื่องนี้แสดงภาพไม่ได้';
+
+  @override
+  String get healthDecoderMissing =>
+      'คอมพิวเตอร์เครื่องนี้ต้องมีตัวถอดรหัสวิดีโอก่อน';
 
   @override
   String get targetCable => 'สาย';

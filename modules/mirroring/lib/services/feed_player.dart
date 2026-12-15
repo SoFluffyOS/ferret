@@ -14,6 +14,10 @@ enum ConfigureResult {
 
   /// This computer can't decode the stream.
   failed,
+
+  /// This computer has no decoder for the stream at all: see
+  /// [FeedPlayer.missing] for what to install.
+  missingDecoder,
 }
 
 /// Plays one feed's frames, whatever route they came through: sets the
@@ -58,6 +62,7 @@ class FeedPlayer {
   bool _closed = false;
   bool _paused = false;
   DateTime? _keyframeAskedAt;
+  DecoderMissing? _missing;
   int _shownInWindow = 0;
   int _droppedInWindow = 0;
   int _decodeMs = 0;
@@ -72,6 +77,10 @@ class FeedPlayer {
   /// How long the last picture took to decode.
   int get decodeMs => _decodeMs;
 
+  /// What the last [configure] found missing, when it answered
+  /// [ConfigureResult.missingDecoder].
+  DecoderMissing? get missing => _missing;
+
   /// Sets the decoder up for [config]. Frames that arrive meanwhile wait,
   /// and play in order once it is ready.
   Future<ConfigureResult> configure(MirrorStreamConfig config) async {
@@ -82,6 +91,16 @@ class FeedPlayer {
     _decodingSince.clear();
     try {
       await _decoder.configure(config);
+    } on DecoderMissing catch (missing) {
+      printWarning(
+        'This computer has no decoder for the mirrored screen: $missing',
+      );
+      _missing = missing;
+      if (_closed) {
+        return .superseded;
+      }
+
+      return .missingDecoder;
     } on Object catch (error) {
       printWarning('This computer cannot decode the mirrored screen', error);
       if (_closed) {

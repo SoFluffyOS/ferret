@@ -438,6 +438,24 @@ abstract class MirroringLocalizations {
   /// **'The video from {device} didn\'t play here.'**
   String endDecoderFailedBody(String device);
 
+  /// No description provided for @endDecoderMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer can\'t play the video yet'**
+  String get endDecoderMissingTitle;
+
+  /// Linux without an H.264 decoder. package is the system package that brings one, such as gstreamer1.0-libav; keep it as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'To show {device} here, install {package}, then try again.'**
+  String endDecoderMissingBody(String device, String package);
+
+  /// A Windows N edition without the Media Feature Pack, which brings Windows' own H.264 decoder. Use the names Windows shows in your language.
+  ///
+  /// In en, this message translates to:
+  /// **'To show {device} here, Windows needs its Media Feature Pack: Settings → System → Optional features → View features. Install it, restart the PC, then try again.'**
+  String endDecoderMissingWindowsBody(String device);
+
   /// No description provided for @statusPicture.
   ///
   /// In en, this message translates to:
@@ -761,6 +779,12 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'This computer couldn\'t show the picture'**
   String get healthDecoderFailed;
+
+  /// No description provided for @healthDecoderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer needs a video decoder first'**
+  String get healthDecoderMissing;
 
   /// No description provided for @targetCable.
   ///

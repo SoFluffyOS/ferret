@@ -137,6 +137,35 @@ class MirrorSession implements Session {
 
 /// A decoder that shows one prepared image for every stream, since a test
 /// has no video texture to draw.
+/// A computer without any decoder for the stream: setting up throws
+/// [missing].
+class MissingDecoder implements MirrorDecoder {
+  MissingDecoder(this.missing);
+
+  final Object missing;
+
+  @override
+  ValueListenable<MirrorPicture?> get picture => ValueNotifier(null);
+
+  @override
+  Stream<DecodedFrame> get decoded => const .empty();
+
+  @override
+  Stream<void> get errors => const .empty();
+
+  @override
+  Future<void> configure(MirrorStreamConfig config) async => throw missing;
+
+  @override
+  void decode(MirrorFrame frame) {}
+
+  @override
+  Future<bool> savePicture(String path) async => false;
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class StillDecoder implements MirrorDecoder {
   StillDecoder(this.image);
 

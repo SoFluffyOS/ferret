@@ -267,6 +267,20 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Deze computer kan de video nog niet afspelen';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Installeer $package om $device hier te tonen en probeer het dan opnieuw.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Om $device hier te tonen, heeft Windows het Media Feature Pack nodig: Instellingen → Systeem → Optionele onderdelen → Onderdelen weergeven. Installeer het, start de pc opnieuw op en probeer het dan opnieuw.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -543,6 +557,10 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Deze computer kon het beeld niet tonen';
+
+  @override
+  String get healthDecoderMissing =>
+      'Deze computer heeft eerst een videodecoder nodig';
 
   @override
   String get targetCable => 'Kabel';

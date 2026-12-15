@@ -486,6 +486,27 @@ void main() {
     expect(viewer.picture.value?.width, 2400);
   });
 
+  test('a computer without any decoder says what to install', () async {
+    await viewer.dispose();
+    await create(
+      withDecoder: FakeDecoder(
+        missing: const DecoderMissing(package: 'gstreamer1.0-libav'),
+      ),
+    );
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+
+    route.onConfig(pixel, config());
+    await settle();
+
+    expect(viewer.current?.end, ViewEnd.decoderMissing);
+    expect(viewer.current?.setupDetail, 'gstreamer1.0-libav');
+    expect(
+      pixel.sentOf<Stop>().single.reason,
+      StopReason.STOP_REASON_VIEWER_DONE,
+    );
+  });
+
   test('a stream this computer can\'t decode ends with that, and stops the '
       'phone', () async {
     await viewer.dispose();

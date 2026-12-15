@@ -268,6 +268,19 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => 'Máy tính này chưa phát được video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Để hiển thị $device ở đây, hãy cài $package rồi thử lại.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Để hiển thị $device ở đây, Windows cần Media Feature Pack: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -539,6 +552,10 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Máy tính này không hiển thị được hình ảnh';
+
+  @override
+  String get healthDecoderMissing =>
+      'Máy tính này cần một bộ giải mã video trước';
 
   @override
   String get targetCable => 'Cáp';

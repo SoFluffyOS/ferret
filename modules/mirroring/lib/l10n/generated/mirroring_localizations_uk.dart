@@ -268,6 +268,20 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Цей компʼютер поки не може відтворити відео';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Щоб показати тут $device, встановіть $package і спробуйте ще раз.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Щоб показати тут $device, Windows потрібен Media Feature Pack: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps к/с';
   }
@@ -543,6 +557,10 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Цей компʼютер не зміг показати зображення';
+
+  @override
+  String get healthDecoderMissing =>
+      'Цьому компʼютеру спершу потрібен відеодекодер';
 
   @override
   String get targetCable => 'Кабель';

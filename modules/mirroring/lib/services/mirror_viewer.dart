@@ -913,6 +913,11 @@ class MirrorViewer {
       return;
     }
 
+    if (result == .missingDecoder) {
+      await _finish(.decoderMissing, detail: player.missing?.package);
+      return;
+    }
+
     _set(_current?.copyWith(config: config));
     _onPicture();
   }
@@ -1143,7 +1148,8 @@ class MirrorViewer {
   /// device whose connection dropped. Otherwise the picture goes away, the
   /// feed is told to stop (one that ended by itself has nothing left to
   /// do), and a session that showed anything is recorded.
-  Future<void> _finish(ViewEnd end) async {
+  /// Ends what is shown with [end]; [detail] goes with it to the page.
+  Future<void> _finish(ViewEnd end, {String? detail}) async {
     final current = _current;
     if (current == null || !current.isLive) {
       return;
@@ -1183,7 +1189,12 @@ class MirrorViewer {
     _statsTimer = null;
     _hiddenTimer?.cancel();
     _hiddenTimer = null;
-    _current = current.copyWith(phase: .ended, end: end, endedAt: _clock());
+    _current = current.copyWith(
+      phase: .ended,
+      end: end,
+      endedAt: _clock(),
+      setupDetail: detail,
+    );
     _lastEnds[current.deviceId] = end;
     final record = _recordOf(current, end);
     if (record != null) {

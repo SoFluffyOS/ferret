@@ -268,6 +268,19 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => 'Komputer ini belum bisa memutar video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Untuk menampilkan $device di sini, instal $package, lalu coba lagi.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Untuk menampilkan $device di sini, Windows memerlukan Media Feature Pack: Pengaturan → Sistem → Fitur opsional → Lihat fitur. Instal, mulai ulang PC, lalu coba lagi.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -542,6 +555,10 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get healthDecoderFailed =>
       'Komputer ini tidak dapat menampilkan gambar';
+
+  @override
+  String get healthDecoderMissing =>
+      'Komputer ini perlu dekoder video terlebih dahulu';
 
   @override
   String get targetCable => 'Kabel';

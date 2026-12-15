@@ -268,6 +268,20 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Questo computer non può ancora riprodurre il video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Per mostrare $device qui, installa $package, poi riprova.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Per mostrare $device qui, Windows ha bisogno del Media Feature Pack: Impostazioni → Sistema → Funzionalità facoltative → Visualizza funzionalità. Installalo, riavvia il PC, poi riprova.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -545,6 +559,10 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   @override
   String get healthDecoderFailed =>
       'Questo computer non è riuscito a mostrare l’immagine';
+
+  @override
+  String get healthDecoderMissing =>
+      'Questo computer ha prima bisogno di un decoder video';
 
   @override
   String get targetCable => 'Cavo';

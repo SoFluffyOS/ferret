@@ -265,6 +265,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => '这台电脑暂时无法播放视频';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '要在这里显示 $device，请安装 $package，然后重试。';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '要在这里显示 $device，Windows 需要 Media Feature Pack：设置 → 系统 → 可选功能 → 查看功能。安装后重启电脑，然后重试。';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -529,6 +542,9 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => '这台电脑无法显示画面';
+
+  @override
+  String get healthDecoderMissing => '这台电脑需要先安装视频解码器';
 
   @override
   String get targetCable => '数据线';
@@ -1986,6 +2002,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
+  String get endDecoderMissingTitle => '這台電腦暫時無法播放影片';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '要在這裡顯示 $device，請安裝 $package，然後再試一次。';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '要在這裡顯示 $device，Windows 需要 Media Feature Pack：設定 → 系統 → 選用功能 → 檢視功能。安裝後重新啟動電腦，然後再試一次。';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -2250,6 +2279,9 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get healthDecoderFailed => '這台電腦無法顯示畫面';
+
+  @override
+  String get healthDecoderMissing => '這台電腦需要先安裝影片解碼器';
 
   @override
   String get targetCable => '傳輸線';

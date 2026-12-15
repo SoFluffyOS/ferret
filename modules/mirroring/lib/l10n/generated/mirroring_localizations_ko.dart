@@ -265,6 +265,19 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => '이 컴퓨터는 아직 영상을 재생할 수 없어요';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '$device을(를) 여기에 표시하려면 $package을(를) 설치한 다음 다시 시도하세요.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '$device을(를) 여기에 표시하려면 Windows에 Media Feature Pack이 필요해요: 설정 → 시스템 → 선택적 기능 → 기능 보기. 설치하고 PC를 다시 시작한 다음 다시 시도하세요.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -530,6 +543,9 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => '이 컴퓨터에서 화면을 표시하지 못했어요';
+
+  @override
+  String get healthDecoderMissing => '이 컴퓨터에는 먼저 영상 디코더가 필요해요';
 
   @override
   String get targetCable => '케이블';

@@ -267,6 +267,20 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Bu bilgisayar videoyu henüz oynatamıyor';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '$device cihazını burada göstermek için $package paketini kur, sonra tekrar dene.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '$device cihazını burada göstermek için Windows’un Media Feature Pack’e ihtiyacı var: Ayarlar → Sistem → İsteğe bağlı özellikler → Özellikleri görüntüle. Kur, bilgisayarı yeniden başlat, sonra tekrar dene.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -541,6 +555,10 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Bu bilgisayar görüntüyü gösteremedi';
+
+  @override
+  String get healthDecoderMissing =>
+      'Bu bilgisayarın önce bir video kod çözücüye ihtiyacı var';
 
   @override
   String get targetCable => 'Kablo';

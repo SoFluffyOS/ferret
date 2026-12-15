@@ -236,9 +236,12 @@ CameraTexts cameraTextsFor(String deviceName, {bool withSound = false}) =>
 
 /// A decoder in memory: shows a picture for each frame when told to.
 class FakeDecoder implements MirrorDecoder {
-  FakeDecoder({this.failConfigure = false, this.autoShow = true});
+  FakeDecoder({this.failConfigure = false, this.missing, this.autoShow = true});
 
   final bool failConfigure;
+
+  /// Thrown by configure, as a computer without any decoder does.
+  final DecoderMissing? missing;
 
   /// Every decoded frame reaches the screen right away.
   final bool autoShow;
@@ -301,6 +304,10 @@ class FakeDecoder implements MirrorDecoder {
   @override
   Future<void> configure(MirrorStreamConfig config) async {
     await configureGate?.future;
+    if (missing case final missing?) {
+      throw missing;
+    }
+
     if (failConfigure) {
       throw StateError('cannot decode');
     }
