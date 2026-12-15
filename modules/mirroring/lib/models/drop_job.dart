@@ -4,13 +4,21 @@ import 'package:flutter/foundation.dart';
 /// Something dropped on a device's screen, waiting its turn to go there
 /// over adb. It keeps the device it was dropped on, whatever shows later.
 sealed class DropJob {
-  const DropJob({required this.files, required this.stageId});
+  const DropJob({
+    required this.files,
+    required this.stageId,
+    this.generation = 0,
+  });
 
   /// The device it goes to.
   final DeviceFiles files;
 
   /// The stage it was dropped on: closing it lets go of what still waits.
   final String stageId;
+
+  /// Which time that stage was open: a stage closed and opened again is a
+  /// new one, which hears nothing of this.
+  final int generation;
 }
 
 /// One app to install, from one file or a base and its splits.
@@ -19,6 +27,7 @@ final class InstallJob extends DropJob {
     this.apks, {
     required super.files,
     required super.stageId,
+    super.generation,
     this.allowDowngrade = false,
     this.expected,
   });
@@ -39,6 +48,7 @@ final class CopyJob extends DropJob {
     this.paths, {
     required super.files,
     required super.stageId,
+    super.generation,
     this.bundle = false,
   });
 

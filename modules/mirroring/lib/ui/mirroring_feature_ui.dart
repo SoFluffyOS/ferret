@@ -214,7 +214,11 @@ class MirroringFeatureUi extends FeatureUi {
       return;
     }
 
-    void apply() => feature.viewer?.setLocked(lock.isLocked);
+    void apply() {
+      feature.viewer?.setLocked(lock.isLocked);
+      viewerViewModel.drops.setLocked(lock.isLocked);
+    }
+
     lock.addListener(apply);
     apply();
   }

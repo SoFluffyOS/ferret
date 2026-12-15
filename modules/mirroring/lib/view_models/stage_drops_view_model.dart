@@ -72,6 +72,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   bool _cancelling = false;
   bool _hovering = false;
   bool _disposed = false;
+  bool _locked = false;
 
   /// Each stage's generation: closing a stage starts a new one, so what was
   /// dropped on it before, still on its way in, is let go.
@@ -202,6 +203,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
         failed.apks,
         files: files,
         stageId: stageId,
+        generation: _generations[stageId] ?? 0,
         allowDowngrade: true,
         expected: failed.fingerprint,
       ),
@@ -289,6 +291,23 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
   }
 
+  /// Ferret locked behind its PIN, or unlocked. Locked, nothing new goes
+  /// to a phone: drops still on their way in, and those waiting their
+  /// turn, are let go. One already copying or installing ends.
+  void setLocked(bool locked) {
+    _locked = locked;
+    if (!locked) {
+      return;
+    }
+
+    for (final stageId in {..._generations.keys, ?_stageId()}) {
+      _generations[stageId] = (_generations[stageId] ?? 0) + 1;
+    }
+    _queue.clear();
+    _row?.left = true;
+    _row = null;
+  }
+
   @override
   void dispose() {
     _disposed = true;
@@ -304,7 +323,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   /// The stage on screen now, as a ticket a drop keeps until it goes.
   (String, int)? _ticket() {
     final stageId = _stageId();
-    if (stageId == null) {
+    if (stageId == null || _locked) {
       return null;
     }
 
@@ -315,6 +334,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   /// and wasn't closed since.
   bool _holds((String, int) ticket) =>
       !_disposed &&
+      !_locked &&
       _stageId() == ticket.$1 &&
       (_generations[ticket.$1] ?? 0) == ticket.$2;
 
@@ -389,17 +409,39 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
     final row = _rowFor(stageId);
     for (final apks in DroppedFiles.appsOf(read)) {
-      _queue.add((InstallJob(apks, files: files, stageId: stageId), row));
+      _queue.add((
+        InstallJob(
+          apks,
+          files: files,
+          stageId: stageId,
+          generation: ticket.$2,
+        ),
+        row,
+      ));
       row.apps++;
     }
     for (final bundle in dropped.bundles) {
       _queue.add((
-        CopyJob([bundle], files: files, stageId: stageId, bundle: true),
+        CopyJob(
+          [bundle],
+          files: files,
+          stageId: stageId,
+          generation: ticket.$2,
+          bundle: true,
+        ),
         row,
       ));
     }
     if (dropped.files.isNotEmpty) {
-      _queue.add((CopyJob(dropped.files, files: files, stageId: stageId), row));
+      _queue.add((
+        CopyJob(
+          dropped.files,
+          files: files,
+          stageId: stageId,
+          generation: ticket.$2,
+        ),
+        row,
+      ));
     }
 
     unawaited(_runQueue());
@@ -844,7 +886,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   /// for the same stage rather than hiding it; a summary with Show may
   /// take its place, since Show brings the failures back.
   void _showFor(DropJob job, FilesNotice notice) {
-    if (job.stageId != _stageId()) {
+    if (!_speaksFor(job)) {
       return;
     }
 
@@ -871,12 +913,18 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   }
 
   void _clearFor(DropJob job) {
-    if (job.stageId != _noticeStage) {
+    if (job.stageId != _noticeStage || !_speaksFor(job)) {
       return;
     }
 
     _showNext();
   }
+
+  /// Whether [job]'s stage is the one on screen, opened the same time it
+  /// was dropped there.
+  bool _speaksFor(DropJob job) =>
+      job.stageId == _stageId() &&
+      job.generation == (_generations[job.stageId] ?? 0);
 
   /// The failure on show goes to the front of the line of waiting ones.
   void _parkFailure() {
@@ -892,7 +940,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   }
 
   void _progressFor(DropJob job, FilesNotice notice) {
-    if (job.stageId != _stageId()) {
+    if (!_speaksFor(job)) {
       return;
     }
 

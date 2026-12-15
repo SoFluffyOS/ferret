@@ -876,6 +876,60 @@ void main() {
       });
     });
 
+    test('locking lets go of a drop still reading its apps', () async {
+      final reading = Completer<void>();
+      files.holdRead = reading;
+
+      final taking = drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      drops.setLocked(true);
+      files.holdRead = null;
+      reading.complete();
+
+      expect(await taking, isFalse);
+      await pumpEventQueue();
+      expect(files.log, isEmpty);
+    });
+
+    test('locking stops what waits its turn; the one going ends', () async {
+      final hold = Completer<void>();
+      files.holdInstall = hold;
+
+      await drops.takeFiles(['/a/notes.apk', '/a/maps.apk', '/a/report.pdf']);
+      await pumpEventQueue();
+      drops.setLocked(true);
+      files.holdInstall = null;
+      hold.complete();
+      await pumpEventQueue();
+
+      expect(files.log, ['install notes.apk']);
+    });
+
+    test('locked, nothing is taken; unlocked, it is again', () async {
+      drops.setLocked(true);
+      expect(await drops.takeFiles(['/a/report.pdf']), isFalse);
+
+      drops.setLocked(false);
+      await drops.takeFiles(['/a/report.pdf']);
+      await pumpEventQueue();
+      expect(files.log, ['copy report.pdf']);
+    });
+
+    test('a stage closed and opened again hears nothing from before', () async {
+      final hold = Completer<void>();
+      files.holdInstall = hold;
+      files.launchable.add('com.example.notes');
+
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      drops.leave('pixel');
+      files.holdInstall = null;
+      hold.complete();
+      await pumpEventQueue();
+
+      expect(drops.notice, isNull);
+    });
+
     test('leaving another stage keeps this one\'s line', () async {
       await drops.takeFiles(['/a/report.pdf']);
       await pumpEventQueue();
