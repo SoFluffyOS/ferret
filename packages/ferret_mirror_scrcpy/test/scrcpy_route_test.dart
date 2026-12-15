@@ -286,6 +286,50 @@ void main() {
     });
   });
 
+  group('app displays', () {
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
+
+    test('need Android 10', () async {
+      adb.sdk = '28';
+
+      final support = await route().appDisplaySupport(target);
+
+      expect((support as AppDisplayNeedsAndroid10).sdk, 28);
+    });
+
+    test('work from Android 10 on', () async {
+      adb.sdk = '29';
+
+      expect(
+        await route().appDisplaySupport(target),
+        isA<AppDisplaySupported>(),
+      );
+    });
+
+    test('can\'t be asked for without adb', () async {
+      expect(
+        await route(hasAdb: false).appDisplaySupport(target),
+        isA<AppDisplayUnreachable>(),
+      );
+    });
+
+    test('windows of one phone share one look at what is open', () async {
+      adb.stacks = '''
+RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=12: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=true
+''';
+      final scrcpy = route();
+
+      final first = await scrcpy.tasks(target);
+      final second = await scrcpy.tasks(target);
+
+      expect(first.single.packageName, 'com.android.chrome');
+      expect(second, first);
+      expect(adb.stackLists, 1);
+    });
+  });
+
   test('a feed that ended is let go', () async {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
     final scrcpy = route();
@@ -332,8 +376,21 @@ class _FakeAdb extends AdbClient {
   Map<String, (String package, String deviceId)> ferretIds = {};
   final List<String> asked = [];
 
+  String sdk = '34';
+  String stacks = '';
+  int stackLists = 0;
+
   @override
   Future<String> shell(String serial, List<String> command) async {
+    if (command.first == 'getprop') {
+      return '$sdk\n';
+    }
+
+    if (command.join(' ') == 'am stack list') {
+      stackLists++;
+      return stacks;
+    }
+
     final uri = command.last;
     asked.add('$serial $uri');
     return switch (ferretIds[serial]) {

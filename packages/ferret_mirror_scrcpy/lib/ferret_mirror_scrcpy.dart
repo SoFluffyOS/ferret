@@ -3,6 +3,7 @@
 library;
 
 export 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
+export 'package:ferret_mirror_scrcpy/src/apps/apps.dart';
 export 'package:ferret_mirror_scrcpy/src/download/download.dart';
 export 'package:ferret_mirror_scrcpy/src/protocol/protocol.dart';
 export 'package:ferret_mirror_scrcpy/src/route/route.dart';

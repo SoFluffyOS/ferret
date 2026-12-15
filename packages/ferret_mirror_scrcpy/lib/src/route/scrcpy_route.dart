@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:core/core.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
+import 'package:ferret_mirror_scrcpy/src/apps/apps.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -19,7 +21,7 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// [toolsDirectory] is where downloaded platform tools and scrcpy's server
 /// go; it defaults to a `mirror_scrcpy` folder in the app support folder.
-class ScrcpyRoute implements ToolInstaller {
+class ScrcpyRoute implements ToolInstaller, AppDisplayRoute {
   ScrcpyRoute({
     Future<Directory> Function()? toolsDirectory,
     Future<AdbBridge?> Function()? findAdb,
@@ -72,6 +74,13 @@ class ScrcpyRoute implements ToolInstaller {
 
   static final RegExp _deviceIdPattern = RegExp('device_id=([a-z0-9]+)');
 
+  /// Android 10: the first with displays an app can be put on.
+  static const int appDisplaySdk = 29;
+
+  /// How long what is open on a phone is known before it is asked again:
+  /// several windows of one phone share one look.
+  static const Duration tasksFreshFor = Duration(seconds: 1);
+
   /// How often `adb devices` is asked while someone listens to [targets].
   final Duration pollInterval;
 
@@ -85,6 +94,8 @@ class ScrcpyRoute implements ToolInstaller {
   late final ScrcpyServerBundle _serverBundle;
   late final StreamController<List<MirrorTarget>> _changes;
   final Set<ScrcpyFeed> _feeds = {};
+
+  final Map<String, ({DateTime at, Future<List<PhoneTask>> tasks})> _tasks = {};
 
   AdbClient? _program;
   final Set<String> _blockedPrograms = {};
@@ -180,6 +191,116 @@ class ScrcpyRoute implements ToolInstaller {
     );
     _feeds.add(feed);
     return feed;
+  }
+
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return const AppDisplayUnreachable();
+    }
+
+    try {
+      final answer = await adb.shell(target.id, [
+        'getprop',
+        'ro.build.version.sdk',
+      ]);
+      final sdk = int.tryParse(answer.trim());
+      if (sdk == null) {
+        return const AppDisplayUnreachable();
+      }
+
+      if (sdk < appDisplaySdk) {
+        return AppDisplayNeedsAndroid10(sdk);
+      }
+
+      return const AppDisplaySupported();
+    } on AdbException {
+      return const AppDisplayUnreachable();
+    }
+  }
+
+  /// Asks scrcpy's server, which prints each launcher app's name and
+  /// package and ends.
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return const [];
+    }
+
+    final options = ScrcpyServerOptions(scid: Random.secure().nextInt(1 << 31));
+    try {
+      final serverFile = await _serverBundle.ensure();
+      await adb.push(target.id, serverFile, options.devicePath);
+      final output = await adb.shell(target.id, options.listAppsCommand);
+      return AppList.parse(output);
+    } on AdbException catch (error) {
+      printWarning('Listing the apps of ${target.id} failed: ${error.message}');
+      return const [];
+    } on ScrcpyServerException catch (error) {
+      printWarning('Listing apps needs the server: ${error.message}');
+      return const [];
+    } finally {
+      await _quietly(
+        () => adb.shell(target.id, ['rm', '-f', options.devicePath]),
+      );
+    }
+  }
+
+  /// Every window of a phone asks; they share one `am stack list` a
+  /// second.
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async {
+    final known = _tasks[target.id];
+    final now = DateTime.now();
+    if (known != null && now.difference(known.at) < tasksFreshFor) {
+      return known.tasks;
+    }
+
+    final asking = _askTasks(target.id);
+    _tasks[target.id] = (at: now, tasks: asking);
+    return asking;
+  }
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw StateError('adb is not installed: check status() first');
+    }
+
+    late final ScrcpyFeed feed;
+    feed = ScrcpyFeed.app(
+      target: target,
+      adb: adb,
+      serverBundle: _serverBundle,
+      app: options,
+      tasks: () => tasks(target),
+      onEnded: () => _feeds.remove(feed),
+    );
+    _feeds.add(feed);
+    return feed;
+  }
+
+  Future<List<PhoneTask>> _askTasks(String serial) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw const AdbException('adb is not installed');
+    }
+
+    return StackList.parse(await adb.shell(serial, ['am', 'stack', 'list']));
+  }
+
+  static Future<void> _quietly(Future<Object?> Function() command) async {
+    try {
+      await command();
+    } on AdbException catch (error) {
+      printDebug('adb clean-up skipped: ${error.message}');
+    }
   }
 
   /// How many feeds are open: one that ended is let go.

@@ -6,7 +6,8 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 
 /// Mouse, keyboard, buttons and the device's own screen, written as scrcpy control
 /// messages to [send].
-class ScrcpyControl implements MirrorControl, DisplayPowerControl {
+class ScrcpyControl
+    implements MirrorControl, DisplayPowerControl, DisplayResizing {
   ScrcpyControl(this._send);
 
   static const int _primaryButton = 1;
@@ -141,6 +142,21 @@ class ScrcpyControl implements MirrorControl, DisplayPowerControl {
   @override
   void setClipboard(String text, {bool paste = false}) =>
       _send(ControlMessage.setClipboard(text, paste: paste));
+
+  /// Only for a feed of a display made for its window: the phone's own
+  /// screen has the size it has.
+  @override
+  void resizeDisplay(int width, int height) {
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+
+    _send(ControlMessage.resizeDisplay(width, height));
+  }
+
+  /// Opens [packageName] on the display this feed shows.
+  void startApp(String packageName) =>
+      _send(ControlMessage.startApp(packageName));
 
   @override
   void setDisplayPower({required bool on}) =>

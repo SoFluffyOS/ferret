@@ -37,7 +37,8 @@ route.targets.listen((targets) async {
 
 - `adb/`: `AdbBridge`, what the route needs from adb, and its two ways there: `AdbHostClient` (adb's server on port 5037) and `AdbClient` (the `adb` program). Also `AdbLocator` (PATH, `ANDROID_HOME` / `ANDROID_SDK_ROOT`, the usual install folders), `AdbInstaller` (downloads platform-tools) and `AdbDevice`.
 - `download/`: `VerifiedDownload`, which keeps a file only when its SHA-256 is the pinned one.
-- `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line).
+- `apps/`: `StackList` (`am stack list`), `AppList` (the server's `list_apps`), `ServerLog` (the display id and encoder failures in what the server prints).
+- `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line), `ScrcpyNewDisplay`.
 - `assets/`: `scrcpy-server-v5.1` as released, with scrcpy's licence and a notice.
 - `protocol/`: `ScrcpyDemuxer` (the video and audio sockets), `H264Sps`, `AnnexB`, `H264FeedAssembler` (packets to `FeedConfigured` and `FeedFrame`), `AudioFeedAssembler` (packets to `FeedAudioConfigured` and `FeedAudio`), `ControlMessage`, `HidKeycodes`.
 - `route/`: `ScrcpyRoute`, `ScrcpyFeed`, `ScrcpyControl`.
@@ -62,6 +63,35 @@ Pass `FeedOptions.audioCodecs` (what this computer plays, best first) and the se
 - The phone's media volume sets how loud the sound arrives.
 
 `stop()` closes the sockets, which ends the server. The server deletes its own file. It is cut off if it is still there a second later, and a forwarded port is removed.
+
+## An app on a display of its own
+
+`ScrcpyRoute` is also an `AppDisplayRoute`: it opens one of the phone's apps on a new display, sized for one window on this computer, while the phone's own screen stays free. Android 10 and later (`appDisplaySupport`).
+
+```dart
+final feed = await route.openApp(
+  target,
+  const AppDisplayOptions(
+    app: OpenApp('com.google.android.gm'), // or MoveTask(rootTaskId, package)
+    width: 2400,
+    height: 1600,
+    dpi: 320,
+    codecs: [.h264],
+  ),
+);
+(feed.control as DisplayResizing).resizeDisplay(1800, 1200);
+```
+
+1. The server starts with `new_display=WxH/dpi flex_display=true vd_destroy_content=false vd_system_decorations=false vd_name=ferret-<scid> keep_active=true display_ime_policy=hide`.
+2. It prints `New display: 2400x1600/320 (id=7)`. That is the display id.
+3. `OpenApp` sends scrcpy's start-app message. An app that is already open on the phone moves over with what it was doing. `MoveTask` runs `am display move-stack <rootTaskId> <displayId>` instead: the id is the `RootTask id=` (Android 12+) or `Stack id=` (10–11) of `am stack list`, never a plain task id.
+4. `am stack list` is read every 2 seconds (`tasks()`, shared by every window of a phone for a second) and the feed says where the app is with `FeedAppChanged`: `opening`, `shown`, `stayedOnPhone` (nothing came within 8 seconds), `left`.
+5. `resizeDisplay` follows the window. The video restarts at the new size.
+6. `stop()` ends the server; the display goes and **the app goes back to the phone's screen**.
+
+`apps()` lists the launcher apps by name (`list_apps=true`), without icons. A phone's encoder runs a few pictures at once at most: an app feed whose encoder never started ends with `FeedEnd.busy`.
+
+Checked on an Android 16 emulator. On Android 13 and later a refused move only logs on the phone, which is why the feed looks instead of trusting the command.
 
 ## Things to know
 

@@ -1,0 +1,289 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/bytes.dart';
+
+const _target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9');
+
+AppDisplayOptions _options(AppToShow app) => AppDisplayOptions(
+  app: app,
+  width: 2400,
+  height: 1600,
+  dpi: 320,
+  codecs: const [.h264],
+);
+
+void main() {
+  late Directory tools;
+  late ScrcpyServerBundle bundle;
+
+  setUp(() async {
+    tools = await Directory.systemTemp.createTemp('scrcpy_app');
+    final asset = File('assets/${ScrcpyRelease.serverFileName}');
+    bundle = ScrcpyServerBundle(
+      directory: () async => tools,
+      load: () async => ByteData.sublistView(await asset.readAsBytes()),
+    );
+  });
+
+  tearDown(() => tools.delete(recursive: true));
+
+  group('ScrcpyServerOptions.forApp', () {
+    test('makes a display of the window\'s size that gives the app back', () {
+      final options = ScrcpyServerOptions.forApp(
+        _options(const OpenApp('com.android.chrome')),
+        scid: 0x1234,
+      );
+
+      expect(
+        options.shellCommand,
+        containsAll([
+          'new_display=2400x1600/320',
+          'flex_display=true',
+          'vd_destroy_content=false',
+          'vd_system_decorations=false',
+          'vd_name=ferret-00001234',
+          'keep_active=true',
+          'display_ime_policy=hide',
+          'audio=false',
+        ]),
+      );
+    });
+
+    test('lists apps without opening any socket', () {
+      const options = ScrcpyServerOptions(scid: 1);
+
+      expect(
+        options.listAppsCommand,
+        containsAll(['list_apps=true', 'video=false', 'control=false']),
+      );
+    });
+  });
+
+  group('ScrcpyFeed.app', () {
+    late _AppAdb adb;
+    late List<PhoneTask> open;
+
+    ScrcpyFeed feedFor(AppToShow app) => ScrcpyFeed.app(
+      target: _target,
+      adb: adb,
+      serverBundle: bundle,
+      app: _options(app),
+      tasks: () async => open,
+      appPollInterval: const Duration(milliseconds: 10),
+      appArrivalTimeout: const Duration(milliseconds: 60),
+    );
+
+    setUp(() {
+      adb = _AppAdb();
+      open = [];
+    });
+
+    test('opens the app on the display the server made', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      await _until(() => recorder.places.isNotEmpty);
+
+      expect(feed.displayId, 7);
+      expect(adb.control, ControlMessage.startApp('com.android.chrome'));
+      expect(recorder.places, [AppPlace.opening]);
+
+      open = [
+        const PhoneTask(
+          taskId: 41,
+          packageName: 'com.android.chrome',
+          displayId: 7,
+        ),
+      ];
+      await _until(() => recorder.places.length == 2);
+      expect(recorder.places.last, AppPlace.shown);
+
+      open = [];
+      await _until(() => recorder.places.length == 3);
+      expect(recorder.places.last, AppPlace.left);
+
+      await feed.stop();
+    });
+
+    test('moves a task that is open on the phone', () async {
+      final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      await _until(
+        () => adb.commands.any((command) => command.contains('move-stack')),
+      );
+
+      expect(adb.commands, contains('am display move-stack 41 7'));
+      expect(adb.control, isEmpty);
+
+      await feed.stop();
+    });
+
+    test('says when the app stayed on the phone', () async {
+      final feed = feedFor(const OpenApp('com.example.phone_only'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      await _until(() => recorder.places.length == 2);
+
+      expect(recorder.places, [AppPlace.opening, AppPlace.stayedOnPhone]);
+
+      await feed.stop();
+    });
+
+    test('ends as busy when the phone\'s encoder could not start', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb
+        ..say(
+          r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0xfffffff4',
+        )
+        ..endServer();
+
+      await _until(() => recorder.end != null);
+      expect(recorder.end, FeedEnd.busy);
+    });
+
+    test('resizes its display with the window', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      (feed.control as DisplayResizing).resizeDisplay(1200, 800);
+      await pumpEventQueue();
+
+      expect(adb.control, ControlMessage.resizeDisplay(1200, 800));
+
+      await feed.stop();
+    });
+  });
+}
+
+/// Every event of [feed], kept: a feed is listened to once.
+class _Recorder {
+  _Recorder(MirrorFeed feed) {
+    feed.events.listen(_events.add);
+  }
+
+  final List<FeedEvent> _events = [];
+
+  List<AppPlace> get places => [
+    for (final event in _events)
+      if (event case FeedAppChanged(:final place)) place,
+  ];
+
+  FeedEnd? get end {
+    for (final event in _events) {
+      if (event case FeedEnded(:final reason)) {
+        return reason;
+      }
+    }
+
+    return null;
+  }
+}
+
+Future<void> _until(bool Function() isTrue) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 5));
+  while (!isTrue()) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('Waited too long');
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
+
+/// adb with a scrcpy server that answers: the video socket starts the way
+/// an emulator's did, and what is written on the control socket is kept.
+class _AppAdb implements AdbBridge {
+  final StreamController<String> _lines = .new();
+  final Completer<void> _done = .new();
+  final List<String> commands = [];
+  List<int> control = [];
+  int _dialed = 0;
+  bool connected = false;
+
+  void say(String line) => _lines.add(line);
+
+  final StreamController<Uint8List> _video = .new();
+
+  void endServer() {
+    if (!_done.isCompleted) {
+      _done.complete();
+      unawaited(_video.close());
+    }
+  }
+
+  @override
+  Future<void> push(String serial, File file, String devicePath) async {}
+
+  @override
+  Future<AdbShell> startShell(String serial, List<String> command) async =>
+      AdbShell(lines: _lines.stream, done: _done.future, kill: endServer);
+
+  @override
+  Future<AdbConnection?> open(String serial, String socketName) async {
+    _dialed++;
+    if (_dialed == 1) {
+      _video.add(emulatorHandshake);
+      return _Connection(_video.stream, (_) {});
+    }
+
+    connected = true;
+    return _Connection(const Stream.empty(), (bytes) {
+      control = [...control, ...bytes];
+    });
+  }
+
+  @override
+  Future<String> shell(String serial, List<String> command) async {
+    commands.add(command.join(' '));
+    return '';
+  }
+
+  @override
+  Future<void> release(String serial, String socketName) async {}
+
+  @override
+  Future<List<AdbDevice>> devices() async => const [];
+
+  @override
+  Future<AdbResult> pair(String address, String code) async =>
+      const AdbResult(succeeded: false, message: '');
+
+  @override
+  Future<AdbResult> connect(String address) async =>
+      const AdbResult(succeeded: false, message: '');
+
+  @override
+  Future<void> disconnect(String address) async {}
+}
+
+class _Connection implements AdbConnection {
+  _Connection(Stream<Uint8List> input, this._onAdd)
+    : input = input.asBroadcastStream();
+
+  @override
+  final Stream<Uint8List> input;
+  final void Function(List<int> bytes) _onAdd;
+
+  @override
+  void add(List<int> bytes) => _onAdd(bytes);
+
+  @override
+  void close() {}
+}

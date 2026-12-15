@@ -1,3 +1,4 @@
+import 'package:ferret_mirror_scrcpy/src/server/scrcpy_new_display.dart';
 import 'package:ferret_mirror_scrcpy/src/server/scrcpy_release.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 
@@ -9,7 +10,27 @@ class ScrcpyServerOptions {
     this.maxFps = 0,
     this.videoBitRate = 0,
     this.audioCodec,
+    this.newDisplay,
   });
+
+  /// A display of its own for one app, the size of the window that shows
+  /// it: no sound, and the app goes back to the phone's screen when the
+  /// display goes.
+  factory ScrcpyServerOptions.forApp(
+    AppDisplayOptions options, {
+    required int scid,
+  }) {
+    return ScrcpyServerOptions(
+      scid: scid,
+      maxFps: options.maxFps,
+      videoBitRate: options.bitrate,
+      newDisplay: ScrcpyNewDisplay(
+        width: options.width,
+        height: options.height,
+        dpi: options.dpi,
+      ),
+    );
+  }
 
   factory ScrcpyServerOptions.from(FeedOptions options, {required int scid}) {
     return ScrcpyServerOptions(
@@ -34,6 +55,9 @@ class ScrcpyServerOptions {
   /// is sent, the device itself goes quiet: Android plays it in one place.
   /// Needs Android 11.
   final MirrorAudioCodec? audioCodec;
+
+  /// A new display to show instead of the phone's own screen.
+  final ScrcpyNewDisplay? newDisplay;
 
   bool get audio => audioCodec != null;
 
@@ -73,6 +97,22 @@ class ScrcpyServerOptions {
     if (maxSize > 0) 'max_size=$maxSize',
     if (maxFps > 0) 'max_fps=$maxFps',
     if (videoBitRate > 0) 'video_bit_rate=$videoBitRate',
+    ...?newDisplay?.options(name: 'ferret-$scidHex'),
+  ];
+
+  /// Lists the apps with a launcher icon, then ends: no sockets.
+  List<String> get listAppsCommand => [
+    'CLASSPATH=$devicePath',
+    'app_process',
+    '/',
+    'com.genymobile.scrcpy.Server',
+    ScrcpyRelease.version,
+    'scid=$scidHex',
+    'log_level=info',
+    'list_apps=true',
+    'video=false',
+    'audio=false',
+    'control=false',
   ];
 
   /// The first codec the viewer plays. scrcpy's server has both.

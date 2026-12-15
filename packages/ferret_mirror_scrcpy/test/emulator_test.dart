@@ -14,6 +14,9 @@ import 'package:path/path.dart' as p;
 /// scrcpy server. One test downloads Google's platform-tools:
 ///
 ///     flutter test --run-skipped --tags emulator
+///
+/// With several emulators running, name one:
+/// `FERRET_TEST_SERIAL=emulator-5556 flutter test …`.
 void main() {
   final executable = AdbLocator().find() ?? '';
   final program = AdbClient(executable);
@@ -56,8 +59,13 @@ void _mirrorsTheEmulator(String way, AdbBridge adb) {
       );
 
       final targets = await route.targets.first;
+      // FERRET_TEST_SERIAL picks one when several emulators run.
+      final serial = Platform.environment['FERRET_TEST_SERIAL'];
       emulator = targets.firstWhere(
-        (target) => target.id.startsWith('emulator-'),
+        (target) => switch (serial) {
+          final wanted? => target.id == wanted,
+          null => target.id.startsWith('emulator-'),
+        },
         orElse: () => fail('No running emulator'),
       );
     });
@@ -257,6 +265,65 @@ void _mirrorsTheEmulator(String way, AdbBridge adb) {
         print('Emulator sound (${codec.name}): $packetCount packets');
       }
     });
+
+    test('opens an app on a display of its own, and gives it back', () async {
+      await adb.shell(emulator.id, ['input', 'keyevent', 'KEYCODE_WAKEUP']);
+      await adb.shell(emulator.id, [
+        'am',
+        'start',
+        '-W',
+        '-a',
+        'android.settings.SETTINGS',
+      ]);
+      expect(
+        await route.appDisplaySupport(emulator),
+        isA<AppDisplaySupported>(),
+      );
+      final apps = await route.apps(emulator);
+      expect(
+        apps.map((app) => app.packageName),
+        contains('com.android.settings'),
+      );
+
+      final feed = await route.openApp(
+        emulator,
+        const AppDisplayOptions(
+          app: OpenApp('com.android.settings'),
+          width: 1600,
+          height: 1000,
+          dpi: 320,
+          codecs: [.h264],
+        ),
+      );
+      final events = _Recorder(feed.events);
+
+      final config = await events.next<FeedConfigured>();
+      expect(config.config.width, 1600);
+      expect(config.config.height, 1000);
+      // The app may come over before the first picture or after it.
+      await _eventually(
+        () => events.any<FeedAppChanged>((event) => event.place == .shown),
+      );
+
+      final displayId = (feed as ScrcpyFeed).displayId;
+      final settings = (await route.tasks(emulator)).firstWhere(
+        (task) => task.packageName == 'com.android.settings',
+      );
+      expect(displayId, isNotNull);
+      expect(settings.displayId, displayId);
+
+      (feed.control as DisplayResizing).resizeDisplay(1200, 800);
+      await events.nextWhere<FeedConfigured>(
+        (event) => event.config.width == 1200 && event.config.height == 800,
+      );
+
+      await feed.stop();
+      await Future<void>.delayed(ScrcpyRoute.tasksFreshFor * 2);
+      final back = (await route.tasks(emulator)).firstWhere(
+        (task) => task.packageName == 'com.android.settings',
+      );
+      expect(back.onPhone, isTrue);
+    });
   });
 }
 
@@ -285,6 +352,18 @@ Future<bool> _serverSaid(AdbBridge adb, String serial, String line) async {
   }
 }
 
+/// Waits up to 20 seconds for [isTrue].
+Future<void> _eventually(bool Function() isTrue) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 20));
+  while (!isTrue()) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('Waited too long');
+    }
+
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+}
+
 List<int> _unitTypes(MirrorFrame frame) =>
     AnnexB.units(frame.data).map(AnnexB.typeOf).toList();
 
@@ -304,6 +383,10 @@ class _Recorder {
   int _cursor = 0;
 
   int count<T extends FeedEvent>() => _seen.whereType<T>().length;
+
+  /// Whether a [T] that passes [test] arrived, wherever the cursor is.
+  bool any<T extends FeedEvent>(bool Function(T event) test) =>
+      _seen.whereType<T>().any(test);
 
   void skipToNow() => _cursor = _seen.length;
 
