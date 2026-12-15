@@ -35,6 +35,7 @@ class ViewerViewModel extends ChangeNotifier {
       way: () => dropWay,
       files: _stageFiles,
       deviceId: () => _stageSession?.target.ferretDeviceId,
+      stageId: () => _stageDeviceId,
       pickFiles: pickFiles,
       isFolder: isFolder,
       sizeOf: sizeOf,
@@ -693,6 +694,7 @@ class ViewerViewModel extends ChangeNotifier {
     }
 
     _stageDeviceId = null;
+    drops.leave(deviceId);
     _pendingShow = null;
     _pendingTarget = null;
     _textFieldOpen = false;

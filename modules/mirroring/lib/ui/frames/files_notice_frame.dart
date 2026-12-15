@@ -80,17 +80,11 @@ class FilesNoticeFrame extends StatelessWidget {
         null,
       ),
       AppInstalling(:final app) => (l10n.appInstalling(app), null, null),
-      AppInstalled(
-        :final app,
-        :final updated,
-        canOpen: true,
-        packageName: final packageName?,
-      ) =>
-        (
-          _installedText(l10n, app, updated: updated),
-          l10n.openApp,
-          () => unawaited(drops.openApp(packageName)),
-        ),
+      AppInstalled(:final app, :final updated, canOpen: true) => (
+        _installedText(l10n, app, updated: updated),
+        l10n.openApp,
+        () => unawaited(drops.openApp(notice)),
+      ),
       AppInstalled(:final app, :final updated) => (
         _installedText(l10n, app, updated: updated),
         null,

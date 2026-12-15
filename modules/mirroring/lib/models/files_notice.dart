@@ -78,11 +78,15 @@ final class AppInstalled extends FilesNotice {
   const AppInstalled({
     required this.app,
     required this.packageName,
+    this.files,
     this.updated = false,
     this.canOpen = false,
   });
 
   final String app;
+
+  /// The device it is on, which Open opens it on.
+  final DeviceFiles? files;
   final String? packageName;
   final bool updated;
   final bool canOpen;
@@ -103,11 +107,18 @@ final class AppFailed extends FilesNotice {
     required this.app,
     required this.failure,
     required this.apks,
+    this.files,
+    this.stageId,
     this.code,
     this.retried = false,
   });
 
   final String app;
+
+  /// The device it didn't install on, and the stage it was dropped on,
+  /// which trying again goes to.
+  final DeviceFiles? files;
+  final String? stageId;
   final InstallFailure failure;
 
   /// The app's files, to try again with.

@@ -1,16 +1,17 @@
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:path/path.dart' as p;
 
 /// What was dropped on a device's screen, sorted by what happens to it.
 class DroppedFiles {
   const DroppedFiles({
-    this.apps = const [],
+    this.apks = const [],
     this.bundles = const [],
     this.files = const [],
     this.folders = const [],
   });
 
-  /// Sorts [paths]: apps one by one, or a base with its splits as one app;
-  /// app bundles Ferret can't install yet; the other files; and folders.
+  /// Sorts [paths]: apps, app bundles Ferret can't install yet, the other
+  /// files, and folders.
   factory DroppedFiles.of(
     List<String> paths, {
     required bool Function(String path) isFolder,
@@ -33,15 +34,8 @@ class DroppedFiles {
       }
     }
 
-    final split = apks.length > 1 && apks.any(_isSplitPart);
-
     return DroppedFiles(
-      apps: switch (split) {
-        true => [apks],
-        false => [
-          for (final apk in apks) [apk],
-        ],
-      },
+      apks: apks,
       bundles: bundles,
       files: files,
       folders: folders,
@@ -52,19 +46,42 @@ class DroppedFiles {
   /// rather than installing them, for now.
   static const bundleExtensions = {'.apks', '.xapk', '.apkm'};
 
-  /// Each app to install, as its files: one `.apk`, or a base and its
-  /// splits.
-  final List<List<String>> apps;
+  /// Each app to install, as its files, from what each `.apk` says it is:
+  /// a base with the splits of the same package and version is one app,
+  /// every other file is an app of its own. File names don't count, so
+  /// an unrelated app dropped with a base and its splits goes on its own.
+  static List<List<String>> appsOf(List<(String, AppPackage?)> apks) {
+    // Each package and version in the order it first came, with its files;
+    // a file nothing could be read from is a group of its own.
+    final groups = <Object, List<String>>{};
+    final split = <Object>{};
+    for (final (index, (path, app)) in apks.indexed) {
+      final Object key = switch (app) {
+        final app? => (app.packageName, app.version),
+        null => index,
+      };
+      groups.putIfAbsent(key, () => []).add(path);
+      if (app?.split != null) {
+        split.add(key);
+      }
+    }
+
+    return [
+      for (final MapEntry(:key, value: paths) in groups.entries)
+        ...switch (split.contains(key)) {
+          true => [paths],
+          false => [
+            for (final path in paths) [path],
+          ],
+        },
+    ];
+  }
+
+  final List<String> apks;
   final List<String> bundles;
   final List<String> files;
   final List<String> folders;
 
   bool get isEmpty =>
-      apps.isEmpty && bundles.isEmpty && files.isEmpty && folders.isEmpty;
-
-  /// The base of an app in several files, or one of its splits.
-  static bool _isSplitPart(String path) {
-    final name = p.basename(path).toLowerCase();
-    return name == 'base.apk' || name.startsWith('split_');
-  }
+      apks.isEmpty && bundles.isEmpty && files.isEmpty && folders.isEmpty;
 }

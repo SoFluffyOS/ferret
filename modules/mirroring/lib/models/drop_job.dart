@@ -1,12 +1,25 @@
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+
 /// Something dropped on a device's screen, waiting its turn to go there
-/// over adb.
+/// over adb. It keeps the device it was dropped on, whatever shows later.
 sealed class DropJob {
-  const DropJob();
+  const DropJob({required this.files, required this.stageId});
+
+  /// The device it goes to.
+  final DeviceFiles files;
+
+  /// The stage it was dropped on: closing it lets go of what still waits.
+  final String stageId;
 }
 
 /// One app to install, from one file or a base and its splits.
 final class InstallJob extends DropJob {
-  const InstallJob(this.apks, {this.allowDowngrade = false});
+  const InstallJob(
+    this.apks, {
+    required super.files,
+    required super.stageId,
+    this.allowDowngrade = false,
+  });
 
   final List<String> apks;
 
@@ -16,7 +29,12 @@ final class InstallJob extends DropJob {
 
 /// Files to copy into the device's Downloads, said done together.
 final class CopyJob extends DropJob {
-  const CopyJob(this.paths, {this.bundle = false});
+  const CopyJob(
+    this.paths, {
+    required super.files,
+    required super.stageId,
+    this.bundle = false,
+  });
 
   final List<String> paths;
 
