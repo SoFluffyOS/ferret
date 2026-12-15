@@ -4,6 +4,7 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_ui/drag_out.dart';
 import 'package:feature_kit/feature_ui/drop_receiver.dart';
 import 'package:feature_kit/feature_ui/feature_window.dart';
+import 'package:feature_kit/feature_ui/files_send_progress.dart';
 import 'package:feature_kit/feature_ui/link_opener.dart';
 import 'package:feature_kit/feature_ui/local_network_gate.dart';
 import 'package:feature_kit/feature_ui/system_drags.dart';
@@ -122,6 +123,15 @@ class FeatureContext {
   /// Opens a shared link on another device. Set by the feature that
   /// continues links there; null where none does.
   LinkOpener? linkOpener;
+
+  /// Sends files to the paired device [deviceId] the way a drop on its row
+  /// does, through whichever feature takes files: how sending goes, or
+  /// null when none took them. Null until the shell set it.
+  Future<Stream<FilesSendProgress>?> Function(
+    List<String> paths,
+    String deviceId,
+  )?
+  sendFiles;
 
   /// Brings Ferret to the front (the menubar popover on macOS), such as when
   /// this device starts ringing.
