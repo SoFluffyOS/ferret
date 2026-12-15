@@ -4,6 +4,7 @@
 /// device as an extra display.
 library;
 
+export 'package:ferret_mirroring/src/apps/apps.dart';
 export 'package:ferret_mirroring/src/audio/audio_jitter_buffer.dart';
 export 'package:ferret_mirroring/src/audio/audio_playout.dart';
 export 'package:ferret_mirroring/src/audio/audio_sink.dart';

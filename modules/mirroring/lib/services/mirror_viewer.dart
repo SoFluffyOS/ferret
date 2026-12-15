@@ -673,6 +673,10 @@ class MirrorViewer {
         _onSoundUnavailable(reason);
       case FeedStats():
         _onStats(event);
+      // Only an app's own display says where its app is: the stage shows
+      // a whole screen.
+      case FeedAppChanged():
+        break;
       case FeedEnded(:final reason):
         unawaited(_finish(.ofFeed(reason)));
     }
