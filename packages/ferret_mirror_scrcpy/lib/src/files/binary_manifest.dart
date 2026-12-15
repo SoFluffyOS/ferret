@@ -17,6 +17,9 @@ abstract final class BinaryManifest {
 
   static const int _labelId = 0x01010001;
   static const int _versionNameId = 0x0101021c;
+  static const int _versionCodeId = 0x0101021b;
+  static const int _firstIntValue = 0x10;
+  static const int _lastIntValue = 0x1f;
 
   /// Reads [bytes], with [resources] for a name that is a resource. Null
   /// when it isn't a manifest or names no package. Throws a [RangeError]
@@ -62,6 +65,7 @@ class _Reader {
   List<int> _resourceIds = const [];
   String? _packageName;
   String? _version;
+  int? _versionCode;
   String? _label;
   String? _split;
   bool isDone = false;
@@ -76,6 +80,7 @@ class _Reader {
       packageName: packageName,
       label: _label,
       version: _version,
+      versionCode: _versionCode,
       split: _split,
     );
   }
@@ -108,15 +113,20 @@ class _Reader {
   void _readAttribute(String? element, int position) {
     final nameIndex = _data.getUint32(position + 4, .little);
     final name = strings?.stringAt(nameIndex);
+    // A zero in the map, as some tools write it, is no resource at all.
     final resourceId = switch (nameIndex < _resourceIds.length) {
-      true => _resourceIds[nameIndex],
-      false => null,
+      true when _resourceIds[nameIndex] != 0 => _resourceIds[nameIndex],
+      _ => null,
     };
     switch (element) {
       case 'manifest' when name == 'package' && resourceId == null:
         _packageName = _valueAt(position);
       case 'manifest' when name == 'split' && resourceId == null:
         _split = _valueAt(position);
+      case 'manifest'
+          when resourceId == BinaryManifest._versionCodeId ||
+              (resourceId == null && name == 'versionCode'):
+        _versionCode = _intAt(position);
       case 'manifest'
           when resourceId == BinaryManifest._versionNameId ||
               (resourceId == null && name == 'versionName'):
@@ -128,19 +138,35 @@ class _Reader {
     }
   }
 
-  /// A plain string, or a string resource it points to.
+  /// A string resource it points to, or a plain string. A reference
+  /// comes first: a tool may keep the `@string/…` text beside it.
   String? _valueAt(int position) {
     final raw = _data.getUint32(position + 8, .little);
     final dataType = _data.getUint8(position + 15);
     final value = _data.getUint32(position + 16, .little);
+    if (dataType == BinaryManifest._referenceValue) {
+      return _resources?.stringOf(value);
+    }
+
     if (raw != BinaryManifest._noString) {
       return strings?.stringAt(raw);
     }
 
     return switch (dataType) {
       BinaryManifest._stringValue => strings?.stringAt(value),
-      BinaryManifest._referenceValue => _resources?.stringOf(value),
       _ => null,
     };
+  }
+
+  /// A number, such as the version code.
+  int? _intAt(int position) {
+    final dataType = _data.getUint8(position + 15);
+    final value = _data.getUint32(position + 16, .little);
+    if (dataType < BinaryManifest._firstIntValue ||
+        dataType > BinaryManifest._lastIntValue) {
+      return null;
+    }
+
+    return value;
   }
 }

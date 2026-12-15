@@ -57,6 +57,7 @@ class AppPackage {
     required this.packageName,
     this.label,
     this.version,
+    this.versionCode,
     this.split,
   });
 
@@ -69,6 +70,9 @@ class AppPackage {
 
   /// The version people see, such as `2.1.0`.
   final String? version;
+
+  /// The version Android goes by: a build's own number.
+  final int? versionCode;
 
   /// Which part of an app in several files this one is, such as
   /// `config.arm64_v8a`. Null for an app's base, or an app in one file.

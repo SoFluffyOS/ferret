@@ -21,6 +21,9 @@ abstract final class ApkBuilder {
     bool utf8Strings = false,
     bool damageResources = false,
     String? split,
+    int? versionCode,
+    bool zeroIds = false,
+    bool rawReference = false,
   }) async {
     final archive = Archive()
       ..addFile(
@@ -36,6 +39,9 @@ abstract final class ApkBuilder {
             },
             utf8Strings: utf8Strings,
             split: split,
+            versionCode: versionCode,
+            zeroIds: zeroIds,
+            rawReference: rawReference,
           ),
         ),
       )
@@ -57,43 +63,62 @@ abstract final class ApkBuilder {
     return File(path).writeAsBytes(ZipEncoder().encodeBytes(archive));
   }
 
-  /// A compiled manifest: `<manifest package versionName>` around
-  /// `<application label>`.
+  /// A compiled manifest: a `manifest` element with package, versionCode,
+  /// versionName and split, around an `application` with its label. [zeroIds] writes a resource
+  /// map entry of 0 for `package` and `split`, as some tools do. A
+  /// [labelResource] keeps the `@string/app_name` text beside it when
+  /// [rawReference].
   static Uint8List manifest({
     required String packageName,
     String? version,
+    int? versionCode,
     String? label,
     int? labelResource,
     bool utf8Strings = false,
     String? split,
+    bool zeroIds = false,
+    bool rawReference = false,
   }) {
     // Attribute names with a resource id come first, as aapt2 puts them,
     // so the resource map lines up with them.
     final strings = [
-      'versionName',
-      'label',
-      'package',
-      'manifest',
-      'application',
-      packageName,
-      version ?? '',
-      label ?? '',
-      'split',
-      split ?? '',
+      'versionName', // 0
+      'label', // 1
+      'versionCode', // 2
+      'package', // 3
+      'split', // 4
+      'manifest', // 5
+      'application', // 6
+      packageName, // 7
+      version ?? '', // 8
+      label ?? '', // 9
+      split ?? '', // 10
+      '@string/app_name', // 11
     ];
     final pool = stringPool(strings, utf8Strings: utf8Strings);
     final resourceMap = _chunk(0x0180, 8, [
       ..._u32(0x0101021c),
       ..._u32(0x01010001),
+      ..._u32(0x0101021b),
+      if (zeroIds) ...[..._u32(0), ..._u32(0)],
     ]);
-    final manifestElement = _element(3, [
-      _stringAttribute(2, 5),
-      if (version != null) _stringAttribute(0, 6),
-      if (split != null) _stringAttribute(8, 9),
+    final manifestElement = _element(5, [
+      _stringAttribute(3, 7),
+      if (versionCode case final code?) _intAttribute(2, code),
+      if (version != null) _stringAttribute(0, 8),
+      if (split != null) _stringAttribute(4, 10),
     ]);
-    final applicationElement = _element(4, [
-      if (label != null) _stringAttribute(1, 7),
-      if (labelResource case final resource?) _referenceAttribute(1, resource),
+    final applicationElement = _element(6, [
+      if (label != null) _stringAttribute(1, 9),
+      if (labelResource case final resource?)
+        _referenceAttribute(
+          1,
+          resource,
+          raw: switch (rawReference) {
+            true => 11,
+            false => null,
+          },
+        ),
     ]);
 
     return _chunk(0x0003, 8, [
@@ -234,14 +259,24 @@ abstract final class ApkBuilder {
     ..._u32(value),
   ];
 
-  static List<int> _referenceAttribute(int name, int resource) => [
+  static List<int> _referenceAttribute(int name, int resource, {int? raw}) => [
+    ..._u32(0xffffffff),
+    ..._u32(name),
+    ..._u32(raw ?? 0xffffffff),
+    ..._u16(8),
+    0,
+    0x01,
+    ..._u32(resource),
+  ];
+
+  static List<int> _intAttribute(int name, int value) => [
     ..._u32(0xffffffff),
     ..._u32(name),
     ..._u32(0xffffffff),
     ..._u16(8),
     0,
-    0x01,
-    ..._u32(resource),
+    0x10,
+    ..._u32(value),
   ];
 
   /// A chunk of [type] whose header is [headerSize] bytes: its type, header
