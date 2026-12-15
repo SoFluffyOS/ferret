@@ -123,23 +123,47 @@ void main() {
   });
 
   group('copyToDownloads', () {
-    test(
-      'copies into Download under a free name, then has it scanned',
-      () async {
-        adb.answers['ls -1a'] = 'report.pdf\nreport (1).pdf\n';
-        final path = await fileOf('report.pdf');
+    setUp(() => adb.answers['mv -n'] = 'FERRET_MOVED');
 
-        final name = await files.copyToDownloads(path);
+    test('copies under a hidden name, moves it to a free one without '
+        'replacing anything, then has it scanned', () async {
+      adb.answers['ls -1a'] = 'report.pdf\r\nreport (1).pdf\r\n';
+      final path = await fileOf('report.pdf');
 
-        expect(name, 'report (2).pdf');
-        expect(adb.pushed.keys, ['/sdcard/Download/report (2).pdf']);
-        expect(
-          adb.commands.last,
-          'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
-          "-d 'file:///sdcard/Download/report%20(2).pdf' 2>&1 || true",
-        );
-      },
-    );
+      final name = await files.copyToDownloads(path);
+
+      expect(name, 'report (2).pdf');
+      expect(adb.pushed.keys, ['/sdcard/Download/.ferret-1000.part']);
+      expect(
+        adb.commands,
+        contains(
+          "mv -n '/sdcard/Download/.ferret-1000.part' "
+          "'/sdcard/Download/report (2).pdf'; "
+          "if [ -e '/sdcard/Download/.ferret-1000.part' ]; then echo "
+          'FERRET_TAKEN; else echo FERRET_MOVED; fi 2>&1 || true',
+        ),
+      );
+      expect(
+        adb.commands.last,
+        'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
+        "-d 'file:///sdcard/Download/report%20(2).pdf' 2>&1 || true",
+      );
+    });
+
+    test('a file that took the name meanwhile is kept: the next number '
+        'goes', () async {
+      adb.answersInTurn['mv -n'] = ['FERRET_TAKEN', 'FERRET_MOVED'];
+      final path = await fileOf('report.pdf');
+
+      expect(await files.copyToDownloads(path), 'report (1).pdf');
+    });
+
+    test('keeps names that start with a space apart', () async {
+      adb.answers['ls -1a'] = ' notes.txt\r\n';
+      final path = await fileOf('notes.txt');
+
+      expect(await files.copyToDownloads(path), 'notes.txt');
+    });
 
     test('says how far the copy is', () async {
       final path = await fileOf('song.mp3', 12);
@@ -162,7 +186,26 @@ void main() {
       );
       expect(
         adb.commands.last,
-        "rm -f '/sdcard/Download/movie.mkv' 2>&1 || true",
+        "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
+      );
+      expect(
+        adb.commands.where((command) => command.startsWith('mv')),
+        isEmpty,
+      );
+    });
+
+    test('a move that answers nothing it knows fails, and leaves no copy '
+        'behind', () async {
+      adb.answers['mv -n'] = 'mv: unknown option -n';
+      final path = await fileOf('report.pdf');
+
+      await expectLater(
+        files.copyToDownloads(path),
+        throwsA(isA<AdbException>()),
+      );
+      expect(
+        adb.commands.last,
+        "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
       );
     });
   });
@@ -248,6 +291,50 @@ void main() {
       expect(adb.commands, isNot(contains(startsWith('pm install-commit'))));
     });
 
+    test('a session cut short is a failure, never an install', () async {
+      adb.answers['pm install-create'] = 'Success';
+      final base = await fileOf('base.apk');
+      final split = await fileOf('split_config.en.apk');
+
+      final result = await files.install([base, split]);
+
+      expect(result.succeeded, isFalse);
+      expect(result.code, 'INSTALL_CREATE_FAILED');
+    });
+
+    test('a device gone during a split install lets its session go', () async {
+      adb.answers['pm install-create'] =
+          'Success: created install session [77]';
+      adb.failOn = 'pm install-write';
+      final base = await fileOf('base.apk');
+      final split = await fileOf('split_config.en.apk');
+
+      await expectLater(
+        files.install([base, split]),
+        throwsA(isA<AdbException>()),
+      );
+      expect(adb.commands, contains('pm install-abandon 77 2>&1 || true'));
+    });
+
+    test('cancelled once copied, before Android starts, nothing is '
+        'installed', () async {
+      final path = await fileOf('notes.apk');
+      var copied = false;
+
+      await expectLater(
+        files.install(
+          [path],
+          onProgress: (sent, total) => copied = sent == total,
+          isCancelled: () => copied,
+        ),
+        throwsA(isA<CopyCancelled>()),
+      );
+      expect(
+        adb.commands.where((command) => command.startsWith('pm ')),
+        isEmpty,
+      );
+    });
+
     test('cancelled during the copy, nothing is installed', () async {
       final path = await fileOf('notes.apk');
 
@@ -325,6 +412,25 @@ void main() {
 
       expect((await files.readApp(apk.path))?.label, 'Notes');
     });
+
+    test(
+      'keeps what the manifest says when the resources are damaged',
+      () async {
+        final apk = await ApkBuilder.write(
+          p.join(directory.path, 'notes.apk'),
+          packageName: 'com.example.notes',
+          version: '2.1.0',
+          resourceLabels: {'': 'Notes'},
+          damageResources: true,
+        );
+
+        final app = await files.readApp(apk.path);
+
+        expect(app?.packageName, 'com.example.notes');
+        expect(app?.version, '2.1.0');
+        expect(app?.label, isNull);
+      },
+    );
 
     test('gives nothing for a file that is no app', () async {
       final path = await fileOf('fake.apk');

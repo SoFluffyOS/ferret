@@ -10,6 +10,12 @@ class FakeAdbBridge implements AdbBridge {
   final List<String> commands = [];
   final Map<String, String> answers = {};
 
+  /// Answers given one at a time, before [answers], by the command's start.
+  final Map<String, List<String>> answersInTurn = {};
+
+  /// A command that throws, as when the device goes away, by its start.
+  String? failOn;
+
   /// Bytes each push reports at a time.
   int chunk = 4;
 
@@ -29,13 +35,30 @@ class FakeAdbBridge implements AdbBridge {
 
       onProgress?.call((sent + chunk).clamp(0, bytes.length), bytes.length);
     }
+    if (isCancelled?.call() ?? false) {
+      throw const CopyCancelled();
+    }
+
     pushed[devicePath] = bytes;
   }
 
   @override
-  Future<String> shell(String serial, List<String> command) async {
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  }) async {
     final line = command.join(' ');
     commands.add(line);
+    if (failOn case final start? when line.startsWith(start)) {
+      throw const AdbException('device offline');
+    }
+
+    for (final MapEntry(:key, :value) in answersInTurn.entries) {
+      if (line.startsWith(key) && value.isNotEmpty) {
+        return value.removeAt(0);
+      }
+    }
     for (final MapEntry(:key, :value) in answers.entries) {
       if (line.startsWith(key)) {
         return value;

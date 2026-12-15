@@ -32,6 +32,13 @@ class AdbDeviceFiles implements DeviceFiles {
   static const List<String> installOptions = ['-r', '-t', '--user', 'current'];
 
   static const String _downgrade = '-d';
+  static const String _moved = 'FERRET_MOVED';
+  static const String _taken = 'FERRET_TAKEN';
+  static const int _publishAttempts = 20;
+
+  /// How long an install may take, such as a big app on a slow phone, or
+  /// one that waits for its owner to answer a question.
+  static const Duration installTimeout = Duration(minutes: 10);
   static const String _launcher = 'android.intent.category.LAUNCHER';
 
   final String serial;
@@ -48,26 +55,74 @@ class AdbDeviceFiles implements DeviceFiles {
     bool Function()? isCancelled,
   }) async {
     final adb = await _bridge();
+    final stamp = _clock().millisecondsSinceEpoch;
+    final partial = '$downloads/.ferret-$stamp.part';
 
+    // Under a name nobody uses first, then moved into place without
+    // replacing anything, so a file that turns up meanwhile is kept.
+    await _push(
+      adb,
+      File(path),
+      partial,
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
+    try {
+      final name = await _publish(adb, partial, p.basename(path));
+      await _scan(adb, '$downloads/$name');
+      return name;
+    } on Object {
+      await _remove(adb, [partial]);
+      rethrow;
+    }
+  }
+
+  /// Moves [partial] to the first free name like [wanted] in Downloads,
+  /// with toybox's `mv -n`, which never replaces a file. When a file took
+  /// the name between looking and moving, the next number is tried.
+  Future<String> _publish(
+    AdbBridge adb,
+    String partial,
+    String wanted,
+  ) async {
+    final taken = await _namesInDownloads(adb);
+    for (var attempt = 0; attempt < _publishAttempts; attempt++) {
+      final name = DownloadName.free(wanted, taken);
+      final target = ShellQuote.quote('$downloads/$name');
+      final from = ShellQuote.quote(partial);
+      final answer = await _run(
+        adb,
+        'mv -n $from $target; if [ -e $from ]; then echo $_taken; '
+        'else echo $_moved; fi',
+      );
+      if (answer.contains(_moved)) {
+        return name;
+      }
+
+      if (!answer.contains(_taken)) {
+        throw AdbException('mv -n gave no answer: ${_categoryOf(answer)}');
+      }
+
+      taken.add(name);
+    }
+
+    throw const AdbException('No free name in Downloads');
+  }
+
+  /// Every name in Downloads, as it is: only the carriage returns adb's
+  /// terminal adds are taken off, so names with spaces stay whole.
+  Future<Set<String>> _namesInDownloads(AdbBridge adb) async {
     // Through a pipe, not the terminal adb's server gives `shell:`, where
     // ls would escape names in other languages.
     final listing = await _run(
       adb,
       'ls -1a ${ShellQuote.quote(downloads)} | cat',
     );
-    final taken = listing.split('\n').map((line) => line.trim()).toSet();
-    final name = DownloadName.free(p.basename(path), taken);
-    final devicePath = '$downloads/$name';
-
-    await _push(
-      adb,
-      File(path),
-      devicePath,
-      onProgress: onProgress,
-      isCancelled: isCancelled,
-    );
-    await _scan(adb, devicePath);
-    return name;
+    return {
+      for (final line in listing.split('\n'))
+        if (line.replaceAll('\r', '') case final name when name.isNotEmpty)
+          name,
+    };
   }
 
   @override
@@ -113,12 +168,16 @@ class AdbDeviceFiles implements DeviceFiles {
         );
         before += sizes[index];
       }
-      onInstalling?.call();
+      if (isCancelled?.call() ?? false) {
+        throw const CopyCancelled();
+      }
 
+      onInstalling?.call();
       if (staged case [final only]) {
         final output = await _run(
           adb,
           'pm install ${options.join(' ')} ${ShellQuote.quote(only)}',
+          timeout: installTimeout,
         );
         return PmOutput.resultOf(output);
       }
@@ -151,7 +210,8 @@ class AdbDeviceFiles implements DeviceFiles {
   }
 
   /// One session for a base and its splits, so they go in together or
-  /// not at all.
+  /// not at all. A session that isn't committed is let go, whatever
+  /// stopped it.
   Future<InstallResult> _installSplits(
     AdbBridge adb,
     List<String> staged,
@@ -165,22 +225,44 @@ class AdbDeviceFiles implements DeviceFiles {
     );
     final session = PmOutput.sessionOf(created);
     if (session == null) {
-      return PmOutput.resultOf(created);
+      return PmOutput.failureOf(created, fallback: 'INSTALL_CREATE_FAILED');
     }
 
-    for (var index = 0; index < staged.length; index++) {
-      final written = await _run(
-        adb,
-        'pm install-write -S ${sizes[index]} $session split$index.apk '
-        '${ShellQuote.quote(staged[index])}',
+    var committed = false;
+    try {
+      for (var index = 0; index < staged.length; index++) {
+        final written = await _run(
+          adb,
+          'pm install-write -S ${sizes[index]} $session split$index.apk '
+          '${ShellQuote.quote(staged[index])}',
+          timeout: installTimeout,
+        );
+        if (!PmOutput.wrote(written)) {
+          return PmOutput.failureOf(written, fallback: 'INSTALL_WRITE_FAILED');
+        }
+      }
+
+      committed = true;
+      return PmOutput.resultOf(
+        await _run(
+          adb,
+          'pm install-commit $session',
+          timeout: installTimeout,
+        ),
       );
-      if (!written.contains('Success')) {
-        await _run(adb, 'pm install-abandon $session');
-        return PmOutput.resultOf(written);
+    } finally {
+      if (!committed) {
+        await _abandon(adb, session);
       }
     }
+  }
 
-    return PmOutput.resultOf(await _run(adb, 'pm install-commit $session'));
+  Future<void> _abandon(AdbBridge adb, int session) async {
+    try {
+      await _run(adb, 'pm install-abandon $session');
+    } on Object catch (error) {
+      printWarning('Couldn\'t let an install session go', error.runtimeType);
+    }
   }
 
   /// The activity the launcher opens for [packageName], such as
@@ -232,7 +314,10 @@ class AdbDeviceFiles implements DeviceFiles {
         '-d ${ShellQuote.quote(uri)}',
       );
     } on AdbException catch (error) {
-      printWarning('The device didn\'t look at a copied file', error);
+      printWarning(
+        'The device didn\'t look at a copied file',
+        error.runtimeType,
+      );
     }
   }
 
@@ -241,15 +326,22 @@ class AdbDeviceFiles implements DeviceFiles {
     try {
       await _run(adb, 'rm -f $quoted');
     } on AdbException catch (error) {
-      printWarning('Couldn\'t clear a copy on the device', error);
+      printWarning('Couldn\'t clear a copy on the device', error.runtimeType);
     }
   }
 
   /// Runs [command] in the device's shell, with what it says on either
   /// stream, whatever it exits with: the package manager says how it went
   /// in words.
-  Future<String> _run(AdbBridge adb, String command) =>
-      adb.shell(serial, ['$command 2>&1 || true']);
+  Future<String> _run(AdbBridge adb, String command, {Duration? timeout}) =>
+      adb.shell(serial, ['$command 2>&1 || true'], timeout: timeout);
+
+  /// What went wrong, without what the device printed, which may name a
+  /// file.
+  static String _categoryOf(String answer) => switch (answer.trim()) {
+    '' => 'nothing',
+    _ => 'unexpected output',
+  };
 
   Future<AdbBridge> _bridge() async {
     final adb = await _adb();
