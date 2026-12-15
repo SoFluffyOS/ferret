@@ -49,7 +49,12 @@ class AdbDeviceFiles implements DeviceFiles {
   }) async {
     final adb = await _bridge();
 
-    final listing = await _run(adb, 'ls -1a ${ShellQuote.quote(downloads)}');
+    // Through a pipe, not the terminal adb's server gives `shell:`, where
+    // ls would escape names in other languages.
+    final listing = await _run(
+      adb,
+      'ls -1a ${ShellQuote.quote(downloads)} | cat',
+    );
     final taken = listing.split('\n').map((line) => line.trim()).toSet();
     final name = DownloadName.free(p.basename(path), taken);
     final devicePath = '$downloads/$name';
