@@ -61,4 +61,22 @@ void main() {
 
     expect(await adb.shell('GOOD', ['cat']), 'done');
   }, skip: Platform.isWindows);
+
+  test('a push nobody follows, such as scrcpy\'s server, keeps the short '
+      'deadline', () async {
+    final adb = AdbClient(
+      program.path,
+      environment: {'ANDROID_ADB_SERVER_PORT': '$freePort'},
+      commandTimeout: const Duration(milliseconds: 300),
+    );
+    final file = File('${directory.path}/scrcpy-server');
+    await file.writeAsBytes([1, 2, 3]);
+
+    final watch = Stopwatch()..start();
+    await expectLater(
+      adb.push('GOOD', file, '/data/local/tmp/scrcpy-server'),
+      throwsA(isA<AdbException>()),
+    );
+    expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+  }, skip: Platform.isWindows);
 }

@@ -14,10 +14,14 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 /// Talks to Android devices by running the `adb` program. Its first
 /// command starts adb's background server when none is running.
 class AdbClient implements AdbBridge {
-  AdbClient(this.executable, {Map<String, String>? environment})
-    : _environment = environment ?? Platform.environment;
+  AdbClient(
+    this.executable, {
+    Map<String, String>? environment,
+    this.commandTimeout = const Duration(seconds: 20),
+  }) : _environment = environment ?? Platform.environment;
 
-  static const Duration _commandTimeout = Duration(seconds: 20);
+  /// How long a short command, such as pushing scrcpy's server, may take.
+  final Duration commandTimeout;
   static const Duration _pollInterval = Duration(milliseconds: 200);
   static final RegExp _port = RegExp(r'^\d+$', multiLine: true);
 
@@ -70,9 +74,11 @@ class AdbClient implements AdbBridge {
       return;
     }
 
+    // A copy someone follows and can cancel, such as a dropped file, may
+    // take as long as it takes; any other keeps the short deadline.
     await _run(
       ['-s', serial, 'push', file.path, devicePath],
-      timeout: null,
+      unbounded: isCancelled != null,
       isCancelled: isCancelled,
     );
   }
@@ -87,7 +93,7 @@ class AdbClient implements AdbBridge {
     serial,
     'shell',
     ...command,
-  ], timeout: timeout ?? _commandTimeout);
+  ], timeout: timeout ?? commandTimeout);
 
   @override
   Future<AdbShell> startShell(String serial, List<String> command) async {
@@ -189,14 +195,20 @@ class AdbClient implements AdbBridge {
     return port;
   }
 
+  /// Runs adb within [timeout], or [commandTimeout]; only an [unbounded]
+  /// one, which can be cancelled instead, runs as long as it takes.
   Future<String> _run(
     List<String> arguments, {
-    Duration? timeout = _commandTimeout,
+    Duration? timeout,
     bool Function()? isCancelled,
+    bool unbounded = false,
   }) async {
     final result = await _result(
       arguments,
-      timeout: timeout,
+      timeout: switch (unbounded) {
+        true => null,
+        false => timeout ?? commandTimeout,
+      },
       isCancelled: isCancelled,
     );
     if (result.exitCode != 0) {
@@ -212,7 +224,7 @@ class AdbClient implements AdbBridge {
   /// For commands that say how they went in words, on either stream, with
   /// exit codes that changed between adb versions.
   Future<String> _runLenient(List<String> arguments) async {
-    final result = await _result(arguments, timeout: _commandTimeout);
+    final result = await _result(arguments, timeout: commandTimeout);
     return '${_text(result.stdout)}\n${_text(result.stderr)}'.trim();
   }
 
