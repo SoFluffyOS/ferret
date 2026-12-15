@@ -33,8 +33,16 @@ class AdbDeviceFiles implements DeviceFiles {
 
   static const String _downgrade = '-d';
   static const String _moved = 'FERRET_MOVED';
+  static const String _failed = 'FERRET_FAILED';
+  static const String _pending = 'FERRET_PENDING';
   static const String _taken = 'FERRET_TAKEN';
   static const int _publishAttempts = 20;
+
+  /// What `am start` and `monkey` say when they open nothing.
+  static final RegExp _refused = RegExp(
+    r'^Error|No activities found|monkey aborted|Exception',
+    multiLine: true,
+  );
 
   /// How long an install may take, such as a big app on a slow phone, or
   /// one that waits for its owner to answer a question.
@@ -60,26 +68,31 @@ class AdbDeviceFiles implements DeviceFiles {
 
     // Under a name nobody uses first, then moved into place without
     // replacing anything, so a file that turns up meanwhile is kept.
-    await _push(
-      adb,
-      File(path),
-      partial,
-      onProgress: onProgress,
-      isCancelled: isCancelled,
-    );
+    // Whatever stops it, the hidden copy goes too.
     try {
+      await adb.push(
+        serial,
+        File(path),
+        partial,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
       final name = await _publish(adb, partial, p.basename(path));
       await _scan(adb, '$downloads/$name');
       return name;
+    } on _OutcomeUnknown catch (unknown) {
+      throw unknown.cause;
     } on Object {
       await _remove(adb, [partial]);
       rethrow;
     }
   }
 
-  /// Moves [partial] to the first free name like [wanted] in Downloads,
-  /// with toybox's `mv -n`, which never replaces a file. When a file took
-  /// the name between looking and moving, the next number is tried.
+  /// Moves [partial] to the first free name like [wanted] in Downloads.
+  /// The name is claimed first with an empty file the shell creates only
+  /// when nothing, not even a folder, is there (`set -C`), then the copy
+  /// takes the claim's place. A name someone took meanwhile is left as it
+  /// is, and the next number is tried.
   Future<String> _publish(
     AdbBridge adb,
     String partial,
@@ -88,25 +101,57 @@ class AdbDeviceFiles implements DeviceFiles {
     final taken = await _namesInDownloads(adb);
     for (var attempt = 0; attempt < _publishAttempts; attempt++) {
       final name = DownloadName.free(wanted, taken);
-      final target = ShellQuote.quote('$downloads/$name');
-      final from = ShellQuote.quote(partial);
-      final answer = await _run(
-        adb,
-        'mv -n $from $target; if [ -e $from ]; then echo $_taken; '
-        'else echo $_moved; fi',
-      );
+      final answer = await _claimAndMove(adb, partial, '$downloads/$name');
       if (answer.contains(_moved)) {
         return name;
       }
 
       if (!answer.contains(_taken)) {
-        throw AdbException('mv -n gave no answer: ${_categoryOf(answer)}');
+        throw AdbException('Publishing gave no answer: ${_categoryOf(answer)}');
       }
 
       taken.add(name);
     }
 
     throw const AdbException('No free name in Downloads');
+  }
+
+  /// The claim and the move in one go. When the answer is lost on the
+  /// way back, the device is asked where the copy is now, so a copy that
+  /// arrived is never sent again under another name.
+  Future<String> _claimAndMove(
+    AdbBridge adb,
+    String partial,
+    String target,
+  ) async {
+    final from = ShellQuote.quote(partial);
+    final to = ShellQuote.quote(target);
+    try {
+      return await _run(
+        adb,
+        'if (set -C; : > $to) 2>/dev/null; then '
+        'if mv -f $from $to; then echo $_moved; '
+        'else rm -f $to; echo $_failed; fi; '
+        'else echo $_taken; fi',
+      );
+    } on AdbException catch (lost) {
+      final String where;
+      try {
+        where = await _run(
+          adb,
+          'if [ -e $from ]; then echo $_pending; '
+          'elif [ -f $to ]; then echo $_moved; fi',
+        );
+      } on Object {
+        throw _OutcomeUnknown(lost);
+      }
+
+      if (where.contains(_moved)) {
+        return _moved;
+      }
+
+      rethrow;
+    }
   }
 
   /// Every name in Downloads, as it is: only the carriage returns adb's
@@ -128,7 +173,10 @@ class AdbDeviceFiles implements DeviceFiles {
   @override
   Future<bool> isInstalled(String packageName) async {
     final adb = await _bridge();
-    final output = await _run(adb, 'pm path ${ShellQuote.quote(packageName)}');
+    final output = await _run(
+      adb,
+      'pm path --user current ${ShellQuote.quote(packageName)}',
+    );
     return output.contains('package:');
   }
 
@@ -198,15 +246,19 @@ class AdbDeviceFiles implements DeviceFiles {
   Future<void> open(String packageName) async {
     final adb = await _bridge();
     final activity = await _launcherOf(adb, packageName);
-    if (activity == null) {
-      await _run(
+    final answer = switch (activity) {
+      final activity? => await _run(
+        adb,
+        'am start -n ${ShellQuote.quote(activity)}',
+      ),
+      null => await _run(
         adb,
         'monkey -p ${ShellQuote.quote(packageName)} -c $_launcher 1',
-      );
-      return;
+      ),
+    };
+    if (_refused.hasMatch(answer)) {
+      throw const AdbException('The device didn\'t open the app');
     }
-
-    await _run(adb, 'am start -n ${ShellQuote.quote(activity)}');
   }
 
   /// One session for a base and its splits, so they go in together or
@@ -242,14 +294,15 @@ class AdbDeviceFiles implements DeviceFiles {
         }
       }
 
-      committed = true;
-      return PmOutput.resultOf(
+      final result = PmOutput.resultOf(
         await _run(
           adb,
           'pm install-commit $session',
           timeout: installTimeout,
         ),
       );
+      committed = result.succeeded;
+      return result;
     } finally {
       if (!committed) {
         await _abandon(adb, session);
@@ -351,4 +404,13 @@ class AdbDeviceFiles implements DeviceFiles {
 
     return adb;
   }
+}
+
+/// The copy may or may not be in Downloads: the device stopped answering
+/// right as it was moved there, and then couldn't say. Nothing is cleaned
+/// up, since that could be the copy itself.
+class _OutcomeUnknown implements Exception {
+  const _OutcomeUnknown(this.cause);
+
+  final Object cause;
 }

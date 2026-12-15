@@ -123,10 +123,10 @@ void main() {
   });
 
   group('copyToDownloads', () {
-    setUp(() => adb.answers['mv -n'] = 'FERRET_MOVED');
+    setUp(() => adb.answers['if (set -C'] = 'FERRET_MOVED');
 
-    test('copies under a hidden name, moves it to a free one without '
-        'replacing anything, then has it scanned', () async {
+    test('copies under a hidden name, claims a free one without replacing '
+        'anything, moves the copy there, then has it scanned', () async {
       adb.answers['ls -1a'] = 'report.pdf\r\nreport (1).pdf\r\n';
       final path = await fileOf('report.pdf');
 
@@ -137,10 +137,11 @@ void main() {
       expect(
         adb.commands,
         contains(
-          "mv -n '/sdcard/Download/.ferret-1000.part' "
-          "'/sdcard/Download/report (2).pdf'; "
-          "if [ -e '/sdcard/Download/.ferret-1000.part' ]; then echo "
-          'FERRET_TAKEN; else echo FERRET_MOVED; fi 2>&1 || true',
+          "if (set -C; : > '/sdcard/Download/report (2).pdf') 2>/dev/null; "
+          "then if mv -f '/sdcard/Download/.ferret-1000.part' "
+          "'/sdcard/Download/report (2).pdf'; then echo FERRET_MOVED; "
+          "else rm -f '/sdcard/Download/report (2).pdf'; echo FERRET_FAILED; "
+          'fi; else echo FERRET_TAKEN; fi 2>&1 || true',
         ),
       );
       expect(
@@ -150,13 +151,15 @@ void main() {
       );
     });
 
-    test('a file that took the name meanwhile is kept: the next number '
-        'goes', () async {
-      adb.answersInTurn['mv -n'] = ['FERRET_TAKEN', 'FERRET_MOVED'];
-      final path = await fileOf('report.pdf');
+    test(
+      'a name someone took meanwhile is kept: the next number goes',
+      () async {
+        adb.answersInTurn['if (set -C'] = ['FERRET_TAKEN', 'FERRET_MOVED'];
+        final path = await fileOf('report.pdf');
 
-      expect(await files.copyToDownloads(path), 'report (1).pdf');
-    });
+        expect(await files.copyToDownloads(path), 'report (1).pdf');
+      },
+    );
 
     test('keeps names that start with a space apart', () async {
       adb.answers['ls -1a'] = ' notes.txt\r\n';
@@ -188,16 +191,11 @@ void main() {
         adb.commands.last,
         "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
       );
-      expect(
-        adb.commands.where((command) => command.startsWith('mv')),
-        isEmpty,
-      );
     });
 
-    test('a move that answers nothing it knows fails, and leaves no copy '
-        'behind', () async {
-      adb.answers['mv -n'] = 'mv: unknown option -n';
-      final path = await fileOf('report.pdf');
+    test('a copy that breaks half way is taken back too', () async {
+      adb.failPush = true;
+      final path = await fileOf('movie.mkv', 12);
 
       await expectLater(
         files.copyToDownloads(path),
@@ -208,6 +206,53 @@ void main() {
         "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
       );
     });
+
+    test(
+      'an answer lost after the move is found again, not sent twice',
+      () async {
+        adb.failOn = 'if (set -C';
+        adb.answers['if [ -e'] = 'FERRET_MOVED';
+        final path = await fileOf('report.pdf');
+
+        expect(await files.copyToDownloads(path), 'report.pdf');
+        expect(
+          adb.commands.where((command) => command.startsWith('if (set -C')),
+          hasLength(1),
+        );
+      },
+    );
+
+    test('when the device can\'t say where the copy is, nothing is '
+        'removed', () async {
+      adb.failOn = 'if ';
+      final path = await fileOf('report.pdf');
+
+      await expectLater(
+        files.copyToDownloads(path),
+        throwsA(isA<AdbException>()),
+      );
+      expect(
+        adb.commands.where((command) => command.startsWith('rm')),
+        isEmpty,
+      );
+    });
+
+    test(
+      'an answer it doesn\'t know fails, and leaves no copy behind',
+      () async {
+        adb.answers['if (set -C'] = 'sh: syntax error';
+        final path = await fileOf('report.pdf');
+
+        await expectLater(
+          files.copyToDownloads(path),
+          throwsA(isA<AdbException>()),
+        );
+        expect(
+          adb.commands.last,
+          "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
+        );
+      },
+    );
   });
 
   group('install', () {
@@ -335,6 +380,20 @@ void main() {
       );
     });
 
+    test('a session whose commit fails is let go', () async {
+      adb.answers
+        ..['pm install-create'] = 'Success: created install session [77]'
+        ..['pm install-write'] = 'Success: streamed 10 bytes'
+        ..['pm install-commit'] = 'Failure [INSTALL_FAILED_INVALID_APK]';
+      final base = await fileOf('base.apk');
+      final split = await fileOf('split_config.en.apk');
+
+      final result = await files.install([base, split]);
+
+      expect(result.succeeded, isFalse);
+      expect(adb.commands, contains('pm install-abandon 77 2>&1 || true'));
+    });
+
     test('cancelled during the copy, nothing is installed', () async {
       final path = await fileOf('notes.apk');
 
@@ -362,6 +421,18 @@ void main() {
       );
     });
 
+    test('says so when the device doesn\'t open it', () async {
+      adb.answers['cmd package resolve-activity'] =
+          'com.example.notes/.MainActivity\n';
+      adb.answers['am start'] =
+          'Error: Activity not started, unable to resolve';
+
+      await expectLater(
+        files.open('com.example.notes'),
+        throwsA(isA<AdbException>()),
+      );
+    });
+
     test('has nothing to open for an app without a launcher icon', () async {
       adb.answers['cmd package resolve-activity'] = 'No activity found\n';
 
@@ -370,7 +441,8 @@ void main() {
   });
 
   test('knows an app that is there already', () async {
-    adb.answers["pm path 'com.example.notes'"] = 'package:/data/app/base.apk';
+    adb.answers["pm path --user current 'com.example.notes'"] =
+        'package:/data/app/base.apk';
 
     expect(await files.isInstalled('com.example.notes'), isTrue);
     expect(await files.isInstalled('com.example.other'), isFalse);
@@ -431,6 +503,36 @@ void main() {
         expect(app?.label, isNull);
       },
     );
+
+    test('reads the version code, and a name given as a reference even '
+        'with its text beside it', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'notes.apk'),
+        packageName: 'com.example.notes',
+        versionCode: 42,
+        resourceLabels: {'': 'Notes'},
+        rawReference: true,
+      );
+
+      final app = await files.readApp(apk.path);
+
+      expect(app?.versionCode, 42);
+      expect(app?.label, 'Notes');
+    });
+
+    test('a zero in the resource map is no resource', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'split.apk'),
+        packageName: 'com.example.notes',
+        split: 'config.en',
+        zeroIds: true,
+      );
+
+      final app = await files.readApp(apk.path);
+
+      expect(app?.packageName, 'com.example.notes');
+      expect(app?.split, 'config.en');
+    });
 
     test('says which part of an app in several files it is', () async {
       final apk = await ApkBuilder.write(

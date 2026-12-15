@@ -16,6 +16,9 @@ class FakeAdbBridge implements AdbBridge {
   /// A command that throws, as when the device goes away, by its start.
   String? failOn;
 
+  /// Pushes break half way, as when the cable comes out.
+  bool failPush = false;
+
   /// Bytes each push reports at a time.
   int chunk = 4;
 
@@ -28,6 +31,10 @@ class FakeAdbBridge implements AdbBridge {
     bool Function()? isCancelled,
   }) async {
     final bytes = await file.readAsBytes();
+    if (failPush) {
+      throw const AdbException('device offline');
+    }
+
     for (var sent = 0; sent < bytes.length; sent += chunk) {
       if (isCancelled?.call() ?? false) {
         throw const CopyCancelled();
