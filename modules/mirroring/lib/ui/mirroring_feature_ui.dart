@@ -222,6 +222,7 @@ class MirroringFeatureUi extends FeatureUi {
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
+    viewerViewModel.drops.sendWithDrop = context.sendFiles;
     _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),

@@ -90,11 +90,14 @@ class MirrorToolbarFrame extends StatelessWidget {
     final phoneScreenOff = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.phoneScreenOff,
     );
+    final canSendFile = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.dropWay.takesDrops,
+    );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;
     // Only the window's bar fades, so only there is keeping it a choice.
     final canPin = place == .bar;
-    final hasMore = canPress || canPlaySound || place != .beside;
+    final hasMore = canPress || canPlaySound || canSendFile || place != .beside;
     // A camera has nothing to press: its other camera, the picture's
     // quality, and Stop.
     final items = switch (isCamera) {
@@ -139,6 +142,10 @@ class MirrorToolbarFrame extends StatelessWidget {
         false => null,
       },
       onPhoneScreenOff: viewModel.setPhoneScreenOff,
+      onSendFile: switch (canSendFile) {
+        true => () => unawaited(viewModel.drops.pickAndSend()),
+        false => null,
+      },
       items: items,
       onButton: viewModel.press,
       onItem: (item) => switch (item) {

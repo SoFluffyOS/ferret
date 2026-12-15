@@ -1837,5 +1837,388 @@
       }
     }
   },
-  "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background."
+  "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
+  "dropHoverTitle": "Drop to send to {device}",
+  "@dropHoverTitle": {
+    "description": "Over a device's screen while files are dragged on it.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "dropHoverAdb": "Apps (.apk) install. Other files go to Downloads.",
+  "@dropHoverAdb": {
+    "description": "Under dropHoverTitle, for a phone shown over a cable or Wireless debugging."
+  },
+  "dropHoverFerret": "Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.",
+  "@dropHoverFerret": {
+    "description": "Under dropHoverTitle, for an Android shown over Ferret's own connection."
+  },
+  "filesCopying": "Copying {file} to {device}… {percent}%",
+  "@filesCopying": {
+    "description": "A file going to a phone over its cable.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCopyingCount": "Copying {count} files to {device}… {percent}%",
+  "@filesCopyingCount": {
+    "description": "Several files going to a phone over its cable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSending": "Sending {file} to {device}… {percent}%",
+  "@filesSending": {
+    "description": "A file going to a device with Drop.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSendingCount": "Sending {count} files to {device}… {percent}%",
+  "@filesSendingCount": {
+    "description": "Several files going to a device with Drop.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appCopying": "Copying {app} to {device}… {percent}%",
+  "@appCopying": {
+    "description": "An app copied to a phone before it is installed. {app} is the app's name.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appInstalling": "Installing {app}…",
+  "@appInstalling": {
+    "description": "The phone is installing an app.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appInstallingOf": "Installing {app}, {index} of {total}…",
+  "@appInstallingOf": {
+    "description": "The phone is installing one of several apps dropped in a row.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appInstallingCheck": "Installing {app}… Check {device}, it may be asking you.",
+  "@appInstallingCheck": {
+    "description": "An install takes a while: the phone may show a question, such as Xiaomi's \"Install via USB\".",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appInstalled": "{app} installed.",
+  "@appInstalled": {
+    "description": "An app is now on the phone.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdated": "{app} updated.",
+  "@appUpdated": {
+    "description": "A newer version of an app replaced the one on the phone.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsInstalled": "{count, plural, =1{1 app installed.} other{{count} apps installed.}}",
+  "@appsInstalled": {
+    "description": "Several apps dropped in a row all installed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsInstalledSome": "{installed, plural, =1{1 app installed} other{{installed} apps installed}}, {failed} didn't.",
+  "@appsInstalledSome": {
+    "description": "Several apps dropped in a row, some didn't install.",
+    "placeholders": {
+      "installed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "appNewerThere": "{device} has a newer {app}. Its data may not work with this older one.",
+  "@appNewerThere": {
+    "description": "The phone has a newer version of the app dropped.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appOlderFailed": "Couldn't put the older {app} on {device}.",
+  "@appOlderFailed": {
+    "description": "Install anyway was tried and the phone still refused the older version.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appFromSomeoneElse": "{app} on {device} comes from someone else. Uninstall it there first to install this one.",
+  "@appFromSomeoneElse": {
+    "description": "The app on the phone was signed by someone else.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appNoSpace": "Not enough space on {device} for {app}.",
+  "@appNoSpace": {
+    "description": "The phone is full.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appWrongProcessor": "{app} isn't made for {device}.",
+  "@appWrongProcessor": {
+    "description": "The app is built for another kind of processor.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appNeedsNewerAndroid": "{app} needs a newer Android.",
+  "@appNeedsNewerAndroid": {
+    "description": "The app needs a newer Android version than the phone has.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appInstallsBlocked": "{device} blocks installs from a computer.",
+  "@appInstallsBlocked": {
+    "description": "The phone refuses installs over USB, such as a Xiaomi with Install via USB off.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appCouldNotInstall": "Couldn't install {app}.",
+  "@appCouldNotInstall": {
+    "description": "Any other install failure.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appFailureCode": "Android said: {code}",
+  "@appFailureCode": {
+    "description": "What the phone said when an install failed, such as INSTALL_FAILED_INVALID_APK.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "filesInDownloads": "{file} is in Downloads on {device}.",
+  "@filesInDownloads": {
+    "description": "A file arrived in the phone's Downloads.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "filesInDownloadsCount": "{count} files are in Downloads on {device}.",
+  "@filesInDownloadsCount": {
+    "description": "Several files arrived in the phone's Downloads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "bundleInDownloads": "Ferret can't install .{extension} files yet. It's in Downloads on {device}.",
+  "@bundleInDownloads": {
+    "description": "An app bundle (.xapk, .apks, .apkm) was copied instead of installed.",
+    "placeholders": {
+      "extension": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersNotYet": "Folders can't be sent yet.",
+  "@foldersNotYet": {
+    "description": "Only folders were dropped on a phone over its cable."
+  },
+  "filesCouldNotSend": "Couldn't send {file} to {device}.",
+  "@filesCouldNotSend": {
+    "description": "A file didn't reach the device.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCouldNotSendCount": "Couldn't send {count} files to {device}.",
+  "@filesCouldNotSendCount": {
+    "description": "Several files didn't reach the device.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "apkInDownloads": "{file} is in Downloads on {device}. To install it from here, plug in a cable or turn on Wireless debugging.",
+  "@apkInDownloads": {
+    "description": "An app went with Drop over Ferret's own connection, so it wasn't installed.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSent": "Sent {file} to {device}.",
+  "@filesSent": {
+    "description": "A file reached a device that isn't an Android, such as a computer.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSentCount": "Sent {count} files to {device}.",
+  "@filesSentCount": {
+    "description": "Several files reached a device that isn't an Android.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "installAnyway": "Install anyway",
+  "@installAnyway": {
+    "description": "Button: install the older version over the newer one."
+  },
+  "openApp": "Open",
+  "@openApp": {
+    "description": "Button: open the app just installed on the phone."
+  },
+  "showDetails": "Details",
+  "@showDetails": {
+    "description": "Button: show what the phone said about a failed install."
+  },
+  "showFailed": "Show",
+  "@showFailed": {
+    "description": "Button: show the apps that didn't install, one at a time."
+  },
+  "sendFile": "Send file…",
+  "@sendFile": {
+    "description": "In the More menu of a device's screen: pick files to send to it."
+  }
 }

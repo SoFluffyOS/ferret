@@ -40,6 +40,7 @@ class MirrorToolbar extends StatefulWidget {
     this.pinned,
     this.onPinned,
     this.onPopup,
+    this.onSendFile,
   });
 
   /// Everything the toolbar has for this device, in order. What doesn't
@@ -93,6 +94,10 @@ class MirrorToolbar extends StatefulWidget {
 
   /// A popup opened or closed, for chrome that hides when idle.
   final ValueChanged<bool>? onPopup;
+
+  /// Picks files to send to the device, behind More. Null where nothing
+  /// can be sent to it.
+  final VoidCallback? onSendFile;
 
   @override
   State<MirrorToolbar> createState() => _MirrorToolbarState();
@@ -453,6 +458,18 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
           },
         ),
     ];
+    final sending = [
+      if (widget.onSendFile case final onSendFile?)
+        PopupRow(
+          icon: LucideIcons.filePlus,
+          label: l10n.sendFile,
+          detail: _sendFileKeys,
+          onTap: () {
+            _closeAll();
+            onSendFile();
+          },
+        ),
+    ];
     final buttons = [
       for (final button in widget.moreButtons)
         PopupRow(
@@ -467,7 +484,7 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
     // What stays as it is set, apart from the phone's own keys, so Power
     // never sits next to a setting.
     final groups = [
-      for (final group in [folded, settings, buttons])
+      for (final group in [folded, sending, settings, buttons])
         if (group.isNotEmpty) group,
     ];
 
@@ -498,6 +515,11 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
       child: SizedBox(height: Spacing.d1),
     ),
   );
+
+  String get _sendFileKeys => switch (defaultTargetPlatform) {
+    .macOS || .iOS => '⇧⌘O',
+    _ => 'Ctrl+Shift+O',
+  };
 
   String _askControlName(MirroringLocalizations l10n) =>
       switch (widget.askingControl) {

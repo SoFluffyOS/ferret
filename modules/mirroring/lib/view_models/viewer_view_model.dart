@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/stage_drops_view_model.dart';
 
 /// What the computer's mirror stage, launcher and settings show, and what
 /// they can do.
@@ -22,13 +23,29 @@ class ViewerViewModel extends ChangeNotifier {
     this.noticeTime = const Duration(seconds: 10),
     this.slowAfter = const Duration(seconds: 5),
     this.cableHintAfter = const Duration(seconds: 20),
+    Future<List<String>> Function()? pickFiles,
+    bool Function(String path)? isFolder,
+    Future<int> Function(String path)? sizeOf,
   }) : _window = window ?? MirrorWindow.current(),
        _readClipboard = readClipboard ?? _systemClipboard,
        _screenshots = screenshots ?? ScreenshotStore(),
        _systemMirrors = systemMirrors ?? defaultTargetPlatform == .macOS,
        _clock = clock ?? DateTime.now {
+    drops = StageDropsViewModel(
+      way: () => dropWay,
+      files: _stageFiles,
+      deviceId: () => _stageSession?.target.ferretDeviceId,
+      pickFiles: pickFiles,
+      isFolder: isFolder,
+      sizeOf: sizeOf,
+      noticeTime: noticeTime,
+      slowAfter: slowAfter,
+    );
     _subscriptions.add(feature.changes.listen((_) => _onChange()));
   }
+
+  /// Files and apps dropped on the screen on stage, or picked for it.
+  late final StageDropsViewModel drops;
 
   final MirroringFeature feature;
 
@@ -177,6 +194,51 @@ class ViewerViewModel extends ChangeNotifier {
   bool get canPress => abilities.contains(ControlAbility.buttons);
 
   bool get canText => abilities.contains(ControlAbility.text);
+
+  /// How files dropped on the screen on stage reach its device: over adb
+  /// when it is shown that way, else with Drop to a paired device. A
+  /// camera, or a device Ferret can't send to, takes none.
+  DropWay get dropWay {
+    final session = _stageSession;
+    if (session == null || !session.isMirroring || session.isCamera) {
+      return .none;
+    }
+
+    if (_filesOf(session) != null) {
+      return .adb;
+    }
+
+    final ferretId = session.target.ferretDeviceId;
+    if (ferretId == null || drops.sendWithDrop == null) {
+      return .none;
+    }
+
+    final android = feature.host.trustStore.devices.any(
+      (device) => device.id == ferretId && device.platform == .PLATFORM_ANDROID,
+    );
+    return switch (android) {
+      true => .ferretAndroid,
+      false => .ferret,
+    };
+  }
+
+  ViewSession? get _stageSession => switch (_stageDeviceId) {
+    final deviceId? => sessionFor(deviceId),
+    null => null,
+  };
+
+  DeviceFiles? _stageFiles() => switch (_stageSession) {
+    final session? => _filesOf(session),
+    null => null,
+  };
+
+  DeviceFiles? _filesOf(ViewSession session) {
+    if (_routes?.routeFor(session.target) case final DeviceFilesRoute route) {
+      return route.filesFor(session.target);
+    }
+
+    return null;
+  }
 
   /// Whether the cable could take over from Ferret for [deviceId] right
   /// now, to click and type.
@@ -464,6 +526,8 @@ class ViewerViewModel extends ChangeNotifier {
         openTextField();
       case TakeScreenshot():
         unawaited(screenshot());
+      case PickFiles():
+        unawaited(drops.pickAndSend());
       case NoInput():
         return;
     }
@@ -670,6 +734,7 @@ class ViewerViewModel extends ChangeNotifier {
     _setupTimer?.cancel();
     _airplayTimer?.cancel();
     _noticeTimer?.cancel();
+    drops.dispose();
     _watched?.picture.removeListener(_notify);
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

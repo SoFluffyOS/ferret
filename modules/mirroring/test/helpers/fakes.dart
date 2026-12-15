@@ -760,9 +760,16 @@ class FakeReceiver implements MirrorReceiver {
 }
 
 /// A route that can download the tool it misses, like adb's. The test
-/// says whether it may, and whether the download works.
-class FakeToolRoute extends FakeRoute implements ToolInstaller {
+/// says whether it may, and whether the download works. Given [files], it
+/// puts files and apps on what it shows too.
+class FakeToolRoute extends FakeRoute
+    implements ToolInstaller, DeviceFilesRoute {
   FakeToolRoute(super.id, {super.control});
+
+  DeviceFiles? files;
+
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) => files;
 
   static const String notStarted = 'start it yourself';
 
@@ -973,4 +980,100 @@ class FakeInjector implements remote.InputInjector {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A phone's files and apps over adb, in memory: what was copied and
+/// installed, in order. The test says what each app is and how its install
+/// goes, and can hold a copy or an install half way.
+class FakeDeviceFiles implements DeviceFiles {
+  /// What each `.apk` is, by its path.
+  final Map<String, AppPackage> apps = {};
+  final Set<String> installed = {};
+  final Set<String> launchable = {};
+
+  /// How each install goes, by its first file; it works otherwise.
+  final Map<String, InstallResult> results = {};
+
+  /// What happened, such as `copy report.pdf` or `install -d notes.apk`.
+  final List<String> log = [];
+  final List<String> opened = [];
+
+  /// Copies wait here before each step.
+  Completer<void>? holdCopy;
+
+  /// Installs wait here once copied.
+  Completer<void>? holdInstall;
+
+  @override
+  Future<AppPackage?> readApp(String path) async => apps[path];
+
+  @override
+  Future<String> copyToDownloads(
+    String path, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    await _copy(onProgress, isCancelled);
+    log.add('copy ${path.split('/').last}');
+    return path.split('/').last;
+  }
+
+  @override
+  Future<bool> isInstalled(String packageName) async =>
+      installed.contains(packageName);
+
+  @override
+  Future<InstallResult> install(
+    List<String> apks, {
+    bool allowDowngrade = false,
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+    void Function()? onInstalling,
+  }) async {
+    await _copy(onProgress, isCancelled);
+    onInstalling?.call();
+    if (holdInstall case final hold?) {
+      await hold.future;
+    }
+
+    final names = apks.map((apk) => apk.split('/').last).join(' ');
+    log.add(switch (allowDowngrade) {
+      true => 'install -d $names',
+      false => 'install $names',
+    });
+    final result = results[apks.first] ?? const InstallResult.installed();
+    if (result.succeeded) {
+      for (final apk in apks) {
+        if (apps[apk] case final app?) {
+          installed.add(app.packageName);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  @override
+  Future<bool> canOpen(String packageName) async =>
+      launchable.contains(packageName);
+
+  @override
+  Future<void> open(String packageName) async => opened.add(packageName);
+
+  Future<void> _copy(
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  ) async {
+    for (final sent in [50, 100]) {
+      if (holdCopy case final hold?) {
+        await hold.future;
+      }
+
+      if (isCancelled?.call() ?? false) {
+        throw const CopyCancelled();
+      }
+
+      onProgress?.call(sent, 100);
+    }
+  }
 }

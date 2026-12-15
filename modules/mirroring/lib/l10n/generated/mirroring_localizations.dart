@@ -2356,6 +2356,234 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Tap to see it again. It stops by itself after 10 minutes in the background.'**
   String get displayingBody;
+
+  /// Over a device's screen while files are dragged on it.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to send to {device}'**
+  String dropHoverTitle(String device);
+
+  /// Under dropHoverTitle, for a phone shown over a cable or Wireless debugging.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps (.apk) install. Other files go to Downloads.'**
+  String get dropHoverAdb;
+
+  /// Under dropHoverTitle, for an Android shown over Ferret's own connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.'**
+  String get dropHoverFerret;
+
+  /// A file going to a phone over its cable.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {file} to {device}… {percent}%'**
+  String filesCopying(String file, String device, int percent);
+
+  /// Several files going to a phone over its cable.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {count} files to {device}… {percent}%'**
+  String filesCopyingCount(int count, String device, int percent);
+
+  /// A file going to a device with Drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending {file} to {device}… {percent}%'**
+  String filesSending(String file, String device, int percent);
+
+  /// Several files going to a device with Drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending {count} files to {device}… {percent}%'**
+  String filesSendingCount(int count, String device, int percent);
+
+  /// An app copied to a phone before it is installed. {app} is the app's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {app} to {device}… {percent}%'**
+  String appCopying(String app, String device, int percent);
+
+  /// The phone is installing an app.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing {app}…'**
+  String appInstalling(String app);
+
+  /// The phone is installing one of several apps dropped in a row.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing {app}, {index} of {total}…'**
+  String appInstallingOf(String app, int index, int total);
+
+  /// An install takes a while: the phone may show a question, such as Xiaomi's "Install via USB".
+  ///
+  /// In en, this message translates to:
+  /// **'Installing {app}… Check {device}, it may be asking you.'**
+  String appInstallingCheck(String app, String device);
+
+  /// An app is now on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} installed.'**
+  String appInstalled(String app);
+
+  /// A newer version of an app replaced the one on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} updated.'**
+  String appUpdated(String app);
+
+  /// Several apps dropped in a row all installed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app installed.} other{{count} apps installed.}}'**
+  String appsInstalled(int count);
+
+  /// Several apps dropped in a row, some didn't install.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed, plural, =1{1 app installed} other{{installed} apps installed}}, {failed} didn\'t.'**
+  String appsInstalledSome(int installed, int failed);
+
+  /// The phone has a newer version of the app dropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} has a newer {app}. Its data may not work with this older one.'**
+  String appNewerThere(String device, String app);
+
+  /// Install anyway was tried and the phone still refused the older version.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t put the older {app} on {device}.'**
+  String appOlderFailed(String app, String device);
+
+  /// The app on the phone was signed by someone else.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} on {device} comes from someone else. Uninstall it there first to install this one.'**
+  String appFromSomeoneElse(String app, String device);
+
+  /// The phone is full.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space on {device} for {app}.'**
+  String appNoSpace(String device, String app);
+
+  /// The app is built for another kind of processor.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} isn\'t made for {device}.'**
+  String appWrongProcessor(String app, String device);
+
+  /// The app needs a newer Android version than the phone has.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} needs a newer Android.'**
+  String appNeedsNewerAndroid(String app);
+
+  /// The phone refuses installs over USB, such as a Xiaomi with Install via USB off.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} blocks installs from a computer.'**
+  String appInstallsBlocked(String device);
+
+  /// Any other install failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t install {app}.'**
+  String appCouldNotInstall(String app);
+
+  /// What the phone said when an install failed, such as INSTALL_FAILED_INVALID_APK.
+  ///
+  /// In en, this message translates to:
+  /// **'Android said: {code}'**
+  String appFailureCode(String code);
+
+  /// A file arrived in the phone's Downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is in Downloads on {device}.'**
+  String filesInDownloads(String file, String device);
+
+  /// Several files arrived in the phone's Downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files are in Downloads on {device}.'**
+  String filesInDownloadsCount(int count, String device);
+
+  /// An app bundle (.xapk, .apks, .apkm) was copied instead of installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret can\'t install .{extension} files yet. It\'s in Downloads on {device}.'**
+  String bundleInDownloads(String extension, String device);
+
+  /// Only folders were dropped on a phone over its cable.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders can\'t be sent yet.'**
+  String get foldersNotYet;
+
+  /// A file didn't reach the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send {file} to {device}.'**
+  String filesCouldNotSend(String file, String device);
+
+  /// Several files didn't reach the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send {count} files to {device}.'**
+  String filesCouldNotSendCount(int count, String device);
+
+  /// An app went with Drop over Ferret's own connection, so it wasn't installed.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} is in Downloads on {device}. To install it from here, plug in a cable or turn on Wireless debugging.'**
+  String apkInDownloads(String file, String device);
+
+  /// A file reached a device that isn't an Android, such as a computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {file} to {device}.'**
+  String filesSent(String file, String device);
+
+  /// Several files reached a device that isn't an Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {count} files to {device}.'**
+  String filesSentCount(int count, String device);
+
+  /// Button: install the older version over the newer one.
+  ///
+  /// In en, this message translates to:
+  /// **'Install anyway'**
+  String get installAnyway;
+
+  /// Button: open the app just installed on the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openApp;
+
+  /// Button: show what the phone said about a failed install.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get showDetails;
+
+  /// Button: show the apps that didn't install, one at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showFailed;
+
+  /// In the More menu of a device's screen: pick files to send to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Send file…'**
+  String get sendFile;
 }
 
 class _MirroringLocalizationsDelegate
