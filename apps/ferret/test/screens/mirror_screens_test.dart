@@ -912,6 +912,109 @@ final _screens = <_Screen>[
     },
     turned: true,
   ),
+  _Screen(
+    'mirror_65_drop_hover_cable',
+    body: _ownWindow,
+    before: (rig) async {
+      await rig.streamOverCable();
+      rig.viewModel.drops.hover(over: true);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_66_drop_hover_wifi',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.viewModel.drops.sendWithDrop = (_, _) async => null;
+      await rig.streamOverFerret();
+      rig.viewModel.drops.hover(over: true);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_67_drop_copying',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.copyStopsAt = 0.45;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_68_drop_installing',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.installHangs = true;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_69_drop_check_phone',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.installHangs = true;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    after: (tester, rig) => tester.pump(const Duration(seconds: 5)),
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_70_drop_installed',
+    body: _ownWindow,
+    before: (rig) async {
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_71_drop_newer_there',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.result = const InstallResult.failed(
+        .versionDowngrade,
+        code: 'INSTALL_FAILED_VERSION_DOWNGRADE',
+      );
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_72_drop_blocked',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.result = const InstallResult.failed(
+        .userRestricted,
+        code: 'INSTALL_FAILED_USER_RESTRICTED',
+      );
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_73_drop_apk_over_wifi',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.viewModel.drops.sendWithDrop = (_, _) async =>
+          Stream.value(const FilesSent());
+      await rig.streamOverFerret();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
 ];
 
 /// More, then Sound.
@@ -937,6 +1040,9 @@ Widget _ownWindow(_Rig rig) => MirrorWindowPage(
 );
 
 const _bar = 32.0;
+
+/// An app on this computer, dropped on the phone.
+const _apk = '/Users/me/Downloads/Notes-2.1.0.apk';
 
 /// The phone's window at the size it opens at, and at its smallest.
 const _uprightWindows = [
