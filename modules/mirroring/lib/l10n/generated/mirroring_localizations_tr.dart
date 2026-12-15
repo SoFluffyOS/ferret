@@ -1777,7 +1777,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Dosyalar İndirilenler’e gider. Uygulama kurmak için kablo tak veya Kablosuz hata ayıklama’yı aç.';
+      'Dosyalar Ferret’in aldıklarını kaydettiği yere gider. Uygulama kurmak için kablo tak veya Kablosuz hata ayıklama’yı aç.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1863,7 +1863,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$device cihazındaki $app başka birinden geliyor. Bunu kurmak için önce oradan kaldır.';
+    return '$device cihazındaki $app başka birinden geliyor. Bunu kurmak için önce oradan kaldır. Kaldırmak verilerini siler, o yüzden önce yedekle.';
   }
 
   @override
@@ -1926,7 +1926,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file, $device cihazında İndirilenler’de. Buradan kurmak için kablo tak veya Kablosuz hata ayıklama’yı aç.';
+    return '$file, $device cihazında. Buradan kurmak için kablo tak veya Kablosuz hata ayıklama’yı aç.';
   }
 
   @override

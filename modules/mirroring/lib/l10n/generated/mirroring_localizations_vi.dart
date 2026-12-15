@@ -1772,7 +1772,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Tệp sẽ vào Downloads. Để cài ứng dụng, hãy cắm cáp hoặc bật Gỡ lỗi qua Wi-Fi.';
+      'Tệp sẽ vào nơi Ferret lưu những gì nhận được. Để cài ứng dụng, hãy cắm cáp hoặc bật Gỡ lỗi qua Wi-Fi.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1856,7 +1856,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app trên $device đến từ người khác. Hãy gỡ nó trên máy đó trước để cài bản này.';
+    return '$app trên $device đến từ người khác. Hãy gỡ nó trên máy đó trước để cài bản này. Gỡ sẽ xóa dữ liệu của ứng dụng, nên hãy sao lưu trước.';
   }
 
   @override
@@ -1919,7 +1919,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file nằm trong Downloads trên $device. Để cài từ đây, hãy cắm cáp hoặc bật Gỡ lỗi qua Wi-Fi.';
+    return '$file đã ở trên $device. Để cài từ đây, hãy cắm cáp hoặc bật Gỡ lỗi qua Wi-Fi.';
   }
 
   @override

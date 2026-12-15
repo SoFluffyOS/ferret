@@ -1739,7 +1739,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      '파일은 다운로드에 저장돼요. 앱을 설치하려면 케이블을 연결하거나 무선 디버깅을 켜세요.';
+      '파일은 Ferret이 받은 파일을 저장하는 곳으로 가요. 앱을 설치하려면 케이블을 연결하거나 무선 디버깅을 켜세요.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1823,7 +1823,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$device에 있는 $app 앱은 다른 곳에서 왔어요. 이 앱을 설치하려면 먼저 거기서 삭제하세요.';
+    return '$device에 있는 $app 앱은 다른 곳에서 왔어요. 이 앱을 설치하려면 먼저 거기서 삭제하세요. 삭제하면 앱 데이터도 지워지니 먼저 백업하세요.';
   }
 
   @override
@@ -1886,7 +1886,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file 파일이 $device의 다운로드에 있어요. 여기서 설치하려면 케이블을 연결하거나 무선 디버깅을 켜세요.';
+    return '$file 파일이 $device에 있어요. 여기서 설치하려면 케이블을 연결하거나 무선 디버깅을 켜세요.';
   }
 
   @override

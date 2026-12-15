@@ -1784,7 +1784,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.';
+      'Files go where Ferret saves what it receives. To install apps, plug in a cable or turn on Wireless debugging.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1870,7 +1870,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app on $device comes from someone else. Uninstall it there first to install this one.';
+    return '$app on $device comes from someone else. To install this one, uninstall it there first. That deletes its data, so back it up.';
   }
 
   @override
@@ -1933,7 +1933,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file is in Downloads on $device. To install it from here, plug in a cable or turn on Wireless debugging.';
+    return '$file is on $device. To install it from here, plug in a cable or turn on Wireless debugging.';
   }
 
   @override

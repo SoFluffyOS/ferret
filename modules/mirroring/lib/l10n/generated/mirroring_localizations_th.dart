@@ -1767,7 +1767,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'ไฟล์จะไปอยู่ในดาวน์โหลด หากต้องการติดตั้งแอป ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
+      'ไฟล์จะไปอยู่ที่ที่ Ferret เก็บไฟล์ที่ได้รับ หากต้องการติดตั้งแอป ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1851,7 +1851,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app ใน $device มาจากผู้อื่น ถอนการติดตั้งในเครื่องนั้นก่อนเพื่อติดตั้งตัวนี้';
+    return '$app ใน $device มาจากผู้อื่น ถอนการติดตั้งในเครื่องนั้นก่อนเพื่อติดตั้งตัวนี้ การถอนการติดตั้งจะลบข้อมูลของแอป จึงควรสำรองข้อมูลไว้ก่อน';
   }
 
   @override
@@ -1914,7 +1914,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file อยู่ในดาวน์โหลดบน $device หากต้องการติดตั้งจากที่นี่ ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
+    return '$file อยู่บน $device อยู่ในดาวน์โหลดบน $device หากต้องการติดตั้งจากที่นี่ ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
   }
 
   @override

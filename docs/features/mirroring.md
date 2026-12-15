@@ -115,8 +115,8 @@ It works over Wi-Fi too. You can't click a phone that is **View only**, but you 
 
 Testing a build, or moving a PDF to your phone? Drag it onto the phone's screen.
 
-- **Over a cable or Wireless debugging**: an `.apk` installs. Any other file goes to the phone's **Downloads**, and shows in Files and Gallery right away. Nothing to tap on the phone.
-- **Over Wi-Fi with Ferret**: everything goes with [Drop](drop.md), to **Downloads › Ferret**. An app lands there too, but it isn't installed: Android only lets a computer install apps over debugging. [Plug in a cable](mirroring-with-a-cable.md) and it is.
+- **Over a cable or Wireless debugging**: an `.apk` installs. Any other file goes to the phone's **Downloads**, and Ferret asks the phone to list it in Files and Gallery. Nothing to tap on the phone.
+- **Over Wi-Fi with Ferret**: everything goes with [Drop](drop.md), to **Downloads › Ferret** (on Android 9 and older, Drop's own folder). An app lands there too, but it isn't installed: Android only lets a computer install apps over debugging. [Plug in a cable](mirroring-with-a-cable.md) and it is.
 
 While you drag, the screen dims and says what a drop does. No mouse? **••• → Send file…**, or `⇧⌘O`.
 
@@ -127,7 +127,7 @@ A file with the same name is already in Downloads? It stays. The new one is `pho
 | The line says | What to do |
 |---|---|
 | Pixel has a newer Notes | **Try anyway** asks Android to put the older one on. It only says yes for test builds, and the app's data may not work with it |
-| Notes on Pixel comes from someone else | It's signed by someone else. Uninstall it on the phone first |
+| Notes on Pixel comes from someone else | It's signed by someone else. Uninstall it on the phone first, after backing up its data: uninstalling deletes it |
 | Not enough space on Pixel for Notes | Free some room on the phone |
 | Notes isn't made for Pixel | It's built for another kind of processor |
 | Notes needs a newer Android | The phone's Android is too old for it |

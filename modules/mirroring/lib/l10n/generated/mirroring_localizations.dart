@@ -2369,10 +2369,10 @@ abstract class MirroringLocalizations {
   /// **'Apps (.apk) install. Other files go to Downloads.'**
   String get dropHoverAdb;
 
-  /// Under dropHoverTitle, for an Android shown over Ferret's own connection.
+  /// Under dropHoverTitle, for an Android shown over Ferret's own connection. Files go where Drop saves them, which isn't Downloads before Android 10.
   ///
   /// In en, this message translates to:
-  /// **'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.'**
+  /// **'Files go where Ferret saves what it receives. To install apps, plug in a cable or turn on Wireless debugging.'**
   String get dropHoverFerret;
 
   /// A file going to a phone over its cable.
@@ -2462,7 +2462,7 @@ abstract class MirroringLocalizations {
   /// The app on the phone was signed by someone else.
   ///
   /// In en, this message translates to:
-  /// **'{app} on {device} comes from someone else. Uninstall it there first to install this one.'**
+  /// **'{app} on {device} comes from someone else. To install this one, uninstall it there first. That deletes its data, so back it up.'**
   String appFromSomeoneElse(String app, String device);
 
   /// The phone is full.
@@ -2537,10 +2537,10 @@ abstract class MirroringLocalizations {
   /// **'Couldn\'t send {count} files to {device}.'**
   String filesCouldNotSendCount(int count, String device);
 
-  /// An app went with Drop over Ferret's own connection, so it wasn't installed.
+  /// An app went with Drop over Ferret's own connection, so it wasn't installed. Drop saves to Downloads › Ferret from Android 10, to its own folder before, so this doesn't name a folder.
   ///
   /// In en, this message translates to:
-  /// **'{file} is in Downloads on {device}. To install it from here, plug in a cable or turn on Wireless debugging.'**
+  /// **'{file} is on {device}. To install it from here, plug in a cable or turn on Wireless debugging.'**
   String apkInDownloads(String file, String device);
 
   /// A file reached a device that isn't an Android, such as a computer.

@@ -2386,8 +2386,8 @@ void main() {
       expect(find.text('Drop to send to Pixel'), findsOneWidget);
       expect(
         find.text(
-          'Files go to Downloads. To install apps, plug in a cable or turn '
-          'on Wireless debugging.',
+          'Files go where Ferret saves what it receives. To install apps, '
+          'plug in a cable or turn on Wireless debugging.',
         ),
         findsOneWidget,
       );
@@ -2398,8 +2398,8 @@ void main() {
 
       expect(
         find.text(
-          'notes.apk is in Downloads on Pixel. To install it from here, plug '
-          'in a cable or turn on Wireless debugging.',
+          'notes.apk is on Pixel. To install it from here, plug in a cable '
+          'or turn on Wireless debugging.',
         ),
         findsOneWidget,
       );

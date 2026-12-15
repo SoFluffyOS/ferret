@@ -1734,7 +1734,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get dropHoverAdb => '应用（.apk）会被安装，其他文件会放进“下载”。';
 
   @override
-  String get dropHoverFerret => '文件会放进“下载”。要安装应用，请连接数据线或打开无线调试。';
+  String get dropHoverFerret => '文件会放到 Ferret 保存收到内容的位置。要安装应用，请连接数据线或打开无线调试。';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1818,7 +1818,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$device 上的 $app 来自其他开发者。请先在那里卸载它，再安装这个。';
+    return '$device 上的 $app 来自其他开发者。请先在那里卸载它，再安装这个。卸载会删除它的数据，请先备份。';
   }
 
   @override
@@ -1881,7 +1881,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file 在 $device 的“下载”中。要从这里安装，请连接数据线或打开无线调试。';
+    return '$file 已在 $device 上。要从这里安装，请连接数据线或打开无线调试。';
   }
 
   @override
@@ -3640,7 +3640,8 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String get dropHoverAdb => '應用程式（.apk）會被安裝，其他檔案會放進「下載」。';
 
   @override
-  String get dropHoverFerret => '檔案會放進「下載」。如要安裝應用程式，請接上傳輸線或開啟無線偵錯。';
+  String get dropHoverFerret =>
+      '檔案會放到 Ferret 儲存收到內容的位置。如要安裝應用程式，請接上傳輸線或開啟無線偵錯。';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -3724,7 +3725,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$device 上的 $app 來自其他開發者。請先在那裡解除安裝，再安裝這個。';
+    return '$device 上的 $app 來自其他開發者。請先在那裡解除安裝，再安裝這個。解除安裝會刪除它的資料，請先備份。';
   }
 
   @override
@@ -3787,7 +3788,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file 在 $device 的「下載」中。如要從這裡安裝，請接上傳輸線或開啟無線偵錯。';
+    return '$file 已在 $device 上。如要從這裡安裝，請接上傳輸線或開啟無線偵錯。';
   }
 
   @override

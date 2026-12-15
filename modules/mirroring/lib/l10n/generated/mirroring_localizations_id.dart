@@ -1779,7 +1779,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'File masuk ke Unduhan. Untuk menginstal aplikasi, colokkan kabel atau aktifkan Debug nirkabel.';
+      'File masuk ke tempat Ferret menyimpan yang diterimanya. Untuk menginstal aplikasi, colokkan kabel atau aktifkan Debug nirkabel.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1863,7 +1863,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app di $device berasal dari pihak lain. Copot dulu di sana untuk menginstal yang ini.';
+    return '$app di $device berasal dari pihak lain. Copot dulu di sana untuk menginstal yang ini. Itu menghapus datanya, jadi cadangkan dulu.';
   }
 
   @override
@@ -1926,7 +1926,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file ada di Unduhan di $device. Untuk menginstalnya dari sini, colokkan kabel atau aktifkan Debug nirkabel.';
+    return '$file ada di $device. Untuk menginstalnya dari sini, colokkan kabel atau aktifkan Debug nirkabel.';
   }
 
   @override

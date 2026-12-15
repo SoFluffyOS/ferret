@@ -1786,7 +1786,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Файли потраплять у папку «Завантаження». Щоб встановлювати застосунки, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
+      'Файли потраплять туди, куди Ferret зберігає отримане. Щоб встановлювати застосунки, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1876,7 +1876,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return 'Застосунок $app на $device від когось іншого. Щоб встановити цей, спершу видаліть його там.';
+    return 'Застосунок $app на $device від когось іншого. Щоб встановити цей, спершу видаліть його там. Це видалить його дані, тож спершу зробіть резервну копію.';
   }
 
   @override
@@ -1939,7 +1939,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file лежить у папці «Завантаження» на $device. Щоб встановити його звідси, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
+    return '$file на $device. Щоб встановити його звідси, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
   }
 
   @override

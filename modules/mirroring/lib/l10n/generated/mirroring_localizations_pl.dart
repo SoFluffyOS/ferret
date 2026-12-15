@@ -1768,7 +1768,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Pliki trafią do Pobranych. Aby instalować aplikacje, podłącz kabel lub włącz Debugowanie bezprzewodowe.';
+      'Pliki trafią tam, gdzie Ferret zapisuje odebrane pliki. Aby instalować aplikacje, podłącz kabel lub włącz Debugowanie bezprzewodowe.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1858,7 +1858,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app na $device pochodzi od kogoś innego. Najpierw odinstaluj ją tam, aby zainstalować tę.';
+    return '$app na $device pochodzi od kogoś innego. Najpierw odinstaluj ją tam, aby zainstalować tę. To usunie jej dane, więc najpierw zrób kopię zapasową.';
   }
 
   @override
@@ -1921,7 +1921,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file jest w Pobranych na $device. Aby zainstalować go stąd, podłącz kabel lub włącz Debugowanie bezprzewodowe.';
+    return '$file jest na $device. Aby zainstalować go stąd, podłącz kabel lub włącz Debugowanie bezprzewodowe.';
   }
 
   @override

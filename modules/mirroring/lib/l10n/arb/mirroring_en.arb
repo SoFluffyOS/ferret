@@ -1851,9 +1851,9 @@
   "@dropHoverAdb": {
     "description": "Under dropHoverTitle, for a phone shown over a cable or Wireless debugging."
   },
-  "dropHoverFerret": "Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.",
+  "dropHoverFerret": "Files go where Ferret saves what it receives. To install apps, plug in a cable or turn on Wireless debugging.",
   "@dropHoverFerret": {
-    "description": "Under dropHoverTitle, for an Android shown over Ferret's own connection."
+    "description": "Under dropHoverTitle, for an Android shown over Ferret's own connection. Files go where Drop saves them, which isn't Downloads before Android 10."
   },
   "filesCopying": "Copying {file} to {device}… {percent}%",
   "@filesCopying": {
@@ -2029,7 +2029,7 @@
       }
     }
   },
-  "appFromSomeoneElse": "{app} on {device} comes from someone else. Uninstall it there first to install this one.",
+  "appFromSomeoneElse": "{app} on {device} comes from someone else. To install this one, uninstall it there first. That deletes its data, so back it up.",
   "@appFromSomeoneElse": {
     "description": "The app on the phone was signed by someone else.",
     "placeholders": {
@@ -2165,9 +2165,9 @@
       }
     }
   },
-  "apkInDownloads": "{file} is in Downloads on {device}. To install it from here, plug in a cable or turn on Wireless debugging.",
+  "apkInDownloads": "{file} is on {device}. To install it from here, plug in a cable or turn on Wireless debugging.",
   "@apkInDownloads": {
-    "description": "An app went with Drop over Ferret's own connection, so it wasn't installed.",
+    "description": "An app went with Drop over Ferret's own connection, so it wasn't installed. Drop saves to Downloads › Ferret from Android 10, to its own folder before, so this doesn't name a folder.",
     "placeholders": {
       "file": {
         "type": "String"

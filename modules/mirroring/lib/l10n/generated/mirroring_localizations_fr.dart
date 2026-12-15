@@ -1787,7 +1787,7 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String get dropHoverFerret =>
-      'Les fichiers vont dans Téléchargements. Pour installer des apps, branchez un câble ou activez le Débogage Wi-Fi.';
+      'Les fichiers vont là où Ferret range ce qu’il reçoit. Pour installer des apps, branchez un câble ou activez le Débogage Wi-Fi.';
 
   @override
   String filesCopying(String file, String device, int percent) {
@@ -1873,7 +1873,7 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app sur $device vient de quelqu’un d’autre. Désinstallez-la d’abord là-bas pour installer celle-ci.';
+    return '$app sur $device vient de quelqu’un d’autre. Désinstallez-la d’abord là-bas pour installer celle-ci. Cela efface ses données : sauvegardez-les avant.';
   }
 
   @override
@@ -1937,7 +1937,7 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file est dans Téléchargements sur $device. Pour l’installer d’ici, branchez un câble ou activez le Débogage Wi-Fi.';
+    return '$file est sur $device. Pour l’installer d’ici, branchez un câble ou activez le Débogage Wi-Fi.';
   }
 
   @override
