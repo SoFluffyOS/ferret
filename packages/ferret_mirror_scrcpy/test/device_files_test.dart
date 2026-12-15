@@ -137,11 +137,14 @@ void main() {
       expect(
         adb.commands,
         contains(
-          "if (set -C; : > '/sdcard/Download/report (2).pdf') 2>/dev/null; "
-          "then if mv -f '/sdcard/Download/.ferret-1000.part' "
+          "if (set -C; printf %s 'ferret-claim-.ferret-1000.part-0' > "
+          "'/sdcard/Download/report (2).pdf') 2>/dev/null; then if mv -f "
+          "'/sdcard/Download/.ferret-1000.part' "
           "'/sdcard/Download/report (2).pdf'; then echo FERRET_MOVED; "
-          "else rm -f '/sdcard/Download/report (2).pdf'; echo FERRET_FAILED; "
-          'fi; else echo FERRET_TAKEN; fi 2>&1 || true',
+          'else if [ "\$(cat \'/sdcard/Download/report (2).pdf\' 2>/dev/null)" '
+          "= 'ferret-claim-.ferret-1000.part-0' ]; then rm -f "
+          "'/sdcard/Download/report (2).pdf'; fi; echo FERRET_FAILED; fi; "
+          'else echo FERRET_TAKEN; fi 2>&1 || true',
         ),
       );
       expect(
@@ -220,8 +223,8 @@ void main() {
       },
     );
 
-    test('an answer lost before the move fails, and takes the copy and its '
-        'empty claim back', () async {
+    test('an answer lost before the move fails, and takes the copy and '
+        'Ferret\'s claim back, never a file someone else put there', () async {
       adb.failOn = 'if (set -C';
       adb.answers['if [ -e'] = 'FERRET_PENDING';
       final path = await fileOf('report.pdf');
@@ -233,8 +236,8 @@ void main() {
       expect(
         adb.commands.firstWhere((command) => command.startsWith('if [ -e')),
         contains(
-          "if [ -f '/sdcard/Download/report.pdf' ] && "
-          "[ ! -s '/sdcard/Download/report.pdf' ]; then rm -f "
+          'if [ "\$(cat \'/sdcard/Download/report.pdf\' 2>/dev/null)" = '
+          "'ferret-claim-.ferret-1000.part-0' ]; then rm -f "
           "'/sdcard/Download/report.pdf'; fi",
         ),
       );

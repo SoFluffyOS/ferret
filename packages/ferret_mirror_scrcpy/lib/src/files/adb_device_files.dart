@@ -103,7 +103,12 @@ class AdbDeviceFiles implements DeviceFiles {
     final taken = await _namesInDownloads(adb);
     for (var attempt = 0; attempt < _publishAttempts; attempt++) {
       final name = DownloadName.free(wanted, taken);
-      final answer = await _claimAndMove(adb, partial, '$downloads/$name');
+      final answer = await _claimAndMove(
+        adb,
+        partial,
+        '$downloads/$name',
+        claim: 'ferret-claim-${p.basename(partial)}-$attempt',
+      );
       if (answer.contains(_moved)) {
         return name;
       }
@@ -121,30 +126,36 @@ class AdbDeviceFiles implements DeviceFiles {
   /// The claim and the move in one go. When the answer is lost on the
   /// way back, the device is asked where the copy is now, so a copy that
   /// arrived is never sent again under another name.
+  ///
+  /// The claim holds [claim], so only a file with exactly that in it is
+  /// ever taken back: never one someone else put there meanwhile.
   Future<String> _claimAndMove(
     AdbBridge adb,
     String partial,
-    String target,
-  ) async {
+    String target, {
+    required String claim,
+  }) async {
     final from = ShellQuote.quote(partial);
     final to = ShellQuote.quote(target);
+    final ours = '[ "\$(cat $to 2>/dev/null)" = ${ShellQuote.quote(claim)} ]';
     try {
       return await _run(
         adb,
-        'if (set -C; : > $to) 2>/dev/null; then '
+        'if (set -C; printf %s ${ShellQuote.quote(claim)} > $to) '
+        '2>/dev/null; then '
         'if mv -f $from $to; then echo $_moved; '
-        'else rm -f $to; echo $_failed; fi; '
+        'else if $ours; then rm -f $to; fi; echo $_failed; fi; '
         'else echo $_taken; fi',
       );
     } on AdbException catch (lost) {
       final String where;
       try {
-        // Still waiting to move: the empty claim goes, so no empty file
-        // is left under the name.
+        // Still waiting to move: Ferret's claim goes, so nothing is left
+        // under the name.
         where = await _run(
           adb,
           'if [ -e $from ]; then '
-          'if [ -f $to ] && [ ! -s $to ]; then rm -f $to; fi; '
+          'if $ours; then rm -f $to; fi; '
           'echo $_pending; '
           'elif [ -f $to ]; then echo $_moved; fi',
         );
