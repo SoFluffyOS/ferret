@@ -25,6 +25,8 @@ Don't want the notification? Swipe it away (Android 14+). Ferret keeps running a
 
 Download [Ferret-android.apk](https://github.com/SoFluffyOS/ferret/releases/latest/download/Ferret-android.apk) on your phone and open it. Android asks once whether your browser may install apps: tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. It comes from GitHub, not the Play Store, so Android asks.
 
+Google Play Protect warns or blocks instead? See [When Android stops the install](#-when-android-stops-the-install).
+
 Then open Ferret on the phone and on your computer, on the same Wi-Fi. Each shows the other under **Nearby**. Tap **Pair** and check that both screens show the same six digits. See [Pair your devices](pairing.md).
 
 That's it. Ferret now keeps running when you close the app.
@@ -32,6 +34,43 @@ That's it. Ferret now keeps running when you close the app.
 That's why the ••• menu and **Settings → Advanced** say **Close Ferret**, not Quit: it closes the screen, and your devices stay connected. Want it fully off? **Pause** it from the notification, or stop it in **Settings → Apps → Ferret → Force stop**.
 
 Going back works like in Android's own apps: swipe from the edge and the page shrinks to show the one behind it (Android 14 and later). Let go to go back, or swipe back the other way to stay.
+
+## 🚧 When Android stops the install
+
+Google Play Protect checks every app you install from outside the Play Store. Ferret isn't on the Play Store, and it asks for things scammers ask for too: your messages and calls, your notifications, and accessibility (to control the phone from your computer). So Play Protect may stop and ask before it installs Ferret.
+
+What you see depends on your phone:
+
+- **App scan recommended**: Play Protect hasn't seen this app before. Tap **Scan app**. Once it's done, you can install.
+- A warning with **More details**: tap **More details**, then **Install anyway**. Your phone may ask for your fingerprint or PIN first.
+- **App blocked to protect your device**, with no way past it: some countries block apps from the web that ask for these permissions. Install it from a computer instead, see below.
+
+Ferret is open source, built on GitHub from the code you can read, and talks only to your own devices. See [Privacy](../privacy.md).
+
+Still stuck? Turn off Play Protect for the install, then turn it back on:
+
+1. Open the **Play Store**, tap your picture, then **Play Protect**.
+2. Tap ⚙️, turn off **Scan apps with Play Protect**.
+3. Install Ferret.
+4. Turn **Scan apps with Play Protect** back on.
+
+### 💻 Install from a computer
+
+You need **adb**, Android's tool for talking to phones. It comes with Android Studio, or get Google's [platform tools](https://developer.android.com/tools/releases/platform-tools).
+
+1. On the phone, turn on **USB debugging**. See [Turn on debugging on the phone](../features/mirroring-with-a-cable.md#-turn-on-debugging-on-the-phone).
+2. Plug it in and tap **Allow** on the phone.
+3. Download [Ferret-android.apk](https://github.com/SoFluffyOS/ferret/releases/latest/download/Ferret-android.apk) on the computer and run:
+
+   ```bash
+   adb install Ferret-android.apk
+   ```
+
+That's it. Updates from Ferret itself install over it as usual.
+
+### ❓ "Developer not verified"
+
+Ferret's developer is verified with Google, so the APK from [Ferret's releases](https://github.com/SoFluffyOS/ferret/releases/latest) never shows this. Seeing it? That copy came from somewhere else. Delete it and download Ferret again from GitHub.
 
 ## 🔔 The notification
 
