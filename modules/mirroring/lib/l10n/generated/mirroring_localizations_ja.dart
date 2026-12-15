@@ -1736,65 +1736,64 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String dropHoverTitle(String device) {
-    return 'Drop to send to $device';
+    return 'ドロップして$deviceに送信';
   }
 
   @override
-  String get dropHoverAdb =>
-      'Apps (.apk) install. Other files go to Downloads.';
+  String get dropHoverAdb => 'アプリ (.apk) はインストールされます。ほかのファイルはダウンロードに保存されます。';
 
   @override
   String get dropHoverFerret =>
-      'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.';
+      'ファイルはダウンロードに保存されます。アプリをインストールするには、ケーブルでつなぐか、ワイヤレス デバッグをオンにしてください。';
 
   @override
   String filesCopying(String file, String device, int percent) {
-    return 'Copying $file to $device… $percent%';
+    return '$fileを$deviceにコピーしています… $percent%';
   }
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Copying $count files to $device… $percent%';
+    return '$count個のファイルを$deviceにコピーしています… $percent%';
   }
 
   @override
   String filesSending(String file, String device, int percent) {
-    return 'Sending $file to $device… $percent%';
+    return '$fileを$deviceに送信しています… $percent%';
   }
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Sending $count files to $device… $percent%';
+    return '$count個のファイルを$deviceに送信しています… $percent%';
   }
 
   @override
   String appCopying(String app, String device, int percent) {
-    return 'Copying $app to $device… $percent%';
+    return '$appを$deviceにコピーしています… $percent%';
   }
 
   @override
   String appInstalling(String app) {
-    return 'Installing $app…';
+    return '$appをインストールしています…';
   }
 
   @override
   String appInstallingOf(String app, int index, int total) {
-    return 'Installing $app, $index of $total…';
+    return '$appをインストールしています ($index/$total)…';
   }
 
   @override
   String appInstallingCheck(String app, String device) {
-    return 'Installing $app… Check $device, it may be asking you.';
+    return '$appをインストールしています… $deviceで確認を求められていないか見てください。';
   }
 
   @override
   String appInstalled(String app) {
-    return '$app installed.';
+    return '$appをインストールしました。';
   }
 
   @override
   String appUpdated(String app) {
-    return '$app updated.';
+    return '$appを更新しました。';
   }
 
   @override
@@ -1802,8 +1801,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count apps installed.',
-      one: '1 app installed.',
+      other: '$count個のアプリをインストールしました。',
     );
     return '$_temp0';
   }
@@ -1813,112 +1811,111 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       installed,
       locale: localeName,
-      other: '$installed apps installed',
-      one: '1 app installed',
+      other: '$installed個のアプリをインストールしました',
     );
-    return '$_temp0, $failed didn\'t.';
+    return '$_temp0。$failed個はできませんでした。';
   }
 
   @override
   String appNewerThere(String device, String app) {
-    return '$device has a newer $app. Its data may not work with this older one.';
+    return '$deviceには新しいバージョンの$appがあります。そのデータはこの古いバージョンでは使えないかもしれません。';
   }
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Couldn\'t put the older $app on $device.';
+    return '古いバージョンの$appを$deviceに入れられませんでした。';
   }
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app on $device comes from someone else. Uninstall it there first to install this one.';
+    return '$deviceの$appは別の提供元のものです。これをインストールするには、先にそちらでアンインストールしてください。';
   }
 
   @override
   String appNoSpace(String device, String app) {
-    return 'Not enough space on $device for $app.';
+    return '$deviceの空き容量が足りないため、$appを入れられません。';
   }
 
   @override
   String appWrongProcessor(String app, String device) {
-    return '$app isn\'t made for $device.';
+    return '$appは$device向けではありません。';
   }
 
   @override
   String appNeedsNewerAndroid(String app) {
-    return '$app needs a newer Android.';
+    return '$appには新しい Android が必要です。';
   }
 
   @override
   String appInstallsBlocked(String device) {
-    return '$device blocks installs from a computer.';
+    return '$deviceはパソコンからのインストールをブロックしています。';
   }
 
   @override
   String appCouldNotInstall(String app) {
-    return 'Couldn\'t install $app.';
+    return '$appをインストールできませんでした。';
   }
 
   @override
   String appFailureCode(String code) {
-    return 'Android said: $code';
+    return 'Android の応答: $code';
   }
 
   @override
   String filesInDownloads(String file, String device) {
-    return '$file is in Downloads on $device.';
+    return '$fileは$deviceのダウンロードにあります。';
   }
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count files are in Downloads on $device.';
+    return '$count個のファイルが$deviceのダウンロードにあります。';
   }
 
   @override
   String bundleInDownloads(String extension, String device) {
-    return 'Ferret can\'t install .$extension files yet. It\'s in Downloads on $device.';
+    return 'Ferret はまだ .$extension ファイルをインストールできません。ファイルは$deviceのダウンロードにあります。';
   }
 
   @override
-  String get foldersNotYet => 'Folders can\'t be sent yet.';
+  String get foldersNotYet => 'フォルダはまだ送信できません。';
 
   @override
   String filesCouldNotSend(String file, String device) {
-    return 'Couldn\'t send $file to $device.';
+    return '$fileを$deviceに送信できませんでした。';
   }
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Couldn\'t send $count files to $device.';
+    return '$count個のファイルを$deviceに送信できませんでした。';
   }
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file is in Downloads on $device. To install it from here, plug in a cable or turn on Wireless debugging.';
+    return '$fileは$deviceのダウンロードにあります。ここからインストールするには、ケーブルでつなぐか、ワイヤレス デバッグをオンにしてください。';
   }
 
   @override
   String filesSent(String file, String device) {
-    return 'Sent $file to $device.';
+    return '$fileを$deviceに送信しました。';
   }
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Sent $count files to $device.';
+    return '$count個のファイルを$deviceに送信しました。';
   }
 
   @override
-  String get installAnyway => 'Install anyway';
+  String get installAnyway => 'このままインストール';
 
   @override
-  String get openApp => 'Open';
+  String get openApp => '開く';
 
   @override
-  String get showDetails => 'Details';
+  String get showDetails => '詳細';
 
   @override
-  String get showFailed => 'Show';
+  String get showFailed => '表示';
 
   @override
-  String get sendFile => 'Send file…';
+  String get sendFile => 'ファイルを送信…';
 }

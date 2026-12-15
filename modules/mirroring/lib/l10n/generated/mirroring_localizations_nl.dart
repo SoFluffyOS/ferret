@@ -1773,65 +1773,65 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String dropHoverTitle(String device) {
-    return 'Drop to send to $device';
+    return 'Loslaten om naar $device te sturen';
   }
 
   @override
   String get dropHoverAdb =>
-      'Apps (.apk) install. Other files go to Downloads.';
+      'Apps (.apk) worden geïnstalleerd. Andere bestanden gaan naar Downloads.';
 
   @override
   String get dropHoverFerret =>
-      'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.';
+      'Bestanden gaan naar Downloads. Om apps te installeren, sluit je een kabel aan of zet je Draadloze foutopsporing aan.';
 
   @override
   String filesCopying(String file, String device, int percent) {
-    return 'Copying $file to $device… $percent%';
+    return '$file kopiëren naar $device… $percent%';
   }
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Copying $count files to $device… $percent%';
+    return '$count bestanden kopiëren naar $device… $percent%';
   }
 
   @override
   String filesSending(String file, String device, int percent) {
-    return 'Sending $file to $device… $percent%';
+    return '$file sturen naar $device… $percent%';
   }
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Sending $count files to $device… $percent%';
+    return '$count bestanden sturen naar $device… $percent%';
   }
 
   @override
   String appCopying(String app, String device, int percent) {
-    return 'Copying $app to $device… $percent%';
+    return '$app kopiëren naar $device… $percent%';
   }
 
   @override
   String appInstalling(String app) {
-    return 'Installing $app…';
+    return '$app installeren…';
   }
 
   @override
   String appInstallingOf(String app, int index, int total) {
-    return 'Installing $app, $index of $total…';
+    return '$app installeren, $index van $total…';
   }
 
   @override
   String appInstallingCheck(String app, String device) {
-    return 'Installing $app… Check $device, it may be asking you.';
+    return '$app installeren… Kijk op $device, misschien wordt je iets gevraagd.';
   }
 
   @override
   String appInstalled(String app) {
-    return '$app installed.';
+    return '$app geïnstalleerd.';
   }
 
   @override
   String appUpdated(String app) {
-    return '$app updated.';
+    return '$app bijgewerkt.';
   }
 
   @override
@@ -1839,8 +1839,8 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count apps installed.',
-      one: '1 app installed.',
+      other: '$count apps geïnstalleerd.',
+      one: '1 app geïnstalleerd.',
     );
     return '$_temp0';
   }
@@ -1850,112 +1850,112 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       installed,
       locale: localeName,
-      other: '$installed apps installed',
-      one: '1 app installed',
+      other: '$installed apps geïnstalleerd',
+      one: '1 app geïnstalleerd',
     );
-    return '$_temp0, $failed didn\'t.';
+    return '$_temp0, $failed niet.';
   }
 
   @override
   String appNewerThere(String device, String app) {
-    return '$device has a newer $app. Its data may not work with this older one.';
+    return '$device heeft een nieuwere $app. De gegevens werken misschien niet met deze oudere versie.';
   }
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Couldn\'t put the older $app on $device.';
+    return 'Kan de oudere $app niet op $device zetten.';
   }
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app on $device comes from someone else. Uninstall it there first to install this one.';
+    return '$app op $device komt van iemand anders. Verwijder hem daar eerst om deze te installeren.';
   }
 
   @override
   String appNoSpace(String device, String app) {
-    return 'Not enough space on $device for $app.';
+    return 'Niet genoeg ruimte op $device voor $app.';
   }
 
   @override
   String appWrongProcessor(String app, String device) {
-    return '$app isn\'t made for $device.';
+    return '$app is niet gemaakt voor $device.';
   }
 
   @override
   String appNeedsNewerAndroid(String app) {
-    return '$app needs a newer Android.';
+    return '$app heeft een nieuwere Android nodig.';
   }
 
   @override
   String appInstallsBlocked(String device) {
-    return '$device blocks installs from a computer.';
+    return '$device blokkeert installaties vanaf een computer.';
   }
 
   @override
   String appCouldNotInstall(String app) {
-    return 'Couldn\'t install $app.';
+    return 'Kan $app niet installeren.';
   }
 
   @override
   String appFailureCode(String code) {
-    return 'Android said: $code';
+    return 'Android zei: $code';
   }
 
   @override
   String filesInDownloads(String file, String device) {
-    return '$file is in Downloads on $device.';
+    return '$file staat in Downloads op $device.';
   }
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count files are in Downloads on $device.';
+    return '$count bestanden staan in Downloads op $device.';
   }
 
   @override
   String bundleInDownloads(String extension, String device) {
-    return 'Ferret can\'t install .$extension files yet. It\'s in Downloads on $device.';
+    return 'Ferret kan .$extension-bestanden nog niet installeren. Het staat in Downloads op $device.';
   }
 
   @override
-  String get foldersNotYet => 'Folders can\'t be sent yet.';
+  String get foldersNotYet => 'Mappen kunnen nog niet worden verstuurd.';
 
   @override
   String filesCouldNotSend(String file, String device) {
-    return 'Couldn\'t send $file to $device.';
+    return 'Kan $file niet naar $device sturen.';
   }
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Couldn\'t send $count files to $device.';
+    return 'Kan $count bestanden niet naar $device sturen.';
   }
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file is in Downloads on $device. To install it from here, plug in a cable or turn on Wireless debugging.';
+    return '$file staat in Downloads op $device. Om het vanaf hier te installeren, sluit je een kabel aan of zet je Draadloze foutopsporing aan.';
   }
 
   @override
   String filesSent(String file, String device) {
-    return 'Sent $file to $device.';
+    return '$file naar $device gestuurd.';
   }
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Sent $count files to $device.';
+    return '$count bestanden naar $device gestuurd.';
   }
 
   @override
-  String get installAnyway => 'Install anyway';
+  String get installAnyway => 'Toch installeren';
 
   @override
-  String get openApp => 'Open';
+  String get openApp => 'Openen';
 
   @override
   String get showDetails => 'Details';
 
   @override
-  String get showFailed => 'Show';
+  String get showFailed => 'Tonen';
 
   @override
-  String get sendFile => 'Send file…';
+  String get sendFile => 'Bestand sturen…';
 }

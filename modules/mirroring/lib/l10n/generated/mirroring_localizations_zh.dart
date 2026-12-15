@@ -1727,65 +1727,63 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String dropHoverTitle(String device) {
-    return 'Drop to send to $device';
+    return '松开即可发送到 $device';
   }
 
   @override
-  String get dropHoverAdb =>
-      'Apps (.apk) install. Other files go to Downloads.';
+  String get dropHoverAdb => '应用（.apk）会被安装，其他文件会放进“下载”。';
 
   @override
-  String get dropHoverFerret =>
-      'Files go to Downloads. To install apps, plug in a cable or turn on Wireless debugging.';
+  String get dropHoverFerret => '文件会放进“下载”。要安装应用，请连接数据线或打开无线调试。';
 
   @override
   String filesCopying(String file, String device, int percent) {
-    return 'Copying $file to $device… $percent%';
+    return '正在将 $file 复制到 $device… $percent%';
   }
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Copying $count files to $device… $percent%';
+    return '正在将 $count 个文件复制到 $device… $percent%';
   }
 
   @override
   String filesSending(String file, String device, int percent) {
-    return 'Sending $file to $device… $percent%';
+    return '正在将 $file 发送到 $device… $percent%';
   }
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Sending $count files to $device… $percent%';
+    return '正在将 $count 个文件发送到 $device… $percent%';
   }
 
   @override
   String appCopying(String app, String device, int percent) {
-    return 'Copying $app to $device… $percent%';
+    return '正在将 $app 复制到 $device… $percent%';
   }
 
   @override
   String appInstalling(String app) {
-    return 'Installing $app…';
+    return '正在安装 $app…';
   }
 
   @override
   String appInstallingOf(String app, int index, int total) {
-    return 'Installing $app, $index of $total…';
+    return '正在安装 $app（$index/$total）…';
   }
 
   @override
   String appInstallingCheck(String app, String device) {
-    return 'Installing $app… Check $device, it may be asking you.';
+    return '正在安装 $app… 请看看 $device，它可能在询问你。';
   }
 
   @override
   String appInstalled(String app) {
-    return '$app installed.';
+    return '已安装 $app。';
   }
 
   @override
   String appUpdated(String app) {
-    return '$app updated.';
+    return '已更新 $app。';
   }
 
   @override
@@ -1793,8 +1791,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count apps installed.',
-      one: '1 app installed.',
+      other: '已安装 $count 个应用。',
     );
     return '$_temp0';
   }
@@ -1804,114 +1801,113 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       installed,
       locale: localeName,
-      other: '$installed apps installed',
-      one: '1 app installed',
+      other: '已安装 $installed 个应用',
     );
-    return '$_temp0, $failed didn\'t.';
+    return '$_temp0，$failed 个未安装。';
   }
 
   @override
   String appNewerThere(String device, String app) {
-    return '$device has a newer $app. Its data may not work with this older one.';
+    return '$device 上已有较新版本的 $app。它的数据可能无法用于这个旧版本。';
   }
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Couldn\'t put the older $app on $device.';
+    return '无法将旧版 $app 装到 $device 上。';
   }
 
   @override
   String appFromSomeoneElse(String app, String device) {
-    return '$app on $device comes from someone else. Uninstall it there first to install this one.';
+    return '$device 上的 $app 来自其他开发者。请先在那里卸载它，再安装这个。';
   }
 
   @override
   String appNoSpace(String device, String app) {
-    return 'Not enough space on $device for $app.';
+    return '$device 空间不足，无法安装 $app。';
   }
 
   @override
   String appWrongProcessor(String app, String device) {
-    return '$app isn\'t made for $device.';
+    return '$app 不适用于 $device。';
   }
 
   @override
   String appNeedsNewerAndroid(String app) {
-    return '$app needs a newer Android.';
+    return '$app 需要更新版本的 Android。';
   }
 
   @override
   String appInstallsBlocked(String device) {
-    return '$device blocks installs from a computer.';
+    return '$device 阻止了来自电脑的安装。';
   }
 
   @override
   String appCouldNotInstall(String app) {
-    return 'Couldn\'t install $app.';
+    return '无法安装 $app。';
   }
 
   @override
   String appFailureCode(String code) {
-    return 'Android said: $code';
+    return 'Android 返回：$code';
   }
 
   @override
   String filesInDownloads(String file, String device) {
-    return '$file is in Downloads on $device.';
+    return '$file 在 $device 的“下载”中。';
   }
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count files are in Downloads on $device.';
+    return '$count 个文件在 $device 的“下载”中。';
   }
 
   @override
   String bundleInDownloads(String extension, String device) {
-    return 'Ferret can\'t install .$extension files yet. It\'s in Downloads on $device.';
+    return 'Ferret 暂时无法安装 .$extension 文件。它在 $device 的“下载”中。';
   }
 
   @override
-  String get foldersNotYet => 'Folders can\'t be sent yet.';
+  String get foldersNotYet => '暂时无法发送文件夹。';
 
   @override
   String filesCouldNotSend(String file, String device) {
-    return 'Couldn\'t send $file to $device.';
+    return '无法将 $file 发送到 $device。';
   }
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Couldn\'t send $count files to $device.';
+    return '无法将 $count 个文件发送到 $device。';
   }
 
   @override
   String apkInDownloads(String file, String device) {
-    return '$file is in Downloads on $device. To install it from here, plug in a cable or turn on Wireless debugging.';
+    return '$file 在 $device 的“下载”中。要从这里安装，请连接数据线或打开无线调试。';
   }
 
   @override
   String filesSent(String file, String device) {
-    return 'Sent $file to $device.';
+    return '已将 $file 发送到 $device。';
   }
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Sent $count files to $device.';
+    return '已将 $count 个文件发送到 $device。';
   }
 
   @override
-  String get installAnyway => 'Install anyway';
+  String get installAnyway => '仍然安装';
 
   @override
-  String get openApp => 'Open';
+  String get openApp => '打开';
 
   @override
-  String get showDetails => 'Details';
+  String get showDetails => '详情';
 
   @override
-  String get showFailed => 'Show';
+  String get showFailed => '查看';
 
   @override
-  String get sendFile => 'Send file…';
+  String get sendFile => '发送文件…';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3634,4 +3630,188 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get displayingBody => '輕觸即可再次查看。在背景執行 10 分鐘後，會自動停止。';
+
+  @override
+  String dropHoverTitle(String device) {
+    return '放開即可傳送到 $device';
+  }
+
+  @override
+  String get dropHoverAdb => '應用程式（.apk）會被安裝，其他檔案會放進「下載」。';
+
+  @override
+  String get dropHoverFerret => '檔案會放進「下載」。如要安裝應用程式，請接上傳輸線或開啟無線偵錯。';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return '正在將 $file 複製到 $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    return '正在將 $count 個檔案複製到 $device… $percent%';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return '正在將 $file 傳送到 $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    return '正在將 $count 個檔案傳送到 $device… $percent%';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return '正在將 $app 複製到 $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return '正在安裝 $app…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return '正在安裝 $app（$index/$total）…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return '正在安裝 $app… 請看看 $device，它可能正在詢問你。';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return '已安裝 $app。';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return '已更新 $app。';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已安裝 $count 個應用程式。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: '已安裝 $installed 個應用程式',
+    );
+    return '$_temp0，$failed 個未安裝。';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$device 上已有較新版本的 $app。它的資料可能無法用於這個舊版本。';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '無法將舊版 $app 裝到 $device 上。';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$device 上的 $app 來自其他開發者。請先在那裡解除安裝，再安裝這個。';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return '$device 空間不足，無法安裝 $app。';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app 不適用於 $device。';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$app 需要較新版本的 Android。';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device 封鎖了來自電腦的安裝。';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return '無法安裝 $app。';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Android 回報：$code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file 在 $device 的「下載」中。';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    return '$count 個檔案在 $device 的「下載」中。';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret 暫時無法安裝 .$extension 檔案。它在 $device 的「下載」中。';
+  }
+
+  @override
+  String get foldersNotYet => '暫時無法傳送資料夾。';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return '無法將 $file 傳送到 $device。';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    return '無法將 $count 個檔案傳送到 $device。';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file 在 $device 的「下載」中。如要從這裡安裝，請接上傳輸線或開啟無線偵錯。';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return '已將 $file 傳送到 $device。';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    return '已將 $count 個檔案傳送到 $device。';
+  }
+
+  @override
+  String get installAnyway => '仍要安裝';
+
+  @override
+  String get openApp => '開啟';
+
+  @override
+  String get showDetails => '詳細資料';
+
+  @override
+  String get showFailed => '顯示';
+
+  @override
+  String get sendFile => '傳送檔案…';
 }
