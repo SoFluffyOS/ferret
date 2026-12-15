@@ -80,4 +80,27 @@ void main() {
       _ => false,
     },
   );
+
+  test('the route that shows the emulator puts files on it too', () async {
+    final route = ScrcpyRoute(findAdb: () async => adb);
+    addTearDown(route.dispose);
+    final targets = await route.targets.firstWhere(
+      (targets) => targets.any((target) => target.id == serial),
+    );
+    final shown = targets.firstWhere((target) => target.id == serial);
+    final routeFiles = route.filesFor(shown);
+    if (routeFiles == null) {
+      fail('The route should put files on what it shows');
+    }
+
+    final file = File(p.join(directory.path, 'from the route.txt'));
+    await file.writeAsString('hi');
+    final name = await routeFiles.copyToDownloads(file.path);
+    addTearDown(() => adb.shell(serial, ["rm -f '/sdcard/Download/$name'"]));
+
+    expect(
+      await adb.shell(serial, ['ls -1 /sdcard/Download/ | cat']),
+      contains(name),
+    );
+  });
 }
