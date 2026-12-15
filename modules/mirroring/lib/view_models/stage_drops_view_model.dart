@@ -20,6 +20,10 @@ typedef SendWithDrop = Future<Stream<FilesSendProgress>?> Function(
 /// over adb, apps install and other files go to its Downloads, one after
 /// another in the order they came; over Ferret's own connection they all
 /// go with Drop. What happens shows in one line over the picture.
+///
+/// Everything belongs to the stage it was dropped on, from the moment it
+/// is dropped or picked: it goes to that stage's device, its lines show
+/// only there, and closing that stage lets go of what still waits.
 class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   StageDropsViewModel({
     required DropWay Function() way,
@@ -29,6 +33,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     Future<List<String>> Function()? pickFiles,
     bool Function(String path)? isFolder,
     Future<int> Function(String path)? sizeOf,
+    Future<String> Function(String path)? stampOf,
     this.noticeTime = const Duration(seconds: 10),
     this.slowAfter = const Duration(seconds: 5),
   }) : _way = way,
@@ -37,7 +42,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
        _stageId = stageId,
        _pickFiles = pickFiles ?? _openFiles,
        _isFolder = isFolder ?? FileSystemEntity.isDirectorySync,
-       _sizeOf = sizeOf ?? _fileSize;
+       _sizeOf = sizeOf ?? _fileSize,
+       _stampOf = stampOf ?? _fileStamp;
 
   /// How long a line that is done stays.
   final Duration noticeTime;
@@ -53,38 +59,47 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   final Future<List<String>> Function() _pickFiles;
   final bool Function(String path) _isFolder;
   final Future<int> Function(String path) _sizeOf;
+  final Future<String> Function(String path) _stampOf;
 
   /// Sends with Drop over Ferret's own connection. The app sets it once
   /// it runs; without it, only adb takes drops.
   SendWithDrop? sendWithDrop;
 
-  final Queue<DropJob> _queue = Queue();
-  DropJob? _current;
+  final Queue<(DropJob, _Row)> _queue = Queue();
+  (DropJob, _Row)? _current;
+  _Row? _row;
   bool _running = false;
-
-  /// Which send with Drop is the latest: an answer for an older one, or
-  /// one that comes after this is gone, is let go.
-  int _sendRun = 0;
   bool _cancelling = false;
   bool _hovering = false;
   bool _disposed = false;
 
-  /// The apps of the row going now: how many, which one is going, and how
-  /// they went.
-  int _appsInRow = 0;
-  int _appIndex = 0;
-  int _installedInRow = 0;
-  final List<AppFailed> _failedInRow = [];
+  /// Each stage's generation: closing a stage starts a new one, so what was
+  /// dropped on it before, still on its way in, is let go.
+  final Map<String, int> _generations = {};
 
-  /// The failures of the last row, and those still to show after Show.
+  /// Drops come in one at a time, in the order they were made, however
+  /// long reading their apps takes.
+  Future<bool>? _admitting;
+
+  /// Which send with Drop is the latest: an answer for an older one, or
+  /// one that comes after this is gone, is let go.
+  int _sendRun = 0;
+  StreamSubscription<FilesSendProgress>? _sending;
+
+  /// The apps that didn't install and are still to deal with, and those
+  /// still to show after Show.
   List<AppFailed> _lastFailures = const [];
   final Queue<AppFailed> _reviewing = Queue();
 
   FilesNotice? _notice;
+  String? _noticeStage;
+
+  /// Lines that are done, waiting behind one about a failure, so neither
+  /// hides the other.
+  final Queue<(FilesNotice, String)> _waiting = Queue();
   int? _shownPercent;
   Timer? _noticeTimer;
   Timer? _slowTimer;
-  StreamSubscription<FilesSendProgress>? _sending;
 
   DropWay get way => _way();
 
@@ -93,6 +108,13 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
   /// The line about what was dropped, or null.
   FilesNotice? get notice => _notice;
+
+  /// The line for the stage [stageId], or null when the line there is is
+  /// another stage's.
+  FilesNotice? noticeFor(String stageId) => switch (_noticeStage == stageId) {
+    true => _notice,
+    false => null,
+  };
 
   /// Something is being copied or installed right now.
   bool get isBusy => _running;
@@ -111,34 +133,40 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   Future<bool> takeFiles(List<String> paths) async {
     _hovering = false;
     _notify();
-    if (paths.isEmpty) {
+    final ticket = _ticket();
+    if (paths.isEmpty || ticket == null) {
       return false;
     }
 
-    final way = this.way;
-    return switch (way) {
-      .adb => await _enqueue(paths),
-      .ferretAndroid || .ferret => _sendWithDrop(
-        paths,
-        android: way == .ferretAndroid,
-      ),
-      .none => false,
-    };
+    return _take(paths, ticket);
   }
 
   /// Text has nowhere to go on a screen.
   @override
   Future<bool> takeText(String text, {required bool isLink}) async => false;
 
-  /// Asks for files, then sends them as if they were dropped: the way
-  /// without a mouse.
+  /// Asks for files, then sends them as if they were dropped on the stage
+  /// that asked: when another stage took its place meanwhile, they go
+  /// nowhere.
   Future<void> pickAndSend() async {
-    if (!way.takesDrops) {
+    final ticket = _ticket();
+    if (!way.takesDrops || ticket == null) {
       return;
     }
 
-    final paths = await _pickFiles();
-    await takeFiles(paths);
+    final List<String> paths;
+    try {
+      paths = await _pickFiles();
+    } on Object catch (error) {
+      printWarning('Picking files to send failed', error.runtimeType);
+      return;
+    }
+
+    if (paths.isEmpty || !_holds(ticket)) {
+      return;
+    }
+
+    await _take(paths, ticket);
   }
 
   /// Stops the copy going now. An install that already started goes on.
@@ -147,7 +175,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   }
 
   /// Installs [failed] again on the device it failed on, asking Android to
-  /// let the older version replace the newer one.
+  /// let the older version replace the newer one. Only the same files, as
+  /// they were then, go: a build that changed since needs its own yes.
   void installAnyway(AppFailed failed) {
     final files = failed.files;
     final stageId = failed.stageId;
@@ -155,27 +184,34 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    _failedInRow.remove(failed);
     _lastFailures = [
       for (final other in _lastFailures)
         if (!identical(other, failed)) other,
     ];
     _reviewing.remove(failed);
-    _appsInRow++;
-    _queue.addFirst(
+    // Its own line makes way for how the try again goes.
+    if (identical(_notice, failed)) {
+      _clear();
+    }
+
+    final row = _rowFor(stageId)..retry = true;
+    row.apps++;
+    _queue.addFirst((
       InstallJob(
         failed.apks,
         files: files,
         stageId: stageId,
         allowDowngrade: true,
+        expected: failed.fingerprint,
       ),
-    );
+      row,
+    ));
     unawaited(_runQueue());
   }
 
-  /// Opens the app just installed, on the device it went to.
+  /// Opens the app just installed, on the device it went to. The line
+  /// stays until it opened, so Open can be pressed again.
   Future<void> openApp(AppInstalled installed) async {
-    dismiss();
     final packageName = installed.packageName;
     final files = installed.files;
     if (packageName == null || files == null) {
@@ -186,49 +222,60 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       await files.open(packageName);
     } on Object catch (error) {
       printWarning('Opening an installed app failed', error.runtimeType);
+      return;
+    }
+
+    if (identical(_notice, installed)) {
+      dismiss();
     }
   }
 
-  /// The stage [stageId] closed: what was dropped on it and still waits
-  /// is let go, the copy going to it stops, and its line goes.
+  /// What the device said about [failed], in its own words.
+  void showDetails(AppFailed failed) {
+    _show(
+      FailureDetails(app: failed.app, code: failed.code ?? '—'),
+      stageId: failed.stageId ?? _noticeStage,
+    );
+  }
+
+  /// Goes through the apps that didn't install, one at a time: closing
+  /// one shows the next.
+  void showFailures() {
+    _reviewing
+      ..clear()
+      ..addAll(_lastFailures);
+    _showNext();
+  }
+
+  /// Closes the line. While going through failures, or with lines waiting
+  /// behind it, the next one shows.
+  void dismiss() => _showNext();
+
+  /// The stage [stageId] closed: what was dropped on it and still waits,
+  /// or is still on its way in, is let go, the copy going to it stops, and
+  /// its lines go. Another stage's lines stay.
   void leave(String stageId) {
-    _queue.removeWhere((job) => job.stageId == stageId);
-    if (_current?.stageId == stageId) {
+    _generations[stageId] = (_generations[stageId] ?? 0) + 1;
+    _queue.removeWhere((queued) => queued.$1.stageId == stageId);
+    if (_current case (final job, final row) when job.stageId == stageId) {
       _cancelling = true;
-      _appsInRow = 0;
-      _installedInRow = 0;
-      _failedInRow.clear();
+      row.left = true;
+    }
+
+    if (_row?.stageId == stageId) {
+      _row?.left = true;
+      _row = null;
     }
 
     _sendRun++;
     unawaited(_sending?.cancel());
     _sending = null;
     _hovering = false;
-    _clear();
-  }
-
-  /// What the device said about [failed], in its own words.
-  void showDetails(AppFailed failed) {
-    _show(FailureDetails(app: failed.app, code: failed.code ?? '—'));
-  }
-
-  /// Goes through the apps of the last row that didn't install, one at a
-  /// time: closing one shows the next.
-  void showFailures() {
-    _reviewing
-      ..clear()
-      ..addAll(_lastFailures);
-    _showNextFailure();
-  }
-
-  /// Closes the line. While going through failures, the next one shows.
-  void dismiss() {
-    if (_reviewing.isNotEmpty) {
-      _showNextFailure();
-      return;
+    _waiting.removeWhere((waiting) => waiting.$2 == stageId);
+    if (_noticeStage == stageId) {
+      _reviewing.clear();
+      _clear();
     }
-
-    _clear();
   }
 
   @override
@@ -243,22 +290,75 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     super.dispose();
   }
 
-  /// Takes [paths] for the device on stage now: they go there, whatever
-  /// shows by the time their turn comes.
-  Future<bool> _enqueue(List<String> paths) async {
-    final files = _files();
+  /// The stage on screen now, as a ticket a drop keeps until it goes.
+  (String, int)? _ticket() {
     final stageId = _stageId();
-    if (files == null || stageId == null) {
-      return false;
+    if (stageId == null) {
+      return null;
     }
 
+    return (stageId, _generations[stageId] ?? 0);
+  }
+
+  /// Whether the stage [ticket] was taken on is still the one on screen,
+  /// and wasn't closed since.
+  bool _holds((String, int) ticket) =>
+      !_disposed &&
+      _stageId() == ticket.$1 &&
+      (_generations[ticket.$1] ?? 0) == ticket.$2;
+
+  Future<bool> _take(List<String> paths, (String, int) ticket) async {
+    final way = this.way;
+    return switch (way) {
+      .adb => _enqueue(paths, ticket),
+      .ferretAndroid || .ferret => _sendWithDrop(
+        paths,
+        ticket,
+        android: way == .ferretAndroid,
+      ),
+      .none => false,
+    };
+  }
+
+  /// Takes [paths] for the device on stage now, behind any drop still
+  /// coming in: they go there, whatever shows by the time their turn
+  /// comes.
+  Future<bool> _enqueue(List<String> paths, (String, int) ticket) {
+    final files = _files();
+    if (files == null) {
+      return Future.value(false);
+    }
+
+    final before = _admitting;
+    final admitted = () async {
+      if (before != null) {
+        await before;
+      }
+
+      try {
+        return await _admit(paths, files, ticket);
+      } on Object catch (error) {
+        printWarning('Taking dropped files failed', error.runtimeType);
+        return false;
+      }
+    }();
+    _admitting = admitted;
+    return admitted;
+  }
+
+  Future<bool> _admit(
+    List<String> paths,
+    DeviceFiles files,
+    (String, int) ticket,
+  ) async {
+    final stageId = ticket.$1;
     final dropped = DroppedFiles.of(paths, isFolder: _isFolder);
     final onlyFolders =
         dropped.apks.isEmpty &&
         dropped.bundles.isEmpty &&
         dropped.files.isEmpty;
     if (onlyFolders) {
-      _show(const FoldersSkipped());
+      _show(const FoldersSkipped(), stageId: stageId);
       return true;
     }
 
@@ -266,21 +366,40 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       for (final apk in dropped.apks)
         (apk, await _safely(() => files.readApp(apk), null)),
     ];
+    // Reading apps takes a while: the stage may have closed meanwhile.
+    if (!_holds(ticket)) {
+      return false;
+    }
+
+    final row = _rowFor(stageId);
     for (final apks in DroppedFiles.appsOf(read)) {
-      _queue.add(InstallJob(apks, files: files, stageId: stageId));
-      _appsInRow++;
+      _queue.add((InstallJob(apks, files: files, stageId: stageId), row));
+      row.apps++;
     }
     for (final bundle in dropped.bundles) {
-      _queue.add(
+      _queue.add((
         CopyJob([bundle], files: files, stageId: stageId, bundle: true),
-      );
+        row,
+      ));
     }
     if (dropped.files.isNotEmpty) {
-      _queue.add(CopyJob(dropped.files, files: files, stageId: stageId));
+      _queue.add((CopyJob(dropped.files, files: files, stageId: stageId), row));
     }
 
     unawaited(_runQueue());
     return true;
+  }
+
+  /// The row of drops going on for [stageId], or a new one.
+  _Row _rowFor(String stageId) {
+    final row = _row;
+    if (row != null && row.stageId == stageId && !row.left) {
+      return row;
+    }
+
+    final created = _Row(stageId);
+    _row = created;
+    return created;
   }
 
   Future<void> _runQueue() async {
@@ -291,19 +410,20 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     _running = true;
     try {
       while (_queue.isNotEmpty && !_disposed) {
-        final job = _queue.removeFirst();
-        _current = job;
+        final queued = _queue.removeFirst();
+        _current = queued;
+        final (job, row) = queued;
         // Each job ends on its own: one that fails leaves the rest to go.
         try {
           switch (job) {
             case InstallJob():
-              await _install(job);
+              await _install(job, row);
             case CopyJob():
               await _copy(job);
           }
         } on Object catch (error) {
           printWarning('A dropped file couldn\'t go', error.runtimeType);
-          _show(FilesFailed(name: _nameOfJob(job), count: 1));
+          _showFor(job, FilesFailed(name: _nameOfJob(job), count: 1));
         }
       }
     } finally {
@@ -313,34 +433,68 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
   }
 
-  /// Several apps in a row end with how many went in.
+  /// Several apps in a row end with how many went in. The failures still
+  /// to deal with are kept: a try again adds to them rather than
+  /// forgetting the others.
   void _endRow() {
-    final failed = _failedInRow.length;
-    final several = _appsInRow > 1;
-    final installed = _installedInRow;
-    _lastFailures = List.of(_failedInRow);
-    _appsInRow = 0;
-    _appIndex = 0;
-    _installedInRow = 0;
-    _failedInRow.clear();
-    if (!several || _disposed || installed + failed == 0) {
+    final row = _row;
+    _row = null;
+    if (row == null || row.left || _disposed) {
       return;
     }
 
-    _show(AppsInstalled(installed: installed, failed: failed));
+    _lastFailures = switch (row.retry) {
+      true => [..._lastFailures, ...row.failed],
+      false => List.of(row.failed),
+    };
+    final ended = row.installed + row.failed.length;
+    if (row.apps <= 1 || ended == 0) {
+      return;
+    }
+
+    _show(
+      AppsInstalled(installed: row.installed, failed: row.failed.length),
+      stageId: row.stageId,
+    );
   }
 
-  Future<void> _install(InstallJob job) async {
+  Future<void> _install(InstallJob job, _Row row) async {
     final files = job.files;
-    _appIndex++;
-    final index = _appIndex;
-    final total = _appsInRow;
+    row.index++;
+    final index = row.index;
+    final total = row.apps;
+    // Set before anything is awaited, so a cancel meanwhile holds.
+    _cancelling = false;
     final base = job.apks.firstWhere(
       (apk) => p.basename(apk).toLowerCase() == 'base.apk',
       orElse: () => job.apks.first,
     );
     final app = await _safely(() => files.readApp(base), null);
     final name = app?.label ?? p.basenameWithoutExtension(base);
+    final fingerprint = AppFingerprint(
+      app: app,
+      stamps: [for (final apk in job.apks) await _stampOf(apk)],
+    );
+    if (job.expected case final expected?
+        when !expected.matches(
+          fingerprint,
+        )) {
+      _fail(
+        job,
+        row,
+        AppFailed(
+          app: name,
+          failure: .other,
+          code: 'FILE_CHANGED',
+          apks: job.apks,
+          files: files,
+          stageId: job.stageId,
+          fingerprint: fingerprint,
+        ),
+      );
+      return;
+    }
+
     final packageName = app?.packageName;
     final updated = switch (packageName) {
       final packageName? => await _safely(
@@ -350,7 +504,6 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       null => false,
     };
 
-    _cancelling = false;
     _showFor(
       job,
       AppCopying(app: name, fraction: 0, index: index, total: total),
@@ -373,7 +526,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       );
       _slowTimer?.cancel();
       if (result.succeeded) {
-        _installedInRow++;
+        row.installed++;
         final canOpen = switch (packageName) {
           final packageName? => await _safely(
             () => files.canOpen(packageName),
@@ -396,6 +549,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
       _fail(
         job,
+        row,
         AppFailed(
           app: name,
           failure: result.failure ?? .other,
@@ -403,6 +557,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           apks: job.apks,
           files: files,
           stageId: job.stageId,
+          fingerprint: fingerprint,
           retried: job.allowDowngrade,
         ),
       );
@@ -414,6 +569,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       printWarning('Installing an app over adb failed', error.runtimeType);
       _fail(
         job,
+        row,
         AppFailed(
           app: name,
           failure: .other,
@@ -421,14 +577,15 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           apks: job.apks,
           files: files,
           stageId: job.stageId,
+          fingerprint: fingerprint,
           retried: job.allowDowngrade,
         ),
       );
     }
   }
 
-  void _fail(DropJob job, AppFailed failed) {
-    _failedInRow.add(failed);
+  void _fail(DropJob job, _Row row, AppFailed failed) {
+    row.failed.add(failed);
     _showFor(job, failed);
   }
 
@@ -450,21 +607,32 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     });
   }
 
+  /// Copies each file on its own: one that fails, such as one gone since
+  /// the drop, leaves the rest to go, and the line says both. A cancel
+  /// stops them all.
   Future<void> _copy(CopyJob job) async {
     final files = job.files;
     final first = p.basename(job.paths.first);
     final count = job.paths.length;
     final saved = <String>[];
+    final failed = <String>[];
+    final sizes = <String, int>{};
+    for (final path in job.paths) {
+      try {
+        sizes[path] = await _sizeOf(path);
+      } on Object catch (error) {
+        printWarning('A dropped file can\'t be read', error.runtimeType);
+        failed.add(p.basename(path));
+      }
+    }
+    final total = sizes.values.fold(0, (sum, size) => sum + size);
 
     _cancelling = false;
     _showFor(job, FilesCopying(name: first, count: count, fraction: 0));
-    try {
-      // Measured here, so a file gone since the drop fails this job only.
-      final sizes = [for (final path in job.paths) await _sizeOf(path)];
-      final total = sizes.fold(0, (sum, size) => sum + size);
-      var before = 0;
-      for (final (index, path) in job.paths.indexed) {
-        final done = before;
+    var before = 0;
+    for (final MapEntry(key: path, value: size) in sizes.entries) {
+      final done = before;
+      try {
         saved.add(
           await files.copyToDownloads(
             path,
@@ -479,31 +647,41 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
             isCancelled: () => _cancelling,
           ),
         );
-        before += sizes[index];
-      }
-
-      if (job.bundle) {
-        _showFor(
-          job,
-          BundleCopied(
-            name: saved.single,
-            extension: p.extension(saved.single).replaceFirst('.', ''),
-          ),
-        );
+      } on CopyCancelled {
+        _clearFor(job);
         return;
+      } on Object catch (error) {
+        printWarning('Copying a file over adb failed', error.runtimeType);
+        failed.add(p.basename(path));
+      }
+      before += size;
+    }
+
+    final copied = switch ((job.bundle, saved)) {
+      (true, [final name]) => BundleCopied(
+        name: name,
+        extension: p.extension(name).replaceFirst('.', ''),
+      ),
+      (_, [final name, ...]) => FilesCopied(name: name, count: saved.length),
+      _ => null,
+    };
+    if (failed.isEmpty) {
+      if (copied != null) {
+        _showFor(job, copied);
       }
 
-      _showFor(job, FilesCopied(name: saved.first, count: saved.length));
-    } on CopyCancelled {
-      _clearFor(job);
-    } on Object catch (error) {
-      printWarning('Copying files over adb failed', error.runtimeType);
-      _showFor(job, FilesFailed(name: first, count: count));
+      return;
+    }
+
+    _showFor(job, FilesFailed(name: failed.first, count: failed.length));
+    if (copied != null && job.stageId == _noticeStage) {
+      _waiting.addFirst((copied, job.stageId));
     }
   }
 
   Future<bool> _sendWithDrop(
-    List<String> paths, {
+    List<String> paths,
+    (String, int) ticket, {
     required bool android,
   }) async {
     final send = sendWithDrop;
@@ -512,17 +690,39 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return false;
     }
 
-    final name = p.basename(paths.first);
+    final stageId = ticket.$1;
+    final apks = [
+      for (final path in paths)
+        if (p.extension(path).toLowerCase() == '.apk') p.basename(path),
+    ];
+    final name = switch (apks) {
+      [final apk, ...] => apk,
+      _ => p.basename(paths.first),
+    };
     final count = paths.length;
-    final hasApp = paths.any(_isApp);
     _show(
       FilesCopying(name: name, count: count, fraction: 0, overAdb: false),
+      stageId: stageId,
     );
 
     final run = ++_sendRun;
     unawaited(_sending?.cancel());
     _sending = null;
-    final progress = await send(paths, deviceId);
+    final Stream<FilesSendProgress>? progress;
+    try {
+      progress = await send(paths, deviceId);
+    } on Object catch (error) {
+      printWarning('Sending with Drop failed', error.runtimeType);
+      if (run == _sendRun && !_disposed) {
+        _show(
+          FilesFailed(name: name, count: count),
+          stageId: stageId,
+        );
+      }
+
+      return true;
+    }
+
     if (run != _sendRun || _disposed) {
       // Another send, or leaving, came meanwhile: this one is let go.
       unawaited(progress?.listen(null).cancel());
@@ -530,8 +730,19 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
 
     if (progress == null) {
-      _show(FilesFailed(name: name, count: count));
+      _show(
+        FilesFailed(name: name, count: count),
+        stageId: stageId,
+      );
       return true;
+    }
+
+    void failed(Object error) {
+      printWarning('Sending with Drop failed', error.runtimeType);
+      _show(
+        FilesFailed(name: name, count: count),
+        stageId: stageId,
+      );
     }
 
     _sending = progress.listen(
@@ -543,46 +754,101 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
             fraction: fraction,
             overAdb: false,
           ),
+          stageId: stageId,
         ),
-        FilesSent() => _show(
-          FilesSentWithDrop(
-            name: name,
-            count: count,
-            android: android,
-            app: android && hasApp,
-          ),
+        FilesSent(:final names) => _sent(
+          names ?? [for (final path in paths) p.basename(path)],
+          stageId: stageId,
+          android: android,
         ),
-        FilesSendFailed() => _show(FilesFailed(name: name, count: count)),
+        FilesSendFailed() => _show(
+          FilesFailed(name: name, count: count),
+          stageId: stageId,
+        ),
       },
-      onError: (Object error) {
-        printWarning('Sending with Drop failed', error.runtimeType);
-        _show(FilesFailed(name: name, count: count));
-      },
+      onError: failed,
     );
     return true;
   }
 
-  void _showNextFailure() {
-    if (_reviewing.isEmpty) {
-      _clear();
+  /// Says what arrived, as Drop says it: on an Android, an app among it
+  /// wasn't installed, which gets a line of its own after.
+  void _sent(
+    List<String> names, {
+    required String stageId,
+    required bool android,
+  }) {
+    final apk = names
+        .where((name) => p.extension(name).toLowerCase() == '.apk')
+        .firstOrNull;
+    final sent = switch (names) {
+      [final only] => FilesSentWithDrop(
+        name: only,
+        count: 1,
+        app: android && apk != null,
+      ),
+      _ => FilesSentWithDrop(
+        name: names.firstOrNull ?? '',
+        count: names.length,
+      ),
+    };
+    _show(sent, stageId: stageId);
+    if ((android, apk, names.length > 1) case (true, final apk?, true)) {
+      _waiting.add((
+        FilesSentWithDrop(name: apk, count: 1, app: true),
+        stageId,
+      ));
+    }
+  }
+
+  /// The next failure while going through them, else the next line that
+  /// waited, else nothing.
+  void _showNext() {
+    if (_reviewing.isNotEmpty) {
+      final next = _reviewing.removeFirst();
+      _show(next, stageId: next.stageId ?? _noticeStage);
       return;
     }
 
-    _show(_reviewing.removeFirst());
+    if (_waiting.isNotEmpty) {
+      final (next, stageId) = _waiting.removeFirst();
+      _show(next, stageId: stageId);
+      return;
+    }
+
+    _clear();
   }
 
   /// [notice] from [job], said only while the stage it was dropped on is
-  /// the one shown.
+  /// the one shown. A line that is done waits behind a failure showing
+  /// for the same stage rather than hiding it; a summary with Show may
+  /// take its place, since Show brings the failures back.
   void _showFor(DropJob job, FilesNotice notice) {
     if (job.stageId != _stageId()) {
       return;
     }
 
-    _show(notice);
+    final failureShows = switch (_notice) {
+      AppFailed() || FailureDetails() => _noticeStage == job.stageId,
+      _ => false,
+    };
+    final mayReplace = switch (notice) {
+      AppFailed() || AppsInstalled() => true,
+      _ => false,
+    };
+    if (failureShows && !mayReplace) {
+      if (_isDone(notice)) {
+        _waiting.add((notice, job.stageId));
+      }
+
+      return;
+    }
+
+    _show(notice, stageId: job.stageId);
   }
 
   void _clearFor(DropJob job) {
-    if (job.stageId != _stageId()) {
+    if (job.stageId != _noticeStage) {
       return;
     }
 
@@ -594,24 +860,24 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    _progress(notice);
+    if (_notice case AppFailed() || FailureDetails()) {
+      return;
+    }
+
+    _progress(notice, stageId: job.stageId);
   }
 
   /// A line about progress, said again only when its whole percent moved.
-  void _progress(FilesNotice notice) {
-    final percent = switch (notice) {
-      FilesCopying(:final fraction) ||
-      AppCopying(:final fraction) => (fraction * 100).floor(),
-      _ => null,
-    };
+  void _progress(FilesNotice notice, {required String stageId}) {
+    final percent = _percentOf(notice);
     if (percent != null && percent == _shownPercent) {
       return;
     }
 
-    _show(notice);
+    _show(notice, stageId: stageId);
   }
 
-  void _show(FilesNotice notice) {
+  void _show(FilesNotice notice, {required String? stageId}) {
     if (_disposed) {
       return;
     }
@@ -619,13 +885,10 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     _noticeTimer?.cancel();
     _noticeTimer = null;
     _notice = notice;
-    _shownPercent = switch (notice) {
-      FilesCopying(:final fraction) ||
-      AppCopying(:final fraction) => (fraction * 100).floor(),
-      _ => null,
-    };
+    _noticeStage = stageId;
+    _shownPercent = _percentOf(notice);
     if (!notice.stays) {
-      _noticeTimer = Timer(noticeTime, _clear);
+      _noticeTimer = Timer(noticeTime, _showNext);
     }
 
     _notify();
@@ -634,12 +897,12 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   void _clear() {
     _noticeTimer?.cancel();
     _noticeTimer = null;
-    _reviewing.clear();
     if (_notice == null) {
       return;
     }
 
     _notice = null;
+    _noticeStage = null;
     _shownPercent = null;
     _notify();
   }
@@ -650,16 +913,22 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
   }
 
+  static int? _percentOf(FilesNotice notice) => switch (notice) {
+    FilesCopying(:final fraction) ||
+    AppCopying(:final fraction) => (fraction * 100).floor(),
+    _ => null,
+  };
+
+  /// A line that says how something ended, rather than how it is going.
+  static bool _isDone(FilesNotice notice) => switch (notice) {
+    FilesCopying() || AppCopying() || AppInstalling() => false,
+    _ => true,
+  };
+
   static double _fraction(int sent, int total) => switch (total) {
     <= 0 => 1,
     _ => (sent / total).clamp(0, 1),
   };
-
-  static bool _isApp(String path) {
-    final extension = p.extension(path).toLowerCase();
-    return extension == '.apk' ||
-        DroppedFiles.bundleExtensions.contains(extension);
-  }
 
   static String _nameOfJob(DropJob job) => switch (job) {
     InstallJob(:final apks) => p.basename(apks.first),
@@ -670,15 +939,39 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     try {
       return await ask();
     } on Object catch (error) {
-      printWarning('Asking the device about an app failed', error);
+      printWarning('Asking the device about an app failed', error.runtimeType);
       return fallback;
     }
   }
 
   static Future<int> _fileSize(String path) => File(path).length();
 
+  static Future<String> _fileStamp(String path) async {
+    final stat = await FileStat.stat(path);
+    return '${stat.size}:${stat.modified.microsecondsSinceEpoch}';
+  }
+
   static Future<List<String>> _openFiles() async {
     final files = await openFiles();
     return [for (final file in files) file.path];
   }
+}
+
+/// The apps of one row of drops on one stage: how many, which one is
+/// going, and how they went. A row belongs to its stage, so a late answer
+/// never counts toward the next one.
+class _Row {
+  _Row(this.stageId);
+
+  final String stageId;
+  int apps = 0;
+  int index = 0;
+  int installed = 0;
+  final List<AppFailed> failed = [];
+
+  /// Started by Try anyway: its failures join the ones still there.
+  bool retry = false;
+
+  /// Its stage closed: what it still does is said nowhere.
+  bool left = false;
 }

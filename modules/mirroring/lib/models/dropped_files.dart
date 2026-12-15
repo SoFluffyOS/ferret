@@ -47,34 +47,39 @@ class DroppedFiles {
   static const bundleExtensions = {'.apks', '.xapk', '.apkm'};
 
   /// Each app to install, as its files, from what each `.apk` says it is:
-  /// a base with the splits of the same package and version is one app,
-  /// every other file is an app of its own. File names don't count, so
-  /// an unrelated app dropped with a base and its splits goes on its own.
+  /// a base with the splits of the same package and version code is one
+  /// app, when there is exactly one base for them. Every other file is an
+  /// app of its own, so an unrelated app dropped with a base and its
+  /// splits goes on its own, whatever its name.
   static List<List<String>> appsOf(List<(String, AppPackage?)> apks) {
-    // Each package and version in the order it first came, with its files;
+    // Each package and build in the order it first came, with its files;
     // a file nothing could be read from is a group of its own.
-    final groups = <Object, List<String>>{};
-    final split = <Object>{};
+    final groups = <Object, List<(String, AppPackage?)>>{};
     for (final (index, (path, app)) in apks.indexed) {
       final Object key = switch (app) {
-        final app? => (app.packageName, app.version),
+        final app? => (app.packageName, app.versionCode ?? app.version),
         null => index,
       };
-      groups.putIfAbsent(key, () => []).add(path);
-      if (app?.split != null) {
-        split.add(key);
-      }
+      groups.putIfAbsent(key, () => []).add((path, app));
     }
 
     return [
-      for (final MapEntry(:key, value: paths) in groups.entries)
-        ...switch (split.contains(key)) {
-          true => [paths],
+      for (final files in groups.values)
+        ...switch (_isOneApp(files)) {
+          true => [
+            [for (final (path, _) in files) path],
+          ],
           false => [
-            for (final path in paths) [path],
+            for (final (path, _) in files) [path],
           ],
         },
     ];
+  }
+
+  /// One base and at least one of its splits.
+  static bool _isOneApp(List<(String, AppPackage?)> files) {
+    final bases = files.where((file) => file.$2?.split == null).length;
+    return bases == 1 && files.length > 1;
   }
 
   final List<String> apks;

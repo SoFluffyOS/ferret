@@ -156,6 +156,7 @@ void main() {
       ),
       systemMirrors: systemMirrors,
       clock: () => now,
+      stampOf: (path) async => path,
     );
     addTearDown(() async {
       viewModel.dispose();

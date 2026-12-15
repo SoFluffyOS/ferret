@@ -352,7 +352,7 @@ class _NoticeFrame extends StatelessWidget {
       (viewModel) => viewModel.cableOffers(deviceId),
     );
     final hasFilesNotice = context.select<StageDropsViewModel, bool>(
-      (drops) => drops.notice != null,
+      (drops) => drops.noticeFor(deviceId) != null,
     );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;

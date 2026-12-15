@@ -30,7 +30,7 @@ class FilesNoticeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notice = context.select<StageDropsViewModel, FilesNotice?>(
-      (drops) => drops.notice,
+      (drops) => drops.noticeFor(deviceId),
     );
     final hasCable = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.hasCable,
@@ -128,23 +128,13 @@ class FilesNoticeFrame extends StatelessWidget {
         null,
         null,
       ),
-      FilesSentWithDrop(app: true, :final name) => (
+      FilesSentWithDrop(app: true, count: 1, :final name) => (
         l10n.apkInDownloads(name, device),
         switch (hasCable) {
           true => l10n.how,
           false => null,
         },
         () => viewModel.openCableGuide(deviceId),
-      ),
-      FilesSentWithDrop(android: true, count: 1, :final name) => (
-        l10n.filesInDownloads(name, device),
-        null,
-        null,
-      ),
-      FilesSentWithDrop(android: true, :final count) => (
-        l10n.filesInDownloadsCount(count, device),
-        null,
-        null,
       ),
       FilesSentWithDrop(count: 1, :final name) => (
         l10n.filesSent(name, device),

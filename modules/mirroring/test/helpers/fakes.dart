@@ -1004,8 +1004,20 @@ class FakeDeviceFiles implements DeviceFiles {
   /// Installs wait here once copied.
   Completer<void>? holdInstall;
 
+  /// Reading an app waits here, as a big one takes a while.
+  Completer<void>? holdRead;
+
+  /// Opening an app fails, as when the phone refuses.
+  bool failOpen = false;
+
   @override
-  Future<AppPackage?> readApp(String path) async => apps[path];
+  Future<AppPackage?> readApp(String path) async {
+    if (holdRead case final hold?) {
+      await hold.future;
+    }
+
+    return apps[path];
+  }
 
   @override
   Future<String> copyToDownloads(
@@ -1058,7 +1070,13 @@ class FakeDeviceFiles implements DeviceFiles {
       launchable.contains(packageName);
 
   @override
-  Future<void> open(String packageName) async => opened.add(packageName);
+  Future<void> open(String packageName) async {
+    if (failOpen) {
+      throw StateError('not opened');
+    }
+
+    opened.add(packageName);
+  }
 
   Future<void> _copy(
     CopyProgress? onProgress,

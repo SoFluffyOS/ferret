@@ -73,6 +73,43 @@ void main() {
       );
     });
 
+    test('a split of another build of the same app is not its part', () {
+      const build41 = AppPackage(
+        packageName: 'com.example.notes',
+        version: '2',
+        versionCode: 41,
+      );
+      const split42 = AppPackage(
+        packageName: 'com.example.notes',
+        version: '2',
+        versionCode: 42,
+        split: 'config.en',
+      );
+
+      expect(
+        DroppedFiles.appsOf([('/a/base.apk', build41), ('/a/en.apk', split42)]),
+        [
+          ['/a/base.apk'],
+          ['/a/en.apk'],
+        ],
+      );
+    });
+
+    test('two bases for the same splits are no one app', () {
+      expect(
+        DroppedFiles.appsOf([
+          ('/a/base.apk', notes),
+          ('/a/base-copy.apk', notes),
+          ('/a/split_config.en.apk', notesEnglish),
+        ]),
+        [
+          ['/a/base.apk'],
+          ['/a/base-copy.apk'],
+          ['/a/split_config.en.apk'],
+        ],
+      );
+    });
+
     test('keeps bundles and folders apart', () {
       final dropped = sort([
         '/a/game.xapk',
@@ -107,20 +144,25 @@ void main() {
     late DropWay way;
     late List<String> picked;
     late String? stage;
+    late Future<List<String>> Function() picker;
+    late Map<String, String> stamps;
 
     setUp(() {
       files = FakeDeviceFiles();
       way = .adb;
       picked = const [];
       stage = 'pixel';
+      picker = () async => picked;
+      stamps = {};
       drops = StageDropsViewModel(
         way: () => way,
         files: () => files,
         deviceId: () => 'pixel',
         stageId: () => stage,
-        pickFiles: () async => picked,
+        pickFiles: () => picker(),
         isFolder: (path) => path.endsWith('/'),
         sizeOf: (_) async => 100,
+        stampOf: (path) async => stamps[path] ?? path,
       );
       files.apps['/a/notes.apk'] = const AppPackage(
         packageName: 'com.example.notes',
@@ -519,6 +561,217 @@ void main() {
       expect(files.log, ['install notes.apk']);
     });
 
+    test('Send file sends to the phone that asked: picked once another '
+        'shows, nothing goes', () async {
+      final picking = Completer<List<String>>();
+      picker = () => picking.future;
+
+      final sending = drops.pickAndSend();
+      stage = 'tablet';
+      picking.complete(['/a/report.pdf']);
+      await sending;
+      await pumpEventQueue();
+
+      expect(files.log, isEmpty);
+    });
+
+    test('a picker that fails sends nothing and says nothing', () async {
+      picker = () => Future.error(StateError('no dialog'));
+
+      await drops.pickAndSend();
+
+      expect(files.log, isEmpty);
+      expect(drops.notice, isNull);
+    });
+
+    test('a drop still reading its apps when its stage closes goes '
+        'nowhere', () async {
+      final reading = Completer<void>();
+      files.holdRead = reading;
+
+      final taking = drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      drops.leave('pixel');
+      files.holdRead = null;
+      reading.complete();
+
+      expect(await taking, isFalse);
+      await pumpEventQueue();
+      expect(files.log, isEmpty);
+    });
+
+    test('drops go in the order they were made, however long reading '
+        'takes', () async {
+      final reading = Completer<void>();
+      files.holdRead = reading;
+
+      final first = drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      files.holdRead = null;
+      final second = drops.takeFiles(['/a/maps.apk']);
+      await pumpEventQueue();
+      reading.complete();
+      await first;
+      await second;
+      await pumpEventQueue();
+
+      expect(files.log, ['install notes.apk', 'install maps.apk']);
+    });
+
+    test(
+      'an install that ends after its stage closed counts nowhere',
+      () async {
+        final hold = Completer<void>();
+        files.holdInstall = hold;
+
+        await drops.takeFiles(['/a/notes.apk']);
+        await pumpEventQueue();
+        drops.leave('pixel');
+        stage = 'tablet';
+        await drops.takeFiles(['/a/one.apk', '/a/two.apk']);
+        files.holdInstall = null;
+        hold.complete();
+        await pumpEventQueue();
+
+        expect(
+          drops.notice,
+          isA<AppsInstalled>().having(
+            (notice) => (notice.installed, notice.failed),
+            'counts',
+            (2, 0),
+          ),
+        );
+      },
+    );
+
+    test('an app that fails keeps its line; the files after it wait '
+        'behind', () async {
+      files.results['/a/notes.apk'] = const InstallResult.failed(.olderSdk);
+
+      await drops.takeFiles(['/a/notes.apk', '/a/report.pdf']);
+      await pumpEventQueue();
+
+      expect(drops.notice, isA<AppFailed>());
+      expect(files.log, ['install notes.apk', 'copy report.pdf']);
+
+      drops.dismiss();
+      expect(drops.notice, isA<FilesCopied>());
+    });
+
+    test('a try again keeps the failures still to deal with, and going '
+        'through them goes on after', () async {
+      files.results['/a/one.apk'] = const InstallResult.failed(
+        .versionDowngrade,
+      );
+      files.results['/a/two.apk'] = const InstallResult.failed(.olderSdk);
+      fakeAsync((async) {
+        unawaited(drops.takeFiles(['/a/one.apk', '/a/two.apk']));
+        async.flushMicrotasks();
+        drops.showFailures();
+        final first = drops.notice;
+        if (first is! AppFailed) {
+          fail('The first app should have failed');
+        }
+
+        files.results.remove('/a/one.apk');
+        drops.installAnyway(first);
+        async.flushMicrotasks();
+        expect(drops.notice, isA<AppInstalled>());
+
+        async.elapse(const Duration(seconds: 10));
+        expect(
+          drops.notice,
+          isA<AppFailed>().having((notice) => notice.app, 'app', 'two'),
+        );
+
+        drops.dismiss();
+        drops.showFailures();
+        expect(
+          drops.notice,
+          isA<AppFailed>().having((notice) => notice.app, 'app', 'two'),
+        );
+      });
+    });
+
+    test('Try anyway installs nothing when the file changed since', () async {
+      files.results['/a/notes.apk'] = const InstallResult.failed(
+        .versionDowngrade,
+      );
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final failed = drops.notice;
+      if (failed is! AppFailed) {
+        fail('The install should have failed');
+      }
+
+      stamps['/a/notes.apk'] = 'rebuilt';
+      drops.installAnyway(failed);
+      await pumpEventQueue();
+
+      expect(files.log, ['install notes.apk']);
+      expect(
+        drops.notice,
+        isA<AppFailed>().having(
+          (notice) => notice.code,
+          'code',
+          'FILE_CHANGED',
+        ),
+      );
+    });
+
+    test('one file that can\'t go leaves the others to, and the line says '
+        'both', () async {
+      drops.dispose();
+      drops = StageDropsViewModel(
+        way: () => way,
+        files: () => files,
+        deviceId: () => 'pixel',
+        stageId: () => stage,
+        isFolder: (path) => path.endsWith('/'),
+        sizeOf: (path) async => switch (path) {
+          '/a/gone.pdf' => throw const FileSystemException('gone'),
+          _ => 100,
+        },
+        stampOf: (path) async => path,
+      );
+
+      await drops.takeFiles(['/a/gone.pdf', '/a/report.pdf']);
+      await pumpEventQueue();
+
+      expect(files.log, ['copy report.pdf']);
+      expect(
+        drops.notice,
+        isA<FilesFailed>().having((notice) => notice.name, 'name', 'gone.pdf'),
+      );
+      drops.dismiss();
+      expect(drops.notice, isA<FilesCopied>());
+    });
+
+    test('Open keeps the line when the phone doesn\'t open the app', () async {
+      files.launchable.add('com.example.notes');
+      files.failOpen = true;
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final installed = drops.notice;
+      if (installed is! AppInstalled) {
+        fail('The app should have installed');
+      }
+
+      await drops.openApp(installed);
+
+      expect(drops.notice, same(installed));
+    });
+
+    test('leaving another stage keeps this one\'s line', () async {
+      await drops.takeFiles(['/a/report.pdf']);
+      await pumpEventQueue();
+
+      drops.leave('tablet');
+
+      expect(drops.noticeFor('pixel'), isA<FilesCopied>());
+      expect(drops.noticeFor('tablet'), isNull);
+    });
+
     test('hovering shows only where a drop would go', () {
       drops.hover(over: true);
       expect(drops.hovering, isTrue);
@@ -593,11 +846,7 @@ void main() {
 
       expect(
         drops.notice,
-        isA<FilesSentWithDrop>().having(
-          (notice) => (notice.android, notice.app),
-          'kind',
-          (false, false),
-        ),
+        isA<FilesSentWithDrop>().having((notice) => notice.app, 'app', isFalse),
       );
     });
 
@@ -644,6 +893,62 @@ void main() {
       await drops.takeFiles(['/a/report.pdf']);
       progress.addError(StateError('gone'));
       await pumpEventQueue();
+
+      expect(drops.notice, isA<FilesFailed>());
+    });
+
+    test('says what Drop sent, not what was asked', () async {
+      await drops.takeFiles(['/a/report.pdf', '/a/gone.pdf']);
+      progress.add(const FilesSent(names: ['report.pdf']));
+      await pumpEventQueue();
+
+      expect(
+        drops.notice,
+        isA<FilesSentWithDrop>().having(
+          (notice) => (notice.name, notice.count),
+          'what',
+          ('report.pdf', 1),
+        ),
+      );
+    });
+
+    test(
+      'several files with an app: the count, then the app\'s hint',
+      () async {
+        await drops.takeFiles(['/a/report.pdf', '/a/notes.apk']);
+        progress.add(const FilesSent(names: ['report.pdf', 'notes.apk']));
+        await pumpEventQueue();
+
+        expect(
+          drops.notice,
+          isA<FilesSentWithDrop>().having((notice) => notice.count, 'count', 2),
+        );
+        drops.dismiss();
+        expect(
+          drops.notice,
+          isA<FilesSentWithDrop>()
+              .having((notice) => notice.app, 'app', isTrue)
+              .having((notice) => notice.name, 'name', 'notes.apk'),
+        );
+      },
+    );
+
+    test('a bundle gets no cable hint, since a cable wouldn\'t install it '
+        'either', () async {
+      await drops.takeFiles(['/a/game.xapk']);
+      progress.add(const FilesSent(names: ['game.xapk']));
+      await pumpEventQueue();
+
+      expect(
+        drops.notice,
+        isA<FilesSentWithDrop>().having((notice) => notice.app, 'app', isFalse),
+      );
+    });
+
+    test('a send that fails to start says it failed', () async {
+      drops.sendWithDrop = (paths, deviceId) => Future.error(StateError('x'));
+
+      await drops.takeFiles(['/a/report.pdf']);
 
       expect(drops.notice, isA<FilesFailed>());
     });

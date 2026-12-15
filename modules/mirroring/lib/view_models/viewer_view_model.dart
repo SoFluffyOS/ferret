@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
-import 'package:mirroring/view_models/stage_drops_view_model.dart';
+import 'package:mirroring/view_models/view_models.dart';
 
 /// What the computer's mirror stage, launcher and settings show, and what
 /// they can do.
@@ -26,6 +26,7 @@ class ViewerViewModel extends ChangeNotifier {
     Future<List<String>> Function()? pickFiles,
     bool Function(String path)? isFolder,
     Future<int> Function(String path)? sizeOf,
+    Future<String> Function(String path)? stampOf,
   }) : _window = window ?? MirrorWindow.current(),
        _readClipboard = readClipboard ?? _systemClipboard,
        _screenshots = screenshots ?? ScreenshotStore(),
@@ -39,6 +40,7 @@ class ViewerViewModel extends ChangeNotifier {
       pickFiles: pickFiles,
       isFolder: isFolder,
       sizeOf: sizeOf,
+      stampOf: stampOf,
       noticeTime: noticeTime,
       slowAfter: slowAfter,
     );
@@ -689,12 +691,14 @@ class ViewerViewModel extends ChangeNotifier {
   /// was in the middle of is let go. A stage another one took over from
   /// leaves everything alone.
   Future<void> leaveStage(String deviceId) async {
+    // What was dropped on this stage goes with it, even when another
+    // stage already took its place.
+    drops.leave(deviceId);
     if (_stageDeviceId != deviceId) {
       return;
     }
 
     _stageDeviceId = null;
-    drops.leave(deviceId);
     _pendingShow = null;
     _pendingTarget = null;
     _textFieldOpen = false;

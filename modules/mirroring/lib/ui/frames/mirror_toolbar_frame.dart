@@ -142,6 +142,7 @@ class MirrorToolbarFrame extends StatelessWidget {
         false => null,
       },
       onPhoneScreenOff: viewModel.setPhoneScreenOff,
+      sendFileKeys: !viewModel.abilities.contains(ControlAbility.mouse),
       onSendFile: switch (canSendFile) {
         true => () => unawaited(viewModel.drops.pickAndSend()),
         false => null,

@@ -1295,6 +1295,7 @@ Future<_Rig> _startRig(
       window: const FixedMirrorWindow(),
       systemMirrors: screen.systemMirrors,
       clock: () => rig.now,
+      stampOf: (path) async => path,
     ),
   );
   await tester.pump();

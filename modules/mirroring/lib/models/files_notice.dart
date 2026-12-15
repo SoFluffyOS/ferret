@@ -1,4 +1,5 @@
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:mirroring/models/drop_job.dart';
 
 /// The line over a device's screen about what was dropped on it: how far
 /// it got, and how it ended. Names are as people see them: a file's name,
@@ -109,9 +110,13 @@ final class AppFailed extends FilesNotice {
     required this.apks,
     this.files,
     this.stageId,
+    this.fingerprint,
     this.code,
     this.retried = false,
   });
+
+  /// The files as they were when it failed, which a try again holds to.
+  final AppFingerprint? fingerprint;
 
   final String app;
 
@@ -173,20 +178,18 @@ final class FilesFailed extends FilesNotice {
   final int count;
 }
 
-/// Files went with Drop: [name] when there is one, else [count] of them.
-/// On an Android, they are in its Downloads; an [app] among them wasn't
-/// installed.
+/// Files went with Drop and arrived: [name] when there is one, else
+/// [count] of them, as Drop said. [app] is an `.apk` among them, which an
+/// Android didn't install; [name] is then that app's file.
 final class FilesSentWithDrop extends FilesNotice {
   const FilesSentWithDrop({
     required this.name,
     required this.count,
-    required this.android,
     this.app = false,
   });
 
   final String name;
   final int count;
-  final bool android;
   final bool app;
 
   @override
