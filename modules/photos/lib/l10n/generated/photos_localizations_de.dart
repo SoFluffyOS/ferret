@@ -103,11 +103,14 @@ class PhotosLocalizationsDe extends PhotosLocalizations {
 
   @override
   String notAllowedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'diesem Mac',
-      'windows': 'diesem PC',
-      'other': 'diesem Computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'diesem Mac',
+        'windows': 'diesem PC',
+        'other': 'diesem Computer',
+      },
+    );
     return 'Deine Fotos bleiben auf dem Telefon, bis du es erlaubst. Öffne auf $device in Ferret $_temp0 und schalte unter „Was es nutzen kann“ den Schalter für Fotos ein.';
   }
 
@@ -151,11 +154,14 @@ class PhotosLocalizationsDe extends PhotosLocalizations {
 
   @override
   String hidden(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'diesem Mac',
-      'windows': 'diesem PC',
-      'other': 'diesem Computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'diesem Mac',
+        'windows': 'diesem PC',
+        'other': 'diesem Computer',
+      },
+    );
     return 'Fotos von $device sind gerade auf $_temp0 ausgeblendet.';
   }
 
@@ -216,11 +222,14 @@ class PhotosLocalizationsDe extends PhotosLocalizations {
 
   @override
   String failNotAllowed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'diesem Mac',
-      'windows': 'diesem PC',
-      'other': 'diesem Computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'diesem Mac',
+        'windows': 'diesem PC',
+        'other': 'diesem Computer',
+      },
+    );
     return '$device teilt keine Fotos mit $_temp0.';
   }
 

@@ -150,10 +150,13 @@ class FindLocalizationsZh extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '没有这个权限，$_temp0在静音时会响铃，但在勿扰模式下不会出声。请点按“在设置中允许”，在列表里找到 Ferret 并打开。';
   }
 
@@ -175,10 +178,13 @@ class FindLocalizationsZh extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台 iPad',
-      'other': '这部 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台 iPad',
+        'other': '这部 iPhone',
+      },
+    );
     return '$_temp0只有在 Ferret 打开时才会响铃，静音时也一样。应用离开屏幕后不久，iOS 就会把它停掉。';
   }
 
@@ -414,10 +420,13 @@ class FindLocalizationsZhHant extends FindLocalizationsZh {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '沒有這個權限時，$_temp0在靜音時會響鈴，但在零打擾模式下不會出聲。請輕觸「前往設定允許」，在清單中找到 Ferret 並開啟。';
   }
 
@@ -439,10 +448,13 @@ class FindLocalizationsZhHant extends FindLocalizationsZh {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台 iPad',
-      'other': '這支 iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台 iPad',
+        'other': '這支 iPhone',
+      },
+    );
     return '$_temp0只有在 Ferret 開啟時才會響鈴，靜音時也一樣。iOS 會在 App 離開畫面後不久就將它停止。';
   }
 

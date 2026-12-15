@@ -161,10 +161,13 @@ class ClipboardLocalizationsFr extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Cette tablette ne l’autorise',
-      'other': 'Ce téléphone ne l’autorise',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Cette tablette ne l’autorise',
+        'other': 'Ce téléphone ne l’autorise',
+      },
+    );
     return '$_temp0 que pour les copies faites dans Ferret. Utilisez Envoyer le presse-papiers pour le reste.';
   }
 

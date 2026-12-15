@@ -168,11 +168,14 @@ class ShelfLocalizationsZh extends ShelfLocalizations {
 
   @override
   String keepCopiesBody(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '你在这里或其他设备上复制的内容也会放进暂存区，直到你退出 Ferret。密码绝不会放进来。',
-      'day': '你在这里或其他设备上复制的内容也会放进暂存区，保留一天。密码绝不会放进来。',
-      'other': '你在这里或其他设备上复制的内容也会放进暂存区，保留 7 天。密码绝不会放进来。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '你在这里或其他设备上复制的内容也会放进暂存区，直到你退出 Ferret。密码绝不会放进来。',
+        'day': '你在这里或其他设备上复制的内容也会放进暂存区，保留一天。密码绝不会放进来。',
+        'other': '你在这里或其他设备上复制的内容也会放进暂存区，保留 7 天。密码绝不会放进来。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -187,21 +190,27 @@ class ShelfLocalizationsZh extends ShelfLocalizations {
 
   @override
   String copiesForShort(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '到退出为止',
-      'day': '1 天',
-      'other': '7 天',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '到退出为止',
+        'day': '1 天',
+        'other': '7 天',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String copiesForChoice(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '直到退出 Ferret',
-      'day': '保留一天',
-      'other': '保留 7 天',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '直到退出 Ferret',
+        'day': '保留一天',
+        'other': '保留 7 天',
+      },
+    );
     return '$_temp0';
   }
 
@@ -238,19 +247,25 @@ class ShelfLocalizationsZh extends ShelfLocalizations {
 
   @override
   String boxShowsShort(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '靠近边缘时',
-      'other': '立即',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '靠近边缘时',
+        'other': '立即',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String boxShowsChoice(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '拖到边缘时',
-      'other': '一开始拖动就显示',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '拖到边缘时',
+        'other': '一开始拖动就显示',
+      },
+    );
     return '$_temp0';
   }
 
@@ -268,11 +283,14 @@ class ShelfLocalizationsZh extends ShelfLocalizations {
 
   @override
   String sensitivityChoice(String level) {
-    String _temp0 = intl.Intl.selectLogic(level, {
-      'low': '低',
-      'normal': '中',
-      'other': '高',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'low': '低',
+        'normal': '中',
+        'other': '高',
+      },
+    );
     return '$_temp0';
   }
 
@@ -307,31 +325,40 @@ class ShelfLocalizationsZh extends ShelfLocalizations {
 
   @override
   String iconDropShort(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '上次的设备',
-      'shelf': '暂存区',
-      'other': '询问',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '上次的设备',
+        'shelf': '暂存区',
+        'other': '询问',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropChoice(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '发送到我上次用的设备',
-      'shelf': '放进暂存区',
-      'other': '每次都询问',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '发送到我上次用的设备',
+        'shelf': '放进暂存区',
+        'other': '每次都询问',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropBody(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '文件会发送到唯一已连接的设备，或你上次用的那台，并有 3 秒时间可以撤销。文字和链接会放进暂存区。',
-      'shelf': '你拖放的所有内容都会留在这台 Mac 的暂存区里。',
-      'other': '拖动到图标上时 Ferret 会立刻打开，让你选择设备或暂存区。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '文件会发送到唯一已连接的设备，或你上次用的那台，并有 3 秒时间可以撤销。文字和链接会放进暂存区。',
+        'shelf': '你拖放的所有内容都会留在这台 Mac 的暂存区里。',
+        'other': '拖动到图标上时 Ferret 会立刻打开，让你选择设备或暂存区。',
+      },
+    );
     return '$_temp0';
   }
 }
@@ -499,11 +526,14 @@ class ShelfLocalizationsZhHant extends ShelfLocalizationsZh {
 
   @override
   String keepCopiesBody(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '你在這裡或其他裝置上複製的內容，也會放進暫存區，直到你結束 Ferret。密碼絕不會放進來。',
-      'day': '你在這裡或其他裝置上複製的內容，也會放進暫存區，保留一天。密碼絕不會放進來。',
-      'other': '你在這裡或其他裝置上複製的內容，也會放進暫存區，保留 7 天。密碼絕不會放進來。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '你在這裡或其他裝置上複製的內容，也會放進暫存區，直到你結束 Ferret。密碼絕不會放進來。',
+        'day': '你在這裡或其他裝置上複製的內容，也會放進暫存區，保留一天。密碼絕不會放進來。',
+        'other': '你在這裡或其他裝置上複製的內容，也會放進暫存區，保留 7 天。密碼絕不會放進來。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -518,21 +548,27 @@ class ShelfLocalizationsZhHant extends ShelfLocalizationsZh {
 
   @override
   String copiesForShort(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '到結束為止',
-      'day': '1 天',
-      'other': '7 天',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '到結束為止',
+        'day': '1 天',
+        'other': '7 天',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String copiesForChoice(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '到你結束 Ferret 為止',
-      'day': '一天',
-      'other': '7 天',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '到你結束 Ferret 為止',
+        'day': '一天',
+        'other': '7 天',
+      },
+    );
     return '$_temp0';
   }
 
@@ -569,19 +605,25 @@ class ShelfLocalizationsZhHant extends ShelfLocalizationsZh {
 
   @override
   String boxShowsShort(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '到邊緣時',
-      'other': '立即',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '到邊緣時',
+        'other': '立即',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String boxShowsChoice(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '拖到邊緣時',
-      'other': '一開始拖曳就出現',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '拖到邊緣時',
+        'other': '一開始拖曳就出現',
+      },
+    );
     return '$_temp0';
   }
 
@@ -599,11 +641,14 @@ class ShelfLocalizationsZhHant extends ShelfLocalizationsZh {
 
   @override
   String sensitivityChoice(String level) {
-    String _temp0 = intl.Intl.selectLogic(level, {
-      'low': '低',
-      'normal': '一般',
-      'other': '高',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'low': '低',
+        'normal': '一般',
+        'other': '高',
+      },
+    );
     return '$_temp0';
   }
 
@@ -638,31 +683,40 @@ class ShelfLocalizationsZhHant extends ShelfLocalizationsZh {
 
   @override
   String iconDropShort(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '上次的裝置',
-      'shelf': '暫存區',
-      'other': '詢問',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '上次的裝置',
+        'shelf': '暫存區',
+        'other': '詢問',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropChoice(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '傳送到我上次用的裝置',
-      'shelf': '放進暫存區',
-      'other': '每次都詢問',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '傳送到我上次用的裝置',
+        'shelf': '放進暫存區',
+        'other': '每次都詢問',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropBody(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '檔案會傳到你唯一連線的裝置，或你上次用的那台，並有 3 秒可以復原。文字和連結會放進暫存區。',
-      'shelf': '你放下的所有東西都會留在這台 Mac 的暫存區。',
-      'other': '拖曳一到圖示，Ferret 就會開啟，讓你選擇裝置或暫存區。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '檔案會傳到你唯一連線的裝置，或你上次用的那台，並有 3 秒可以復原。文字和連結會放進暫存區。',
+        'shelf': '你放下的所有東西都會留在這台 Mac 的暫存區。',
+        'other': '拖曳一到圖示，Ferret 就會開啟，讓你選擇裝置或暫存區。',
+      },
+    );
     return '$_temp0';
   }
 }

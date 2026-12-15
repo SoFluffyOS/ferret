@@ -362,11 +362,14 @@ class MessagesLocalizationsPt extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'neste Mac',
-      'windows': 'neste PC',
-      'other': 'neste computador',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'neste Mac',
+        'windows': 'neste PC',
+        'other': 'neste computador',
+      },
+    );
     return 'O Ferret guarda as mensagens recentes $_temp0 para que apareçam com o celular offline.';
   }
 
@@ -375,11 +378,14 @@ class MessagesLocalizationsPt extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'neste Mac',
-      'windows': 'neste PC',
-      'other': 'neste computador',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'neste Mac',
+        'windows': 'neste PC',
+        'other': 'neste computador',
+      },
+    );
     return 'Isso exclui as mensagens salvas $_temp0. Seu celular mantém todas elas.';
   }
 

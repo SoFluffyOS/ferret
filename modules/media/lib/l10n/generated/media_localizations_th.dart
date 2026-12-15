@@ -130,66 +130,81 @@ class MediaLocalizationsTh extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': ' Mac เครื่องนี้',
-      'android': 'โทรศัพท์เครื่องนี้',
-      'ios': ' iPhone เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': ' Mac เครื่องนี้',
+        'android': 'โทรศัพท์เครื่องนี้',
+        'ios': ' iPhone เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return '$name เห็นสิ่งที่เล่นบน$_temp0';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': ' Mac เครื่องนี้',
-      'android': 'โทรศัพท์เครื่องนี้',
-      'ios': ' iPhone เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': ' Mac เครื่องนี้',
+        'android': 'โทรศัพท์เครื่องนี้',
+        'ios': ' iPhone เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'แชร์สิ่งที่กำลังเล่น $name เห็นสิ่งที่เล่นบน$_temp0';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': ' Mac เครื่องนี้',
-      'android': 'โทรศัพท์เครื่องนี้',
-      'ios': ' iPhone เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': ' Mac เครื่องนี้',
+        'android': 'โทรศัพท์เครื่องนี้',
+        'ios': ' iPhone เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'Ferret มองไม่เห็นสิ่งที่เล่นบน$_temp0';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': ' Mac เครื่องนี้',
-      'android': 'โทรศัพท์เครื่องนี้',
-      'ios': ' iPhone เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': ' Mac เครื่องนี้',
+        'android': 'โทรศัพท์เครื่องนี้',
+        'ios': ' iPhone เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'ปิดอยู่บน$_temp0';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': ' Mac เครื่องนี้',
-      'android': 'โทรศัพท์เครื่องนี้',
-      'ios': ' iPhone เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': ' Mac เครื่องนี้',
+        'android': 'โทรศัพท์เครื่องนี้',
+        'ios': ' iPhone เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'ไม่ได้แชร์จาก$_temp0';
   }
 
@@ -202,10 +217,13 @@ class MediaLocalizationsTh extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'โทรศัพท์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'โทรศัพท์เครื่องนี้',
+      },
+    );
     return 'Ferret ต้องมีการเข้าถึงการแจ้งเตือนเพื่อดูสิ่งที่เล่นบน$_temp0 โดยอ่านเฉพาะตัวควบคุมสื่อเท่านั้น';
   }
 
@@ -232,10 +250,13 @@ class MediaLocalizationsTh extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return '$_temp0 ไม่อนุญาตให้แอปเห็นสิ่งที่แอปอื่นเล่น คุณยังดูและควบคุมสื่อบนอุปกรณ์เครื่องอื่นได้';
   }
 

@@ -133,21 +133,27 @@ class WakeLocalizationsNl extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Mijn apparaten $_temp0 laten wekken';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Geeft je gekoppelde apparaten, en alleen die, het adres (MAC) van de netwerkkaart van $_temp0, zodat ze hem kunnen wekken.';
   }
 
@@ -156,11 +162,14 @@ class WakeLocalizationsNl extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Als een van je telefoons erom vraagt, stuurt $_temp0 het wekssignaal naar een andere computer van jou op dit netwerk.';
   }
 

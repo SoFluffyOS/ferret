@@ -42,11 +42,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return 'Нет ответа от $device. Держите его рядом с $_temp0 и повторите.';
   }
 
@@ -55,11 +58,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этом Mac',
-      'windows': 'этом компьютере',
-      'other': 'этом компьютере',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
     return 'Включите Bluetooth на $_temp0, чтобы получать здесь уведомления и медиа с iPhone.';
   }
 
@@ -69,11 +75,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этого Mac',
-      'windows': 'этого компьютера',
-      'other': 'этого компьютера',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этого Mac',
+        'windows': 'этого компьютера',
+        'other': 'этого компьютера',
+      },
+    );
     return 'Разрешите Ferret использовать Bluetooth в настройках конфиденциальности $_temp0 и повторите.';
   }
 
@@ -82,31 +91,40 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этому Mac',
-      'windows': 'этому компьютеру',
-      'other': 'этому компьютеру',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этому Mac',
+        'windows': 'этому компьютеру',
+        'other': 'этому компьютеру',
+      },
+    );
     return 'Подключите его к $_temp0, затем выберите его в Ferret.';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return '$device не делится данными с $_temp0';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return 'На $device откройте Настройки → Bluetooth, нажмите ⓘ рядом с $_temp0 и включите «Показывать системные уведомления». Его нет в списке? Подключите его заново.';
   }
 
@@ -145,11 +163,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этом Mac',
-      'windows': 'этом компьютере',
-      'other': 'этом компьютере',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
     return 'Чтение и отправка сообщений (SMS и iMessage) и звонки на $_temp0. Файлы, буфер обмена и Handoff Apple оставляет только для своих устройств.';
   }
 
@@ -190,11 +211,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этом Mac',
-      'windows': 'этом компьютере',
-      'other': 'этом компьютере',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
     return 'Недоступно на $_temp0';
   }
 
@@ -210,21 +234,27 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return '$device не делится своими уведомлениями. На $device откройте Настройки → Bluetooth, нажмите ⓘ рядом с $_temp0 и включите «Показывать системные уведомления».';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return '$device не делится с $_temp0 тем, что на нём играет.';
   }
 
@@ -249,11 +279,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этом Mac',
-      'windows': 'этом компьютере',
-      'other': 'этом компьютере',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
     return 'Когда iPhone спросит, разрешите ему показывать уведомления на $_temp0.';
   }
 
@@ -335,11 +368,14 @@ class IphoneLocalizationsRu extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этим Mac',
-      'windows': 'этим компьютером',
-      'other': 'этим компьютером',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этим Mac',
+        'windows': 'этим компьютером',
+        'other': 'этим компьютером',
+      },
+    );
     return 'Команда не дошла до $device. Держите его рядом с $_temp0 и повторите.';
   }
 }

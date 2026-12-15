@@ -160,10 +160,13 @@ class ClipboardLocalizationsDe extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Dieses Tablet erlaubt',
-      'other': 'Dieses Telefon erlaubt',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Dieses Tablet erlaubt',
+        'other': 'Dieses Telefon erlaubt',
+      },
+    );
     return '$_temp0 das nur für Kopien, die in Ferret gemacht werden. Nutze für den Rest „Zwischenablage senden“.';
   }
 

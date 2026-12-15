@@ -42,10 +42,13 @@ class PowerLocalizationsZh extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0让 Ferret 能做什么';
   }
 
@@ -87,10 +90,13 @@ class PowerLocalizationsZh extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '在你的其他设备上查看$_temp0的通知';
   }
 
@@ -190,10 +196,13 @@ class PowerLocalizationsZh extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return 'Android 没有接受这项更改。请重试，或者在$_temp0的设置里打开它。';
   }
 
@@ -202,10 +211,13 @@ class PowerLocalizationsZh extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '无法打开$_temp0的设置。请打开设置，再依次点按“应用”、Ferret。';
   }
 
@@ -226,28 +238,37 @@ class PowerLocalizationsZh extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0没有 root，也不需要：Shizuku 提供同样的功能。';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '在$_temp0上发现了 root。';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '在$_temp0上发现了 root（$manager）。';
   }
 
@@ -330,10 +351,13 @@ class PowerLocalizationsZhHant extends PowerLocalizationsZh {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0讓 Ferret 能做什麼';
   }
 
@@ -375,10 +399,13 @@ class PowerLocalizationsZhHant extends PowerLocalizationsZh {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板的',
-      'other': '這支手機的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板的',
+        'other': '這支手機的',
+      },
+    );
     return '在你的其他裝置上查看$_temp0通知';
   }
 
@@ -479,10 +506,13 @@ class PowerLocalizationsZhHant extends PowerLocalizationsZh {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板的',
-      'other': '這支手機的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板的',
+        'other': '這支手機的',
+      },
+    );
     return 'Android 沒有接受這項變更。請再試一次，或到$_temp0「設定」中開啟。';
   }
 
@@ -491,10 +521,13 @@ class PowerLocalizationsZhHant extends PowerLocalizationsZh {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板的',
-      'other': '這支手機的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板的',
+        'other': '這支手機的',
+      },
+    );
     return '無法開啟$_temp0「設定」。請開啟「設定」，再選擇「應用程式」和 Ferret。';
   }
 
@@ -515,28 +548,37 @@ class PowerLocalizationsZhHant extends PowerLocalizationsZh {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0沒有 root，也不需要：Shizuku 提供相同的功能。';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '在$_temp0上找到 root。';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '在$_temp0上找到 root（$manager）。';
   }
 

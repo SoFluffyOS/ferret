@@ -45,10 +45,13 @@ class PowerLocalizationsKo extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 Ferret이 할 수 있는 일';
   }
 
@@ -90,10 +93,13 @@ class PowerLocalizationsKo extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '다른 기기에서 $_temp0 알림 보기';
   }
 
@@ -196,10 +202,13 @@ class PowerLocalizationsKo extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return 'Android에서 변경을 받아들이지 않았어요. 다시 시도하거나 $_temp0 설정에서 직접 켜세요.';
   }
 
@@ -209,10 +218,13 @@ class PowerLocalizationsKo extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 설정을 열 수 없어요. 설정 → 앱 → Ferret을 직접 여세요.';
   }
 
@@ -234,28 +246,37 @@ class PowerLocalizationsKo extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿은',
-      'other': '이 휴대폰은',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿은',
+        'other': '이 휴대폰은',
+      },
+    );
     return '$_temp0 루팅되어 있지 않고, 꼭 그럴 필요도 없어요. Shizuku로 같은 기능을 쓸 수 있어요.';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 루트를 찾았어요.';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 루트를 찾았어요($manager).';
   }
 

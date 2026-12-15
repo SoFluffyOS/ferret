@@ -160,10 +160,13 @@ class ClipboardLocalizationsRu extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Этот планшет разрешает',
-      'other': 'Этот телефон разрешает',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Этот планшет разрешает',
+        'other': 'Этот телефон разрешает',
+      },
+    );
     return '$_temp0 это только для копий, сделанных в самом Ferret. Для остального используйте «Отправить буфер обмена».';
   }
 

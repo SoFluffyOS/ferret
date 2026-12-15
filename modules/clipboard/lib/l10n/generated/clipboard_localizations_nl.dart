@@ -160,10 +160,13 @@ class ClipboardLocalizationsNl extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Deze tablet',
-      'other': 'Deze telefoon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Deze tablet',
+        'other': 'Deze telefoon',
+      },
+    );
     return '$_temp0 staat dit alleen toe voor wat je binnen Ferret kopieert. Gebruik Klembord versturen voor de rest.';
   }
 

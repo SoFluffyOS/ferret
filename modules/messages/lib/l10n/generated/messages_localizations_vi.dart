@@ -359,11 +359,14 @@ class MessagesLocalizationsVi extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Ferret lưu các tin nhắn gần đây trên $_temp0 để vẫn xem được khi điện thoại ngoại tuyến.';
   }
 
@@ -372,11 +375,14 @@ class MessagesLocalizationsVi extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Thao tác này xóa các tin nhắn đã lưu trên $_temp0. Điện thoại của bạn vẫn giữ nguyên tất cả.';
   }
 

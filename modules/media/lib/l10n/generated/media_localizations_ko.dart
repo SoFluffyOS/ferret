@@ -129,66 +129,81 @@ class MediaLocalizationsKo extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '이 Mac',
-      'android': '이 휴대폰',
-      'ios': '이 iPhone',
-      'windows': '이 PC',
-      'tablet': '이 태블릿',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '이 Mac',
+        'android': '이 휴대폰',
+        'ios': '이 iPhone',
+        'windows': '이 PC',
+        'tablet': '이 태블릿',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$name 기기에서 $_temp0에서 재생 중인 미디어를 볼 수 있어요.';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '이 Mac',
-      'android': '이 휴대폰',
-      'ios': '이 iPhone',
-      'windows': '이 PC',
-      'tablet': '이 태블릿',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '이 Mac',
+        'android': '이 휴대폰',
+        'ios': '이 iPhone',
+        'windows': '이 PC',
+        'tablet': '이 태블릿',
+        'other': '이 컴퓨터',
+      },
+    );
     return '재생 중인 미디어를 공유해요. $name 기기에서 $_temp0에서 재생 중인 미디어를 볼 수 있어요.';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '이 Mac',
-      'android': '이 휴대폰',
-      'ios': '이 iPhone',
-      'windows': '이 PC',
-      'tablet': '이 태블릿',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '이 Mac',
+        'android': '이 휴대폰',
+        'ios': '이 iPhone',
+        'windows': '이 PC',
+        'tablet': '이 태블릿',
+        'other': '이 컴퓨터',
+      },
+    );
     return 'Ferret이 $_temp0에서 재생 중인 미디어를 볼 수 없어요';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '이 Mac',
-      'android': '이 휴대폰',
-      'ios': '이 iPhone',
-      'windows': '이 PC',
-      'tablet': '이 태블릿',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '이 Mac',
+        'android': '이 휴대폰',
+        'ios': '이 iPhone',
+        'windows': '이 PC',
+        'tablet': '이 태블릿',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0에서 꺼져 있어요';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '이 Mac',
-      'android': '이 휴대폰',
-      'ios': '이 iPhone',
-      'windows': '이 PC',
-      'tablet': '이 태블릿',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '이 Mac',
+        'android': '이 휴대폰',
+        'ios': '이 iPhone',
+        'windows': '이 PC',
+        'tablet': '이 태블릿',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0에서 공유하지 않음';
   }
 
@@ -200,10 +215,13 @@ class MediaLocalizationsKo extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿',
-      'other': '이 휴대폰',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿',
+        'other': '이 휴대폰',
+      },
+    );
     return '$_temp0에서 재생 중인 미디어를 보려면 Ferret에 알림 접근 권한이 필요해요. 여기서는 미디어 제어 정보만 읽어요.';
   }
 
@@ -229,10 +247,13 @@ class MediaLocalizationsKo extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return '$_temp0에서는 앱이 다른 앱의 재생 정보를 볼 수 없어요. 다른 기기의 미디어는 계속 보고 제어할 수 있어요.';
   }
 

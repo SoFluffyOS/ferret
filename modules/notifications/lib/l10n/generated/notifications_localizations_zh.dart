@@ -14,19 +14,25 @@ class NotificationsLocalizationsZh extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '在电脑上显示$_temp0的通知。每个应用的通知都会发过来，不想要的可以静音。';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '在电脑上查看$_temp0的通知。';
   }
 
@@ -172,10 +178,13 @@ class NotificationsLocalizationsZh extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0';
   }
 
@@ -265,10 +274,13 @@ class NotificationsLocalizationsZh extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0上的通知使用权已关闭，所以你的电脑收不到通知。';
   }
 
@@ -345,19 +357,25 @@ class NotificationsLocalizationsZh extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0上已关闭';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '请在$_temp0上打开：设置 → 发送到电脑 → 通知。';
   }
 
@@ -386,10 +404,13 @@ class NotificationsLocalizationsZh extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '登录、银行和快递验证码只留在$_temp0上。电脑上只显示应用名称和“验证码已隐藏”。';
   }
 
@@ -423,19 +444,25 @@ class NotificationsLocalizationsZhHant extends NotificationsLocalizationsZh {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板的',
-      'other': '這支手機的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板的',
+        'other': '這支手機的',
+      },
+    );
     return '在你的電腦上顯示$_temp0通知。所有 App 的通知都會送來，不想看的可以靜音。';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板的',
-      'other': '這支手機的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板的',
+        'other': '這支手機的',
+      },
+    );
     return '在電腦上查看$_temp0通知。';
   }
 
@@ -581,10 +608,13 @@ class NotificationsLocalizationsZhHant extends NotificationsLocalizationsZh {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0';
   }
 
@@ -674,10 +704,13 @@ class NotificationsLocalizationsZhHant extends NotificationsLocalizationsZh {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0的通知存取權已關閉，所以你的電腦收不到通知。';
   }
 
@@ -754,19 +787,25 @@ class NotificationsLocalizationsZhHant extends NotificationsLocalizationsZh {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0上已關閉';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '在$_temp0上：「設定」→「傳到電腦」→「通知」。';
   }
 
@@ -795,10 +834,13 @@ class NotificationsLocalizationsZhHant extends NotificationsLocalizationsZh {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '登入、銀行和快遞的驗證碼只會留在$_temp0上。電腦只會顯示 App 和「驗證碼已隱藏」。';
   }
 

@@ -173,11 +173,14 @@ class ShelfLocalizationsNl extends ShelfLocalizations {
 
   @override
   String keepCopiesBody(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, tot je Ferret afsluit. Wachtwoorden nooit.',
-      'day': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, een dag lang. Wachtwoorden nooit.',
-      'other': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, 7 dagen lang. Wachtwoorden nooit.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, tot je Ferret afsluit. Wachtwoorden nooit.',
+        'day': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, een dag lang. Wachtwoorden nooit.',
+        'other': 'Wat je hier of op je andere apparaten kopieert, komt ook op de plank, 7 dagen lang. Wachtwoorden nooit.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -194,21 +197,27 @@ class ShelfLocalizationsNl extends ShelfLocalizations {
 
   @override
   String copiesForShort(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'Tot afsluiten',
-      'day': '1 dag',
-      'other': '7 dagen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': 'Tot afsluiten',
+        'day': '1 dag',
+        'other': '7 dagen',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String copiesForChoice(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'Tot je Ferret afsluit',
-      'day': 'Een dag',
-      'other': '7 dagen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': 'Tot je Ferret afsluit',
+        'day': 'Een dag',
+        'other': '7 dagen',
+      },
+    );
     return '$_temp0';
   }
 
@@ -247,19 +256,25 @@ class ShelfLocalizationsNl extends ShelfLocalizations {
 
   @override
   String boxShowsShort(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': 'Aan de rand',
-      'other': 'Meteen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': 'Aan de rand',
+        'other': 'Meteen',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String boxShowsChoice(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': 'Als ik naar de rand sleep',
-      'other': 'Zodra ik begin met slepen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': 'Als ik naar de rand sleep',
+        'other': 'Zodra ik begin met slepen',
+      },
+    );
     return '$_temp0';
   }
 
@@ -279,11 +294,14 @@ class ShelfLocalizationsNl extends ShelfLocalizations {
 
   @override
   String sensitivityChoice(String level) {
-    String _temp0 = intl.Intl.selectLogic(level, {
-      'low': 'Laag',
-      'normal': 'Normaal',
-      'other': 'Hoog',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'low': 'Laag',
+        'normal': 'Normaal',
+        'other': 'Hoog',
+      },
+    );
     return '$_temp0';
   }
 
@@ -322,31 +340,40 @@ class ShelfLocalizationsNl extends ShelfLocalizations {
 
   @override
   String iconDropShort(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': 'Laatste apparaat',
-      'shelf': 'Plank',
-      'other': 'Vragen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': 'Laatste apparaat',
+        'shelf': 'Plank',
+        'other': 'Vragen',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropChoice(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': 'Naar mijn laatste apparaat sturen',
-      'shelf': 'Op de plank zetten',
-      'other': 'Elke keer vragen',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': 'Naar mijn laatste apparaat sturen',
+        'shelf': 'Op de plank zetten',
+        'other': 'Elke keer vragen',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropBody(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': 'Bestanden gaan naar je enige verbonden apparaat, of naar het apparaat dat je het laatst gebruikte, met 3 seconden om het ongedaan te maken. Tekst en links komen op de plank.',
-      'shelf': 'Alles wat je neerzet, blijft op deze Mac, op de plank.',
-      'other': 'Ferret opent zodra je sleepbeweging het symbool bereikt, zodat je een apparaat of de plank kiest.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': 'Bestanden gaan naar je enige verbonden apparaat, of naar het apparaat dat je het laatst gebruikte, met 3 seconden om het ongedaan te maken. Tekst en links komen op de plank.',
+        'shelf': 'Alles wat je neerzet, blijft op deze Mac, op de plank.',
+        'other': 'Ferret opent zodra je sleepbeweging het symbool bereikt, zodat je een apparaat of de plank kiest.',
+      },
+    );
     return '$_temp0';
   }
 }

@@ -33,11 +33,14 @@ class ScriptingLocalizationsTr extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’teki',
-      'windows': 'Bu bilgisayardaki',
-      'other': 'Bu bilgisayardaki',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’teki',
+        'windows': 'Bu bilgisayardaki',
+        'other': 'Bu bilgisayardaki',
+      },
+    );
     return '$_temp0 betikler, ferret-cli watch ile Ferret’in yaptıklarını izleyebilir ve kancalarla tepki verebilir: aşağıdaki klasörde, device.connected gibi bir olayın adını taşıyan çalıştırılabilir bir dosya.';
   }
 

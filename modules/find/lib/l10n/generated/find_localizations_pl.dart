@@ -156,10 +156,13 @@ class FindLocalizationsPl extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'ten tablet',
-      'other': 'ten telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'ten tablet',
+        'other': 'ten telefon',
+      },
+    );
     return 'Bez niego $_temp0 dzwoni przy wyciszeniu, ale milczy w trybie Nie przeszkadzać. Stuknij Zezwól w Ustawieniach, znajdź Ferret na liście i włącz go.';
   }
 
@@ -184,10 +187,13 @@ class FindLocalizationsPl extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Ten iPad',
-      'other': 'Ten iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Ten iPad',
+        'other': 'Ten iPhone',
+      },
+    );
     return '$_temp0 dzwoni, nawet po wyciszeniu, tylko gdy Ferret jest otwarty. iOS zatrzymuje aplikacje wkrótce po opuszczeniu ekranu.';
   }
 

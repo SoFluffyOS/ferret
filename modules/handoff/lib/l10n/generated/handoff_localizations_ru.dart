@@ -238,11 +238,14 @@ class HandoffLocalizationsRu extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'этом Mac',
-      'windows': 'этом компьютере',
-      'other': 'этом компьютере',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'этом Mac',
+        'windows': 'этом компьютере',
+        'other': 'этом компьютере',
+      },
+    );
     return 'Позволяет расширению Ferret в Chrome, Edge, Brave или Firefox отправлять вкладки и открывать страницы с ваших устройств. Оно работает только на $_temp0.';
   }
 

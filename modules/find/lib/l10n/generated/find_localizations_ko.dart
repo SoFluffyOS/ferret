@@ -152,10 +152,13 @@ class FindLocalizationsKo extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿은',
-      'other': '이 휴대폰은',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿은',
+        'other': '이 휴대폰은',
+      },
+    );
     return '허용하지 않으면 $_temp0 무음에서는 울리지만 방해 금지 중에는 조용해요. 설정에서 허용을 탭하고 목록에서 Ferret을 찾아 켜세요.';
   }
 
@@ -178,10 +181,13 @@ class FindLocalizationsKo extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 iPad는',
-      'other': '이 iPhone은',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 iPad는',
+        'other': '이 iPhone은',
+      },
+    );
     return '$_temp0 Ferret이 열려 있는 동안에만 무음에서도 울려요. iOS는 앱이 화면을 벗어나면 곧 멈춰요.';
   }
 
