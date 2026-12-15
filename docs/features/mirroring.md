@@ -247,7 +247,7 @@ The phone encodes its screen as H.264 video with its hardware encoder: up to 108
 
 It travels inside the same encrypted connection as everything else in Ferret. No server, no cloud.
 
-A Mac decodes it with its own hardware decoder. Windows and Linux get a JPEG picture about 10 times per second for now: slower, but it works everywhere with nothing to install.
+A Mac decodes it with its own hardware decoder. Windows decodes it with its own H.264 decoder. Linux uses the one GStreamer or FFmpeg already has on your computer, a hardware one when there is one. A computer without any gets a JPEG picture about 10 times per second instead: slower, but it works with nothing to install. See [Show an iPhone's screen](mirroring-from-iphone.md#-this-computer-cant-play-the-video-yet) for what to install.
 
 ## 🧭 Limits per platform
 
@@ -259,8 +259,8 @@ A Mac decodes it with its own hardware decoder. Windows and Linux get a JPEG pic
 | Computer | Shows the phone | Picture | Its own window |
 |---|---|---|---|
 | macOS | Yes | H.264, up to 60 fps | Yes |
-| Windows | Yes | JPEG, about 10 fps | Not yet: in Ferret's window |
-| Linux | Yes | JPEG, about 10 fps | Not yet: in Ferret's window |
+| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Not yet: in Ferret's window |
+| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Not yet: in Ferret's window |
 
 - **Sound** needs Android 10 or later over Wi-Fi, Android 11 or later over a cable. Some apps (a few video and call apps) don't let their sound be captured: they stay silent on the computer.
 - **Protected screens stay black.** Banking apps, password fields and DRM video can tell Android to hide them from any capture. Ferret can't see them, and shouldn't.
