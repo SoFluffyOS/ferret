@@ -1837,5 +1837,165 @@
       }
     }
   },
-  "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background."
+  "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
+  "desktop": "Desktop",
+  "desktopTitle": "{device} — Desktop",
+  "@desktopTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopSearchHint": "Search {device}'s apps",
+  "@desktopSearchHint": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopOnPhone": "Open on {device}",
+  "@desktopOnPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopFavourites": "Favourites",
+  "desktopRecent": "Recent",
+  "desktopAllApps": "All apps",
+  "desktopNoResults": "No app matches “{query}”",
+  "@desktopNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopScale": "Size",
+  "desktopScalePercent": "{percent} %",
+  "@desktopScalePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopAddFavourite": "Add to favourites",
+  "desktopRemoveFavourite": "Remove from favourites",
+  "desktopLoading": "Looking at {device}'s apps…",
+  "@desktopLoading": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopNeedsCableTitle": "Plug in {device}",
+  "@desktopNeedsCableTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopNeedsCableBody": "Desktop opens the phone's apps over a USB cable, with USB debugging on.",
+  "desktopNeedsAndroidTitle": "Desktop needs Android 10 or later",
+  "desktopNeedsAndroidBody": "{device} has Android {version}.",
+  "@desktopNeedsAndroidBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopNoAppsTitle": "No apps found",
+  "desktopNoAppsBody": "Unlock {device} and try again.",
+  "@desktopNoAppsBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopLimitTitle": "{device} can't send more apps at once",
+  "@desktopLimitTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopLimitBody": "Close one of its windows to open {app}.",
+  "@desktopLimitBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appOpening": "Opening {app}…",
+  "@appOpening": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appMoving": "Moving {app} from {device}…",
+  "@appMoving": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appStayedTitle": "{app} stayed on {device}",
+  "@appStayedTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appStayedBody": "Some apps only open on the phone's own screen.",
+  "appFailedTitle": "{device} couldn't send {app}",
+  "@appFailedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appFailedBody": "Try again, or restart the phone.",
+  "appDisconnectedTitle": "{device} isn't connected anymore",
+  "@appDisconnectedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appDisconnectedBody": "{app} is back on the phone.",
+  "@appDisconnectedBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  }
 }

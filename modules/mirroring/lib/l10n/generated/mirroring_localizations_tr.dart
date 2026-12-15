@@ -30,11 +30,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String launcherTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return '$device cihazının ekranını $_temp0 gör';
   }
 
@@ -142,11 +145,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String endTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return '$device cihazında: Ferret → Ayarlar → Bilgisayarına bölümünü açıp “Bilgisayarlarım bu ekranı görmek için izin isteyebilsin” seçeneğini aç. Sonra orada $_temp0 sayfasını aç ve izin isteyebildiğine bak.';
   }
 
@@ -172,21 +178,27 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String endNoCodecTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return '$device, $_temp0 gösterebileceği bir görüntü gönderemiyor';
   }
 
   @override
   String endNoCodecBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return '$device cihazında ve $_temp0 Ferret’i güncelle, sonra tekrar dene.';
   }
 
@@ -197,11 +209,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String endNotConnectedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac',
-      'windows': 'Bu bilgisayar',
-      'other': 'Bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac',
+        'windows': 'Bu bilgisayar',
+        'other': 'Bu bilgisayar',
+      },
+    );
     return '$device cihazında: Ferret’i aç. $_temp0 ile aynı Wi-Fi ağında mı?';
   }
 
@@ -242,11 +257,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String endLostConnectionBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac',
-      'windows': 'bu bilgisayar',
-      'other': 'bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac',
+        'windows': 'bu bilgisayar',
+        'other': 'bu bilgisayar',
+      },
+    );
     return '$device cihazının açık olduğunu ve $_temp0 ile aynı Wi-Fi ağında olduğunu kontrol et.';
   }
 
@@ -323,10 +341,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String auditShared(String device, String duration, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tabletin',
-      'other': 'bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tabletin',
+        'other': 'bu telefonun',
+      },
+    );
     return '$device, $_temp0 ekranını $duration boyunca gördü · $time';
   }
 
@@ -427,10 +448,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String settingsUnsupported(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablet',
-      'other': 'Bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablet',
+        'other': 'Bu telefon',
+      },
+    );
     return '$_temp0 ekranını yakalayamıyor';
   }
 
@@ -458,10 +482,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String permissionAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 ekranını görmek için sor';
   }
 
@@ -479,10 +506,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String healthShareOff(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tablette',
-      'other': 'bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tablette',
+        'other': 'bu telefonda',
+      },
+    );
     return '$_temp0 kapalı';
   }
 
@@ -497,19 +527,25 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String healthShareBlockedHelp(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tabletin',
-      'other': 'bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tabletin',
+        'other': 'bu telefonun',
+      },
+    );
     return 'Bu sayfanın aşağısında, $device için “$_temp0 ekranını görmek için sor” seçeneğini aç.';
   }
 
   @override
   String healthSharing(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tabletin',
-      'other': 'bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tabletin',
+        'other': 'bu telefonun',
+      },
+    );
     return '$_temp0 ekranını şu an görüyor';
   }
 
@@ -550,11 +586,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String setupInstallToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Android’in platform araçlarını (adb dahil) $_temp0 kur. Bu sayfa kendiliğinden ilerler.';
   }
 
@@ -573,11 +612,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String setupDownloadFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return 'İndirme bitmedi. $_temp0 internet bağlantısını kontrol edip tekrar dene.';
   }
 
@@ -586,31 +628,40 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String setupStartToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Ferret, adb’yi $_temp0 başlatamıyor. Android Studio’yu aç ya da Terminal’de adb start-server komutunu çalıştır. Bu sayfa kendiliğinden ilerler.';
   }
 
   @override
   String setupPermissionTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Ferret için $_temp0 onayın gerekli';
   }
 
   @override
   String setupPermissionBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return '$_temp0 gizlilik ayarlarında Yerel Ağ altında Ferret’e izin ver.';
   }
 
@@ -726,11 +777,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String plugInTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’e',
-      'windows': 'bu bilgisayara',
-      'other': 'bu bilgisayara',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’e',
+        'windows': 'bu bilgisayara',
+        'other': 'bu bilgisayara',
+      },
+    );
     return '$device cihazını $_temp0 tak';
   }
 
@@ -824,11 +878,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String soundHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’te',
-      'windows': 'Bu bilgisayarda',
-      'other': 'Bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’te',
+        'windows': 'Bu bilgisayarda',
+        'other': 'Bu bilgisayarda',
+      },
+    );
     return '$_temp0';
   }
 
@@ -934,11 +991,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String basicPicture(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’te',
-      'windows': 'Bu bilgisayarda',
-      'other': 'Bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’te',
+        'windows': 'Bu bilgisayarda',
+        'other': 'Bu bilgisayarda',
+      },
+    );
     return '$_temp0 şimdilik temel görüntü (saniyede yaklaşık 10 kare).';
   }
 
@@ -1013,11 +1073,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String stepPlug(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’e',
-      'windows': 'bu bilgisayara',
-      'other': 'bu bilgisayara',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’e',
+        'windows': 'bu bilgisayara',
+        'other': 'bu bilgisayara',
+      },
+    );
     return 'Telefonu $_temp0 tak';
   }
 
@@ -1061,11 +1124,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String setupPrivacy(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac',
-      'windows': 'bu bilgisayar',
-      'other': 'bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac',
+        'windows': 'bu bilgisayar',
+        'other': 'bu bilgisayar',
+      },
+    );
     return 'İzin verildikten sonra $_temp0 telefonu sormadan görebilir ve kontrol edebilir. Bunu yalnızca kendi telefonunla yap.';
   }
 
@@ -1125,11 +1191,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String airplayTimedOutTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’i',
-      'windows': 'bu bilgisayarı',
-      'other': 'bu bilgisayarı',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’i',
+        'windows': 'bu bilgisayarı',
+        'other': 'bu bilgisayarı',
+      },
+    );
     return 'Kimse $_temp0 seçmedi';
   }
 
@@ -1183,11 +1252,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String noticeControlAsking(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return '$device cihazında, $_temp0 orada tıklayıp yazı yazabilmesi için Bir kez ya da Her zaman’a dokun.';
   }
 
@@ -1293,10 +1365,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       other: '$count bilgisayar',
       one: '1 bilgisayar',
     );
-    String _temp1 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tableti',
-      'other': 'bu telefonu',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tableti',
+        'other': 'bu telefonu',
+      },
+    );
     return '$_temp0 $_temp1 sormadan kontrol ediyor.';
   }
 
@@ -1308,10 +1383,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String controlDisclosureBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tablette',
-      'other': 'bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tablette',
+        'other': 'bu telefonda',
+      },
+    );
     return 'Ferret kontrolü bir Android erişilebilirlik hizmetidir. Bununla eşleştirdiğin bir bilgisayar, $_temp0 dokunabilir, kaydırabilir, Geri ve Ana ekran düğmelerine basabilir ve yazı yazabilir.\n\nYalnızca bu ekranı o bilgisayara gösterdiğin ve kontrole evet dediğin sürece çalışır. Bir bildirim bunu baştan sona Durdur düğmesiyle söyler.\n\nYazı yazmak için yazdığın metin alanını okur. Başka hiçbir şeyi okumaz, hiçbir şeyi saklamaz ve hiçbir yere göndermez.';
   }
 
@@ -1390,11 +1468,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String cameraTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return '$device cihazında: Ferret → Ayarlar → Bilgisayarına bölümünü açıp “Bilgisayarlarım bu kamerayı kullanmak için izin isteyebilsin” seçeneğini aç. Sonra orada $_temp0 sayfasını aç ve izin isteyebildiğine bak.';
   }
 
@@ -1445,10 +1526,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
     String time,
     String here,
   ) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tabletin',
-      'other': 'bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tabletin',
+        'other': 'bu telefonun',
+      },
+    );
     return '$device, $_temp0 kamerasını $duration boyunca kullandı · $time';
   }
 
@@ -1479,37 +1563,49 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String cameraOnBody(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablet',
-      'other': 'Bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablet',
+        'other': 'Bu telefon',
+      },
+    );
     return '$_temp0 aracılığıyla görür ve duyar. Başlangıç: $time.';
   }
 
   @override
   String cameraOnBodySilent(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 kamerasından görür. Mikrofon kapalı. Başlangıç: $time.';
   }
 
   @override
   String noticeCameraBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablet',
-      'other': 'Bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablet',
+        'other': 'Bu telefon',
+      },
+    );
     return '$_temp0 aracılığıyla görür ve duyar';
   }
 
   @override
   String noticeCameraBodySilent(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 kamerasından görür';
   }
 
@@ -1540,10 +1636,13 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String permissionCameraAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 kamerasını kullanmak için sor';
   }
 
@@ -1587,11 +1686,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayExtendingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac için',
-      'windows': 'bu bilgisayar için',
-      'other': 'bu bilgisayar için',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac için',
+        'windows': 'bu bilgisayar için',
+        'other': 'bu bilgisayar için',
+      },
+    );
     return '$device, $_temp0 ek ekran';
   }
 
@@ -1602,23 +1704,25 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayEnded(String device, String end) {
-    String _temp0 = intl.Intl.selectLogic(end, {
-      'declined': '$device ekran olmayı reddetti',
-      'timedOut': '$device cihazında kimse yanıt vermedi',
-      'busy': '$device zaten başka bir bilgisayarın ekranı',
-      'unsupported': '$device henüz ekran olamıyor. Orada Ferret’i güncelle.',
-      'notConnected': '$device bağlı değil',
-      'noAnswer': '$device yanıt vermedi',
-      'cannotExtend':
-          'Bu Mac ek ekran oluşturamıyor. macOS 12.3 veya daha yenisi gerekir.',
-      'needsScreenRecording':
-          '$device cihazını ekran olarak kullanmak için Ferret’e Ekran Kaydı izni ver',
-      'stoppedHere': '$device cihazını ekran olarak kullanmak durduruldu',
-      'stoppedThere': '$device ekran olmayı bıraktı',
-      'lostConnection': '$device ile bağlantı koptu, ekranı da kayboldu',
-      'systemEnded': 'macOS, $device cihazındaki ekranı sonlandırdı',
-      'other': '$device cihazındaki ekran çalışmayı bıraktı',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      end,
+      {
+        'declined': '$device ekran olmayı reddetti',
+        'timedOut': '$device cihazında kimse yanıt vermedi',
+        'busy': '$device zaten başka bir bilgisayarın ekranı',
+        'unsupported': '$device henüz ekran olamıyor. Orada Ferret’i güncelle.',
+        'notConnected': '$device bağlı değil',
+        'noAnswer': '$device yanıt vermedi',
+        'cannotExtend': 'Bu Mac ek ekran oluşturamıyor. macOS 12.3 veya daha yenisi gerekir.',
+        'needsScreenRecording':
+            '$device cihazını ekran olarak kullanmak için Ferret’e Ekran Kaydı izni ver',
+        'stoppedHere': '$device cihazını ekran olarak kullanmak durduruldu',
+        'stoppedThere': '$device ekran olmayı bıraktı',
+        'lostConnection': '$device ile bağlantı koptu, ekranı da kayboldu',
+        'systemEnded': 'macOS, $device cihazındaki ekranı sonlandırdı',
+        'other': '$device cihazındaki ekran çalışmayı bıraktı',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1631,13 +1735,16 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayAllowTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’i',
-      'windows': 'bu bilgisayarı',
-      'android': 'bu telefonu',
-      'tablet': 'bu tableti',
-      'other': 'bu bilgisayarı',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’i',
+        'windows': 'bu bilgisayarı',
+        'android': 'bu telefonu',
+        'tablet': 'bu tableti',
+        'other': 'bu bilgisayarı',
+      },
+    );
     return '$device, $_temp0 ekran olarak kullanmak istiyor';
   }
 
@@ -1650,13 +1757,16 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayShowingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac',
-      'windows': 'Bu bilgisayar',
-      'android': 'Bu telefon',
-      'tablet': 'Bu tablet',
-      'other': 'Bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac',
+        'windows': 'Bu bilgisayar',
+        'android': 'Bu telefon',
+        'tablet': 'Bu tablet',
+        'other': 'Bu bilgisayar',
+      },
+    );
     return '$_temp0, $device cihazının ekranı';
   }
 
@@ -1690,21 +1800,27 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayViewEnded(String device, String end, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’i',
-      'windows': 'bu bilgisayarı',
-      'android': 'bu telefonu',
-      'tablet': 'bu tableti',
-      'other': 'bu bilgisayarı',
-    });
-    String _temp1 = intl.Intl.selectLogic(end, {
-      'stoppedOnPhone': '$device, $_temp0 ekran olarak kullanmayı bıraktı',
-      'stoppedHere': '$device cihazının ekranı olmak durduruldu',
-      'lostConnection': '$device ile bağlantı koptu',
-      'noAnswer': '$device ekranını göndermedi',
-      'denied': '$device teklifini geri çekti',
-      'other': '$device cihazının ekranı çalışmayı bıraktı',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’i',
+        'windows': 'bu bilgisayarı',
+        'android': 'bu telefonu',
+        'tablet': 'bu tableti',
+        'other': 'bu bilgisayarı',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      end,
+      {
+        'stoppedOnPhone': '$device, $_temp0 ekran olarak kullanmayı bıraktı',
+        'stoppedHere': '$device cihazının ekranı olmak durduruldu',
+        'lostConnection': '$device ile bağlantı koptu',
+        'noAnswer': '$device ekranını göndermedi',
+        'denied': '$device teklifini geri çekti',
+        'other': '$device cihazının ekranı çalışmayı bıraktı',
+      },
+    );
     return '$_temp1';
   }
 
@@ -1755,14 +1871,141 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String displayingTitle(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablet',
-      'other': 'Bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablet',
+        'other': 'Bu telefon',
+      },
+    );
     return '$_temp0, $device cihazının ekranı';
   }
 
   @override
   String get displayingBody =>
       'Tekrar görmek için dokun. Arka planda 10 dakika sonra kendiliğinden durur.';
+
+  @override
+  String get desktop => 'Masaüstü';
+
+  @override
+  String desktopTitle(String device) {
+    return '$device — Masaüstü';
+  }
+
+  @override
+  String desktopSearchHint(String device) {
+    return '$device uygulamalarında ara';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '$device üzerinde açık';
+  }
+
+  @override
+  String get desktopFavourites => 'Favoriler';
+
+  @override
+  String get desktopRecent => 'Son kullanılanlar';
+
+  @override
+  String get desktopAllApps => 'Tüm uygulamalar';
+
+  @override
+  String desktopNoResults(String query) {
+    return '“$query” ile eşleşen uygulama yok';
+  }
+
+  @override
+  String get desktopScale => 'Boyut';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Favorilere ekle';
+
+  @override
+  String get desktopRemoveFavourite => 'Favorilerden kaldır';
+
+  @override
+  String desktopLoading(String device) {
+    return '$device uygulamalarına bakılıyor…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '$device cihazını takın';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Masaüstü, telefonun uygulamalarını USB hata ayıklaması açıkken bir USB kablosuyla açar.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Masaüstü için Android 10 veya üstü gerekir';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device cihazında Android $version var.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Uygulama bulunamadı';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '$device kilidini açıp yeniden deneyin.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device aynı anda daha fazla uygulama gönderemiyor';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '$app uygulamasını açmak için pencerelerinden birini kapatın.';
+  }
+
+  @override
+  String appOpening(String app) {
+    return '$app açılıyor…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$app, $device cihazından taşınıyor…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app, $device üzerinde kaldı';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device, $app uygulamasını gönderemedi';
+  }
+
+  @override
+  String get appFailedBody => 'Yeniden deneyin veya telefonu yeniden başlatın.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device artık bağlı değil';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '$app telefona geri döndü.';
+  }
 }

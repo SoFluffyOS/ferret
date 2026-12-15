@@ -1,3 +1,4 @@
+export 'package:mirroring/services/app_window_session.dart';
 export 'package:mirroring/services/bitrate_controller.dart';
 export 'package:mirroring/services/camera_source.dart';
 export 'package:mirroring/services/display_source.dart';

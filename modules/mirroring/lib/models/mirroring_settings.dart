@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:mirroring/models/desktop_scale.dart';
 import 'package:mirroring/models/mirror_record.dart';
 import 'package:mirroring/models/quality_preset.dart';
 
@@ -21,6 +22,12 @@ class MirroringSettings {
   static const cameraAlwaysKey = 'mirroring.camera_always';
   static const cameraBlockedKey = 'mirroring.camera_blocked';
   static const cameraLensKey = 'mirroring.camera_lens';
+  static const desktopScaleKey = 'mirroring.desktop_scale';
+  static const desktopFavouritesKey = 'mirroring.desktop_favourites';
+  static const desktopRecentKey = 'mirroring.desktop_recent';
+
+  /// How many apps Ferret Desktop's Recent keeps for each phone.
+  static const desktopRecentLength = 8;
 
   /// The one switch the cable and the receivers used to share. Only read,
   /// so a computer that had it on keeps both.
@@ -198,4 +205,64 @@ class MirroringSettings {
   /// Fires with the key of each setting that changes.
   Stream<String> get changes =>
       _store.changes.where((key) => key.startsWith('mirroring.'));
+
+  /// How big apps draw themselves in Ferret Desktop's windows.
+  DesktopScale get desktopScale =>
+      DesktopScale.values.asNameMap()[_store.get<String>(desktopScaleKey)] ??
+      .normal;
+
+  Future<void> setDesktopScale(DesktopScale scale) =>
+      _store.set(desktopScaleKey, scale.name);
+
+  /// The apps of the phone [deviceId] its owner keeps at hand in Ferret
+  /// Desktop, by package name.
+  List<String> desktopFavourites(String deviceId) =>
+      _packagesOf(desktopFavouritesKey, deviceId);
+
+  Future<void> setDesktopFavourite(
+    String deviceId,
+    String packageName, {
+    required bool favourite,
+  }) {
+    final others = [
+      for (final entry in _entries(desktopFavouritesKey))
+        if (entry != _entry(deviceId, packageName)) entry,
+    ];
+    return _store.set(desktopFavouritesKey, [
+      ...others,
+      if (favourite) _entry(deviceId, packageName),
+    ]);
+  }
+
+  /// The apps of the phone [deviceId] last opened in Ferret Desktop,
+  /// newest first.
+  List<String> desktopRecent(String deviceId) =>
+      _packagesOf(desktopRecentKey, deviceId);
+
+  Future<void> addDesktopRecent(String deviceId, String packageName) {
+    final entry = _entry(deviceId, packageName);
+    final kept = [
+      for (final packageName in desktopRecent(deviceId))
+        if (_entry(deviceId, packageName) != entry)
+          _entry(deviceId, packageName),
+    ].take(desktopRecentLength - 1);
+    final otherPhones = [
+      for (final other in _entries(desktopRecentKey))
+        if (!other.startsWith('$deviceId/')) other,
+    ];
+    return _store.set(desktopRecentKey, [entry, ...kept, ...otherPhones]);
+  }
+
+  List<String> _entries(String key) => [
+    for (final entry in _store.get<List<Object?>>(key) ?? const [])
+      if (entry case final String text) text,
+  ];
+
+  List<String> _packagesOf(String key, String deviceId) => [
+    for (final entry in _entries(key))
+      if (entry.startsWith('$deviceId/')) entry.substring(deviceId.length + 1),
+  ];
+
+  static String _entry(String deviceId, String packageName) =>
+      '$deviceId/$packageName';
 }

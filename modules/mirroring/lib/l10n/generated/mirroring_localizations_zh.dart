@@ -30,11 +30,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String launcherTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在$_temp0上查看 $device 的屏幕';
   }
 
@@ -140,11 +143,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String endTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在 $device 上：打开 Ferret →“设置”→“发送到电脑”，然后打开“允许我的电脑请求查看这个屏幕”。接着在那台设备上打开$_temp0，确认它可以发出请求。';
   }
 
@@ -170,21 +176,27 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String endNoCodecTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '$device 发不出$_temp0能显示的画面';
   }
 
   @override
   String endNoCodecBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '请更新 $device 和$_temp0上的 Ferret，然后重试。';
   }
 
@@ -195,11 +207,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String endNotConnectedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在 $device 上：打开 Ferret。它和$_temp0在同一个 Wi-Fi 下吗？';
   }
 
@@ -240,11 +255,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String endLostConnectionBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '请检查 $device 是否已开机，并且和$_temp0在同一个 Wi-Fi 下。';
   }
 
@@ -320,10 +338,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String auditShared(String device, String duration, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '$time，$device 查看了$_temp0屏幕，时长 $duration';
   }
 
@@ -418,10 +439,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String settingsUnsupported(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0无法捕获屏幕';
   }
 
@@ -448,10 +472,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String permissionAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '请求查看$_temp0屏幕';
   }
 
@@ -468,10 +495,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String healthShareOff(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0上已关闭';
   }
 
@@ -485,19 +515,25 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String healthShareBlockedHelp(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '请在本页下方，为 $device 打开“请求查看$_temp0屏幕”。';
   }
 
   @override
   String healthSharing(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '正在查看$_temp0屏幕';
   }
 
@@ -538,11 +574,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String setupInstallToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '请在$_temp0上安装 Android 平台工具（其中包含 adb）。本页会自动继续。';
   }
 
@@ -561,11 +600,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String setupDownloadFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac 的',
-      'windows': '这台电脑的',
-      'other': '这台电脑的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac 的',
+        'windows': '这台电脑的',
+        'other': '这台电脑的',
+      },
+    );
     return '下载没有完成。请检查$_temp0网络连接，然后重试。';
   }
 
@@ -574,31 +616,40 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String setupStartToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return 'Ferret 无法在$_temp0上启动 adb。请打开 Android Studio，或者在“终端”中运行 adb start-server。本页会自动继续。';
   }
 
   @override
   String setupPermissionTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return 'Ferret 需要你在$_temp0上同意';
   }
 
   @override
   String setupPermissionBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac 的',
-      'windows': '这台电脑的',
-      'other': '这台电脑的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac 的',
+        'windows': '这台电脑的',
+        'other': '这台电脑的',
+      },
+    );
     return '请在$_temp0隐私设置里，允许 Ferret 使用“本地网络”。';
   }
 
@@ -712,11 +763,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String plugInTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '把 $device 插到$_temp0上';
   }
 
@@ -809,11 +863,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String soundHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在$_temp0上';
   }
 
@@ -917,11 +974,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String basicPicture(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '$_temp0暂时使用基础画面（每秒约 10 帧）。';
   }
 
@@ -995,11 +1055,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String stepPlug(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '把手机插到$_temp0上';
   }
 
@@ -1041,11 +1104,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String setupPrivacy(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '允许之后，$_temp0不用询问就能查看和控制这部手机。请只对你自己的手机这样做。';
   }
 
@@ -1102,11 +1168,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String airplayTimedOutTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '没有人选择$_temp0';
   }
 
@@ -1159,11 +1228,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String noticeControlAsking(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在 $device 上，点按“仅这次”或“始终”，让$_temp0可以在上面点击和输入。';
   }
 
@@ -1266,10 +1338,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
       locale: localeName,
       other: '有 $count 台电脑',
     );
-    String _temp1 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0不用询问就能控制$_temp1。';
   }
 
@@ -1281,10 +1356,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String controlDisclosureBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return 'Ferret 控制是一项 Android 无障碍服务。有了它，你配对过的电脑可以在$_temp0上点按、滑动、按“返回”和“主屏幕”键，以及输入文字。\n\n只有当你向那台电脑显示这个屏幕，并且同意了控制时，它才会操作。这期间会一直有通知提醒，并带有“停止”按钮。\n\n输入时，它会读取你正在输入的文本框。其他内容一概不读，不保存，也不发送到任何地方。';
   }
 
@@ -1360,11 +1438,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String cameraTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '在 $device 上：打开 Ferret →“设置”→“发送到电脑”，然后打开“允许我的电脑请求使用这个相机”。接着在那台设备上打开$_temp0，确认它可以发出请求。';
   }
 
@@ -1415,10 +1496,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
     String time,
     String here,
   ) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '$time，$device 使用了$_temp0相机，时长 $duration';
   }
 
@@ -1448,37 +1532,49 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String cameraOnBody(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '它能通过$_temp0看到和听到。自 $time 起。';
   }
 
   @override
   String cameraOnBodySilent(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '它能通过$_temp0相机看到画面。麦克风已关闭。自 $time 起。';
   }
 
   @override
   String noticeCameraBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '它能通过$_temp0看到和听到';
   }
 
   @override
   String noticeCameraBodySilent(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '它能通过$_temp0相机看到画面';
   }
 
@@ -1507,10 +1603,13 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String permissionCameraAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板的',
-      'other': '这部手机的',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板的',
+        'other': '这部手机的',
+      },
+    );
     return '请求使用$_temp0相机';
   }
 
@@ -1553,11 +1652,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayExtendingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '$device 是$_temp0的显示器';
   }
 
@@ -1568,21 +1670,24 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayEnded(String device, String end) {
-    String _temp0 = intl.Intl.selectLogic(end, {
-      'declined': '$device 拒绝充当显示器',
-      'timedOut': '$device 上没有人回应',
-      'busy': '$device 已经是另一台电脑的显示器',
-      'unsupported': '$device 暂时无法充当显示器。请更新那里的 Ferret。',
-      'notConnected': '$device 未连接',
-      'noAnswer': '$device 没有回应',
-      'cannotExtend': '这台 Mac 无法创建扩展显示器。需要 macOS 12.3 或更新的版本。',
-      'needsScreenRecording': '请在“屏幕录制”中允许 Ferret，才能把 $device 用作显示器',
-      'stoppedHere': '已停止把 $device 用作显示器',
-      'stoppedThere': '$device 不再充当显示器',
-      'lostConnection': '已与 $device 断开，所以它的显示器消失了',
-      'systemEnded': 'macOS 结束了 $device 上的显示器',
-      'other': '$device 上的显示器停止工作了',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      end,
+      {
+        'declined': '$device 拒绝充当显示器',
+        'timedOut': '$device 上没有人回应',
+        'busy': '$device 已经是另一台电脑的显示器',
+        'unsupported': '$device 暂时无法充当显示器。请更新那里的 Ferret。',
+        'notConnected': '$device 未连接',
+        'noAnswer': '$device 没有回应',
+        'cannotExtend': '这台 Mac 无法创建扩展显示器。需要 macOS 12.3 或更新的版本。',
+        'needsScreenRecording': '请在“屏幕录制”中允许 Ferret，才能把 $device 用作显示器',
+        'stoppedHere': '已停止把 $device 用作显示器',
+        'stoppedThere': '$device 不再充当显示器',
+        'lostConnection': '已与 $device 断开，所以它的显示器消失了',
+        'systemEnded': 'macOS 结束了 $device 上的显示器',
+        'other': '$device 上的显示器停止工作了',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1595,13 +1700,16 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayAllowTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'android': '这部手机',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'android': '这部手机',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '$device 想把$_temp0用作显示器';
   }
 
@@ -1613,13 +1721,16 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayShowingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'android': '这部手机',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'android': '这部手机',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '$_temp0是 $device 的显示器';
   }
 
@@ -1653,21 +1764,27 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayViewEnded(String device, String end, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'android': '这部手机',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
-    String _temp1 = intl.Intl.selectLogic(end, {
-      'stoppedOnPhone': '$device 不再把$_temp0用作显示器',
-      'stoppedHere': '已不再作为 $device 的显示器',
-      'lostConnection': '已与 $device 断开',
-      'noAnswer': '$device 没有发送它的显示器',
-      'denied': '$device 收回了它的邀请',
-      'other': '$device 的显示器停止工作了',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'android': '这部手机',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      end,
+      {
+        'stoppedOnPhone': '$device 不再把$_temp0用作显示器',
+        'stoppedHere': '已不再作为 $device 的显示器',
+        'lostConnection': '已与 $device 断开',
+        'noAnswer': '$device 没有发送它的显示器',
+        'denied': '$device 收回了它的邀请',
+        'other': '$device 的显示器停止工作了',
+      },
+    );
     return '$_temp1';
   }
 
@@ -1715,15 +1832,139 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String displayingTitle(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0是 $device 的显示器';
   }
 
   @override
   String get displayingBody => '点按即可再次查看。放在后台 10 分钟后会自动停止。';
+
+  @override
+  String get desktop => '桌面';
+
+  @override
+  String desktopTitle(String device) {
+    return '$device — 桌面';
+  }
+
+  @override
+  String desktopSearchHint(String device) {
+    return '搜索 $device 的应用';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '在 $device 上打开的应用';
+  }
+
+  @override
+  String get desktopFavourites => '收藏';
+
+  @override
+  String get desktopRecent => '最近';
+
+  @override
+  String get desktopAllApps => '所有应用';
+
+  @override
+  String desktopNoResults(String query) {
+    return '没有与“$query”匹配的应用';
+  }
+
+  @override
+  String get desktopScale => '大小';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get desktopAddFavourite => '添加到收藏';
+
+  @override
+  String get desktopRemoveFavourite => '从收藏中移除';
+
+  @override
+  String desktopLoading(String device) {
+    return '正在查看 $device 的应用…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '请连接 $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody => '桌面通过 USB 数据线打开手机上的应用，需要开启 USB 调试。';
+
+  @override
+  String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或更高版本';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device 运行的是 Android $version。';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '未找到应用';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '请解锁 $device 后重试。';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device 无法同时发送更多应用';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '关闭它的一个窗口即可打开 $app。';
+  }
+
+  @override
+  String appOpening(String app) {
+    return '正在打开 $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '正在从 $device 移动 $app…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app 留在了 $device 上';
+  }
+
+  @override
+  String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device 无法发送 $app';
+  }
+
+  @override
+  String get appFailedBody => '请重试，或重启手机。';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device 已断开连接';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '$app 已回到手机上。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1751,11 +1992,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String launcherTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '在$_temp0上查看 $device 的畫面';
   }
 
@@ -1861,11 +2105,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String endTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在 $device 上開啟 Ferret →「設定」→「傳到電腦」，然後開啟「讓我的電腦詢問是否查看這個螢幕」。接著到那裡開啟$_temp0，確認它可以詢問。';
   }
 
@@ -1891,21 +2138,27 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String endNoCodecTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '$device 無法傳送$_temp0能顯示的畫面';
   }
 
   @override
   String endNoCodecBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請更新 $device 和$_temp0上的 Ferret，再試一次。';
   }
 
@@ -1916,11 +2169,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String endNotConnectedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在 $device 上開啟 Ferret。它和$_temp0在同一個 Wi-Fi 上嗎？';
   }
 
@@ -1961,11 +2217,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String endLostConnectionBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請確認 $device 已開機，而且和$_temp0在同一個 Wi-Fi 上。';
   }
 
@@ -2041,10 +2300,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String auditShared(String device, String duration, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$time，$device 查看了$_temp0的螢幕，時間長度 $duration';
   }
 
@@ -2139,10 +2401,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String settingsUnsupported(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0無法擷取螢幕';
   }
 
@@ -2169,10 +2434,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String permissionAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '詢問是否查看$_temp0的螢幕';
   }
 
@@ -2189,10 +2457,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String healthShareOff(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0上已關閉';
   }
 
@@ -2206,19 +2477,25 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String healthShareBlockedHelp(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '請在這個頁面往下找，對 $device 開啟「詢問是否查看$_temp0的螢幕」。';
   }
 
   @override
   String healthSharing(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '正在查看$_temp0的螢幕';
   }
 
@@ -2259,11 +2536,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String setupInstallToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在$_temp0上安裝 Android 的平台工具（內含 adb）。這個頁面會自動往下一步。';
   }
 
@@ -2282,11 +2562,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String setupDownloadFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '下載沒有完成。請檢查$_temp0的網際網路連線，然後再試一次。';
   }
 
@@ -2295,31 +2578,40 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String setupStartToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return 'Ferret 無法在$_temp0上啟動 adb。請開啟 Android Studio，或在「終端機」中執行 adb start-server。這個頁面會自動往下一步。';
   }
 
   @override
   String setupPermissionTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return 'Ferret 需要你在$_temp0上同意';
   }
 
   @override
   String setupPermissionBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在$_temp0的隱私權設定中，於「本機網路」下允許 Ferret。';
   }
 
@@ -2433,11 +2725,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String plugInTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '把 $device 接上$_temp0';
   }
 
@@ -2530,11 +2825,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String soundHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '在$_temp0上';
   }
 
@@ -2638,11 +2936,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String basicPicture(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '目前$_temp0上是基本畫質（每秒約 10 格）。';
   }
 
@@ -2716,11 +3017,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String stepPlug(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '把手機接上$_temp0';
   }
 
@@ -2762,11 +3066,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String setupPrivacy(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '允許之後，$_temp0就能不用詢問，直接查看和控制這支手機。請只對你自己的手機這麼做。';
   }
 
@@ -2823,11 +3130,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String airplayTimedOutTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '沒有人選擇$_temp0';
   }
 
@@ -2880,11 +3190,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String noticeControlAsking(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在 $device 上輕觸「一次」或「一律」，讓$_temp0在上面按一下和輸入文字。';
   }
 
@@ -2988,10 +3301,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
       locale: localeName,
       other: '$count 台電腦',
     );
-    String _temp1 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0不用詢問就能控制$_temp1。';
   }
 
@@ -3003,10 +3319,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String controlDisclosureBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return 'Ferret 控制是 Android 的無障礙服務。有了它，你配對過的電腦就能在$_temp0上輕觸、滑動、按「返回」和「主畫面」，以及輸入文字。\n\n只有在你把這個螢幕顯示給那台電腦，而且同意控制時，它才會動作。整段期間都會有通知告訴你，還有「停止」按鈕。\n\n為了輸入文字，它會讀取你正在輸入的文字欄位。它不會讀取其他內容、不會保存任何資料，也不會把任何資料傳到別處。';
   }
 
@@ -3082,11 +3401,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String cameraTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '請在 $device 上開啟 Ferret →「設定」→「傳到電腦」，然後開啟「讓我的電腦詢問是否使用這個相機」。接著到那裡開啟$_temp0，確認它可以詢問。';
   }
 
@@ -3137,10 +3459,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
     String time,
     String here,
   ) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$time，$device 使用了$_temp0的相機，時間長度 $duration';
   }
 
@@ -3170,37 +3495,49 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String cameraOnBody(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '它可以透過$_temp0看到和聽到。從 $time 開始。';
   }
 
   @override
   String cameraOnBodySilent(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '它可以透過$_temp0的相機看到畫面。麥克風已關閉。從 $time 開始。';
   }
 
   @override
   String noticeCameraBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '它可以透過$_temp0看到和聽到';
   }
 
   @override
   String noticeCameraBodySilent(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '它可以透過$_temp0的相機看到畫面';
   }
 
@@ -3229,10 +3566,13 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String permissionCameraAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '詢問是否使用$_temp0的相機';
   }
 
@@ -3275,11 +3615,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayExtendingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '$device 是$_temp0的螢幕';
   }
 
@@ -3290,21 +3633,24 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayEnded(String device, String end) {
-    String _temp0 = intl.Intl.selectLogic(end, {
-      'declined': '$device 拒絕當作螢幕',
-      'timedOut': '$device 上沒有人回應',
-      'busy': '$device 已經是另一台電腦的螢幕',
-      'unsupported': '$device 還不能當作螢幕。請更新那裡的 Ferret。',
-      'notConnected': '$device 未連線',
-      'noAnswer': '$device 沒有回應',
-      'cannotExtend': '這台 Mac 無法建立額外的螢幕。需要 macOS 12.3 以上版本。',
-      'needsScreenRecording': '請在「螢幕錄製」中允許 Ferret，才能用 $device 當作螢幕',
-      'stoppedHere': '已停止用 $device 當作螢幕',
-      'stoppedThere': '$device 已停止當作螢幕',
-      'lostConnection': '與 $device 失去連線，所以它的螢幕消失了',
-      'systemEnded': 'macOS 結束了 $device 上的螢幕',
-      'other': '$device 上的螢幕已停止運作',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      end,
+      {
+        'declined': '$device 拒絕當作螢幕',
+        'timedOut': '$device 上沒有人回應',
+        'busy': '$device 已經是另一台電腦的螢幕',
+        'unsupported': '$device 還不能當作螢幕。請更新那裡的 Ferret。',
+        'notConnected': '$device 未連線',
+        'noAnswer': '$device 沒有回應',
+        'cannotExtend': '這台 Mac 無法建立額外的螢幕。需要 macOS 12.3 以上版本。',
+        'needsScreenRecording': '請在「螢幕錄製」中允許 Ferret，才能用 $device 當作螢幕',
+        'stoppedHere': '已停止用 $device 當作螢幕',
+        'stoppedThere': '$device 已停止當作螢幕',
+        'lostConnection': '與 $device 失去連線，所以它的螢幕消失了',
+        'systemEnded': 'macOS 結束了 $device 上的螢幕',
+        'other': '$device 上的螢幕已停止運作',
+      },
+    );
     return '$_temp0';
   }
 
@@ -3317,13 +3663,16 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayAllowTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'android': '這支手機',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'android': '這支手機',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '$device 想把$_temp0當作螢幕';
   }
 
@@ -3335,13 +3684,16 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayShowingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'android': '這支手機',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'android': '這支手機',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '$_temp0是 $device 的螢幕';
   }
 
@@ -3375,21 +3727,27 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayViewEnded(String device, String end, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'android': '這支手機',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
-    String _temp1 = intl.Intl.selectLogic(end, {
-      'stoppedOnPhone': '$device 停止把$_temp0當作螢幕',
-      'stoppedHere': '已停止當作 $device 的螢幕',
-      'lostConnection': '與 $device 失去連線',
-      'noAnswer': '$device 沒有傳送它的螢幕',
-      'denied': '$device 收回了邀請',
-      'other': '$device 的螢幕已停止運作',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'android': '這支手機',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      end,
+      {
+        'stoppedOnPhone': '$device 停止把$_temp0當作螢幕',
+        'stoppedHere': '已停止當作 $device 的螢幕',
+        'lostConnection': '與 $device 失去連線',
+        'noAnswer': '$device 沒有傳送它的螢幕',
+        'denied': '$device 收回了邀請',
+        'other': '$device 的螢幕已停止運作',
+      },
+    );
     return '$_temp1';
   }
 
@@ -3437,13 +3795,137 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String displayingTitle(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0是 $device 的螢幕';
   }
 
   @override
   String get displayingBody => '輕觸即可再次查看。在背景執行 10 分鐘後，會自動停止。';
+
+  @override
+  String get desktop => '桌面';
+
+  @override
+  String desktopTitle(String device) {
+    return '$device — 桌面';
+  }
+
+  @override
+  String desktopSearchHint(String device) {
+    return '搜尋 $device 的應用程式';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '在 $device 上開啟的應用程式';
+  }
+
+  @override
+  String get desktopFavourites => '我的最愛';
+
+  @override
+  String get desktopRecent => '最近';
+
+  @override
+  String get desktopAllApps => '所有應用程式';
+
+  @override
+  String desktopNoResults(String query) {
+    return '沒有符合「$query」的應用程式';
+  }
+
+  @override
+  String get desktopScale => '大小';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get desktopAddFavourite => '加入我的最愛';
+
+  @override
+  String get desktopRemoveFavourite => '從我的最愛移除';
+
+  @override
+  String desktopLoading(String device) {
+    return '正在查看 $device 的應用程式…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '請連接 $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody => '桌面透過 USB 傳輸線開啟手機上的應用程式，需開啟 USB 偵錯。';
+
+  @override
+  String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或以上版本';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device 執行的是 Android $version。';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '找不到應用程式';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '請解鎖 $device 後再試一次。';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device 無法同時傳送更多應用程式';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '關閉它的一個視窗即可開啟 $app。';
+  }
+
+  @override
+  String appOpening(String app) {
+    return '正在開啟 $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '正在從 $device 移動 $app…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app 留在了 $device 上';
+  }
+
+  @override
+  String get appStayedBody => '有些應用程式只能在手機本身的螢幕上開啟。';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device 無法傳送 $app';
+  }
+
+  @override
+  String get appFailedBody => '請再試一次，或重新啟動手機。';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device 已中斷連線';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '$app 已回到手機上。';
+  }
 }

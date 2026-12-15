@@ -96,8 +96,7 @@ abstract class MirroringLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -105,9 +104,7 @@ abstract class MirroringLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2356,6 +2353,180 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Tap to see it again. It stops by itself after 10 minutes in the background.'**
   String get displayingBody;
+
+  /// No description provided for @desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get desktop;
+
+  /// No description provided for @desktopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} — Desktop'**
+  String desktopTitle(String device);
+
+  /// No description provided for @desktopSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {device}\'s apps'**
+  String desktopSearchHint(String device);
+
+  /// No description provided for @desktopOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on {device}'**
+  String desktopOnPhone(String device);
+
+  /// No description provided for @desktopFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get desktopFavourites;
+
+  /// No description provided for @desktopRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get desktopRecent;
+
+  /// No description provided for @desktopAllApps.
+  ///
+  /// In en, this message translates to:
+  /// **'All apps'**
+  String get desktopAllApps;
+
+  /// No description provided for @desktopNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No app matches “{query}”'**
+  String desktopNoResults(String query);
+
+  /// No description provided for @desktopScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get desktopScale;
+
+  /// No description provided for @desktopScalePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String desktopScalePercent(String percent);
+
+  /// No description provided for @desktopAddFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get desktopAddFavourite;
+
+  /// No description provided for @desktopRemoveFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get desktopRemoveFavourite;
+
+  /// No description provided for @desktopLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at {device}\'s apps…'**
+  String desktopLoading(String device);
+
+  /// No description provided for @desktopNeedsCableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug in {device}'**
+  String desktopNeedsCableTitle(String device);
+
+  /// No description provided for @desktopNeedsCableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop opens the phone\'s apps over a USB cable, with USB debugging on.'**
+  String get desktopNeedsCableBody;
+
+  /// No description provided for @desktopNeedsAndroidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop needs Android 10 or later'**
+  String get desktopNeedsAndroidTitle;
+
+  /// No description provided for @desktopNeedsAndroidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} has Android {version}.'**
+  String desktopNeedsAndroidBody(String device, String version);
+
+  /// No description provided for @desktopNoAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps found'**
+  String get desktopNoAppsTitle;
+
+  /// No description provided for @desktopNoAppsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {device} and try again.'**
+  String desktopNoAppsBody(String device);
+
+  /// No description provided for @desktopLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} can\'t send more apps at once'**
+  String desktopLimitTitle(String device);
+
+  /// No description provided for @desktopLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close one of its windows to open {app}.'**
+  String desktopLimitBody(String app);
+
+  /// No description provided for @appOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {app}…'**
+  String appOpening(String app);
+
+  /// No description provided for @appMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving {app} from {device}…'**
+  String appMoving(String app, String device);
+
+  /// No description provided for @appStayedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} stayed on {device}'**
+  String appStayedTitle(String app, String device);
+
+  /// No description provided for @appStayedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some apps only open on the phone\'s own screen.'**
+  String get appStayedBody;
+
+  /// No description provided for @appFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} couldn\'t send {app}'**
+  String appFailedTitle(String device, String app);
+
+  /// No description provided for @appFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again, or restart the phone.'**
+  String get appFailedBody;
+
+  /// No description provided for @appDisconnectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} isn\'t connected anymore'**
+  String appDisconnectedTitle(String device);
+
+  /// No description provided for @appDisconnectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is back on the phone.'**
+  String appDisconnectedBody(String app);
 }
 
 class _MirroringLocalizationsDelegate

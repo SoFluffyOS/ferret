@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
+import 'package:mirroring/services/services.dart';
 import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/pages/pages.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
@@ -26,15 +27,22 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// its desktop, the question and the full-screen display on the other.
 class MirroringFeatureUi extends FeatureUi {
   /// [routes] and [receivers] are more ways a screen can arrive here,
-  /// next to Ferret's own. They go to the feature this creates; a
-  /// [feature] passed in brings its own.
+  /// next to Ferret's own. They go to the feature this creates, with
+  /// [launcherApps] on a phone, for computers' Ferret Desktop; a [feature]
+  /// passed in brings its own.
   MirroringFeatureUi({
     MirroringFeature? feature,
     MirrorWindow? window,
     List<MirrorRoute> routes = const [],
     List<MirrorReceiver> receivers = const [],
+    Future<List<PhoneApp>> Function()? launcherApps,
   }) : feature =
-           feature ?? MirroringFeature(routes: routes, receivers: receivers),
+           feature ??
+           MirroringFeature(
+             routes: routes,
+             receivers: receivers,
+             launcherApps: launcherApps,
+           ),
        _window = window {
     this.feature.texts = _noticeTexts;
     this.feature.cameraTexts = _cameraNoticeTexts;
@@ -82,6 +90,14 @@ class MirroringFeatureUi extends FeatureUi {
     viewerViewModel,
   );
   late final ShareViewModel shareViewModel = ShareViewModel(feature);
+  late final DesktopViewModel desktopViewModel = DesktopViewModel(feature);
+
+  /// Ferret Desktop's apps shown in Ferret's own window, where no window
+  /// of their own can open, by window id.
+  final Map<String, Route<void>> _appPages = {};
+
+  /// The first size of an app's window, in points: a laptop's half.
+  static const _appWindowSize = Size(1200, 800);
   late final FeatureChanges _changes = FeatureChanges(feature.changes);
   StreamSubscription<void>? _revealOnAsk;
   StreamSubscription<MirrorFeed>? _openOnIncoming;
@@ -222,6 +238,7 @@ class MirroringFeatureUi extends FeatureUi {
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
+    _attachDesktop(context);
     _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),
@@ -689,6 +706,12 @@ class MirroringFeatureUi extends FeatureUi {
             deviceId: trusted.id,
             deviceName: trusted.name,
             onShow: () => unawaited(_openMirror(feature, trusted)),
+            onDesktop: switch (_canOpenDesktop(device)) {
+              true => () => unawaited(
+                openDesktop(feature, trusted.id, trusted.name),
+              ),
+              false => null,
+            },
           ),
         ),
       ),
@@ -830,6 +853,139 @@ class MirroringFeatureUi extends FeatureUi {
   }
 
   /// An iPhone or iPad shows its screen by picking this computer itself.
+  /// Whether [device] gets Ferret Desktop here: an Android phone, on a
+  /// computer that can reach phones over a cable.
+  bool _canOpenDesktop(DeviceStatus device) =>
+      device.device.platform == .PLATFORM_ANDROID &&
+      viewerViewModel.isAvailable &&
+      viewerViewModel.hasCable;
+
+  /// Opens Ferret Desktop's launcher for the phone [deviceId].
+  Future<void> openDesktop(
+    FeatureContext context,
+    String deviceId,
+    String deviceName,
+  ) async {
+    final navigator = context.navigatorKey.currentState;
+    if (navigator == null) {
+      return;
+    }
+
+    await navigator.push(
+      ferretRoute<void>(
+        Builder(
+          builder: (pageContext) => _withViewModels(
+            DesktopLauncherPage(
+              deviceId: deviceId,
+              deviceName: deviceName,
+              onHowCable: () {
+                Navigator.of(pageContext).pop();
+                viewerViewModel.openCableGuide(deviceId);
+                unawaited(_openStage(context, deviceId, deviceName));
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _attachDesktop(FeatureContext context) {
+    desktopViewModel.openWindow = (id, session) =>
+        _openAppWindow(context, id, session);
+    desktopViewModel.bringWindowToFront = (id) =>
+        _bringAppWindowToFront(context, id);
+    desktopViewModel.closeWindow = (id) => _closeAppWindow(context, id);
+  }
+
+  /// One app in a window of its own, next to the others. Where no window
+  /// can open, it shows in Ferret's own window instead, one at a time.
+  Future<bool> _openAppWindow(
+    FeatureContext context,
+    String id,
+    AppWindowSession session,
+  ) async {
+    final scale = desktopViewModel.scale;
+    final windows = context.windows;
+    if (windows == null || !windows.canOpen) {
+      return _pushAppPage(context, id, session, scale);
+    }
+
+    return windows.openAlongside(
+      FeatureWindow(
+        id: id,
+        title: session.app.label,
+        contentSize: _appWindowSize,
+        barHeight: MirrorWindowBar.height,
+        builder: (_) => AppWindowPage(
+          session: session,
+          scale: scale,
+          onClose: () => unawaited(windows.closeAlongside(id)),
+          onGone: () => unawaited(desktopViewModel.windowClosed(id)),
+          onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _pushAppPage(
+    FeatureContext context,
+    String id,
+    AppWindowSession session,
+    DesktopScale scale,
+  ) async {
+    final navigator = context.navigatorKey.currentState;
+    if (navigator == null) {
+      return false;
+    }
+
+    final open = _appPages.values.firstOrNull;
+    final route = ferretRoute<void>(
+      Builder(
+        builder: (pageContext) => FerretPage(
+          title: session.app.label,
+          backLabel: pageContext.mirroringL10n.back,
+          width: .fill,
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(pageContext).height * 0.8,
+              child: AppWindowPage(
+                session: session,
+                scale: scale,
+                hasBar: false,
+                onClose: () => Navigator.of(pageContext).pop(),
+                onGone: () {
+                  _appPages.remove(id);
+                  unawaited(desktopViewModel.windowClosed(id));
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    _appPages[id] = route;
+    unawaited(navigator.push(route));
+    if (open != null && open.isActive) {
+      navigator.removeRoute(open);
+    }
+
+    return true;
+  }
+
+  Future<void> _bringAppWindowToFront(FeatureContext context, String id) async {
+    await context.windows?.bringAlongsideToFront(id);
+  }
+
+  Future<void> _closeAppWindow(FeatureContext context, String id) async {
+    if (_appPages[id] case final route? when route.isActive) {
+      context.navigatorKey.currentState?.removeRoute(route);
+      return;
+    }
+
+    await context.windows?.closeAlongside(id);
+  }
+
   bool _viaAirplay(TrustedDevice device) =>
       device.platform == .PLATFORM_IOS && viewerViewModel.hasReceivers;
 
@@ -837,6 +993,7 @@ class MirroringFeatureUi extends FeatureUi {
     providers: [
       ChangeNotifierProvider.value(value: viewerViewModel),
       ChangeNotifierProvider.value(value: stageWindow),
+      ChangeNotifierProvider.value(value: desktopViewModel),
     ],
     child: child,
   );
@@ -970,6 +1127,7 @@ class MirroringFeatureUi extends FeatureUi {
     await _displayResponses?.cancel();
     _changes.dispose();
     stageWindow.dispose();
+    desktopViewModel.dispose();
     viewerViewModel.dispose();
     shareViewModel.dispose();
   }

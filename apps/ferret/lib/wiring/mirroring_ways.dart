@@ -5,6 +5,8 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirror_airplay/ferret_mirror_airplay.dart';
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:ferret_notifications/ferret_notifications.dart';
 import 'package:mirroring/mirroring.dart';
 
 /// Screen mirroring with every way a screen can arrive plugged in: a phone
@@ -16,6 +18,10 @@ abstract final class MirroringWays {
     final onComputer =
         Platform.isMacOS || Platform.isWindows || Platform.isLinux;
     mirroring = MirroringFeatureUi(
+      launcherApps: switch (FerretNotifications.isSupported) {
+        true => _launcherApps,
+        false => null,
+      },
       routes: [
         ScrcpyRoute(
           toolsDirectory: () async {
@@ -39,6 +45,14 @@ abstract final class MirroringWays {
     );
     return mirroring;
   }
+
+  /// This phone's apps with a launcher icon, for a computer's Ferret
+  /// Desktop. The notifications plugin already lists them for its app
+  /// picker, through a `<queries>` launcher filter: no list of every app.
+  static Future<List<PhoneApp>> _launcherApps() async => [
+    for (final app in await FerretNotifications().listApps())
+      PhoneApp(packageName: app.packageName, label: app.name, icon: app.icon),
+  ];
 
   /// What a shown phone copies goes on the clipboard through the clipboard
   /// feature, so it isn't sent on to other devices as a copy made here.

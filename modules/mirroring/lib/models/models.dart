@@ -1,8 +1,11 @@
 export 'package:mirroring/models/active_camera.dart';
 export 'package:mirroring/models/active_share.dart';
+export 'package:mirroring/models/app_window_phase.dart';
 export 'package:mirroring/models/cable_setup.dart';
 export 'package:mirroring/models/control_choice.dart';
 export 'package:mirroring/models/control_request.dart';
+export 'package:mirroring/models/desktop_launcher_state.dart';
+export 'package:mirroring/models/desktop_scale.dart';
 export 'package:mirroring/models/extend_session.dart';
 export 'package:mirroring/models/incoming_request.dart';
 export 'package:mirroring/models/input_action.dart';

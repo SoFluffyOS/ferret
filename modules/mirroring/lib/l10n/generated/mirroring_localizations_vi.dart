@@ -30,11 +30,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String launcherTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Xem màn hình của $device trên $_temp0';
   }
 
@@ -142,11 +145,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String endTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Trên $device: mở Ferret → Cài đặt → Đến máy tính của bạn và bật “Cho máy tính của tôi hỏi xem màn hình này”. Sau đó mở $_temp0 ở đó và kiểm tra xem nó có được phép hỏi không.';
   }
 
@@ -172,21 +178,27 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String endNoCodecTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device không gửi được hình ảnh mà $_temp0 hiển thị được';
   }
 
   @override
   String endNoCodecBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cập nhật Ferret trên $device và trên $_temp0 rồi thử lại.';
   }
 
@@ -197,11 +209,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String endNotConnectedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Trên $device: mở Ferret. Đã cùng Wi-Fi với $_temp0 chưa?';
   }
 
@@ -242,11 +257,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String endLostConnectionBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Kiểm tra xem $device có đang bật và cùng Wi-Fi với $_temp0 không.';
   }
 
@@ -324,10 +342,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String auditShared(String device, String duration, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return '$device đã xem màn hình $_temp0 trong $duration lúc $time';
   }
 
@@ -425,10 +446,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String settingsUnsupported(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Máy tính bảng này',
-      'other': 'Điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Máy tính bảng này',
+        'other': 'Điện thoại này',
+      },
+    );
     return '$_temp0 không ghi được màn hình của nó';
   }
 
@@ -456,10 +480,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String permissionAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Hỏi xem màn hình $_temp0';
   }
 
@@ -477,10 +504,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String healthShareOff(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Đang tắt trên $_temp0';
   }
 
@@ -495,19 +525,25 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String healthShareBlockedHelp(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Bật “Hỏi xem màn hình $_temp0” cho $device ở phía dưới trang này.';
   }
 
   @override
   String healthSharing(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Đang xem màn hình $_temp0';
   }
 
@@ -548,11 +584,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String setupInstallToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cài bộ platform tools của Android (có sẵn adb) trên $_temp0. Trang này sẽ tự chuyển tiếp.';
   }
 
@@ -571,11 +610,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String setupDownloadFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Chưa tải xong. Kiểm tra kết nối internet của $_temp0 rồi thử lại.';
   }
 
@@ -584,31 +626,40 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String setupStartToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Ferret không được phép khởi động adb trên $_temp0. Mở Android Studio hoặc chạy adb start-server trong Terminal. Trang này sẽ tự chuyển tiếp.';
   }
 
   @override
   String setupPermissionTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Ferret cần bạn cho phép trên $_temp0';
   }
 
   @override
   String setupPermissionBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cho phép Ferret trong mục Mạng cục bộ ở cài đặt quyền riêng tư của $_temp0.';
   }
 
@@ -723,11 +774,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String plugInTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cắm $device vào $_temp0';
   }
 
@@ -821,11 +875,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String soundHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Trên $_temp0';
   }
 
@@ -931,11 +988,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String basicPicture(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Hiện tại $_temp0 chỉ có hình ảnh cơ bản (khoảng 10 khung mỗi giây).';
   }
 
@@ -1009,11 +1069,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String stepPlug(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Cắm điện thoại vào $_temp0';
   }
 
@@ -1056,11 +1119,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String setupPrivacy(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Sau khi cho phép, $_temp0 có thể xem và điều khiển điện thoại mà không cần hỏi. Chỉ làm vậy với điện thoại của chính bạn.';
   }
 
@@ -1121,11 +1187,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String airplayTimedOutTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Không ai chọn $_temp0';
   }
 
@@ -1179,11 +1248,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String noticeControlAsking(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Trên $device, nhấn Một lần hoặc Luôn luôn để $_temp0 có thể nhấp và gõ ở đó.';
   }
 
@@ -1288,10 +1360,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       locale: localeName,
       other: '$count máy tính',
     );
-    String _temp1 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return '$_temp0 điều khiển $_temp1 mà không cần hỏi.';
   }
 
@@ -1303,10 +1378,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String controlDisclosureBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Điều khiển Ferret là một dịch vụ hỗ trợ tiếp cận của Android. Khi bật, máy tính bạn đã ghép đôi có thể chạm, vuốt, nhấn Quay lại và Màn hình chính, và gõ trên $_temp0.\n\nNó chỉ hoạt động khi bạn đang hiển thị màn hình này cho máy tính đó và đã đồng ý cho điều khiển. Một thông báo luôn hiện suốt thời gian đó, kèm nút Dừng.\n\nĐể gõ, nó đọc ô văn bản bạn đang gõ vào. Nó không đọc gì khác, không lưu gì, và không gửi gì đi đâu.';
   }
 
@@ -1386,11 +1464,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String cameraTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return 'Trên $device: mở Ferret → Cài đặt → Đến máy tính của bạn và bật “Cho máy tính của tôi hỏi dùng camera này”. Sau đó mở $_temp0 ở đó và kiểm tra xem nó có được phép hỏi không.';
   }
 
@@ -1441,10 +1522,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
     String time,
     String here,
   ) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return '$device đã dùng camera của $_temp0 trong $duration lúc $time';
   }
 
@@ -1475,37 +1559,49 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String cameraOnBody(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Nó đang thấy và nghe qua $_temp0. Từ $time.';
   }
 
   @override
   String cameraOnBodySilent(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Nó đang thấy qua camera của $_temp0. Micrô đang tắt. Từ $time.';
   }
 
   @override
   String noticeCameraBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Nó đang thấy và nghe qua $_temp0';
   }
 
   @override
   String noticeCameraBodySilent(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Nó đang thấy qua camera của $_temp0';
   }
 
@@ -1534,10 +1630,13 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String permissionCameraAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'máy tính bảng này',
-      'other': 'điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'máy tính bảng này',
+        'other': 'điện thoại này',
+      },
+    );
     return 'Hỏi dùng camera của $_temp0';
   }
 
@@ -1581,11 +1680,14 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayExtendingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device đang là màn hình phụ của $_temp0';
   }
 
@@ -1596,24 +1698,27 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayEnded(String device, String end) {
-    String _temp0 = intl.Intl.selectLogic(end, {
-      'declined': '$device không đồng ý làm màn hình phụ',
-      'timedOut': 'Không ai trả lời trên $device',
-      'busy': '$device đang là màn hình phụ của máy khác',
-      'unsupported':
-          '$device chưa thể làm màn hình phụ. Hãy cập nhật Ferret trên máy đó.',
-      'notConnected': '$device chưa kết nối',
-      'noAnswer': '$device không trả lời',
-      'cannotExtend':
-          'Máy Mac này không tạo được màn hình phụ. Cần macOS 12.3 trở lên.',
-      'needsScreenRecording':
-          'Hãy cho phép Ferret trong Ghi màn hình để dùng $device làm màn hình phụ',
-      'stoppedHere': 'Đã thôi dùng $device làm màn hình phụ',
-      'stoppedThere': '$device đã thôi làm màn hình phụ',
-      'lostConnection': 'Mất kết nối với $device nên màn hình phụ đã tắt',
-      'systemEnded': 'macOS đã tắt màn hình phụ trên $device',
-      'other': 'Màn hình phụ trên $device đã ngừng hoạt động',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      end,
+      {
+        'declined': '$device không đồng ý làm màn hình phụ',
+        'timedOut': 'Không ai trả lời trên $device',
+        'busy': '$device đang là màn hình phụ của máy khác',
+        'unsupported':
+            '$device chưa thể làm màn hình phụ. Hãy cập nhật Ferret trên máy đó.',
+        'notConnected': '$device chưa kết nối',
+        'noAnswer': '$device không trả lời',
+        'cannotExtend':
+            'Máy Mac này không tạo được màn hình phụ. Cần macOS 12.3 trở lên.',
+        'needsScreenRecording':
+            'Hãy cho phép Ferret trong Ghi màn hình để dùng $device làm màn hình phụ',
+        'stoppedHere': 'Đã thôi dùng $device làm màn hình phụ',
+        'stoppedThere': '$device đã thôi làm màn hình phụ',
+        'lostConnection': 'Mất kết nối với $device nên màn hình phụ đã tắt',
+        'systemEnded': 'macOS đã tắt màn hình phụ trên $device',
+        'other': 'Màn hình phụ trên $device đã ngừng hoạt động',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1626,13 +1731,16 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayAllowTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'android': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'android': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
     return '$device muốn dùng $_temp0 làm màn hình phụ';
   }
 
@@ -1645,13 +1753,16 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayShowingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Máy Mac này',
-      'windows': 'Máy tính này',
-      'android': 'Điện thoại này',
-      'tablet': 'Máy tính bảng này',
-      'other': 'Máy tính này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Máy Mac này',
+        'windows': 'Máy tính này',
+        'android': 'Điện thoại này',
+        'tablet': 'Máy tính bảng này',
+        'other': 'Máy tính này',
+      },
+    );
     return '$_temp0 đang là màn hình phụ của $device';
   }
 
@@ -1685,21 +1796,27 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayViewEnded(String device, String end, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'máy Mac này',
-      'windows': 'máy tính này',
-      'android': 'điện thoại này',
-      'tablet': 'máy tính bảng này',
-      'other': 'máy tính này',
-    });
-    String _temp1 = intl.Intl.selectLogic(end, {
-      'stoppedOnPhone': '$device đã thôi dùng $_temp0 làm màn hình phụ',
-      'stoppedHere': 'Đã thôi làm màn hình phụ của $device',
-      'lostConnection': 'Mất kết nối với $device',
-      'noAnswer': '$device không gửi màn hình phụ',
-      'denied': '$device đã rút lại lời mời',
-      'other': 'Màn hình phụ của $device đã ngừng hoạt động',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'máy Mac này',
+        'windows': 'máy tính này',
+        'android': 'điện thoại này',
+        'tablet': 'máy tính bảng này',
+        'other': 'máy tính này',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      end,
+      {
+        'stoppedOnPhone': '$device đã thôi dùng $_temp0 làm màn hình phụ',
+        'stoppedHere': 'Đã thôi làm màn hình phụ của $device',
+        'lostConnection': 'Mất kết nối với $device',
+        'noAnswer': '$device không gửi màn hình phụ',
+        'denied': '$device đã rút lại lời mời',
+        'other': 'Màn hình phụ của $device đã ngừng hoạt động',
+      },
+    );
     return '$_temp1';
   }
 
@@ -1750,14 +1867,140 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String displayingTitle(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Máy tính bảng này',
-      'other': 'Điện thoại này',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Máy tính bảng này',
+        'other': 'Điện thoại này',
+      },
+    );
     return '$_temp0 đang là màn hình phụ của $device';
   }
 
   @override
   String get displayingBody =>
       'Nhấn để xem lại. Sẽ tự dừng sau 10 phút chạy nền.';
+
+  @override
+  String get desktop => 'Màn hình nền';
+
+  @override
+  String desktopTitle(String device) {
+    return '$device — Màn hình nền';
+  }
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Tìm ứng dụng của $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Đang mở trên $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Yêu thích';
+
+  @override
+  String get desktopRecent => 'Gần đây';
+
+  @override
+  String get desktopAllApps => 'Tất cả ứng dụng';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Không có ứng dụng nào khớp với “$query”';
+  }
+
+  @override
+  String get desktopScale => 'Kích thước';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Thêm vào yêu thích';
+
+  @override
+  String get desktopRemoveFavourite => 'Xóa khỏi yêu thích';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Đang xem ứng dụng của $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Cắm $device vào';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Màn hình nền mở ứng dụng của điện thoại qua cáp USB, với gỡ lỗi USB đang bật.';
+
+  @override
+  String get desktopNeedsAndroidTitle => 'Màn hình nền cần Android 10 trở lên';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device đang chạy Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Không tìm thấy ứng dụng';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Mở khóa $device rồi thử lại.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device không thể gửi thêm ứng dụng cùng lúc';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Đóng một cửa sổ của nó để mở $app.';
+  }
+
+  @override
+  String appOpening(String app) {
+    return 'Đang mở $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Đang chuyển $app từ $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app vẫn ở trên $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device không gửi được $app';
+  }
+
+  @override
+  String get appFailedBody => 'Hãy thử lại hoặc khởi động lại điện thoại.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device không còn được kết nối';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '$app đã trở lại điện thoại.';
+  }
 }

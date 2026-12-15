@@ -27,6 +27,7 @@ class MirrorInput extends StatefulWidget {
     this.onEscape,
     this.focusNode,
     this.touchPointsPerPixel = 1,
+    this.desktopMouse = false,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -51,6 +52,11 @@ class MirrorInput extends StatefulWidget {
   /// Points of a computer's display per pixel a finger moves, for
   /// scrolling with two fingers.
   final double touchPointsPerPixel;
+
+  /// A phone app in a window of its own takes the mouse as a desktop app
+  /// would: hovering reaches it, a right-click is a right-click, and the
+  /// mouse's back button is Back. This computer's own pointer stays.
+  final bool desktopMouse;
 
   @override
   State<MirrorInput> createState() => _MirrorInputState();
@@ -79,6 +85,9 @@ class _MirrorInputState extends State<MirrorInput> {
   );
 
   bool get _isMouse => widget.abilities.contains(ControlAbility.mouse);
+
+  /// Hovering and every button go to the device as they are.
+  bool get _sendsMouse => _isMouse || widget.desktopMouse;
 
   bool get _canPoint => widget.abilities.contains(ControlAbility.pointer);
 
@@ -197,7 +206,7 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   void _onHover(PointerHoverEvent event, Size size) {
-    if (!_isMouse) {
+    if (!_sendsMouse) {
       return;
     }
 
@@ -275,6 +284,13 @@ class _MirrorInputState extends State<MirrorInput> {
       return null;
     }
 
+    if (widget.desktopMouse) {
+      return switch (event.buttons & kBackMouseButton != 0) {
+        true => .back,
+        false => null,
+      };
+    }
+
     if (event.buttons & kSecondaryMouseButton != 0) {
       return .back;
     }
@@ -346,7 +362,7 @@ class _MirrorInputState extends State<MirrorInput> {
         x: _fraction(event.localPosition.dx, size.width),
         y: _fraction(event.localPosition.dy, size.height),
         pointerId: event.device,
-        buttons: switch (_isMouse) {
+        buttons: switch (_sendsMouse) {
           true => _pressed[event.pointer] ?? 0,
           false => kPrimaryButton,
         },

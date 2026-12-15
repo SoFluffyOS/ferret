@@ -30,11 +30,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String launcherTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 $device의 화면 보기';
   }
 
@@ -140,11 +143,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String endTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device에서 Ferret → 설정 → 컴퓨터로 보내기를 열고 “내 컴퓨터가 이 화면 보기를 요청하도록 허용”을 켜세요. 그런 다음 $device의 Ferret에서 $_temp0 열고 요청이 허용돼 있는지 확인하세요.';
   }
 
@@ -170,21 +176,27 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String endNoCodecTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac이',
-      'windows': '이 PC가',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac이',
+        'windows': '이 PC가',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '$device에서 $_temp0 표시할 수 있는 화면을 보내지 못해요';
   }
 
   @override
   String endNoCodecBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$device에서, 그리고 $_temp0 Ferret을 업데이트한 다음 다시 시도하세요.';
   }
 
@@ -195,11 +207,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String endNotConnectedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac과',
-      'windows': '이 PC와',
-      'other': '이 컴퓨터와',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac과',
+        'windows': '이 PC와',
+        'other': '이 컴퓨터와',
+      },
+    );
     return '$device에서 Ferret을 여세요. $_temp0 같은 Wi-Fi에 연결돼 있나요?';
   }
 
@@ -240,11 +255,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String endLostConnectionBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac과',
-      'windows': '이 PC와',
-      'other': '이 컴퓨터와',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac과',
+        'windows': '이 PC와',
+        'other': '이 컴퓨터와',
+      },
+    );
     return '$device의 전원이 켜져 있는지, 그리고 $_temp0 같은 Wi-Fi에 연결돼 있는지 확인하세요.';
   }
 
@@ -320,10 +338,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String auditShared(String device, String duration, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$time · $device에서 $_temp0 화면을 $duration 동안 봤어요';
   }
 
@@ -418,10 +439,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String settingsUnsupported(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서는',
-      'other': '이 휴대폰에서는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서는',
+        'other': '이 휴대폰에서는',
+      },
+    );
     return '$_temp0 화면을 캡처할 수 없어요';
   }
 
@@ -448,10 +472,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String permissionAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 화면 보기 요청';
   }
 
@@ -468,10 +495,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String healthShareOff(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 꺼짐';
   }
 
@@ -486,19 +516,25 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String healthShareBlockedHelp(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '이 페이지 아래쪽에서 $device에 대해 “$_temp0 화면 보기 요청”을 켜세요.';
   }
 
   @override
   String healthSharing(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '지금 $_temp0 화면을 보고 있어요';
   }
 
@@ -539,11 +575,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String setupInstallToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에',
-      'windows': '이 PC에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에',
+        'windows': '이 PC에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$_temp0 Android 플랫폼 도구(adb 포함)를 설치하세요. 이 페이지는 자동으로 넘어가요.';
   }
 
@@ -562,11 +601,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String setupDownloadFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '다운로드가 끝나지 않았어요. $_temp0 인터넷 연결을 확인한 다음 다시 시도하세요.';
   }
 
@@ -575,31 +617,40 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String setupStartToolBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return 'Ferret이 $_temp0 adb를 시작할 수 없어요. Android Studio를 열거나 터미널에서 adb start-server를 실행하세요. 이 페이지는 자동으로 넘어가요.';
   }
 
   @override
   String setupPermissionTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0 Ferret에 허락이 필요해요';
   }
 
   @override
   String setupPermissionBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '$_temp0 개인정보 보호 설정의 로컬 네트워크에서 Ferret을 허용하세요.';
   }
 
@@ -713,11 +764,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String plugInTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에',
-      'windows': '이 PC에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에',
+        'windows': '이 PC에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '$_temp0 $device 연결하기';
   }
 
@@ -810,11 +864,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String soundHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '$_temp0';
   }
 
@@ -918,11 +975,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String basicPicture(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서',
-      'windows': '이 PC에서',
-      'other': '이 컴퓨터에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서',
+        'windows': '이 PC에서',
+        'other': '이 컴퓨터에서',
+      },
+    );
     return '지금은 $_temp0 기본 화질로 표시해요 (초당 약 10장).';
   }
 
@@ -996,11 +1056,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String stepPlug(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에',
-      'windows': '이 PC에',
-      'other': '이 컴퓨터에',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에',
+        'windows': '이 PC에',
+        'other': '이 컴퓨터에',
+      },
+    );
     return '휴대폰을 $_temp0 연결하세요';
   }
 
@@ -1042,11 +1105,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String setupPrivacy(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac은',
-      'windows': '이 PC는',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac은',
+        'windows': '이 PC는',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '허용하고 나면 $_temp0 묻지 않고 휴대폰을 보고 제어할 수 있어요. 내 휴대폰에서만 하세요.';
   }
 
@@ -1103,11 +1169,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String airplayTimedOutTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$_temp0 고른 기기가 없어요';
   }
 
@@ -1160,11 +1229,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String noticeControlAsking(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac이',
-      'windows': '이 PC가',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac이',
+        'windows': '이 PC가',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '$device에서 한 번 또는 항상을 탭하면 $_temp0 거기서 클릭하고 입력할 수 있어요.';
   }
 
@@ -1268,10 +1340,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
       locale: localeName,
       other: '컴퓨터 $count대가',
     );
-    String _temp1 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿을',
-      'other': '이 휴대폰을',
-    });
+    String _temp1 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿을',
+        'other': '이 휴대폰을',
+      },
+    );
     return '$_temp0 $_temp1 묻지 않고 제어해요.';
   }
 
@@ -1283,10 +1358,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String controlDisclosureBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return 'Ferret 제어는 Android 접근성 서비스예요. 페어링한 컴퓨터가 $_temp0 탭하고, 쓸어넘기고, 뒤로와 홈을 누르고, 입력할 수 있어요.\n\n이 화면을 그 컴퓨터에 보여주고 제어를 허용했을 때만 동작해요. 그동안 중지 버튼이 있는 알림이 계속 표시돼요.\n\n입력하려면 입력 중인 텍스트 필드를 읽어요. 그 밖에는 아무것도 읽지 않고, 저장하지 않고, 어디에도 보내지 않아요.';
   }
 
@@ -1363,11 +1441,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String cameraTurnedOffBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device에서 Ferret → 설정 → 컴퓨터로 보내기를 열고 “내 컴퓨터가 이 카메라 사용을 요청하도록 허용”을 켜세요. 그런 다음 $device의 Ferret에서 $_temp0 열고 요청이 허용돼 있는지 확인하세요.';
   }
 
@@ -1418,10 +1499,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
     String time,
     String here,
   ) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$time · $device에서 $_temp0 카메라를 $duration 동안 사용했어요';
   }
 
@@ -1451,37 +1535,49 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String cameraOnBody(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿으로',
-      'other': '이 휴대폰으로',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿으로',
+        'other': '이 휴대폰으로',
+      },
+    );
     return '$_temp0 보고 들을 수 있어요. $time부터.';
   }
 
   @override
   String cameraOnBodySilent(String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 카메라로 볼 수 있어요. 마이크는 꺼져 있어요. $time부터.';
   }
 
   @override
   String noticeCameraBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿으로',
-      'other': '이 휴대폰으로',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿으로',
+        'other': '이 휴대폰으로',
+      },
+    );
     return '$_temp0 보고 들을 수 있어요';
   }
 
   @override
   String noticeCameraBodySilent(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 카메라로 볼 수 있어요';
   }
 
@@ -1510,10 +1606,13 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String permissionCameraAsk(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 카메라 사용 요청';
   }
 
@@ -1557,11 +1656,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayExtendingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '$_temp0 디스플레이: $device';
   }
 
@@ -1572,21 +1674,24 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayEnded(String device, String end) {
-    String _temp0 = intl.Intl.selectLogic(end, {
-      'declined': '$device에서 디스플레이가 되기를 거부했어요',
-      'timedOut': '$device에서 응답이 없어요',
-      'busy': '$device에서는 이미 다른 컴퓨터의 디스플레이로 사용 중이에요',
-      'unsupported': '$device에서는 아직 디스플레이로 사용할 수 없어요. 거기서 Ferret을 업데이트하세요.',
-      'notConnected': '$device 연결이 안 되어 있어요',
-      'noAnswer': '$device에서 응답이 없어요',
-      'cannotExtend': '이 Mac에서는 추가 디스플레이를 만들 수 없어요. macOS 12.3 이상이 필요해요.',
-      'needsScreenRecording': '$device 디스플레이를 사용하려면 화면 기록에서 Ferret을 허용하세요',
-      'stoppedHere': '$device 디스플레이 사용을 중지했어요',
-      'stoppedThere': '$device에서 디스플레이 사용을 중지했어요',
-      'lostConnection': '$device 연결이 끊겨서 디스플레이가 사라졌어요',
-      'systemEnded': 'macOS에서 $device의 디스플레이를 종료했어요',
-      'other': '$device의 디스플레이가 동작을 멈췄어요',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      end,
+      {
+        'declined': '$device에서 디스플레이가 되기를 거부했어요',
+        'timedOut': '$device에서 응답이 없어요',
+        'busy': '$device에서는 이미 다른 컴퓨터의 디스플레이로 사용 중이에요',
+        'unsupported': '$device에서는 아직 디스플레이로 사용할 수 없어요. 거기서 Ferret을 업데이트하세요.',
+        'notConnected': '$device 연결이 안 되어 있어요',
+        'noAnswer': '$device에서 응답이 없어요',
+        'cannotExtend': '이 Mac에서는 추가 디스플레이를 만들 수 없어요. macOS 12.3 이상이 필요해요.',
+        'needsScreenRecording': '$device 디스플레이를 사용하려면 화면 기록에서 Ferret을 허용하세요',
+        'stoppedHere': '$device 디스플레이 사용을 중지했어요',
+        'stoppedThere': '$device에서 디스플레이 사용을 중지했어요',
+        'lostConnection': '$device 연결이 끊겨서 디스플레이가 사라졌어요',
+        'systemEnded': 'macOS에서 $device의 디스플레이를 종료했어요',
+        'other': '$device의 디스플레이가 동작을 멈췄어요',
+      },
+    );
     return '$_temp0';
   }
 
@@ -1599,13 +1704,16 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayAllowTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'android': '이 휴대폰을',
-      'tablet': '이 태블릿을',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'android': '이 휴대폰을',
+        'tablet': '이 태블릿을',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device에서 $_temp0 디스플레이로 사용하려고 해요';
   }
 
@@ -1617,13 +1725,16 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayShowingTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac은',
-      'windows': '이 PC는',
-      'android': '이 휴대폰은',
-      'tablet': '이 태블릿은',
-      'other': '이 컴퓨터는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac은',
+        'windows': '이 PC는',
+        'android': '이 휴대폰은',
+        'tablet': '이 태블릿은',
+        'other': '이 컴퓨터는',
+      },
+    );
     return '$_temp0 $device의 디스플레이예요';
   }
 
@@ -1657,21 +1768,27 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayViewEnded(String device, String end, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'android': '이 휴대폰을',
-      'tablet': '이 태블릿을',
-      'other': '이 컴퓨터를',
-    });
-    String _temp1 = intl.Intl.selectLogic(end, {
-      'stoppedOnPhone': '$device에서 $_temp0 디스플레이로 사용하는 것을 중지했어요',
-      'stoppedHere': '$device의 디스플레이 역할을 중지했어요',
-      'lostConnection': '$device 연결이 끊겼어요',
-      'noAnswer': '$device에서 디스플레이를 보내지 않았어요',
-      'denied': '$device에서 제안을 철회했어요',
-      'other': '$device의 디스플레이가 동작을 멈췄어요',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'android': '이 휴대폰을',
+        'tablet': '이 태블릿을',
+        'other': '이 컴퓨터를',
+      },
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      end,
+      {
+        'stoppedOnPhone': '$device에서 $_temp0 디스플레이로 사용하는 것을 중지했어요',
+        'stoppedHere': '$device의 디스플레이 역할을 중지했어요',
+        'lostConnection': '$device 연결이 끊겼어요',
+        'noAnswer': '$device에서 디스플레이를 보내지 않았어요',
+        'denied': '$device에서 제안을 철회했어요',
+        'other': '$device의 디스플레이가 동작을 멈췄어요',
+      },
+    );
     return '$_temp1';
   }
 
@@ -1719,13 +1836,137 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String displayingTitle(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿은',
-      'other': '이 휴대폰은',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿은',
+        'other': '이 휴대폰은',
+      },
+    );
     return '$_temp0 $device의 디스플레이예요';
   }
 
   @override
   String get displayingBody => '탭하면 다시 볼 수 있어요. 백그라운드에서 10분이 지나면 자동으로 중지돼요.';
+
+  @override
+  String get desktop => '데스크톱';
+
+  @override
+  String desktopTitle(String device) {
+    return '$device — 데스크톱';
+  }
+
+  @override
+  String desktopSearchHint(String device) {
+    return '$device의 앱 검색';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '$device에서 열린 앱';
+  }
+
+  @override
+  String get desktopFavourites => '즐겨찾기';
+
+  @override
+  String get desktopRecent => '최근';
+
+  @override
+  String get desktopAllApps => '모든 앱';
+
+  @override
+  String desktopNoResults(String query) {
+    return '“$query”와 일치하는 앱이 없습니다';
+  }
+
+  @override
+  String get desktopScale => '크기';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => '즐겨찾기에 추가';
+
+  @override
+  String get desktopRemoveFavourite => '즐겨찾기에서 제거';
+
+  @override
+  String desktopLoading(String device) {
+    return '$device의 앱을 확인하는 중…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '$device을(를) 연결하세요';
+  }
+
+  @override
+  String get desktopNeedsCableBody => '데스크톱은 USB 디버깅을 켠 USB 케이블로 휴대전화의 앱을 엽니다.';
+
+  @override
+  String get desktopNeedsAndroidTitle => '데스크톱에는 Android 10 이상이 필요합니다';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device은(는) Android $version입니다.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '앱을 찾을 수 없습니다';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '$device의 잠금을 해제하고 다시 시도하세요.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device은(는) 더 이상 앱을 동시에 보낼 수 없습니다';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '$app을(를) 열려면 창 하나를 닫으세요.';
+  }
+
+  @override
+  String appOpening(String app) {
+    return '$app 여는 중…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$device에서 $app 옮기는 중…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app이(가) $device에 남아 있습니다';
+  }
+
+  @override
+  String get appStayedBody => '일부 앱은 휴대전화 자체 화면에서만 열립니다.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device이(가) $app을(를) 보내지 못했습니다';
+  }
+
+  @override
+  String get appFailedBody => '다시 시도하거나 휴대전화를 다시 시작하세요.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device이(가) 더 이상 연결되어 있지 않습니다';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '$app이(가) 휴대전화로 돌아갔습니다.';
+  }
 }
