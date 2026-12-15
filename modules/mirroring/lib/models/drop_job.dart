@@ -8,6 +8,7 @@ sealed class DropJob {
     required this.files,
     required this.stageId,
     this.generation = 0,
+    this.device,
   });
 
   /// The device it goes to.
@@ -19,6 +20,10 @@ sealed class DropJob {
   /// Which time that stage was open: a stage closed and opened again is a
   /// new one, which hears nothing of this.
   final int generation;
+
+  /// What the device said it is when this was dropped. Before each write
+  /// it has to say the same, or the write doesn't go.
+  final String? device;
 }
 
 /// One app to install, from one file or a base and its splits.
@@ -28,6 +33,7 @@ final class InstallJob extends DropJob {
     required super.files,
     required super.stageId,
     super.generation,
+    super.device,
     this.allowDowngrade = false,
     this.expected,
   });
@@ -49,6 +55,7 @@ final class CopyJob extends DropJob {
     required super.files,
     required super.stageId,
     super.generation,
+    super.device,
     this.bundle = false,
   });
 

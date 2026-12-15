@@ -1010,6 +1010,13 @@ class FakeDeviceFiles implements DeviceFiles {
   /// Opening an app fails, as when the phone refuses.
   bool failOpen = false;
 
+  /// What the phone says it is; another phone at the same address says
+  /// something else.
+  String? identityNow = 'R58N12345';
+
+  @override
+  Future<String?> identity() async => identityNow;
+
   @override
   Future<AppPackage?> readApp(String path) async {
     if (holdRead case final hold?) {

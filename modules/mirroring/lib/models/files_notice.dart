@@ -110,6 +110,7 @@ final class AppFailed extends FilesNotice {
     required this.apks,
     this.files,
     this.stageId,
+    this.device,
     this.fingerprint,
     this.code,
     this.retried = false,
@@ -124,6 +125,9 @@ final class AppFailed extends FilesNotice {
   /// which trying again goes to.
   final DeviceFiles? files;
   final String? stageId;
+
+  /// What that device said it is, which a try again holds to.
+  final String? device;
   final InstallFailure failure;
 
   /// The app's files, to try again with.

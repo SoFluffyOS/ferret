@@ -204,6 +204,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
         files: files,
         stageId: stageId,
         generation: _generations[stageId] ?? 0,
+        device: failed.device,
         allowDowngrade: true,
         expected: failed.fingerprint,
       ),
@@ -306,6 +307,10 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     _queue.clear();
     _row?.left = true;
     _row = null;
+    // A line about something going on would stay up for good: it goes.
+    if (_notice case FilesCopying() || AppCopying() || AppInstalling()) {
+      _clear();
+    }
   }
 
   @override
@@ -398,6 +403,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return true;
     }
 
+    final device = await _safely(files.identity, null);
     final read = [
       for (final apk in dropped.apks)
         (apk, await _safely(() => files.readApp(apk), null)),
@@ -415,6 +421,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           files: files,
           stageId: stageId,
           generation: ticket.$2,
+          device: device,
         ),
         row,
       ));
@@ -427,6 +434,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           files: files,
           stageId: stageId,
           generation: ticket.$2,
+          device: device,
           bundle: true,
         ),
         row,
@@ -439,6 +447,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           files: files,
           stageId: stageId,
           generation: ticket.$2,
+          device: device,
         ),
         row,
       ));
@@ -549,6 +558,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           apks: job.apks,
           files: files,
           stageId: job.stageId,
+          device: job.device,
           fingerprint: fingerprint,
         ),
       );
@@ -568,6 +578,10 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       job,
       AppCopying(app: name, fraction: 0, index: index, total: total),
     );
+    if (!await _mayWrite(job)) {
+      return;
+    }
+
     try {
       final result = await files.install(
         job.apks,
@@ -617,6 +631,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           apks: job.apks,
           files: files,
           stageId: job.stageId,
+          device: job.device,
           fingerprint: fingerprint,
           retried: job.allowDowngrade,
         ),
@@ -637,6 +652,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           apks: job.apks,
           files: files,
           stageId: job.stageId,
+          device: job.device,
           fingerprint: fingerprint,
           retried: job.allowDowngrade,
         ),
@@ -693,6 +709,10 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     var before = 0;
     for (final MapEntry(key: path, value: size) in sizes.entries) {
       final done = before;
+      if (!await _mayWrite(job)) {
+        return;
+      }
+
       try {
         saved.add(
           await files.copyToDownloads(
@@ -765,6 +785,11 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       FilesCopying(name: name, count: count, fraction: 0, overAdb: false),
       stageId: stageId,
     );
+
+    // Locked since it was dropped: nothing goes out.
+    if (!_holds(ticket)) {
+      return false;
+    }
 
     final run = ++_sendRun;
     unawaited(_sending?.cancel());
@@ -918,6 +943,31 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
 
     _showNext();
+  }
+
+  /// Whether [job] may write to its device now, right before it does: not
+  /// locked, its stage still the one on screen, and the device still the
+  /// one it was dropped on. When the device is another, the line says the
+  /// files couldn't go; otherwise the line goes quietly.
+  Future<bool> _mayWrite(DropJob job) async {
+    if (_disposed || _locked || !_speaksFor(job)) {
+      _clearFor(job);
+      return false;
+    }
+
+    final expected = job.device;
+    if (expected == null) {
+      return true;
+    }
+
+    final now = await _safely(job.files.identity, null);
+    if (now != expected) {
+      printWarning('A dropped file\'s device changed');
+      _showFor(job, FilesFailed(name: _nameOfJob(job), count: 1));
+      return false;
+    }
+
+    return !_locked && _speaksFor(job);
   }
 
   /// Whether [job]'s stage is the one on screen, opened the same time it

@@ -517,6 +517,9 @@ class PhoneFiles implements DeviceFiles {
   }
 
   @override
+  Future<String?> identity() async => 'P9';
+
+  @override
   Future<bool> isInstalled(String packageName) async => installedAlready;
 
   @override

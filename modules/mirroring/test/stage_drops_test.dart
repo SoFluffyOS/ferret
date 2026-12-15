@@ -915,6 +915,61 @@ void main() {
       expect(files.log, ['copy report.pdf']);
     });
 
+    test(
+      'a job still getting ready when Ferret locks writes nothing',
+      () async {
+        final stamping = Completer<String>();
+        drops.dispose();
+        drops = StageDropsViewModel(
+          way: () => way,
+          files: () => files,
+          deviceId: () => 'pixel',
+          stageId: () => stage,
+          isFolder: (path) => path.endsWith('/'),
+          sizeOf: (_) async => 100,
+          stampOf: (_) => stamping.future,
+        );
+
+        await drops.takeFiles(['/a/notes.apk']);
+        await pumpEventQueue();
+        drops.setLocked(true);
+        stamping.complete('same');
+        await pumpEventQueue();
+
+        expect(files.log, isEmpty);
+      },
+    );
+
+    test('a phone that is another one by the time its turn comes gets '
+        'nothing', () async {
+      final hold = Completer<void>();
+      files.holdInstall = hold;
+
+      await drops.takeFiles(['/a/notes.apk', '/a/report.pdf']);
+      await pumpEventQueue();
+      files.identityNow = 'ANOTHER';
+      files.holdInstall = null;
+      hold.complete();
+      await pumpEventQueue();
+
+      expect(files.log, ['install notes.apk']);
+      expect(drops.notice, isA<FilesFailed>());
+    });
+
+    test('locking takes a line about something going on away', () async {
+      final hold = Completer<void>();
+      files.holdCopy = hold;
+
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      expect(drops.notice, isA<AppCopying>());
+
+      drops.setLocked(true);
+      expect(drops.notice, isNull);
+      files.holdCopy = null;
+      hold.complete();
+    });
+
     test('a stage closed and opened again hears nothing from before', () async {
       final hold = Completer<void>();
       files.holdInstall = hold;
@@ -1128,6 +1183,13 @@ void main() {
       await pumpEventQueue();
 
       expect(drops.notice, isA<FilesSentWithDrop>());
+    });
+
+    test('locked, nothing goes out with Drop', () async {
+      drops.setLocked(true);
+
+      expect(await drops.takeFiles(['/a/report.pdf']), isFalse);
+      expect(sent, isEmpty);
     });
 
     test('takes nothing where nothing can go', () async {
