@@ -39,20 +39,15 @@ Going back works like in Android's own apps: swipe from the edge and the page sh
 
 Google Play Protect checks every app you install from outside the Play Store. Ferret isn't on the Play Store, and it asks for things scammers ask for too: your messages and calls, your notifications, and accessibility (to control the phone from your computer). So Play Protect may stop and ask before it installs Ferret.
 
-What you see depends on your phone:
+What you see depends on your phone. There are three different cases.
 
-- **App scan recommended**: Play Protect hasn't seen this app before. Tap **Scan app**. Once it's done, you can install.
-- A warning with **More details**: tap **More details**, then **Install anyway**. Your phone may ask for your fingerprint or PIN first.
-- **App blocked to protect your device**, with no way past it: some countries block apps from the web that ask for these permissions. Install it from a computer instead, see below.
+**🔍 App scan recommended.** Play Protect hasn't seen this app before and offers to check it. **Scan app** sends some details about the app to Google, which looks at them and answers. It's details about Ferret, not your messages or files. Fine with that? Tap **Scan app**, and install when it's done. Rather not? Tap **Don't install** and [install from a computer](#-install-from-a-computer).
+
+**⚠️ Play Protect says the app is harmful.** That's a verdict, not a question. First check where your copy came from: only trust the APK from [Ferret's releases on GitHub](https://github.com/SoFluffyOS/ferret/releases/latest). If it came from there, Play Protect is most likely reacting to the permissions above. Some phones then show **More details**, then **Install anyway**, and may ask for your fingerprint or PIN. Others don't: [install from a computer](#-install-from-a-computer). Either way, please [tell us](https://github.com/SoFluffyOS/ferret/issues), so we can ask Google to look again.
+
+**⛔ App blocked to protect your device.** In some countries, Android blocks apps downloaded from the web that ask for messages, notifications or accessibility. There is no button past it on the phone. [Install from a computer](#-install-from-a-computer) instead.
 
 Ferret is open source, built on GitHub from the code you can read, and talks only to your own devices. See [Privacy](../privacy.md).
-
-Still stuck? Turn off Play Protect for the install, then turn it back on:
-
-1. Open the **Play Store**, tap your picture, then **Play Protect**.
-2. Tap ⚙️, turn off **Scan apps with Play Protect**.
-3. Install Ferret.
-4. Turn **Scan apps with Play Protect** back on.
 
 ### 💻 Install from a computer
 
@@ -70,7 +65,7 @@ That's it. Updates from Ferret itself install over it as usual.
 
 ### ❓ "Developer not verified"
 
-Ferret's developer is verified with Google, so the APK from [Ferret's releases](https://github.com/SoFluffyOS/ferret/releases/latest) never shows this. Seeing it? That copy came from somewhere else. Delete it and download Ferret again from GitHub.
+Ferret's releases are registered with Google, so you shouldn't see this. If you do, check that you downloaded Ferret from [Ferret's releases on GitHub](https://github.com/SoFluffyOS/ferret/releases/latest), and please [tell us](https://github.com/SoFluffyOS/ferret/issues).
 
 ## 🔔 The notification
 
