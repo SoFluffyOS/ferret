@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_adb_server.dart';
@@ -80,6 +81,50 @@ void main() {
     expect(server.requests, ['host:transport:GOOD', 'sync:']);
     expect(server.pushed.keys.single, '/data/local/tmp/server.jar,33188');
     expect(server.pushed.values.single, bytes);
+  });
+
+  test('says how far a push is, piece by piece', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/app.apk');
+    await file.writeAsBytes(List.filled(150000, 1));
+    final progress = <int>[];
+
+    await adb.push(
+      'GOOD',
+      file,
+      '/data/local/tmp/app.apk',
+      onProgress: (sent, total) {
+        expect(total, 150000);
+        progress.add(sent);
+      },
+    );
+
+    expect(progress.first, 0);
+    expect(progress.last, 150000);
+    expect(progress, orderedEquals([...progress]..sort()));
+    expect(progress.length, greaterThan(2));
+  });
+
+  test('stops a push between pieces once it is cancelled', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/app.apk');
+    await file.writeAsBytes(List.filled(300000, 1));
+    var sentSoFar = 0;
+
+    await expectLater(
+      adb.push(
+        'GOOD',
+        file,
+        '/data/local/tmp/app.apk',
+        onProgress: (sent, _) => sentSoFar = sent,
+        isCancelled: () => sentSoFar >= 65536,
+      ),
+      throwsA(isA<CopyCancelled>()),
+    );
+    expect(sentSoFar, lessThan(300000));
+    expect(server.pushed, isEmpty);
   });
 
   test('throws the device\'s reason when a push fails', () async {

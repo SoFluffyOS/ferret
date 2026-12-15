@@ -92,9 +92,7 @@ void main() {
     test('a phone with Ferret on it says which device it is, once', () async {
       adb
         ..found = [pixel, wireless]
-        ..ferretIds = {
-          'ABC123': ('io.sofluffy.ferret.qa', 'abcdefghijklmnop'),
-        };
+        ..ferretIds = {'ABC123': ('io.sofluffy.ferret.qa', 'abcdefghijklmnop')};
       final scrcpy = route();
 
       final seen = <List<MirrorTarget>>[];

@@ -4,6 +4,7 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb_connection.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_device.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_result.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_shell.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 
 /// What this package needs from adb, whichever way adb is reached: its
 /// background server on this computer, or the `adb` program. Commands
@@ -12,8 +13,17 @@ abstract interface class AdbBridge {
   /// Every device adb knows, whatever its state.
   Future<List<AdbDevice>> devices();
 
-  /// Copies [file] to [devicePath] on the device.
-  Future<void> push(String serial, File file, String devicePath);
+  /// Copies [file] to [devicePath] on the device. [onProgress] hears the
+  /// bytes as they go, where this bridge can tell; once [isCancelled]
+  /// says so, the copy stops with a [CopyCancelled] and leaves part of
+  /// the file behind.
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  });
 
   /// Runs [command] on the device and returns what it printed.
   Future<String> shell(String serial, List<String> command);

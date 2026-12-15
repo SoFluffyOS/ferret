@@ -1,0 +1,335 @@
+import 'dart:io';
+
+import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import 'support/apk_builder.dart';
+import 'support/fake_adb_bridge.dart';
+
+void main() {
+  late Directory directory;
+  late FakeAdbBridge adb;
+  late AdbDeviceFiles files;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('device_files');
+    adb = FakeAdbBridge();
+    files = AdbDeviceFiles(
+      adb: () async => adb,
+      serial: 'GOOD',
+      clock: () => DateTime.fromMillisecondsSinceEpoch(1000),
+    );
+  });
+
+  tearDown(() => directory.delete(recursive: true));
+
+  Future<String> fileOf(String name, [int size = 10]) async {
+    final file = File(p.join(directory.path, name));
+    await file.writeAsBytes(List.filled(size, 1));
+    return file.path;
+  }
+
+  group('PmOutput', () {
+    test('reads Success', () {
+      expect(
+        PmOutput.resultOf('Performing Streamed Install\nSuccess\n').succeeded,
+        isTrue,
+      );
+    });
+
+    test('reads the failure code Android gives', () {
+      final result = PmOutput.resultOf(
+        'Failure [INSTALL_FAILED_VERSION_DOWNGRADE: Downgrade detected: '
+        'Update version code 1 is older than current 2]',
+      );
+
+      expect(result.failure, InstallFailure.versionDowngrade);
+      expect(result.code, 'INSTALL_FAILED_VERSION_DOWNGRADE');
+    });
+
+    test('knows the failures people can act on', () {
+      InstallFailure? failureOf(String code) =>
+          PmOutput.resultOf('Failure [$code]').failure;
+
+      expect(
+        failureOf('INSTALL_FAILED_UPDATE_INCOMPATIBLE: x'),
+        InstallFailure.updateIncompatible,
+      );
+      expect(
+        failureOf('INSTALL_FAILED_INSUFFICIENT_STORAGE'),
+        InstallFailure.insufficientStorage,
+      );
+      expect(
+        failureOf('INSTALL_FAILED_NO_MATCHING_ABIS: arm64'),
+        InstallFailure.noMatchingAbis,
+      );
+      expect(failureOf('INSTALL_FAILED_OLDER_SDK'), InstallFailure.olderSdk);
+      expect(
+        failureOf('INSTALL_FAILED_USER_RESTRICTED: Install canceled by user'),
+        InstallFailure.userRestricted,
+      );
+      expect(failureOf('INSTALL_PARSE_FAILED_NOT_APK'), InstallFailure.other);
+    });
+
+    test('keeps what was said when it is no code', () {
+      final result = PmOutput.resultOf('Error: java.lang.SecurityException\n');
+
+      expect(result.failure, InstallFailure.other);
+      expect(result.code, 'Error: java.lang.SecurityException');
+    });
+
+    test('reads the session pm install-create made', () {
+      expect(
+        PmOutput.sessionOf('Success: created install session [1234]'),
+        1234,
+      );
+      expect(
+        PmOutput.sessionOf('Failure [INSTALL_FAILED_INTERNAL_ERROR]'),
+        isNull,
+      );
+    });
+  });
+
+  group('DownloadName', () {
+    test('keeps a name nobody has', () {
+      expect(DownloadName.free('photo.jpg', {'other.jpg'}), 'photo.jpg');
+    });
+
+    test('numbers a name that is taken, before its extension', () {
+      expect(DownloadName.free('photo.jpg', {'photo.jpg'}), 'photo (1).jpg');
+      expect(
+        DownloadName.free('photo.jpg', {'photo.jpg', 'photo (1).jpg'}),
+        'photo (2).jpg',
+      );
+    });
+
+    test('numbers a name without an extension, or a hidden one', () {
+      expect(DownloadName.free('notes', {'notes'}), 'notes (1)');
+      expect(DownloadName.free('.env', {'.env'}), '.env (1)');
+    });
+
+    test('keeps names in other languages as they are', () {
+      expect(
+        DownloadName.free('Ảnh chụp 夏.png', {'Ảnh chụp 夏.png'}),
+        'Ảnh chụp 夏 (1).png',
+      );
+    });
+  });
+
+  test('ShellQuote keeps a name with quotes and spaces as one word', () {
+    expect(ShellQuote.quote("it's a file.txt"), r"'it'\''s a file.txt'");
+  });
+
+  group('copyToDownloads', () {
+    test(
+      'copies into Download under a free name, then has it scanned',
+      () async {
+        adb.answers['ls -1a'] = 'report.pdf\nreport (1).pdf\n';
+        final path = await fileOf('report.pdf');
+
+        final name = await files.copyToDownloads(path);
+
+        expect(name, 'report (2).pdf');
+        expect(adb.pushed.keys, ['/sdcard/Download/report (2).pdf']);
+        expect(
+          adb.commands.last,
+          'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE '
+          "-d 'file:///sdcard/Download/report%20(2).pdf' 2>&1 || true",
+        );
+      },
+    );
+
+    test('says how far the copy is', () async {
+      final path = await fileOf('song.mp3', 12);
+      final progress = <(int, int)>[];
+
+      await files.copyToDownloads(
+        path,
+        onProgress: (sent, total) => progress.add((sent, total)),
+      );
+
+      expect(progress, [(4, 12), (8, 12), (12, 12)]);
+    });
+
+    test('takes a cancelled copy back off the device', () async {
+      final path = await fileOf('movie.mkv', 12);
+
+      await expectLater(
+        files.copyToDownloads(path, isCancelled: () => true),
+        throwsA(isA<CopyCancelled>()),
+      );
+      expect(
+        adb.commands.last,
+        "rm -f '/sdcard/Download/movie.mkv' 2>&1 || true",
+      );
+    });
+  });
+
+  group('install', () {
+    test(
+      'copies first, then installs for the person using the device',
+      () async {
+        adb.answers['pm install'] = 'Success';
+        final path = await fileOf('notes.apk', 8);
+        final steps = <String>[];
+
+        final result = await files.install(
+          [path],
+          onProgress: (sent, total) => steps.add('copy $sent/$total'),
+          onInstalling: () => steps.add('installing'),
+        );
+
+        expect(result.succeeded, isTrue);
+        expect(steps, ['copy 4/8', 'copy 8/8', 'installing']);
+        expect(adb.pushed.keys, ['/data/local/tmp/ferret-1000-0.apk']);
+        expect(adb.commands, [
+          "pm install -r -t --user current '/data/local/tmp/ferret-1000-0.apk' 2>&1 || true",
+          "rm -f '/data/local/tmp/ferret-1000-0.apk' 2>&1 || true",
+        ]);
+      },
+    );
+
+    test('lets an older version in only when asked', () async {
+      adb.answers['pm install'] = 'Success';
+      final path = await fileOf('notes.apk');
+
+      await files.install([path], allowDowngrade: true);
+
+      expect(
+        adb.commands.first,
+        startsWith('pm install -r -t --user current -d '),
+      );
+    });
+
+    test('says why it failed', () async {
+      adb.answers['pm install'] =
+          'Failure [INSTALL_FAILED_OLDER_SDK: Requires newer sdk version #35]';
+      final path = await fileOf('notes.apk');
+
+      final result = await files.install([path]);
+
+      expect(result.failure, InstallFailure.olderSdk);
+      expect(adb.commands.last, startsWith('rm -f'));
+    });
+
+    test('installs a base and its splits in one session', () async {
+      adb.answers
+        ..['pm install-create'] = 'Success: created install session [77]'
+        ..['pm install-write'] = 'Success: streamed 10 bytes'
+        ..['pm install-commit'] = 'Success';
+      final base = await fileOf('base.apk');
+      final split = await fileOf('split_config.arm64_v8a.apk');
+
+      final result = await files.install([base, split]);
+
+      expect(result.succeeded, isTrue);
+      expect(adb.commands, [
+        'pm install-create -r -t --user current -S 20 2>&1 || true',
+        "pm install-write -S 10 77 split0.apk '/data/local/tmp/ferret-1000-0.apk' 2>&1 || true",
+        "pm install-write -S 10 77 split1.apk '/data/local/tmp/ferret-1000-1.apk' 2>&1 || true",
+        'pm install-commit 77 2>&1 || true',
+        "rm -f '/data/local/tmp/ferret-1000-0.apk' '/data/local/tmp/ferret-1000-1.apk' 2>&1 || true",
+      ]);
+    });
+
+    test('lets a split session go when a part is refused', () async {
+      adb.answers
+        ..['pm install-create'] = 'Success: created install session [77]'
+        ..['pm install-write'] = 'Failure [INSTALL_FAILED_INVALID_APK]';
+      final base = await fileOf('base.apk');
+      final split = await fileOf('split_config.en.apk');
+
+      final result = await files.install([base, split]);
+
+      expect(result.code, 'INSTALL_FAILED_INVALID_APK');
+      expect(adb.commands, contains('pm install-abandon 77 2>&1 || true'));
+      expect(adb.commands, isNot(contains(startsWith('pm install-commit'))));
+    });
+
+    test('cancelled during the copy, nothing is installed', () async {
+      final path = await fileOf('notes.apk');
+
+      await expectLater(
+        files.install([path], isCancelled: () => true),
+        throwsA(isA<CopyCancelled>()),
+      );
+      expect(
+        adb.commands.where((command) => command.startsWith('pm ')),
+        isEmpty,
+      );
+    });
+  });
+
+  group('open', () {
+    test('opens the activity the launcher opens', () async {
+      adb.answers['cmd package resolve-activity'] = 'priority=0 preferredOrder=0 match=0x108000\ncom.example.notes/.MainActivity\n';
+
+      expect(await files.canOpen('com.example.notes'), isTrue);
+      await files.open('com.example.notes');
+
+      expect(
+        adb.commands.last,
+        "am start -n 'com.example.notes/.MainActivity' 2>&1 || true",
+      );
+    });
+
+    test('has nothing to open for an app without a launcher icon', () async {
+      adb.answers['cmd package resolve-activity'] = 'No activity found\n';
+
+      expect(await files.canOpen('com.example.service'), isFalse);
+    });
+  });
+
+  test('knows an app that is there already', () async {
+    adb.answers["pm path 'com.example.notes'"] = 'package:/data/app/base.apk';
+
+    expect(await files.isInstalled('com.example.notes'), isTrue);
+    expect(await files.isInstalled('com.example.other'), isFalse);
+  });
+
+  group('readApp', () {
+    test('reads the package, the version and a plain name', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'notes.apk'),
+        packageName: 'com.example.notes',
+        version: '2.1.0',
+        label: 'Notes',
+      );
+
+      final app = await files.readApp(apk.path);
+
+      expect(app?.packageName, 'com.example.notes');
+      expect(app?.version, '2.1.0');
+      expect(app?.label, 'Notes');
+    });
+
+    test('reads strings stored as UTF-8', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'notes.apk'),
+        packageName: 'com.example.notes',
+        label: 'Ghi chú',
+        utf8Strings: true,
+      );
+
+      expect((await files.readApp(apk.path))?.label, 'Ghi chú');
+    });
+
+    test('finds a name kept in resources, in the default language', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'notes.apk'),
+        packageName: 'com.example.notes',
+        resourceLabels: {'fr': 'Bloc-notes', '': 'Notes'},
+      );
+
+      expect((await files.readApp(apk.path))?.label, 'Notes');
+    });
+
+    test('gives nothing for a file that is no app', () async {
+      final path = await fileOf('fake.apk');
+
+      expect(await files.readApp(path), isNull);
+    });
+  });
+}

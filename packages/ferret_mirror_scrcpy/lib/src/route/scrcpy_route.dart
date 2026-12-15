@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
+import 'package:ferret_mirror_scrcpy/src/files/files.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -19,7 +20,7 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// [toolsDirectory] is where downloaded platform tools and scrcpy's server
 /// go; it defaults to a `mirror_scrcpy` folder in the app support folder.
-class ScrcpyRoute implements ToolInstaller {
+class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
   ScrcpyRoute({
     Future<Directory> Function()? toolsDirectory,
     Future<AdbBridge?> Function()? findAdb,
@@ -180,6 +181,17 @@ class ScrcpyRoute implements ToolInstaller {
     );
     _feeds.add(feed);
     return feed;
+  }
+
+  /// Files go to the device's Downloads and apps install, over the same
+  /// adb that shows it.
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) {
+    if (target.routeId != routeId) {
+      return null;
+    }
+
+    return AdbDeviceFiles(adb: _locateAdb, serial: target.id);
   }
 
   /// How many feeds are open: one that ended is let go.

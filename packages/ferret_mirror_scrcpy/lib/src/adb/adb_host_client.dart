@@ -10,6 +10,7 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb_exception.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_host_socket.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_result.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_shell.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 
 /// Talks to adb's background server over its socket on this computer (the
 /// "host protocol", port 5037), without running the `adb` program.
@@ -43,21 +44,37 @@ class AdbHostClient implements AdbBridge {
   }
 
   @override
-  Future<List<AdbDevice>> devices() => _ask('host:devices-l').then(
-    (list) => AdbDevice.parseList(list),
-  );
+  Future<List<AdbDevice>> devices() =>
+      _ask('host:devices-l').then((list) => AdbDevice.parseList(list));
 
   @override
-  Future<void> push(String serial, File file, String devicePath) async {
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final total = await file.length();
     final socket = await _transport(serial);
     try {
       await socket.request('sync:');
       _sendSync(socket, 'SEND', utf8.encode('$devicePath,$_fileMode'));
 
-      final bytes = await file.readAsBytes();
-      for (var start = 0; start < bytes.length; start += _syncChunkSize) {
-        final end = (start + _syncChunkSize).clamp(0, bytes.length);
-        _sendSync(socket, 'DATA', Uint8List.sublistView(bytes, start, end));
+      var sent = 0;
+      onProgress?.call(0, total);
+      await for (final chunk in file.openRead()) {
+        for (var start = 0; start < chunk.length; start += _syncChunkSize) {
+          if (isCancelled?.call() ?? false) {
+            throw const CopyCancelled();
+          }
+
+          final end = (start + _syncChunkSize).clamp(0, chunk.length);
+          _sendSync(socket, 'DATA', chunk.sublist(start, end));
+          await socket.flush();
+          sent += end - start;
+          onProgress?.call(sent, total);
+        }
       }
       final modified = DateTime.now().millisecondsSinceEpoch ~/ 1000;
       socket.add([...ascii.encode('DONE'), ..._littleEndian(modified)]);

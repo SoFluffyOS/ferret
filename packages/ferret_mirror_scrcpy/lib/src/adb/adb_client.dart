@@ -6,13 +6,16 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb_bridge.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_connection.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_device.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_exception.dart';
+import 'package:ferret_mirror_scrcpy/src/adb/adb_host_client.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_result.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb_shell.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 
 /// Talks to Android devices by running the `adb` program. Its first
 /// command starts adb's background server when none is running.
 class AdbClient implements AdbBridge {
-  AdbClient(this.executable);
+  AdbClient(this.executable, {Map<String, String>? environment})
+    : _environment = environment ?? Platform.environment;
 
   static const Duration _commandTimeout = Duration(seconds: 20);
   static final RegExp _port = RegExp(r'^\d+$', multiLine: true);
@@ -21,6 +24,9 @@ class AdbClient implements AdbBridge {
   final String executable;
 
   final Map<String, int> _forwardedPorts = {};
+  final Map<String, String> _environment;
+
+  static const String _serverPortVariable = 'ANDROID_ADB_SERVER_PORT';
 
   /// Whether the program can be started at all. Inside the macOS App
   /// Sandbox it can't, wherever the file is.
@@ -37,8 +43,32 @@ class AdbClient implements AdbBridge {
   Future<List<AdbDevice>> devices() async =>
       AdbDevice.parseList(await _run(['devices', '-l']));
 
+  /// Through the server the program started, which says how far the
+  /// copy is; the program itself only when that server can't be reached.
   @override
-  Future<void> push(String serial, File file, String devicePath) async {
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final server = AdbHostClient(
+      port:
+          int.tryParse(_environment[_serverPortVariable] ?? '') ??
+          AdbHostClient.defaultPort,
+    );
+    if (await server.isRunning()) {
+      await server.push(
+        serial,
+        file,
+        devicePath,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
+      return;
+    }
+
     await _run(['-s', serial, 'push', file.path, devicePath]);
   }
 
@@ -167,7 +197,14 @@ class AdbClient implements AdbBridge {
 
   Future<ProcessResult> _result(List<String> arguments) async {
     try {
-      return await Process.run(executable, arguments).timeout(_commandTimeout);
+      return await Process.run(
+        executable,
+        arguments,
+        // What the device prints, such as file names, comes as UTF-8
+        // whatever this computer's own encoding is.
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      ).timeout(_commandTimeout);
     } on TimeoutException {
       throw AdbException('adb ${arguments.first} took too long');
     } on ProcessException catch (error) {
