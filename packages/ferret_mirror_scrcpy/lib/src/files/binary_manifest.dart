@@ -18,6 +18,7 @@ abstract final class BinaryManifest {
   static const int _labelId = 0x01010001;
   static const int _versionNameId = 0x0101021c;
   static const int _versionCodeId = 0x0101021b;
+  static const int _versionCodeMajorId = 0x01010576;
   static const int _firstIntValue = 0x10;
   static const int _lastIntValue = 0x1f;
 
@@ -66,6 +67,7 @@ class _Reader {
   String? _packageName;
   String? _version;
   int? _versionCode;
+  int? _versionCodeMajor;
   String? _label;
   String? _split;
   bool isDone = false;
@@ -80,7 +82,11 @@ class _Reader {
       packageName: packageName,
       label: _label,
       version: _version,
-      versionCode: _versionCode,
+      // Android's whole version code: the major word above the usual one.
+      versionCode: switch (_versionCode) {
+        final low? => ((_versionCodeMajor ?? 0) << 32) | low,
+        null => null,
+      },
       split: _split,
     );
   }
@@ -127,6 +133,10 @@ class _Reader {
           when resourceId == BinaryManifest._versionCodeId ||
               (resourceId == null && name == 'versionCode'):
         _versionCode = _intAt(position);
+      case 'manifest'
+          when resourceId == BinaryManifest._versionCodeMajorId ||
+              (resourceId == null && name == 'versionCodeMajor'):
+        _versionCodeMajor = _intAt(position);
       case 'manifest'
           when resourceId == BinaryManifest._versionNameId ||
               (resourceId == null && name == 'versionName'):

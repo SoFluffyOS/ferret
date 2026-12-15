@@ -201,10 +201,8 @@ void main() {
         files.copyToDownloads(path),
         throwsA(isA<AdbException>()),
       );
-      expect(
-        adb.commands.last,
-        "rm -f '/sdcard/Download/.ferret-1000.part' 2>&1 || true",
-      );
+      expect(adb.pushed.keys, ['/sdcard/Download/.ferret-1000.part']);
+      expect(adb.onDevice, isEmpty);
     });
 
     test(
@@ -221,6 +219,27 @@ void main() {
         );
       },
     );
+
+    test('an answer lost before the move fails, and takes the copy and its '
+        'empty claim back', () async {
+      adb.failOn = 'if (set -C';
+      adb.answers['if [ -e'] = 'FERRET_PENDING';
+      final path = await fileOf('report.pdf');
+
+      await expectLater(
+        files.copyToDownloads(path),
+        throwsA(isA<AdbException>()),
+      );
+      expect(
+        adb.commands.firstWhere((command) => command.startsWith('if [ -e')),
+        contains(
+          "if [ -f '/sdcard/Download/report.pdf' ] && "
+          "[ ! -s '/sdcard/Download/report.pdf' ]; then rm -f "
+          "'/sdcard/Download/report.pdf'; fi",
+        ),
+      );
+      expect(adb.onDevice, isEmpty);
+    });
 
     test('when the device can\'t say where the copy is, nothing is '
         'removed', () async {
@@ -421,6 +440,14 @@ void main() {
       );
     });
 
+    test('an app whose name says Exception still opens', () async {
+      adb.answers['cmd package resolve-activity'] =
+          'com.example.notes/.ExceptionReporterActivity\n';
+      adb.answers['am start'] = 'Starting: Intent { cmp=com.example.notes/.ExceptionReporterActivity }';
+
+      await files.open('com.example.notes');
+    });
+
     test('says so when the device doesn\'t open it', () async {
       adb.answers['cmd package resolve-activity'] =
           'com.example.notes/.MainActivity\n';
@@ -518,6 +545,17 @@ void main() {
 
       expect(app?.versionCode, 42);
       expect(app?.label, 'Notes');
+    });
+
+    test('a version code with a major word is the whole number', () async {
+      final apk = await ApkBuilder.write(
+        p.join(directory.path, 'notes.apk'),
+        packageName: 'com.example.notes',
+        versionCode: 7,
+        versionCodeMajor: 1,
+      );
+
+      expect((await files.readApp(apk.path))?.versionCode, (1 << 32) | 7);
     });
 
     test('a zero in the resource map is no resource', () async {

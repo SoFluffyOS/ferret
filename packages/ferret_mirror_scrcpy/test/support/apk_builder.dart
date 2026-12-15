@@ -22,6 +22,7 @@ abstract final class ApkBuilder {
     bool damageResources = false,
     String? split,
     int? versionCode,
+    int? versionCodeMajor,
     bool zeroIds = false,
     bool rawReference = false,
   }) async {
@@ -40,6 +41,7 @@ abstract final class ApkBuilder {
             utf8Strings: utf8Strings,
             split: split,
             versionCode: versionCode,
+            versionCodeMajor: versionCodeMajor,
             zeroIds: zeroIds,
             rawReference: rawReference,
           ),
@@ -72,6 +74,7 @@ abstract final class ApkBuilder {
     required String packageName,
     String? version,
     int? versionCode,
+    int? versionCodeMajor,
     String? label,
     int? labelResource,
     bool utf8Strings = false,
@@ -94,17 +97,23 @@ abstract final class ApkBuilder {
       label ?? '', // 9
       split ?? '', // 10
       '@string/app_name', // 11
+      'versionCodeMajor', // 12
     ];
     final pool = stringPool(strings, utf8Strings: utf8Strings);
     final resourceMap = _chunk(0x0180, 8, [
       ..._u32(0x0101021c),
       ..._u32(0x01010001),
       ..._u32(0x0101021b),
-      if (zeroIds) ...[..._u32(0), ..._u32(0)],
+      if (zeroIds || versionCodeMajor != null) ...[..._u32(0), ..._u32(0)],
+      if (versionCodeMajor != null) ...[
+        for (var index = 5; index < 12; index++) ..._u32(0),
+        ..._u32(0x01010576),
+      ],
     ]);
     final manifestElement = _element(5, [
       _stringAttribute(3, 7),
       if (versionCode case final code?) _intAttribute(2, code),
+      if (versionCodeMajor case final major?) _intAttribute(12, major),
       if (version != null) _stringAttribute(0, 8),
       if (split != null) _stringAttribute(4, 10),
     ]);

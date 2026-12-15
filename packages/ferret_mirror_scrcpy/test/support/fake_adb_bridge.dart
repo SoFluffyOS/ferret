@@ -7,6 +7,11 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 /// what it answers, by the start of the command.
 class FakeAdbBridge implements AdbBridge {
   final Map<String, List<int>> pushed = {};
+  final Set<String> removed = {};
+
+  /// What is on the device now: what was pushed, less what was removed.
+  Iterable<String> get onDevice =>
+      pushed.keys.where((path) => !removed.contains(path));
   final List<String> commands = [];
   final Map<String, String> answers = {};
 
@@ -16,7 +21,8 @@ class FakeAdbBridge implements AdbBridge {
   /// A command that throws, as when the device goes away, by its start.
   String? failOn;
 
-  /// Pushes break half way, as when the cable comes out.
+  /// Pushes break half way, as when the cable comes out: the first piece
+  /// is on the device already.
   bool failPush = false;
 
   /// Bytes each push reports at a time.
@@ -32,6 +38,7 @@ class FakeAdbBridge implements AdbBridge {
   }) async {
     final bytes = await file.readAsBytes();
     if (failPush) {
+      pushed[devicePath] = bytes.take(chunk).toList();
       throw const AdbException('device offline');
     }
 
@@ -57,6 +64,12 @@ class FakeAdbBridge implements AdbBridge {
   }) async {
     final line = command.join(' ');
     commands.add(line);
+    // `rm -f 'a' 'b'` takes those files off, as the device would.
+    if (line.startsWith('rm -f ')) {
+      for (final match in RegExp("'([^']*)'").allMatches(line)) {
+        removed.add(match.group(1) ?? '');
+      }
+    }
     if (failOn case final start? when line.startsWith(start)) {
       throw const AdbException('device offline');
     }

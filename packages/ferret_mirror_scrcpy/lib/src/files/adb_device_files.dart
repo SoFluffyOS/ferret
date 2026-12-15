@@ -38,9 +38,11 @@ class AdbDeviceFiles implements DeviceFiles {
   static const String _taken = 'FERRET_TAKEN';
   static const int _publishAttempts = 20;
 
-  /// What `am start` and `monkey` say when they open nothing.
+  /// What `am start` and `monkey` say when they open nothing: a line that
+  /// starts with an error or an exception, never a name inside the
+  /// `Starting: Intent { … }` line of one that worked.
   static final RegExp _refused = RegExp(
-    r'^Error|No activities found|monkey aborted|Exception',
+    r'^(?:Error|\S*Exception\b)|No activities found|monkey aborted',
     multiLine: true,
   );
 
@@ -137,9 +139,13 @@ class AdbDeviceFiles implements DeviceFiles {
     } on AdbException catch (lost) {
       final String where;
       try {
+        // Still waiting to move: the empty claim goes, so no empty file
+        // is left under the name.
         where = await _run(
           adb,
-          'if [ -e $from ]; then echo $_pending; '
+          'if [ -e $from ]; then '
+          'if [ -f $to ] && [ ! -s $to ]; then rm -f $to; fi; '
+          'echo $_pending; '
           'elif [ -f $to ]; then echo $_moved; fi',
         );
       } on Object {
