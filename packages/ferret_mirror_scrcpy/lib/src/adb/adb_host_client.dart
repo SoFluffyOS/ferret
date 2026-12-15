@@ -105,15 +105,24 @@ class AdbHostClient implements AdbBridge {
     }
   }
 
+  /// [timeout] is for all of it: picking the device too, since a server
+  /// may take the connection and then never answer.
   @override
   Future<String> shell(
     String serial,
     List<String> command, {
     Duration? timeout,
   }) async {
-    final socket = await _transport(serial);
+    final budget = Stopwatch()..start();
+    final limit = timeout ?? _commandTimeout;
+    final socket = await _transport(serial, timeout: limit);
     try {
-      final output = _within(socket, timeout ?? _commandTimeout, () async {
+      final left = limit - budget.elapsed;
+      if (left <= Duration.zero) {
+        throw const AdbException('adb took too long to answer');
+      }
+
+      final output = _within(socket, left, () async {
         await socket.request('shell:${command.join(' ')}');
         return socket.readToEnd();
       }());
@@ -223,12 +232,15 @@ class AdbHostClient implements AdbBridge {
     },
   );
 
-  Future<AdbHostSocket> _transport(String serial) async {
+  Future<AdbHostSocket> _transport(
+    String serial, {
+    Duration timeout = _commandTimeout,
+  }) async {
     final socket = await _connect();
     try {
       await _within(
         socket,
-        _commandTimeout,
+        timeout,
         socket.request('host:transport:$serial'),
       );
       return socket;

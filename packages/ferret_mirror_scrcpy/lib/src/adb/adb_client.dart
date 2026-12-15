@@ -231,29 +231,47 @@ class AdbClient implements AdbBridge {
       throw AdbException('Could not run adb: ${error.message}');
     }
 
+    // Nothing is typed into these commands: closing stdin lets one that
+    // reads it, such as `cat`, end.
+    unawaited(process.stdin.close().catchError((Object _) {}));
+
     // What the device prints, such as file names, comes as UTF-8 whatever
-    // this computer's own encoding is.
-    final stdout = process.stdout.transform(utf8.decoder).join();
-    final stderr = process.stderr.transform(utf8.decoder).join();
+    // this computer's own encoding is. Both are followed from the start,
+    // so an error in either ends up here rather than nowhere.
+    final outputs = Future.wait([
+      process.stdout.transform(utf8.decoder).join(),
+      process.stderr.transform(utf8.decoder).join(),
+    ]);
     final started = DateTime.now();
+    bool late() => switch (timeout) {
+      final timeout? => DateTime.now().difference(started) > timeout,
+      null => false,
+    };
+
+    int? exitCode;
     while (true) {
-      final exitCode = await process.exitCode
+      exitCode ??= await process.exitCode
           .then<int?>((code) => code)
           .timeout(_pollInterval, onTimeout: () => null);
-      if (exitCode != null) {
-        return ProcessResult(process.pid, exitCode, await stdout, await stderr);
+      final settled = switch (exitCode) {
+        final _? =>
+          await outputs
+              .then<List<String>?>((both) => both)
+              .timeout(_pollInterval, onTimeout: () => null),
+        null => null,
+      };
+      if ((exitCode, settled) case (final code?, [final out, final err])) {
+        return ProcessResult(process.pid, code, out, err);
       }
 
       if (isCancelled?.call() ?? false) {
+        outputs.ignore();
         await _kill(process);
         throw const CopyCancelled();
       }
 
-      final late = switch (timeout) {
-        final timeout? => DateTime.now().difference(started) > timeout,
-        null => false,
-      };
-      if (late) {
+      if (late()) {
+        outputs.ignore();
         await _kill(process);
         throw AdbException('adb ${arguments.first} took too long');
       }

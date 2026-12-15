@@ -54,4 +54,11 @@ void main() {
     );
     expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
   }, skip: Platform.isWindows);
+
+  test('a command that reads its input ends, since nothing is typed', () async {
+    await program.writeAsString('#!/bin/sh\ncat\necho done\n');
+    final adb = AdbClient(program.path);
+
+    expect(await adb.shell('GOOD', ['cat']), 'done');
+  }, skip: Platform.isWindows);
 }

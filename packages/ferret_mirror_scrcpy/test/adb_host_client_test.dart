@@ -161,6 +161,28 @@ void main() {
     expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
   });
 
+  test('a server that takes the connection but never picks the device '
+      'gives up within the command\'s own time', () async {
+    final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(silent.close);
+    final held = <Socket>[];
+    silent.listen(held.add);
+    addTearDown(() {
+      for (final socket in held) {
+        socket.destroy();
+      }
+    });
+
+    final watch = Stopwatch()..start();
+    await expectLater(
+      AdbHostClient(
+        port: silent.port,
+      ).shell('GOOD', ['true'], timeout: const Duration(milliseconds: 300)),
+      throwsA(isA<AdbException>()),
+    );
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+
   test('throws the device\'s reason when a push fails', () async {
     final directory = await Directory.systemTemp.createTemp('adb_push');
     addTearDown(() => directory.delete(recursive: true));
