@@ -28,6 +28,10 @@ abstract final class LandingContent {
       download: '${SiteLinks.latest}/Ferret-android.apk',
       downloadLabel: 'Download .apk',
       command: null,
+      installHelp: (
+        label: 'Play Protect warns about it? Here’s why',
+        href: '/docs/getting-started/android#-when-android-stops-the-install',
+      ),
     ),
     (
       icon: 'apple',
@@ -37,6 +41,7 @@ abstract final class LandingContent {
       download: 'https://testflight.apple.com/join/BPcfxPt2',
       downloadLabel: 'Join on TestFlight',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'apple',
@@ -47,6 +52,7 @@ abstract final class LandingContent {
       download: '${SiteLinks.latest}/Ferret-mac.dmg',
       downloadLabel: 'Download .dmg',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'windows',
@@ -56,6 +62,7 @@ abstract final class LandingContent {
       download: '${SiteLinks.latest}/Ferret-windows-x64-setup.exe',
       downloadLabel: 'Download .exe',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'linux',
@@ -66,6 +73,7 @@ abstract final class LandingContent {
       download: null,
       downloadLabel: null,
       command: 'curl -fsSL ferret.sofluffy.io/install.sh | sh',
+      installHelp: null,
     ),
   ];
 
