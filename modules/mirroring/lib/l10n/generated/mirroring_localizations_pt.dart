@@ -1864,7 +1864,7 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Não foi possível colocar a versão mais antiga de $app em $device.';
+    return '$device mantém a versão mais recente de $app. O Android só permite voltar a uma versão anterior em builds de teste.';
   }
 
   @override
@@ -1946,7 +1946,7 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'Instalar mesmo assim';
+  String get installAnyway => 'Tentar mesmo assim';
 
   @override
   String get openApp => 'Abrir';

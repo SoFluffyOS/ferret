@@ -1813,7 +1813,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return '无法将旧版 $app 装到 $device 上。';
+    return '$device 保留了较新的 $app。Android 只允许测试版本退回到旧版本。';
   }
 
   @override
@@ -1895,7 +1895,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => '仍然安装';
+  String get installAnyway => '仍然尝试';
 
   @override
   String get openApp => '打开';
@@ -3719,7 +3719,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String appOlderFailed(String app, String device) {
-    return '無法將舊版 $app 裝到 $device 上。';
+    return '$device 保留了較新的 $app。Android 只允許測試版本退回舊版本。';
   }
 
   @override
@@ -3801,7 +3801,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
-  String get installAnyway => '仍要安裝';
+  String get installAnyway => '仍然嘗試';
 
   @override
   String get openApp => '開啟';

@@ -1858,7 +1858,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Tidak dapat memasang $app versi lama di $device.';
+    return '$device tetap memakai $app versi lebih baru. Android hanya mengizinkan versi uji kembali ke versi lama.';
   }
 
   @override
@@ -1940,7 +1940,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'Tetap instal';
+  String get installAnyway => 'Coba saja';
 
   @override
   String get openApp => 'Buka';

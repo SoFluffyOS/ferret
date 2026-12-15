@@ -1858,7 +1858,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return '$app uygulamasının eski sürümü $device cihazına kurulamadı.';
+    return '$device, $app uygulamasının daha yeni sürümünü tutuyor. Android yalnızca test sürümlerinin eski bir sürüme dönmesine izin verir.';
   }
 
   @override
@@ -1940,7 +1940,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'Yine de kur';
+  String get installAnyway => 'Yine de dene';
 
   @override
   String get openApp => 'Aç';

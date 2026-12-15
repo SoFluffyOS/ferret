@@ -2295,7 +2295,7 @@ void main() {
       expect(find.text('Notes installed.'), findsNothing);
     });
 
-    testWidgets('a phone that has a newer one offers Install anyway', (
+    testWidgets('a phone that has a newer one offers Try anyway', (
       tester,
     ) async {
       await startWithFiles(tester);
@@ -2319,7 +2319,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Install anyway'));
+      await tester.tap(find.text('Try anyway'));
       await tester.pump();
       await tester.pump();
 

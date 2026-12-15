@@ -126,7 +126,7 @@ A file with the same name is already in Downloads? It stays. The new one is `pho
 
 | The line says | What to do |
 |---|---|
-| Pixel has a newer Notes | **Install anyway** puts the older one on. Its data may not work with it |
+| Pixel has a newer Notes | **Try anyway** asks Android to put the older one on. It only says yes for test builds, and the app's data may not work with it |
 | Notes on Pixel comes from someone else | It's signed by someone else. Uninstall it on the phone first |
 | Not enough space on Pixel for Notes | Free some room on the phone |
 | Notes isn't made for Pixel | It's built for another kind of processor |

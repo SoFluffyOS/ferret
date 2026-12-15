@@ -1851,7 +1851,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Không thể cài bản cũ hơn của $app lên $device.';
+    return '$device vẫn giữ $app bản mới hơn. Android chỉ cho bản thử nghiệm quay về phiên bản cũ hơn.';
   }
 
   @override
@@ -1933,7 +1933,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'Vẫn cài đặt';
+  String get installAnyway => 'Vẫn thử';
 
   @override
   String get openApp => 'Mở';

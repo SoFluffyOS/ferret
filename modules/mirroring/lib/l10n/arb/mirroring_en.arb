@@ -2017,9 +2017,9 @@
       }
     }
   },
-  "appOlderFailed": "Couldn't put the older {app} on {device}.",
+  "appOlderFailed": "{device} keeps its newer {app}. Android only lets test builds go back to an older version.",
   "@appOlderFailed": {
-    "description": "Install anyway was tried and the phone still refused the older version.",
+    "description": "Try anyway was tried and the phone still refused the older version, as Android does for apps that aren't test builds.",
     "placeholders": {
       "app": {
         "type": "String"
@@ -2201,9 +2201,9 @@
       }
     }
   },
-  "installAnyway": "Install anyway",
+  "installAnyway": "Try anyway",
   "@installAnyway": {
-    "description": "Button: install the older version over the newer one."
+    "description": "Button: try installing the older version over the newer one. Android allows it only for test builds."
   },
   "openApp": "Open",
   "@openApp": {

@@ -1846,7 +1846,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'ใส่ $app เวอร์ชันเก่าลงใน $device ไม่ได้';
+    return '$device ยังใช้ $app เวอร์ชันใหม่กว่าอยู่ Android อนุญาตให้ย้อนกลับเป็นเวอร์ชันเก่าได้เฉพาะบิลด์ทดสอบเท่านั้น';
   }
 
   @override
@@ -1928,7 +1928,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'ติดตั้งต่อไป';
+  String get installAnyway => 'ลองอยู่ดี';
 
   @override
   String get openApp => 'เปิด';

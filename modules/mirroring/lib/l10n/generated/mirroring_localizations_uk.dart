@@ -1871,7 +1871,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return 'Не вдалося поставити старішу версію $app на $device.';
+    return 'На $device лишається новіша версія $app. Android дозволяє повернутися до старішої версії лише тестовим збіркам.';
   }
 
   @override
@@ -1953,7 +1953,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'Усе одно встановити';
+  String get installAnyway => 'Усе одно спробувати';
 
   @override
   String get openApp => 'Відкрити';

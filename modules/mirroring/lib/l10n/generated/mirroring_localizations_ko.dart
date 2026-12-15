@@ -1818,7 +1818,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return '$device에 $app 이전 버전을 설치하지 못했어요.';
+    return '$device에는 더 새로운 $app이(가) 그대로 남아 있어요. Android에서는 테스트 빌드만 이전 버전으로 되돌릴 수 있어요.';
   }
 
   @override
@@ -1900,7 +1900,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => '그래도 설치';
+  String get installAnyway => '그래도 시도';
 
   @override
   String get openApp => '열기';

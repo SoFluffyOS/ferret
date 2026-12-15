@@ -2453,10 +2453,10 @@ abstract class MirroringLocalizations {
   /// **'{device} has a newer {app}. Its data may not work with this older one.'**
   String appNewerThere(String device, String app);
 
-  /// Install anyway was tried and the phone still refused the older version.
+  /// Try anyway was tried and the phone still refused the older version, as Android does for apps that aren't test builds.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t put the older {app} on {device}.'**
+  /// **'{device} keeps its newer {app}. Android only lets test builds go back to an older version.'**
   String appOlderFailed(String app, String device);
 
   /// The app on the phone was signed by someone else.
@@ -2555,10 +2555,10 @@ abstract class MirroringLocalizations {
   /// **'Sent {count} files to {device}.'**
   String filesSentCount(int count, String device);
 
-  /// Button: install the older version over the newer one.
+  /// Button: try installing the older version over the newer one. Android allows it only for test builds.
   ///
   /// In en, this message translates to:
-  /// **'Install anyway'**
+  /// **'Try anyway'**
   String get installAnyway;
 
   /// Button: open the app just installed on the phone.

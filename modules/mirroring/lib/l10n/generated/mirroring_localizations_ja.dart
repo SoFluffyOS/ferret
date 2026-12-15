@@ -1823,7 +1823,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String appOlderFailed(String app, String device) {
-    return '古いバージョンの$appを$deviceに入れられませんでした。';
+    return '$device では新しい $app がそのまま残ります。古いバージョンに戻せるのはテスト用ビルドだけです。';
   }
 
   @override
@@ -1905,7 +1905,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
-  String get installAnyway => 'このままインストール';
+  String get installAnyway => 'それでも試す';
 
   @override
   String get openApp => '開く';
