@@ -63,6 +63,10 @@ The phone now shows up in Ferret like a plugged-in one, marked **Wi-Fi debugging
 
 Pairing is once per computer. The second address changes every time wireless debugging is turned on again, so `adb connect` is for each time.
 
+## 🪟 One app, one window
+
+Want one app in a window of its own instead of the whole phone? Click **Desktop** next to **Show screen**. The app gets a window as big as you like, and the phone's screen stays free. See [Ferret Desktop](ferret-desktop.md).
+
 ## 🖱️ Control the phone
 
 Click, drag and scroll on the picture like on a touch screen. Right-click is Back, middle-click is Home, two fingers on a trackpad scroll.

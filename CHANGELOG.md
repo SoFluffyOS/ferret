@@ -4,6 +4,7 @@
 
 ### Added
 
+- 🪟 **Ferret Desktop** (beta): click **Desktop** on an Android phone plugged into your Mac and open any of its apps in a window of its own, at the window's size, with your mouse and keyboard. The phone's screen stays free, and closing the window gives the app back to the phone. [How](docs/features/ferret-desktop.md)
 - 📋 **Copy on the phone, paste on your computer**: while a phone's screen shows over a cable, whatever it copies lands on your computer's clipboard.
 
 ### Changed
