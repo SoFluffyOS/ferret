@@ -58,10 +58,10 @@ void main() {
     },
   );
 
-  test(
-    'installs an app, sees it there, and opens it',
-    () async {
-      final apk = Platform.environment['FERRET_TEST_APK'] ?? '';
+  // Only where an app to install was given, so --run-skipped never runs
+  // it without one.
+  if (Platform.environment['FERRET_TEST_APK'] case final apk?) {
+    test('installs an app, sees it there, and opens it', () async {
       final app = await files.readApp(apk);
       if (app == null) {
         fail('FERRET_TEST_APK should be an app');
@@ -74,12 +74,8 @@ void main() {
       expect(await files.canOpen(app.packageName), isTrue);
       await files.open(app.packageName);
       await adb.shell(serial, ['am force-stop ${app.packageName}']);
-    },
-    skip: switch (Platform.environment['FERRET_TEST_APK']) {
-      null => 'Set FERRET_TEST_APK to an app to install',
-      _ => false,
-    },
-  );
+    });
+  }
 
   test('the route that shows the emulator puts files on it too', () async {
     final route = ScrcpyRoute(findAdb: () async => adb);
