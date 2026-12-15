@@ -92,7 +92,7 @@ One small toolbar, and it NEVER covers the phone's screen.
 | Screenshot | Saves the picture as it is right now | `⇧⌘S` |
 | Keyboard | A field for accents, emoji, another language | `⌘K` |
 | The three bars | How the picture is doing, and its presets | |
-| ••• | Sound, Keep toolbar visible, Notifications panel, Volume, Power, Phone screen off (cable only, see [Show a phone with a cable](mirroring-with-a-cable.md#-keep-the-phones-screen-dark)) | |
+| ••• | Send file…, Sound, Keep toolbar visible, Notifications panel, Volume, Power, Phone screen off (cable only, see [Show a phone with a cable](mirroring-with-a-cable.md#-keep-the-phones-screen-dark)) | Send file… `⇧⌘O` |
 | Stop | Ends it on both devices | |
 
 On Windows and Linux the keys use `Ctrl`.
@@ -110,6 +110,43 @@ Click the camera, or press `⇧⌘S`. Ferret saves the phone's screen as a PNG i
 A line above the picture says "Saved to Downloads › Ferret", with **Show in Finder** (**Show in folder** on Windows and Linux). Easy, right?
 
 It works over Wi-Fi too. You can't click a phone that is **View only**, but you can keep what you see.
+
+## 📦 Drop files and apps on the phone
+
+Testing a build, or moving a PDF to your phone? Drag it onto the phone's screen.
+
+- **Over a cable or Wireless debugging**: an `.apk` installs. Any other file goes to the phone's **Downloads**, and shows in Files and Gallery right away. Nothing to tap on the phone.
+- **Over Wi-Fi with Ferret**: everything goes with [Drop](drop.md), to **Downloads › Ferret**. An app lands there too, but it isn't installed: Android only lets a computer install apps over debugging. [Plug in a cable](mirroring-with-a-cable.md) and it is.
+
+While you drag, the screen dims and says what a drop does. No mouse? **••• → Send file…**, or `⇧⌘O`.
+
+A line above the picture says how it goes: "Copying Notes to Pixel… 45%", then "Installing Notes…", then "Notes installed." with **Open**. Drop more while one installs. They wait their turn: "Installing Maps, 2 of 3…".
+
+A file with the same name is already in Downloads? It stays. The new one is `photo (1).jpg`.
+
+| The line says | What to do |
+|---|---|
+| Pixel has a newer Notes | **Install anyway** puts the older one on. Its data may not work with it |
+| Notes on Pixel comes from someone else | It's signed by someone else. Uninstall it on the phone first |
+| Not enough space on Pixel for Notes | Free some room on the phone |
+| Notes isn't made for Pixel | It's built for another kind of processor |
+| Notes needs a newer Android | The phone's Android is too old for it |
+| Pixel blocks installs from a computer | See below |
+| Couldn't install Notes | **Details** shows what Android said |
+
+Several apps in a row end with one line: "3 apps installed, 1 didn't." **Show** goes through the ones that didn't.
+
+App bundles (`.apks`, `.xapk`, `.apkm`) go to Downloads for now. Folders can't go over the cable yet. Over Wi-Fi they go with Drop.
+
+### When the phone blocks installs
+
+Some phones ask before a computer installs anything, or say no:
+
+- **Xiaomi, Redmi and POCO** (MIUI and HyperOS): open **Settings → Additional settings → Developer options** and turn on **Install via USB**. It wants you signed in to a Mi account, and often a SIM card in the phone.
+- **"Installing Notes… Check Pixel, it may be asking you."** The phone shows a question, such as Xiaomi's install prompt or Google Play Protect offering to scan the app. Answer it on the phone.
+- A **work profile**, or a phone your company manages, may block it for good. That's your IT team's call.
+
+Good to know: Google's [developer verification](https://developer.android.com/developer-verification/guides/faq) for apps from outside the Play Store doesn't cover apps installed this way, over adb. Your test builds keep working.
 
 ## 🔊 Sound
 
