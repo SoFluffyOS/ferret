@@ -536,15 +536,68 @@ void main() {
     await create(withDecoder: FakeDecoder(failConfigure: true));
     await viewer.show('pixel');
     route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
-
     route.onConfig(pixel, config());
+    await settle();
+
+    // H.264 gets one more go as JPEG pictures, which don't play either.
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+    route.onConfig(pixel, config(codec: .CODEC_JPEG));
     await settle();
 
     expect(viewer.current?.end, ViewEnd.decoderFailed);
     expect(
-      pixel.sentOf<Stop>().single.reason,
+      pixel.sentOf<Stop>().last.reason,
       StopReason.STOP_REASON_VIEWER_DONE,
     );
+  });
+
+  test('H.264 that doesn\'t play here is asked for again as JPEG pictures, '
+      'and not offered again', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    expect(pixel.requests, hasLength(2));
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    expect(viewer.current?.end, isNull);
+
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+    route.onConfig(pixel, config(codec: .CODEC_JPEG));
+    await settle();
+    route.onFrame(pixel, frame(0, keyframe: true));
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    await viewer.stop();
+    await viewer.show('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+  });
+
+  test('H.264 that never shows a picture is asked for again as JPEG', () {
+    fakeAsync((async) {
+      viewer.dispose();
+      async.flushMicrotasks();
+      create(withDecoder: FakeDecoder(autoShow: false));
+      async.flushMicrotasks();
+      viewer.show('pixel');
+      async.flushMicrotasks();
+      route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+      route.onConfig(pixel, config());
+      async.flushMicrotasks();
+      route.onFrame(pixel, frame(0, keyframe: true));
+      async.flushMicrotasks();
+
+      async.elapse(viewer.firstPictureTimeout + const Duration(seconds: 1));
+      expect((pixel.requests.last as StartRequest).codecs, [
+        Codec.CODEC_JPEG,
+      ]);
+      expect(viewer.current?.end, isNull);
+      disposeIn(async);
+    });
   });
 
   test('a decoder installed while Ferret runs is offered from the next '

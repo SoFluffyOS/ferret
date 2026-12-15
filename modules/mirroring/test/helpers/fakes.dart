@@ -236,9 +236,17 @@ CameraTexts cameraTextsFor(String deviceName, {bool withSound = false}) =>
 
 /// A decoder in memory: shows a picture for each frame when told to.
 class FakeDecoder implements MirrorDecoder {
-  FakeDecoder({this.failConfigure = false, this.missing, this.autoShow = true});
+  FakeDecoder({
+    this.failConfigure = false,
+    this.failH264 = false,
+    this.missing,
+    this.autoShow = true,
+  });
 
   final bool failConfigure;
+
+  /// Only H.264 can't be decoded; JPEG pictures can.
+  final bool failH264;
 
   /// Thrown by configure, as a computer without any decoder does.
   final DecoderMissing? missing;
@@ -308,7 +316,7 @@ class FakeDecoder implements MirrorDecoder {
       throw missing;
     }
 
-    if (failConfigure) {
+    if (failConfigure || (failH264 && config.codec == .h264)) {
       throw StateError('cannot decode');
     }
 
