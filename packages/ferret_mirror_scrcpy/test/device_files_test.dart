@@ -470,6 +470,14 @@ void main() {
     });
   });
 
+  test('says which phone it is by the serial the phone keeps', () async {
+    adb.answers['getprop ro.serialno'] = 'R58N12345\n';
+
+    expect(await files.identity(), 'R58N12345');
+    adb.answers['getprop ro.serialno'] = '';
+    expect(await files.identity(), isNull);
+  });
+
   test('knows an app that is there already', () async {
     adb.answers["pm path --user current 'com.example.notes'"] =
         'package:/data/app/base.apk';

@@ -29,6 +29,11 @@ abstract interface class DeviceFiles {
     bool Function()? isCancelled,
   });
 
+  /// What the device says it is, such as its own serial number, so a
+  /// write queued for it can check it still reaches the same one: an
+  /// address can lead to another device later. Null when it can't say.
+  Future<String?> identity();
+
   /// Whether an app called [packageName] is on the device.
   Future<bool> isInstalled(String packageName);
 

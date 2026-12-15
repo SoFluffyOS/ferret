@@ -187,6 +187,19 @@ class AdbDeviceFiles implements DeviceFiles {
     };
   }
 
+  /// The serial the phone itself keeps, not the address adb reaches it
+  /// by, which a Wireless debugging address shares with whoever has it
+  /// next.
+  @override
+  Future<String?> identity() async {
+    final adb = await _bridge();
+    final serial = (await _run(adb, 'getprop ro.serialno')).trim();
+    return switch (serial) {
+      '' => null,
+      _ => serial,
+    };
+  }
+
   @override
   Future<bool> isInstalled(String packageName) async {
     final adb = await _bridge();
