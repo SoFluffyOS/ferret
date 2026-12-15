@@ -66,8 +66,14 @@ class DroppedFiles {
     return [
       for (final files in groups.values)
         ...switch (_isOneApp(files)) {
+          // The base first: it names the app, whatever its file is called.
           true => [
-            [for (final (path, _) in files) path],
+            [
+              for (final (path, app) in files)
+                if (app?.split == null) path,
+              for (final (path, app) in files)
+                if (app?.split != null) path,
+            ],
           ],
           false => [
             for (final (path, _) in files) [path],
@@ -76,10 +82,14 @@ class DroppedFiles {
     ];
   }
 
-  /// One base and at least one of its splits.
+  /// One base and at least one of its splits, each split once: two files
+  /// that say they are the same split leave Android to say no to each.
   static bool _isOneApp(List<(String, AppPackage?)> files) {
     final bases = files.where((file) => file.$2?.split == null).length;
-    return bases == 1 && files.length > 1;
+    final splits = [for (final (_, app) in files) ?app?.split];
+    return bases == 1 &&
+        splits.isNotEmpty &&
+        splits.toSet().length == splits.length;
   }
 
   final List<String> apks;
