@@ -56,7 +56,7 @@ Open a device and tap **What Pixel 7 can use**. You see every feature that devic
 | Continue | The page or thing you were on |
 | Media | What's playing, and play, pause and skip |
 | Screen | Showing a phone's screen, each time only after it says yes, its sound when you turn on **Send sound too** there, and clicks and typing on it after it says yes to control |
-| Screen: Ferret Desktop | The names and icons of the phone's launcher apps, only when you open **Desktop** on a computer it's paired with. Never the full list of installed packages. The apps' pictures go over the USB cable, as with [Show a phone with a cable](features/mirroring-with-a-cable.md) |
+| Screen: Ferret Desktop | The names and icons of the phone's launcher apps, to a paired computer that asks while **Let my computers ask to see this screen** is on; Ferret asks when you open **Desktop**. Never the full list of installed packages. The apps' pictures go over adb, a cable or Wireless debugging, as with [Show a phone with a cable](features/mirroring-with-a-cable.md) |
 | Control | Moving the pointer and typing, only after you allow it |
 | Find | Ringing a device to find it |
 | Computer actions | Which action to run (sleep, restart, shut down, volume, or one of yours by name), and whether it worked. Never a command line, never what it printed |

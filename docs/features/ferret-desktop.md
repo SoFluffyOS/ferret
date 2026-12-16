@@ -2,7 +2,7 @@
 
 > **TL;DR**
 >
-> 1. Plug your Android phone in, with USB debugging on.
+> 1. Connect your Android phone to your computer with USB debugging on, over a cable or Wireless debugging.
 > 2. Open the phone in Ferret and click **Desktop**.
 > 3. Type an app's name and press Enter. It opens in a window of its own. That's it.
 
@@ -18,7 +18,7 @@ Ferret Desktop opens **one app** in **one window**, at the size of that window. 
 2. The search field is ready. Type a few letters of the app's name.
 3. Press **Enter**, or click the app.
 
-Already showing the phone's screen over the cable? **•••** → **Desktop** opens the same launcher. A phone on a cable that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
+Already showing the phone's screen over adb? **•••** → **Desktop** opens the same launcher. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
 
 The app opens in a window titled with its name. Open another one and you get another window. ⌘K (Ctrl+K) goes back to the search field.
 
@@ -44,19 +44,21 @@ The window gives the app its room. **100 %** (top right of the launcher) makes o
 ## 🔌 What you need
 
 - An Android phone with **Android 10** or later.
-- A USB cable and **USB debugging**, as for [Show a phone with a cable](mirroring-with-a-cable.md). No cable yet? **Desktop** says so and **How** walks you through it.
+- A way in through adb, as for [Show a phone with a cable](mirroring-with-a-cable.md): a USB cable with **USB debugging**, or **Wireless debugging** on the same Wi-Fi (Android 11 and later). Neither yet? **Desktop** says so and **How** walks you through it.
+- For a paired phone, a Ferret on it recent enough to say which phone it is. Desktop never guesses by name: another phone of the same model on your desk must not get your apps.
 - Ferret on the phone, paired, gives the launcher the apps' **icons**. Without it (an older Ferret, or a phone that isn't paired) you get their names, from adb, on a letter tile.
 
 ## 🩺 When it doesn't work
 
 | Ferret says | What to do |
 |---|---|
-| Plug in Pixel 9 | Connect the phone with a cable and allow USB debugging. Click **How** for the steps |
+| Plug in Pixel 9 | Connect the phone with a cable or Wireless debugging, and allow debugging. Click **How** for the steps. Already connected? Update Ferret on the phone, so it can say which phone it is |
+| Couldn't look at Pixel 9's apps | Ferret lost adb on the way. Click **Try again**; if it keeps happening, unplug the phone and plug it in again |
 | Desktop needs Android 10 or later | The phone can't make a display for an app. Use [Show screen](mirroring-with-a-cable.md) instead |
 | Pixel 9 can't send more apps at once | The phone's video encoder is full. Close one of its windows, then open the app again |
 | Gmail stayed on Pixel 9 | Some apps only open on the phone's own screen. Use Show screen for those |
 | Pixel 9 couldn't send Gmail | Try again. If it keeps happening, restart the phone |
-| Pixel 9 isn't connected anymore | The cable was pulled. The app is back on the phone |
+| Pixel 9 isn't connected anymore | The cable was pulled, or Wireless debugging went off. The app is back on the phone |
 | No apps found | Unlock the phone and click **Try again** |
 
 A window stays **black**? That app protects its screen (banking apps, DRM video), as with any screen capture.
@@ -75,7 +77,9 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 
 ## 🔐 Privacy
 
-The pictures go from the phone to your computer over the cable. The list of apps goes from Ferret on your phone to your paired computer, over Ferret's own encrypted connection, only when you open **Desktop**. Ferret on the phone reads only the apps that have an icon in your launcher, never every package. Nothing is sent anywhere else.
+The pictures go from the phone to your computer over adb: the cable, or your own Wi-Fi with Wireless debugging.
+
+The list of apps, names and icons, goes from Ferret on your phone to a paired computer over Ferret's own encrypted connection. Ferret on your computer asks for it when you open **Desktop**. Any computer paired with the phone can ask for it while **Let my computers ask to see this screen** is on, in the phone's **Screen** settings; turn that off and the phone answers with no apps. Ferret on the phone reads only the apps that have an icon in your launcher, never every package. Nothing is sent anywhere else.
 
 ## 🙏 Thanks
 
