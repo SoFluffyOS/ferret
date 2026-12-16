@@ -1917,11 +1917,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '请连接 $device';
+    return '连接 $device';
   }
 
   @override
-  String get desktopNeedsCableBody => '桌面通过 USB 数据线打开手机上的应用，需要开启 USB 调试。';
+  String get desktopNeedsCableBody =>
+      '桌面通过 adb 打开手机上的应用：开启 USB 调试的 USB 数据线，或同一 Wi-Fi 下的无线调试。';
 
   @override
   String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或更高版本';
@@ -1965,7 +1966,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
-  String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。';
+  String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。正在分屏？退出分屏后再试。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -1982,7 +1983,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app 已回到手机上。';
+    return '重新连接后，再打开 $app。';
   }
 
   @override
@@ -4113,11 +4114,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '請連接 $device';
+    return '連接 $device';
   }
 
   @override
-  String get desktopNeedsCableBody => '桌面透過 USB 傳輸線開啟手機上的應用程式，需開啟 USB 偵錯。';
+  String get desktopNeedsCableBody =>
+      '桌面會透過 adb 開啟手機上的 App：開啟 USB 偵錯的 USB 傳輸線，或同一個 Wi-Fi 下的無線偵錯。';
 
   @override
   String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或以上版本';
@@ -4161,7 +4163,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
-  String get appStayedBody => '有些應用程式只能在手機本身的螢幕上開啟。';
+  String get appStayedBody => '有些 App 只能在手機自己的螢幕上開啟。正在分割畫面？離開分割畫面後再試一次。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -4178,7 +4180,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app 已回到手機上。';
+    return '重新連接後，再開啟 $app。';
   }
 
   @override

@@ -1975,7 +1975,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get desktopNeedsCableBody =>
-      'Робочий стіл відкриває застосунки телефона через USB-кабель, з увімкненим налагодженням через USB.';
+      'Робочий стіл відкриває застосунки телефона через adb: USB-кабель з налагодженням по USB або бездротове налагодження в тій самій мережі Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2021,7 +2021,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Деякі застосунки відкриваються лише на екрані самого телефона.';
+      'Деякі застосунки відкриваються лише на екрані самого телефона. Розділений екран? Вийдіть із нього й спробуйте ще раз.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2038,7 +2038,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app знову на телефоні.';
+    return 'Підключіть його знову й заново відкрийте $app.';
   }
 
   @override

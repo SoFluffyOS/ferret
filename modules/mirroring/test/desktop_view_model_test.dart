@@ -207,6 +207,11 @@ void main() {
     expect((launcher.state as DesktopNeedsAndroid10).androidVersion, '9');
   });
 
+  test('an API level never passes for an Android version', () {
+    expect(const DesktopNeedsAndroid10(19).androidVersion, '4.4');
+    expect(const DesktopNeedsAndroid10(15).androidVersion, 'API 15');
+  });
+
   test('opens an app in a window of its own, once, and remembers it as '
       'recent', () async {
     final launcher = await launch('ABC123', 'Pixel 9');

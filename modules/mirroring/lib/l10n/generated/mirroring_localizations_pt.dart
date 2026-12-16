@@ -1966,12 +1966,12 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Ligue $device';
+    return 'Conecte $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'O Desktop abre as apps do telemóvel por um cabo USB, com a depuração USB ativada.';
+      'O Desktop abre os apps do telefone pelo adb: um cabo USB com depuração USB, ou depuração sem fio na mesma rede Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2017,7 +2017,7 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Algumas apps só abrem no ecrã do próprio telemóvel.';
+      'Alguns apps só abrem na tela do próprio telefone. Em tela dividida? Saia dela e tente de novo.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2034,7 +2034,7 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app voltou ao telemóvel.';
+    return 'Conecte de novo e abra $app outra vez.';
   }
 
   @override

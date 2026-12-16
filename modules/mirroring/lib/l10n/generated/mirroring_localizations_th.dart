@@ -1950,12 +1950,12 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'เสียบ $device';
+    return 'เชื่อมต่อ $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'เดสก์ท็อปเปิดแอปของโทรศัพท์ผ่านสาย USB โดยเปิดการแก้ไขข้อบกพร่อง USB ไว้';
+      'เดสก์ท็อปเปิดแอปของโทรศัพท์ผ่าน adb: สาย USB ที่เปิดการแก้ไขข้อบกพร่อง USB หรือการแก้ไขข้อบกพร่องแบบไร้สายใน Wi-Fi เดียวกัน';
 
   @override
   String get desktopNeedsAndroidTitle => 'เดสก์ท็อปต้องใช้ Android 10 ขึ้นไป';
@@ -1999,7 +1999,8 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
-  String get appStayedBody => 'บางแอปเปิดได้เฉพาะบนหน้าจอของโทรศัพท์เท่านั้น';
+  String get appStayedBody =>
+      'บางแอปเปิดได้เฉพาะบนหน้าจอของโทรศัพท์เอง ใช้แยกหน้าจออยู่หรือไม่ ออกจากแยกหน้าจอแล้วลองอีกครั้ง';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2016,7 +2017,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app กลับไปอยู่บนโทรศัพท์แล้ว';
+    return 'เชื่อมต่ออีกครั้ง แล้วเปิด $app ใหม่';
   }
 
   @override

@@ -1954,12 +1954,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Cắm $device vào';
+    return 'Kết nối $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Màn hình nền mở ứng dụng của điện thoại qua cáp USB, với gỡ lỗi USB đang bật.';
+      'Màn hình máy tính mở ứng dụng của điện thoại qua adb: cáp USB có bật gỡ lỗi USB, hoặc gỡ lỗi không dây trên cùng Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle => 'Màn hình nền cần Android 10 trở lên';
@@ -2004,7 +2004,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại.';
+      'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại. Đang chia đôi màn hình? Thoát ra rồi thử lại.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2021,7 +2021,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app đã trở lại điện thoại.';
+    return 'Kết nối lại, rồi mở lại $app.';
   }
 
   @override

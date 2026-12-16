@@ -58,13 +58,13 @@ The window gives the app its room. **100 %** (the size button, top right of the 
 
 | Ferret says | What to do |
 |---|---|
-| Plug in Pixel 9 | Connect the phone with a cable or Wireless debugging, and allow debugging. Click **How** for the steps. Already connected? Update Ferret on the phone, so it can say which phone it is |
+| Connect Pixel 9 | Connect the phone with a cable or Wireless debugging, and allow debugging. Click **How** for the steps. Already connected? Update Ferret on the phone, so it can say which phone it is |
 | Couldn't look at Pixel 9's apps | Ferret lost adb on the way. Click **Try again**; if it keeps happening, unplug the phone and plug it in again |
 | Desktop needs Android 10 or later | The phone can't make a display for an app. Use [Show screen](mirroring-with-a-cable.md) instead |
 | Pixel 9 can't send more apps at once | The phone's video encoder is full. Close one of its windows, then open the app again |
-| Gmail stayed on Pixel 9 | Some apps only open on the phone's own screen. Use Show screen for those |
+| Gmail stayed on Pixel 9 | Some apps only open on the phone's own screen: use Show screen for those. An app in split screen stays too: leave split screen and try again |
 | Pixel 9 couldn't send Gmail | Try again. If it keeps happening, restart the phone |
-| Pixel 9 isn't connected anymore | The cable was pulled, or Wireless debugging went off. The app is back on the phone |
+| Pixel 9 isn't connected anymore | The cable was pulled, or Wireless debugging went off. Connect it again, then open the app again. If it had opened, it's back on the phone |
 | No apps found | Unlock the phone and click **Try again** |
 
 A window stays **black**? That app protects its screen (banking apps, DRM video), as with any screen capture.

@@ -1951,12 +1951,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Podłącz $device';
+    return 'Połącz $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Pulpit otwiera aplikacje telefonu przez kabel USB, przy włączonym debugowaniu USB.';
+      'Pulpit otwiera aplikacje telefonu przez adb: kablem USB z debugowaniem USB albo przez debugowanie bezprzewodowe w tej samej sieci Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2002,7 +2002,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Niektóre aplikacje otwierają się tylko na ekranie samego telefonu.';
+      'Niektóre aplikacje otwierają się tylko na ekranie samego telefonu. Podzielony ekran? Wyjdź z niego i spróbuj ponownie.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2019,7 +2019,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app wróciła na telefon.';
+    return 'Połącz go ponownie, a potem znów otwórz $app.';
   }
 
   @override

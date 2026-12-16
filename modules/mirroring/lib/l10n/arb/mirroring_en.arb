@@ -1921,7 +1921,7 @@
       }
     }
   },
-  "desktopNeedsCableTitle": "Plug in {device}",
+  "desktopNeedsCableTitle": "Connect {device}",
   "@desktopNeedsCableTitle": {
     "placeholders": {
       "device": {
@@ -1929,7 +1929,7 @@
       }
     }
   },
-  "desktopNeedsCableBody": "Desktop opens the phone's apps over a USB cable, with USB debugging on.",
+  "desktopNeedsCableBody": "Desktop opens the phone's apps over adb: a USB cable with USB debugging, or Wireless debugging on the same Wi-Fi.",
   "desktopNeedsAndroidTitle": "Desktop needs Android 10 or later",
   "desktopNeedsAndroidBody": "{device} has Android {version}.",
   "@desktopNeedsAndroidBody": {
@@ -1997,7 +1997,7 @@
       }
     }
   },
-  "appStayedBody": "Some apps only open on the phone's own screen.",
+  "appStayedBody": "Some apps only open on the phone's own screen. In split screen? Leave it and try again.",
   "appFailedTitle": "{device} couldn't send {app}",
   "@appFailedTitle": {
     "placeholders": {
@@ -2018,7 +2018,7 @@
       }
     }
   },
-  "appDisconnectedBody": "{app} is back on the phone.",
+  "appDisconnectedBody": "Connect it again, then open {app} again.",
   "@appDisconnectedBody": {
     "placeholders": {
       "app": {

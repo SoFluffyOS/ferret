@@ -1972,7 +1972,7 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
 
   @override
   String get desktopNeedsCableBody =>
-      'Рабочий стол открывает приложения телефона по USB-кабелю, с включённой отладкой по USB.';
+      'Рабочий стол открывает приложения телефона через adb: USB-кабель с отладкой по USB или отладка по Wi-Fi в той же сети.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2018,7 +2018,7 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Некоторые приложения открываются только на экране самого телефона.';
+      'Некоторые приложения открываются только на экране самого телефона. Разделённый экран? Выйдите из него и попробуйте снова.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2035,7 +2035,7 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app снова на телефоне.';
+    return 'Подключите его снова и заново откройте $app.';
   }
 
   @override

@@ -1973,12 +1973,12 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Plug in $device';
+    return 'Connect $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Desktop opens the phone\'s apps over a USB cable, with USB debugging on.';
+      'Desktop opens the phone\'s apps over adb: a USB cable with USB debugging, or Wireless debugging on the same Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle => 'Desktop needs Android 10 or later';
@@ -2022,7 +2022,8 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
   }
 
   @override
-  String get appStayedBody => 'Some apps only open on the phone\'s own screen.';
+  String get appStayedBody =>
+      'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2039,7 +2040,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app is back on the phone.';
+    return 'Connect it again, then open $app again.';
   }
 
   @override

@@ -1965,12 +1965,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Sluit $device aan';
+    return 'Verbind $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Bureaublad opent de apps van de telefoon via een USB-kabel, met USB-foutopsporing aan.';
+      'Bureaublad opent de apps van de telefoon via adb: een USB-kabel met USB-foutopsporing, of draadloze foutopsporing op hetzelfde wifi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2016,7 +2016,7 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Sommige apps openen alleen op het eigen scherm van de telefoon.';
+      'Sommige apps openen alleen op het eigen scherm van de telefoon. In gesplitst scherm? Sluit dat en probeer het opnieuw.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2033,7 +2033,7 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app staat weer op de telefoon.';
+    return 'Verbind hem opnieuw en open $app nog een keer.';
   }
 
   @override

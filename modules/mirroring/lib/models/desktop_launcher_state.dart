@@ -33,7 +33,8 @@ class DesktopNeedsAndroid10 extends DesktopLauncherState {
 
   final int sdk;
 
-  /// The Android version people know, from its API level.
+  /// The Android version people know, from its API level. One older
+  /// than any here is said as its API level, never as a version.
   String get androidVersion => switch (sdk) {
     28 => '9',
     27 => '8.1',
@@ -43,7 +44,12 @@ class DesktopNeedsAndroid10 extends DesktopLauncherState {
     23 => '6',
     22 => '5.1',
     21 => '5',
-    _ => '$sdk',
+    20 => '4.4W',
+    19 => '4.4',
+    18 => '4.3',
+    17 => '4.2',
+    16 => '4.1',
+    _ => 'API $sdk',
   };
 }
 

@@ -1975,7 +1975,7 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String get desktopNeedsCableBody =>
-      'Desktop apre le app del telefono tramite un cavo USB, con il debug USB attivo.';
+      'Desktop apre le app del telefono tramite adb: un cavo USB con il debug USB, o il debug wireless sulla stessa rete Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2021,7 +2021,7 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Alcune app si aprono solo sullo schermo del telefono.';
+      'Alcune app si aprono solo sullo schermo del telefono. In schermo diviso? Escine e riprova.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2038,7 +2038,7 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app è tornata sul telefono.';
+    return 'Ricollegalo, poi riapri $app.';
   }
 
   @override

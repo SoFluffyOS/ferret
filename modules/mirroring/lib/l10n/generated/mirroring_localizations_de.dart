@@ -1973,12 +1973,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '$device anschließen';
+    return '$device verbinden';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Desktop öffnet die Apps des Telefons über ein USB-Kabel, mit eingeschaltetem USB-Debugging.';
+      'Desktop öffnet die Apps des Telefons über adb: per USB-Kabel mit USB-Debugging oder per WLAN-Debugging im selben WLAN.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2024,7 +2024,7 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Manche Apps öffnen sich nur auf dem eigenen Bildschirm des Telefons.';
+      'Manche Apps öffnen sich nur auf dem Bildschirm des Telefons. Im geteilten Bildschirm? Beende ihn und versuche es erneut.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2042,7 +2042,7 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app ist wieder auf dem Telefon.';
+    return 'Verbinde es erneut und öffne $app noch einmal.';
   }
 
   @override

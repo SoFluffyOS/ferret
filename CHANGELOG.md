@@ -4,7 +4,7 @@
 
 ### Added
 
-- 🪟 **Ferret Desktop** (beta): click **Desktop** on an Android phone plugged into your Mac and open any of its apps in a window of its own, at the window's size, with your mouse and keyboard. The phone's screen stays free, and closing the window gives the app back to the phone. [How](docs/features/ferret-desktop.md)
+- 🪟 **Ferret Desktop** (beta): click **Desktop** on an Android phone plugged into your Mac and open its apps, each in a window of its own, at the window's size, with your mouse and keyboard. The phone's screen stays free, and closing the window gives the app back to the phone. Apps that protect their screen, such as some banking apps, show a black window. [How](docs/features/ferret-desktop.md)
 - 📦 **Drop an app on the phone's screen to install it**: over a cable or Wireless debugging, an `.apk` dropped on the phone's screen installs, and any other file goes to its Downloads, with progress and one plain line if it fails. Over Wi-Fi, files go with Drop. No mouse? **••• → Send file…**.
 - 📋 **Copy on the phone, paste on your computer**: while a phone's screen shows over a cable, whatever it copies lands on your computer's clipboard.
 

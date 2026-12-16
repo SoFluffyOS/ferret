@@ -2465,13 +2465,13 @@ abstract class MirroringLocalizations {
   /// No description provided for @desktopNeedsCableTitle.
   ///
   /// In en, this message translates to:
-  /// **'Plug in {device}'**
+  /// **'Connect {device}'**
   String desktopNeedsCableTitle(String device);
 
   /// No description provided for @desktopNeedsCableBody.
   ///
   /// In en, this message translates to:
-  /// **'Desktop opens the phone\'s apps over a USB cable, with USB debugging on.'**
+  /// **'Desktop opens the phone\'s apps over adb: a USB cable with USB debugging, or Wireless debugging on the same Wi-Fi.'**
   String get desktopNeedsCableBody;
 
   /// No description provided for @desktopNeedsAndroidTitle.
@@ -2531,7 +2531,7 @@ abstract class MirroringLocalizations {
   /// No description provided for @appStayedBody.
   ///
   /// In en, this message translates to:
-  /// **'Some apps only open on the phone\'s own screen.'**
+  /// **'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.'**
   String get appStayedBody;
 
   /// No description provided for @appFailedTitle.
@@ -2555,7 +2555,7 @@ abstract class MirroringLocalizations {
   /// No description provided for @appDisconnectedBody.
   ///
   /// In en, this message translates to:
-  /// **'{app} is back on the phone.'**
+  /// **'Connect it again, then open {app} again.'**
   String appDisconnectedBody(String app);
 
   /// No description provided for @desktopUnreachableTitle.

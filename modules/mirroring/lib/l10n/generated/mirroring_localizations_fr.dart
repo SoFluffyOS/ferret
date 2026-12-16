@@ -1970,12 +1970,12 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Branchez $device';
+    return 'Connectez $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Bureau ouvre les apps du téléphone par un câble USB, avec le débogage USB activé.';
+      'Bureau ouvre les apps du téléphone via adb : un câble USB avec le débogage USB, ou le débogage sans fil sur le même Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2021,7 +2021,7 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Certaines apps ne s’ouvrent que sur l’écran du téléphone.';
+      'Certaines apps ne s\'ouvrent que sur l\'écran du téléphone. En écran partagé ? Quittez-le et réessayez.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2038,7 +2038,7 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app est de retour sur le téléphone.';
+    return 'Reconnectez-le, puis rouvrez $app.';
   }
 
   @override

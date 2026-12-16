@@ -1927,12 +1927,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '$device を接続してください';
+    return '$device を接続';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'デスクトップは、USB デバッグをオンにした USB ケーブル経由でスマートフォンのアプリを開きます。';
+      'デスクトップは adb でスマートフォンのアプリを開きます: USB デバッグを有効にした USB ケーブル、または同じ Wi-Fi でのワイヤレスデバッグ。';
 
   @override
   String get desktopNeedsAndroidTitle => 'デスクトップには Android 10 以降が必要です';
@@ -1976,7 +1976,8 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
-  String get appStayedBody => '一部のアプリはスマートフォン本体の画面でしか開きません。';
+  String get appStayedBody =>
+      'スマートフォン本体の画面でしか開かないアプリもあります。分割画面中なら、解除してもう一度お試しください。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -1993,7 +1994,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app はスマートフォンに戻りました。';
+    return 'もう一度接続してから、$app を開き直してください。';
   }
 
   @override

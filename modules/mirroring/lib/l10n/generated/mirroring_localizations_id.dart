@@ -1961,12 +1961,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return 'Colokkan $device';
+    return 'Hubungkan $device';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Desktop membuka aplikasi ponsel lewat kabel USB, dengan debugging USB aktif.';
+      'Desktop membuka aplikasi ponsel lewat adb: kabel USB dengan debugging USB, atau debugging nirkabel di Wi-Fi yang sama.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2012,7 +2012,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Beberapa aplikasi hanya terbuka di layar ponsel itu sendiri.';
+      'Beberapa aplikasi hanya terbuka di layar ponsel itu sendiri. Dalam layar terpisah? Keluar lalu coba lagi.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2029,7 +2029,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app kembali ke ponsel.';
+    return 'Hubungkan lagi, lalu buka $app lagi.';
   }
 
   @override

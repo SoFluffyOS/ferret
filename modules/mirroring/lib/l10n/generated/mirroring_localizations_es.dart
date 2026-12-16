@@ -1972,7 +1972,7 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
 
   @override
   String get desktopNeedsCableBody =>
-      'Escritorio abre las apps del teléfono por un cable USB, con la depuración USB activada.';
+      'Escritorio abre las apps del teléfono por adb: un cable USB con depuración USB, o depuración inalámbrica en la misma red Wi-Fi.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2018,7 +2018,7 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Algunas apps solo se abren en la pantalla del propio teléfono.';
+      'Algunas apps solo se abren en la pantalla del propio teléfono. ¿En pantalla dividida? Sal de ella y vuelve a intentarlo.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2035,7 +2035,7 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app ha vuelto al teléfono.';
+    return 'Vuelve a conectarlo y abre $app de nuevo.';
   }
 
   @override

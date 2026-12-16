@@ -1959,12 +1959,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '$device cihazını takın';
+    return '$device cihazını bağla';
   }
 
   @override
   String get desktopNeedsCableBody =>
-      'Masaüstü, telefonun uygulamalarını USB hata ayıklaması açıkken bir USB kablosuyla açar.';
+      'Masaüstü telefonun uygulamalarını adb ile açar: USB hata ayıklama açık bir USB kablosu veya aynı Wi-Fi\'de kablosuz hata ayıklama.';
 
   @override
   String get desktopNeedsAndroidTitle =>
@@ -2010,7 +2010,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String get appStayedBody =>
-      'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır.';
+      'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır. Bölünmüş ekran mı? Çıkıp yeniden dene.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2027,7 +2027,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app telefona geri döndü.';
+    return 'Yeniden bağla, sonra $app uygulamasını tekrar aç.';
   }
 
   @override

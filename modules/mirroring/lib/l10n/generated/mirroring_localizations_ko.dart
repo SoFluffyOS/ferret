@@ -1921,11 +1921,12 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String desktopNeedsCableTitle(String device) {
-    return '$device을(를) 연결하세요';
+    return '$device 연결';
   }
 
   @override
-  String get desktopNeedsCableBody => '데스크톱은 USB 디버깅을 켠 USB 케이블로 휴대전화의 앱을 엽니다.';
+  String get desktopNeedsCableBody =>
+      '데스크톱은 adb로 휴대전화의 앱을 엽니다: USB 디버깅을 켠 USB 케이블, 또는 같은 Wi-Fi에서 무선 디버깅.';
 
   @override
   String get desktopNeedsAndroidTitle => '데스크톱에는 Android 10 이상이 필요합니다';
@@ -1969,7 +1970,8 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
-  String get appStayedBody => '일부 앱은 휴대전화 자체 화면에서만 열립니다.';
+  String get appStayedBody =>
+      '일부 앱은 휴대전화 자체 화면에서만 열립니다. 분할 화면이라면 해제한 뒤 다시 시도하세요.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -1986,7 +1988,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String appDisconnectedBody(String app) {
-    return '$app이(가) 휴대전화로 돌아갔습니다.';
+    return '다시 연결한 다음 $app을(를) 다시 여세요.';
   }
 
   @override
