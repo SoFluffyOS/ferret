@@ -1162,6 +1162,91 @@ void ExpectQuadrants(PictureStore& store, int width, int height) {
               {255, 255, 255}));
 }
 
+// Every picture a backend gives out, as it gives it out, with how many
+// frames it still held then.
+class CountingSink : public PictureSink {
+ public:
+  void OnImage(const DecodedImage& image) override {
+    std::lock_guard<std::mutex> lock(mutex_);
+    pts_.push_back(image.pts_us);
+    backlogs_.push_back(image.backlog);
+  }
+
+  size_t count() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return pts_.size();
+  }
+
+  std::vector<int64_t> pts() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return pts_;
+  }
+
+  std::vector<int> backlogs() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return backlogs_;
+  }
+
+ private:
+  std::mutex mutex_;
+  std::vector<int64_t> pts_;
+  std::vector<int> backlogs_;
+};
+
+// At the backend itself, below the session's choice of what to show:
+// every frame comes out as a picture of its own, two frames with the same
+// timestamp included, and a backend with a thread of its own counts the
+// second as still inside when the first comes out.
+void ExpectEachFrameOut(const BackendFactory& factory, const Stream& stream) {
+  std::unique_ptr<DecoderBackend> backend = factory.create();
+  std::string why;
+  EXPECT(backend && backend->Open(stream.sps, stream.pps, &why));
+  if (!backend) {
+    return;
+  }
+
+  CountingSink sink;
+  const size_t frames = stream.frames.size();
+  auto feed = [&](size_t frame) {
+    const Stream::Frame& each = stream.frames[frame];
+    const Bytes unit = WithParameterSets(stream.sps, stream.pps,
+                                         each.data.data(), each.data.size(),
+                                         each.keyframe);
+    EXPECT(backend->Decode(unit, static_cast<int64_t>(frame / 2) * 16667,
+                           sink) == DecodeResult::kOk);
+  };
+
+  // All but the last two, and every one of them out.
+  for (size_t frame = 0; frame + 2 < frames; frame++) {
+    feed(frame);
+  }
+  WaitFor([&] { return sink.count() == frames - 2; });
+  EXPECT(sink.count() == frames - 2);
+  EXPECT(backend->Pending() == 0);
+
+  // The last two share a timestamp, and go in together.
+  EXPECT((frames - 2) / 2 == (frames - 1) / 2);
+  feed(frames - 2);
+  feed(frames - 1);
+  WaitFor([&] { return sink.count() == frames; });
+  EXPECT(sink.count() == frames);
+  EXPECT(backend->Pending() == 0);
+
+  const std::vector<int64_t> pts = sink.pts();
+  const std::vector<int> backlogs = sink.backlogs();
+  if (pts.size() != frames) {
+    return;
+  }
+
+  const int64_t shared = static_cast<int64_t>((frames - 1) / 2) * 16667;
+  EXPECT(pts[frames - 2] == shared && pts[frames - 1] == shared);
+  EXPECT(backlogs[frames - 1] == 0);
+  const bool own_thread = factory.id.rfind("gstreamer", 0) == 0;
+  if (own_thread) {
+    EXPECT(backlogs[frames - 2] == 1);
+  }
+}
+
 void TestRealDecoders(const std::string& fixtures) {
   const auto landscape = ReadStream(fixtures + "/quad_320x180.h264");
   const auto portrait = ReadStream(fixtures + "/quad_180x320.h264");
@@ -1244,6 +1329,7 @@ void TestRealDecoders(const std::string& fixtures) {
     EXPECT(last_pts == shared_last);
     EXPECT(session.backend() == factory.id);
     EXPECT(errors == 0);
+    ExpectEachFrameOut(factory, *landscape);
   }
 
   std::printf("%d real decoder(s) tested\n", tested);
