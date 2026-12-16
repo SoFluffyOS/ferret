@@ -47,7 +47,9 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
             return viewController.viewIdentifier
         }
 
-        guard canAddViews, size.width > 0, size.height > 0 else { return nil }
+        guard canAddViews, size.width > 0, size.height > 0,
+              let viewController = MultiView.newViewController(on: engine)
+        else { return nil }
 
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         if bar > 0 {
@@ -73,7 +75,6 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
         window.contentMinSize = minimum
         window.delegate = self
 
-        let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         viewController.backgroundColor = .black
         window.contentViewController = viewController
         window.setContentSize(size)
