@@ -4,6 +4,7 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/l10n/l10n.dart';
+import 'package:shell/ui/widgets/nearby_feature_tile.dart';
 import 'package:shell/ui/widgets/privacy_line.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,12 +15,16 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// On an iPhone it also says where to get Ferret for the computer, and
 /// the code to scan stays one tap away while iOS hasn't let it look yet.
+///
+/// What features found near without pairing, such as a phone on a cable,
+/// sits under the button, so it can be used before anything is paired.
 class WelcomeEmpty extends StatefulWidget {
   const WelcomeEmpty({
     super.key,
     required this.onPairWithCode,
     required this.onCantSee,
     this.network,
+    this.nearby = const [],
     this.patience = const Duration(seconds: 10),
   });
 
@@ -29,6 +34,10 @@ class WelcomeEmpty extends StatefulWidget {
   /// On an iPhone that can't look yet: why it would, or where to let it.
   /// It takes the screen's one primary button while it shows.
   final Widget? network;
+
+  /// What features found near, each with its one action. Under a Nearby
+  /// title when there is any.
+  final List<FeatureNearbyRow> nearby;
 
   /// How long "Looking…" shows before the way out takes its place, so
   /// nobody stares at a search that never ends.
@@ -158,6 +167,15 @@ class _WelcomeEmptyState extends State<WelcomeEmpty> {
             titleExpand: .shrink,
             onPressed: widget.onPairWithCode,
           ),
+          if (widget.nearby.isNotEmpty) ...[
+            Spacing.v16,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SectionTitle(l10n.homeNearby),
+            ),
+            for (final row in widget.nearby)
+              NearbyFeatureTile(key: ValueKey(row.id), row: row),
+          ],
           Spacing.v24,
           const PrivacyLine(),
           Spacing.v4,
