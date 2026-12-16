@@ -458,6 +458,94 @@ void main() {
     expect(viewModel.sessionFor(id), isNull);
   });
 
+  test('an app closed on the phone frees its room too', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+    expect(launcher.limitReachedFor, 'Maps');
+
+    cable.appFeeds.first.emit(const FeedAppChanged(.left));
+    await settle();
+    await settle();
+
+    expect(launcher.limitReachedFor, isNull);
+  });
+
+  test('room learned while a window still lets go of its encoder is '
+      'forgotten once it has', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    cable.appFeeds.last.emit(const FeedAppChanged(.shown));
+    await settle();
+    final stopping = Completer<void>();
+    cable.appFeeds.first.stopping = stopping.future;
+    final closing = viewModel.windowClosed(
+      DesktopViewModel.windowId('ABC123', 'com.android.chrome'),
+    );
+
+    // Chrome still holds its encoder: Gmail finds no room.
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_gmail),
+      'com.google.gmail',
+    );
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+    expect(launcher.limitReachedFor, 'Gmail');
+
+    stopping.complete();
+    await closing;
+    expect(launcher.limitReachedFor, isNull);
+  });
+
+  test('an app whose window never opened isn\'t recent', () async {
+    viewModel.openWindow = (id, session) async => false;
+    final launcher = await launch('ABC123', 'Pixel 9');
+
+    await launcher.open(_chrome);
+
+    expect(launcher.recent, isEmpty);
+  });
+
+  test('search finds a package name whatever its case', () async {
+    const example = PhoneApp(
+      packageName: 'com.example.MyApp',
+      label: 'Example',
+    );
+    cable.phoneApps = [...cable.phoneApps, example];
+    final launcher = await launch('ABC123', 'Pixel 9');
+
+    launcher.search('com.example.myapp');
+
+    expect(launcher.results, [example]);
+  });
+
   test('an app closed on the phone closes its window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(
@@ -533,6 +621,8 @@ void main() {
     expect(windows, isNot(contains(gmail)));
 
     now = now.add(const Duration(minutes: 11));
+    // The notice goes with the limit, before anyone tries again.
+    expect(viewModel.turnedAwayOn('ABC123'), isNull);
     await launcher.open(_gmail);
     expect(windows, contains(gmail));
   });

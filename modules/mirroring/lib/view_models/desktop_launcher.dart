@@ -76,7 +76,8 @@ class DesktopLauncher extends ChangeNotifier {
     final found = [
       for (final app in apps)
         if (app.label.toLowerCase().contains(query) ||
-            (query.contains('.') && app.packageName.contains(query)))
+            (query.contains('.') &&
+                app.packageName.toLowerCase().contains(query)))
           app,
     ];
     found.sort((a, b) => rank(a).compareTo(rank(b)));
@@ -235,6 +236,12 @@ class DesktopLauncher extends ChangeNotifier {
     _lookingOnPhone = true;
     try {
       final onPhone = await _onPhone(reach, state.apps);
+      // A refresh that came meanwhile brought newer apps: this look is
+      // about the old ones.
+      if (!identical(_state, state)) {
+        return;
+      }
+
       _set(load, DesktopReady(apps: state.apps, onPhone: onPhone));
     } finally {
       _lookingOnPhone = false;

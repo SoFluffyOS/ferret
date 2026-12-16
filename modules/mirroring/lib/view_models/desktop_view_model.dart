@@ -80,6 +80,14 @@ class DesktopViewModel extends ChangeNotifier {
   /// The app each phone had no room for, to say so.
   final Map<String, String> _turnedAway = {};
 
+  /// Tells the launcher when a phone's limit runs out, so its notice
+  /// goes without another try. By device id.
+  final Map<String, Timer> _limitEnds = {};
+
+  /// The windows whose app the phone has sent, by window id: their close
+  /// frees an encoder, even after the app closed on the phone.
+  final Set<String> _sent = {};
+
   bool _locked = false;
   bool _disposed = false;
 
@@ -118,8 +126,16 @@ class DesktopViewModel extends ChangeNotifier {
   /// What takes the files and apps dropped on the window [windowId].
   StageDropsViewModel? dropsFor(String windowId) => _drops[windowId];
 
-  /// The app [deviceId] last had no room for, while that still holds.
-  String? turnedAwayOn(String deviceId) => _turnedAway[deviceId];
+  /// The app [deviceId] last had no room for, while that still holds:
+  /// it goes with the limit, when the phone may be tried again.
+  String? turnedAwayOn(String deviceId) {
+    final limit = _limits[deviceId];
+    if (limit == null || _clock().difference(limit.since) >= limitLasts) {
+      return null;
+    }
+
+    return _turnedAway[deviceId];
+  }
 
   void dismissTurnedAway(String deviceId) {
     if (_turnedAway.remove(deviceId) != null) {
@@ -215,13 +231,17 @@ class DesktopViewModel extends ChangeNotifier {
       session.setPhoneScreenOff(true);
     }
     session.addListener(() => _onSession(deviceId, id, session));
-    unawaited(_feature.settings.addDesktopRecent(deviceId, app.packageName));
     _notify();
 
     final opened = await opener(id, session);
     if (!opened) {
       await windowClosed(id);
+      return;
     }
+
+    // Recent are apps that opened, not those that only were asked for.
+    await _feature.settings.addDesktopRecent(deviceId, app.packageName);
+    _notify();
   }
 
   /// Closes the window [windowId] and brings its app to the front of the
@@ -300,20 +320,30 @@ class DesktopViewModel extends ChangeNotifier {
 
     // One sending window fewer: the phone may have room again, and the
     // app it had none for may open now.
-    final wasSending = session.phase == .opening || session.phase == .shown;
+    final wasSending = _sent.remove(windowId);
     if (wasSending) {
-      _limits.remove(deviceId);
-      _turnedAway.remove(deviceId);
+      _freeRoom(deviceId);
     }
 
     _notify();
     final closing = _letGo(session);
     _closing[windowId] = closing;
     await closing;
+    // Its encoder is free only now: a limit learned meanwhile counted it.
+    if (wasSending) {
+      _freeRoom(deviceId);
+      _notify();
+    }
     _keepScreenOff(deviceId);
     if (identical(_closing[windowId], closing)) {
       unawaited(_closing.remove(windowId));
     }
+  }
+
+  void _freeRoom(String? deviceId) {
+    _limits.remove(deviceId);
+    _turnedAway.remove(deviceId);
+    _limitEnds.remove(deviceId)?.cancel();
   }
 
   /// A window's display turns the phone's screen back on as it goes: the
@@ -344,6 +374,10 @@ class DesktopViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    for (final end in _limitEnds.values) {
+      end.cancel();
+    }
+    _limitEnds.clear();
     for (final session in _sessions.values) {
       session.dispose();
     }
@@ -365,11 +399,22 @@ class DesktopViewModel extends ChangeNotifier {
       return;
     }
 
+    if (session.phase == .opening || session.phase == .shown) {
+      _sent.add(id);
+    }
+
     if (session.phase == .busy) {
+      // Turned away: its close frees nothing.
+      _sent.remove(id);
       final sending = _sendingOn(deviceId);
       if (sending > 0) {
         _limits[deviceId] = (count: sending, since: _clock());
         _turnedAway[deviceId] = session.app.label;
+        _limitEnds.remove(deviceId)?.cancel();
+        _limitEnds[deviceId] = Timer(limitLasts, () {
+          _limitEnds.remove(deviceId);
+          _notify();
+        });
         unawaited(closeWindow?.call(id));
       }
     }
