@@ -27,6 +27,7 @@ import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/mirroring.dart';
 import 'package:protocol/mirroring.dart';
 import 'package:provider/provider.dart';
+import 'package:shell/ui/widgets/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'support/mirror_fakes.dart';
@@ -83,10 +84,14 @@ class _Rig {
   AppWindowSession? gmail;
 
   /// Ferret Desktop, whose windows open as the screen asks.
-  late final DesktopViewModel desktop = DesktopViewModel(
-    feature,
-    taskPoll: const Duration(hours: 1),
-  )..openWindow = (id, session) async => true;
+  late final DesktopViewModel desktop =
+      DesktopViewModel(
+          feature,
+          taskPoll: const Duration(hours: 1),
+        )
+        ..openWindow = ((id, session) async => true)
+        ..closeWindow = ((id) => desktop.windowClosed(id))
+        ..showLauncher = ((deviceId, deviceName) {});
 
   late final StageWindowViewModel stageWindow = StageWindowViewModel(viewModel)
     ..attach(_Windows());
@@ -750,6 +755,31 @@ final _screens = <_Screen>[
         await tester.pump();
       },
     ),
+  _Screen(
+    'mirror_34_nearby_cable',
+    before: (rig) async =>
+        rig.cable.find([rig.cable.target('2A13', 'Old tablet')]),
+    body: (rig) => _Listed(
+      child: Builder(
+        builder: (context) {
+          final l10n = context.mirroringL10n;
+          final target = rig.cable.found.first;
+          return NearbyFeatureTile(
+            row: FeatureNearbyRow(
+              id: 'mirroring.${target.id}',
+              title: target.name,
+              detail: l10n.targetLine(target),
+              icon: LucideIcons.smartphone,
+              actionLabel: l10n.showScreen,
+              onAction: () {},
+              secondLabel: l10n.desktop,
+              onSecond: () {},
+            ),
+          );
+        },
+      ),
+    ),
+  ),
   _Screen(
     'mirror_32_section_while_in_window',
     body: (rig) => ScreenSectionPage(
