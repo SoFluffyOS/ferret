@@ -5,6 +5,7 @@ import 'package:ferret_menubar/ferret_menubar.dart';
 // The pigeon API is what a fake of the Mac side implements.
 // ignore: implementation_imports
 import 'package:ferret_menubar/src/messages.g.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
@@ -19,8 +20,18 @@ class _FakeMenubarApi implements MenubarHostApi {
   int dragged = 0;
   int closed = 0;
 
+  /// The Mac turns the next window down, as when Flutter won't give it a
+  /// view of its own.
+  bool refuses = false;
+
+  /// Whether the Mac can still give a new window a view.
+  bool canMake = true;
+
   @override
   Future<bool> isWindowSupported() async => true;
+
+  @override
+  Future<bool> canMakeView() async => canMake;
 
   @override
   Future<int> openPictureWindow(
@@ -31,6 +42,10 @@ class _FakeMenubarApi implements MenubarHostApi {
     double barHeight,
     bool fullScreen,
   ) async {
+    if (refuses) {
+      throw PlatformException(code: 'no_window');
+    }
+
     opened.add(
       '$id: $title, ${width.round()} × ${height.round()}, bar ${barHeight.round()}',
     );
@@ -130,6 +145,32 @@ void main() {
 
     expect(host.openId, 'tablet');
     expect(host.window?.title, 'Old tablet — Screen');
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('once the Mac opens no more windows, the one there stays as '
+      'it is', (tester) async {
+    await start(tester);
+    await host.open(_screenOf('pixel', 'Pixel 9'));
+    api.canMake = false;
+
+    expect(await host.open(_screenOf('tablet', 'Old tablet')), isFalse);
+
+    expect(host.openId, 'pixel');
+    expect(host.view?.viewId, tester.view.viewId);
+    expect(api.closed, 1, reason: 'only the one left from before start');
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window the Mac turns down midway takes the one before with '
+      'it: no window says it shows what is gone', (tester) async {
+    await start(tester);
+    await host.open(_screenOf('pixel', 'Pixel 9'));
+    api.refuses = true;
+
+    expect(await host.open(_screenOf('tablet', 'Old tablet')), isFalse);
+
+    expect(host.openId, isNull);
+    expect(host.window, isNull);
+    expect(api.closed, 2);
   }, skip: !Platform.isMacOS);
 
   testWidgets('closing the window lets go of what it showed', (tester) async {

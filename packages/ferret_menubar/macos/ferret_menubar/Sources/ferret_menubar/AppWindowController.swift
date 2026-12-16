@@ -103,9 +103,10 @@ final class AppWindowController: NSObject, NSWindowDelegate {
             return viewController.viewIdentifier
         }
 
-        guard canAddViews else { return nil }
+        guard canAddViews, let viewController = MultiView.newViewController(on: engine) else {
+            return nil
+        }
 
-        let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         let viewId = viewController.viewIdentifier
         viewController.backgroundColor = .windowBackgroundColor
         viewController.view.frame = NSRect(origin: .zero, size: window.contentLayoutRect.size)

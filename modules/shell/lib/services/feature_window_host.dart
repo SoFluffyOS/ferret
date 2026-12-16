@@ -75,11 +75,23 @@ class FeatureWindowHost extends ChangeNotifier
       return true;
     }
 
+    // Asked again, as the Mac stops opening windows once Flutter refused
+    // it a view: the window there is kept rather than given up for none.
+    if (!await _menubar.canMakeView()) {
+      return false;
+    }
+
     // What the window showed goes before the window does, so nothing draws
     // into a view that is gone.
+    final replacing = _window != null;
     _release();
     final viewId = await _openNative(window);
     if (viewId == null) {
+      // Its content is gone: the old window goes too, so nothing says a
+      // window is open that shows nothing.
+      if (replacing) {
+        await _menubar.closePictureWindow();
+      }
       return false;
     }
 
