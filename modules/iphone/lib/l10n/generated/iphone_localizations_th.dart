@@ -42,11 +42,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return '$device ไม่ตอบสนอง วางไว้ใกล้$_temp0 แล้วลองอีกครั้ง';
   }
 
@@ -55,11 +58,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'เปิด Bluetooth บน$_temp0เพื่อรับการแจ้งเตือนและสื่อจาก iPhone ของคุณที่นี่';
   }
 
@@ -68,11 +74,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'อนุญาต Bluetooth ให้ Ferret ในการตั้งค่าความเป็นส่วนตัวของ$_temp0 แล้วลองอีกครั้ง';
   }
 
@@ -81,31 +90,40 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'จับคู่กับ$_temp0 แล้วเลือกใน Ferret';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return '$device ไม่ได้แชร์กับ$_temp0';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'บน $device: การตั้งค่า → Bluetooth แตะ ⓘ ข้าง$_temp0 แล้วเปิดแชร์การแจ้งเตือนระบบ ไม่อยู่ในรายการใช่ไหม จับคู่อีกครั้ง';
   }
 
@@ -144,11 +162,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'การอ่านและส่งข้อความ (SMS และ iMessage) และการรับสายบน$_temp0 Apple เก็บไฟล์ คลิปบอร์ด และ Handoff ไว้ใช้กับอุปกรณ์ของตัวเองเท่านั้น';
   }
 
@@ -189,11 +210,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'ใช้ไม่ได้บน$_temp0';
   }
 
@@ -209,21 +233,27 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return '$device ไม่ได้แชร์การแจ้งเตือน บน $device: การตั้งค่า → Bluetooth แตะ ⓘ ข้าง$_temp0 แล้วเปิดแชร์การแจ้งเตือนระบบ';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return '$device ไม่ได้แชร์สิ่งที่เล่นอยู่กับ$_temp0';
   }
 
@@ -248,11 +278,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'เมื่อ iPhone ถาม ให้อนุญาตให้แสดงการแจ้งเตือนบน$_temp0';
   }
 
@@ -334,11 +367,14 @@ class IphoneLocalizationsTh extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'สิ่งนั้นไปไม่ถึง $device วางไว้ใกล้$_temp0 แล้วลองอีกครั้ง';
   }
 }

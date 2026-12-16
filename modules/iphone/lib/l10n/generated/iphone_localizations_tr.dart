@@ -42,11 +42,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’e',
-      'windows': 'Bu bilgisayara',
-      'other': 'Bu bilgisayara',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’e',
+        'windows': 'Bu bilgisayara',
+        'other': 'Bu bilgisayara',
+      },
+    );
     return '$device yanıt vermedi. $_temp0 yakın tut, sonra tekrar dene.';
   }
 
@@ -55,11 +58,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'iPhone’unun bildirimlerini ve medyasını burada görmek için $_temp0 Bluetooth’u aç.';
   }
 
@@ -68,11 +74,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return 'Ferret için Bluetooth’a $_temp0 gizlilik ayarlarından izin ver, sonra tekrar dene.';
   }
 
@@ -81,31 +90,40 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’le',
-      'windows': 'bu bilgisayarla',
-      'other': 'bu bilgisayarla',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’le',
+        'windows': 'bu bilgisayarla',
+        'other': 'bu bilgisayarla',
+      },
+    );
     return 'Onu $_temp0 eşleştir, sonra Ferret’te seç.';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’le',
-      'windows': 'bu bilgisayarla',
-      'other': 'bu bilgisayarla',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’le',
+        'windows': 'bu bilgisayarla',
+        'other': 'bu bilgisayarla',
+      },
+    );
     return '$device, $_temp0 paylaşmıyor';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac',
-      'windows': 'bu bilgisayar',
-      'other': 'bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac',
+        'windows': 'bu bilgisayar',
+        'other': 'bu bilgisayar',
+      },
+    );
     return '$device üzerinde: Ayarlar → Bluetooth’ta $_temp0 yanındaki ⓘ simgesine dokun, sonra Sistem Bildirimlerini Paylaş’ı aç. Orada yoksa yeniden eşleştir.';
   }
 
@@ -144,11 +162,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’te',
-      'windows': 'Bu bilgisayarda',
-      'other': 'Bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’te',
+        'windows': 'Bu bilgisayarda',
+        'other': 'Bu bilgisayarda',
+      },
+    );
     return '$_temp0 kısa mesajları (SMS ve iMessage) okuma ve gönderme, aramaları yanıtlama. Apple dosyaları, panoyu ve Handoff’u kendi cihazlarına saklıyor.';
   }
 
@@ -189,11 +210,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’te',
-      'windows': 'Bu bilgisayarda',
-      'other': 'Bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’te',
+        'windows': 'Bu bilgisayarda',
+        'other': 'Bu bilgisayarda',
+      },
+    );
     return '$_temp0 kullanılamıyor';
   }
 
@@ -209,21 +233,27 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac',
-      'windows': 'bu bilgisayar',
-      'other': 'bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac',
+        'windows': 'bu bilgisayar',
+        'other': 'bu bilgisayar',
+      },
+    );
     return '$device bildirimlerini paylaşmıyor. $device üzerinde: Ayarlar → Bluetooth’ta $_temp0 yanındaki ⓘ simgesine dokun, sonra Sistem Bildirimlerini Paylaş’ı aç.';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’le',
-      'windows': 'bu bilgisayarla',
-      'other': 'bu bilgisayarla',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’le',
+        'windows': 'bu bilgisayarla',
+        'other': 'bu bilgisayarla',
+      },
+    );
     return '$device, çaldıklarını $_temp0 paylaşmıyor.';
   }
 
@@ -248,11 +278,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'iPhone sorduğunda, $_temp0 bildirim göstermesine izin ver.';
   }
 
@@ -334,11 +367,14 @@ class IphoneLocalizationsTr extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'Bu Mac’e',
-      'windows': 'Bu bilgisayara',
-      'other': 'Bu bilgisayara',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'Bu Mac’e',
+        'windows': 'Bu bilgisayara',
+        'other': 'Bu bilgisayara',
+      },
+    );
     return 'Bu $device cihazına ulaşmadı. $_temp0 yakın tut, sonra tekrar dene.';
   }
 }

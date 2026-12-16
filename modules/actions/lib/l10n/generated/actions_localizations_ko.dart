@@ -53,51 +53,66 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String consentSleep(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 $_temp0 잠자기 상태로 만들게 할까요?';
   }
 
   @override
   String consentRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 $_temp0 다시 시작하게 할까요?';
   }
 
   @override
   String consentShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 $_temp0 종료하게 할까요?';
   }
 
   @override
   String consentSound(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '$device 기기가 $_temp0 볼륨을 바꾸게 할까요?';
   }
 
   @override
   String consentCustom(String device, String name, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$device 기기가 $_temp0에서 “$name” 동작을 실행하게 할까요?';
   }
 
@@ -119,21 +134,27 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String countdownRestart(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$seconds초 후 $_temp0 다시 시작';
   }
 
   @override
   String countdownShutDown(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$seconds초 후 $_temp0 종료';
   }
 
@@ -144,21 +165,27 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String countdownNoticeRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 $_temp0 다시 시작하는 중';
   }
 
   @override
   String countdownNoticeShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 $_temp0 종료하는 중';
   }
 
@@ -326,11 +353,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String settingsEnabled(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '내 기기가 $_temp0에서 동작을 실행하도록 허용';
   }
 
@@ -405,51 +435,66 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String permissionLock(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '한 번에 $_temp0 잠그기';
   }
 
   @override
   String permissionSleep(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '묻지 않고 $_temp0 잠자기 상태로 만들기';
   }
 
   @override
   String permissionRestart(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '묻지 않고 $_temp0 다시 시작하기';
   }
 
   @override
   String permissionShutDown(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '묻지 않고 $_temp0 종료하기';
   }
 
   @override
   String permissionSound(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '묻지 않고 $_temp0 볼륨 바꾸기';
   }
 
@@ -478,11 +523,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String healthHostOff(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0에서 동작이 꺼져 있어요';
   }
 
@@ -494,11 +542,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String leaveSwitch(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '$device 기기가 멀어지면 $_temp0 잠그기';
   }
 
@@ -521,21 +572,27 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String leaveNoPhones(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return 'Android 휴대폰을 페어링하면 멀어질 때 $_temp0 잠글 수 있어요. iPhone은 안 돼요. iOS가 백그라운드의 Ferret을 멈추기 때문에 항상 멀어진 것처럼 보이거든요.';
   }
 
   @override
   String leaveCountdownTitle(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$seconds초 후 $_temp0 잠금';
   }
 
@@ -546,11 +603,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String leaveNoticeTitle(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0 잠그는 중: $device 기기가 멀어졌어요';
   }
 
@@ -559,11 +619,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String leaveLocked(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0 잠금: $device 기기가 멀어졌어요';
   }
 
@@ -582,11 +645,14 @@ class ActionsLocalizationsKo extends ActionsLocalizations {
 
   @override
   String leaveFailed(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$device 기기가 멀어졌지만 $_temp0 잠금에 실패했어요';
   }
 

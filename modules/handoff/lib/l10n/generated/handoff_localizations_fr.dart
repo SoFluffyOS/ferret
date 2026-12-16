@@ -240,11 +240,14 @@ class HandoffLocalizationsFr extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'ce Mac',
-      'windows': 'cet ordinateur',
-      'other': 'cet ordinateur',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ce Mac',
+        'windows': 'cet ordinateur',
+        'other': 'cet ordinateur',
+      },
+    );
     return 'Permet à l’extension Ferret dans Chrome, Edge, Brave ou Firefox d’envoyer des onglets et d’ouvrir des pages depuis vos appareils. Elle n’écoute que sur $_temp0.';
   }
 

@@ -134,21 +134,27 @@ class WakeLocalizationsTr extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’i',
-      'windows': 'bu bilgisayarı',
-      'other': 'bu bilgisayarı',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’i',
+        'windows': 'bu bilgisayarı',
+        'other': 'bu bilgisayarı',
+      },
+    );
     return 'Cihazlarım $_temp0 uyandırabilsin';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’in',
-      'windows': 'bu bilgisayarın',
-      'other': 'bu bilgisayarın',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’in',
+        'windows': 'bu bilgisayarın',
+        'other': 'bu bilgisayarın',
+      },
+    );
     return 'Eşleştirilmiş cihazlarına, yalnızca onlara, $_temp0 ağ kartı adresini (MAC) söyler; böylece onu uyandırabilirler.';
   }
 
@@ -157,11 +163,14 @@ class WakeLocalizationsTr extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac',
-      'windows': 'bu bilgisayar',
-      'other': 'bu bilgisayar',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac',
+        'windows': 'bu bilgisayar',
+        'other': 'bu bilgisayar',
+      },
+    );
     return 'Telefonlarından biri istediğinde $_temp0, bu ağdaki başka bir bilgisayarına uyandırma sinyali gönderir.';
   }
 

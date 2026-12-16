@@ -32,11 +32,14 @@ class ScriptingLocalizationsKo extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0의 스크립트는 ferret-cli watch로 Ferret의 동작을 따라가고 훅으로 반응할 수 있어요. 훅은 아래 폴더에 있는 device.connected 같은 이벤트 이름의 실행 파일이에요.';
   }
 

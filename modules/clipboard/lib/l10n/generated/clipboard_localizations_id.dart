@@ -160,10 +160,13 @@ class ClipboardLocalizationsId extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Tablet ini',
-      'other': 'Ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Tablet ini',
+        'other': 'Ponsel ini',
+      },
+    );
     return '$_temp0 hanya mengizinkannya untuk salinan yang dibuat di dalam Ferret. Gunakan Kirim papan klip untuk yang lain.';
   }
 

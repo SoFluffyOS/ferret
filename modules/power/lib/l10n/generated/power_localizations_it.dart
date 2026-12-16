@@ -45,10 +45,13 @@ class PowerLocalizationsIt extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'questo tablet',
-      'other': 'questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'questo tablet',
+        'other': 'questo telefono',
+      },
+    );
     return 'Cosa permette a Ferret di fare $_temp0';
   }
 
@@ -90,10 +93,13 @@ class PowerLocalizationsIt extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'di questo tablet',
-      'other': 'di questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'di questo tablet',
+        'other': 'di questo telefono',
+      },
+    );
     return 'Vedi sugli altri tuoi dispositivi le notifiche $_temp0';
   }
 
@@ -201,10 +207,13 @@ class PowerLocalizationsIt extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'di questo tablet',
-      'other': 'di questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'di questo tablet',
+        'other': 'di questo telefono',
+      },
+    );
     return 'Android non ha accettato la modifica. Riprova, oppure attivalo nelle Impostazioni $_temp0.';
   }
 
@@ -214,10 +223,13 @@ class PowerLocalizationsIt extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'di questo tablet',
-      'other': 'di questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'di questo tablet',
+        'other': 'di questo telefono',
+      },
+    );
     return 'Impossibile aprire le Impostazioni $_temp0. Apri Impostazioni, poi App, poi Ferret.';
   }
 
@@ -239,28 +251,37 @@ class PowerLocalizationsIt extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Questo tablet',
-      'other': 'Questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Questo tablet',
+        'other': 'Questo telefono',
+      },
+    );
     return '$_temp0 non ha il root, e non serve: Shizuku aggiunge le stesse funzioni.';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'questo tablet',
-      'other': 'questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'questo tablet',
+        'other': 'questo telefono',
+      },
+    );
     return 'Root trovato su $_temp0.';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'questo tablet',
-      'other': 'questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'questo tablet',
+        'other': 'questo telefono',
+      },
+    );
     return 'Root trovato su $_temp0 ($manager).';
   }
 

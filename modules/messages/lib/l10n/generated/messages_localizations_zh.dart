@@ -350,11 +350,14 @@ class MessagesLocalizationsZh extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return 'Ferret 会在$_temp0上保留最近的短信，这样手机离线时也能查看。';
   }
 
@@ -363,11 +366,14 @@ class MessagesLocalizationsZh extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '这会删除保存在$_temp0上的短信。你的手机里仍保留着全部短信。';
   }
 
@@ -748,11 +754,14 @@ class MessagesLocalizationsZhHant extends MessagesLocalizationsZh {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return 'Ferret 會在$_temp0上保留最近的簡訊，讓手機離線時也能看到。';
   }
 
@@ -761,11 +770,14 @@ class MessagesLocalizationsZhHant extends MessagesLocalizationsZh {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '這會刪除儲存在$_temp0上的簡訊。你的手機仍會保留全部簡訊。';
   }
 

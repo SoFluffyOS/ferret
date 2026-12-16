@@ -130,66 +130,81 @@ class MediaLocalizationsNl extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'deze Mac',
-      'android': 'deze telefoon',
-      'ios': 'deze iPhone',
-      'windows': 'deze pc',
-      'tablet': 'deze tablet',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'deze Mac',
+        'android': 'deze telefoon',
+        'ios': 'deze iPhone',
+        'windows': 'deze pc',
+        'tablet': 'deze tablet',
+        'other': 'deze computer',
+      },
+    );
     return '$name ziet wat er speelt op $_temp0.';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'deze Mac',
-      'android': 'deze telefoon',
-      'ios': 'deze iPhone',
-      'windows': 'deze pc',
-      'tablet': 'deze tablet',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'deze Mac',
+        'android': 'deze telefoon',
+        'ios': 'deze iPhone',
+        'windows': 'deze pc',
+        'tablet': 'deze tablet',
+        'other': 'deze computer',
+      },
+    );
     return 'Deelt wat er speelt. $name ziet wat er speelt op $_temp0.';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'deze Mac',
-      'android': 'deze telefoon',
-      'ios': 'deze iPhone',
-      'windows': 'deze pc',
-      'tablet': 'deze tablet',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'deze Mac',
+        'android': 'deze telefoon',
+        'ios': 'deze iPhone',
+        'windows': 'deze pc',
+        'tablet': 'deze tablet',
+        'other': 'deze computer',
+      },
+    );
     return 'Ferret kan niet zien wat er speelt op $_temp0';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'deze Mac',
-      'android': 'deze telefoon',
-      'ios': 'deze iPhone',
-      'windows': 'deze pc',
-      'tablet': 'deze tablet',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'deze Mac',
+        'android': 'deze telefoon',
+        'ios': 'deze iPhone',
+        'windows': 'deze pc',
+        'tablet': 'deze tablet',
+        'other': 'deze computer',
+      },
+    );
     return 'Uit op $_temp0';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'deze Mac',
-      'android': 'deze telefoon',
-      'ios': 'deze iPhone',
-      'windows': 'deze pc',
-      'tablet': 'deze tablet',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'deze Mac',
+        'android': 'deze telefoon',
+        'ios': 'deze iPhone',
+        'windows': 'deze pc',
+        'tablet': 'deze tablet',
+        'other': 'deze computer',
+      },
+    );
     return 'Niet gedeeld vanaf $_temp0';
   }
 
@@ -203,10 +218,13 @@ class MediaLocalizationsNl extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'deze tablet',
-      'other': 'deze telefoon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'deze tablet',
+        'other': 'deze telefoon',
+      },
+    );
     return 'Ferret heeft toegang tot meldingen nodig om te zien wat er op $_temp0 speelt. Het leest hier alleen mediabediening.';
   }
 
@@ -233,10 +251,13 @@ class MediaLocalizationsNl extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return 'Een $_temp0 laat apps niet zien wat andere apps afspelen. Je kunt wel media op je andere apparaten zien en bedienen.';
   }
 

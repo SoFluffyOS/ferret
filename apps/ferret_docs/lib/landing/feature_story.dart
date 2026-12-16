@@ -47,7 +47,8 @@ typedef FaqEntry = ({String question, String answer, String? link});
 ///
 /// [download] is a file in the latest GitHub release, named the same on
 /// every release; [command] is a line to paste instead (Linux); with
-/// neither, the platform isn't out yet.
+/// neither, the platform isn't out yet. [installHelp] is a short line
+/// under the download for what commonly stops the install.
 typedef PlatformEntry = ({
   String icon,
   String name,
@@ -56,4 +57,5 @@ typedef PlatformEntry = ({
   String? download,
   String? downloadLabel,
   String? command,
+  ({String label, String href})? installHelp,
 });

@@ -155,10 +155,13 @@ class FindLocalizationsFr extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'cette tablette',
-      'other': 'ce téléphone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'cette tablette',
+        'other': 'ce téléphone',
+      },
+    );
     return 'Sans cet accès, $_temp0 sonne en mode silencieux mais reste muet en mode Ne pas déranger. Appuyez sur Autoriser dans les paramètres, trouvez Ferret dans la liste et activez-le.';
   }
 
@@ -183,10 +186,13 @@ class FindLocalizationsFr extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Cet iPad sonne',
-      'other': 'Cet iPhone sonne',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Cet iPad sonne',
+        'other': 'Cet iPhone sonne',
+      },
+    );
     return '$_temp0, même en mode silencieux, seulement tant que Ferret est ouvert. iOS arrête les applis peu après leur sortie de l’écran.';
   }
 

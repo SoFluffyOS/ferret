@@ -28,6 +28,10 @@ abstract final class LandingContent {
       download: '${SiteLinks.latest}/Ferret-android.apk',
       downloadLabel: 'Download .apk',
       command: null,
+      installHelp: (
+        label: 'Play Protect warns about it? Here’s why',
+        href: '/docs/getting-started/android#-when-android-stops-the-install',
+      ),
     ),
     (
       icon: 'apple',
@@ -37,16 +41,17 @@ abstract final class LandingContent {
       download: 'https://testflight.apple.com/join/BPcfxPt2',
       downloadLabel: 'Join on TestFlight',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'apple',
       name: 'Mac',
-      how:
-          'Menubar app with a popover and a full window. macOS 12 or later, signed and notarized.',
+      how: 'Menubar app with a popover and a full window. macOS 12 or later, signed and notarized.',
       guide: '/docs/getting-started/mac',
       download: '${SiteLinks.latest}/Ferret-mac.dmg',
       downloadLabel: 'Download .dmg',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'windows',
@@ -56,16 +61,17 @@ abstract final class LandingContent {
       download: '${SiteLinks.latest}/Ferret-windows-x64-setup.exe',
       downloadLabel: 'Download .exe',
       command: null,
+      installHelp: null,
     ),
     (
       icon: 'linux',
       name: 'Linux',
-      how:
-          'Window and tray icon. AppImage or .deb, for 2024 or newer distributions.',
+      how: 'Window and tray icon. AppImage or .deb, for 2024 or newer distributions.',
       guide: '/docs/getting-started/linux',
       download: null,
       downloadLabel: null,
       command: 'curl -fsSL ferret.sofluffy.io/install.sh | sh',
+      installHelp: null,
     ),
   ];
 

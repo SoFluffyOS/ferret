@@ -16,11 +16,13 @@
 ### Fixed
 
 - 🖱️ **The Dock icon brings back what's open**: with a phone's screen open and Ferret's main window closed, clicking Ferret in the Dock brings the screen to the front instead of opening the main window again. The main window opens only when nothing else is.
+- 🔌 **Phones on a cable show before you pair anything**: with **Look for phones on a cable** on, a phone plugged in with USB debugging now shows under **Nearby** on the welcome screen too, with **Show screen**.
 - 📱 **iPhone screens show on Windows and Linux**: mirroring an iPhone over AirPlay no longer fails right away with "This computer couldn't show the picture". Ferret decodes the video with Windows' own decoder, or on Linux with GStreamer (a hardware decoder when there is one) or FFmpeg. A computer without one says which package to install. An Android phone's screen gets the same decoders: H.264 at up to 60 fps instead of JPEG pictures.
 - 🔒 **Touch ID asks once on a Mac**: with **Lock when hidden** set to Right away, the Touch ID prompt no longer closes Ferret's menu bar window and locks it again behind you. Pass it and Ferret is open.
 - ⌨️ **Shortcuts wait for the unlock**: ⌃⌥V on a locked Ferret shows the lock screen, then Recent clips once you unlock. Same for Settings from the menu bar.
 - 📥 **The shelf shows again after unlocking**: it no longer stays on "3 items, hidden" until something else changes.
 - 🧊 **No more freezing while devices announce themselves**: Ferret could hang for good, using a full CPU core, if another device's announce or a LocalSend device's arrived just as it started looking for devices, such as at launch or after waking.
+- 🍎 **Mac permission prompts explain themselves in English**: asking for Local Network, Accessibility, Bluetooth or automation access showed the raw `NS…UsageDescription` key instead of why Ferret needs it.
 
 ## [0.5.0] - 2026-12-07
 

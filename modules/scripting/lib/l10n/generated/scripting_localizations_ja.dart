@@ -32,11 +32,14 @@ class ScriptingLocalizationsJa extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0のスクリプトは、`ferret-cli watch`で Ferret の動作を監視し、フックで反応できます。フックとは、下のフォルダに置く、`device.connected`のようなイベント名を付けた実行ファイルです。';
   }
 

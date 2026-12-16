@@ -14,19 +14,25 @@ class NotificationsLocalizationsUk extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цього планшета',
-      'other': 'цього телефона',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цього планшета',
+        'other': 'цього телефона',
+      },
+    );
     return 'Показує сповіщення $_temp0 на вашому компʼютері. Надходять сповіщення від усіх застосунків, а непотрібні можна вимкнути.';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цього планшета',
-      'other': 'цього телефона',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цього планшета',
+        'other': 'цього телефона',
+      },
+    );
     return 'Бачте сповіщення $_temp0 на компʼютері.';
   }
 
@@ -189,10 +195,13 @@ class NotificationsLocalizationsUk extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цей планшет',
-      'other': 'цей телефон',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цей планшет',
+        'other': 'цей телефон',
+      },
+    );
     return '$_temp0';
   }
 
@@ -290,10 +299,13 @@ class NotificationsLocalizationsUk extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цьому планшеті',
-      'other': 'цьому телефоні',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цьому планшеті',
+        'other': 'цьому телефоні',
+      },
+    );
     return 'Доступ до сповіщень вимкнено на $_temp0, тому ваш компʼютер не отримує сповіщень.';
   }
 
@@ -371,19 +383,25 @@ class NotificationsLocalizationsUk extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цьому планшеті',
-      'other': 'цьому телефоні',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цьому планшеті',
+        'other': 'цьому телефоні',
+      },
+    );
     return 'Вимкнено на $_temp0';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цьому планшеті',
-      'other': 'цьому телефоні',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цьому планшеті',
+        'other': 'цьому телефоні',
+      },
+    );
     return 'На $_temp0: Налаштування → На компʼютер → Сповіщення.';
   }
 
@@ -415,10 +433,13 @@ class NotificationsLocalizationsUk extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цьому планшеті',
-      'other': 'цьому телефоні',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цьому планшеті',
+        'other': 'цьому телефоні',
+      },
+    );
     return 'Коди для входу, від банків і доставки залишаються на $_temp0. Компʼютери показують застосунок і «Код приховано».';
   }
 

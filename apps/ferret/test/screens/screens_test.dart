@@ -42,6 +42,7 @@ import 'package:shell/shell.dart';
 import 'support/action_fakes.dart';
 import 'support/android_features.dart';
 import 'support/ios_features.dart';
+import 'support/mirror_fakes.dart';
 import 'support/phone_fakes.dart';
 import 'support/sample_activity.dart';
 import 'support/screen_fonts.dart';
@@ -90,6 +91,7 @@ class Screen {
     this.onIphone = true,
     this.only,
     this.withPhotos = false,
+    this.cable,
     this.fullHeight = 2400,
   });
 
@@ -120,17 +122,34 @@ class Screen {
   /// registers too, so a phone's photos and camera show on its page.
   final bool withPhotos;
 
+  /// Lets the computer look for phones on a cable, through this fake, so
+  /// a script can plug one in with [CableRoute.find].
+  final CableRoute? cable;
+
   /// Height of the full-length capture, in logical pixels.
   final double fullHeight;
 }
 
 const _offlineId = 'a1b2c3d4e5f60718';
 
+/// The cable a phone is plugged into before anything is paired.
+final _homeCable = CableRoute();
+
 final screens = <Screen>[
   Screen('home_empty', (tester, rig) async {}),
   Screen('home_empty_waited', (tester, rig) async {
     await tester.pump(const Duration(seconds: 11));
   }),
+  Screen(
+    'home_empty_cable',
+    (tester, rig) async {
+      _homeCable.find([_homeCable.target('2A13', 'Pixel 8')]);
+      await rig.settle(tester);
+    },
+    cable: _homeCable,
+    onIphone: false,
+    only: popover,
+  ),
   Screen('home_offline', (tester, rig) async {
     await rig.addOfflinePhone(tester);
     await rig.settle(tester);
@@ -659,7 +678,15 @@ Future<void> _run(
       ...switch ((onIphone, onAndroid)) {
         (true, _) => iosFeatures(),
         (false, true) => phoneFeatures(),
-        (false, false) => appFeatures(),
+        (false, false) => [
+          for (final feature in appFeatures())
+            switch ((feature, screen.cable)) {
+              (MirroringFeatureUi(), final cable?) => MirroringFeatureUi(
+                routes: [cable],
+              ),
+              _ => feature,
+            },
+        ],
       },
       if (screen.sampleActivity) SampleActivityFeatureUi(),
       if (screen.withPhotos) ...[
@@ -675,6 +702,12 @@ Future<void> _run(
     asPhone: onAndroid,
     asIphone: onIphone,
   );
+  if (screen.cable != null) {
+    await tester.runAsync(
+      () => rig.engine.settings.set(MirroringSettings.lookForCableKey, true),
+    );
+  }
+
   await rig.show(tester);
 
   await screen.script(tester, rig);

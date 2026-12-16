@@ -131,21 +131,27 @@ class WakeLocalizationsKo extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '내 기기에서 $_temp0 깨우도록 허용';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac의',
-      'windows': '이 PC의',
-      'other': '이 컴퓨터의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac의',
+        'windows': '이 PC의',
+        'other': '이 컴퓨터의',
+      },
+    );
     return '페어링한 기기에만 $_temp0 네트워크 카드 주소(MAC)를 알려줘서 깨울 수 있게 해요.';
   }
 
@@ -154,11 +160,14 @@ class WakeLocalizationsKo extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac이',
-      'windows': '이 PC가',
-      'other': '이 컴퓨터가',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac이',
+        'windows': '이 PC가',
+        'other': '이 컴퓨터가',
+      },
+    );
     return '내 휴대폰이 요청하면 $_temp0 이 네트워크에 있는 내 다른 컴퓨터에 깨우기 신호를 보내요.';
   }
 

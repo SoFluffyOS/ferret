@@ -20,11 +20,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String consentTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Lasciare che $device controlli $_temp0?';
   }
 
@@ -44,11 +47,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String controlledBy(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return '$device sta controllando $_temp0';
   }
 
@@ -62,11 +68,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String activityControlling(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return '$device sta controllando $_temp0';
   }
 
@@ -75,11 +84,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String activityControlled(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return '$device ha controllato $_temp0';
   }
 
@@ -97,21 +109,27 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String activeNoticeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Tocca Interrompi controllo per riprendere $_temp0.';
   }
 
   @override
   String permissionTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return '$device non può ancora controllare $_temp0';
   }
 
@@ -128,11 +146,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String auditLine(String device, int minutes, String time, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
@@ -145,11 +166,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String settingsEnabled(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Consenti ai miei dispositivi di controllare $_temp0';
   }
 
@@ -207,11 +231,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String statusFailedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Ferret non sa ancora se può controllare $_temp0. Controlla di nuovo.';
   }
 
@@ -220,11 +247,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String settingsPerDevice(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Per lasciare che un telefono o un computer controlli $_temp0 senza chiedere, aprilo dalla Home.';
   }
 
@@ -248,11 +278,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String permissionAlways(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Controlla $_temp0 senza chiedere';
   }
 
@@ -269,11 +302,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String settingsHistoryEmpty(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Nessun dispositivo ha ancora controllato $_temp0.';
   }
 
@@ -411,25 +447,31 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String deniedNeedsPermission(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac':
-          '$device ha prima bisogno dell’accesso di Accessibilità. Su $device: apri Ferret e consentilo.',
-      'linux':
-          '$device ha prima bisogno dell’accesso in scrittura a /dev/uinput, oppure di xdotool o ydotool. Su $device: apri Ferret → Impostazioni → Controllo per vedere cosa serve.',
-      'other':
-          '$device ha prima bisogno del permesso di muovere il puntatore e scrivere. Su $device: apri Ferret → Impostazioni → Controllo e fai clic su Consenti accesso.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac':
+            '$device ha prima bisogno dell’accesso di Accessibilità. Su $device: apri Ferret e consentilo.',
+        'linux':
+            '$device ha prima bisogno dell’accesso in scrittura a /dev/uinput, oppure di xdotool o ydotool. Su $device: apri Ferret → Impostazioni → Controllo per vedere cosa serve.',
+        'other':
+            '$device ha prima bisogno del permesso di muovere il puntatore e scrivere. Su $device: apri Ferret → Impostazioni → Controllo e fai clic su Consenti accesso.',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String deniedUnsupported(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'linux':
-          '$device non può ancora essere controllato. Serve l’accesso in scrittura a /dev/uinput, oppure xdotool o ydotool. Su $device: apri Ferret → Impostazioni → Controllo per vedere quale.',
-      'other':
-          '$device non può ancora essere controllato. Su $device: apri Ferret → Impostazioni → Controllo per vedere perché.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'linux':
+            '$device non può ancora essere controllato. Serve l’accesso in scrittura a /dev/uinput, oppure xdotool o ydotool. Su $device: apri Ferret → Impostazioni → Controllo per vedere quale.',
+        'other':
+            '$device non può ancora essere controllato. Su $device: apri Ferret → Impostazioni → Controllo per vedere perché.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -453,23 +495,29 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String stoppedRevoked(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'questo tablet',
-      'other': 'questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'questo tablet',
+        'other': 'questo telefono',
+      },
+    );
     return '$device non consente più a $_temp0 di controllarlo.';
   }
 
   @override
   String stoppedFailed(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac':
-          '$device non riesce più a muovere il puntatore né a scrivere. Su $device: controlla l’accesso di Accessibilità.',
-      'linux':
-          '$device non riesce più a muovere il puntatore né a scrivere. Su $device: apri Ferret → Impostazioni → Controllo e controlla /dev/uinput, xdotool o ydotool.',
-      'other':
-          '$device non riesce più a muovere il puntatore né a scrivere. Su $device: apri Ferret → Impostazioni → Controllo per vedere perché.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac':
+            '$device non riesce più a muovere il puntatore né a scrivere. Su $device: controlla l’accesso di Accessibilità.',
+        'linux':
+            '$device non riesce più a muovere il puntatore né a scrivere. Su $device: apri Ferret → Impostazioni → Controllo e controlla /dev/uinput, xdotool o ydotool.',
+        'other':
+            '$device non riesce più a muovere il puntatore né a scrivere. Su $device: apri Ferret → Impostazioni → Controllo per vedere perché.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -513,11 +561,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String healthTurnedOffHelp(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Su $device: apri Ferret → Impostazioni → Controllo e attiva «Consenti ai miei dispositivi di controllare $_temp0».';
   }
 
@@ -543,61 +594,79 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String healthHostAsks(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Chiede prima di controllare $_temp0';
   }
 
   @override
   String healthHostAlways(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Può controllare $_temp0 senza chiedere';
   }
 
   @override
   String healthHostControlling(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Sta controllando $_temp0 ora';
   }
 
   @override
   String healthHostOff(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Disattivato su $_temp0';
   }
 
   @override
   String healthHostOffHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Apri Impostazioni → Controllo e attiva «Consenti ai miei dispositivi di controllare $_temp0».';
   }
 
   @override
   String healthHostNeedsAccess(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'Serve l’accesso di Accessibilità su questo Mac',
-      'windows': 'Serve un permesso su questo PC',
-      'other': 'Serve un permesso su questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'Serve l’accesso di Accessibilità su questo Mac',
+        'windows': 'Serve un permesso su questo PC',
+        'other': 'Serve un permesso su questo computer',
+      },
+    );
     return '$_temp0';
   }
 
@@ -614,11 +683,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String healthNeedsPermission(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'Serve l’accesso di Accessibilità su $device',
-      'linux': 'Servono uinput, xdotool o ydotool su $device',
-      'other': 'Serve un permesso su $device',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'Serve l’accesso di Accessibilità su $device',
+        'linux': 'Servono uinput, xdotool o ydotool su $device',
+        'other': 'Serve un permesso su $device',
+      },
+    );
     return '$_temp0';
   }
 
@@ -634,11 +706,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String lockConsentTitle(String device, String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Lasciare che $device blocchi $_temp0?';
   }
 
@@ -704,11 +779,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String permissionLock(String host) {
-    String _temp0 = intl.Intl.selectLogic(host, {
-      'mac': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      host,
+      {
+        'mac': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Blocca $_temp0 senza chiedere';
   }
 
@@ -751,11 +829,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String screenConsentTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Lasciare che $device usi $_temp0 con la sua tastiera e il suo mouse?';
   }
 
@@ -772,21 +853,27 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String shortcutScreenHome(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Tastiera e mouse di nuovo su $_temp0';
   }
 
   @override
   String settingsScreenSwitch(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Usa tastiera e mouse di $_temp0 sugli altri miei computer';
   }
 
@@ -809,11 +896,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String settingsScreenAccessBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Così Ferret può trattenere i tasti e il puntatore di $_temp0 mentre sono su un altro computer. Se resta così dopo aver consentito entrambi, esci da Ferret e riaprilo.';
   }
 
@@ -827,21 +917,27 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String healthScreenKeysHelp(String here, String device) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return '⌃⌥→ su $_temp0 invia la sua tastiera e il suo mouse al computer connesso successivo, in ordine di nome. Premilo di nuovo finché non arrivi a $device. ⌃⌥⎋ li riporta indietro. $device lo chiede la prima volta.';
   }
 
   @override
   String healthScreenOffHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Apri Impostazioni → Controllo e attiva «Usa tastiera e mouse di $_temp0 sugli altri miei computer».';
   }
 
@@ -880,11 +976,14 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String screenSecureInputBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Completalo o chiudilo, poi premi di nuovo ⌃⌥→. Finché è aperto, macOS nasconde a Ferret quello che scrivi, quindi i tuoi tasti restano su $_temp0.';
   }
 
@@ -900,21 +999,27 @@ class RemoteInputLocalizationsIt extends RemoteInputLocalizations {
 
   @override
   String screenCaptureFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Impossibile trattenere tastiera e mouse di $_temp0';
   }
 
   @override
   String screenBackHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'La tua tastiera e il tuo mouse sono di nuovo su $_temp0.';
   }
 

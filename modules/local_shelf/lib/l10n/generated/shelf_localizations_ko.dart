@@ -159,12 +159,15 @@ class ShelfLocalizationsKo extends ShelfLocalizations {
 
   @override
   String keepCopiesBody(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit':
-          '여기나 다른 기기에서 복사한 내용도 Ferret을 종료할 때까지 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
-      'day': '여기나 다른 기기에서 복사한 내용도 하루 동안 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
-      'other': '여기나 다른 기기에서 복사한 내용도 7일 동안 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit':
+            '여기나 다른 기기에서 복사한 내용도 Ferret을 종료할 때까지 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
+        'day': '여기나 다른 기기에서 복사한 내용도 하루 동안 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
+        'other': '여기나 다른 기기에서 복사한 내용도 7일 동안 임시 보관함에 담아요. 비밀번호는 담지 않아요.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -181,21 +184,27 @@ class ShelfLocalizationsKo extends ShelfLocalizations {
 
   @override
   String copiesForShort(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '종료할 때까지',
-      'day': '1일',
-      'other': '7일',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '종료할 때까지',
+        'day': '1일',
+        'other': '7일',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String copiesForChoice(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'Ferret을 종료할 때까지',
-      'day': '하루 동안',
-      'other': '7일 동안',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': 'Ferret을 종료할 때까지',
+        'day': '하루 동안',
+        'other': '7일 동안',
+      },
+    );
     return '$_temp0';
   }
 
@@ -234,19 +243,25 @@ class ShelfLocalizationsKo extends ShelfLocalizations {
 
   @override
   String boxShowsShort(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '가장자리에서',
-      'other': '바로',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '가장자리에서',
+        'other': '바로',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String boxShowsChoice(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '가장자리로 끌 때',
-      'other': '끌기 시작하자마자',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '가장자리로 끌 때',
+        'other': '끌기 시작하자마자',
+      },
+    );
     return '$_temp0';
   }
 
@@ -264,11 +279,14 @@ class ShelfLocalizationsKo extends ShelfLocalizations {
 
   @override
   String sensitivityChoice(String level) {
-    String _temp0 = intl.Intl.selectLogic(level, {
-      'low': '낮음',
-      'normal': '보통',
-      'other': '높음',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'low': '낮음',
+        'normal': '보통',
+        'other': '높음',
+      },
+    );
     return '$_temp0';
   }
 
@@ -303,31 +321,40 @@ class ShelfLocalizationsKo extends ShelfLocalizations {
 
   @override
   String iconDropShort(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '마지막 기기',
-      'shelf': '임시 보관함',
-      'other': '물어보기',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '마지막 기기',
+        'shelf': '임시 보관함',
+        'other': '물어보기',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropChoice(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '마지막으로 쓴 기기로 보내기',
-      'shelf': '임시 보관함에 넣기',
-      'other': '매번 물어보기',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '마지막으로 쓴 기기로 보내기',
+        'shelf': '임시 보관함에 넣기',
+        'other': '매번 물어보기',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropBody(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '파일은 연결된 기기가 하나뿐이면 그 기기로, 아니면 마지막으로 쓴 기기로 가고, 3초 안에 되돌릴 수 있어요. 텍스트와 링크는 임시 보관함에 들어가요.',
-      'shelf': '놓은 항목은 모두 이 Mac의 임시 보관함에 남아요.',
-      'other': '끌어온 항목이 아이콘에 닿으면 바로 Ferret이 열려서 기기나 임시 보관함을 고를 수 있어요.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '파일은 연결된 기기가 하나뿐이면 그 기기로, 아니면 마지막으로 쓴 기기로 가고, 3초 안에 되돌릴 수 있어요. 텍스트와 링크는 임시 보관함에 들어가요.',
+        'shelf': '놓은 항목은 모두 이 Mac의 임시 보관함에 남아요.',
+        'other': '끌어온 항목이 아이콘에 닿으면 바로 Ferret이 열려서 기기나 임시 보관함을 고를 수 있어요.',
+      },
+    );
     return '$_temp0';
   }
 }

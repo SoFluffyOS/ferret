@@ -354,11 +354,14 @@ class MessagesLocalizationsKo extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '휴대폰이 오프라인일 때도 보이도록 Ferret이 최근 메시지를 $_temp0에 보관해요.';
   }
 
@@ -367,11 +370,14 @@ class MessagesLocalizationsKo extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$_temp0에 저장된 메시지를 삭제해요. 휴대폰에는 모두 그대로 남아 있어요.';
   }
 

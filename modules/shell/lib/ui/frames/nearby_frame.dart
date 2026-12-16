@@ -16,9 +16,8 @@ import 'package:transport/transport.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Devices near you: unpaired Ferret devices on this network, each with a
-/// Pair button, kept up to date while the screen is open. Once something
-/// is paired, what features found near (a phone on a cable) is listed with
-/// them.
+/// Pair button, kept up to date while the screen is open, and what features
+/// found near that works without pairing (a phone on a cable).
 class NearbyFrame extends StatefulWidget {
   const NearbyFrame({
     super.key,
@@ -131,7 +130,6 @@ class _NearbyFrameState extends State<NearbyFrame> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final scope = ShellScope.of(context);
-    final welcomes = widget.onPairWithCode != null;
 
     return ChangeNotifierProvider.value(
       value: _viewModel,
@@ -148,9 +146,8 @@ class _NearbyFrameState extends State<NearbyFrame> with WidgetsBindingObserver {
           onPairWithCode: widget.onPairWithCode,
           onCantSee: widget.onCantSee,
           rows: [
-            if (!welcomes)
-              for (final feature in scope.features)
-                ...feature.nearbyRows(context, scope.featureContext),
+            for (final feature in scope.features)
+              ...feature.nearbyRows(context, scope.featureContext),
           ],
         ),
       ),
@@ -234,6 +231,7 @@ class _Nearby extends StatelessWidget {
       return WelcomeEmpty(
         onPairWithCode: onPairWithCode,
         onCantSee: onCantSee ?? onPairWithCode,
+        nearby: rows,
       );
     }
 

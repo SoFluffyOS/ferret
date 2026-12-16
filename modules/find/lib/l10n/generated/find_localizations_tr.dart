@@ -154,10 +154,13 @@ class FindLocalizationsTr extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tablet',
-      'other': 'bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tablet',
+        'other': 'bu telefon',
+      },
+    );
     return 'Bu olmadan $_temp0 sessizde çalar ama Rahatsız Etmeyin açıkken sessiz kalır. Ayarlar’da İzin ver’e dokun, listede Ferret’i bul ve aç.';
   }
 
@@ -182,10 +185,13 @@ class FindLocalizationsTr extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu iPad',
-      'other': 'Bu iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu iPad',
+        'other': 'Bu iPhone',
+      },
+    );
     return '$_temp0 sessizde bile yalnızca Ferret açıkken çalar. iOS, uygulamaları ekrandan çıkınca kısa süre sonra durdurur.';
   }
 

@@ -155,10 +155,13 @@ class ClipboardLocalizationsJa extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0では、Ferret 内でコピーしたものだけが対象です。それ以外は「クリップボードを送信」を使ってください。';
   }
 
