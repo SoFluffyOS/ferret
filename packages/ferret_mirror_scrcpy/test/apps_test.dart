@@ -173,6 +173,39 @@ Lines                          com.example.two
       ]);
     });
 
+    test('keeps an app whose name goes on over five lines', () {
+      const output = '''
+[server] List of apps:
+ - A
+B
+C
+D
+E                              com.example.five
+ - Chrome                         com.android.chrome
+''';
+
+      expect(AppList.parse(output), const [
+        PhoneApp(packageName: 'com.example.five', label: 'A B C D E'),
+        PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+      ]);
+    });
+
+    test('a name line that ends like a package, then more name, keeps the '
+        'real package', () {
+      const output = '''
+[server] List of apps:
+ - hello tv.beta
+second                         com.example.real
+''';
+
+      expect(AppList.parse(output), const [
+        PhoneApp(
+          packageName: 'com.example.real',
+          label: 'hello tv.beta second',
+        ),
+      ]);
+    });
+
     test('has no apps before the list starts', () {
       expect(AppList.parse('[server] INFO: Device: Pixel 9'), isEmpty);
     });
