@@ -45,10 +45,13 @@ class PowerLocalizationsEs extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'Lo que $_temp0 permite hacer a Ferret';
   }
 
@@ -90,10 +93,13 @@ class PowerLocalizationsEs extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'Ver las notificaciones de $_temp0 en tus otros dispositivos';
   }
 
@@ -202,10 +208,13 @@ class PowerLocalizationsEs extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'Android no aceptó el cambio. Inténtalo de nuevo o actívalo en los ajustes de $_temp0.';
   }
 
@@ -215,10 +224,13 @@ class PowerLocalizationsEs extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'No se pudieron abrir los ajustes de $_temp0. Abre Ajustes, luego Aplicaciones y Ferret.';
   }
 
@@ -240,28 +252,37 @@ class PowerLocalizationsEs extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Esta tableta',
-      'other': 'Este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Esta tableta',
+        'other': 'Este teléfono',
+      },
+    );
     return '$_temp0 no tiene root, y no hace falta: Shizuku añade las mismas funciones.';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'Se encontró root en $_temp0.';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'esta tableta',
-      'other': 'este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'esta tableta',
+        'other': 'este teléfono',
+      },
+    );
     return 'Se encontró root en $_temp0 ($manager).';
   }
 

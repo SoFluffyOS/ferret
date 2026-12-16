@@ -14,19 +14,25 @@ class NotificationsLocalizationsKo extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 알림을 컴퓨터에서 보여줘요. 모든 앱의 알림이 오고, 원하지 않는 앱은 끌 수 있어요.';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿의',
-      'other': '이 휴대폰의',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿의',
+        'other': '이 휴대폰의',
+      },
+    );
     return '$_temp0 알림을 컴퓨터에서 확인하세요.';
   }
 
@@ -174,10 +180,13 @@ class NotificationsLocalizationsKo extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿',
-      'other': '이 휴대폰',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿',
+        'other': '이 휴대폰',
+      },
+    );
     return '$_temp0';
   }
 
@@ -257,10 +266,13 @@ class NotificationsLocalizationsKo extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 알림 접근이 꺼져 있어서 컴퓨터로 알림이 가지 않아요.';
   }
 
@@ -337,19 +349,25 @@ class NotificationsLocalizationsKo extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 꺼져 있어요';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서',
-      'other': '이 휴대폰에서',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서',
+        'other': '이 휴대폰에서',
+      },
+    );
     return '$_temp0 설정 → 컴퓨터로 보내기 → 알림을 확인하세요.';
   }
 
@@ -373,10 +391,13 @@ class NotificationsLocalizationsKo extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에만',
-      'other': '이 휴대폰에만',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에만',
+        'other': '이 휴대폰에만',
+      },
+    );
     return '로그인, 은행, 배송 코드는 $_temp0 남아요. 컴퓨터에는 앱 이름과 “코드 숨김”만 표시돼요.';
   }
 

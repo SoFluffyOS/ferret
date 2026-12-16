@@ -2,7 +2,6 @@
 /// under `/docs`.
 library;
 
-import 'package:ferret_docs/content/docs_loader.dart';
 import 'package:ferret_docs/content/plain_grammar.dart';
 import 'package:ferret_docs/extensions/markdown_links_extension.dart';
 import 'package:ferret_docs/extensions/page_meta_extension.dart';
@@ -29,7 +28,13 @@ void main() {
 
   runApp(
     ContentApp.custom(
-      loaders: [DocsLoader(docsRoot)],
+      loaders: [
+        FilesystemLoader(
+          docsRoot,
+          filterExtensions: const {'.md'},
+          urlPrefix: SiteLinks.docs,
+        ),
+      ],
       configResolver: PageConfig.all(
         parsers: const [MarkdownParser()],
         extensions: [

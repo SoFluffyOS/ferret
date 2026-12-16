@@ -364,11 +364,14 @@ class MessagesLocalizationsNl extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Ferret bewaart recente berichten op $_temp0, zodat ze te zien zijn terwijl de telefoon offline is.';
   }
 
@@ -377,11 +380,14 @@ class MessagesLocalizationsNl extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Hiermee worden de berichten gewist die op $_temp0 zijn bewaard. Je telefoon houdt ze allemaal.';
   }
 

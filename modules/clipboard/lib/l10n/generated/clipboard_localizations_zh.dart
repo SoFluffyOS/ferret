@@ -152,10 +152,13 @@ class ClipboardLocalizationsZh extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '$_temp0只允许自动发送在 Ferret 内复制的内容。其余内容请用“发送剪贴板”。';
   }
 
@@ -409,10 +412,13 @@ class ClipboardLocalizationsZhHant extends ClipboardLocalizationsZh {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '$_temp0只允許在 Ferret 裡複製的內容自動傳送。其他內容請用「傳送剪貼簿」。';
   }
 

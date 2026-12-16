@@ -364,11 +364,14 @@ class MessagesLocalizationsUk extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'цьому Mac',
-      'windows': 'цьому ПК',
-      'other': 'цьому компʼютері',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'цьому Mac',
+        'windows': 'цьому ПК',
+        'other': 'цьому компʼютері',
+      },
+    );
     return 'Ferret зберігає нещодавні повідомлення на $_temp0, щоб їх було видно, поки телефон не в мережі.';
   }
 
@@ -377,11 +380,14 @@ class MessagesLocalizationsUk extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'цьому Mac',
-      'windows': 'цьому ПК',
-      'other': 'цьому компʼютері',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'цьому Mac',
+        'windows': 'цьому ПК',
+        'other': 'цьому компʼютері',
+      },
+    );
     return 'Це видалить повідомлення, збережені на $_temp0. На телефоні вони всі залишаться.';
   }
 

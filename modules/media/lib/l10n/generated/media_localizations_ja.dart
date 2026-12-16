@@ -129,66 +129,81 @@ class MediaLocalizationsJa extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'この Mac',
-      'android': 'このスマートフォン',
-      'ios': 'この iPhone',
-      'windows': 'この PC',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'この Mac',
+        'android': 'このスマートフォン',
+        'ios': 'この iPhone',
+        'windows': 'この PC',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$nameから$_temp0で再生中の内容を確認できます。';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'この Mac',
-      'android': 'このスマートフォン',
-      'ios': 'この iPhone',
-      'windows': 'この PC',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'この Mac',
+        'android': 'このスマートフォン',
+        'ios': 'この iPhone',
+        'windows': 'この PC',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '再生中の内容を共有しています。$nameから$_temp0で再生中の内容を確認できます。';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'この Mac',
-      'android': 'このスマートフォン',
-      'ios': 'この iPhone',
-      'windows': 'この PC',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'この Mac',
+        'android': 'このスマートフォン',
+        'ios': 'この iPhone',
+        'windows': 'この PC',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return 'Ferret が$_temp0で再生中の内容を確認できません';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'この Mac',
-      'android': 'このスマートフォン',
-      'ios': 'この iPhone',
-      'windows': 'この PC',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'この Mac',
+        'android': 'このスマートフォン',
+        'ios': 'この iPhone',
+        'windows': 'この PC',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0ではオフです';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'この Mac',
-      'android': 'このスマートフォン',
-      'ios': 'この iPhone',
-      'windows': 'この PC',
-      'tablet': 'このタブレット',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'この Mac',
+        'android': 'このスマートフォン',
+        'ios': 'この iPhone',
+        'windows': 'この PC',
+        'tablet': 'このタブレット',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0からは共有されていません';
   }
 
@@ -200,10 +215,13 @@ class MediaLocalizationsJa extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0で再生中の内容を確認するには、Ferret に通知へのアクセスが必要です。ここで読み取るのはメディアコントロールだけです。';
   }
 
@@ -229,10 +247,13 @@ class MediaLocalizationsJa extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return '$_temp0では、ほかのアプリで再生中の内容をアプリから確認できません。ほかのデバイスのメディアは引き続き確認と操作ができます。';
   }
 

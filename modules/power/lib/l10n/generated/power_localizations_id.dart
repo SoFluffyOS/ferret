@@ -45,10 +45,13 @@ class PowerLocalizationsId extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Yang diizinkan $_temp0 untuk Ferret';
   }
 
@@ -90,10 +93,13 @@ class PowerLocalizationsId extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Lihat notifikasi $_temp0 di perangkat Anda yang lain';
   }
 
@@ -202,10 +208,13 @@ class PowerLocalizationsId extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Android tidak menerima perubahan itu. Coba lagi, atau aktifkan di Setelan $_temp0.';
   }
 
@@ -215,10 +224,13 @@ class PowerLocalizationsId extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Tidak bisa membuka Setelan $_temp0. Buka Setelan, lalu Aplikasi, lalu Ferret.';
   }
 
@@ -240,28 +252,37 @@ class PowerLocalizationsId extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Tablet ini',
-      'other': 'Ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Tablet ini',
+        'other': 'Ponsel ini',
+      },
+    );
     return '$_temp0 tidak di-root, dan tidak perlu: Shizuku menambahkan fitur yang sama.';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Root ditemukan di $_temp0.';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Root ditemukan di $_temp0 ($manager).';
   }
 

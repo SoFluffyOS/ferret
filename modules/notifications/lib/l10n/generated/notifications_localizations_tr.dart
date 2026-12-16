@@ -14,19 +14,25 @@ class NotificationsLocalizationsTr extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 bildirimlerini bilgisayarında gösterir. Her uygulama gelir; istemediklerini sessize alabilirsin.';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tabletin',
-      'other': 'Bu telefonun',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tabletin',
+        'other': 'Bu telefonun',
+      },
+    );
     return '$_temp0 bildirimlerini bilgisayarında gör.';
   }
 
@@ -183,10 +189,13 @@ class NotificationsLocalizationsTr extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tablet',
-      'other': 'bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tablet',
+        'other': 'bu telefon',
+      },
+    );
     return '$_temp0';
   }
 
@@ -280,10 +289,13 @@ class NotificationsLocalizationsTr extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablette',
-      'other': 'Bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablette',
+        'other': 'Bu telefonda',
+      },
+    );
     return '$_temp0 bildirim erişimi kapalı, bu yüzden bilgisayarına bildirim gelmiyor.';
   }
 
@@ -361,19 +373,25 @@ class NotificationsLocalizationsTr extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablette',
-      'other': 'Bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablette',
+        'other': 'Bu telefonda',
+      },
+    );
     return '$_temp0 kapalı';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablette',
-      'other': 'Bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablette',
+        'other': 'Bu telefonda',
+      },
+    );
     return '$_temp0: Ayarlar → Bilgisayarına → Bildirimler.';
   }
 
@@ -403,10 +421,13 @@ class NotificationsLocalizationsTr extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'bu tablette',
-      'other': 'bu telefonda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'bu tablette',
+        'other': 'bu telefonda',
+      },
+    );
     return 'Giriş, banka ve teslimat kodları $_temp0 kalır. Bilgisayarlar uygulamayı ve “Kod gizlendi”yi gösterir.';
   }
 

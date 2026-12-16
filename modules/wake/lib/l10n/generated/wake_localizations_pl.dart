@@ -134,21 +134,27 @@ class WakeLocalizationsPl extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'tego Maca',
-      'windows': 'tego komputera',
-      'other': 'tego komputera',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'tego Maca',
+        'windows': 'tego komputera',
+        'other': 'tego komputera',
+      },
+    );
     return 'Pozwól moim urządzeniom budzić $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'tego Maca',
-      'windows': 'tego komputera',
-      'other': 'tego komputera',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'tego Maca',
+        'windows': 'tego komputera',
+        'other': 'tego komputera',
+      },
+    );
     return 'Podaje Twoim sparowanym urządzeniom, i tylko im, adres karty sieciowej (MAC) $_temp0, aby mogły go obudzić.';
   }
 
@@ -157,11 +163,14 @@ class WakeLocalizationsPl extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'ten Mac',
-      'windows': 'ten komputer',
-      'other': 'ten komputer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ten Mac',
+        'windows': 'ten komputer',
+        'other': 'ten komputer',
+      },
+    );
     return 'Gdy jeden z Twoich telefonów o to poprosi, $_temp0 wysyła sygnał budzenia do innego Twojego komputera w tej sieci.';
   }
 

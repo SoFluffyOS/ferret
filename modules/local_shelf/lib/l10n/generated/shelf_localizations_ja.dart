@@ -169,11 +169,15 @@ class ShelfLocalizationsJa extends ShelfLocalizations {
 
   @override
   String keepCopiesBody(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'ここやほかのデバイスでコピーした内容も、Ferret を終了するまで一時置き場に残します。パスワードは残しません。',
-      'day': 'ここやほかのデバイスでコピーした内容も、1日のあいだ一時置き場に残します。パスワードは残しません。',
-      'other': 'ここやほかのデバイスでコピーした内容も、7日間一時置き場に残します。パスワードは残しません。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit':
+            'ここやほかのデバイスでコピーした内容も、Ferret を終了するまで一時置き場に残します。パスワードは残しません。',
+        'day': 'ここやほかのデバイスでコピーした内容も、1日のあいだ一時置き場に残します。パスワードは残しません。',
+        'other': 'ここやほかのデバイスでコピーした内容も、7日間一時置き場に残します。パスワードは残しません。',
+      },
+    );
     return '$_temp0';
   }
 
@@ -189,21 +193,27 @@ class ShelfLocalizationsJa extends ShelfLocalizations {
 
   @override
   String copiesForShort(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': '終了まで',
-      'day': '1日',
-      'other': '7日間',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': '終了まで',
+        'day': '1日',
+        'other': '7日間',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String copiesForChoice(String keep) {
-    String _temp0 = intl.Intl.selectLogic(keep, {
-      'untilQuit': 'Ferret を終了するまで',
-      'day': '1日',
-      'other': '7日間',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      keep,
+      {
+        'untilQuit': 'Ferret を終了するまで',
+        'day': '1日',
+        'other': '7日間',
+      },
+    );
     return '$_temp0';
   }
 
@@ -242,19 +252,25 @@ class ShelfLocalizationsJa extends ShelfLocalizations {
 
   @override
   String boxShowsShort(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '端に近づいたとき',
-      'other': 'すぐに',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '端に近づいたとき',
+        'other': 'すぐに',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String boxShowsChoice(String when) {
-    String _temp0 = intl.Intl.selectLogic(when, {
-      'atEdge': '端までドラッグしたとき',
-      'other': 'ドラッグを始めてすぐ',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      when,
+      {
+        'atEdge': '端までドラッグしたとき',
+        'other': 'ドラッグを始めてすぐ',
+      },
+    );
     return '$_temp0';
   }
 
@@ -272,11 +288,14 @@ class ShelfLocalizationsJa extends ShelfLocalizations {
 
   @override
   String sensitivityChoice(String level) {
-    String _temp0 = intl.Intl.selectLogic(level, {
-      'low': '低',
-      'normal': '標準',
-      'other': '高',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      level,
+      {
+        'low': '低',
+        'normal': '標準',
+        'other': '高',
+      },
+    );
     return '$_temp0';
   }
 
@@ -311,31 +330,40 @@ class ShelfLocalizationsJa extends ShelfLocalizations {
 
   @override
   String iconDropShort(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '前回のデバイス',
-      'shelf': '一時置き場',
-      'other': '確認する',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '前回のデバイス',
+        'shelf': '一時置き場',
+        'other': '確認する',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropChoice(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': '前回のデバイスに送信',
-      'shelf': '一時置き場に入れる',
-      'other': '毎回確認する',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': '前回のデバイスに送信',
+        'shelf': '一時置き場に入れる',
+        'other': '毎回確認する',
+      },
+    );
     return '$_temp0';
   }
 
   @override
   String iconDropBody(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'sendToLast': 'ファイルは、接続中のデバイスが1台ならそのデバイスに、複数あれば前回使ったデバイスに送信されます。取り消しは3秒以内です。テキストとリンクは一時置き場に入ります。',
-      'shelf': 'ドロップしたものはすべて、この Mac の一時置き場に保管されます。',
-      'other': 'ドラッグがアイコンに届くとすぐに Ferret が開くので、デバイスか一時置き場を選べます。',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      mode,
+      {
+        'sendToLast': 'ファイルは、接続中のデバイスが1台ならそのデバイスに、複数あれば前回使ったデバイスに送信されます。取り消しは3秒以内です。テキストとリンクは一時置き場に入ります。',
+        'shelf': 'ドロップしたものはすべて、この Mac の一時置き場に保管されます。',
+        'other': 'ドラッグがアイコンに届くとすぐに Ferret が開くので、デバイスか一時置き場を選べます。',
+      },
+    );
     return '$_temp0';
   }
 }

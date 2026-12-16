@@ -152,10 +152,13 @@ class FindLocalizationsJa extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return 'オンにしないと、$_temp0はサイレント時には鳴りますが、サイレント モード中は鳴りません。「設定で許可」をタップし、一覧から Ferret を見つけてオンにしてください。';
   }
 
@@ -179,10 +182,13 @@ class FindLocalizationsJa extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'この iPad',
-      'other': 'この iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'この iPad',
+        'other': 'この iPhone',
+      },
+    );
     return '$_temp0がサイレント時も鳴るのは、Ferret を開いているあいだだけです。iOSでは、アプリが画面から離れるとすぐに停止されます。';
   }
 

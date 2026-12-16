@@ -154,10 +154,13 @@ class ClipboardLocalizationsKo extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '이 태블릿에서는',
-      'other': '이 휴대폰에서는',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '이 태블릿에서는',
+        'other': '이 휴대폰에서는',
+      },
+    );
     return '$_temp0 Ferret 안에서 복사한 내용만 자동으로 보낼 수 있어요. 나머지는 클립보드 보내기를 사용하세요.';
   }
 

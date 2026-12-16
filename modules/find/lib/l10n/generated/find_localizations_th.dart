@@ -154,10 +154,13 @@ class FindLocalizationsTh extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'โทรศัพท์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'โทรศัพท์เครื่องนี้',
+      },
+    );
     return 'หากไม่เปิด$_temp0จะส่งเสียงเมื่อปิดเสียง แต่จะเงียบในโหมดห้ามรบกวน แตะอนุญาตในการตั้งค่า หา Ferret ในรายการ แล้วเปิด';
   }
 
@@ -181,10 +184,13 @@ class FindLocalizationsTh extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad เครื่องนี้',
-      'other': 'iPhone เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad เครื่องนี้',
+        'other': 'iPhone เครื่องนี้',
+      },
+    );
     return '$_temp0ส่งเสียงได้ แม้ปิดเสียง เฉพาะขณะที่ Ferret เปิดอยู่ เพราะ iOS หยุดแอปไม่นานหลังจากที่ออกจากหน้าจอ';
   }
 

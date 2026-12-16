@@ -798,6 +798,12 @@ h2 {
   font-size: inherit;
 }
 
+.platform-help {
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
 .platform-soon {
   color: var(--ink-2);
   font-weight: 700;

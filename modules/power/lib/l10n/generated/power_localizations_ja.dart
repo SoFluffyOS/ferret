@@ -45,10 +45,13 @@ class PowerLocalizationsJa extends PowerLocalizations {
 
   @override
   String ladderTitle(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0で Ferret にできること';
   }
 
@@ -90,10 +93,13 @@ class PowerLocalizationsJa extends PowerLocalizations {
 
   @override
   String perkNotifications(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0の通知をほかのデバイスで確認';
   }
 
@@ -197,10 +203,13 @@ class PowerLocalizationsJa extends PowerLocalizations {
 
   @override
   String noticeGrantFailed(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return 'Android が変更を受け付けませんでした。もう一度お試しいただくか、$_temp0の「設定」でオンにしてください。';
   }
 
@@ -210,10 +219,13 @@ class PowerLocalizationsJa extends PowerLocalizations {
 
   @override
   String noticeSettingsNotOpened(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0の「設定」を開けませんでした。「設定」→「アプリ」→「Ferret」を開いてください。';
   }
 
@@ -234,28 +246,37 @@ class PowerLocalizationsJa extends PowerLocalizations {
 
   @override
   String rootNotFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0は root されていませんが、その必要はありません。Shizuku でも同じ機能を追加できます。';
   }
 
   @override
   String rootFound(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0で root が見つかりました。';
   }
 
   @override
   String rootFoundWith(String manager, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'このタブレット',
-      'other': 'このスマートフォン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'このタブレット',
+        'other': 'このスマートフォン',
+      },
+    );
     return '$_temp0で root が見つかりました（$manager）。';
   }
 

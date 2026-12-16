@@ -298,7 +298,11 @@ void main() {
     late Widget app;
     late _TextsUi texts;
 
-    Future<void> start(WidgetTester tester, Size size) async {
+    Future<void> start(
+      WidgetTester tester,
+      Size size, {
+      bool paired = true,
+    }) async {
       tester.view
         ..devicePixelRatio = 1
         ..physicalSize = size;
@@ -310,7 +314,10 @@ void main() {
         final engine = await _engine(
           features: [for (final feature in features) feature.feature],
         );
-        await engine.trustStore.save(_device('a', 'Pixel 9'));
+        if (paired) {
+          await engine.trustStore.save(_device('a', 'Pixel 9'));
+        }
+
         await engine.settings.set(TipsFrame.copyDoneKey, true);
         await engine.settings.set(TipsFrame.dragDoneKey, true);
         return engine;
@@ -516,6 +523,29 @@ void main() {
         find.descendant(of: tile, matching: find.text('Desktop')),
       );
       expect(texts.desktops, ['Old tablet']);
+    });
+
+    testWidgets('before anything is paired, the welcome lists it under '
+        'Nearby, and Show screen opens it', (tester) async {
+      await start(tester, const Size(1000, 900), paired: false);
+
+      expect(find.byType(WelcomeEmpty), findsOneWidget);
+      expect(find.text('Nearby'), findsNothing);
+
+      texts.near.add('Old tablet');
+      texts.changes.notifyListeners();
+      await tester.pump();
+
+      expect(find.byType(WelcomeEmpty), findsOneWidget);
+      expect(find.text('Nearby'), findsOneWidget);
+      final tile = find.widgetWithText(NearbyFeatureTile, 'Old tablet');
+      expect(
+        find.descendant(of: tile, matching: find.text('Cable')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Show screen'));
+      expect(texts.shown, ['Old tablet']);
     });
 
     testWidgets('narrowing a window keeps the page opened on top', (

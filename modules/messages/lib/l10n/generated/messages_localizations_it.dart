@@ -362,11 +362,14 @@ class MessagesLocalizationsIt extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Ferret tiene gli SMS recenti su $_temp0 così si vedono anche quando il telefono è offline.';
   }
 
@@ -375,11 +378,14 @@ class MessagesLocalizationsIt extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Questo elimina gli SMS salvati su $_temp0. Il tuo telefono li conserva tutti.';
   }
 

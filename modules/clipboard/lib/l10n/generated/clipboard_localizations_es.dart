@@ -160,10 +160,13 @@ class ClipboardLocalizationsEs extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Esta tableta',
-      'other': 'Este teléfono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Esta tableta',
+        'other': 'Este teléfono',
+      },
+    );
     return '$_temp0 solo lo permite con lo que copies dentro de Ferret. Usa Enviar portapapeles para lo demás.';
   }
 

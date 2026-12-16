@@ -32,11 +32,14 @@ class ScriptingLocalizationsZh extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '$_temp0上的脚本可以用 ferret-cli watch 关注 Ferret 的动作，并用钩子做出反应：在下面的文件夹里放一个以事件命名的可执行文件，例如 device.connected。';
   }
 
@@ -149,11 +152,14 @@ class ScriptingLocalizationsZhHant extends ScriptingLocalizationsZh {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '$_temp0上的腳本可以用 ferret-cli watch 追蹤 Ferret 的動作，並用 hook 做出反應：在下方資料夾中，放一個以事件命名（例如 device.connected）的可執行檔。';
   }
 

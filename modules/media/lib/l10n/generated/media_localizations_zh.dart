@@ -127,66 +127,81 @@ class MediaLocalizationsZh extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '这台 Mac',
-      'android': '这部手机',
-      'ios': '这部 iPhone',
-      'windows': '这台电脑',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '这台 Mac',
+        'android': '这部手机',
+        'ios': '这部 iPhone',
+        'windows': '这台电脑',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '$name 能看到$_temp0上正在播放的内容。';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '这台 Mac',
-      'android': '这部手机',
-      'ios': '这部 iPhone',
-      'windows': '这台电脑',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '这台 Mac',
+        'android': '这部手机',
+        'ios': '这部 iPhone',
+        'windows': '这台电脑',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '共享正在播放的内容。$name 能看到$_temp0上正在播放的内容。';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '这台 Mac',
-      'android': '这部手机',
-      'ios': '这部 iPhone',
-      'windows': '这台电脑',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '这台 Mac',
+        'android': '这部手机',
+        'ios': '这部 iPhone',
+        'windows': '这台电脑',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return 'Ferret 看不到$_temp0上正在播放的内容';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '这台 Mac',
-      'android': '这部手机',
-      'ios': '这部 iPhone',
-      'windows': '这台电脑',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '这台 Mac',
+        'android': '这部手机',
+        'ios': '这部 iPhone',
+        'windows': '这台电脑',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '$_temp0上已关闭';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '这台 Mac',
-      'android': '这部手机',
-      'ios': '这部 iPhone',
-      'windows': '这台电脑',
-      'tablet': '这台平板',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '这台 Mac',
+        'android': '这部手机',
+        'ios': '这部 iPhone',
+        'windows': '这台电脑',
+        'tablet': '这台平板',
+        'other': '这台电脑',
+      },
+    );
     return '没有从$_temp0共享';
   }
 
@@ -198,10 +213,13 @@ class MediaLocalizationsZh extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return 'Ferret 需要“通知使用权”，才能看到$_temp0上正在播放的内容。它在这里只读取媒体控制。';
   }
 
@@ -227,10 +245,13 @@ class MediaLocalizationsZh extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return '$_temp0 不允许应用看到其他应用正在播放的内容。你仍然可以查看和控制你其他设备上的媒体。';
   }
 
@@ -374,66 +395,81 @@ class MediaLocalizationsZhHant extends MediaLocalizationsZh {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '這台 Mac',
-      'android': '這支手機',
-      'ios': '這支 iPhone',
-      'windows': '這台電腦',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '這台 Mac',
+        'android': '這支手機',
+        'ios': '這支 iPhone',
+        'windows': '這台電腦',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '「$name」可以看到$_temp0播放的內容。';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '這台 Mac',
-      'android': '這支手機',
-      'ios': '這支 iPhone',
-      'windows': '這台電腦',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '這台 Mac',
+        'android': '這支手機',
+        'ios': '這支 iPhone',
+        'windows': '這台電腦',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '分享正在播放的內容。「$name」可以看到$_temp0播放的內容。';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '這台 Mac',
-      'android': '這支手機',
-      'ios': '這支 iPhone',
-      'windows': '這台電腦',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '這台 Mac',
+        'android': '這支手機',
+        'ios': '這支 iPhone',
+        'windows': '這台電腦',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return 'Ferret 看不到$_temp0播放的內容';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '這台 Mac',
-      'android': '這支手機',
-      'ios': '這支 iPhone',
-      'windows': '這台電腦',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '這台 Mac',
+        'android': '這支手機',
+        'ios': '這支 iPhone',
+        'windows': '這台電腦',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '$_temp0上已關閉';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': '這台 Mac',
-      'android': '這支手機',
-      'ios': '這支 iPhone',
-      'windows': '這台電腦',
-      'tablet': '這台平板',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': '這台 Mac',
+        'android': '這支手機',
+        'ios': '這支 iPhone',
+        'windows': '這台電腦',
+        'tablet': '這台平板',
+        'other': '這台電腦',
+      },
+    );
     return '沒有從$_temp0分享';
   }
 
@@ -445,10 +481,13 @@ class MediaLocalizationsZhHant extends MediaLocalizationsZh {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return 'Ferret 需要「通知存取權」，才能看到$_temp0播放的內容。它只會讀取這裡的媒體控制項。';
   }
 
@@ -474,10 +513,13 @@ class MediaLocalizationsZhHant extends MediaLocalizationsZh {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad',
-      'other': 'iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad',
+        'other': 'iPhone',
+      },
+    );
     return '$_temp0不允許 App 看到其他 App 播放的內容。你仍然可以在其他裝置上查看和控制媒體。';
   }
 

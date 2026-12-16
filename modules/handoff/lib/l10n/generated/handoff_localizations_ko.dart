@@ -235,11 +235,14 @@ class HandoffLocalizationsKo extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac에서만',
-      'windows': '이 PC에서만',
-      'other': '이 컴퓨터에서만',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac에서만',
+        'windows': '이 PC에서만',
+        'other': '이 컴퓨터에서만',
+      },
+    );
     return 'Chrome, Edge, Brave, Firefox의 Ferret 확장 프로그램으로 탭을 보내고 내 기기에서 보낸 페이지를 열 수 있어요. $_temp0 연결을 받아요.';
   }
 

@@ -155,10 +155,13 @@ class FindLocalizationsNl extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'deze tablet',
-      'other': 'deze telefoon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'deze tablet',
+        'other': 'deze telefoon',
+      },
+    );
     return 'Zonder die toegang rinkelt $_temp0 wel bij stil, maar blijft het stil bij Niet storen. Tik op Toestaan in Instellingen, zoek Ferret in de lijst en zet het aan.';
   }
 
@@ -183,10 +186,13 @@ class FindLocalizationsNl extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Deze iPad',
-      'other': 'Deze iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Deze iPad',
+        'other': 'Deze iPhone',
+      },
+    );
     return '$_temp0 rinkelt, ook bij stil, alleen terwijl Ferret open is. iOS stopt apps kort nadat ze van het scherm zijn.';
   }
 
