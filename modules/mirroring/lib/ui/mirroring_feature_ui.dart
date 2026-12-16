@@ -226,7 +226,10 @@ class MirroringFeatureUi extends FeatureUi {
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
-    viewerViewModel.drops.sendWithDrop = context.sendFiles;
+    viewerViewModel.drops
+      ..sendWithDrop = context.sendFiles
+      // On the stage's own window when it has one, not the app's.
+      ..pickInWindow = () async => context.windows?.pickFiles();
     _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),

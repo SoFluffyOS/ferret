@@ -602,6 +602,26 @@ void main() {
       expect(files.log, isEmpty);
     });
 
+    test('Send file asks on the stage\'s own window when it has one', () async {
+      var appPicker = 0;
+      picker = () async {
+        appPicker++;
+        return ['/a/photo.jpg'];
+      };
+      drops.pickInWindow = () async => ['/a/report.pdf'];
+
+      await drops.pickAndSend();
+      await pumpEventQueue();
+      expect(files.log, ['copy report.pdf']);
+      expect(appPicker, 0);
+
+      drops.pickInWindow = () async => null;
+      await drops.pickAndSend();
+      await pumpEventQueue();
+      expect(files.log, ['copy report.pdf', 'copy photo.jpg']);
+      expect(appPicker, 1);
+    });
+
     test('a picker that fails sends nothing and says nothing', () async {
       picker = () => Future.error(StateError('no dialog'));
 

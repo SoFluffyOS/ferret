@@ -359,6 +359,12 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
   @override
   Future<void> bringToFront() async => broughtToFront++;
 
+  /// What a panel on the window gives back; null where there is none.
+  List<String>? picked;
+
+  @override
+  Future<List<String>?> pickFiles() async => picked;
+
   @override
   Future<void> startDrag() async => drags++;
 

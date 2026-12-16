@@ -57,6 +57,11 @@ abstract interface class FeatureWindows implements Listenable {
 
   Future<void> bringToFront();
 
+  /// Asks for files in a panel on the open window, modal for it. Empty
+  /// when cancelled; null where it can't, such as with no window open, so
+  /// the app's own picker asks instead.
+  Future<List<String>?> pickFiles();
+
   /// Moves the window with the pointer, from a press on its bar: the
   /// feature draws the bar, so it says where the window may be held.
   Future<void> startDrag();

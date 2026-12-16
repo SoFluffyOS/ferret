@@ -1089,6 +1089,9 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
   Future<void> bringToFront() async {}
 
   @override
+  Future<List<String>?> pickFiles() async => null;
+
+  @override
   Future<void> startDrag() async {}
 
   @override

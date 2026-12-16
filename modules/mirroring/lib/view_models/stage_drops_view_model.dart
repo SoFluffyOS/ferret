@@ -65,6 +65,10 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   /// it runs; without it, only adb takes drops.
   SendWithDrop? sendWithDrop;
 
+  /// Asks for files in a panel on the stage's own window, modal for it.
+  /// Null back, or none set, and the app's picker asks instead.
+  Future<List<String>?> Function()? pickInWindow;
+
   final Queue<(DropJob, _Row)> _queue = Queue();
   (DropJob, _Row)? _current;
   _Row? _row;
@@ -158,7 +162,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
     final List<String> paths;
     try {
-      paths = await _pickFiles();
+      paths = await pickInWindow?.call() ?? await _pickFiles();
     } on Object catch (error) {
       printWarning('Picking files to send failed', error.runtimeType);
       return;
