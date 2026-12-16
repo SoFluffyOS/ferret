@@ -100,21 +100,22 @@ class FeedPlayer {
     try {
       await _decoder.configure(config);
     } on DecoderMissing catch (missing) {
+      // A newer config was handed over meanwhile: its answer counts.
+      if (_closed || configuration != _configuration) {
+        return .superseded;
+      }
+
       printWarning(
         'This computer has no decoder for the mirrored screen: $missing',
       );
       _missing = missing;
-      if (_closed) {
-        return .superseded;
-      }
-
       return .missingDecoder;
     } on Object catch (error) {
-      printWarning('This computer cannot decode the mirrored screen', error);
-      if (_closed) {
+      if (_closed || configuration != _configuration) {
         return .superseded;
       }
 
+      printWarning('This computer cannot decode the mirrored screen', error);
       return .failed;
     }
 
