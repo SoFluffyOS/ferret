@@ -8,109 +8,109 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret bewegt den Zeiger und tippt für ein Telefon, das du erlaubt hast, nur solange „… steuert diesen Mac“ auf dem Bildschirm angezeigt wird."
+            "value": "Ferret bewegt den Zeiger und tippt nur für ein Telefon, das du erlaubt hast, und nur solange es diesen Mac steuert. Das Ferret-Symbol in der Menüleiste zeigt dabei einen Punkt, und „Stopp“ in Ferret beendet es."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret moves the pointer and types for a phone you allowed, only while “… is controlling this Mac” shows on screen."
+            "value": "Ferret moves the pointer and types only for a phone you allowed, and only while it controls this Mac. Ferret's menu bar icon shows a dot while it does, and Stop in Ferret ends it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret mueve el puntero y escribe para un teléfono que has permitido, solo mientras en pantalla aparece “… está controlando este Mac”."
+            "value": "Ferret mueve el puntero y escribe solo para un teléfono que has permitido, y solo mientras controla este Mac. El icono de Ferret en la barra de menús muestra un punto mientras tanto, y «Detener» en Ferret lo termina."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret déplace le pointeur et saisit du texte pour un téléphone que vous avez autorisé, uniquement tant que « … contrôle ce Mac » s’affiche à l’écran."
+            "value": "Ferret déplace le pointeur et saisit du texte uniquement pour un téléphone que vous avez autorisé, et uniquement tant qu’il contrôle ce Mac. L’icône de Ferret dans la barre des menus affiche alors un point, et « Arrêter » dans Ferret y met fin."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret menggerakkan penunjuk dan mengetik untuk ponsel yang sudah Anda izinkan, hanya saat tulisan “… sedang mengontrol Mac ini” tampil di layar."
+            "value": "Ferret menggerakkan penunjuk dan mengetik hanya untuk ponsel yang sudah Anda izinkan, dan hanya selama ponsel itu mengontrol Mac ini. Ikon Ferret di bar menu menampilkan titik selama itu, dan “Hentikan” di Ferret mengakhirinya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret sposta il puntatore e scrive per un telefono che hai consentito, solo mentre sullo schermo compare «… sta controllando questo Mac»."
+            "value": "Ferret sposta il puntatore e scrive solo per un telefono che hai consentito, e solo mentre controlla questo Mac. L’icona di Ferret nella barra dei menu mostra un punto nel frattempo, e «Interrompi» in Ferret lo termina."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret は、許可したスマートフォンのために、画面に「…がこの Mac を操作中」と表示されているあいだだけ、ポインタを動かしたり文字を入力したりします。"
+            "value": "Ferret は、許可したスマートフォンのためだけに、そのスマートフォンがこの Mac を操作しているあいだだけ、ポインタを動かしたり文字を入力したりします。そのあいだメニューバーの Ferret アイコンに点が表示され、Ferret の「停止」でいつでも終了できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret은 허용한 휴대폰을 위해 포인터를 움직이고 키를 입력해요. 화면에 “… 기기가 이 Mac을 제어하는 중” 문구가 표시되는 동안에만 작동해요."
+            "value": "Ferret은 허용한 휴대폰을 위해서만, 그 휴대폰이 이 Mac을 제어하는 동안에만 포인터를 움직이고 키를 입력해요. 그동안 메뉴 막대의 Ferret 아이콘에 점이 표시되고, Ferret에서 “중지”를 누르면 끝나요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret beweegt de aanwijzer en typt voor een telefoon die je hebt toegestaan, alleen zolang “… bedient deze Mac” op het scherm staat."
+            "value": "Ferret beweegt de aanwijzer en typt alleen voor een telefoon die je hebt toegestaan, en alleen zolang die deze Mac bedient. Het Ferret-symbool in de menubalk toont dan een stip, en “Stoppen” in Ferret beëindigt het."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret przesuwa wskaźnik i pisze na klawiaturze dla telefonu, któremu na to zezwolono, tylko gdy na ekranie widać „… steruje tym Makiem”."
+            "value": "Ferret przesuwa wskaźnik i pisze tylko dla telefonu, któremu na to zezwolono, i tylko gdy steruje on tym Makiem. Ikona Ferret na pasku menu pokazuje wtedy kropkę, a „Zatrzymaj” w Ferret to kończy."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Ferret move o ponteiro e digita para um celular que você permitiu, só enquanto “… está controlando este Mac” aparece na tela."
+            "value": "O Ferret move o ponteiro e digita só para um celular que você permitiu, e só enquanto ele controla este Mac. O ícone do Ferret na barra de menus mostra um ponto enquanto isso, e “Parar” no Ferret encerra."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret двигает указатель и вводит текст для разрешённого вами телефона, только пока на экране показано «… управляет этим Mac»."
+            "value": "Ferret двигает указатель и вводит текст только для разрешённого вами телефона и только пока он управляет этим Mac. В это время на значке Ferret в строке меню видна точка, а «Остановить» в Ferret завершает управление."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret ขยับตัวชี้และพิมพ์ให้โทรศัพท์ที่คุณอนุญาต เฉพาะขณะที่ข้อความ “… กำลังควบคุม Mac เครื่องนี้” แสดงบนหน้าจอ"
+            "value": "Ferret ขยับตัวชี้และพิมพ์ให้เฉพาะโทรศัพท์ที่คุณอนุญาต และเฉพาะขณะที่โทรศัพท์นั้นควบคุม Mac เครื่องนี้อยู่ ระหว่างนั้นไอคอน Ferret ในแถบเมนูจะแสดงจุด และกด “หยุด” ใน Ferret เพื่อสิ้นสุดได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret, izin verdiğin telefon için imleci hareket ettirir ve yazı yazar; yalnızca ekranda “… bu Mac’i denetliyor” satırı görünürken."
+            "value": "Ferret, imleci yalnızca izin verdiğin telefon için ve yalnızca o telefon bu Mac’i denetlerken hareket ettirir ve yazı yazar. Bu sırada menü çubuğundaki Ferret simgesinde bir nokta görünür ve Ferret’teki “Durdur” bunu bitirir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret переміщує вказівник і вводить текст для телефона, якому ви це дозволили, лише поки на екрані показано «… керує цим Mac»."
+            "value": "Ferret переміщує вказівник і вводить текст лише для телефона, якому ви це дозволили, і лише поки він керує цим Mac. У цей час на значку Ferret у рядку меню видно крапку, а «Припинити» у Ferret завершує керування."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret di chuyển con trỏ và gõ phím cho chiếc điện thoại bạn đã cho phép, chỉ khi dòng “… đang điều khiển Mac này” hiện trên màn hình."
+            "value": "Ferret chỉ di chuyển con trỏ và gõ phím cho chiếc điện thoại bạn đã cho phép, và chỉ khi điện thoại đó đang điều khiển Mac này. Trong lúc đó, biểu tượng Ferret trên thanh menu hiện một dấu chấm, và nút “Dừng” trong Ferret sẽ kết thúc."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferret 会为你允许的手机移动指针和输入文字，仅限屏幕上显示“……正在控制这台 Mac”时。"
+            "value": "Ferret 只会为你允许的手机移动指针和输入文字，且仅在该手机控制这台 Mac 期间。期间菜单栏中的 Ferret 图标会显示一个圆点，在 Ferret 中点“停止”即可结束。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有在畫面上顯示「…正在控制這台 Mac」時，Ferret 才會替你允許的手機移動指標和輸入文字。"
+            "value": "Ferret 只會替你允許的手機移動指標和輸入文字，且僅在該手機控制這台 Mac 期間。期間選單列中的 Ferret 圖像會顯示一個圓點，在 Ferret 中按「停止」即可結束。"
           }
         }
       }
