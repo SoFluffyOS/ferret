@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+#include <deque>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -12,21 +13,32 @@ namespace ferret_mirroring {
 
 // Runs work on the thread that made it, Flutter's platform thread, from
 // any other: platform channel replies and Flutter API calls must come
-// from there. A hidden message-only window carries each task.
+// from there. Tasks wait in a queue of this process's own; a hidden
+// message-only window only gets a wake-up, which carries nothing, so a
+// message from anyone else can at most make it look at its own queue.
 class MainThread {
  public:
   // What other threads keep to post with. It may outlive the MainThread
   // and be let go on any thread: posting then does nothing.
   class Poster {
    public:
-    // Queues [task]. Dropped when the MainThread is gone before it runs.
+    // Queues [task]. A task is never lost while the MainThread lives:
+    // when Windows refuses the wake-up, it stays queued and the next post
+    // asks again. Dropped only when the MainThread is gone.
     void Post(std::function<void()> task);
 
    private:
     friend class MainThread;
 
+    // Every task queued so far, for the platform thread to run.
+    std::deque<std::function<void()>> Take();
+
     std::mutex mutex_;
     HWND window_ = nullptr;
+    std::deque<std::function<void()>> tasks_;
+
+    // A wake-up is on its way, so another isn't needed.
+    bool woken_ = false;
   };
 
   // Made and destroyed on the platform thread.

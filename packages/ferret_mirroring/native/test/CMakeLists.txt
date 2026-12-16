@@ -18,6 +18,7 @@ if(WIN32)
   target_sources(decoder_test PRIVATE
     "${NATIVE}/windows/media_foundation_backend.cc"
     "${NATIVE}/windows/windows_backends.cc"
+    "${NATIVE}/../windows/main_thread.cpp"
   )
   target_compile_definitions(decoder_test PRIVATE NOMINMAX UNICODE _UNICODE
     _CRT_SECURE_NO_WARNINGS)

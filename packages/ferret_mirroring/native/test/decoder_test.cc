@@ -38,6 +38,10 @@
 #include "../picture_store.h"
 #include "../retrying_loader.h"
 
+#ifdef _WIN32
+#include "../../windows/main_thread.h"
+#endif
+
 using namespace ferret_mirroring;
 
 namespace {
@@ -1197,6 +1201,58 @@ void TestConfigurationsDontPileUp() {
   EXPECT(made == 2);
 }
 
+#ifdef _WIN32
+// Takes every message for this thread's windows until [done].
+void PumpUntil(const std::function<bool()>& done) {
+  for (int tries = 0; tries < 500 && !done(); tries++) {
+    MSG message;
+    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+      DispatchMessageW(&message);
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+}
+
+void TestMainThread() {
+  std::puts("main thread: tasks from other threads, wake-ups from anyone");
+  auto main_thread = std::make_unique<ferret_mirroring::MainThread>();
+  const DWORD here = GetCurrentThreadId();
+  std::atomic<int> ran{0};
+  std::atomic<int> elsewhere{0};
+  std::thread([poster = main_thread->poster(), &ran, &elsewhere, here] {
+    for (int task = 0; task < 50; task++) {
+      poster->Post([&ran, &elsewhere, here] {
+        ran++;
+        if (GetCurrentThreadId() != here) {
+          elsewhere++;
+        }
+      });
+    }
+  }).join();
+  PumpUntil([&] { return ran == 50; });
+  EXPECT(ran == 50);
+  EXPECT(elsewhere == 0);
+
+  // Another program can find the window and wake it, with anything in
+  // the message: it only makes it look at its own, empty queue.
+  HWND window = FindWindowExW(HWND_MESSAGE, nullptr,
+                              L"FerretMirroringMainThread", nullptr);
+  EXPECT(window != nullptr);
+  PostMessageW(window, WM_APP + 1, 0x4141, static_cast<LPARAM>(0x41414141));
+  SendMessageW(window, WM_APP + 1, 0x4242, static_cast<LPARAM>(0x42424242));
+  PumpUntil([] { return true; });
+  EXPECT(ran == 50);
+
+  // Gone: posting does nothing, and what was queued never runs.
+  auto poster = main_thread->poster();
+  poster->Post([&ran] { ran++; });
+  main_thread.reset();
+  poster->Post([&ran] { ran++; });
+  PumpUntil([] { return true; });
+  EXPECT(ran == 50);
+}
+#endif
+
 // The process's resident memory in kB, where the system says; 0 where it
 // doesn't.
 long ResidentKb() {
@@ -1494,6 +1550,9 @@ int main(int argc, char** argv) {
   TestMemoryCaps();
   TestConfigureAnswersOnClose();
   TestConfigurationsDontPileUp();
+#ifdef _WIN32
+  TestMainThread();
+#endif
   TestNewStreamRetriesBrokenBackends();
   TestQuietBackendIsLeftWithoutNewFrames();
   TestIdleIsNotAStall();
