@@ -31,13 +31,16 @@ class FeedPlayer {
     required this.maxDecoding,
     required void Function() onShown,
     required void Function() onKeyframeNeeded,
+    void Function()? onGaveUp,
   }) : _decoder = decoder,
        _clock = clock,
        _onShown = onShown,
-       _onKeyframeNeeded = onKeyframeNeeded {
+       _onKeyframeNeeded = onKeyframeNeeded,
+       _onGaveUp = onGaveUp {
     _subscriptions
       ..add(decoder.decoded.listen(_onDecoded))
-      ..add(decoder.errors.listen((_) => _loseKeyframe()));
+      ..add(decoder.errors.listen((_) => _loseKeyframe()))
+      ..add(decoder.gaveUp.listen((_) => _giveUp()));
   }
 
   /// Frames handed to the decoder and not shown yet at which new ones are
@@ -60,6 +63,7 @@ class FeedPlayer {
   final DateTime Function() _clock;
   final void Function() _onShown;
   final void Function() _onKeyframeNeeded;
+  final void Function()? _onGaveUp;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<int, DateTime> _decodingSince = {};
   final List<MirrorFrame> _held = [];
@@ -245,6 +249,17 @@ class FeedPlayer {
     }
 
     _onShown();
+  }
+
+  /// The decoder can't go on with this stream, not even from a keyframe:
+  /// asking the other side for one would freeze the picture for good.
+  void _giveUp() {
+    if (_closed) {
+      return;
+    }
+
+    printWarning('Every decoder here broke on the mirrored screen');
+    _onGaveUp?.call();
   }
 
   /// A frame was lost: nothing decodes until the other side sends a

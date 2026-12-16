@@ -129,6 +129,10 @@ class MirrorViewer {
   /// How the current attempt's stream is encoded, once it said.
   MirrorCodec? _streamCodec;
 
+  /// Every decoder here broke on the current attempt's stream, after its
+  /// first picture or before.
+  bool _decoderGaveUp = false;
+
   /// Phones whose screen sent H.264 over Ferret that didn't play here
   /// before its first picture, by [ViewSession.deviceId]: their screens
   /// are asked for JPEG pictures instead, for as long as Ferret runs.
@@ -505,6 +509,7 @@ class MirrorViewer {
     _afterCable = afterCable;
     _hasShown = false;
     _streamCodec = null;
+    _decoderGaveUp = false;
     final route = _routes.routeFor(target);
     _reopenable = true;
     if (route == null) {
@@ -1078,12 +1083,14 @@ class MirrorViewer {
   }
 
   void _openPlayer() {
-    final player = FeedPlayer(
+    late final FeedPlayer player;
+    player = FeedPlayer(
       decoder: _createDecoder(),
       clock: _clock,
       maxDecoding: maxDecoding,
       onShown: _onShown,
       onKeyframeNeeded: () => unawaited(_requestKeyframe(_feed)),
+      onGaveUp: () => unawaited(_onDecoderGaveUp(player)),
     );
     _player = player;
     player.picture.addListener(_onPicture);
@@ -1283,14 +1290,27 @@ class MirrorViewer {
     _emit();
   }
 
+  /// Every decoder here broke on what [player] shows: the picture would
+  /// stand still for good, so the attempt ends, or goes on as JPEG
+  /// pictures where it can.
+  Future<void> _onDecoderGaveUp(FeedPlayer player) async {
+    if (!identical(_player, player)) {
+      return;
+    }
+
+    _decoderGaveUp = true;
+    await _finish(.decoderFailed);
+  }
+
   /// H.264 from a phone over Ferret didn't play here before its first
-  /// picture, or never showed one: JPEG pictures always do. A camera or
-  /// another computer's display only comes as H.264.
+  /// picture, never showed one, or every decoder here broke on it: JPEG
+  /// pictures always play. A camera or another computer's display only
+  /// comes as H.264.
   bool _retriesAsJpeg(ViewSession session, ViewEnd end) {
     final failed = end == .decoderFailed || end == .noAnswer;
     return failed &&
         !_h264FailedFor.contains(session.deviceId) &&
-        !_hasShown &&
+        (!_hasShown || _decoderGaveUp) &&
         _streamCodec == .h264 &&
         session.target.routeId == _routes.ferret.id &&
         !session.isCamera &&

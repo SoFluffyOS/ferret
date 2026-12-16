@@ -104,4 +104,28 @@ void main() {
     expect(await second, ConfigureResult.ready);
     await player.close();
   });
+
+  test(
+    'a decoder that gave up is told on, and no keyframe is asked for',
+    () async {
+      final decoder = FakeDecoder(keepsUp: true);
+      var gaveUp = 0;
+      var keyframes = 0;
+      final player = FeedPlayer(
+        decoder: decoder,
+        clock: DateTime.now,
+        maxDecoding: 12,
+        onShown: () {},
+        onKeyframeNeeded: () => keyframes++,
+        onGaveUp: () => gaveUp++,
+      );
+      await player.configure(_config(1170));
+      player.add(MirrorFrame(data: Uint8List(1), ptsUs: 0, keyframe: true));
+
+      decoder.giveUp();
+      expect(gaveUp, 1);
+      expect(keyframes, 0);
+      await player.close();
+    },
+  );
 }

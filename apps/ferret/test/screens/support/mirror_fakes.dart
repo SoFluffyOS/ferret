@@ -154,6 +154,9 @@ class MissingDecoder implements MirrorDecoder {
   Stream<void> get errors => const .empty();
 
   @override
+  Stream<void> get gaveUp => const .empty();
+
+  @override
   bool get keepsUp => false;
 
   @override
@@ -184,6 +187,9 @@ class StillDecoder implements MirrorDecoder {
 
   @override
   Stream<void> get errors => const .empty();
+
+  @override
+  Stream<void> get gaveUp => const .empty();
 
   @override
   bool get keepsUp => false;

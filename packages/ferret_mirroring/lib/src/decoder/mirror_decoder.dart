@@ -93,6 +93,10 @@ abstract interface class MirrorDecoder {
   /// A frame couldn't be decoded: the next one must be a keyframe.
   Stream<void> get errors;
 
+  /// The decoder can't decode this stream any more, not even from a
+  /// keyframe, until it is set up again: every decoder it had broke.
+  Stream<void> get gaveUp;
+
   /// Sets up for [config]. Throws when the stream can't be decoded here:
   /// a `DecoderMissing` when this computer has no decoder for it at all.
   Future<void> configure(MirrorStreamConfig config);

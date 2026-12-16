@@ -315,6 +315,14 @@ class FakeDecoder implements MirrorDecoder {
   @override
   Stream<void> get errors => _errors.stream;
 
+  final StreamController<void> _gaveUp = .broadcast(sync: true);
+
+  @override
+  Stream<void> get gaveUp => _gaveUp.stream;
+
+  /// Every decoder broke on the stream, as Windows and Linux report it.
+  void giveUp() => _gaveUp.add(null);
+
   @override
   Future<void> configure(MirrorStreamConfig config) async {
     await configureGate?.future;

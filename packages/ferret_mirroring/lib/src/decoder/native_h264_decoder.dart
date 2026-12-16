@@ -36,6 +36,7 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
   final StreamController<DecodedFrame> _decoded = .broadcast();
   final StreamController<void> _errors = .broadcast();
+  final StreamController<void> _gaveUp = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   MirrorCodec _codec = .h264;
@@ -59,6 +60,9 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
 
   @override
   Stream<void> get errors => _errors.stream;
+
+  @override
+  Stream<void> get gaveUp => _gaveUp.stream;
 
   @override
   Future<void> configure(MirrorStreamConfig config) async {
@@ -148,6 +152,7 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
     _picture.dispose();
     await _decoded.close();
     await _errors.close();
+    await _gaveUp.close();
   }
 
   @override
@@ -175,7 +180,20 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
   }
 
   @override
-  void onDecodeError(int status) => _reportError();
+  void onDecodeError(int status) {
+    if (status == noDecoderLeftStatus) {
+      if (!_disposed) {
+        _gaveUp.add(null);
+      }
+      return;
+    }
+
+    _reportError();
+  }
+
+  /// What Windows and Linux report with [onDecodeError] once every decoder
+  /// broke on this stream (kErrorNoBackendLeft in native/decoder_session.h).
+  static const noDecoderLeftStatus = 3;
 
   @override
   void onBufferSize(

@@ -557,6 +557,45 @@ void main() {
     expect(cable.options.last.codecs, [MirrorCodec.h264, MirrorCodec.jpeg]);
   });
 
+  test('a stream every decoder here broke on after its first picture is '
+      'asked for again as JPEG, not left frozen', () async {
+    await stream();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    decoder.giveUp();
+    await settle();
+
+    expect(pixel.requests, hasLength(2));
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    expect(pixel.sentOf<KeyframeRequest>(), isEmpty);
+  });
+
+  test(
+    'a camera every decoder here broke on ends, rather than freeze',
+    () async {
+      await viewer.dispose();
+      await create();
+      pixel = FakeSession(
+        'pixel',
+        flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+        answer: (_) => StartPending(timeoutSeconds: 60),
+      );
+      host.sessions = [pixel];
+      await viewer.showCamera('pixel');
+      route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+      route.onConfig(pixel, config());
+      await settle();
+      route.onFrame(pixel, frame(0, keyframe: true));
+      await settle();
+
+      decoder.giveUp();
+      await settle();
+
+      expect(viewer.current?.end, ViewEnd.decoderFailed);
+      expect(pixel.requests, hasLength(1));
+    },
+  );
+
   test(
     'screens asking at once share one lookup of what decodes here',
     () async {

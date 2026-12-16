@@ -143,6 +143,26 @@ void main() {
       await decoder.dispose();
     });
 
+    test('every decoder breaking is giving up, not a lost frame', () async {
+      final decoder = LinuxH264Decoder(
+        api: DesktopDecoderApi(),
+        missing: DecoderMissing.new,
+      );
+      var errors = 0;
+      var gaveUp = 0;
+      decoder.errors.listen((_) => errors++);
+      decoder.gaveUp.listen((_) => gaveUp++);
+
+      decoder
+        ..onDecodeError(1)
+        ..onDecodeError(NativeH264Decoder.noDecoderLeftStatus);
+      await pumpEventQueue();
+
+      expect(errors, 1);
+      expect(gaveUp, 1);
+      await decoder.dispose();
+    });
+
     test('on Windows points at the Media Feature Pack', () {
       const missing = DecoderMissing();
 
