@@ -94,10 +94,15 @@ void main() {
 }
 
 /// The duplicate the other end closed while this end still wrote to it.
-/// Windows says so with the socket's own error, aborted (10053) or reset
-/// (10054), where macOS and Linux see the channel close.
+/// Whether the close or the write comes first is a race: this end sees
+/// the channel close, or the socket's own error. That is a broken pipe
+/// (32) or a reset (54 on macOS, 104 on Linux), and on Windows aborted
+/// (10053) or reset (10054).
 bool _closedByTheOtherEnd(String message) =>
     message.contains('SessionClosedException') ||
+    message.contains('errno = 32)') ||
+    message.contains('errno = 54)') ||
+    message.contains('errno = 104)') ||
     message.contains('errno = 10053') ||
     message.contains('errno = 10054');
 
