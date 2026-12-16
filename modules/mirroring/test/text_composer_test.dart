@@ -145,6 +145,7 @@ void main() {
         .widget<EditableText>(find.byType(EditableText))
         .controller;
     expect(controller.text, isEmpty, reason: 'the field starts over');
+    expect(actions, isEmpty, reason: 'nothing was counted as sent');
   });
 
   testWidgets('a click while a word is composing sends the word where it '
