@@ -72,5 +72,15 @@ Windows and Linux speak the same `MirrorDecoderHostApi` as macOS and Android, so
 
 - Zero-copy and hardware decoding on Windows: Media Foundation with a D3D11 device manager (DXVA) into `sofluffy_texture`'s shared D3D11 textures. For now Windows decodes in software, and every picture is copied once to the GPU.
 - VA-API dmabufs straight into `sofluffy_texture` on Linux, where EGL allows it.
-- Reading the colour description from the SPS's VUI for libavcodec.
 - Saying "install …" before an iPhone even connects, on the AirPlay guide.
+
+## Known limit: a decoder call that never returns
+
+Stopping or replacing a screen on Windows or Linux destroys its `DecoderSession` on Flutter's platform thread, which joins the decoding thread. If a backend call never returns (a hung GPU driver under VA-API, say), the stop flag and the stall checks can't interrupt it, and Ferret's window stops responding.
+
+This is left as it is for now, on purpose:
+
+- Every call Ferret makes returns in practice: libavcodec and Media Foundation decode in software, and GStreamer's `set_state(NULL)` joins its own threads. A hang needs a driver bug, and the decoding thread is then stuck for good either way.
+- Retiring the session without waiting means letting a thread outlive the screen, the texture and possibly the plugin, with its callbacks still able to fire. Doing that safely needs every callback to stop going through the plugin (`textures_`, the Flutter API) and the texture's pixels to stay alive until the thread ends, including at app shutdown, where a detached thread still running can't be joined. That is a change of its own, with its own tests, not a review fix.
+
+The way to do it later: move the session's teardown to a retiring thread that owns the session and the `PictureStore`, unregister the texture at once, and have the callbacks hold only weak references that the plugin clears before it lets go.
