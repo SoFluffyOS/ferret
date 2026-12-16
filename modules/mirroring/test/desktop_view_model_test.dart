@@ -299,6 +299,32 @@ void main() {
     expect(launcher.limitReachedFor, 'Gmail');
   });
 
+  test('closing a window that was sending clears the no-room notice', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+    expect(launcher.limitReachedFor, 'Maps');
+
+    await viewModel.windowClosed(
+      DesktopViewModel.windowId('ABC123', 'com.android.chrome'),
+    );
+
+    expect(launcher.limitReachedFor, isNull);
+  });
+
   test('an app closed on the phone closes its window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(

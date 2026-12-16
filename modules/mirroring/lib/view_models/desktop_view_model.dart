@@ -208,10 +208,12 @@ class DesktopViewModel extends ChangeNotifier {
       return _closing[windowId];
     }
 
-    // One sending window fewer: the phone may have room again.
+    // One sending window fewer: the phone may have room again, and the
+    // app it had none for may open now.
     final wasSending = session.phase == .opening || session.phase == .shown;
     if (wasSending) {
       _limits.remove(deviceId);
+      _turnedAway.remove(deviceId);
     }
 
     _notify();
