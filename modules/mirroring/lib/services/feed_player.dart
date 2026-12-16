@@ -84,7 +84,8 @@ class FeedPlayer {
       await _decoder.configure(config);
     } on Object catch (error) {
       printWarning('This computer cannot decode the mirrored screen', error);
-      if (_closed) {
+      // A newer config may decode: this one's failure is no news.
+      if (_closed || configuration != _configuration) {
         return .superseded;
       }
 
