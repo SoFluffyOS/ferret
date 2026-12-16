@@ -12,6 +12,7 @@ import 'package:engine/pairing/pairing.dart';
 import 'package:engine/session/session.dart';
 import 'package:engine/trust/trust.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:meta/meta.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:protocol/protocol.dart' hide ForgottenDevice;
 import 'package:transport/transport.dart';
@@ -1680,8 +1681,60 @@ class FerretEngine implements FeatureHost, GuestEngine {
     );
   }
 
+  /// For each device with an announce still being handled: how many are,
+  /// and the newest of them that passed the own-address check. Handling
+  /// one can wait on checks, so a newer announce may finish first; an
+  /// older one then stops rather than undo what is said now, and one that
+  /// is turned away changes nothing. The entry goes with the last of them,
+  /// so the map holds only devices heard this very moment.
+  final Map<String, ({int handling, int newest})> _announces = {};
+  int _announcesHeard = 0;
+
+  /// How many devices have an announce being handled right now.
+  @visibleForTesting
+  int get announcesInHand => _announces.length;
+
   void _onPeer(DiscoveredPeer peer) {
-    unawaited(_onPeerFrom(peer));
+    final deviceId = peer.deviceId;
+    final heard = ++_announcesHeard;
+    final earlier = _announces[deviceId];
+
+    _announces[deviceId] = (
+      handling: (earlier?.handling ?? 0) + 1,
+      newest: earlier?.newest ?? 0,
+    );
+    unawaited(
+      _onPeerFrom(peer, heard).whenComplete(() => _settleAnnounce(deviceId)),
+    );
+  }
+
+  /// Marks [heard] as the newest usable announce from [deviceId], unless
+  /// a newer one already passed.
+  bool _takeNewest(String deviceId, int heard) {
+    final announces = _announces[deviceId];
+    if (announces == null || announces.newest > heard) {
+      return false;
+    }
+
+    _announces[deviceId] = (handling: announces.handling, newest: heard);
+    return true;
+  }
+
+  void _settleAnnounce(String deviceId) {
+    final announces = _announces[deviceId];
+    if (announces == null) {
+      return;
+    }
+
+    if (announces.handling > 1) {
+      _announces[deviceId] = (
+        handling: announces.handling - 1,
+        newest: announces.newest,
+      );
+      return;
+    }
+
+    _announces.remove(deviceId);
   }
 
   Set<String>? _ownAddresses;
@@ -1692,7 +1745,7 @@ class FerretEngine implements FeatureHost, GuestEngine {
     ...await _localAddresses(),
   };
 
-  Future<void> _onPeerFrom(DiscoveredPeer peer) async {
+  Future<void> _onPeerFrom(DiscoveredPeer peer, int heard) async {
     // A virtual machine behind this computer's NAT (an Android emulator)
     // announces through this computer's own address. Dialing that reaches
     // this device itself, never the announcer.
@@ -1703,9 +1756,17 @@ class FerretEngine implements FeatureHost, GuestEngine {
       }
     }
 
+    if (!_takeNewest(peer.deviceId, heard)) {
+      return;
+    }
+
     if (peer.deviceId != identity.deviceId) {
       _lastHeardOthers = DateTime.now();
       await _noteOtherAccount(peer);
+    }
+
+    if (_announces[peer.deviceId]?.newest != heard) {
+      return;
     }
 
     if (trustStore.isTrusted(peer.deviceId)) {
