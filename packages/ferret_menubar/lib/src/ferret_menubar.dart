@@ -241,6 +241,9 @@ class FerretMenubar implements MenubarFlutterApi {
   Future<void> closeAlongsideWindow(String id) =>
       _call(() => _api.closeAlongsideWindow(id));
 
+  Future<void> closeAllAlongsideWindows() =>
+      _call(_api.closeAllAlongsideWindows);
+
   Future<void> setDetachable(bool detachable) =>
       _call(() => _api.setDetachable(detachable));
 

@@ -78,6 +78,11 @@ class _FakeMenubarApi implements MenubarHostApi {
   @override
   Future<void> closeAlongsideWindow(String id) async => alongsideClosed.add(id);
 
+  int closedAll = 0;
+
+  @override
+  Future<void> closeAllAlongsideWindows() async => closedAll++;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -196,5 +201,32 @@ void main() {
 
     expect(host.isOpenAlongside('maps'), isFalse);
     expect(host.isOpenAlongside('gmail'), isTrue);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window closed on the Mac tells its feature once, before '
+      'anything showed in it, and a late goodbye from an older one is '
+      'ignored', (tester) async {
+    await start(tester);
+    expect(api.closedAll, 1, reason: 'windows from before a restart go');
+    var closed = 0;
+    FeatureWindow app() => FeatureWindow(
+      id: 'gmail',
+      title: 'Gmail',
+      contentSize: const Size(1200, 800),
+      builder: (_) => const Text('Gmail'),
+      onClosed: () => closed++,
+    );
+
+    await host.openAlongside(app());
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId + 1);
+    await tester.pump();
+    expect(closed, 0);
+    expect(host.isOpenAlongside('gmail'), isTrue);
+
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId);
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId);
+    await tester.pump();
+    expect(closed, 1);
+    expect(host.isOpenAlongside('gmail'), isFalse);
   }, skip: !Platform.isMacOS);
 }

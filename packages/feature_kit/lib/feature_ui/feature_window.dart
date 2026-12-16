@@ -12,6 +12,7 @@ class FeatureWindow {
     this.barHeight = 0,
     this.fullScreen = false,
     this.minimumSize = const Size(360, 360),
+    this.onClosed,
   });
 
   /// What the remembered size and place go by, such as a device's id.
@@ -43,6 +44,10 @@ class FeatureWindow {
   /// What fills the window. It sits under the app's theme and strings,
   /// with a navigator of its own.
   final WidgetBuilder builder;
+
+  /// The window closed, however it was: the person, the feature or the
+  /// app quitting. Comes once, even when [builder]'s content never showed.
+  final VoidCallback? onClosed;
 }
 
 /// Opens a [FeatureWindow] where the platform has one to give: one at a

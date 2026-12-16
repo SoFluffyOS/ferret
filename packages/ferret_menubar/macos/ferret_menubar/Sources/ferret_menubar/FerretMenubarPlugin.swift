@@ -327,6 +327,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.alongsideController?.close(id: id)
     }
 
+    func closeAllAlongsideWindows() throws {
+        Self.alongsideController?.closeAll()
+    }
+
     func setDropAllowed(viewId: Int64, allowed: Bool) throws {
         if viewId == Self.popoverViewId {
             Self.controller?.setDropAllowed(allowed)

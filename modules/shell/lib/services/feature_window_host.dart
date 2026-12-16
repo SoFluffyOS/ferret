@@ -30,6 +30,7 @@ class FeatureWindowHost extends ChangeNotifier
   _alongside = {};
   bool _canOpen = false;
   bool _started = false;
+  bool _disposed = false;
   FeatureWindow? _window;
   int? _viewId;
   FlutterView? _view;
@@ -62,22 +63,33 @@ class FeatureWindowHost extends ChangeNotifier
     WidgetsBinding.instance.addObserver(this);
     _closed = _menubar.pictureWindowClosed.listen(_forget);
     _alongsideClosed = _menubar.alongsideWindowClosed.listen(
-      (closed) => _forgetAlongside(closed.id),
+      (closed) => _forgetAlongside(closed.id, viewId: closed.viewId),
     );
     _canOpen = await _menubar.isWindowSupported();
-    // After a hot restart the window is still there, with nobody drawing it.
+    // After a hot restart the windows are still there, with nobody drawing
+    // them.
     await _menubar.closePictureWindow();
+    await _menubar.closeAllAlongsideWindows();
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
     }
 
     unawaited(_closed?.cancel());
     unawaited(_alongsideClosed?.cancel());
+    for (final id in _alongside.keys.toList()) {
+      _forgetAlongside(id);
+    }
+
+    if (_started) {
+      unawaited(_menubar.closeAllAlongsideWindows());
+    }
+
     super.dispose();
   }
 
@@ -240,10 +252,12 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   void _release() {
-    if (_window == null) {
+    final window = _window;
+    if (window == null) {
       return;
     }
 
+    window.onClosed?.call();
     _window = null;
     _viewId = null;
     _view = null;
@@ -258,12 +272,19 @@ class FeatureWindowHost extends ChangeNotifier
     _release();
   }
 
-  void _forgetAlongside(String id) {
-    if (_alongside.remove(id) == null) {
+  /// The window [id] is gone: its feature hears it once. A late goodbye
+  /// from an earlier window of the same id, with another view, is ignored.
+  void _forgetAlongside(String id, {int? viewId}) {
+    final open = _alongside[id];
+    if (open == null || (viewId != null && open.viewId != viewId)) {
       return;
     }
 
-    notifyListeners();
+    _alongside.remove(id);
+    open.window.onClosed?.call();
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   void _sync() {
@@ -298,6 +319,7 @@ class FeatureWindowHost extends ChangeNotifier
       changed = true;
       if (view == null && open.view != null) {
         _alongside.remove(id);
+        open.window.onClosed?.call();
         continue;
       }
 

@@ -98,6 +98,12 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
         windows[id]?.close()
     }
 
+    func closeAll() {
+        for window in Array(windows.values) {
+            window.close()
+        }
+    }
+
     private func bringToFront(_ window: NSWindow) {
         if window.isMiniaturized {
             window.deminiaturize(nil)

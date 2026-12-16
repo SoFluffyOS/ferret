@@ -790,6 +790,9 @@ protocol MenubarHostApi {
   func dragAlongsideWindow(id: String) throws
   /// Closes the window [id] and removes its Flutter view.
   func closeAlongsideWindow(id: String) throws
+  /// Closes every window opened next to the others, such as those left
+  /// from before a hot restart, with nobody drawing them.
+  func closeAllAlongsideWindows() throws
   /// Lets people drag the popover off into its own window.
   func setDetachable(detachable: Bool) throws
   /// Keeps the popover open while something else takes the focus for a
@@ -1232,6 +1235,21 @@ class MenubarHostApiSetup {
       }
     } else {
       closeAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    /// Closes every window opened next to the others, such as those left
+    /// from before a hot restart, with nobody drawing them.
+    let closeAllAlongsideWindowsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAllAlongsideWindows\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeAllAlongsideWindowsChannel.setMessageHandler { _, reply in
+        do {
+          try api.closeAllAlongsideWindows()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      closeAllAlongsideWindowsChannel.setMessageHandler(nil)
     }
     /// Lets people drag the popover off into its own window.
     let setDetachableChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setDetachable\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

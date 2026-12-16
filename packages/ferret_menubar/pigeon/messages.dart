@@ -273,6 +273,10 @@ abstract class MenubarHostApi {
   /// Closes the window [id] and removes its Flutter view.
   void closeAlongsideWindow(String id);
 
+  /// Closes every window opened next to the others, such as those left
+  /// from before a hot restart, with nobody drawing them.
+  void closeAllAlongsideWindows();
+
   /// Lets people drag the popover off into its own window.
   void setDetachable(bool detachable);
 
