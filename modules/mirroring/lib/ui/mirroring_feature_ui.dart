@@ -892,7 +892,9 @@ class MirroringFeatureUi extends FeatureUi {
               deviceName: deviceName,
               onHowCable: () {
                 Navigator.of(pageContext).pop();
-                viewerViewModel.openCableGuide(deviceId);
+                // Desktop never guesses which phone: the steps wait for
+                // this one.
+                viewerViewModel.openCableGuide(deviceId, proven: true);
                 unawaited(_openStage(context, deviceId, deviceName));
               },
             ),

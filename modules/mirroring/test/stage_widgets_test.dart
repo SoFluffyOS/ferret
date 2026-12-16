@@ -640,6 +640,42 @@ void main() {
       expect(viewModel.sessionFor('pixel')?.way, MirrorWay.cable);
     });
 
+    testWidgets('steps opened from Desktop never show another phone that '
+        'is alone on the cable', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('pixel', proven: true);
+      await pumpStage(tester);
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([cable.target('Q1', 'Galaxy S24')]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds, isEmpty);
+      expect(viewModel.cableGuideFor, 'pixel', reason: 'still waiting');
+    });
+
+    testWidgets('steps opened from Desktop for a phone by its serial show '
+        'that phone', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('Q1', proven: true);
+      await pumpStage(tester, deviceId: 'Q1', deviceName: 'Galaxy S24');
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([
+          cable.target('R2', 'Pixel 6'),
+          cable.target('Q1', 'Galaxy S24'),
+        ]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds.single.target.id, 'Q1');
+    });
+
     testWidgets('a cable that only charges is doubted after 20 seconds', (
       tester,
     ) async {
