@@ -639,6 +639,24 @@ void main() {
     },
   );
 
+  test('after a JPEG-only retry, H.264 from the phone isn\'t played', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    final tried = decoder.configs.length;
+
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    expect(viewer.current?.end, ViewEnd.failed);
+    expect(decoder.configs, hasLength(tried));
+  });
+
   test('an ending closes its own picture, not one shown while it '
       'cleaned up', () async {
     await viewer.dispose();

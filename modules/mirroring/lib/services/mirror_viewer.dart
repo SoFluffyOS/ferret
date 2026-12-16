@@ -129,6 +129,11 @@ class MirrorViewer {
   /// How the current attempt's stream is encoded, once it said.
   MirrorCodec? _streamCodec;
 
+  /// What the current attempt asked for, when it asked: a stream in any
+  /// other codec isn't played, so a JPEG-only retry can't be answered
+  /// with H.264 again. Null for a stream the other device started.
+  List<MirrorCodec>? _offeredCodecs;
+
   /// Every decoder here broke on the current attempt's stream, after its
   /// first picture or before.
   bool _decoderGaveUp = false;
@@ -300,6 +305,7 @@ class MirrorViewer {
     final attempt = ++_attempt;
     _reopenable = false;
     _askedControl = false;
+    _offeredCodecs = null;
     _set(ViewSession(target: feed.target, phase: .requesting));
     _attach(feed, attempt);
   }
@@ -564,9 +570,11 @@ class MirrorViewer {
       return;
     }
 
+    final options = _optionsFor(target);
+    _offeredCodecs = options.codecs;
     final MirrorFeed feed;
     try {
-      feed = await route.open(target, _optionsFor(target));
+      feed = await route.open(target, options);
     } on Object catch (error) {
       printWarning('Opening a screen through ${route.id} failed', error);
       await _endAttempt(attempt, .failed);
@@ -595,9 +603,11 @@ class MirrorViewer {
       return;
     }
 
+    final options = _optionsFor(target);
+    _offeredCodecs = options.codecs;
     final MirrorFeed feed;
     try {
-      feed = await route.open(target, _optionsFor(target));
+      feed = await route.open(target, options);
     } on Object catch (error) {
       printWarning('Opening a screen through ${route.id} failed', error);
       await _endAttempt(attempt, .lostConnection);
@@ -968,6 +978,15 @@ class MirrorViewer {
     }
 
     _streamCodec = config.codec;
+    if (_offeredCodecs case final offered?
+        when !offered.contains(config.codec)) {
+      printWarning(
+        'The mirrored screen came as ${config.codec.name}, which wasn\'t '
+        'offered',
+      );
+      await _finish(.failed);
+      return;
+    }
     final result = await player.configure(config);
     if (!identical(_player, player) || result == .superseded) {
       return;
