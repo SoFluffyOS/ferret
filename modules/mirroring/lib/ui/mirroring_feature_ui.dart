@@ -343,6 +343,9 @@ class MirroringFeatureUi extends FeatureUi {
           icon: LucideIcons.smartphone,
           actionLabel: l10n.showScreen,
           onAction: () => unawaited(_showTarget(feature, target)),
+          secondLabel: l10n.desktop,
+          onSecond: () =>
+              unawaited(openDesktop(feature, target.id, target.name)),
         ),
     ];
   }
@@ -891,6 +894,10 @@ class MirroringFeatureUi extends FeatureUi {
   }
 
   void _attachDesktop(FeatureContext context) {
+    desktopViewModel.showLauncher = (deviceId, deviceName) {
+      unawaited(context.reveal());
+      unawaited(openDesktop(context, deviceId, deviceName));
+    };
     desktopViewModel.openWindow = (id, session) =>
         _openAppWindow(context, id, session);
     desktopViewModel.bringWindowToFront = (id) =>

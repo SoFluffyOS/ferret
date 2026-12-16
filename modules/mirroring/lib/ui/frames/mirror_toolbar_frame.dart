@@ -90,7 +90,12 @@ class MirrorToolbarFrame extends StatelessWidget {
     final phoneScreenOff = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.phoneScreenOff,
     );
+    final onCable = context.select<ViewerViewModel, bool>(
+      (viewModel) =>
+          viewModel.current?.way == .cable || viewModel.cableOffers(deviceId),
+    );
     final viewModel = context.read<ViewerViewModel>();
+    final desktop = context.read<DesktopViewModel?>();
     final l10n = context.mirroringL10n;
     // Only the window's bar fades, so only there is keeping it a choice.
     final canPin = place == .bar;
@@ -130,6 +135,10 @@ class MirrorToolbarFrame extends StatelessWidget {
       },
       onPinned: (value) => unawaited(viewModel.setToolbarPinned(value)),
       onPopup: onPopup,
+      onDesktop: switch ((onCable && !isCamera, desktop?.showLauncher)) {
+        (true, final show?) => () => show(deviceId, deviceName),
+        _ => null,
+      },
       moreButtons: switch (canPress) {
         true => _moreButtons,
         false => const [],

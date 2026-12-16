@@ -27,6 +27,10 @@ class DesktopViewModel extends ChangeNotifier {
   /// Set by the UI: opens one app's window.
   AppWindowOpener? openWindow;
 
+  /// Set by the UI: shows the launcher for a phone, from wherever Desktop
+  /// was asked for, such as the stage's More.
+  void Function(String deviceId, String deviceName)? showLauncher;
+
   /// Set by the UI: brings the window [id] forward, or closes it.
   Future<void> Function(String id)? bringWindowToFront;
   Future<void> Function(String id)? closeWindow;

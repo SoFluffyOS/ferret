@@ -170,12 +170,16 @@ void main() {
     bool fillsWindow = false,
     VoidCallback? onDragWindow,
     FluffyDensity density = .pointer,
+    DesktopViewModel? desktop,
   }) async {
     viewModel.openStage(deviceId);
     await tester.pumpWidget(
       testApp(
-        ChangeNotifierProvider.value(
-          value: viewModel,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: viewModel),
+            if (desktop != null) ChangeNotifierProvider.value(value: desktop),
+          ],
           child: MirrorStageFrame(
             deviceId: deviceId,
             deviceName: deviceName,
@@ -781,6 +785,30 @@ void main() {
 
       expect(control.displayPower, [false, true]);
       expect(viewModel.phoneScreenOff, isFalse);
+    });
+
+    testWidgets('opens Ferret Desktop from More, over a cable', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      final opened = <String>[];
+      final desktop = DesktopViewModel(feature)
+        ..showLauncher = (deviceId, deviceName) => opened.add(deviceName);
+      addTearDown(desktop.dispose);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+        desktop: desktop,
+      );
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+      await tester.tap(find.text('Desktop (beta)'));
+      await tester.pump();
+
+      expect(opened, ['Old tablet']);
     });
 
     testWidgets('over Wi-Fi the phone\'s screen stays as it is', (
