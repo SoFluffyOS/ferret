@@ -178,9 +178,8 @@ void _mirrorsTheEmulator(String way, AdbBridge adb) {
         ]);
         expect(processes, isNot(contains('com.genymobile.scrcpy.Server')));
 
-        final size = RegExp(
-          r'(\d+)x(\d+)',
-        ).firstMatch(await adb.shell(emulator.id, ['wm', 'size']));
+        final size = RegExp(r'(\d+)x(\d+)')
+            .firstMatch(await adb.shell(emulator.id, ['wm', 'size']));
         final centerX = int.parse(size?.group(1) ?? '0') / 2;
         final centerY = int.parse(size?.group(2) ?? '0') / 2;
         expect(recentInput, contains('pointers=[0: ($centerX, $centerY)]'));

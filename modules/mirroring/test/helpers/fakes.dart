@@ -236,9 +236,26 @@ CameraTexts cameraTextsFor(String deviceName, {bool withSound = false}) =>
 
 /// A decoder in memory: shows a picture for each frame when told to.
 class FakeDecoder implements MirrorDecoder {
-  FakeDecoder({this.failConfigure = false, this.autoShow = true});
+  FakeDecoder({
+    this.failConfigure = false,
+    this.failH264 = false,
+    this.missing,
+    this.autoShow = true,
+    this.keepsUp = false,
+  });
+
+  /// Like the Windows and Linux decoders: takes every frame, and keeps up
+  /// by itself.
+  @override
+  final bool keepsUp;
 
   final bool failConfigure;
+
+  /// Only H.264 can't be decoded; JPEG pictures can.
+  final bool failH264;
+
+  /// Thrown by configure, as a computer without any decoder does.
+  final DecoderMissing? missing;
 
   /// Every decoded frame reaches the screen right away.
   final bool autoShow;
@@ -298,10 +315,22 @@ class FakeDecoder implements MirrorDecoder {
   @override
   Stream<void> get errors => _errors.stream;
 
+  final StreamController<void> _gaveUp = .broadcast(sync: true);
+
+  @override
+  Stream<void> get gaveUp => _gaveUp.stream;
+
+  /// Every decoder broke on the stream, as Windows and Linux report it.
+  void giveUp() => _gaveUp.add(null);
+
   @override
   Future<void> configure(MirrorStreamConfig config) async {
     await configureGate?.future;
-    if (failConfigure) {
+    if (missing case final missing?) {
+      throw missing;
+    }
+
+    if (failConfigure || (failH264 && config.codec == .h264)) {
       throw StateError('cannot decode');
     }
 
@@ -358,6 +387,12 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<void> bringToFront() async => broughtToFront++;
+
+  /// What a panel on the window gives back; null where there is none.
+  List<String>? picked;
+
+  @override
+  Future<List<String>?> pickFiles() async => picked;
 
   @override
   Future<void> startDrag() async => drags++;
@@ -760,9 +795,16 @@ class FakeReceiver implements MirrorReceiver {
 }
 
 /// A route that can download the tool it misses, like adb's. The test
-/// says whether it may, and whether the download works.
-class FakeToolRoute extends FakeRoute implements ToolInstaller {
+/// says whether it may, and whether the download works. Given [files], it
+/// puts files and apps on what it shows too.
+class FakeToolRoute extends FakeRoute
+    implements ToolInstaller, DeviceFilesRoute {
   FakeToolRoute(super.id, {super.control});
+
+  DeviceFiles? files;
+
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) => files;
 
   static const String notStarted = 'start it yourself';
 
@@ -973,4 +1015,125 @@ class FakeInjector implements remote.InputInjector {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A phone's files and apps over adb, in memory: what was copied and
+/// installed, in order. The test says what each app is and how its install
+/// goes, and can hold a copy or an install half way.
+class FakeDeviceFiles implements DeviceFiles {
+  /// What each `.apk` is, by its path.
+  final Map<String, AppPackage> apps = {};
+  final Set<String> installed = {};
+  final Set<String> launchable = {};
+
+  /// How each install goes, by its first file; it works otherwise.
+  final Map<String, InstallResult> results = {};
+
+  /// What happened, such as `copy report.pdf` or `install -d notes.apk`.
+  final List<String> log = [];
+  final List<String> opened = [];
+
+  /// Copies wait here before each step.
+  Completer<void>? holdCopy;
+
+  /// Installs wait here once copied.
+  Completer<void>? holdInstall;
+
+  /// Reading an app waits here, as a big one takes a while.
+  Completer<void>? holdRead;
+
+  /// Opening an app fails, as when the phone refuses.
+  bool failOpen = false;
+
+  /// What the phone says it is; another phone at the same address says
+  /// something else.
+  String? identityNow = 'R58N12345';
+
+  @override
+  Future<String?> identity() async => identityNow;
+
+  @override
+  Future<AppPackage?> readApp(String path) async {
+    if (holdRead case final hold?) {
+      await hold.future;
+    }
+
+    return apps[path];
+  }
+
+  @override
+  Future<String> copyToDownloads(
+    String path, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    await _copy(onProgress, isCancelled);
+    log.add('copy ${path.split('/').last}');
+    return path.split('/').last;
+  }
+
+  @override
+  Future<bool> isInstalled(String packageName) async =>
+      installed.contains(packageName);
+
+  @override
+  Future<InstallResult> install(
+    List<String> apks, {
+    bool allowDowngrade = false,
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+    void Function()? onInstalling,
+  }) async {
+    await _copy(onProgress, isCancelled);
+    onInstalling?.call();
+    if (holdInstall case final hold?) {
+      await hold.future;
+    }
+
+    final names = apks.map((apk) => apk.split('/').last).join(' ');
+    log.add(switch (allowDowngrade) {
+      true => 'install -d $names',
+      false => 'install $names',
+    });
+    final result = results[apks.first] ?? const InstallResult.installed();
+    if (result.succeeded) {
+      for (final apk in apks) {
+        if (apps[apk] case final app?) {
+          installed.add(app.packageName);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  @override
+  Future<bool> canOpen(String packageName) async =>
+      launchable.contains(packageName);
+
+  @override
+  Future<void> open(String packageName) async {
+    if (failOpen) {
+      throw StateError('not opened');
+    }
+
+    opened.add(packageName);
+  }
+
+  Future<void> _copy(
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  ) async {
+    for (final sent in [50, 100]) {
+      if (holdCopy case final hold?) {
+        await hold.future;
+      }
+
+      if (isCancelled?.call() ?? false) {
+        throw const CopyCancelled();
+      }
+
+      onProgress?.call(sent, 100);
+    }
+  }
 }

@@ -24,6 +24,7 @@ class MirrorViewer {
     required MirrorDecoder Function() createDecoder,
     required List<MirrorCodec> codecs,
     required MirroringSettings settings,
+    Future<List<MirrorCodec>> Function()? findCodecs,
     AudioSink Function()? createAudioSink,
     List<MirrorAudioCodec>? audioCodecs,
     DateTime Function()? clock,
@@ -38,6 +39,7 @@ class MirrorViewer {
   }) : _routes = routes,
        _createDecoder = createDecoder,
        _codecs = codecs,
+       _findCodecs = findCodecs,
        _settings = settings,
        _createAudioSink = createAudioSink ?? AudioSink.current,
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
@@ -77,7 +79,10 @@ class MirrorViewer {
 
   final MirrorRoutes _routes;
   final MirrorDecoder Function() _createDecoder;
-  final List<MirrorCodec> _codecs;
+
+  /// What this computer decodes, best first. See [_refreshCodecs].
+  List<MirrorCodec> _codecs;
+  final Future<List<MirrorCodec>> Function()? _findCodecs;
   final MirroringSettings _settings;
   final AudioSink Function() _createAudioSink;
   final DateTime Function() _clock;
@@ -120,6 +125,28 @@ class MirrorViewer {
   /// The current attempt showed a picture: its setup alone doesn't count,
   /// since a cable may send that and close before any picture.
   bool _hasShown = false;
+
+  /// How the current attempt's stream is encoded, once it said.
+  MirrorCodec? _streamCodec;
+
+  /// What the current attempt asked for, when it asked: a stream in any
+  /// other codec isn't played, so a JPEG-only retry can't be answered
+  /// with H.264 again. Null for a stream the other device started.
+  List<MirrorCodec>? _offeredCodecs;
+
+  /// Every decoder here broke on the current attempt's stream, after its
+  /// first picture or before.
+  bool _decoderGaveUp = false;
+
+  /// Phones whose screen sent H.264 over Ferret that didn't play here
+  /// before its first picture, by [ViewSession.deviceId]: their screens
+  /// are asked for JPEG pictures instead, for as long as Ferret runs.
+  /// Their cameras, and other devices, still get H.264.
+  final Set<String> _h264FailedFor = {};
+
+  /// A lookup of what decodes here that is under way, shared by every
+  /// screen that asks meanwhile.
+  Future<List<MirrorCodec>>? _finding;
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -278,6 +305,7 @@ class MirrorViewer {
     final attempt = ++_attempt;
     _reopenable = false;
     _askedControl = false;
+    _offeredCodecs = null;
     _set(ViewSession(target: feed.target, phase: .requesting));
     _attach(feed, attempt);
   }
@@ -486,6 +514,8 @@ class MirrorViewer {
     final attempt = ++_attempt;
     _afterCable = afterCable;
     _hasShown = false;
+    _streamCodec = null;
+    _decoderGaveUp = false;
     final route = _routes.routeFor(target);
     _reopenable = true;
     if (route == null) {
@@ -535,9 +565,16 @@ class MirrorViewer {
       return;
     }
 
+    await _refreshCodecs();
+    if (!_isAsking(attempt)) {
+      return;
+    }
+
+    final options = _optionsFor(target);
+    _offeredCodecs = options.codecs;
     final MirrorFeed feed;
     try {
-      feed = await route.open(target, _optionsFor(target));
+      feed = await route.open(target, options);
     } on Object catch (error) {
       printWarning('Opening a screen through ${route.id} failed', error);
       await _endAttempt(attempt, .failed);
@@ -566,9 +603,11 @@ class MirrorViewer {
       return;
     }
 
+    final options = _optionsFor(target);
+    _offeredCodecs = options.codecs;
     final MirrorFeed feed;
     try {
-      feed = await route.open(target, _optionsFor(target));
+      feed = await route.open(target, options);
     } on Object catch (error) {
       printWarning('Opening a screen through ${route.id} failed', error);
       await _endAttempt(attempt, .lostConnection);
@@ -583,6 +622,38 @@ class MirrorViewer {
 
     _stopLooking();
     _attach(feed, attempt);
+  }
+
+  /// Asks the system what decodes here, until it has H.264: a decoder
+  /// installed while Ferret runs counts at the next screen shown, and
+  /// nothing is loaded before someone shows one.
+  Future<void> _refreshCodecs() async {
+    final findCodecs = _findCodecs;
+    if (findCodecs == null || _codecs.contains(MirrorCodec.h264)) {
+      return;
+    }
+
+    final finding = _finding ??= findCodecs();
+    try {
+      _codecs = await finding;
+    } finally {
+      if (identical(_finding, finding)) {
+        _finding = null;
+      }
+    }
+  }
+
+  /// What [target]'s screen is offered: [_codecs], without H.264 once it
+  /// failed for that phone over Ferret. Its cable has no JPEG pictures and
+  /// a decoder of its own on the phone, so it always gets [_codecs].
+  List<MirrorCodec> _screenCodecs(MirrorTarget target) {
+    final failed =
+        target.routeId == _routes.ferret.id &&
+        _h264FailedFor.contains(ViewSession.deviceIdOf(target));
+    return [
+      for (final codec in _codecs)
+        if (codec != .h264 || !failed) codec,
+    ];
   }
 
   /// What a route is asked for: the picture as the settings say, and the
@@ -603,7 +674,10 @@ class MirrorViewer {
     }
 
     if (!target.camera) {
-      return _settings.quality.options(_codecs, audioCodecs: sound);
+      return _settings.quality.options(
+        _screenCodecs(target),
+        audioCodecs: sound,
+      );
     }
 
     return FeedOptions(
@@ -903,6 +977,16 @@ class MirrorViewer {
       return;
     }
 
+    _streamCodec = config.codec;
+    if (_offeredCodecs case final offered?
+        when !offered.contains(config.codec)) {
+      printWarning(
+        'The mirrored screen came as ${config.codec.name}, which wasn\'t '
+        'offered',
+      );
+      await _finish(.failed);
+      return;
+    }
     final result = await player.configure(config);
     if (!identical(_player, player) || result == .superseded) {
       return;
@@ -910,6 +994,11 @@ class MirrorViewer {
 
     if (result == .failed) {
       await _finish(.decoderFailed);
+      return;
+    }
+
+    if (result == .missingDecoder) {
+      await _finish(.decoderMissing, detail: player.missing?.package);
       return;
     }
 
@@ -1013,28 +1102,38 @@ class MirrorViewer {
   }
 
   void _openPlayer() {
-    final player = FeedPlayer(
+    late final FeedPlayer player;
+    player = FeedPlayer(
       decoder: _createDecoder(),
       clock: _clock,
       maxDecoding: maxDecoding,
       onShown: _onShown,
       onKeyframeNeeded: () => unawaited(_requestKeyframe(_feed)),
+      onGaveUp: () => unawaited(_onDecoderGaveUp(player)),
     );
     _player = player;
     player.picture.addListener(_onPicture);
     _applyHidden();
   }
 
-  Future<void> _closePlayer() async {
+  Future<void> _closePlayer() => _closeTaken(_takePlayer());
+
+  /// Lets go of the current player at once, so nothing started after this
+  /// is mistaken for it, and hands it back to be closed.
+  FeedPlayer? _takePlayer() {
     final player = _player;
     _player = null;
     if (player == null) {
-      return;
+      return null;
     }
 
     player.picture.removeListener(_onPicture);
     _picture.value = null;
-    await player.close();
+    return player;
+  }
+
+  Future<void> _closeTaken(FeedPlayer? player) async {
+    await player?.close();
   }
 
   static Future<void> _turnFile(String path, int quarterTurns) async {
@@ -1143,9 +1242,15 @@ class MirrorViewer {
   /// device whose connection dropped. Otherwise the picture goes away, the
   /// feed is told to stop (one that ended by itself has nothing left to
   /// do), and a session that showed anything is recorded.
-  Future<void> _finish(ViewEnd end) async {
+  /// Ends what is shown with [end]; [detail] goes with it to the page.
+  Future<void> _finish(ViewEnd end, {String? detail}) async {
     final current = _current;
     if (current == null || !current.isLive) {
+      return;
+    }
+
+    if (_retriesAsJpeg(current, end)) {
+      await _askForJpeg(current);
       return;
     }
 
@@ -1178,12 +1283,18 @@ class MirrorViewer {
     }
 
     final feed = _detach();
+    final player = _takePlayer();
     _stopLooking();
     _statsTimer?.cancel();
     _statsTimer = null;
     _hiddenTimer?.cancel();
     _hiddenTimer = null;
-    _current = current.copyWith(phase: .ended, end: end, endedAt: _clock());
+    _current = current.copyWith(
+      phase: .ended,
+      end: end,
+      endedAt: _clock(),
+      setupDetail: detail,
+    );
     _lastEnds[current.deviceId] = end;
     final record = _recordOf(current, end);
     if (record != null) {
@@ -1195,7 +1306,7 @@ class MirrorViewer {
       await _stopFeed(feed);
     }
 
-    await _closePlayer();
+    await _closeTaken(player);
     if (record != null) {
       await _settings.addRecord(record);
     }
@@ -1205,6 +1316,63 @@ class MirrorViewer {
     }
 
     _emit();
+  }
+
+  /// Every decoder here broke on what [player] shows: the picture would
+  /// stand still for good, so the attempt ends, or goes on as JPEG
+  /// pictures where it can.
+  Future<void> _onDecoderGaveUp(FeedPlayer player) async {
+    if (!identical(_player, player)) {
+      return;
+    }
+
+    _decoderGaveUp = true;
+    await _finish(.decoderFailed);
+  }
+
+  /// H.264 from a phone over Ferret didn't play here before its first
+  /// picture, never showed one, or every decoder here broke on it: JPEG
+  /// pictures always play. A camera or another computer's display only
+  /// comes as H.264.
+  bool _retriesAsJpeg(ViewSession session, ViewEnd end) {
+    final failed = end == .decoderFailed || end == .noAnswer;
+    return failed &&
+        !_h264FailedFor.contains(session.deviceId) &&
+        (!_hasShown || _decoderGaveUp) &&
+        _streamCodec == .h264 &&
+        session.target.routeId == _routes.ferret.id &&
+        !session.isCamera &&
+        !session.isDisplay &&
+        _codecs.contains(MirrorCodec.jpeg);
+  }
+
+  /// Asks the phone of [session] again, for JPEG pictures, and keeps
+  /// H.264 off for its screen for as long as Ferret runs.
+  Future<void> _askForJpeg(ViewSession session) async {
+    printWarning(
+      'H.264 didn\'t play here: asking ${session.deviceName} for JPEG '
+      'pictures instead',
+    );
+    _h264FailedFor.add(session.deviceId);
+    final attempt = _attempt;
+    final feed = _detach();
+    // A reconnect it replaces waits no longer.
+    _stopLooking();
+    await _closePlayer();
+    if (feed != null) {
+      await _stopFeed(feed);
+    }
+
+    final latest = _current;
+    if (attempt != _attempt || latest == null || !latest.isLive) {
+      return;
+    }
+
+    await _open(
+      session.target,
+      viaFallback: session.viaFallback,
+      afterCable: _afterCable,
+    );
   }
 
   /// The cable's way to the phone of [session], when Ferret couldn't
@@ -1255,6 +1423,7 @@ class MirrorViewer {
   /// and the device is asked again once, as soon as it is back.
   void _reconnect(ViewSession session) {
     _detach();
+    _stopLooking();
     _resuming = false;
     _current = session.copyWith(
       phase: .reconnecting,

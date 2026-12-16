@@ -43,6 +43,8 @@ void main() {
     FakeDecoder? withDecoder,
     FutureOr<GeneratedMessage> Function(GeneratedMessage)? answer,
     List<MirrorCodec> codecs = const [.h264, .jpeg],
+    Future<List<MirrorCodec>> Function()? findCodecs,
+    List<MirrorRoute> extraRoutes = const [],
   }) async {
     host = await FakeHost.create();
     pixel = FakeSession(
@@ -63,6 +65,7 @@ void main() {
       ferret: route,
       settings: MirroringSettings(host.settings),
       receiverName: () => 'MacBook',
+      routes: extraRoutes,
     );
     viewer = MirrorViewer(
       routes: routes,
@@ -71,6 +74,7 @@ void main() {
         return decoder;
       },
       codecs: codecs,
+      findCodecs: findCodecs,
       settings: MirroringSettings(host.settings),
       clock: () => now,
     );
@@ -309,6 +313,49 @@ void main() {
       });
     });
 
+    test('a JPEG retry while reconnecting cancels the reconnect\'s wait, so '
+        'it can\'t cut a later reconnect short', () {
+      fakeAsync((async) {
+        create();
+        async.flushMicrotasks();
+        routes.start();
+        stream();
+        async.flushMicrotasks();
+
+        // The phone drops; its last frames exhaust every decoder here.
+        host.setSessions([]);
+        route.onSessionClosed('pixel');
+        async.flushMicrotasks();
+        expect(viewer.current?.phase, ViewPhase.reconnecting);
+        host.sessions = [pixel];
+        decoder.giveUp();
+        async.flushMicrotasks();
+        expect((pixel.requests.last as StartRequest).codecs, [
+          Codec.CODEC_JPEG,
+        ]);
+
+        route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+        route.onConfig(pixel, config(codec: .CODEC_JPEG));
+        async.flushMicrotasks();
+        route.onFrame(pixel, frame(0, keyframe: true));
+        async.flushMicrotasks();
+        expect(viewer.current?.phase, ViewPhase.streaming);
+
+        // It drops again 5 seconds later: its own 20 seconds count, not
+        // what was left of the first.
+        async.elapse(const Duration(seconds: 5));
+        host.setSessions([]);
+        route.onSessionClosed('pixel');
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 16));
+
+        expect(viewer.current?.phase, ViewPhase.reconnecting);
+        expect(viewer.current?.lost, isFalse);
+        expect(viewer.picture.value, isNotNull);
+        disposeIn(async);
+      });
+    });
+
     test('it asks again once: a phone that drops before any picture ends '
         'it for good', () async {
       routes.start();
@@ -467,6 +514,213 @@ void main() {
     expect(pixel.sentOf<KeyframeRequest>(), hasLength(1));
   });
 
+  test('a decoder that keeps up by itself gets every frame, before its '
+      'first picture and after', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(autoShow: false, keepsUp: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    route.onFrame(pixel, frame(0, keyframe: true));
+    for (var sequence = 1; sequence <= 20; sequence++) {
+      route.onFrame(pixel, frame(sequence));
+    }
+
+    await settle();
+    expect(decoder.frames, hasLength(21));
+
+    // Its first picture comes long after: what it still holds isn't held
+    // against it.
+    decoder.show(decoder.frames.first);
+    for (var sequence = 21; sequence <= 40; sequence++) {
+      route.onFrame(pixel, frame(sequence));
+    }
+
+    await settle();
+    expect(decoder.frames, hasLength(41));
+    expect(pixel.sentOf<KeyframeRequest>(), isEmpty);
+  });
+
+  test('H.264 that failed for one phone\'s screen is still offered to its '
+      'camera and to other phones', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    pixel = FakeSession(
+      'pixel',
+      flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel];
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    await viewer.showCamera('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_H264]);
+    await viewer.stop();
+
+    final tablet = FakeSession(
+      'tablet',
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel, tablet];
+    await viewer.show('tablet');
+    expect((tablet.requests.single as StartRequest).codecs, [
+      Codec.CODEC_H264,
+      Codec.CODEC_JPEG,
+    ]);
+  });
+
+  test('H.264 that failed over Wi-Fi is still offered to the same phone\'s '
+      'cable', () async {
+    await viewer.dispose();
+    final cable = FakeRoute('adb');
+    await create(
+      withDecoder: FakeDecoder(failH264: true),
+      extraRoutes: [cable],
+    );
+    await host.settings.set(MirroringSettings.lookForCableKey, true);
+    routes.start();
+    await settle();
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    await viewer.startTarget(
+      cable.target('R58', 'Pixel', ferretDeviceId: 'pixel'),
+    );
+    expect(cable.options.last.codecs, [MirrorCodec.h264, MirrorCodec.jpeg]);
+  });
+
+  test('a stream every decoder here broke on after its first picture is '
+      'asked for again as JPEG, not left frozen', () async {
+    await stream();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    decoder.giveUp();
+    await settle();
+
+    expect(pixel.requests, hasLength(2));
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    expect(pixel.sentOf<KeyframeRequest>(), isEmpty);
+  });
+
+  test(
+    'a camera every decoder here broke on ends, rather than freeze',
+    () async {
+      await viewer.dispose();
+      await create();
+      pixel = FakeSession(
+        'pixel',
+        flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+        answer: (_) => StartPending(timeoutSeconds: 60),
+      );
+      host.sessions = [pixel];
+      await viewer.showCamera('pixel');
+      route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+      route.onConfig(pixel, config());
+      await settle();
+      route.onFrame(pixel, frame(0, keyframe: true));
+      await settle();
+
+      decoder.giveUp();
+      await settle();
+
+      expect(viewer.current?.end, ViewEnd.decoderFailed);
+      expect(pixel.requests, hasLength(1));
+    },
+  );
+
+  test('after a JPEG-only retry, H.264 from the phone isn\'t played', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    final tried = decoder.configs.length;
+
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    expect(viewer.current?.end, ViewEnd.failed);
+    expect(decoder.configs, hasLength(tried));
+  });
+
+  test('an ending closes its own picture, not one shown while it '
+      'cleaned up', () async {
+    await viewer.dispose();
+    await create();
+    pixel = FakeSession(
+      'pixel',
+      flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    final tablet = FakeSession(
+      'tablet',
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel, tablet];
+    await viewer.showCamera('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    route.onFrame(pixel, frame(0, keyframe: true));
+    await settle();
+
+    // The camera's decoders all break; telling the phone to stop takes a
+    // while, and meanwhile another phone's screen shows.
+    final gate = pixel.sendGate = Completer<void>();
+    decoder.giveUp();
+    await settle();
+    expect(viewer.current?.end, ViewEnd.decoderFailed);
+
+    await viewer.show('tablet');
+    route.onAccept(tablet, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(tablet, config());
+    await settle();
+    route.onFrame(tablet, frame(0, keyframe: true));
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    gate.complete();
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+    expect(viewer.picture.value, isNotNull);
+  });
+
+  test(
+    'screens asking at once share one lookup of what decodes here',
+    () async {
+      await viewer.dispose();
+      var asked = 0;
+      final found = Completer<List<MirrorCodec>>();
+      await create(
+        codecs: const [.jpeg],
+        findCodecs: () {
+          asked++;
+          return found.future;
+        },
+      );
+
+      final first = viewer.show('pixel');
+      final second = viewer.show('pixel');
+      found.complete(const [.h264, .jpeg]);
+      await Future.wait([first, second]);
+      expect(asked, 1);
+    },
+  );
+
   test('a rotation reconfigures the decoder', () async {
     await stream();
 
@@ -486,21 +740,124 @@ void main() {
     expect(viewer.picture.value?.width, 2400);
   });
 
-  test('a stream this computer can\'t decode ends with that, and stops the '
-      'phone', () async {
+  test('a computer without any decoder says what to install', () async {
     await viewer.dispose();
-    await create(withDecoder: FakeDecoder(failConfigure: true));
+    await create(
+      withDecoder: FakeDecoder(
+        missing: const DecoderMissing(package: 'gstreamer1.0-libav'),
+      ),
+    );
     await viewer.show('pixel');
     route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
 
     route.onConfig(pixel, config());
     await settle();
 
-    expect(viewer.current?.end, ViewEnd.decoderFailed);
+    expect(viewer.current?.end, ViewEnd.decoderMissing);
+    expect(viewer.current?.setupDetail, 'gstreamer1.0-libav');
     expect(
       pixel.sentOf<Stop>().single.reason,
       StopReason.STOP_REASON_VIEWER_DONE,
     );
+  });
+
+  test('a stream this computer can\'t decode ends with that, and stops the '
+      'phone', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failConfigure: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    // H.264 gets one more go as JPEG pictures, which don't play either.
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+    route.onConfig(pixel, config(codec: .CODEC_JPEG));
+    await settle();
+
+    expect(viewer.current?.end, ViewEnd.decoderFailed);
+    expect(
+      pixel.sentOf<Stop>().last.reason,
+      StopReason.STOP_REASON_VIEWER_DONE,
+    );
+  });
+
+  test('H.264 that doesn\'t play here is asked for again as JPEG pictures, '
+      'and not offered again', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+
+    expect(pixel.requests, hasLength(2));
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    expect(viewer.current?.end, isNull);
+
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+    route.onConfig(pixel, config(codec: .CODEC_JPEG));
+    await settle();
+    route.onFrame(pixel, frame(0, keyframe: true));
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    await viewer.stop();
+    await viewer.show('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+  });
+
+  test('H.264 that never shows a picture is asked for again as JPEG', () {
+    fakeAsync((async) {
+      viewer.dispose();
+      async.flushMicrotasks();
+      create(withDecoder: FakeDecoder(autoShow: false));
+      async.flushMicrotasks();
+      viewer.show('pixel');
+      async.flushMicrotasks();
+      route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+      route.onConfig(pixel, config());
+      async.flushMicrotasks();
+      route.onFrame(pixel, frame(0, keyframe: true));
+      async.flushMicrotasks();
+
+      async.elapse(viewer.firstPictureTimeout + const Duration(seconds: 1));
+      expect((pixel.requests.last as StartRequest).codecs, [
+        Codec.CODEC_JPEG,
+      ]);
+      expect(viewer.current?.end, isNull);
+      disposeIn(async);
+    });
+  });
+
+  test('a decoder installed while Ferret runs is offered from the next '
+      'screen on, and then no longer looked for', () async {
+    await viewer.dispose();
+    var asked = 0;
+    var found = const <MirrorCodec>[.jpeg];
+    await create(
+      codecs: const [.jpeg],
+      findCodecs: () async {
+        asked++;
+        return found;
+      },
+    );
+
+    await viewer.show('pixel');
+    expect((pixel.requests.single as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    found = const [.h264, .jpeg];
+    await viewer.show('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [
+      Codec.CODEC_H264,
+      Codec.CODEC_JPEG,
+    ]);
+    await viewer.stop();
+
+    await viewer.show('pixel');
+    expect(asked, 2);
   });
 
   test('the screen going off and on is shown', () async {

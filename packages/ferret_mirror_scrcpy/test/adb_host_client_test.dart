@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_adb_server.dart';
@@ -80,6 +81,106 @@ void main() {
     expect(server.requests, ['host:transport:GOOD', 'sync:']);
     expect(server.pushed.keys.single, '/data/local/tmp/server.jar,33188');
     expect(server.pushed.values.single, bytes);
+  });
+
+  test('says how far a push is, piece by piece', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/app.apk');
+    await file.writeAsBytes(List.filled(150000, 1));
+    final progress = <int>[];
+
+    await adb.push(
+      'GOOD',
+      file,
+      '/data/local/tmp/app.apk',
+      onProgress: (sent, total) {
+        expect(total, 150000);
+        progress.add(sent);
+      },
+    );
+
+    expect(progress.first, 0);
+    expect(progress.last, 150000);
+    expect(progress, orderedEquals([...progress]..sort()));
+    expect(progress.length, greaterThan(2));
+  });
+
+  test('stops a push between pieces once it is cancelled', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/app.apk');
+    await file.writeAsBytes(List.filled(300000, 1));
+    var sentSoFar = 0;
+
+    await expectLater(
+      adb.push(
+        'GOOD',
+        file,
+        '/data/local/tmp/app.apk',
+        onProgress: (sent, _) => sentSoFar = sent,
+        isCancelled: () => sentSoFar >= 65536,
+      ),
+      throwsA(isA<CopyCancelled>()),
+    );
+    expect(sentSoFar, lessThan(300000));
+    expect(server.pushed, isEmpty);
+  });
+
+  test('a cancel for an empty file still stops before DONE', () async {
+    final directory = await Directory.systemTemp.createTemp('adb_push');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/empty.apk');
+    await file.writeAsBytes(const []);
+
+    await expectLater(
+      adb.push(
+        'GOOD',
+        file,
+        '/data/local/tmp/empty.apk',
+        isCancelled: () => true,
+      ),
+      throwsA(isA<CopyCancelled>()),
+    );
+    expect(server.pushed, isEmpty);
+  });
+
+  test('a server that never answers is let go, not waited on', () async {
+    final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(silent.close);
+    final held = <Socket>[];
+    silent.listen(held.add);
+    addTearDown(() {
+      for (final socket in held) {
+        socket.destroy();
+      }
+    });
+
+    final watch = Stopwatch()..start();
+    expect(await AdbHostClient(port: silent.port).isRunning(), isFalse);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+  });
+
+  test('a server that takes the connection but never picks the device '
+      'gives up within the command\'s own time', () async {
+    final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(silent.close);
+    final held = <Socket>[];
+    silent.listen(held.add);
+    addTearDown(() {
+      for (final socket in held) {
+        socket.destroy();
+      }
+    });
+
+    final watch = Stopwatch()..start();
+    await expectLater(
+      AdbHostClient(
+        port: silent.port,
+      ).shell('GOOD', ['true'], timeout: const Duration(milliseconds: 300)),
+      throwsA(isA<AdbException>()),
+    );
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
   });
 
   test('throws the device\'s reason when a push fails', () async {

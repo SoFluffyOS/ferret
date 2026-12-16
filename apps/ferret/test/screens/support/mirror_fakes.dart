@@ -137,6 +137,41 @@ class MirrorSession implements Session {
 
 /// A decoder that shows one prepared image for every stream, since a test
 /// has no video texture to draw.
+/// A computer without any decoder for the stream: setting up throws
+/// [missing].
+class MissingDecoder implements MirrorDecoder {
+  MissingDecoder(this.missing);
+
+  final Object missing;
+
+  @override
+  ValueListenable<MirrorPicture?> get picture => ValueNotifier(null);
+
+  @override
+  Stream<DecodedFrame> get decoded => const .empty();
+
+  @override
+  Stream<void> get errors => const .empty();
+
+  @override
+  Stream<void> get gaveUp => const .empty();
+
+  @override
+  bool get keepsUp => false;
+
+  @override
+  Future<void> configure(MirrorStreamConfig config) async => throw missing;
+
+  @override
+  void decode(MirrorFrame frame) {}
+
+  @override
+  Future<bool> savePicture(String path) async => false;
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class StillDecoder implements MirrorDecoder {
   StillDecoder(this.image);
 
@@ -152,6 +187,12 @@ class StillDecoder implements MirrorDecoder {
 
   @override
   Stream<void> get errors => const .empty();
+
+  @override
+  Stream<void> get gaveUp => const .empty();
+
+  @override
+  bool get keepsUp => false;
 
   @override
   Future<void> configure(MirrorStreamConfig config) async {}
@@ -264,7 +305,13 @@ class QuietSpeaker implements AudioSink {
 }
 
 /// The cable in memory: the screen says where it stands and what it finds.
-class CableRoute implements ToolInstaller {
+/// Like adb's, it puts files and apps on the phone it shows.
+class CableRoute implements ToolInstaller, DeviceFilesRoute {
+  final PhoneFiles files = PhoneFiles();
+
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) => files;
+
   final StreamController<List<MirrorTarget>> _targets = .broadcast(sync: true);
   final List<CableFeed> feeds = [];
   RouteStatus statusNow = const RouteReady();
@@ -480,4 +527,69 @@ class PhoneScreenCapture implements ScreenCapture {
 
   @override
   Future<void> dispose() async => _events.close();
+}
+
+/// A phone's Downloads and apps over the cable, in memory. The screen says
+/// how far a copy gets, whether an install hangs, and how it ends.
+class PhoneFiles implements DeviceFiles {
+  /// Where the copy stops for good, below 1.
+  double copyStopsAt = 1;
+
+  /// The install never ends, as while the phone asks its owner.
+  bool installHangs = false;
+  InstallResult result = const InstallResult.installed();
+  bool installedAlready = false;
+
+  @override
+  Future<AppPackage?> readApp(String path) async => const AppPackage(
+    packageName: 'com.example.notes',
+    label: 'Notes',
+    version: '2.1.0',
+  );
+
+  @override
+  Future<String> copyToDownloads(
+    String path, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    await _copy(onProgress);
+    return path.split('/').last;
+  }
+
+  @override
+  Future<String?> identity() async => 'P9';
+
+  @override
+  Future<bool> isInstalled(String packageName) async => installedAlready;
+
+  @override
+  Future<InstallResult> install(
+    List<String> apks, {
+    bool allowDowngrade = false,
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+    void Function()? onInstalling,
+  }) async {
+    await _copy(onProgress);
+    onInstalling?.call();
+    if (installHangs) {
+      await Completer<void>().future;
+    }
+
+    return result;
+  }
+
+  @override
+  Future<bool> canOpen(String packageName) async => true;
+
+  @override
+  Future<void> open(String packageName) async {}
+
+  Future<void> _copy(CopyProgress? onProgress) async {
+    onProgress?.call((copyStopsAt * 100).round(), 100);
+    if (copyStopsAt < 1) {
+      await Completer<void>().future;
+    }
+  }
 }

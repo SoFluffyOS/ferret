@@ -160,10 +160,7 @@ void main() {
         load: () async => ByteData(16),
       );
 
-      await expectLater(
-        bundle.ensure(),
-        throwsA(isA<ScrcpyServerException>()),
-      );
+      await expectLater(bundle.ensure(), throwsA(isA<ScrcpyServerException>()));
       expect(await directory.list().toList(), isEmpty);
     });
   });

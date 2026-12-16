@@ -218,13 +218,18 @@ class DropFeature extends Feature {
   /// tree; missing files are skipped. Returns null when nothing is left to
   /// send. [temporary] files are deleted once the transfer ends, and
   /// shared `content://` URIs let go.
+  ///
+  /// [mayGo] is asked again after reading what is inside a folder, which
+  /// takes a while: false then, such as Ferret locked meanwhile, and
+  /// nothing is offered.
   Future<Transfer?> sendFiles(
     String deviceId,
     List<String> paths, {
     bool temporary = false,
+    bool Function()? mayGo,
   }) async {
     final outgoing = await OutgoingFiles.fromPaths(paths, sources: sources);
-    if (outgoing.isEmpty) {
+    if (outgoing.isEmpty || !(mayGo?.call() ?? true)) {
       return null;
     }
 
@@ -237,6 +242,15 @@ class DropFeature extends Feature {
     }
 
     final guest = await _reachGuest(deviceId);
+    if (!(mayGo?.call() ?? true)) {
+      final session = guest.session;
+      if (session != null && (_guestTransfers[session]?.isEmpty ?? true)) {
+        unawaited(_closeGuest(session));
+      }
+
+      return null;
+    }
+
     final transfer = _sender.sendFiles(
       deviceId,
       outgoing.files,

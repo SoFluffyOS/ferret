@@ -267,6 +267,20 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Este equipo aún no puede reproducir el vídeo';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Para ver $device aquí, instala $package y vuelve a intentarlo.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Para ver $device aquí, Windows necesita el Media Feature Pack. Windows 11: Configuración → Sistema → Características opcionales → Ver características. Windows 10: Configuración → Aplicaciones → Aplicaciones y características → Características opcionales → Agregar una característica. Instálalo, reinicia el PC y vuelve a intentarlo.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -543,6 +557,10 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Este equipo no pudo mostrar la imagen';
+
+  @override
+  String get healthDecoderMissing =>
+      'Este equipo necesita primero un decodificador de vídeo';
 
   @override
   String get targetCable => 'Cable';
@@ -1772,4 +1790,217 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   @override
   String get displayingBody =>
       'Toca para volver a verla. Se detiene sola tras 10 minutos en segundo plano.';
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'Suelta para enviar a $device';
+  }
+
+  @override
+  String get dropHoverAdb =>
+      'Las apps (.apk) se instalan. Los demás archivos van a Descargas.';
+
+  @override
+  String get dropHoverFerret =>
+      'Los archivos van a donde Ferret guarda lo que recibe. Para instalar apps, conecta un cable o activa la Depuración por Wi-Fi.';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return 'Copiando $file a $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copiando $count archivos a $device… $percent%',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return 'Enviando $file a $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviando $count archivos a $device… $percent%',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return 'Copiando $app a $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return 'Instalando $app…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return 'Instalando $app, $index de $total…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return 'Instalando $app… Mira $device, puede que te esté preguntando algo.';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return '$app instalada.';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return '$app actualizada.';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps instaladas.',
+      one: '1 app instalada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: '$installed apps instaladas',
+      one: '1 app instalada',
+    );
+    return '$_temp0, $failed no.';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$device tiene una versión más nueva de $app. Sus datos pueden no funcionar con esta más antigua.';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '$device conserva la versión más reciente de $app. Android solo permite volver a una versión anterior en compilaciones de prueba.';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$app en $device viene de otra persona. Desinstálala allí primero para instalar esta. Eso borra sus datos, así que haz una copia antes.';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return 'No hay espacio suficiente en $device para $app.';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app no está hecha para $device.';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$app necesita un Android más reciente.';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device bloquea las instalaciones desde un equipo.';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return 'No se pudo instalar $app.';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Android dijo: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file está en Descargas en $device.';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos están en Descargas en $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret aún no puede instalar archivos .$extension. Está en Descargas en $device.';
+  }
+
+  @override
+  String get foldersNotYet => 'Aún no se pueden enviar carpetas.';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return 'No se pudo enviar $file a $device.';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron enviar $count archivos a $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file está en $device. Para instalarlo desde aquí, conecta un cable o activa la Depuración por Wi-Fi.';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return '$file enviado a $device.';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos enviados a $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get installAnyway => 'Intentar de todos modos';
+
+  @override
+  String get openApp => 'Abrir';
+
+  @override
+  String get showDetails => 'Detalles';
+
+  @override
+  String get showFailed => 'Ver';
+
+  @override
+  String get sendFile => 'Enviar archivo…';
 }

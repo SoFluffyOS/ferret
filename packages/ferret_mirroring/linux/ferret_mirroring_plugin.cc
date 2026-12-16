@@ -1,0 +1,416 @@
+// Decodes mirrored screens with GStreamer or libavcodec into a Flutter
+// pixel buffer texture.
+
+#include "include/ferret_mirroring/ferret_mirroring_plugin.h"
+
+#include <flutter_linux/flutter_linux.h>
+#include <gtk/gtk.h>
+
+#include <functional>
+#include <memory>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
+
+#include "../native/decoder_session.h"
+#include "../native/linux/linux_backends.h"
+#include "../native/picture_store.h"
+#include "messages.g.h"
+
+using ferret_mirroring::BackendFactory;
+using ferret_mirroring::ConfigureResult;
+using ferret_mirroring::DecoderSession;
+using ferret_mirroring::PictureStore;
+using ferret_mirroring::PlatformBackends;
+
+// A texture Flutter copies the newest picture of a store from.
+G_DECLARE_FINAL_TYPE(FerretMirroringTexture, ferret_mirroring_texture,
+                     FERRET_MIRRORING, TEXTURE, FlPixelBufferTexture)
+
+struct _FerretMirroringTexture {
+  FlPixelBufferTexture parent_instance;
+  std::shared_ptr<PictureStore>* store;
+};
+
+G_DEFINE_TYPE(FerretMirroringTexture, ferret_mirroring_texture,
+              fl_pixel_buffer_texture_get_type())
+
+// On Flutter's render thread.
+static gboolean ferret_mirroring_texture_copy_pixels(
+    FlPixelBufferTexture* texture, const uint8_t** buffer, uint32_t* width,
+    uint32_t* height, GError** error) {
+  FerretMirroringTexture* self = FERRET_MIRRORING_TEXTURE(texture);
+  const uint8_t* pixels = (*self->store)->Acquire(width, height);
+  if (pixels == nullptr) {
+    g_set_error_literal(error, g_quark_from_static_string("ferret_mirroring"),
+                        0, "No picture yet");
+    return FALSE;
+  }
+
+  *buffer = pixels;
+  return TRUE;
+}
+
+static void ferret_mirroring_texture_finalize(GObject* object) {
+  FerretMirroringTexture* self = FERRET_MIRRORING_TEXTURE(object);
+  delete self->store;
+  G_OBJECT_CLASS(ferret_mirroring_texture_parent_class)->finalize(object);
+}
+
+static void ferret_mirroring_texture_class_init(
+    FerretMirroringTextureClass* klass) {
+  FL_PIXEL_BUFFER_TEXTURE_CLASS(klass)->copy_pixels =
+      ferret_mirroring_texture_copy_pixels;
+  G_OBJECT_CLASS(klass)->finalize = ferret_mirroring_texture_finalize;
+}
+
+static void ferret_mirroring_texture_init(FerretMirroringTexture* self) {}
+
+static FerretMirroringTexture* ferret_mirroring_texture_new(
+    std::shared_ptr<PictureStore> store) {
+  auto* self = FERRET_MIRRORING_TEXTURE(
+      g_object_new(ferret_mirroring_texture_get_type(), nullptr));
+  self->store = new std::shared_ptr<PictureStore>(std::move(store));
+  return self;
+}
+
+namespace {
+
+// The generated Flutter API calls hold their task, channel and API until
+// someone finishes them, so every call gets one of these even though
+// nobody needs Dart's answer.
+void OnDecodedSent(GObject* api, GAsyncResult* result, gpointer user_data) {
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(FerretMirroringMirrorDecoderFlutterApiOnDecodedResponse) response =
+      ferret_mirroring_mirror_decoder_flutter_api_on_decoded_finish(
+          FERRET_MIRRORING_MIRROR_DECODER_FLUTTER_API(api), result, &error);
+}
+
+void OnDecodeErrorSent(GObject* api, GAsyncResult* result,
+                       gpointer user_data) {
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(FerretMirroringMirrorDecoderFlutterApiOnDecodeErrorResponse)
+      response = ferret_mirroring_mirror_decoder_flutter_api_on_decode_error_finish(
+          FERRET_MIRRORING_MIRROR_DECODER_FLUTTER_API(api), result, &error);
+}
+
+// Runs [task] on the main loop, where Flutter's channels live.
+void RunOnMainThread(std::function<void()> task) {
+  g_main_context_invoke_full(
+      nullptr, G_PRIORITY_DEFAULT,
+      [](gpointer data) -> gboolean {
+        (*static_cast<std::function<void()>*>(data))();
+        return G_SOURCE_REMOVE;
+      },
+      new std::function<void()>(std::move(task)),
+      [](gpointer data) { delete static_cast<std::function<void()>*>(data); });
+}
+
+// Everything the plugin holds, touched on the main thread only. Work from
+// other threads reaches it through a weak pointer, so nothing runs once
+// the plugin is gone.
+struct State {
+  FlTextureRegistrar* textures = nullptr;
+  FerretMirroringMirrorDecoderFlutterApi* flutter_api = nullptr;
+  std::shared_ptr<PictureStore> store;
+  FlTexture* texture = nullptr;
+  int64_t texture_id = -1;
+
+  // Counts decoders, so a picture from one that is gone is never told.
+  int generation = 0;
+  std::unique_ptr<DecoderSession> session;
+
+  ~State() {
+    Close();
+    g_clear_object(&flutter_api);
+    g_clear_object(&textures);
+  }
+
+  void Close() {
+    // Joins the decoding thread: nothing touches the store after this.
+    session.reset();
+    generation++;
+    if (texture == nullptr) {
+      return;
+    }
+
+    fl_texture_registrar_unregister_texture(textures, texture);
+    // The render thread may be copying its last picture right now: the
+    // texture, and the pixels it holds, stay a moment longer.
+    g_timeout_add_seconds(
+        1,
+        [](gpointer data) -> gboolean {
+          g_object_unref(data);
+          return G_SOURCE_REMOVE;
+        },
+        texture);
+    texture = nullptr;
+    store.reset();
+    texture_id = -1;
+  }
+};
+
+}  // namespace
+
+#define FERRET_MIRRORING_PLUGIN(obj)                                     \
+  (G_TYPE_CHECK_INSTANCE_CAST((obj), ferret_mirroring_plugin_get_type(), \
+                              FerretMirroringPlugin))
+
+struct _FerretMirroringPlugin {
+  GObject parent_instance;
+  std::shared_ptr<State>* state;
+};
+
+G_DEFINE_TYPE(FerretMirroringPlugin, ferret_mirroring_plugin,
+              g_object_get_type())
+
+static std::shared_ptr<State>& state_of(gpointer user_data) {
+  return *static_cast<FerretMirroringPlugin*>(user_data)->state;
+}
+
+static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
+    gpointer user_data) {
+  std::shared_ptr<State>& state = state_of(user_data);
+  if (state->session) {
+    return ferret_mirroring_mirror_decoder_host_api_create_response_new(
+        state->texture_id);
+  }
+
+  auto store = std::make_shared<PictureStore>();
+  FerretMirroringTexture* texture = ferret_mirroring_texture_new(store);
+  if (!fl_texture_registrar_register_texture(state->textures,
+                                             FL_TEXTURE(texture))) {
+    g_object_unref(texture);
+    return ferret_mirroring_mirror_decoder_host_api_create_response_new_error(
+        "no_texture", "Flutter didn't take the texture", nullptr);
+  }
+
+  state->store = store;
+  state->texture = FL_TEXTURE(texture);
+  state->texture_id = fl_texture_get_id(state->texture);
+  const int generation = ++state->generation;
+  std::weak_ptr<State> weak = state;
+  DecoderSession::Callbacks callbacks;
+  callbacks.on_picture = [weak, generation](int64_t pts_us, int width,
+                                            int height) {
+    RunOnMainThread([weak, generation, pts_us, width, height] {
+      std::shared_ptr<State> state = weak.lock();
+      if (!state || state->generation != generation) {
+        return;
+      }
+
+      fl_texture_registrar_mark_texture_frame_available(state->textures,
+                                                        state->texture);
+      ferret_mirroring_mirror_decoder_flutter_api_on_decoded(
+          state->flutter_api, pts_us, width, height, nullptr, OnDecodedSent,
+          nullptr);
+    });
+  };
+  callbacks.on_error = [weak, generation](int status) {
+    RunOnMainThread([weak, generation, status] {
+      std::shared_ptr<State> state = weak.lock();
+      if (!state || state->generation != generation) {
+        return;
+      }
+
+      ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(
+          state->flutter_api, status, nullptr, OnDecodeErrorSent, nullptr);
+    });
+  };
+  callbacks.on_backend = [](const std::string& id) {
+    g_message("ferret_mirroring: decoding with %s", id.c_str());
+  };
+  state->session =
+      std::make_unique<DecoderSession>(PlatformBackends(), store.get(), callbacks);
+  return ferret_mirroring_mirror_decoder_host_api_create_response_new(
+      state->texture_id);
+}
+
+// Opening a decoder can take a while: the answer comes once it is open,
+// and the main loop goes on meanwhile.
+static void handle_configure(
+    const uint8_t* sps, size_t sps_length, const uint8_t* pps,
+    size_t pps_length,
+    FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle,
+    gpointer user_data) {
+  std::shared_ptr<State>& state = state_of(user_data);
+  if (!state->session) {
+    ferret_mirroring_mirror_decoder_host_api_respond_error_configure(
+        response_handle, "no_decoder", "Call create first", nullptr);
+    return;
+  }
+
+  g_object_ref(response_handle);
+  state->session->ConfigureAsync(
+      ferret_mirroring::Bytes(sps, sps + sps_length),
+      ferret_mirroring::Bytes(pps, pps + pps_length),
+      [response_handle](ConfigureResult result, const std::string& detail) {
+        RunOnMainThread([response_handle, result, detail] {
+          if (result == ConfigureResult::kReady) {
+            ferret_mirroring_mirror_decoder_host_api_respond_configure(
+                response_handle);
+            g_object_unref(response_handle);
+            return;
+          }
+
+          if (result == ConfigureResult::kSuperseded) {
+            ferret_mirroring_mirror_decoder_host_api_respond_error_configure(
+                response_handle, "decoder_superseded", detail.c_str(),
+                nullptr);
+            g_object_unref(response_handle);
+            return;
+          }
+
+          const char* code = "decoder_refused";
+          if (result == ConfigureResult::kNoDecoder) {
+            code = "decoder_missing";
+          }
+          g_warning("ferret_mirroring: no decoder for the mirrored screen: %s",
+                    detail.c_str());
+          ferret_mirroring_mirror_decoder_host_api_respond_error_configure(
+              response_handle, code, detail.c_str(), nullptr);
+          g_object_unref(response_handle);
+        });
+      });
+}
+
+static FerretMirroringMirrorDecoderHostApiDecodeResponse* handle_decode(
+    const uint8_t* data, size_t data_length, int64_t pts_us, gboolean keyframe,
+    gpointer user_data) {
+  std::shared_ptr<State>& state = state_of(user_data);
+  if (state->session) {
+    state->session->Decode(data, data_length, pts_us, keyframe);
+  }
+  return ferret_mirroring_mirror_decoder_host_api_decode_response_new();
+}
+
+static FerretMirroringMirrorDecoderHostApiDisposeResponse* handle_dispose(
+    gpointer user_data) {
+  state_of(user_data)->Close();
+  return ferret_mirroring_mirror_decoder_host_api_dispose_response_new();
+}
+
+static void handle_save_picture(
+    const gchar* path,
+    FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle,
+    gpointer user_data) {
+  std::shared_ptr<State>& state = state_of(user_data);
+  std::vector<uint8_t> rgba;
+  int width = 0;
+  int height = 0;
+  if (!state->store || !state->store->Snapshot(&rgba, &width, &height)) {
+    ferret_mirroring_mirror_decoder_host_api_respond_save_picture(
+        response_handle, FALSE);
+    return;
+  }
+
+  g_autofree gchar* folder = g_path_get_dirname(path);
+  g_mkdir_with_parents(folder, 0755);
+  g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new_from_data(
+      rgba.data(), GDK_COLORSPACE_RGB, TRUE, 8, width, height, width * 4,
+      nullptr, nullptr);
+  g_autoptr(GError) error = nullptr;
+  const gboolean saved =
+      gdk_pixbuf_save(pixbuf, path, "png", &error, nullptr);
+  ferret_mirroring_mirror_decoder_host_api_respond_save_picture(
+      response_handle, saved);
+}
+
+static FerretMirroringMirrorDecoderHostApiCanFullScreenResponse*
+handle_can_full_screen(gpointer user_data) {
+  return ferret_mirroring_mirror_decoder_host_api_can_full_screen_response_new(
+      FALSE);
+}
+
+static FerretMirroringMirrorDecoderHostApiIsFullScreenResponse*
+handle_is_full_screen(gpointer user_data) {
+  return ferret_mirroring_mirror_decoder_host_api_is_full_screen_response_new(
+      FALSE);
+}
+
+static FerretMirroringMirrorDecoderHostApiSetFullScreenResponse*
+handle_set_full_screen(gboolean full_screen, gpointer user_data) {
+  return ferret_mirroring_mirror_decoder_host_api_set_full_screen_response_new();
+}
+
+// Only the best decoder is looked for, so the others' libraries stay
+// unloaded. Loading GStreamer the first time builds its plugin registry,
+// which can take seconds: the probe runs on a thread of its own.
+static void handle_support(
+    FerretMirroringDecoderSupportHostApiResponseHandle* response_handle,
+    gpointer user_data) {
+  g_object_ref(response_handle);
+  std::thread([response_handle] {
+    std::vector<std::string> found;
+    for (const BackendFactory& factory : PlatformBackends()) {
+      if (auto description = factory.probe()) {
+        found.push_back(*description);
+        break;
+      }
+    }
+
+    RunOnMainThread([response_handle, found] {
+      g_autoptr(FlValue) decoders = fl_value_new_list();
+      for (const std::string& description : found) {
+        fl_value_append_take(decoders,
+                             fl_value_new_string(description.c_str()));
+      }
+      g_autoptr(FerretMirroringNativeDecoderSupport) support =
+          ferret_mirroring_native_decoder_support_new(decoders);
+      ferret_mirroring_decoder_support_host_api_respond_support(
+          response_handle, support);
+      g_object_unref(response_handle);
+    });
+  }).detach();
+}
+
+static void ferret_mirroring_plugin_dispose(GObject* object) {
+  FerretMirroringPlugin* self = FERRET_MIRRORING_PLUGIN(object);
+  delete self->state;
+  self->state = nullptr;
+  G_OBJECT_CLASS(ferret_mirroring_plugin_parent_class)->dispose(object);
+}
+
+static void ferret_mirroring_plugin_class_init(FerretMirroringPluginClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = ferret_mirroring_plugin_dispose;
+}
+
+static void ferret_mirroring_plugin_init(FerretMirroringPlugin* self) {
+  self->state = new std::shared_ptr<State>(std::make_shared<State>());
+}
+
+void ferret_mirroring_plugin_register_with_registrar(
+    FlPluginRegistrar* registrar) {
+  FerretMirroringPlugin* plugin = FERRET_MIRRORING_PLUGIN(
+      g_object_new(ferret_mirroring_plugin_get_type(), nullptr));
+  FlBinaryMessenger* messenger = fl_plugin_registrar_get_messenger(registrar);
+  std::shared_ptr<State>& state = *plugin->state;
+  state->textures = FL_TEXTURE_REGISTRAR(
+      g_object_ref(fl_plugin_registrar_get_texture_registrar(registrar)));
+  state->flutter_api =
+      ferret_mirroring_mirror_decoder_flutter_api_new(messenger, nullptr);
+
+  static FerretMirroringMirrorDecoderHostApiVTable decoder_vtable = {
+      .create = handle_create,
+      .configure = handle_configure,
+      .decode = handle_decode,
+      .dispose = handle_dispose,
+      .save_picture = handle_save_picture,
+      .can_full_screen = handle_can_full_screen,
+      .is_full_screen = handle_is_full_screen,
+      .set_full_screen = handle_set_full_screen,
+  };
+  ferret_mirroring_mirror_decoder_host_api_set_method_handlers(
+      messenger, nullptr, &decoder_vtable, g_object_ref(plugin),
+      g_object_unref);
+
+  static FerretMirroringDecoderSupportHostApiVTable support_vtable = {
+      .support = handle_support,
+  };
+  ferret_mirroring_decoder_support_host_api_set_method_handlers(
+      messenger, nullptr, &support_vtable, g_object_ref(plugin),
+      g_object_unref);
+
+  g_object_unref(plugin);
+}

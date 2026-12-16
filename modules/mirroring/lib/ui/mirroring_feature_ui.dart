@@ -214,7 +214,11 @@ class MirroringFeatureUi extends FeatureUi {
       return;
     }
 
-    void apply() => feature.viewer?.setLocked(lock.isLocked);
+    void apply() {
+      feature.viewer?.setLocked(lock.isLocked);
+      viewerViewModel.drops.setLocked(lock.isLocked);
+    }
+
     lock.addListener(apply);
     apply();
   }
@@ -222,6 +226,10 @@ class MirroringFeatureUi extends FeatureUi {
   @override
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
+    viewerViewModel.drops
+      ..sendWithDrop = context.sendFiles
+      // On the stage's own window when it has one, not the app's.
+      ..pickInWindow = () async => context.windows?.pickFiles();
     _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),
@@ -911,6 +919,11 @@ class MirroringFeatureUi extends FeatureUi {
       .decoderFailed => FeatureHealth(
         .failing,
         reason: l10n.healthDecoderFailed,
+        help: l10n.healthTryAgainHelp,
+      ),
+      .decoderMissing => FeatureHealth(
+        .needsAttention,
+        reason: l10n.healthDecoderMissing,
         help: l10n.healthTryAgainHelp,
       ),
       _ => FeatureHealth(.ok, reason: l10n.healthAsks(name)),

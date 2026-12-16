@@ -268,6 +268,19 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => 'Komputer ini belum bisa memutar video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Untuk menampilkan $device di sini, instal $package, lalu coba lagi.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Untuk menampilkan $device di sini, Windows memerlukan Media Feature Pack. Windows 11: Pengaturan → Sistem → Fitur opsional → Lihat fitur. Windows 10: Pengaturan → Aplikasi → Aplikasi & fitur → Fitur opsional → Tambahkan fitur. Instal, mulai ulang PC, lalu coba lagi.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -542,6 +555,10 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get healthDecoderFailed =>
       'Komputer ini tidak dapat menampilkan gambar';
+
+  @override
+  String get healthDecoderMissing =>
+      'Komputer ini perlu dekoder video terlebih dahulu';
 
   @override
   String get targetCable => 'Kabel';
@@ -1767,4 +1784,215 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get displayingBody =>
       'Ketuk untuk melihatnya lagi. Berhenti sendiri setelah 10 menit di latar belakang.';
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'Lepas untuk mengirim ke $device';
+  }
+
+  @override
+  String get dropHoverAdb =>
+      'Aplikasi (.apk) akan diinstal. File lain masuk ke Unduhan.';
+
+  @override
+  String get dropHoverFerret =>
+      'File masuk ke tempat Ferret menyimpan yang diterimanya. Untuk menginstal aplikasi, colokkan kabel atau aktifkan Debug nirkabel.';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return 'Menyalin $file ke $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Menyalin $count file ke $device… $percent%',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return 'Mengirim $file ke $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mengirim $count file ke $device… $percent%',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return 'Menyalin $app ke $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return 'Menginstal $app…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return 'Menginstal $app, $index dari $total…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return 'Menginstal $app… Periksa $device, mungkin ada pertanyaan untuk Anda.';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return '$app terinstal.';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return '$app diperbarui.';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aplikasi terinstal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: '$installed aplikasi terinstal',
+    );
+    return '$_temp0, $failed gagal.';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$device punya $app versi lebih baru. Datanya mungkin tidak berfungsi dengan versi lama ini.';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '$device tetap memakai $app versi lebih baru. Android hanya mengizinkan versi uji kembali ke versi lama.';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$app di $device berasal dari pihak lain. Copot dulu di sana untuk menginstal yang ini. Itu menghapus datanya, jadi cadangkan dulu.';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return 'Ruang di $device tidak cukup untuk $app.';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app tidak dibuat untuk $device.';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$app memerlukan Android yang lebih baru.';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device memblokir instalasi dari komputer.';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return 'Tidak dapat menginstal $app.';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Kata Android: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file ada di Unduhan di $device.';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file ada di Unduhan di $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret belum bisa menginstal file .$extension. File ini ada di Unduhan di $device.';
+  }
+
+  @override
+  String get foldersNotYet => 'Folder belum bisa dikirim.';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return 'Tidak dapat mengirim $file ke $device.';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tidak dapat mengirim $count file ke $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file ada di $device. Untuk menginstalnya dari sini, colokkan kabel atau aktifkan Debug nirkabel.';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return '$file terkirim ke $device.';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file terkirim ke $device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get installAnyway => 'Coba saja';
+
+  @override
+  String get openApp => 'Buka';
+
+  @override
+  String get showDetails => 'Detail';
+
+  @override
+  String get showFailed => 'Lihat';
+
+  @override
+  String get sendFile => 'Kirim file…';
 }

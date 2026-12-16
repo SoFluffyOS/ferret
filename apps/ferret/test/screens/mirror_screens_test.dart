@@ -221,6 +221,22 @@ class _Rig {
       );
   }
 
+  /// Simon's iPhone starts mirroring over AirPlay: its screen comes as
+  /// H.264, with a first keyframe.
+  Future<void> mirrorIphone() async {
+    final feed = CableFeed(
+      const MirrorTarget(
+        routeId: 'airplay',
+        id: 'iphone-airplay',
+        name: 'Simon’s iPhone',
+        ferretDeviceId: 'iphone',
+      ),
+    );
+    receiver.receive(feed);
+    await Future<void>.microtask(() {});
+    feed.play(width: 1170, height: 2532);
+  }
+
   /// Pixel 9 plugged in with debugging allowed, shown over the cable.
   Future<void> streamOverCable() async {
     host.setSessions([]);
@@ -246,6 +262,7 @@ class _Screen {
     this.windows = _windows,
     this.turned = false,
     this.desktop = false,
+    this.missing,
   });
 
   final String name;
@@ -267,6 +284,9 @@ class _Screen {
 
   /// A Mac's desktop instead of a phone's screen.
   final bool desktop;
+
+  /// What the decoder throws when set up, as on a computer without one.
+  final Object? missing;
 }
 
 Finder _tool(IconData icon) => find.widgetWithIcon(ToolbarButton, icon);
@@ -467,6 +487,20 @@ final _screens = <_Screen>[
       await rig.streamOverFerret();
       rig.ferret.onStop(rig.pixel, Stop(reason: .STOP_REASON_FAILED));
     },
+  ),
+  _Screen(
+    'mirror_65_no_decoder',
+    missing: const DecoderMissing(package: 'gstreamer1.0-libav'),
+    deviceId: 'iphone',
+    deviceName: 'Simon’s iPhone',
+    before: (rig) => rig.mirrorIphone(),
+  ),
+  _Screen(
+    'mirror_66_no_decoder_windows',
+    missing: const DecoderMissing(),
+    deviceId: 'iphone',
+    deviceName: 'Simon’s iPhone',
+    before: (rig) => rig.mirrorIphone(),
   ),
   _Screen(
     'mirror_21_not_connected',
@@ -912,6 +946,109 @@ final _screens = <_Screen>[
     },
     turned: true,
   ),
+  _Screen(
+    'mirror_65_drop_hover_cable',
+    body: _ownWindow,
+    before: (rig) async {
+      await rig.streamOverCable();
+      rig.viewModel.drops.hover(over: true);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_66_drop_hover_wifi',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.viewModel.drops.sendWithDrop = (_, _) async => null;
+      await rig.streamOverFerret();
+      rig.viewModel.drops.hover(over: true);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_67_drop_copying',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.copyStopsAt = 0.45;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_68_drop_installing',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.installHangs = true;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_69_drop_check_phone',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.installHangs = true;
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      unawaited(rig.viewModel.drops.takeFiles([_apk]));
+    },
+    after: (tester, rig) => tester.pump(const Duration(seconds: 5)),
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_70_drop_installed',
+    body: _ownWindow,
+    before: (rig) async {
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_71_drop_newer_there',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.result = const InstallResult.failed(
+        .versionDowngrade,
+        code: 'INSTALL_FAILED_VERSION_DOWNGRADE',
+      );
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_72_drop_blocked',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.cable.files.result = const InstallResult.failed(
+        .userRestricted,
+        code: 'INSTALL_FAILED_USER_RESTRICTED',
+      );
+      await rig.streamOverCable();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
+  _Screen(
+    'mirror_73_drop_apk_over_wifi',
+    body: _ownWindow,
+    before: (rig) async {
+      rig.viewModel.drops.sendWithDrop = (_, _) async =>
+          Stream.value(const FilesSent());
+      await rig.streamOverFerret();
+      rig.viewModel.openStage('pixel');
+      await rig.viewModel.drops.takeFiles([_apk]);
+    },
+    windows: _uprightWindows,
+  ),
 ];
 
 /// More, then Sound.
@@ -937,6 +1074,9 @@ Widget _ownWindow(_Rig rig) => MirrorWindowPage(
 );
 
 const _bar = 32.0;
+
+/// An app on this computer, dropped on the phone.
+const _apk = '/Users/me/Downloads/Notes-2.1.0.apk';
 
 /// The phone's window at the size it opens at, and at its smallest.
 const _uprightWindows = [
@@ -981,6 +1121,9 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<void> bringToFront() async {}
+
+  @override
+  Future<List<String>?> pickFiles() async => null;
 
   @override
   Future<void> startDrag() async {}
@@ -1166,7 +1309,10 @@ Future<_Rig> _startRig(
   final receiver = AirReceiver();
   late final _Rig rig;
   final feature = MirroringFeature(
-    decoder: () => StillDecoder(phoneScreen),
+    decoder: () => switch (screen.missing) {
+      final missing? => MissingDecoder(missing),
+      null => StillDecoder(phoneScreen),
+    },
     codecs: const [.h264, .jpeg],
     audioSink: QuietSpeaker.new,
     audioCodecs: const [.opus, .pcm],
@@ -1189,6 +1335,7 @@ Future<_Rig> _startRig(
       window: const FixedMirrorWindow(),
       systemMirrors: screen.systemMirrors,
       clock: () => rig.now,
+      stampOf: (path) async => path,
     ),
   );
   await tester.pump();

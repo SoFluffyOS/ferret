@@ -416,7 +416,13 @@ class DropViewModel extends ChangeNotifier {
     String deviceId,
     List<String> paths, {
     bool temporary = false,
-  }) => feature.sendFiles(deviceId, paths, temporary: temporary);
+    bool Function()? mayGo,
+  }) => feature.sendFiles(
+    deviceId,
+    paths,
+    temporary: temporary,
+    mayGo: mayGo,
+  );
 
   /// Sends [text], or returns null when [deviceId] is a LocalSend device
   /// that left the network.
