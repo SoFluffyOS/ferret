@@ -591,7 +591,12 @@ class DropFeatureUi extends FeatureUi {
 
     final transferIds = <String>[];
     for (final target in targets) {
-      final transfer = await _dropViewModel.sendFiles(target.deviceId, paths);
+      // Locked while a folder's files were read: nothing is offered.
+      final transfer = await _dropViewModel.sendFiles(
+        target.deviceId,
+        paths,
+        mayGo: () => !feature.isLocked,
+      );
       if (transfer != null) {
         transferIds.add(transfer.id);
       }
