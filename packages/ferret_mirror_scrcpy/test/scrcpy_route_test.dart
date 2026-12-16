@@ -333,9 +333,25 @@ void main() {
         [
           'am start -a android.intent.action.MAIN',
           '-c android.intent.category.LAUNCHER',
-          '-n com.android.chrome/com.google.android.apps.chrome.Main',
+          "-n 'com.android.chrome/com.google.android.apps.chrome.Main'",
           '--display 0 -f 0x10200000',
         ].join(' '),
+      );
+      await scrcpy.dispose();
+    });
+
+    test('a nested activity reaches the phone whole, its \$ quoted', () async {
+      adb
+        ..found = [pixel]
+        ..launcherActivity = r'com.android.chrome/.Main$Launcher';
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isTrue);
+
+      expect(
+        adb.commands.last,
+        contains(r"-n 'com.android.chrome/.Main$Launcher'"),
       );
       await scrcpy.dispose();
     });

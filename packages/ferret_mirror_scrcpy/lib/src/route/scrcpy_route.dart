@@ -343,7 +343,9 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
         '-c',
         'android.intent.category.LAUNCHER',
         '-n',
-        component,
+        // `adb shell` joins its words unquoted: a nested activity's `$`
+        // would be the phone shell's.
+        ShellQuote.quote(component),
         '--display',
         '0',
         '-f',
