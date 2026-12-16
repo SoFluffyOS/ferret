@@ -349,6 +349,29 @@ void main() {
     expect(windows, [id, id]);
   });
 
+  test('two opens waiting on the same close make one window', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    final stopping = Completer<void>();
+    cable.appFeeds.single.stopping = stopping.future;
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+
+    final closing = viewModel.windowClosed(id);
+    final first = launcher.open(_chrome);
+    final second = launcher.open(_chrome);
+    stopping.complete();
+    await closing;
+    await Future.wait([first, second]);
+
+    expect(windows, [id, id]);
+    expect(broughtForward, [id]);
+  });
+
   test('two launchers for two phones never mix', () async {
     final pixel = await launch('ABC123', 'Pixel 9');
     final tablet = await launch('elsewhere', 'Old tablet');

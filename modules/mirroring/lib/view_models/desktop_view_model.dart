@@ -133,6 +133,11 @@ class DesktopViewModel extends ChangeNotifier {
 
     if (_closing[id] case final closing?) {
       await closing;
+      // Another open waited on the same close and won.
+      if (_sessions.containsKey(id)) {
+        await bringWindowToFront?.call(id);
+        return;
+      }
     }
 
     if (_isFull(deviceId)) {
