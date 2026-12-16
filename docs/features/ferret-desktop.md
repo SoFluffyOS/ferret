@@ -18,6 +18,8 @@ Ferret Desktop opens **one app** in **one window**, at the size of that window. 
 2. The search field is ready. Type a few letters of the app's name.
 3. Press **Enter**, or click the app.
 
+Already showing the phone's screen over the cable? **•••** → **Desktop** opens the same launcher. A phone on a cable that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
+
 The app opens in a window titled with its name. Open another one and you get another window. ⌘K (Ctrl+K) goes back to the search field.
 
 Without a search, the launcher shows:
@@ -32,6 +34,7 @@ Without a search, the launcher shows:
 - **Resize the window** and the app follows. It isn't stretched: the phone makes room for it at that size.
 - **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow in the window's bar.
 - **Keyboard**: type as usual. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
+- **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
 - **Close the window** and the app goes **back to the phone's screen**, still open.
 
 ## 📏 Size
@@ -42,7 +45,7 @@ The window gives the app its room. **100 %** (top right of the launcher) makes o
 
 - An Android phone with **Android 10** or later.
 - A USB cable and **USB debugging**, as for [Show a phone with a cable](mirroring-with-a-cable.md). No cable yet? **Desktop** says so and **How** walks you through it.
-- Ferret on the phone, paired, gives the launcher the apps' **icons**. Without it you get their names, from adb, on a letter tile.
+- Ferret on the phone, paired, gives the launcher the apps' **icons**. Without it (an older Ferret, or a phone that isn't paired) you get their names, from adb, on a letter tile.
 
 ## 🩺 When it doesn't work
 
@@ -63,7 +66,7 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 | Computer | Works |
 |---|---|
 | macOS | Yes, each app in its own window |
-| Windows, Linux | The app shows inside Ferret's window, one at a time. Written, not tested yet |
+| Windows, Linux | No windows of their own yet: the app shows inside Ferret's window, one app at a time. Written, not tested yet |
 | Android, iPhone | No |
 
 - **How many apps at once** depends on the phone: most can send 2 to 4. Ferret tells you when it's full.
