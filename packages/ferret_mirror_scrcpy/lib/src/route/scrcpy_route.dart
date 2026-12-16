@@ -609,11 +609,14 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   /// Which Ferret device the phone [serial] is, as Ferret on it says over
   /// adb, or null for a phone without a recent Ferret.
   /// Of several, the one paired here, so pairing later counts at once.
+  /// Until one of them is paired here, the phone is asked again now and
+  /// then: a Ferret set up on it later, then paired, is found too.
   Future<String?> _ferretIdOf(AdbBridge adb, String serial) async {
     final known = _ferretIds[serial];
     final isFresh =
         known != null &&
-        (known.deviceIds.isNotEmpty || _polls - known.poll < askIdAgainAfter);
+        (known.deviceIds.any(_isPairedHere) ||
+            _polls - known.poll < askIdAgainAfter);
     final deviceIds = switch (known) {
       final known? when isFresh => known.deviceIds,
       _ => await _askFerretIds(adb, serial),

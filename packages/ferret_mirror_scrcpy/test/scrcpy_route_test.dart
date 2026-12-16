@@ -153,6 +153,36 @@ void main() {
       await scrcpy.dispose();
     });
 
+    test('a Ferret set up on the phone after it was found, then paired, '
+        'is found too', () async {
+      adb
+        ..found = [pixel]
+        ..ferretIds = {'ABC123': ('io.sofluffy.ferret', 'installedapp')};
+      final paired = <String>{};
+      final scrcpy = route(isPairedHere: paired.contains);
+
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      await _until(() => seen.isNotEmpty);
+      expect(seen.last.single.ferretDeviceId, 'installedapp');
+
+      adb.moreFerretIds = {
+        'ABC123': [('io.sofluffy.ferret.qa', 'testbuild')],
+      };
+      paired.add('testbuild');
+      await _until(() => seen.last.single.ferretDeviceId == 'testbuild');
+
+      final asked = adb.asked.where((line) => line.startsWith('ABC123')).length;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(asked),
+        reason: 'one paired here is kept, not asked again',
+      );
+      await subscription.cancel();
+      await scrcpy.dispose();
+    });
+
     test('are none on a phone, without asking adb', () async {
       adb.found = [pixel];
       final scrcpy = route(system: 'android');
