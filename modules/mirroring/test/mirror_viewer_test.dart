@@ -313,6 +313,49 @@ void main() {
       });
     });
 
+    test('a JPEG retry while reconnecting cancels the reconnect\'s wait, so '
+        'it can\'t cut a later reconnect short', () {
+      fakeAsync((async) {
+        create();
+        async.flushMicrotasks();
+        routes.start();
+        stream();
+        async.flushMicrotasks();
+
+        // The phone drops; its last frames exhaust every decoder here.
+        host.setSessions([]);
+        route.onSessionClosed('pixel');
+        async.flushMicrotasks();
+        expect(viewer.current?.phase, ViewPhase.reconnecting);
+        host.sessions = [pixel];
+        decoder.giveUp();
+        async.flushMicrotasks();
+        expect((pixel.requests.last as StartRequest).codecs, [
+          Codec.CODEC_JPEG,
+        ]);
+
+        route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_JPEG));
+        route.onConfig(pixel, config(codec: .CODEC_JPEG));
+        async.flushMicrotasks();
+        route.onFrame(pixel, frame(0, keyframe: true));
+        async.flushMicrotasks();
+        expect(viewer.current?.phase, ViewPhase.streaming);
+
+        // It drops again 5 seconds later: its own 20 seconds count, not
+        // what was left of the first.
+        async.elapse(const Duration(seconds: 5));
+        host.setSessions([]);
+        route.onSessionClosed('pixel');
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 16));
+
+        expect(viewer.current?.phase, ViewPhase.reconnecting);
+        expect(viewer.current?.lost, isFalse);
+        expect(viewer.picture.value, isNotNull);
+        disposeIn(async);
+      });
+    });
+
     test('it asks again once: a phone that drops before any picture ends '
         'it for good', () async {
       routes.start();

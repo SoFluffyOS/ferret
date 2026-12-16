@@ -1328,6 +1328,8 @@ class MirrorViewer {
     _h264FailedFor.add(session.deviceId);
     final attempt = _attempt;
     final feed = _detach();
+    // A reconnect it replaces waits no longer.
+    _stopLooking();
     await _closePlayer();
     if (feed != null) {
       await _stopFeed(feed);
@@ -1393,6 +1395,7 @@ class MirrorViewer {
   /// and the device is asked again once, as soon as it is back.
   void _reconnect(ViewSession session) {
     _detach();
+    _stopLooking();
     _resuming = false;
     _current = session.copyWith(
       phase: .reconnecting,
