@@ -107,6 +107,29 @@ void main() {
     expect((actions.single as SendText).text, 'a');
   });
 
+  testWidgets('coming back to the window types on after what was typed, '
+      'never over it', (tester) async {
+    final actions = await pump(tester);
+    tester.testTextInput.enterText('abc');
+    await tester.pump();
+    actions.clear();
+
+    // Another window takes the keyboard, then this one has it again.
+    final composer = composerOf(tester);
+    composer.unfocus();
+    await tester.pump();
+    composer.requestFocus();
+    await tester.pump();
+
+    // Selected, "abc" would go with the next key, as Backspaces.
+    final controller = tester
+        .widget<EditableText>(find.byType(EditableText))
+        .controller;
+    expect(controller.text, 'abc');
+    expect(controller.selection, const TextSelection.collapsed(offset: 3));
+    expect(actions, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('Enter and Backspace still go as keys', (tester) async {
     final actions = await pump(tester);
 

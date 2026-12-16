@@ -36,6 +36,10 @@ class TextComposer extends StatelessWidget {
           child: EditableText(
             controller: controller,
             focusNode: focusNode,
+            // A Mac selects a field's text when it takes focus: the next
+            // key would replace what was typed before, and the phone would
+            // get Backspaces for text it already has.
+            selectAllOnFocus: false,
             style: const TextStyle(fontSize: 1),
             cursorColor: palette.text,
             backgroundCursorColor: palette.mutedText,
