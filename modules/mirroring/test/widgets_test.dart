@@ -8,6 +8,7 @@ import 'package:ferret_phone_control/ferret_phone_control.dart';
 import 'package:ferret_phone_control/testing.dart';
 import 'package:ferret_power/testing.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -1465,6 +1466,50 @@ void main() {
     );
     expect(pointers[1].x, closeTo(0.25, 0.0001));
     expect(pointers[1].y, closeTo(0.25, 0.0001));
+  });
+
+  testWidgets('a mouse is the phone\'s one mouse pointer, whatever device '
+      'the computer calls it, as scrcpy does', (tester) async {
+    final actions = <InputAction>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Center(
+          child: SizedBox(
+            width: 400,
+            height: 200,
+            child: MirrorInput(
+              abilities: const {
+                ControlAbility.pointer,
+                ControlAbility.keys,
+                ControlAbility.mouse,
+              },
+              onAction: actions.add,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // A Mac numbers its trackpad apart from its mouse: a pointer the phone
+    // sees for it would never be lifted, and Android drops what follows.
+    final at =
+        tester.getTopLeft(find.byType(MirrorInput)) + const Offset(100, 50);
+    final mouse = TestPointer(7, .mouse, 1);
+    final to = at + const Offset(10, 0);
+    await tester.sendEventToBinding(mouse.addPointer(location: at));
+    await tester.sendEventToBinding(mouse.hover(to));
+    await tester.sendEventToBinding(mouse.down(to, buttons: kPrimaryButton));
+    await tester.sendEventToBinding(mouse.up());
+    await tester.sendEventToBinding(mouse.removePointer());
+
+    final pointers = [
+      for (final action in actions)
+        if (action is SendPointer) action.pointer,
+    ];
+    expect(pointers, isNotEmpty);
+    expect({for (final pointer in pointers) pointer.pointerId}, {0});
   });
 }
 

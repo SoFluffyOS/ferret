@@ -553,12 +553,21 @@ class _MirrorInputState extends State<MirrorInput> {
         phase: phase,
         x: _fraction(event.localPosition.dx, size.width),
         y: _fraction(event.localPosition.dy, size.height),
-        pointerId: event.device,
+        pointerId: _pointerIdOf(event),
         buttons: switch (_sendsMouse) {
           true => _pressed[event.pointer] ?? 0,
           false => kPrimaryButton,
         },
       );
+
+  /// A mouse and a trackpad are the device's one mouse pointer, as in
+  /// scrcpy: a trackpad has a device of its own here, and a pointer the
+  /// phone never sees lifted makes Android drop every later event. Only
+  /// fingers keep theirs, for several at once.
+  static int _pointerIdOf(PointerEvent event) => switch (event.kind) {
+    .mouse || .trackpad => 0,
+    _ => event.device,
+  };
 
   double _fraction(double position, double length) {
     if (length <= 0) {
