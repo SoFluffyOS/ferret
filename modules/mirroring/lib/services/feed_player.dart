@@ -49,6 +49,11 @@ class FeedPlayer {
 
   /// Frames kept while the decoder is being set up for a new config.
   static const _maxHeldFrames = 120;
+
+  /// Frames whose decode time is still timed, at most. A decoder that
+  /// keeps up may go quiet for good, such as when every decoder it had
+  /// broke: its frames still go to it, but are no longer timed.
+  static const maxTimed = 240;
   static const _keyframeRequestGap = Duration(milliseconds: 500);
 
   final MirrorDecoder _decoder;
@@ -217,9 +222,17 @@ class FeedPlayer {
     }
 
     _needsKeyframe = false;
+    if (_decodingSince.length >= maxTimed) {
+      _decodingSince.remove(_decodingSince.keys.first);
+    }
     _decodingSince[frame.ptsUs] = _clock();
     _decoder.decode(frame);
   }
+
+  /// Frames handed to the decoder and not shown yet whose decode time is
+  /// kept.
+  @visibleForTesting
+  int get timedFrames => _decodingSince.length;
 
   void _onDecoded(DecodedFrame frame) {
     _shownInWindow++;
