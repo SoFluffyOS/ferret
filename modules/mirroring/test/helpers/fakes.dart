@@ -346,7 +346,10 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
       return true;
     }
 
+    // As the host does, the window it replaces closes.
+    final replaced = this.window;
     this.window = window;
+    replaced?.onClosed?.call();
     shapes.add(window.contentSize);
     notifyListeners();
     return true;
@@ -364,7 +367,13 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<void> close() async {
+    final closed = window;
+    if (closed == null) {
+      return;
+    }
+
     window = null;
+    closed.onClosed?.call();
     notifyListeners();
   }
 
@@ -407,9 +416,13 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<void> closeAlongside(String id) async {
-    if (alongside.remove(id) == null) {
+    final closed = alongside.remove(id);
+    if (closed == null) {
       return;
     }
+
+    // As the Mac says a window closed: once.
+    closed.onClosed?.call();
 
     notifyListeners();
   }
