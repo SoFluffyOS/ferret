@@ -128,10 +128,11 @@ final class FloatingPanelController: NSObject {
             return (panel, viewController.viewIdentifier)
         }
 
-        guard canAddViews else { return nil }
+        guard canAddViews, let viewController = MultiView.newViewController(on: engine) else {
+            return nil
+        }
 
         let panel = FloatingPanel()
-        let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         let viewId = viewController.viewIdentifier
         viewController.backgroundColor = .clear
         panel.host(viewController.view)

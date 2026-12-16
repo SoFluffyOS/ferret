@@ -69,7 +69,9 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
         }
 
         close()
-        guard canAddViews, picture.width > 0, picture.height > 0 else { return nil }
+        guard canAddViews, picture.width > 0, picture.height > 0,
+              let viewController = MultiView.newViewController(on: engine)
+        else { return nil }
 
         self.id = id
         self.picture = picture
@@ -96,7 +98,6 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
         window.delegate = self
         window.onStep = { [weak self] step in self?.resize(step) }
 
-        let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         viewController.backgroundColor = .black
         window.contentViewController = viewController
         self.window = window
