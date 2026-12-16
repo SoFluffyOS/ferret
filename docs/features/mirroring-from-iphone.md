@@ -85,7 +85,7 @@ An iPhone sends its screen as H.264 video. Ferret doesn't bring its own decoder:
 
 Ferret names the package for your system on the page itself.
 
-Picture green, frozen or garbled? A hardware decoder may be at fault. Start Ferret with `FERRET_H264_DECODER=gstreamer-software` (or `libavcodec`) to use another one; Ferret already moves on by itself when one shows nothing.
+Picture green, frozen or garbled on Linux? A hardware decoder may be at fault. Start Ferret with `FERRET_H264_DECODER=gstreamer-software` (or `libavcodec`) to use another one; Ferret already moves on by itself when one shows nothing. These names are Linux's only: Windows has one decoder, so leave `FERRET_H264_DECODER` unset there (a name it doesn't know is ignored).
 
 ## 🧭 Limits
 

@@ -326,7 +326,11 @@ void TestOrder() {
   EXPECT(ids(OrderBackends(all, "libavcodec,gstreamer")) ==
          "libavcodec;gstreamer;");
   EXPECT(ids(OrderBackends(all, "none")).empty());
-  EXPECT(ids(OrderBackends(all, "vdpau")).empty());
+  // A name this platform hasn't, such as a Linux decoder on Windows,
+  // takes nothing away.
+  EXPECT(ids(OrderBackends(all, "vdpau")) ==
+         "gstreamer;gstreamer-software;libavcodec;");
+  EXPECT(ids(OrderBackends(all, "vdpau,libavcodec")) == "libavcodec;");
 }
 
 const Bytes kSps = {0x67, 0x64, 0, 0x1e};

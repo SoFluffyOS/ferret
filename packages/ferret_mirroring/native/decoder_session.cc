@@ -1,5 +1,6 @@
 #include "decoder_session.h"
 
+#include <cstdio>
 #include <future>
 #include <sstream>
 #include <utility>
@@ -38,6 +39,10 @@ std::vector<BackendFactory> OrderBackends(std::vector<BackendFactory> factories,
     return factories;
   }
 
+  if (choice == "none") {
+    return {};
+  }
+
   std::vector<BackendFactory> ordered;
   std::stringstream ids(choice);
   std::string id;
@@ -47,6 +52,16 @@ std::vector<BackendFactory> OrderBackends(std::vector<BackendFactory> factories,
         ordered.push_back(factory);
       }
     }
+  }
+
+  // Names this platform hasn't, such as a Linux decoder asked for on
+  // Windows, don't take every decoder away.
+  if (ordered.empty()) {
+    std::fprintf(stderr,
+                 "ferret_mirroring: no decoder here is called \"%s\"; "
+                 "using them all\n",
+                 choice.c_str());
+    return factories;
   }
 
   return ordered;
