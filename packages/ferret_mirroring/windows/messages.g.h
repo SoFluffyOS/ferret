@@ -118,28 +118,32 @@ class MirrorDecoderHostApi {
   MirrorDecoderHostApi(const MirrorDecoderHostApi&) = delete;
   MirrorDecoderHostApi& operator=(const MirrorDecoderHostApi&) = delete;
   virtual ~MirrorDecoderHostApi() {}
-  // Registers the texture pictures are drawn to and returns its id.
+  // Registers a new texture with its own decoder and returns its id.
   virtual ErrorOr<int64_t> Create() = 0;
-  // Sets up the decoder for these parameter sets (NAL units without start
-  // codes). Throws when the decoder refuses them, with the code
+  // Sets up [textureId]'s decoder for these parameter sets (NAL units
+  // without start codes). Throws when the decoder refuses them, with the code
   // `decoder_missing` when this computer has no H.264 decoder at all.
   // Asynchronous here, where messages.dart has it synchronous: opening a
   // decoder may take a while, and the channel is the same either way.
   virtual void Configure(
+    int64_t texture_id,
     const std::vector<uint8_t>& sps,
     const std::vector<uint8_t>& pps,
     std::function<void(std::optional<FlutterError> reply)> result) = 0;
-  // Decodes one Annex-B access unit. Results arrive through
-  // [MirrorDecoderFlutterApi].
+  // Decodes one Annex-B access unit onto [textureId]. Results arrive
+  // through [MirrorDecoderFlutterApi].
   virtual std::optional<FlutterError> Decode(
+    int64_t texture_id,
     const std::vector<uint8_t>& data,
     int64_t pts_us,
     bool keyframe) = 0;
-  virtual std::optional<FlutterError> Dispose() = 0;
-  // Saves the picture that is on the texture right now as a PNG file at
+  // Lets go of [textureId] and its decoder.
+  virtual std::optional<FlutterError> Dispose(int64_t texture_id) = 0;
+  // Saves the picture that is on [textureId] right now as a PNG file at
   // [path], making its folder when it isn't there. False when there is no
   // picture yet or the file couldn't be written.
   virtual void SavePicture(
+    int64_t texture_id,
     const std::string& path,
     std::function<void(ErrorOr<bool> reply)> result) = 0;
   // Whether the window showing Flutter can go full screen.
@@ -170,23 +174,27 @@ class MirrorDecoderFlutterApi {
     ::flutter::BinaryMessenger* binary_messenger,
     const std::string& message_channel_suffix);
   static const ::flutter::StandardMessageCodec& GetCodec();
-  // A picture reached the texture.
+  // A picture reached [textureId].
   void OnDecoded(
+    int64_t texture_id,
     int64_t pts_us,
     int64_t width,
     int64_t height,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
-  // A frame couldn't be decoded; the next one must be a keyframe.
+  // A frame couldn't be decoded onto [textureId]; the next one must be a
+  // keyframe.
   void OnDecodeError(
+    int64_t texture_id,
     int64_t status,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
-  // Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+  // Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
   // only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
   // is the picture. Sent before the first picture of a new size, only
   // where Flutter doesn't cut the buffers itself.
   void OnBufferSize(
+    int64_t texture_id,
     int64_t buffer_width,
     int64_t buffer_height,
     int64_t crop_left,

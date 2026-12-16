@@ -821,13 +821,15 @@ static void ferret_mirroring_mirror_decoder_host_api_configure_cb(FlBasicMessage
   }
 
   FlValue* value0 = fl_value_get_list_value(message_, 0);
-  const uint8_t* sps = fl_value_get_uint8_list(value0);
-  size_t sps_length = fl_value_get_length(value0);
+  int64_t texture_id = fl_value_get_int(value0);
   FlValue* value1 = fl_value_get_list_value(message_, 1);
-  const uint8_t* pps = fl_value_get_uint8_list(value1);
-  size_t pps_length = fl_value_get_length(value1);
+  const uint8_t* sps = fl_value_get_uint8_list(value1);
+  size_t sps_length = fl_value_get_length(value1);
+  FlValue* value2 = fl_value_get_list_value(message_, 2);
+  const uint8_t* pps = fl_value_get_uint8_list(value2);
+  size_t pps_length = fl_value_get_length(value2);
   g_autoptr(FerretMirroringMirrorDecoderHostApiResponseHandle) handle = ferret_mirroring_mirror_decoder_host_api_response_handle_new(channel, response_handle);
-  self->vtable->configure(sps, sps_length, pps, pps_length, handle, self->user_data);
+  self->vtable->configure(texture_id, sps, sps_length, pps, pps_length, handle, self->user_data);
 }
 
 static void ferret_mirroring_mirror_decoder_host_api_decode_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
@@ -838,13 +840,15 @@ static void ferret_mirroring_mirror_decoder_host_api_decode_cb(FlBasicMessageCha
   }
 
   FlValue* value0 = fl_value_get_list_value(message_, 0);
-  const uint8_t* data = fl_value_get_uint8_list(value0);
-  size_t data_length = fl_value_get_length(value0);
+  int64_t texture_id = fl_value_get_int(value0);
   FlValue* value1 = fl_value_get_list_value(message_, 1);
-  int64_t pts_us = fl_value_get_int(value1);
+  const uint8_t* data = fl_value_get_uint8_list(value1);
+  size_t data_length = fl_value_get_length(value1);
   FlValue* value2 = fl_value_get_list_value(message_, 2);
-  gboolean keyframe = fl_value_get_bool(value2);
-  g_autoptr(FerretMirroringMirrorDecoderHostApiDecodeResponse) response = self->vtable->decode(data, data_length, pts_us, keyframe, self->user_data);
+  int64_t pts_us = fl_value_get_int(value2);
+  FlValue* value3 = fl_value_get_list_value(message_, 3);
+  gboolean keyframe = fl_value_get_bool(value3);
+  g_autoptr(FerretMirroringMirrorDecoderHostApiDecodeResponse) response = self->vtable->decode(texture_id, data, data_length, pts_us, keyframe, self->user_data);
   if (response == nullptr) {
     g_warning("No response returned to %s.%s", "MirrorDecoderHostApi", "decode");
     return;
@@ -863,7 +867,9 @@ static void ferret_mirroring_mirror_decoder_host_api_dispose_cb(FlBasicMessageCh
     return;
   }
 
-  g_autoptr(FerretMirroringMirrorDecoderHostApiDisposeResponse) response = self->vtable->dispose(self->user_data);
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  int64_t texture_id = fl_value_get_int(value0);
+  g_autoptr(FerretMirroringMirrorDecoderHostApiDisposeResponse) response = self->vtable->dispose(texture_id, self->user_data);
   if (response == nullptr) {
     g_warning("No response returned to %s.%s", "MirrorDecoderHostApi", "dispose");
     return;
@@ -883,9 +889,11 @@ static void ferret_mirroring_mirror_decoder_host_api_save_picture_cb(FlBasicMess
   }
 
   FlValue* value0 = fl_value_get_list_value(message_, 0);
-  const gchar* path = fl_value_get_string(value0);
+  int64_t texture_id = fl_value_get_int(value0);
+  FlValue* value1 = fl_value_get_list_value(message_, 1);
+  const gchar* path = fl_value_get_string(value1);
   g_autoptr(FerretMirroringMirrorDecoderHostApiResponseHandle) handle = ferret_mirroring_mirror_decoder_host_api_response_handle_new(channel, response_handle);
-  self->vtable->save_picture(path, handle, self->user_data);
+  self->vtable->save_picture(texture_id, path, handle, self->user_data);
 }
 
 static void ferret_mirroring_mirror_decoder_host_api_can_full_screen_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
@@ -1127,8 +1135,9 @@ static void ferret_mirroring_mirror_decoder_flutter_api_on_decoded_cb(GObject* o
   g_task_return_pointer(task, result, g_object_unref);
 }
 
-void ferret_mirroring_mirror_decoder_flutter_api_on_decoded(FerretMirroringMirrorDecoderFlutterApi* self, int64_t pts_us, int64_t width, int64_t height, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+void ferret_mirroring_mirror_decoder_flutter_api_on_decoded(FerretMirroringMirrorDecoderFlutterApi* self, int64_t texture_id, int64_t pts_us, int64_t width, int64_t height, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
   g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(texture_id));
   fl_value_append_take(args, fl_value_new_int(pts_us));
   fl_value_append_take(args, fl_value_new_int(width));
   fl_value_append_take(args, fl_value_new_int(height));
@@ -1208,8 +1217,9 @@ static void ferret_mirroring_mirror_decoder_flutter_api_on_decode_error_cb(GObje
   g_task_return_pointer(task, result, g_object_unref);
 }
 
-void ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(FerretMirroringMirrorDecoderFlutterApi* self, int64_t status, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+void ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(FerretMirroringMirrorDecoderFlutterApi* self, int64_t texture_id, int64_t status, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
   g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(texture_id));
   fl_value_append_take(args, fl_value_new_int(status));
   g_autofree gchar* channel_name = g_strdup_printf("dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecodeError%s", self->suffix);
   g_autoptr(FerretMirroringMessageCodec) codec = ferret_mirroring_message_codec_new();
@@ -1287,8 +1297,9 @@ static void ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size_cb(GObjec
   g_task_return_pointer(task, result, g_object_unref);
 }
 
-void ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size(FerretMirroringMirrorDecoderFlutterApi* self, int64_t buffer_width, int64_t buffer_height, int64_t crop_left, int64_t crop_top, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+void ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size(FerretMirroringMirrorDecoderFlutterApi* self, int64_t texture_id, int64_t buffer_width, int64_t buffer_height, int64_t crop_left, int64_t crop_top, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
   g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(texture_id));
   fl_value_append_take(args, fl_value_new_int(buffer_width));
   fl_value_append_take(args, fl_value_new_int(buffer_height));
   fl_value_append_take(args, fl_value_new_int(crop_left));
