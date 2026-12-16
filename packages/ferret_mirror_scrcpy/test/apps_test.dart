@@ -157,6 +157,22 @@ Lines                          com.example.two
       ]);
     });
 
+    test('a long name that ends like a package keeps its package on the '
+        'next line', () {
+      const output = '''
+[server] List of apps:
+ - A sufficiently long launcher name tv.beta
+                                  com.example.real
+''';
+
+      expect(AppList.parse(output), const [
+        PhoneApp(
+          packageName: 'com.example.real',
+          label: 'A sufficiently long launcher name tv.beta',
+        ),
+      ]);
+    });
+
     test('has no apps before the list starts', () {
       expect(AppList.parse('[server] INFO: Device: Pixel 9'), isEmpty);
     });

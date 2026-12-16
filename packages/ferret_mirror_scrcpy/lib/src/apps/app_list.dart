@@ -8,6 +8,7 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 abstract final class AppList {
   static final RegExp _entry = RegExp(r'^ ([*-])(?: (.*))?$');
   static final RegExp _nameAndPackage = RegExp(r'^(.*?)\s*\b([\w.]+)$');
+  static final RegExp _packageOnly = RegExp(r'^\s{3,}([\w.]+)$');
 
   /// How many lines one app's name may go on over.
   static const _maxLines = 4;
@@ -32,6 +33,23 @@ abstract final class AppList {
       final label = <String>[];
       var text = entry.group(2) ?? '';
       for (var line = 0; line < _maxLines; line++) {
+        // A name of 30 characters or more puts the package alone on the
+        // next, indented line: the whole of this one is the name, even when
+        // it ends in something like a package, such as "tv.beta".
+        final below = _packageBelow(lines, index);
+        if (below != null) {
+          label.add(text.trim());
+          apps.add(
+            PhoneApp(
+              packageName: below,
+              label: label.where((part) => part.isNotEmpty).join(' '),
+              system: system,
+            ),
+          );
+          index++;
+          break;
+        }
+
         final found = _packageAtEnd(text);
         if (found != null) {
           label.add(found.name);
@@ -56,6 +74,20 @@ abstract final class AppList {
     }
 
     return apps;
+  }
+
+  /// The package alone on the indented line at [index], if it is one.
+  static String? _packageBelow(List<String> lines, int index) {
+    if (index >= lines.length) {
+      return null;
+    }
+
+    final packageName = _packageOnly.firstMatch(lines[index])?.group(1) ?? '';
+    if (!PhoneApp.isPackageName(packageName)) {
+      return null;
+    }
+
+    return packageName;
   }
 
   /// The name and the package at the end of [text], when its last word is
