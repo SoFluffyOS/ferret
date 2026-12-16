@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -298,6 +299,39 @@ void main() {
       await session.stop();
     },
   );
+
+  test('nothing is decoded while Ferret is locked, and the picture comes '
+      'back from a keyframe', () async {
+    final (session, decoder) = await shown();
+    final decodedBefore = decoder.frames.length;
+    final keyframesBefore = route.feed.keyframeRequests;
+
+    session.locked = true;
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 1, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore));
+
+    session.locked = false;
+    expect(route.feed.keyframeRequests, keyframesBefore + 1);
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 2, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore + 1));
+  });
+
+  test('a window that starts while Ferret is locked decodes nothing', () async {
+    late FakeDecoder decoder;
+    final session = sessionOf(decoder: () => decoder = FakeDecoder())
+      ..locked = true;
+    addTearDown(session.stop);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    route.feed.play();
+    await pumpEventQueue();
+
+    expect(decoder.frames, isEmpty);
+    expect(session.picture.value, isNull);
+  });
 
   test('Ferret locking while the clipboard is read pastes nothing', () async {
     final reading = Completer<String?>();

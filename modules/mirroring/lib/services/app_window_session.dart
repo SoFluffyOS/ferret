@@ -75,8 +75,20 @@ class AppWindowSession extends ChangeNotifier {
   String? _screenshotPath;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
-  /// phone: the window shows only the lock screen.
-  bool locked = false;
+  /// phone, and nothing is decoded: the window shows only the lock screen.
+  /// Unlocked, the picture starts again from the next keyframe.
+  bool get locked => _locked;
+
+  set locked(bool locked) {
+    if (_locked == locked) {
+      return;
+    }
+
+    _locked = locked;
+    _applyLock();
+  }
+
+  bool _locked = false;
 
   AppWindowPhase get phase => _phase;
 
@@ -151,6 +163,7 @@ class AppWindowSession extends ChangeNotifier {
       onKeyframeNeeded: () => unawaited(feed.requestKeyframe()),
     );
     _player = player;
+    _applyLock();
     player.picture.addListener(_onPicture);
     _events = feed.events.listen(
       _onEvent,
@@ -159,6 +172,20 @@ class AppWindowSession extends ChangeNotifier {
         _onEvent(const FeedEnded(.failed));
       },
     );
+  }
+
+  void _applyLock() {
+    final player = _player;
+    if (player == null) {
+      return;
+    }
+
+    if (_locked) {
+      player.pause();
+      return;
+    }
+
+    player.resume();
   }
 
   /// The window is [width] by [height] pixels now. The app lays itself
