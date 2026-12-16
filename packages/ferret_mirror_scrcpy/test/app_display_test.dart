@@ -201,6 +201,24 @@ void main() {
       expect(recorder.end, FeedEnd.busy);
     });
 
+    test('ends as busy when the pictures stop before the server says its '
+        'encoder had no room', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.closeVideo();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      adb
+        ..say(
+          r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0xfffffff4 (NO_MEMORY)',
+        )
+        ..endServer();
+
+      await _until(() => recorder.end != null);
+      expect(recorder.end, FeedEnd.busy);
+    });
+
     test('another app on the display isn\'t the one asked for', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       final recorder = _Recorder(feed);
@@ -474,6 +492,9 @@ class _AppAdb implements AdbBridge {
   void say(String line) => _lines.add(line);
 
   final StreamController<Uint8List> _video = .new();
+
+  /// The video socket closes while the server goes on, for a moment.
+  void closeVideo() => unawaited(_video.close());
 
   void endServer() {
     if (!_done.isCompleted) {

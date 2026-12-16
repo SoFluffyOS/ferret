@@ -99,6 +99,10 @@ class ScrcpyFeed implements MirrorFeed {
   /// How long a move that is under way may hold up the ending.
   static const Duration _placingGrace = Duration(seconds: 3);
 
+  /// How long an app's display that ended before its first picture waits
+  /// for the server's last words: they may say its encoder had no room.
+  static const Duration _lastWordsGrace = Duration(seconds: 1);
+
   /// How often an app's display is looked at, to follow the app on it.
   final Duration appPollInterval;
 
@@ -555,6 +559,10 @@ class ScrcpyFeed implements MirrorFeed {
   Future<void> _endOnce(FeedEnd reason, String? detail) async {
     _ended = true;
     _appPoll?.cancel();
+    final server = _server;
+    if (_app != null && !_framesArrived && server != null) {
+      await server.done.timeout(_lastWordsGrace, onTimeout: () {});
+    }
     // An app's display whose encoder had no room: the phone is sending as
     // many pictures as it can already.
     final reasonHere = switch (_app != null &&
