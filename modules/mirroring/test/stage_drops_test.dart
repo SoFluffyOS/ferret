@@ -622,6 +622,28 @@ void main() {
       expect(appPicker, 1);
     });
 
+    test('an app dropped with a file keeps its Open: its line comes back '
+        'after the file\'s', () {
+      fakeAsync((async) {
+        files.launchable.add('com.example.notes');
+        unawaited(drops.takeFiles(['/a/notes.apk', '/a/report.pdf']));
+        async.flushMicrotasks();
+
+        expect(files.log, ['install notes.apk', 'copy report.pdf']);
+        expect(drops.notice, isA<FilesCopied>());
+
+        async.elapse(const Duration(seconds: 10));
+        expect(
+          drops.notice,
+          isA<AppInstalled>().having(
+            (notice) => notice.canOpen,
+            'Open',
+            isTrue,
+          ),
+        );
+      });
+    });
+
     test('a picker that fails sends nothing and says nothing', () async {
       picker = () => Future.error(StateError('no dialog'));
 

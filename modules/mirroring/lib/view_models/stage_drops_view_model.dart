@@ -523,9 +523,12 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    // Show brings the failures back: they don't wait as well.
+    // Show brings the failures back: they don't wait as well, nor do the
+    // row's own lines about apps that went in.
     _waiting.removeWhere(
-      (waiting) => waiting.$1 is AppFailed && waiting.$2 == row.stageId,
+      (waiting) =>
+          (waiting.$1 is AppFailed || waiting.$1 is AppInstalled) &&
+          waiting.$2 == row.stageId,
     );
     _show(
       AppsInstalled(installed: row.installed, failed: row.failed.length),
@@ -919,23 +922,21 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    final failureShows = switch (_notice) {
-      AppFailed() || FailureDetails() => _noticeStage == job.stageId,
-      _ => false,
-    };
-    final mayReplace = switch (notice) {
-      AppFailed() || AppsInstalled() => true,
-      _ => false,
-    };
-    if (failureShows && !mayReplace && _isDone(notice)) {
+    final heldShows = _isHeld(_notice) && _noticeStage == job.stageId;
+    if (heldShows && notice is AppsInstalled) {
+      _show(notice, stageId: job.stageId);
+      return;
+    }
+
+    if (heldShows && notice is! AppFailed && _isDone(notice)) {
       _waiting.add((notice, job.stageId));
       return;
     }
 
-    // Something going on, with its Cancel, comes first: the failure waits
-    // and comes back after.
-    if (failureShows && !mayReplace) {
-      _parkFailure();
+    // Something going on, with its Cancel, or another failure, comes
+    // first: the held line waits and comes back after.
+    if (heldShows) {
+      _parkHeld();
     }
 
     _show(notice, stageId: job.stageId);
@@ -980,8 +981,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       job.stageId == _stageId() &&
       job.generation == (_generations[job.stageId] ?? 0);
 
-  /// The failure on show goes to the front of the line of waiting ones.
-  void _parkFailure() {
+  /// The held line on show goes to the front of the line of waiting ones.
+  void _parkHeld() {
     final notice = _notice;
     final stageId = _noticeStage;
     if (notice == null || stageId == null) {
@@ -998,8 +999,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    if (_notice case AppFailed() || FailureDetails()) {
-      _parkFailure();
+    if (_isHeld(_notice)) {
+      _parkHeld();
     }
 
     _progress(notice, stageId: job.stageId);
@@ -1055,6 +1056,14 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     FilesCopying(:final fraction) ||
     AppCopying(:final fraction) => (fraction * 100).floor(),
     _ => null,
+  };
+
+  /// A line that something after it mustn't hide: a failure, with what to
+  /// do about it, or an app that went in, with Open.
+  static bool _isHeld(FilesNotice? notice) => switch (notice) {
+    AppFailed() || FailureDetails() => true,
+    AppInstalled(canOpen: true) => true,
+    _ => false,
   };
 
   /// A line that says how something ended, rather than how it is going.
