@@ -286,7 +286,8 @@ class AdbDeviceFiles implements DeviceFiles {
         'monkey -p ${ShellQuote.quote(packageName)} -c $_launcher 1',
       ),
     };
-    if (_refused.hasMatch(answer)) {
+    // No answer at all doesn't say it opened.
+    if (answer.trim().isEmpty || _refused.hasMatch(answer)) {
       throw const AdbException('The device didn\'t open the app');
     }
   }

@@ -433,6 +433,8 @@ void main() {
   group('open', () {
     test('opens the activity the launcher opens', () async {
       adb.answers['cmd package resolve-activity'] = 'priority=0 preferredOrder=0 match=0x108000\ncom.example.notes/.MainActivity\n';
+      adb.answers['am start'] =
+          'Starting: Intent { cmp=com.example.notes/.MainActivity }';
 
       expect(await files.canOpen('com.example.notes'), isTrue);
       await files.open('com.example.notes');
@@ -456,6 +458,16 @@ void main() {
           'com.example.notes/.MainActivity\n';
       adb.answers['am start'] =
           'Error: Activity not started, unable to resolve';
+
+      await expectLater(
+        files.open('com.example.notes'),
+        throwsA(isA<AdbException>()),
+      );
+    });
+
+    test('no answer at all isn\'t taken for opened', () async {
+      adb.answers['cmd package resolve-activity'] =
+          'com.example.notes/.MainActivity\n';
 
       await expectLater(
         files.open('com.example.notes'),
