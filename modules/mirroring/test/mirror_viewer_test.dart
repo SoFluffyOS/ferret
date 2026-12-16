@@ -44,6 +44,7 @@ void main() {
     FutureOr<GeneratedMessage> Function(GeneratedMessage)? answer,
     List<MirrorCodec> codecs = const [.h264, .jpeg],
     Future<List<MirrorCodec>> Function()? findCodecs,
+    List<MirrorRoute> extraRoutes = const [],
   }) async {
     host = await FakeHost.create();
     pixel = FakeSession(
@@ -64,6 +65,7 @@ void main() {
       ferret: route,
       settings: MirroringSettings(host.settings),
       receiverName: () => 'MacBook',
+      routes: extraRoutes,
     );
     viewer = MirrorViewer(
       routes: routes,
@@ -529,6 +531,30 @@ void main() {
       Codec.CODEC_H264,
       Codec.CODEC_JPEG,
     ]);
+  });
+
+  test('H.264 that failed over Wi-Fi is still offered to the same phone\'s '
+      'cable', () async {
+    await viewer.dispose();
+    final cable = FakeRoute('adb');
+    await create(
+      withDecoder: FakeDecoder(failH264: true),
+      extraRoutes: [cable],
+    );
+    await host.settings.set(MirroringSettings.lookForCableKey, true);
+    routes.start();
+    await settle();
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    await viewer.startTarget(
+      cable.target('R58', 'Pixel', ferretDeviceId: 'pixel'),
+    );
+    expect(cable.options.last.codecs, [MirrorCodec.h264, MirrorCodec.jpeg]);
   });
 
   test(

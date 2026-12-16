@@ -629,9 +629,12 @@ class MirrorViewer {
   }
 
   /// What [target]'s screen is offered: [_codecs], without H.264 once it
-  /// failed for that phone.
+  /// failed for that phone over Ferret. Its cable has no JPEG pictures and
+  /// a decoder of its own on the phone, so it always gets [_codecs].
   List<MirrorCodec> _screenCodecs(MirrorTarget target) {
-    final failed = _h264FailedFor.contains(ViewSession.deviceIdOf(target));
+    final failed =
+        target.routeId == _routes.ferret.id &&
+        _h264FailedFor.contains(ViewSession.deviceIdOf(target));
     return [
       for (final codec in _codecs)
         if (codec != .h264 || !failed) codec,
