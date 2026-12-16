@@ -6,6 +6,7 @@ import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
+import 'package:mirroring/view_models/stage_drops_view_model.dart';
 
 /// Opens [session] in a window of its own, with [id], titled with its
 /// app's name. False when no window could open.
@@ -50,6 +51,10 @@ class DesktopViewModel extends ChangeNotifier {
 
   /// The apps whose windows are open, and their phones, by window id.
   final Map<String, AppWindowSession> _sessions = {};
+
+  /// What is dropped on each app's window, by window id: apps install on
+  /// its phone, other files go to its Downloads.
+  final Map<String, StageDropsViewModel> _drops = {};
   final Map<String, String> _phoneOf = {};
 
   /// Windows whose app is still going back to its phone, by window id: the
@@ -92,6 +97,9 @@ class DesktopViewModel extends ChangeNotifier {
 
   AppWindowSession? sessionFor(String windowId) => _sessions[windowId];
 
+  /// What takes the files and apps dropped on the window [windowId].
+  StageDropsViewModel? dropsFor(String windowId) => _drops[windowId];
+
   /// The app [deviceId] last had no room for, while that still holds.
   String? turnedAwayOn(String deviceId) => _turnedAway[deviceId];
 
@@ -107,6 +115,9 @@ class DesktopViewModel extends ChangeNotifier {
     _locked = locked;
     for (final session in _sessions.values) {
       session.locked = locked;
+    }
+    for (final drops in _drops.values) {
+      drops.setLocked(locked);
     }
   }
 
@@ -157,6 +168,25 @@ class DesktopViewModel extends ChangeNotifier {
       writeClipboard: _feature.putCopied,
     )..locked = _locked;
     _sessions[id] = session;
+    final files = switch (route) {
+      final DeviceFilesRoute route => route.filesFor(target),
+      _ => null,
+    };
+    // A fresh one per window: what an earlier window of the same app
+    // still had to say is gone with it.
+    _drops.remove(id)?.dispose();
+    _drops[id] = StageDropsViewModel(
+      way: () => switch (files) {
+        null => .none,
+        _ => .adb,
+      },
+      files: () => files,
+      deviceId: () => null,
+      stageId: () => switch (_sessions.containsKey(id)) {
+        true => id,
+        false => null,
+      },
+    )..setLocked(_locked);
     _phoneOf[id] = deviceId;
     session.addListener(() => _onSession(deviceId, id, session));
     unawaited(_feature.settings.addDesktopRecent(deviceId, app.packageName));
@@ -173,6 +203,7 @@ class DesktopViewModel extends ChangeNotifier {
   Future<void> windowClosed(String windowId) async {
     final session = _sessions.remove(windowId);
     final deviceId = _phoneOf.remove(windowId);
+    _drops.remove(windowId)?.dispose();
     if (session == null) {
       return _closing[windowId];
     }
@@ -205,6 +236,11 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     _sessions.clear();
+    for (final drops in _drops.values) {
+      drops.dispose();
+    }
+
+    _drops.clear();
     super.dispose();
   }
 

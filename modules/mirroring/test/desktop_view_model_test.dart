@@ -7,9 +7,15 @@ import 'package:mirroring/mirroring.dart';
 
 import 'helpers/fakes.dart';
 
-/// A cable that can open a phone's apps on displays of their own.
-class _AppRoute extends FakeRoute implements AppDisplayRoute {
+/// A cable that can open a phone's apps on displays of their own, and
+/// put files and apps on it.
+class _AppRoute extends FakeRoute implements AppDisplayRoute, DeviceFilesRoute {
   _AppRoute() : super('adb');
+
+  final files = FakeDeviceFiles();
+
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) => files;
 
   AppDisplaySupport support = const AppDisplaySupported();
   List<PhoneApp> phoneApps = const [];
@@ -199,6 +205,36 @@ void main() {
     expect(broughtForward, [id]);
     expect(launcher.isOpen(_chrome), isTrue);
     expect(launcher.recent, [_chrome]);
+  });
+
+  test('an app\'s window takes files for its phone until it closes, and '
+      'not while Ferret is locked', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await launcher.open(_chrome);
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+    final drops = viewModel.dropsFor(id);
+    if (drops == null) {
+      fail('The window should take drops');
+    }
+
+    expect(drops.way, DropWay.adb);
+    final folder = await Directory.systemTemp.createTemp('ferret_desktop');
+    addTearDown(() => folder.delete(recursive: true));
+    final report = File('${folder.path}/report.pdf')..writeAsStringSync('pdf');
+    expect(await drops.takeFiles([report.path]), isTrue);
+    for (var i = 0; i < 100 && cable.files.log.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(cable.files.log, ['copy report.pdf']);
+    expect(drops.noticeFor(id), isA<FilesCopied>());
+
+    viewModel.setLocked(true);
+    expect(await drops.takeFiles([report.path]), isFalse);
+    viewModel.setLocked(false);
+
+    await viewModel.windowClosed(id);
+    expect(viewModel.dropsFor(id), isNull);
+    expect(cable.files.log, ['copy report.pdf']);
   });
 
   test('moves a task from the phone\'s screen rather than opening it '

@@ -785,6 +785,44 @@ final _screens = <_Screen>[
         await tester.pump();
       },
     ),
+  for (final (name, drop) in <(String, Future<void> Function(_Rig rig))>[
+    (
+      'desktop_13_app_drop_hover',
+      (rig) async => rig.desktop
+          .dropsFor(DesktopViewModel.windowId('pixel', _gmail.packageName))
+          ?.hover(over: true),
+    ),
+    (
+      'desktop_14_app_drop_copied',
+      (rig) async {
+        final folder = Directory.systemTemp.createTempSync('ferret_screens');
+        final report = File('${folder.path}/report.pdf')
+          ..writeAsStringSync('pdf');
+        await rig.desktop
+            .dropsFor(DesktopViewModel.windowId('pixel', _gmail.packageName))
+            ?.takeFiles([report.path]);
+        for (var i = 0; i < 100; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      },
+    ),
+  ])
+    _Screen(
+      name,
+      windows: _appWindows,
+      desktop: true,
+      before: (rig) async => rig.gmail = await rig.openGmail(),
+      body: (rig) => _AppWindow(rig),
+      after: (tester, rig) async {
+        await tester.pump();
+        rig.cable.appFeeds.last
+          ..play(width: 2000, height: 1216)
+          ..emit(const FeedAppChanged(.shown));
+        await tester.pump();
+        await tester.runAsync(() => drop(rig));
+        await tester.pump();
+      },
+    ),
   _Screen(
     'desktop_12_app_screenshot',
     windows: _appWindows,
@@ -1837,10 +1875,13 @@ class _AppWindow extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final id = DesktopViewModel.windowId('pixel', _gmail.packageName);
     return AppWindowPage(
       session: session,
       scale: DesktopScale.normal,
       onClose: () {},
+      drops: rig.desktop.dropsFor(id),
+      windowId: id,
     );
   }
 }

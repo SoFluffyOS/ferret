@@ -116,6 +116,11 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
                 try? await flutterApi?.onAlongsideWindowClosed(id: id, viewId: viewId)
             }
         }
+        alongsideController.onDragEntered = dragEntered
+        alongsideController.onDragUpdated = dragUpdated
+        alongsideController.onDragExited = dragExited
+        alongsideController.onDragPerformed = dragPerformed
+        alongsideController.onTextDropped = textDropped
         self.alongsideController = alongsideController
 
         let panelController = FloatingPanelController(engine: flutterViewController.engine)
@@ -362,6 +367,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
 
         if viewId == Self.pictureController?.viewId {
             Self.pictureController?.setDropAllowed(allowed)
+            return
+        }
+
+        if Self.alongsideController?.setDropAllowed(viewId: viewId, allowed: allowed) == true {
             return
         }
 

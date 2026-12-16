@@ -8,7 +8,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
+import 'package:mirroring/view_models/view_models.dart';
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -25,9 +27,19 @@ class AppWindowPage extends StatefulWidget {
     this.onGone,
     this.onDragWindow,
     this.hasBar = true,
+    this.drops,
+    this.windowId = '',
   });
 
   final AppWindowSession session;
+
+  /// What takes files and apps dropped on the window, or picked with
+  /// ⇧⌘O: apps install on the phone, other files go to its Downloads.
+  /// Null where nothing can go.
+  final StageDropsViewModel? drops;
+
+  /// The window's id, which [drops] knows it by.
+  final String windowId;
   final DesktopScale scale;
 
   /// Closes the window.
@@ -103,7 +115,35 @@ class _AppWindowPageState extends State<AppWindowPage> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   _follow(context, constraints.biggest);
-                  return _AppPicture(onClose: widget.onClose);
+                  final picture = _AppPicture(onClose: widget.onClose);
+                  final drops = widget.drops;
+                  if (drops == null) {
+                    return picture;
+                  }
+
+                  return ChangeNotifierProvider.value(
+                    value: drops,
+                    child: StageDropFrame(
+                      deviceName: session.deviceName,
+                      way: drops.way,
+                      child: Stack(
+                        fit: .expand,
+                        children: [
+                          picture,
+                          Align(
+                            alignment: .bottomCenter,
+                            child: Padding(
+                              padding: EdgeInsets.all(Spacing.d8),
+                              child: FilesNoticeFrame(
+                                deviceId: widget.windowId,
+                                deviceName: session.deviceName,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
@@ -218,7 +258,12 @@ class _AppPicture extends StatelessWidget {
               },
               desktopMouse: true,
               composesText: true,
-              onAction: session.perform,
+              onAction: (action) => switch (action) {
+                PickFiles() => unawaited(
+                  context.read<StageDropsViewModel?>()?.pickAndSend(),
+                ),
+                _ => session.perform(action),
+              },
               child: MirrorSurface(picture: picture),
             );
           },

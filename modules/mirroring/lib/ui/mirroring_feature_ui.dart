@@ -938,6 +938,8 @@ class MirroringFeatureUi extends FeatureUi {
         builder: (_) => AppWindowPage(
           session: session,
           scale: scale,
+          drops: desktopViewModel.dropsFor(id),
+          windowId: id,
           onClose: () => unawaited(windows.closeAlongside(id)),
           onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
         ),
@@ -970,6 +972,8 @@ class MirroringFeatureUi extends FeatureUi {
                 session: session,
                 scale: scale,
                 hasBar: false,
+                drops: desktopViewModel.dropsFor(id),
+                windowId: id,
                 onClose: () => Navigator.of(pageContext).pop(),
                 onGone: () {
                   _appPages.remove(id);

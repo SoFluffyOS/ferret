@@ -35,6 +35,7 @@ Without a search, the launcher shows:
 - **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow in the window's bar.
 - **Keyboard**: type as usual. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
+- **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` (`Ctrl+Shift+O`) picks files instead. The file lands in Downloads, not inside the app: open it from there.
 - **Screenshot**: the camera in the window's bar, or `⇧⌘S` (`Ctrl+Shift+S` on Windows and Linux), saves just that app to **Downloads › Ferret**, named after the phone and the app.
 - **Close the window** and the app goes **back to the phone's screen**, still open.
 
