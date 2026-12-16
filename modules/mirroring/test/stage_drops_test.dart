@@ -822,6 +822,48 @@ void main() {
       expect(drops.notice, isA<FilesCopied>());
     });
 
+    test('Open opens nothing on another phone at the same address', () async {
+      files.launchable.add('com.example.notes');
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final installed = drops.notice;
+      if (installed is! AppInstalled) {
+        fail('The app should have installed');
+      }
+
+      files.identityNow = 'ANOTHER';
+      await drops.openApp(installed);
+
+      expect(files.opened, isEmpty);
+      expect(drops.notice, same(installed));
+    });
+
+    test('an app opened while its line waits behind a copy doesn\'t come '
+        'back', () async {
+      files.launchable.add('com.example.notes');
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final installed = drops.notice;
+      if (installed is! AppInstalled) {
+        fail('The app should have installed');
+      }
+
+      final hold = Completer<void>();
+      files.holdCopy = hold;
+      await drops.takeFiles(['/a/report.pdf']);
+      await pumpEventQueue();
+      expect(drops.notice, isA<FilesCopying>());
+
+      await drops.openApp(installed);
+      files.holdCopy = null;
+      hold.complete();
+      await pumpEventQueue();
+      expect(drops.notice, isA<FilesCopied>());
+
+      drops.dismiss();
+      expect(drops.notice, isNull);
+    });
+
     test('Open keeps the line when the phone doesn\'t open the app', () async {
       files.launchable.add('com.example.notes');
       files.failOpen = true;
@@ -996,6 +1038,84 @@ void main() {
 
       expect(files.log, ['install notes.apk']);
       expect(drops.notice, isA<FilesFailed>());
+    });
+
+    test('a phone that won\'t say which it is gets nothing', () async {
+      files.identityNow = null;
+
+      await drops.takeFiles(['/a/notes.apk', '/a/report.pdf']);
+      await pumpEventQueue();
+
+      expect(files.log, isEmpty);
+      expect(
+        drops.notice,
+        isA<FilesFailed>().having((notice) => notice.count, 'count', 2),
+      );
+    });
+
+    test('which phone it is is asked when the drop is taken, not once an '
+        'earlier drop is in', () async {
+      final reading = Completer<void>();
+      files.holdRead = reading;
+
+      final first = drops.takeFiles(['/a/notes.apk']);
+      final second = drops.takeFiles(['/a/report.pdf']);
+      await pumpEventQueue();
+      files.identityNow = 'ANOTHER';
+      files.holdRead = null;
+      reading.complete();
+      await Future.wait([first, second]);
+      await pumpEventQueue();
+
+      expect(files.log, isEmpty);
+    });
+
+    test('an app turned away by another phone counts as failed in its '
+        'row', () async {
+      final hold = Completer<void>();
+      files.holdInstall = hold;
+
+      await drops.takeFiles(['/a/notes.apk', '/a/maps.apk']);
+      await pumpEventQueue();
+      files.identityNow = 'ANOTHER';
+      files.holdInstall = null;
+      hold.complete();
+      await pumpEventQueue();
+
+      expect(files.log, ['install notes.apk']);
+      expect(
+        drops.notice,
+        isA<AppsInstalled>().having(
+          (notice) => (notice.installed, notice.failed),
+          'counts',
+          (1, 1),
+        ),
+      );
+    });
+
+    test('files turned away by another phone halfway say which, and the ones '
+        'that went still show', () async {
+      final hold = Completer<void>();
+      files.holdCopy = hold;
+
+      await drops.takeFiles(['/a/report.pdf', '/a/photo.jpg', '/a/song.mp3']);
+      await pumpEventQueue();
+      files.identityNow = 'ANOTHER';
+      files.holdCopy = null;
+      hold.complete();
+      await pumpEventQueue();
+
+      expect(files.log, ['copy report.pdf']);
+      expect(
+        drops.notice,
+        isA<FilesFailed>().having(
+          (notice) => (notice.name, notice.count),
+          'unsent',
+          ('photo.jpg', 2),
+        ),
+      );
+      drops.dismiss();
+      expect(drops.notice, isA<FilesCopied>());
     });
 
     test('locking takes a line about something going on away', () async {

@@ -80,6 +80,7 @@ final class AppInstalled extends FilesNotice {
     required this.app,
     required this.packageName,
     this.files,
+    this.device,
     this.updated = false,
     this.canOpen = false,
   });
@@ -88,6 +89,10 @@ final class AppInstalled extends FilesNotice {
 
   /// The device it is on, which Open opens it on.
   final DeviceFiles? files;
+
+  /// What that device said it is when the app went in: Open goes only to
+  /// the same one.
+  final String? device;
   final String? packageName;
   final bool updated;
   final bool canOpen;

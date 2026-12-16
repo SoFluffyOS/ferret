@@ -222,11 +222,17 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   Future<void> openApp(AppInstalled installed) async {
     final packageName = installed.packageName;
     final files = installed.files;
-    if (packageName == null || files == null) {
+    final device = installed.device;
+    if (packageName == null || files == null || device == null) {
       return;
     }
 
     try {
+      // Another phone at the address by now opens nothing.
+      if (await files.identity() != device) {
+        throw StateError('Another device');
+      }
+
       await files.open(packageName);
     } on Object catch (error) {
       printWarning('Opening an installed app failed', error.runtimeType);
@@ -238,6 +244,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
+    // Opened: its line goes, also one waiting behind another line.
+    _waiting.removeWhere((waiting) => identical(waiting.$1, installed));
     if (identical(_notice, installed)) {
       dismiss();
     }
@@ -370,13 +378,16 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     }
 
     final before = _admitting;
+    // Which phone it is, asked now: the address may be another phone's by
+    // the time an earlier drop is done.
+    final device = _safely(files.identity, null);
     final admitted = () async {
       if (before != null) {
         await before;
       }
 
       try {
-        return await _admit(paths, files, ticket);
+        return await _admit(paths, files, ticket, device);
       } on Object catch (error) {
         printWarning('Taking dropped files failed', error.runtimeType);
         return false;
@@ -390,6 +401,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     List<String> paths,
     DeviceFiles files,
     (String, int) ticket,
+    Future<String?> identity,
   ) async {
     // It may have waited behind an earlier drop while its stage closed.
     if (!_holds(ticket)) {
@@ -407,7 +419,20 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return true;
     }
 
-    final device = await _safely(files.identity, null);
+    // A phone that won't say which it is gets nothing: another may answer
+    // at its address later.
+    final device = await identity;
+    if (device == null) {
+      if (_holds(ticket)) {
+        _show(
+          FilesFailed(name: p.basename(paths.first), count: paths.length),
+          stageId: stageId,
+        );
+      }
+
+      return true;
+    }
+
     final read = [
       for (final apk in dropped.apks)
         (apk, await _safely(() => files.readApp(apk), null)),
@@ -585,8 +610,28 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       job,
       AppCopying(app: name, fraction: 0, index: index, total: total),
     );
-    if (!await _mayWrite(job)) {
-      return;
+    switch (await _mayWrite(job)) {
+      case .write:
+        break;
+      case .quiet:
+        return;
+      case .refused:
+        _fail(
+          job,
+          row,
+          AppFailed(
+            app: name,
+            failure: .other,
+            code: 'DEVICE_CHANGED',
+            apks: job.apks,
+            files: files,
+            stageId: job.stageId,
+            device: job.device,
+            fingerprint: fingerprint,
+            retried: job.allowDowngrade,
+          ),
+        );
+        return;
     }
 
     try {
@@ -621,6 +666,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
             app: name,
             packageName: packageName,
             files: files,
+            device: job.device,
             updated: updated,
             canOpen: canOpen,
           ),
@@ -714,10 +760,22 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
     _showFor(job, FilesCopying(name: first, count: count, fraction: 0));
     var before = 0;
+    final waiting = sizes.keys.toList();
     for (final MapEntry(key: path, value: size) in sizes.entries) {
       final done = before;
-      if (!await _mayWrite(job)) {
+      final may = await _mayWrite(job);
+      if (may == .quiet) {
         return;
+      }
+
+      if (may == .refused) {
+        // Another phone now: this file and the rest stay here, what went
+        // already is still said.
+        failed.addAll([
+          for (final left in waiting.skip(waiting.indexOf(path)))
+            p.basename(left),
+        ]);
+        break;
       }
 
       try {
@@ -954,25 +1012,25 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
   /// locked, its stage still the one on screen, and the device still the
   /// one it was dropped on. When the device is another, the line says the
   /// files couldn't go; otherwise the line goes quietly.
-  Future<bool> _mayWrite(DropJob job) async {
+  Future<_May> _mayWrite(DropJob job) async {
     if (_disposed || _locked || !_speaksFor(job)) {
       _clearFor(job);
-      return false;
+      return .quiet;
     }
 
     final expected = job.device;
-    if (expected == null) {
-      return true;
-    }
-
     final now = await _safely(job.files.identity, null);
-    if (now != expected) {
-      printWarning('A dropped file\'s device changed');
-      _showFor(job, FilesFailed(name: _nameOfJob(job), count: 1));
-      return false;
+    if (_disposed || _locked || !_speaksFor(job)) {
+      _clearFor(job);
+      return .quiet;
     }
 
-    return !_locked && _speaksFor(job);
+    if (expected == null || now != expected) {
+      printWarning('A dropped file\'s device changed');
+      return .refused;
+    }
+
+    return .write;
   }
 
   /// Whether [job]'s stage is the one on screen, opened the same time it
@@ -1102,6 +1160,17 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     final files = await openFiles();
     return [for (final file in files) file.path];
   }
+}
+
+/// What [StageDropsViewModel._mayWrite] found, right before a write.
+enum _May {
+  write,
+
+  /// Locked, or its stage closed: nothing more is said.
+  quiet,
+
+  /// The device isn't the one it was dropped on, or won't say.
+  refused,
 }
 
 /// The apps of one row of drops on one stage: how many, which one is
