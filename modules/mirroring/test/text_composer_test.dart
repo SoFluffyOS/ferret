@@ -33,9 +33,15 @@ void main() {
         ),
       ),
     );
+    // Its window takes the keyboard, as the Mac's key window does.
+    FocusScope.of(tester.element(find.byType(MirrorInput))).requestScopeFocus();
+    await tester.pump();
     await tester.pump();
     return actions;
   }
+
+  FocusNode composerOf(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode;
 
   testWidgets('Vietnamese Telex composes on this computer, and the word it '
       'settles on reaches the app as text', (tester) async {
@@ -183,5 +189,94 @@ void main() {
     await tester.pump();
 
     expect(composer().hasFocus, isTrue);
+  });
+
+  testWidgets('an app whose first picture comes while another window has '
+      'the keyboard leaves it there', (tester) async {
+    final elsewhere = FocusNode();
+    addTearDown(elsewhere.dispose);
+    final withApp = ValueNotifier(false);
+    addTearDown(withApp.dispose);
+    await tester.pumpWidget(
+      testApp(
+        ValueListenableBuilder(
+          valueListenable: withApp,
+          builder: (context, shown, _) => Column(
+            children: [
+              Focus(focusNode: elsewhere, child: const SizedBox(height: 10)),
+              if (shown)
+                const FocusScope(
+                  child: SizedBox(
+                    width: 400,
+                    height: 300,
+                    child: MirrorInput(
+                      abilities: abilities,
+                      composesText: true,
+                      child: SizedBox.expand(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    elsewhere.requestFocus();
+    await tester.pump();
+
+    withApp.value = true;
+    await tester.pump();
+    await tester.pump();
+
+    expect(elsewhere.hasFocus, isTrue);
+    expect(composerOf(tester).hasFocus, isFalse);
+
+    // Focus parked on the root belongs to no window.
+    FocusManager.instance.rootScope.requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+    expect(composerOf(tester).hasFocus, isFalse);
+  });
+
+  testWidgets('an emoji changed for another goes back as one Backspace', (
+    tester,
+  ) async {
+    final actions = await pump(tester);
+
+    for (final typed in ['😀', '😃']) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: typed,
+          selection: TextSelection.collapsed(offset: typed.length),
+        ),
+      );
+      await tester.pump();
+    }
+
+    final sent = [
+      for (final action in actions)
+        switch (action) {
+          SendText(:final text) => text,
+          PasteText(:final text) => text,
+          SendKey(:final key) when key.phase == .down => '⌫',
+          _ => null,
+        },
+    ].nonNulls.join();
+    expect(sent, '😀⌫😃');
+  });
+
+  testWidgets('outside composing, arrows and Delete are the device\'s, not '
+      'the hidden field\'s', (tester) async {
+    final actions = await pump(tester);
+    expect(composerOf(tester).hasFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+
+    final keys = [
+      for (final action in actions)
+        if (action case SendKey(:final key) when key.phase == .down) key.usage,
+    ];
+    expect(keys, [0x50, 0x4C]);
   });
 }

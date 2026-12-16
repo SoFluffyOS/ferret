@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 /// An invisible field that keeps this computer's input method at work
 /// while a phone app has the keyboard: Vietnamese Telex, Pinyin, accents
-/// and dictation compose here. It holds the keyboard focus; keys the
-/// field doesn't take reach the widgets around it. Whoever owns
-/// [controller] follows what the field holds.
+/// and dictation compose here. Whoever owns [focusNode] gives it the
+/// keyboard, only when its window has it, and handles keys first; whoever
+/// owns [controller] follows what the field holds.
 class TextComposer extends StatelessWidget {
   const TextComposer({
     super.key,
@@ -36,7 +36,6 @@ class TextComposer extends StatelessWidget {
           child: EditableText(
             controller: controller,
             focusNode: focusNode,
-            autofocus: true,
             style: const TextStyle(fontSize: 1),
             cursorColor: palette.text,
             backgroundCursorColor: palette.mutedText,

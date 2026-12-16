@@ -91,7 +91,13 @@ class _MirrorInputState extends State<MirrorInput> {
   /// has. The field keeps the word being typed: Vietnamese Telex turns
   /// "ee" into "ê" by rewriting what it typed before.
   final TextEditingController _composer = TextEditingController();
-  final FocusNode _composerFocus = FocusNode(debugLabel: 'mirror composer');
+
+  /// Keys reach this node first, before the field's own editing keys:
+  /// outside composing, arrows, Delete and shortcuts are the device's.
+  late final FocusNode _composerFocus = FocusNode(
+    debugLabel: 'mirror composer',
+    onKeyEvent: _onKey,
+  );
   final Set<PhysicalKeyboardKey> _composedKeys = {};
   String _sentText = '';
 
@@ -125,6 +131,12 @@ class _MirrorInputState extends State<MirrorInput> {
     super.initState();
     FocusManager.instance.addListener(_takeKeyboard);
     _composer.addListener(_onComposed);
+    // Laid out, it takes the keyboard if its window already has it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _takeKeyboard();
+      }
+    });
   }
 
   @override
@@ -204,7 +216,6 @@ class _MirrorInputState extends State<MirrorInput> {
     return Focus(
       focusNode: widget.focusNode,
       onFocusChange: _onFocusChange,
-      onKeyEvent: _onKey,
       child: Stack(
         fit: .expand,
         children: [
@@ -271,13 +282,16 @@ class _MirrorInputState extends State<MirrorInput> {
 
   /// With [MirrorInput.composesText], the field the input method works in
   /// takes the keyboard whenever its window does: focus that lands on a
-  /// scope around it, as when the window becomes the key one, goes on to
-  /// the field. A field can't take it on its own while another window had
+  /// scope of its window, as when the window becomes the key one, goes on
+  /// to the field. It never takes it otherwise: another window may have
   /// it.
   void _takeKeyboard() {
+    // Focus parked on the root belongs to no window: it isn't a sign.
     final primary = FocusManager.instance.primaryFocus;
     final arrivedAround =
-        primary is FocusScopeNode && _composerFocus.ancestors.contains(primary);
+        primary is FocusScopeNode &&
+        primary != FocusManager.instance.rootScope &&
+        _composerFocus.ancestors.contains(primary);
     if (!widget.composesText || _composerFocus.hasFocus || !arrivedAround) {
       return;
     }
@@ -293,9 +307,19 @@ class _MirrorInputState extends State<MirrorInput> {
       return;
     }
 
-    final kept = _commonPrefix(_sentText, value.text);
-    final removed = _sentText.characters.length - kept.characters.length;
-    final added = value.text.substring(kept.length);
+    // By whole characters: an emoji shares half of itself with the next
+    // in UTF-16, and Backspace takes a whole one.
+    final before = _sentText.characters.toList();
+    final after = value.text.characters.toList();
+    var kept = 0;
+    while (kept < before.length &&
+        kept < after.length &&
+        before[kept] == after[kept]) {
+      kept++;
+    }
+
+    final removed = before.length - kept;
+    final added = after.skip(kept).join();
     _sentText = value.text;
     for (var count = 0; count < removed; count++) {
       _tapKey(_usageBackspace);
@@ -323,15 +347,6 @@ class _MirrorInputState extends State<MirrorInput> {
   void _tapKey(int usage) {
     _send(SendKey(MirrorKey(phase: .down, usage: usage)));
     _send(SendKey(MirrorKey(phase: .up, usage: usage)));
-  }
-
-  static String _commonPrefix(String a, String b) {
-    var index = 0;
-    while (index < a.length && index < b.length && a[index] == b[index]) {
-      index++;
-    }
-
-    return a.substring(0, index);
   }
 
   void _onDown(PointerDownEvent event, Size size) {
