@@ -40,13 +40,15 @@ enum MultiView {
     /// the main window. So the switch is read back first, and a view that
     /// still comes back as 0 is refused.
     static func newViewController(on engine: FlutterEngine) -> FlutterViewController? {
-        guard isOn(engine) else { return nil }
+        guard stranded == nil, isOn(engine) else { return nil }
 
         let viewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         guard viewController.viewIdentifier != mainViewId else {
             // Let go, it would take the main view out of the engine with it
-            // (`removeViewController` goes by id): it stays, unused.
-            stranded.append(viewController)
+            // (`removeViewController` goes by id): it stays, unused. This
+            // Flutter won't give a view of its own: no more are asked for,
+            // so only that one is kept.
+            stranded = viewController
             return nil
         }
 
@@ -56,7 +58,8 @@ enum MultiView {
     /// The implicit view's id, the one the main window draws.
     private static let mainViewId: Int64 = 0
 
-    private static var stranded: [FlutterViewController] = []
+    /// The one view refused, kept until Ferret quits.
+    private static var stranded: FlutterViewController?
 
     private static func isOn(_ engine: FlutterEngine) -> Bool {
         guard let offset = switchOffset else { return false }
