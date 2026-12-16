@@ -162,13 +162,6 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     _feed = feed;
-    // Shown with nothing to show, a window would stay blank for good:
-    // without a first picture by then, it says it failed.
-    _firstPicture = Timer(firstPictureTimeout, () {
-      if (_picture.value == null && !_phase.isOver && !_stopped) {
-        _setPhase(.failed);
-      }
-    });
     _applySize();
     if (_phoneScreenOff) {
       _applyPhoneScreen();
@@ -199,11 +192,28 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     if (_locked) {
+      _firstPicture?.cancel();
       player.pause();
       return;
     }
 
     player.resume();
+    _awaitFirstPicture();
+  }
+
+  // Shown with nothing to show, a window would stay blank for good:
+  // without a first picture in time, it says it failed. Locked, nothing
+  // is decoded, so the wait starts over on unlock.
+  void _awaitFirstPicture() {
+    if (_picture.value != null || (_firstPicture?.isActive ?? false)) {
+      return;
+    }
+
+    _firstPicture = Timer(firstPictureTimeout, () {
+      if (_picture.value == null && !_phase.isOver && !_stopped) {
+        _setPhase(.failed);
+      }
+    });
   }
 
   /// The window is [width] by [height] pixels now. The app lays itself

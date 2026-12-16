@@ -391,6 +391,44 @@ void main() {
     expect(session.phase, AppWindowPhase.failed);
   });
 
+  test('locked, a window waits for its first picture until unlocked', () async {
+    final session = sessionOf(
+      firstPictureTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(session.stop);
+    session.locked = true;
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    route.feed.emit(const FeedAppChanged(.shown));
+
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(session.phase, AppWindowPhase.shown);
+
+    session.locked = false;
+    route.feed.play();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(session.phase, AppWindowPhase.shown);
+  });
+
+  test(
+    'a window locked while it waits fails only once unlocked for good',
+    () async {
+      final session = sessionOf(
+        firstPictureTimeout: const Duration(milliseconds: 20),
+      );
+      addTearDown(session.stop);
+      await session.start(width: 2400, height: 1600, dpi: 320);
+      route.feed.emit(const FeedAppChanged(.shown));
+      session.locked = true;
+
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(session.phase, AppWindowPhase.shown);
+
+      session.locked = false;
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(session.phase, AppWindowPhase.failed);
+    },
+  );
+
   test('a first picture in time keeps the window', () async {
     final session = sessionOf(
       firstPictureTimeout: const Duration(milliseconds: 40),
