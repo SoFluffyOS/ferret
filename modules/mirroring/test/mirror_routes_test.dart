@@ -215,6 +215,20 @@ void main() {
       );
     });
 
+    test('only a phone that said which device it is counts where another '
+        'of the same name must never stand in', () async {
+      await create();
+      cable.find([
+        cable.target('a1', 'Galaxy S24'),
+        cable.target('a2', 'Some model', ferretDeviceId: 'pixel'),
+      ]);
+      await settle();
+
+      expect(routes.provenCableTargetFor('pixel')?.id, 'a2');
+      expect(routes.provenCableTargetFor('galaxy'), isNull);
+      expect(routes.cableTargetFor('galaxy')?.id, 'a1');
+    });
+
     test('a phone seen over USB and over Wi-Fi debugging is one phone, and '
         'the real cable is the one used', () async {
       await create();

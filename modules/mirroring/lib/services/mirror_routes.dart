@@ -108,6 +108,19 @@ class MirrorRoutes {
     return _claim(unpaired.single, deviceId);
   }
 
+  /// The cable's way to the paired device [deviceId], only when Ferret on
+  /// that phone said it is that device: for what must never reach another
+  /// phone of the same name, such as opening its apps. A match by name
+  /// alone counts for nothing here.
+  MirrorTarget? provenCableTargetFor(String deviceId) {
+    final target = cableTargetFor(deviceId);
+    if (target == null || !_saidItIs(target, deviceId)) {
+      return null;
+    }
+
+    return target;
+  }
+
   /// The way to show the paired device [deviceId] right now. A phone
   /// plugged into this computer goes over its cable: faster than Wi-Fi,
   /// and the mouse and keyboard work from the start. Only one whose
