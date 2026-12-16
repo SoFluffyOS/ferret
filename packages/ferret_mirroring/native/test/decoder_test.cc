@@ -867,6 +867,117 @@ void TestConfigureAnswersOnClose() {
   EXPECT(answers == 1);
 }
 
+// Breaks on every stream until [fixed] is set, as a backend that can't
+// take one stream's parameter sets but can take another's.
+void TestNewStreamRetriesBrokenBackends() {
+  std::puts("new parameter sets: broken backends get another go");
+  std::atomic<int> decoded{0};
+  std::atomic<bool> fixed{false};
+  PictureStore store;
+  Counts counts;
+  DecoderSession session(
+      {Fake("picky", true,
+            [&decoded, &fixed] {
+              return std::make_unique<FakeBackend>(
+                  true,
+                  fixed ? DecodeResult::kOk : DecodeResult::kBroken,
+                  &decoded);
+            })},
+      &store, counts.callbacks());
+  std::string detail;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 1, true);
+  WaitFor([&] { return counts.failed >= 1; });
+
+  // The same stream again: it stays broken.
+  fixed = true;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kRefused);
+
+  // Turned, with new parameter sets: it is tried again.
+  const Bytes turned_sps = {0x67, 0x64, 0, 0x1f};
+  EXPECT(session.Configure(turned_sps, kPps, &detail) ==
+         ConfigureResult::kReady);
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 2, true);
+  WaitFor([&] { return counts.last_pts == 2; });
+  EXPECT(counts.last_pts == 2);
+}
+
+// Answers each Decode with the next of [results], showing a picture for
+// every kOk.
+class ScriptedBackend : public DecoderBackend {
+ public:
+  ScriptedBackend(std::vector<DecodeResult> results, std::atomic<int>* taken)
+      : results_(std::move(results)), taken_(taken) {}
+
+  bool Open(const Bytes&, const Bytes&, std::string*) override { return true; }
+
+  DecodeResult Decode(const Bytes&, int64_t pts_us,
+                      PictureSink& sink) override {
+    const size_t index = static_cast<size_t>((*taken_)++);
+    DecodeResult result = DecodeResult::kOk;
+    if (index < results_.size()) {
+      result = results_[index];
+    }
+    if (result == DecodeResult::kOk) {
+      const uint8_t pixels[16] = {};
+      DecodedImage image;
+      image.layout = PixelLayout::kRgba;
+      image.planes[0] = pixels;
+      image.strides[0] = 8;
+      image.width = 2;
+      image.height = 2;
+      image.pts_us = pts_us;
+      sink.OnImage(image);
+    }
+    return result;
+  }
+
+ private:
+  std::vector<DecodeResult> results_;
+  std::atomic<int>* taken_;
+};
+
+void TestReplayLossWaitsForKeyframe() {
+  std::puts("a frame lost in the replay waits for a keyframe");
+  std::atomic<int> first_taken{0};
+  std::atomic<int> second_taken{0};
+  PictureStore store;
+  Counts counts;
+  DecoderSession session(
+      {Fake("breaks", true,
+            [&first_taken] {
+              return std::make_unique<ScriptedBackend>(
+                  std::vector<DecodeResult>{DecodeResult::kOk,
+                                            DecodeResult::kOk,
+                                            DecodeResult::kBroken},
+                  &first_taken);
+            }),
+       Fake("loses-one", true,
+            [&second_taken] {
+              return std::make_unique<ScriptedBackend>(
+                  std::vector<DecodeResult>{DecodeResult::kOk,
+                                            DecodeResult::kFailed},
+                  &second_taken);
+            })},
+      &store, counts.callbacks());
+  std::string detail;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 0, true);
+  session.Decode(kInter.data(), kInter.size(), 1, false);
+  session.Decode(kInter.data(), kInter.size(), 2, false);
+  WaitFor([&] { return counts.failed >= 1; });
+
+  // The replay stopped at the frame it lost, and frames that build on it
+  // wait for the next keyframe.
+  EXPECT(second_taken == 2);
+  EXPECT(counts.failed == 1);
+  session.Decode(kInter.data(), kInter.size(), 3, false);
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 4, true);
+  WaitFor([&] { return counts.last_pts == 4; });
+  EXPECT(second_taken == 3);
+  EXPECT(counts.last_pts == 4);
+}
+
 void TestQuietBackendIsLeftWithoutNewFrames() {
   std::puts("a backend that goes quiet is left, with no frame after it");
   std::atomic<int> taken{0};
@@ -1114,6 +1225,8 @@ int main(int argc, char** argv) {
   TestBehindSkipsPictures();
   TestMemoryCaps();
   TestConfigureAnswersOnClose();
+  TestNewStreamRetriesBrokenBackends();
+  TestReplayLossWaitsForKeyframe();
   TestQuietBackendIsLeftWithoutNewFrames();
   TestIdleIsNotAStall();
   if (argc > 1) {

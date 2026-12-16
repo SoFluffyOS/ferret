@@ -116,6 +116,9 @@ void DecoderSession::ConfigureAsync(const Bytes& sps, const Bytes& pps,
       }
     }
 
+    if (sps != sps_ || pps != pps_) {
+      broken_.clear();
+    }
     sps_ = sps;
     pps_ = pps;
     const SpsColor color = ReadSpsColor(sps);
@@ -428,11 +431,17 @@ void DecoderSession::FailOver() {
     }
 
     bool broke = false;
+    bool lost = false;
     for (const Frame& frame : replay) {
       DecodeResult result = DecodeResult::kOk;
       if (!Feed(frame, &result) ||
           (result == DecodeResult::kFailed && decoded_ == 0)) {
         broke = true;
+        break;
+      }
+      // Frames after one that didn't decode would build on nothing.
+      if (result == DecodeResult::kFailed) {
+        lost = true;
         break;
       }
     }
@@ -442,7 +451,10 @@ void DecoderSession::FailOver() {
     }
 
     if (!broke) {
-      needs_keyframe_ = replay.empty();
+      needs_keyframe_ = replay.empty() || lost;
+      if (lost && callbacks_.on_error) {
+        callbacks_.on_error(kErrorDecodeFailed);
+      }
       return;
     }
 
