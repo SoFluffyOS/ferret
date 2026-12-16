@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -17,9 +18,14 @@ void main() {
 
   late _FakeAdb adb;
 
-  ScrcpyRoute route({String system = 'macos', bool hasAdb = true}) {
+  ScrcpyRoute route({
+    String system = 'macos',
+    bool hasAdb = true,
+    ScrcpyServerBundle? serverBundle,
+  }) {
     return ScrcpyRoute(
       operatingSystem: system,
+      serverBundle: serverBundle,
       pollInterval: const Duration(milliseconds: 10),
       findAdb: () async => switch (hasAdb) {
         true => adb,
@@ -311,6 +317,48 @@ void main() {
       );
     });
 
+    group('apps', () {
+      late Directory tools;
+
+      ScrcpyServerBundle bundle({bool pinned = true}) => ScrcpyServerBundle(
+        directory: () async => tools,
+        load: () async => switch (pinned) {
+          true => ByteData.sublistView(
+            await File('assets/${ScrcpyRelease.serverFileName}').readAsBytes(),
+          ),
+          false => ByteData(4),
+        },
+      );
+
+      setUp(() async {
+        tools = await Directory.systemTemp.createTemp('scrcpy_apps');
+      });
+
+      tearDown(() => tools.delete(recursive: true));
+
+      test('a phone that answers with no apps has none', () async {
+        final apps = await route(serverBundle: bundle()).apps(target);
+
+        expect(apps, isEmpty);
+      });
+
+      test('adb failing on the way is an error, not an empty list', () async {
+        adb.pushFails = true;
+
+        expect(
+          route(serverBundle: bundle()).apps(target),
+          throwsA(isA<AdbException>()),
+        );
+      });
+
+      test('a server that can\'t be used is an error too', () async {
+        expect(
+          route(serverBundle: bundle(pinned: false)).apps(target),
+          throwsA(isA<ScrcpyServerException>()),
+        );
+      });
+    });
+
     test('windows of one phone share one look at what is open', () async {
       adb.stacks = '''
 RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
@@ -395,6 +443,20 @@ class _FakeAdb extends AdbClient {
   String sdk = '34';
   String stacks = '';
   int stackLists = 0;
+  bool pushFails = false;
+
+  @override
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    if (pushFails) {
+      throw const AdbException('device offline');
+    }
+  }
 
   @override
   Future<String> shell(

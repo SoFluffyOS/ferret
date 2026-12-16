@@ -222,7 +222,8 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   }
 
   /// Asks scrcpy's server, which prints each launcher app's name and
-  /// package and ends.
+  /// package and ends. Throws when adb or the server fails on the way: a
+  /// phone that couldn't be asked isn't a phone with no apps.
   @override
   Future<List<PhoneApp>> apps(MirrorTarget target) async {
     final adb = await _locateAdb();
@@ -238,10 +239,10 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
       return AppList.parse(output);
     } on AdbException catch (error) {
       printWarning('Listing the apps of ${target.id} failed: ${error.message}');
-      return const [];
+      rethrow;
     } on ScrcpyServerException catch (error) {
       printWarning('Listing apps needs the server: ${error.message}');
-      return const [];
+      rethrow;
     } finally {
       await _quietly(
         () => adb.shell(target.id, ['rm', '-f', options.devicePath]),
