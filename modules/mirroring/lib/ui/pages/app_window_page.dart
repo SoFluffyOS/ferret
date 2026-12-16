@@ -100,7 +100,9 @@ class _AppWindowPageState extends State<AppWindowPage> {
                       ),
                       onTap: () => unawaited(session.screenshot()),
                     ),
-                    Spacing.h4,
+                    // Far enough apart that aiming for one never hits the
+                    // other.
+                    Spacing.h16,
                     HeaderIconButton(
                       icon: LucideIcons.arrowLeft,
                       tooltip: l10n.back,
