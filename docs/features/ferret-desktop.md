@@ -70,7 +70,7 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 | Computer | Works |
 |---|---|
 | macOS | Yes, each app in its own window |
-| Windows, Linux | Not yet: Ferret can't decode the app's picture there yet, so **Desktop** doesn't show |
+| Windows, Linux | Not yet: **Desktop** shows on a Mac only for now |
 | Android, iPhone | No |
 
 - **How many apps at once** depends on the phone: most can send 2 to 4. Ferret tells you when it's full.
