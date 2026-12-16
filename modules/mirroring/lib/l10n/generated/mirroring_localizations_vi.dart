@@ -268,6 +268,19 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => 'Máy tính này chưa phát được video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Để hiển thị $device ở đây, hãy cài $package rồi thử lại.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Để hiển thị $device ở đây, Windows cần Media Feature Pack. Windows 11: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Windows 10: Cài đặt → Ứng dụng → Ứng dụng & tính năng → Tính năng tùy chọn → Thêm tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -539,6 +552,10 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Máy tính này không hiển thị được hình ảnh';
+
+  @override
+  String get healthDecoderMissing =>
+      'Máy tính này cần một bộ giải mã video trước';
 
   @override
   String get targetCable => 'Cáp';
@@ -1781,7 +1798,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Đang sao chép $count tệp sang $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đang sao chép $count tệp sang $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1791,7 +1813,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Đang gửi $count tệp đến $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đang gửi $count tệp đến $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1896,7 +1923,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count tệp nằm trong Downloads trên $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tệp nằm trong Downloads trên $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1914,7 +1946,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Không thể gửi $count tệp đến $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Không thể gửi $count tệp đến $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1929,7 +1966,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Đã gửi $count tệp đến $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã gửi $count tệp đến $device.',
+    );
+    return '$_temp0';
   }
 
   @override

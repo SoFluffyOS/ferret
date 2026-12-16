@@ -236,9 +236,26 @@ CameraTexts cameraTextsFor(String deviceName, {bool withSound = false}) =>
 
 /// A decoder in memory: shows a picture for each frame when told to.
 class FakeDecoder implements MirrorDecoder {
-  FakeDecoder({this.failConfigure = false, this.autoShow = true});
+  FakeDecoder({
+    this.failConfigure = false,
+    this.failH264 = false,
+    this.missing,
+    this.autoShow = true,
+    this.keepsUp = false,
+  });
+
+  /// Like the Windows and Linux decoders: takes every frame, and keeps up
+  /// by itself.
+  @override
+  final bool keepsUp;
 
   final bool failConfigure;
+
+  /// Only H.264 can't be decoded; JPEG pictures can.
+  final bool failH264;
+
+  /// Thrown by configure, as a computer without any decoder does.
+  final DecoderMissing? missing;
 
   /// Every decoded frame reaches the screen right away.
   final bool autoShow;
@@ -298,10 +315,22 @@ class FakeDecoder implements MirrorDecoder {
   @override
   Stream<void> get errors => _errors.stream;
 
+  final StreamController<void> _gaveUp = .broadcast(sync: true);
+
+  @override
+  Stream<void> get gaveUp => _gaveUp.stream;
+
+  /// Every decoder broke on the stream, as Windows and Linux report it.
+  void giveUp() => _gaveUp.add(null);
+
   @override
   Future<void> configure(MirrorStreamConfig config) async {
     await configureGate?.future;
-    if (failConfigure) {
+    if (missing case final missing?) {
+      throw missing;
+    }
+
+    if (failConfigure || (failH264 && config.codec == .h264)) {
       throw StateError('cannot decode');
     }
 

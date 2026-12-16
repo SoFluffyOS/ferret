@@ -21,10 +21,13 @@ export 'package:ferret_mirroring/src/capture/capture_options.dart';
 export 'package:ferret_mirroring/src/capture/screen_capture.dart';
 export 'package:ferret_mirroring/src/capture/unsupported_camera_capture.dart';
 export 'package:ferret_mirroring/src/capture/unsupported_screen_capture.dart';
+export 'package:ferret_mirroring/src/decoder/decoder_missing.dart';
 export 'package:ferret_mirroring/src/decoder/jpeg_mirror_decoder.dart';
 export 'package:ferret_mirroring/src/decoder/mirror_decoder.dart';
 export 'package:ferret_mirroring/src/decoder/mirror_picture.dart';
 export 'package:ferret_mirroring/src/decoder/native_h264_decoder.dart';
+export 'package:ferret_mirroring/src/desktop_messages.g.dart'
+    show DecoderSupportHostApi, NativeDecoderSupport;
 export 'package:ferret_mirroring/src/display/display_capture.dart';
 export 'package:ferret_mirroring/src/display/display_screen.dart';
 export 'package:ferret_mirroring/src/display/mac_display_capture.dart';

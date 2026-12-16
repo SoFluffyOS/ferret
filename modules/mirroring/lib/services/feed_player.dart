@@ -14,6 +14,10 @@ enum ConfigureResult {
 
   /// This computer can't decode the stream.
   failed,
+
+  /// This computer has no decoder for the stream at all: see
+  /// [FeedPlayer.missing] for what to install.
+  missingDecoder,
 }
 
 /// Plays one feed's frames, whatever route they came through: sets the
@@ -27,27 +31,39 @@ class FeedPlayer {
     required this.maxDecoding,
     required void Function() onShown,
     required void Function() onKeyframeNeeded,
+    void Function()? onGaveUp,
   }) : _decoder = decoder,
        _clock = clock,
        _onShown = onShown,
-       _onKeyframeNeeded = onKeyframeNeeded {
+       _onKeyframeNeeded = onKeyframeNeeded,
+       _onGaveUp = onGaveUp {
     _subscriptions
       ..add(decoder.decoded.listen(_onDecoded))
-      ..add(decoder.errors.listen((_) => _loseKeyframe()));
+      ..add(decoder.errors.listen((_) => _loseKeyframe()))
+      ..add(decoder.gaveUp.listen((_) => _giveUp()));
   }
 
   /// Frames handed to the decoder and not shown yet at which new ones are
-  /// dropped, up to the next keyframe.
+  /// dropped, up to the next keyframe. Not for a decoder that keeps up by
+  /// itself ([MirrorDecoder.keepsUp]): it takes them all, and a feed that
+  /// can't send another keyframe, as an iPhone's, would stand still for
+  /// good.
   final int maxDecoding;
 
   /// Frames kept while the decoder is being set up for a new config.
   static const _maxHeldFrames = 120;
+
+  /// Frames whose decode time is still timed, at most. A decoder that
+  /// keeps up may go quiet for good, such as when every decoder it had
+  /// broke: its frames still go to it, but are no longer timed.
+  static const maxTimed = 240;
   static const _keyframeRequestGap = Duration(milliseconds: 500);
 
   final MirrorDecoder _decoder;
   final DateTime Function() _clock;
   final void Function() _onShown;
   final void Function() _onKeyframeNeeded;
+  final void Function()? _onGaveUp;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<int, DateTime> _decodingSince = {};
   final List<MirrorFrame> _held = [];
@@ -58,6 +74,7 @@ class FeedPlayer {
   bool _closed = false;
   bool _paused = false;
   DateTime? _keyframeAskedAt;
+  DecoderMissing? _missing;
   int _shownInWindow = 0;
   int _droppedInWindow = 0;
   int _decodeMs = 0;
@@ -72,6 +89,10 @@ class FeedPlayer {
   /// How long the last picture took to decode.
   int get decodeMs => _decodeMs;
 
+  /// What the last [configure] found missing, when it answered
+  /// [ConfigureResult.missingDecoder].
+  DecoderMissing? get missing => _missing;
+
   /// Sets the decoder up for [config]. Frames that arrive meanwhile wait,
   /// and play in order once it is ready.
   Future<ConfigureResult> configure(MirrorStreamConfig config) async {
@@ -82,12 +103,23 @@ class FeedPlayer {
     _decodingSince.clear();
     try {
       await _decoder.configure(config);
-    } on Object catch (error) {
-      printWarning('This computer cannot decode the mirrored screen', error);
-      if (_closed) {
+    } on DecoderMissing catch (missing) {
+      // A newer config was handed over meanwhile: its answer counts.
+      if (_closed || configuration != _configuration) {
         return .superseded;
       }
 
+      printWarning(
+        'This computer has no decoder for the mirrored screen: $missing',
+      );
+      _missing = missing;
+      return .missingDecoder;
+    } on Object catch (error) {
+      if (_closed || configuration != _configuration) {
+        return .superseded;
+      }
+
+      printWarning('This computer cannot decode the mirrored screen', error);
       return .failed;
     }
 
@@ -187,7 +219,7 @@ class FeedPlayer {
       return;
     }
 
-    if (_decodingSince.length >= maxDecoding) {
+    if (!_decoder.keepsUp && _decodingSince.length >= maxDecoding) {
       _droppedInWindow++;
       _decodingSince.clear();
       _loseKeyframe();
@@ -195,9 +227,17 @@ class FeedPlayer {
     }
 
     _needsKeyframe = false;
+    if (_decodingSince.length >= maxTimed) {
+      _decodingSince.remove(_decodingSince.keys.first);
+    }
     _decodingSince[frame.ptsUs] = _clock();
     _decoder.decode(frame);
   }
+
+  /// Frames handed to the decoder and not shown yet whose decode time is
+  /// kept.
+  @visibleForTesting
+  int get timedFrames => _decodingSince.length;
 
   void _onDecoded(DecodedFrame frame) {
     _shownInWindow++;
@@ -209,6 +249,20 @@ class FeedPlayer {
     }
 
     _onShown();
+  }
+
+  /// The decoder can't go on with this stream, not even from a keyframe:
+  /// asking the other side for one would freeze the picture for good.
+  /// While a newer config is being set up, the decoder giving up on the
+  /// older one says nothing about it: the newer one tries every decoder
+  /// again.
+  void _giveUp() {
+    if (_closed || _configuring) {
+      return;
+    }
+
+    printWarning('Every decoder here broke on the mirrored screen');
+    _onGaveUp?.call();
   }
 
   /// A frame was lost: nothing decodes until the other side sends a

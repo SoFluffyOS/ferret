@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- 📱 **iPhone screens show on Windows and Linux**: mirroring an iPhone over AirPlay no longer fails right away with "This computer couldn't show the picture". Ferret decodes the video with Windows' own decoder, or on Linux with GStreamer (a hardware decoder when there is one) or FFmpeg. A computer without one says which package to install. An Android phone's screen gets the same decoders: H.264 at up to 60 fps instead of JPEG pictures.
 - 🔒 **Touch ID asks once on a Mac**: with **Lock when hidden** set to Right away, the Touch ID prompt no longer closes Ferret's menu bar window and locks it again behind you. Pass it and Ferret is open.
 - ⌨️ **Shortcuts wait for the unlock**: ⌃⌥V on a locked Ferret shows the lock screen, then Recent clips once you unlock. Same for Settings from the menu bar.
 - 📥 **The shelf shows again after unlocking**: it no longer stays on "3 items, hidden" until something else changes.
