@@ -1893,7 +1893,7 @@
       }
     }
   },
-  "filesCopyingCount": "Copying {count} files to {device}… {percent}%",
+  "filesCopyingCount": "{count, plural, other{Copying {count} files to {device}… {percent}%}}",
   "@filesCopyingCount": {
     "description": "Several files going to a phone over its cable.",
     "placeholders": {
@@ -1923,7 +1923,7 @@
       }
     }
   },
-  "filesSendingCount": "Sending {count} files to {device}… {percent}%",
+  "filesSendingCount": "{count, plural, other{Sending {count} files to {device}… {percent}%}}",
   "@filesSendingCount": {
     "description": "Several files going to a device with Drop.",
     "placeholders": {
@@ -2136,7 +2136,7 @@
       }
     }
   },
-  "filesInDownloadsCount": "{count} files are in Downloads on {device}.",
+  "filesInDownloadsCount": "{count, plural, other{{count} files are in Downloads on {device}.}}",
   "@filesInDownloadsCount": {
     "description": "Several files arrived in the phone's Downloads.",
     "placeholders": {
@@ -2176,7 +2176,7 @@
       }
     }
   },
-  "filesCouldNotSendCount": "Couldn't send {count} files to {device}.",
+  "filesCouldNotSendCount": "{count, plural, other{Couldn't send {count} files to {device}.}}",
   "@filesCouldNotSendCount": {
     "description": "Several files didn't reach the device.",
     "placeholders": {
@@ -2212,7 +2212,7 @@
       }
     }
   },
-  "filesSentCount": "Sent {count} files to {device}.",
+  "filesSentCount": "{count, plural, other{Sent {count} files to {device}.}}",
   "@filesSentCount": {
     "description": "Several files reached a device that isn't an Android.",
     "placeholders": {

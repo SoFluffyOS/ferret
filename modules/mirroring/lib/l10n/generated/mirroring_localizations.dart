@@ -2408,7 +2408,7 @@ abstract class MirroringLocalizations {
   /// Several files going to a phone over its cable.
   ///
   /// In en, this message translates to:
-  /// **'Copying {count} files to {device}… {percent}%'**
+  /// **'{count, plural, other{Copying {count} files to {device}… {percent}%}}'**
   String filesCopyingCount(int count, String device, int percent);
 
   /// A file going to a device with Drop.
@@ -2420,7 +2420,7 @@ abstract class MirroringLocalizations {
   /// Several files going to a device with Drop.
   ///
   /// In en, this message translates to:
-  /// **'Sending {count} files to {device}… {percent}%'**
+  /// **'{count, plural, other{Sending {count} files to {device}… {percent}%}}'**
   String filesSendingCount(int count, String device, int percent);
 
   /// An app copied to a phone before it is installed. {app} is the app's name.
@@ -2534,7 +2534,7 @@ abstract class MirroringLocalizations {
   /// Several files arrived in the phone's Downloads.
   ///
   /// In en, this message translates to:
-  /// **'{count} files are in Downloads on {device}.'**
+  /// **'{count, plural, other{{count} files are in Downloads on {device}.}}'**
   String filesInDownloadsCount(int count, String device);
 
   /// An app bundle (.xapk, .apks, .apkm) was copied instead of installed.
@@ -2558,7 +2558,7 @@ abstract class MirroringLocalizations {
   /// Several files didn't reach the device.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t send {count} files to {device}.'**
+  /// **'{count, plural, other{Couldn\'t send {count} files to {device}.}}'**
   String filesCouldNotSendCount(int count, String device);
 
   /// An app went with Drop over Ferret's own connection, so it wasn't installed. Drop saves to Downloads › Ferret from Android 10, to its own folder before, so this doesn't name a folder.
@@ -2576,7 +2576,7 @@ abstract class MirroringLocalizations {
   /// Several files reached a device that isn't an Android.
   ///
   /// In en, this message translates to:
-  /// **'Sent {count} files to {device}.'**
+  /// **'{count, plural, other{Sent {count} files to {device}.}}'**
   String filesSentCount(int count, String device);
 
   /// Button: try installing the older version over the newer one. Android allows it only for test builds.

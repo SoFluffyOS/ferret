@@ -1795,7 +1795,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Kopiowanie plików ($count) na $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kopiowanie plików ($count) na $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1805,7 +1810,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Wysyłanie plików ($count) do $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wysyłanie plików ($count) do $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1916,7 +1926,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return 'Pliki ($count) są w Pobranych na $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pliki ($count) są w Pobranych na $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1934,7 +1949,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Nie udało się wysłać plików ($count) do $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie udało się wysłać plików ($count) do $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1949,7 +1969,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Wysłano pliki ($count) do $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wysłano pliki ($count) do $device.',
+    );
+    return '$_temp0';
   }
 
   @override

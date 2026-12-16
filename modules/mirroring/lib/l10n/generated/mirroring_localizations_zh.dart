@@ -1759,7 +1759,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '正在将 $count 个文件复制到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在将 $count 个文件复制到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1769,7 +1774,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '正在将 $count 个文件发送到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在将 $count 个文件发送到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1874,7 +1884,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count 个文件在 $device 的“下载”中。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件在 $device 的“下载”中。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1892,7 +1907,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '无法将 $count 个文件发送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '无法将 $count 个文件发送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1907,7 +1927,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '已将 $count 个文件发送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个文件发送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override

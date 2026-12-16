@@ -1804,7 +1804,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '$count dosya $device cihazına kopyalanıyor… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $device cihazına kopyalanıyor… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1814,7 +1819,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '$count dosya $device cihazına gönderiliyor… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $device cihazına gönderiliyor… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1921,7 +1931,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count dosya $device cihazında İndirilenler’de.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $device cihazında İndirilenler’de.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1939,7 +1954,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '$count dosya $device cihazına gönderilemedi.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $device cihazına gönderilemedi.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1954,7 +1974,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count dosya $device cihazına gönderildi.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya $device cihazına gönderildi.',
+    );
+    return '$_temp0';
   }
 
   @override

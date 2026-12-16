@@ -1809,7 +1809,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '$count bestanden kopiëren naar $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden kopiëren naar $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1819,7 +1824,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '$count bestanden sturen naar $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden sturen naar $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1926,7 +1936,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count bestanden staan in Downloads op $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden staan in Downloads op $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1944,7 +1959,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Kan $count bestanden niet naar $device sturen.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kan $count bestanden niet naar $device sturen.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1959,7 +1979,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count bestanden naar $device gestuurd.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden naar $device gestuurd.',
+    );
+    return '$_temp0';
   }
 
   @override

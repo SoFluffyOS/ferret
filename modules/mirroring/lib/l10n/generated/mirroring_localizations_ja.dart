@@ -1769,7 +1769,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '$count個のファイルを$deviceにコピーしています… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルを$deviceにコピーしています… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1779,7 +1784,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '$count個のファイルを$deviceに送信しています… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルを$deviceに送信しています… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1884,7 +1894,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count個のファイルが$deviceのダウンロードにあります。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルが$deviceのダウンロードにあります。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1902,7 +1917,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '$count個のファイルを$deviceに送信できませんでした。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルを$deviceに送信できませんでした。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1917,7 +1937,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count個のファイルを$deviceに送信しました。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルを$deviceに送信しました。',
+    );
+    return '$_temp0';
   }
 
   @override

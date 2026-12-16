@@ -1817,7 +1817,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Kopiere $count Dateien auf $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kopiere $count Dateien auf $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1827,7 +1832,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Sende $count Dateien an $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sende $count Dateien an $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1934,7 +1944,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count Dateien sind in Downloads auf $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien sind in Downloads auf $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1952,7 +1967,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '$count Dateien konnten nicht an $device gesendet werden.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien konnten nicht an $device gesendet werden.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1967,7 +1987,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count Dateien an $device gesendet.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien an $device gesendet.',
+    );
+    return '$_temp0';
   }
 
   @override

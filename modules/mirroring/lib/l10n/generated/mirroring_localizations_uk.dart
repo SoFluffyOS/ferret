@@ -1813,7 +1813,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Копіювання файлів ($count) на $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Копіювання файлів ($count) на $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1823,7 +1828,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Надсилання файлів ($count) на $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Надсилання файлів ($count) на $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1934,7 +1944,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return 'Файли ($count) лежать у папці «Завантаження» на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Файли ($count) лежать у папці «Завантаження» на $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1952,7 +1967,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Не вдалося надіслати файли ($count) на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не вдалося надіслати файли ($count) на $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1967,7 +1987,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Файли ($count) надіслано на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Файли ($count) надіслано на $device.',
+    );
+    return '$_temp0';
   }
 
   @override

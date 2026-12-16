@@ -1814,7 +1814,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Copia di $count file su $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copia di $count file su $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1824,7 +1829,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Invio di $count file a $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Invio di $count file a $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1931,7 +1941,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count file sono in Download su $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file sono in Download su $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1949,7 +1964,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Impossibile inviare $count file a $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile inviare $count file a $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1964,7 +1984,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count file inviati a $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file inviati a $device.',
+    );
+    return '$_temp0';
   }
 
   @override
