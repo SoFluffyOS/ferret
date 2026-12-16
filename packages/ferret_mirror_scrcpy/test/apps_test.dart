@@ -140,6 +140,23 @@ RootTask id=20 bounds=[0,0][1080,2400] displayId=0 userId=0
       ]);
     });
 
+    test('keeps an app whose name has line breaks, even a first one', () {
+      const output = '''
+[server] List of apps:
+ *
+Fake                           com.example.fake
+ - Two
+Lines                          com.example.two
+ - Chrome                         com.android.chrome
+''';
+
+      expect(AppList.parse(output), const [
+        PhoneApp(packageName: 'com.example.fake', label: 'Fake', system: true),
+        PhoneApp(packageName: 'com.example.two', label: 'Two Lines'),
+        PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+      ]);
+    });
+
     test('has no apps before the list starts', () {
       expect(AppList.parse('[server] INFO: Device: Pixel 9'), isEmpty);
     });
