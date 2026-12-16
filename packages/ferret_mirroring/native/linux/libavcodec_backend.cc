@@ -63,6 +63,7 @@ struct Av {
   void (*frame_unref)(void*);
   int (*dict_set)(void**, const char*, const char*, int);
   void (*dict_free)(void**);
+  void* (*dict_get)(const void*, const char*, const void*, int);
   std::string library;
 };
 
@@ -92,7 +93,8 @@ bool LoadAvInto(Av& av) {
           codec.Find("av_frame_free", &av.frame_free) &&
           codec.Find("av_frame_unref", &av.frame_unref) &&
           codec.Find("av_dict_set", &av.dict_set) &&
-          codec.Find("av_dict_free", &av.dict_free);
+          codec.Find("av_dict_free", &av.dict_free) &&
+          codec.Find("av_dict_get", &av.dict_get);
   av.library = codec.name();
   return found;
 }
@@ -152,19 +154,35 @@ class LibavcodecBackend : public DecoderBackend {
 
     // Each picture as soon as it is decoded: slices on several threads
     // instead of whole frames, which would hold pictures back.
-    void* options = nullptr;
-    av_.dict_set(&options, "flags", "low_delay", 0);
-    av_.dict_set(&options, "threads", "auto", 0);
-    av_.dict_set(&options, "thread_type", "slice", 0);
     // A picture bigger than Ferret would show is refused before FFmpeg
     // allocates it.
     const std::string max_pixels = std::to_string(
         static_cast<int64_t>(PictureStore::kMaxSide) * PictureStore::kMaxSide);
-    av_.dict_set(&options, "max_pixels", max_pixels.c_str(), 0);
+    void* options = nullptr;
+    const bool set = av_.dict_set(&options, "flags", "low_delay", 0) >= 0 &&
+                     av_.dict_set(&options, "threads", "auto", 0) >= 0 &&
+                     av_.dict_set(&options, "thread_type", "slice", 0) >= 0 &&
+                     av_.dict_set(&options, "max_pixels", max_pixels.c_str(),
+                                  0) >= 0;
+    if (!set) {
+      av_.dict_free(&options);
+      *error = "av_dict_set failed";
+      return false;
+    }
+
     const int opened = av_.open2(context_, codec, &options);
+    // avcodec_open2 leaves the options it didn't take: the picture cap
+    // must have been taken.
+    const bool capped =
+        av_.dict_get(options, "max_pixels", nullptr, 0) == nullptr;
     av_.dict_free(&options);
     if (opened < 0) {
       *error = "avcodec_open2 failed (" + std::to_string(opened) + ")";
+      return false;
+    }
+
+    if (!capped) {
+      *error = av_.library + " didn't take max_pixels";
       return false;
     }
 
