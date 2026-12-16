@@ -139,6 +139,13 @@ abstract final class MirrorKeys {
       };
     }
 
+    if (withShift && key == LogicalKeyboardKey.keyO) {
+      return switch (event) {
+        KeyDownEvent() => const PickFiles(),
+        _ => const NoInput(),
+      };
+    }
+
     if (_kept.contains(key) || !plain) {
       return null;
     }

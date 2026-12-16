@@ -175,6 +175,16 @@ class FerretMenubar implements MenubarFlutterApi {
 
   Future<void> focusPictureWindow() => _call(_api.focusPictureWindow);
 
+  /// Asks for files in an open panel on the picture window, modal for that
+  /// window. Empty when cancelled, or without a picture window.
+  Future<List<String>> pickFilesInPictureWindow() async {
+    if (!isSupported) {
+      return const [];
+    }
+
+    return _api.pickFilesInPictureWindow();
+  }
+
   /// Moves the picture window with the pointer, from a press on its bar.
   Future<void> dragPictureWindow() => _call(_api.dragPictureWindow);
 

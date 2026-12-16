@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
+import 'package:mirroring/ui/frames/files_notice_frame.dart';
 import 'package:mirroring/ui/frames/mirror_text_field_frame.dart';
 import 'package:mirroring/ui/frames/mirror_toolbar_frame.dart';
+import 'package:mirroring/ui/frames/stage_drop_frame.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/view_models.dart';
 import 'package:provider/provider.dart';
@@ -64,8 +66,17 @@ class _MirrorLiveFrameState extends State<MirrorLiveFrame> {
     setState(() => _popupOpen = open);
   }
 
+  /// Files and apps can be dropped anywhere on it, its bar too.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ChangeNotifierProvider.value(
+    value: context.read<ViewerViewModel>().drops,
+    child: StageDropFrame(
+      deviceName: widget.deviceName,
+      child: Builder(builder: _content),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
     final textFieldOpen = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.textFieldOpen,
     );
@@ -340,8 +351,21 @@ class _NoticeFrame extends StatelessWidget {
     final cableOffers = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.cableOffers(deviceId),
     );
+    final hasFilesNotice = context.select<StageDropsViewModel, bool>(
+      (drops) => drops.noticeFor(deviceId) != null,
+    );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;
+    // What was just dropped is what the person is waiting to hear about.
+    if (hasFilesNotice) {
+      return Padding(
+        padding: EdgeInsets.all(Spacing.d8),
+        child: Center(
+          child: FilesNoticeFrame(deviceId: deviceId, deviceName: deviceName),
+        ),
+      );
+    }
+
     if (notice == null) {
       return const SizedBox.shrink();
     }

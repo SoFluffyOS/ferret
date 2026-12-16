@@ -61,6 +61,18 @@ class AdbHostSocket implements AdbConnection {
     }
   }
 
+  /// Waits until what was added has gone out, so a long copy doesn't
+  /// pile up in memory.
+  Future<void> flush() async {
+    try {
+      await _socket.flush();
+    } on SocketException {
+      // Closed: whoever reads sees the end.
+    } on StateError {
+      // Closing: whoever reads sees the end.
+    }
+  }
+
   @override
   void close() => _socket.destroy();
 

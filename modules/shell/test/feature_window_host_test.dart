@@ -44,6 +44,14 @@ class _FakeMenubarApi implements MenubarHostApi {
   @override
   Future<void> focusPictureWindow() async => focused++;
 
+  int picks = 0;
+
+  @override
+  Future<List<String>> pickFilesInPictureWindow() async {
+    picks++;
+    return ['/Users/me/report.pdf'];
+  }
+
   @override
   Future<void> dragPictureWindow() async => dragged++;
 
@@ -135,5 +143,16 @@ void main() {
     expect(api.closed, 2);
     expect(host.openId, isNull);
     expect(host.view, isNull);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('files are asked for on the window, and only while it is '
+      'open', (tester) async {
+    await start(tester);
+    expect(await host.pickFiles(), isNull);
+
+    await host.open(_screenOf('pixel', 'Pixel 9'));
+
+    expect(await host.pickFiles(), ['/Users/me/report.pdf']);
+    expect(api.picks, 1);
   }, skip: !Platform.isMacOS);
 }
