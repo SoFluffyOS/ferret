@@ -1163,13 +1163,28 @@ void ExpectQuadrants(PictureStore& store, int width, int height) {
 }
 
 // Every picture a backend gives out, as it gives it out, with how many
-// frames it still held then.
+// frames it still held then. It can hold the decoder's thread inside the
+// picture numbered [hold_at] (counting from 0) until [Release].
 class CountingSink : public PictureSink {
  public:
+  explicit CountingSink(std::optional<size_t> hold_at) : hold_at_(hold_at) {}
+
   void OnImage(const DecodedImage& image) override {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::unique_lock<std::mutex> lock(mutex_);
+    const size_t index = pts_.size();
     pts_.push_back(image.pts_us);
     backlogs_.push_back(image.backlog);
+    if (hold_at_ == index) {
+      released_.wait(lock, [this] { return open_; });
+    }
+  }
+
+  void Release() {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      open_ = true;
+    }
+    released_.notify_all();
   }
 
   size_t count() {
@@ -1188,9 +1203,22 @@ class CountingSink : public PictureSink {
   }
 
  private:
+  const std::optional<size_t> hold_at_;
   std::mutex mutex_;
+  std::condition_variable released_;
+  bool open_ = false;
   std::vector<int64_t> pts_;
   std::vector<int> backlogs_;
+};
+
+// Runs [action] when it goes out of scope, on every way out.
+class AtExit {
+ public:
+  explicit AtExit(std::function<void()> action) : action_(std::move(action)) {}
+  ~AtExit() { action_(); }
+
+ private:
+  std::function<void()> action_;
 };
 
 // At the backend itself, below the session's choice of what to show:
@@ -1198,15 +1226,29 @@ class CountingSink : public PictureSink {
 // timestamp included, and a backend with a thread of its own counts the
 // second as still inside when the first comes out.
 void ExpectEachFrameOut(const BackendFactory& factory, const Stream& stream) {
+  const size_t frames = stream.frames.size();
+  const bool own_thread = factory.id.rfind("gstreamer", 0) == 0;
+
+  // A backend with a thread of its own is held inside the last picture
+  // before the pair, so both frames of the pair are inside it before
+  // either comes out. One that decodes inside Decode can't be held there.
+  std::optional<size_t> hold_at;
+  if (own_thread) {
+    hold_at = frames - 3;
+  }
+
+  // Declared first, so it outlives the backend and its threads on every
+  // way out of here.
+  CountingSink sink(hold_at);
   std::unique_ptr<DecoderBackend> backend = factory.create();
+  // Lets the held thread go before the backend stops it.
+  AtExit let_go([&sink] { sink.Release(); });
   std::string why;
   EXPECT(backend && backend->Open(stream.sps, stream.pps, &why));
   if (!backend) {
     return;
   }
 
-  CountingSink sink;
-  const size_t frames = stream.frames.size();
   auto feed = [&](size_t frame) {
     const Stream::Frame& each = stream.frames[frame];
     const Bytes unit = WithParameterSets(stream.sps, stream.pps,
@@ -1216,7 +1258,8 @@ void ExpectEachFrameOut(const BackendFactory& factory, const Stream& stream) {
                            sink) == DecodeResult::kOk);
   };
 
-  // All but the last two, and every one of them out.
+  // All but the last two, and every one of them out (the last of them
+  // held, if it can be).
   for (size_t frame = 0; frame + 2 < frames; frame++) {
     feed(frame);
   }
@@ -1224,10 +1267,15 @@ void ExpectEachFrameOut(const BackendFactory& factory, const Stream& stream) {
   EXPECT(sink.count() == frames - 2);
   EXPECT(backend->Pending() == 0);
 
-  // The last two share a timestamp, and go in together.
+  // The last two share a timestamp. While the decoder's thread is held,
+  // both are inside before either can come out.
   EXPECT((frames - 2) / 2 == (frames - 1) / 2);
   feed(frames - 2);
   feed(frames - 1);
+  if (own_thread) {
+    EXPECT(backend->Pending() == 2);
+  }
+  sink.Release();
   WaitFor([&] { return sink.count() == frames; });
   EXPECT(sink.count() == frames);
   EXPECT(backend->Pending() == 0);
@@ -1241,7 +1289,6 @@ void ExpectEachFrameOut(const BackendFactory& factory, const Stream& stream) {
   const int64_t shared = static_cast<int64_t>((frames - 1) / 2) * 16667;
   EXPECT(pts[frames - 2] == shared && pts[frames - 1] == shared);
   EXPECT(backlogs[frames - 1] == 0);
-  const bool own_thread = factory.id.rfind("gstreamer", 0) == 0;
   if (own_thread) {
     EXPECT(backlogs[frames - 2] == 1);
   }
