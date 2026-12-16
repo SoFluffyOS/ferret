@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ferret_mirroring/src/decoder/decoder_missing.dart';
 import 'package:ferret_mirroring/src/decoder/jpeg_mirror_decoder.dart';
 import 'package:ferret_mirroring/src/decoder/mirror_decoder.dart';
 import 'package:ferret_mirroring/src/decoder/mirror_picture.dart';
@@ -8,14 +9,20 @@ import 'package:ferret_mirroring/src/stream/mirror_codec.dart';
 import 'package:ferret_mirroring/src/stream/mirror_frame.dart';
 import 'package:ferret_mirroring/src/stream/mirror_stream_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
-/// H.264 decoded by the platform's own (hardware) decoder into a texture
-/// Flutter draws without copying pixels: [VideoToolboxDecoder] on macOS,
-/// [MediaCodecDecoder] on Android. JPEG streams go to [JpegMirrorDecoder].
+/// H.264 decoded by the platform's own decoder into a texture Flutter
+/// draws: [VideoToolboxDecoder] on macOS, [MediaCodecDecoder] on Android,
+/// [MediaFoundationDecoder] on Windows, [LinuxH264Decoder] on Linux. JPEG
+/// streams go to [JpegMirrorDecoder].
 class NativeH264Decoder implements MirrorDecoder {
-  NativeH264Decoder({MirrorDecoderHostApi? api, JpegMirrorDecoder? jpeg})
-    : _api = api ?? MirrorDecoderHostApi(),
-      _jpeg = jpeg ?? JpegMirrorDecoder() {
+  NativeH264Decoder({
+    MirrorDecoderHostApi? api,
+    JpegMirrorDecoder? jpeg,
+    DecoderMissing Function()? missing,
+  }) : _api = api ?? MirrorDecoderHostApi(),
+       _jpeg = jpeg ?? JpegMirrorDecoder(),
+       _missing = missing ?? DecoderMissing.here {
     _NativeDecoders.listen();
     _jpeg.picture.addListener(_onJpegPicture);
     _subscriptions
@@ -25,9 +32,11 @@ class NativeH264Decoder implements MirrorDecoder {
 
   final MirrorDecoderHostApi _api;
   final JpegMirrorDecoder _jpeg;
+  final DecoderMissing Function() _missing;
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
   final StreamController<DecodedFrame> _decoded = .broadcast();
   final StreamController<void> _errors = .broadcast();
+  final StreamController<void> _gaveUp = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   MirrorCodec _codec = .h264;
@@ -44,11 +53,19 @@ class NativeH264Decoder implements MirrorDecoder {
   @override
   ValueListenable<MirrorPicture?> get picture => _picture;
 
+  /// VideoToolbox and MediaCodec decode every frame they get; the ones on
+  /// Windows and Linux say otherwise.
+  @override
+  bool get keepsUp => false;
+
   @override
   Stream<DecodedFrame> get decoded => _decoded.stream;
 
   @override
   Stream<void> get errors => _errors.stream;
+
+  @override
+  Stream<void> get gaveUp => _gaveUp.stream;
 
   @override
   Future<void> configure(MirrorStreamConfig config) async {
@@ -65,8 +82,20 @@ class NativeH264Decoder implements MirrorDecoder {
 
     final textureId = await (_creating ??= _create());
     _buffer = null;
-    await _api.configure(textureId, sps, pps);
+    try {
+      await _api.configure(textureId, sps, pps);
+    } on PlatformException catch (error) {
+      if (error.code == decoderMissingCode) {
+        throw _missing();
+      }
+
+      rethrow;
+    }
   }
+
+  /// What Windows and Linux answer [configure] with when the computer has
+  /// no H.264 decoder at all.
+  static const decoderMissingCode = 'decoder_missing';
 
   @override
   void decode(MirrorFrame frame) {
@@ -133,6 +162,7 @@ class NativeH264Decoder implements MirrorDecoder {
     _picture.dispose();
     await _decoded.close();
     await _errors.close();
+    await _gaveUp.close();
   }
 
   /// A picture reached this decoder's texture.
@@ -160,9 +190,23 @@ class NativeH264Decoder implements MirrorDecoder {
     _decoded.add(DecodedFrame(ptsUs: ptsUs, width: width, height: height));
   }
 
-  /// A frame couldn't be decoded; the next one must be a keyframe.
+  /// A frame couldn't be decoded; the next one must be a keyframe, or
+  /// on Windows and Linux, no decoder is left for this stream.
   @visibleForTesting
-  void onDecodeError(int status) => _reportError();
+  void onDecodeError(int status) {
+    if (status == noDecoderLeftStatus) {
+      if (!_disposed) {
+        _gaveUp.add(null);
+      }
+      return;
+    }
+
+    _reportError();
+  }
+
+  /// What Windows and Linux report with [onDecodeError] once every decoder
+  /// broke on this stream (kErrorNoBackendLeft in native/decoder_session.h).
+  static const noDecoderLeftStatus = 3;
 
   /// The texture's buffers are bigger than the picture, see
   /// [MirrorDecoderFlutterApi.onBufferSize].
@@ -267,4 +311,28 @@ class VideoToolboxDecoder extends NativeH264Decoder {
 /// has it, onto a SurfaceProducer texture.
 class MediaCodecDecoder extends NativeH264Decoder {
   MediaCodecDecoder({super.api, super.jpeg});
+}
+
+/// Windows: H.264 decoded by Windows' own decoder through Media
+/// Foundation, onto a pixel buffer texture. Windows N editions have it
+/// with the Media Feature Pack.
+class MediaFoundationDecoder extends NativeH264Decoder {
+  MediaFoundationDecoder({super.api, super.jpeg, super.missing});
+
+  /// The native side decodes every frame and shows only the newest when
+  /// behind (native/decoder_session.cc).
+  @override
+  bool get keepsUp => _codec == .h264;
+}
+
+/// Linux: H.264 decoded by the system's GStreamer, with a hardware decoder
+/// where it has one, else by FFmpeg's libavcodec, onto a pixel buffer
+/// texture. Neither ships with Ferret: they are the system's own.
+class LinuxH264Decoder extends NativeH264Decoder {
+  LinuxH264Decoder({super.api, super.jpeg, super.missing});
+
+  /// The native side decodes every frame and shows only the newest when
+  /// behind (native/decoder_session.cc).
+  @override
+  bool get keepsUp => _codec == .h264;
 }

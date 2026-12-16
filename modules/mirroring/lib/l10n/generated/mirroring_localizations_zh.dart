@@ -283,6 +283,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => '这台电脑暂时无法播放视频';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '要在这里显示 $device，请安装 $package，然后重试。';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '要在这里显示 $device，Windows 需要 Media Feature Pack。Windows 11：设置 → 系统 → 可选功能 → 查看功能。Windows 10：设置 → 应用 → 应用和功能 → 可选功能 → 添加功能。安装后重启电脑，然后重试。';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -565,6 +578,9 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => '这台电脑无法显示画面';
+
+  @override
+  String get healthDecoderMissing => '这台电脑需要先安装视频解码器';
 
   @override
   String get targetCable => '数据线';
@@ -1989,7 +2005,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '正在将 $count 个文件复制到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在将 $count 个文件复制到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1999,7 +2020,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '正在将 $count 个文件发送到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在将 $count 个文件发送到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2104,7 +2130,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count 个文件在 $device 的“下载”中。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件在 $device 的“下载”中。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2122,7 +2153,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '无法将 $count 个文件发送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '无法将 $count 个文件发送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2137,7 +2173,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '已将 $count 个文件发送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将 $count 个文件发送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2434,6 +2475,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
+  String get endDecoderMissingTitle => '這台電腦暫時無法播放影片';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return '要在這裡顯示 $device，請安裝 $package，然後再試一次。';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return '要在這裡顯示 $device，Windows 需要 Media Feature Pack。Windows 11：設定 → 系統 → 選用功能 → 檢視功能。Windows 10：設定 → 應用程式 → 應用程式與功能 → 選用功能 → 新增功能。安裝後重新啟動電腦，然後再試一次。';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -2716,6 +2770,9 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get healthDecoderFailed => '這台電腦無法顯示畫面';
+
+  @override
+  String get healthDecoderMissing => '這台電腦需要先安裝影片解碼器';
 
   @override
   String get targetCable => '傳輸線';
@@ -4142,7 +4199,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '正在將 $count 個檔案複製到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在將 $count 個檔案複製到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4152,7 +4214,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '正在將 $count 個檔案傳送到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在將 $count 個檔案傳送到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4257,7 +4324,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count 個檔案在 $device 的「下載」中。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個檔案在 $device 的「下載」中。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4275,7 +4347,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '無法將 $count 個檔案傳送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '無法將 $count 個檔案傳送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4290,7 +4367,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesSentCount(int count, String device) {
-    return '已將 $count 個檔案傳送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 個檔案傳送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override

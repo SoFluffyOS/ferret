@@ -1126,6 +1126,11 @@ class MirroringFeatureUi extends FeatureUi {
         reason: l10n.healthDecoderFailed,
         help: l10n.healthTryAgainHelp,
       ),
+      .decoderMissing => FeatureHealth(
+        .needsAttention,
+        reason: l10n.healthDecoderMissing,
+        help: l10n.healthTryAgainHelp,
+      ),
       _ => FeatureHealth(.ok, reason: l10n.healthAsks(name)),
     };
   }

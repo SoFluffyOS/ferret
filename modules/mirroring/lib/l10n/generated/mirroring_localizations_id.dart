@@ -286,6 +286,19 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle => 'Komputer ini belum bisa memutar video';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Untuk menampilkan $device di sini, instal $package, lalu coba lagi.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Untuk menampilkan $device di sini, Windows memerlukan Media Feature Pack. Windows 11: Pengaturan → Sistem → Fitur opsional → Lihat fitur. Windows 10: Pengaturan → Aplikasi → Aplikasi & fitur → Fitur opsional → Tambahkan fitur. Instal, mulai ulang PC, lalu coba lagi.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps fps';
   }
@@ -578,6 +591,10 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get healthDecoderFailed =>
       'Komputer ini tidak dapat menampilkan gambar';
+
+  @override
+  String get healthDecoderMissing =>
+      'Komputer ini perlu dekoder video terlebih dahulu';
 
   @override
   String get targetCable => 'Kabel';
@@ -2037,7 +2054,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Menyalin $count file ke $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Menyalin $count file ke $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2047,7 +2069,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Mengirim $count file ke $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mengirim $count file ke $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2152,7 +2179,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count file ada di Unduhan di $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file ada di Unduhan di $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2170,7 +2202,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Tidak dapat mengirim $count file ke $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tidak dapat mengirim $count file ke $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2185,7 +2222,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return '$count file terkirim ke $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file terkirim ke $device.',
+    );
+    return '$_temp0';
   }
 
   @override

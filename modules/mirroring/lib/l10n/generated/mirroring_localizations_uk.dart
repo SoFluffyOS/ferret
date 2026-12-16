@@ -286,6 +286,20 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get endDecoderMissingTitle =>
+      'Цей компʼютер поки не може відтворити відео';
+
+  @override
+  String endDecoderMissingBody(String device, String package) {
+    return 'Щоб показати тут $device, встановіть $package і спробуйте ще раз.';
+  }
+
+  @override
+  String endDecoderMissingWindowsBody(String device) {
+    return 'Щоб показати тут $device, Windows потрібен Media Feature Pack. Windows 11: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Windows 10: Параметри → Програми → Програми та компоненти → Додаткові компоненти → Додати компонент. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.';
+  }
+
+  @override
   String statusPicture(String codec, int width, int height, int fps) {
     return '$codec · $width×$height · $fps к/с';
   }
@@ -579,6 +593,10 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get healthDecoderFailed => 'Цей компʼютер не зміг показати зображення';
+
+  @override
+  String get healthDecoderMissing =>
+      'Цьому компʼютеру спершу потрібен відеодекодер';
 
   @override
   String get targetCable => 'Кабель';
@@ -2045,7 +2063,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return 'Копіювання файлів ($count) на $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Копіювання файлів ($count) на $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2055,7 +2078,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return 'Надсилання файлів ($count) на $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Надсилання файлів ($count) на $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2166,7 +2194,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return 'Файли ($count) лежать у папці «Завантаження» на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Файли ($count) лежать у папці «Завантаження» на $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2184,7 +2217,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return 'Не вдалося надіслати файли ($count) на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не вдалося надіслати файли ($count) на $device.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2199,7 +2237,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String filesSentCount(int count, String device) {
-    return 'Файли ($count) надіслано на $device.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Файли ($count) надіслано на $device.',
+    );
+    return '$_temp0';
   }
 
   @override

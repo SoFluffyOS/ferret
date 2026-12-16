@@ -240,6 +240,22 @@ class _Rig {
       );
   }
 
+  /// Simon's iPhone starts mirroring over AirPlay: its screen comes as
+  /// H.264, with a first keyframe.
+  Future<void> mirrorIphone() async {
+    final feed = CableFeed(
+      const MirrorTarget(
+        routeId: 'airplay',
+        id: 'iphone-airplay',
+        name: 'Simon’s iPhone',
+        ferretDeviceId: 'iphone',
+      ),
+    );
+    receiver.receive(feed);
+    await Future<void>.microtask(() {});
+    feed.play(width: 1170, height: 2532);
+  }
+
   /// Pixel 9 plugged in with debugging allowed, shown over the cable.
   Future<void> streamOverCable() async {
     host.setSessions([]);
@@ -341,6 +357,7 @@ class _Screen {
     this.windows = _windows,
     this.turned = false,
     this.desktop = false,
+    this.missing,
   });
 
   final String name;
@@ -362,6 +379,9 @@ class _Screen {
 
   /// A Mac's desktop instead of a phone's screen.
   final bool desktop;
+
+  /// What the decoder throws when set up, as on a computer without one.
+  final Object? missing;
 }
 
 Finder _tool(IconData icon) => find.widgetWithIcon(ToolbarButton, icon);
@@ -562,6 +582,20 @@ final _screens = <_Screen>[
       await rig.streamOverFerret();
       rig.ferret.onStop(rig.pixel, Stop(reason: .STOP_REASON_FAILED));
     },
+  ),
+  _Screen(
+    'mirror_65_no_decoder',
+    missing: const DecoderMissing(package: 'gstreamer1.0-libav'),
+    deviceId: 'iphone',
+    deviceName: 'Simon’s iPhone',
+    before: (rig) => rig.mirrorIphone(),
+  ),
+  _Screen(
+    'mirror_66_no_decoder_windows',
+    missing: const DecoderMissing(),
+    deviceId: 'iphone',
+    deviceName: 'Simon’s iPhone',
+    before: (rig) => rig.mirrorIphone(),
   ),
   _Screen(
     'mirror_21_not_connected',
@@ -1593,7 +1627,10 @@ Future<_Rig> _startRig(
   final receiver = AirReceiver();
   late final _Rig rig;
   final feature = MirroringFeature(
-    decoder: () => StillDecoder(phoneScreen),
+    decoder: () => switch (screen.missing) {
+      final missing? => MissingDecoder(missing),
+      null => StillDecoder(phoneScreen),
+    },
     codecs: const [.h264, .jpeg],
     audioSink: QuietSpeaker.new,
     audioCodecs: const [.opus, .pcm],

@@ -324,6 +324,28 @@
       }
     }
   },
+  "endDecoderMissingTitle": "This computer can't play the video yet",
+  "endDecoderMissingBody": "To show {device} here, install {package}, then try again.",
+  "@endDecoderMissingBody": {
+    "description": "Linux without an H.264 decoder. package is the system package that brings one, such as gstreamer1.0-libav; keep it as it is.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "endDecoderMissingWindowsBody": "To show {device} here, Windows needs its Media Feature Pack. Windows 11: Settings → System → Optional features → View features. Windows 10: Settings → Apps → Apps & features → Optional features → Add a feature. Install it, restart the PC, then try again.",
+  "@endDecoderMissingWindowsBody": {
+    "description": "A Windows N edition without the Media Feature Pack, which brings Windows' own H.264 decoder. Use the names Windows shows in your language.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "@statusPicture": {
     "placeholders": {
@@ -591,6 +613,7 @@
     }
   },
   "healthDecoderFailed": "This computer couldn't show the picture",
+  "healthDecoderMissing": "This computer needs a video decoder first",
   "targetCable": "Cable",
   "targetWireless": "Wi-Fi debugging",
   "setupInstallToolBody": "Install Android's platform tools (they include adb) on {here, select, macOS{this Mac} windows{this PC} other{this computer}}. This page moves on by itself.",
@@ -2038,7 +2061,7 @@
       }
     }
   },
-  "filesCopyingCount": "Copying {count} files to {device}… {percent}%",
+  "filesCopyingCount": "{count, plural, other{Copying {count} files to {device}… {percent}%}}",
   "@filesCopyingCount": {
     "description": "Several files going to a phone over its cable.",
     "placeholders": {
@@ -2068,7 +2091,7 @@
       }
     }
   },
-  "filesSendingCount": "Sending {count} files to {device}… {percent}%",
+  "filesSendingCount": "{count, plural, other{Sending {count} files to {device}… {percent}%}}",
   "@filesSendingCount": {
     "description": "Several files going to a device with Drop.",
     "placeholders": {
@@ -2281,7 +2304,7 @@
       }
     }
   },
-  "filesInDownloadsCount": "{count} files are in Downloads on {device}.",
+  "filesInDownloadsCount": "{count, plural, other{{count} files are in Downloads on {device}.}}",
   "@filesInDownloadsCount": {
     "description": "Several files arrived in the phone's Downloads.",
     "placeholders": {
@@ -2321,7 +2344,7 @@
       }
     }
   },
-  "filesCouldNotSendCount": "Couldn't send {count} files to {device}.",
+  "filesCouldNotSendCount": "{count, plural, other{Couldn't send {count} files to {device}.}}",
   "@filesCouldNotSendCount": {
     "description": "Several files didn't reach the device.",
     "placeholders": {
@@ -2357,7 +2380,7 @@
       }
     }
   },
-  "filesSentCount": "Sent {count} files to {device}.",
+  "filesSentCount": "{count, plural, other{Sent {count} files to {device}.}}",
   "@filesSentCount": {
     "description": "Several files reached a device that isn't an Android.",
     "placeholders": {

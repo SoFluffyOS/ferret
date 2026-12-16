@@ -351,6 +351,9 @@ class _NoticeFrame extends StatelessWidget {
     final cableOffers = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.cableOffers(deviceId),
     );
+    final overAirplay = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.current?.way == .airplay,
+    );
     final hasFilesNotice = context.select<StageDropsViewModel, bool>(
       (drops) => drops.noticeFor(deviceId) != null,
     );
@@ -380,6 +383,8 @@ class _NoticeFrame extends StatelessWidget {
         () => unawaited(viewModel.setPreset(.fast)),
       ),
       .slow => (l10n.noticeSlowHelp(deviceName), null, null),
+      // A cable gives an iPhone no controls either.
+      .viewOnly when overAirplay => (l10n.viewOnlyAirplayBody, null, null),
       .viewOnly when cableOffers => (
         l10n.viewOnlyToast,
         l10n.controlWithCable,

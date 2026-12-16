@@ -86,6 +86,8 @@ dev_dependencies:
   fixnum: ^1.1.1
   flutter_localizations:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   intl: ^0.20.3
   lan_discovery:
     path: ../../packages/lan_discovery
