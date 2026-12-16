@@ -73,6 +73,10 @@ class DesktopViewModel extends ChangeNotifier {
   /// same app waits for that before it opens again.
   final Map<String, Future<void>> _closing = {};
 
+  /// Windows that close once something else is done, such as their page's
+  /// last frame, by window id.
+  final Map<String, Future<void>> _goingAway = {};
+
   /// How many apps each phone sent at once when its encoder had no room
   /// for one more, and since when.
   final Map<String, ({int count, DateTime since})> _limits = {};
@@ -87,6 +91,10 @@ class DesktopViewModel extends ChangeNotifier {
   /// The windows whose app the phone has sent, by window id: their close
   /// frees an encoder, even after the app closed on the phone.
   final Set<String> _sent = {};
+
+  /// One for every window: two screenshots in the same second, of apps
+  /// with the same name, never get the same file.
+  final ScreenshotStore _screenshots = ScreenshotStore();
 
   bool _locked = false;
   bool _disposed = false;
@@ -171,6 +179,13 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     final id = windowId(deviceId, app.packageName);
+    if (_goingAway[id] case final going?) {
+      await going;
+      if (_disposed) {
+        return;
+      }
+    }
+
     if (_sessions.containsKey(id)) {
       await bringWindowToFront?.call(id);
       return;
@@ -205,6 +220,7 @@ class DesktopViewModel extends ChangeNotifier {
       createDecoder: _feature.createDecoder,
       codecs: _feature.codecs,
       writeClipboard: _feature.putCopied,
+      screenshots: _screenshots,
     )..locked = _locked;
     _sessions[id] = session;
     final files = switch (route) {
@@ -306,6 +322,21 @@ class DesktopViewModel extends ChangeNotifier {
     for (final MapEntry(:key, :value) in _sessions.entries)
       if (_phoneOf[key] == deviceId) value,
   ];
+
+  /// The window [windowId] is going, and closes once [after] is done: an
+  /// open of the same app meanwhile waits for it, not for a window that
+  /// only looks open.
+  Future<void> windowClosingAfter(String windowId, Future<void> after) async {
+    final going = after.then((_) => windowClosed(windowId));
+    _goingAway[windowId] = going;
+    try {
+      await going;
+    } finally {
+      if (identical(_goingAway[windowId], going)) {
+        unawaited(_goingAway.remove(windowId));
+      }
+    }
+  }
 
   /// The window [windowId] closed: its app goes back to the phone. Done
   /// once the phone has let the display go.

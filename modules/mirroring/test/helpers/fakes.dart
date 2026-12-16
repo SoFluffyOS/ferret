@@ -357,6 +357,9 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
   /// The Mac says whether it opens windows a moment after start.
   @override
   bool canOpen;
+
+  /// Says it can open windows, then fails to open the next one.
+  bool refusesAlongside = false;
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;
@@ -427,7 +430,7 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<bool> openAlongside(FeatureWindow window) async {
-    if (!canOpen) {
+    if (!canOpen || refusesAlongside) {
       return false;
     }
 

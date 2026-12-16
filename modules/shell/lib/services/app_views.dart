@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:core/core.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:ferret_system/ferret_system.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/active_navigator_key.dart';
 
@@ -115,13 +116,29 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   /// Flutter has one keyboard focus for every view, and the Mac doesn't
   /// tell it which window has the keyboard: typing in a phone app's window
   /// would reach the field focused in another window.
-  void _onViewFocused(int viewId) => _focusView(
-    ViewFocusEvent(
+  ///
+  /// A new window can have the keyboard before its view is built, when the
+  /// event would reach nobody: it is told again after the next frame,
+  /// unless another window has the keyboard by then.
+  void _onViewFocused(int viewId) {
+    final event = ViewFocusEvent(
       viewId: viewId,
       state: ViewFocusState.focused,
       direction: ViewFocusDirection.undefined,
-    ),
-  );
+    );
+    _lastFocusedView = viewId;
+    _focusView(event);
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (_lastFocusedView == viewId) {
+          _focusView(event);
+        }
+      })
+      // A frame of its own: nothing else may draw one soon.
+      ..scheduleFrame();
+  }
+
+  int? _lastFocusedView;
 
   @override
   void dispose() {

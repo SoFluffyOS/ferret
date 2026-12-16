@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:feature_kit/feature_kit.dart';
@@ -74,6 +75,9 @@ class _FakeMenubarApi implements MenubarHostApi {
   Future<void> closePictureWindow() async => closed++;
 
   final List<String> alongside = [];
+
+  /// What the next alongside open waits on, for one still under way.
+  Future<void>? alongsideGate;
   final List<String> alongsideFocused = [];
   final List<String> alongsideClosed = [];
 
@@ -87,6 +91,7 @@ class _FakeMenubarApi implements MenubarHostApi {
     double minHeight,
     double barHeight,
   ) async {
+    await alongsideGate;
     alongside.add(
       '$id: $title, ${width.round()} × ${height.round()}, '
       'at least ${minWidth.round()} × ${minHeight.round()}, bar ${barHeight.round()}',
@@ -217,6 +222,34 @@ void main() {
     expect(api.closed, 2);
     expect(host.openId, isNull);
     expect(host.view, isNull);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window still opening when the host goes is closed, and '
+      'its feature told so once', (tester) async {
+    // Its own host: this test disposes it.
+    api = _FakeMenubarApi(tester.view.viewId);
+    menubar = FerretMenubar(api: api);
+    host = FeatureWindowHost(menubar: menubar);
+    await host.start();
+    final gate = Completer<void>();
+    api.alongsideGate = gate.future;
+    var closed = 0;
+
+    final opening = host.openAlongside(
+      FeatureWindow(
+        id: 'app',
+        title: 'Gmail',
+        contentSize: const Size(1200, 800),
+        onClosed: () => closed++,
+        builder: (_) => const Text('Gmail'),
+      ),
+    );
+    host.dispose();
+    gate.complete();
+
+    expect(await opening, isFalse);
+    expect(closed, 1);
+    expect(api.alongsideClosed, ['app']);
   }, skip: !Platform.isMacOS);
 
   testWidgets('windows opened alongside stay open together, each with a '

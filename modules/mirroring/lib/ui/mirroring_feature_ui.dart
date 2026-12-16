@@ -948,7 +948,7 @@ class MirroringFeatureUi extends FeatureUi {
       return _pushAppPage(context, id, session, scale);
     }
 
-    return windows.openAlongside(
+    final opened = await windows.openAlongside(
       FeatureWindow(
         id: id,
         title: session.app.label,
@@ -967,6 +967,12 @@ class MirroringFeatureUi extends FeatureUi {
         ),
       ),
     );
+    if (opened) {
+      return true;
+    }
+
+    // The Mac couldn't open it after all: Ferret's own window shows it.
+    return _pushAppPage(context, id, session, scale);
   }
 
   Future<bool> _pushAppPage(
@@ -1030,14 +1036,17 @@ class MirroringFeatureUi extends FeatureUi {
     Route<void> route,
   ) async {
     _appPages.remove(id);
+    var lastFrame = Future<void>.value();
     if (route.isActive) {
       navigator?.removeRoute(route);
       // Its page draws once more as it goes: the session it shows is let
       // go after that.
-      await SchedulerBinding.instance.endOfFrame;
+      lastFrame = SchedulerBinding.instance.endOfFrame;
     }
 
-    await desktopViewModel.windowClosed(id);
+    // Said now, not after the frame: the same app picked again meanwhile
+    // waits for this close rather than finding its page half gone.
+    await desktopViewModel.windowClosingAfter(id, lastFrame);
   }
 
   Future<void> _bringAppWindowToFront(FeatureContext context, String id) async {

@@ -277,6 +277,36 @@ void main() {
     expect(desktop.openWindows, 0);
   });
 
+  testWidgets('a window the Mac fails to open shows the app in Ferret\'s '
+      'own window instead', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = (FakeWindows()..refusesAlongside = true);
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    const chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
+
+    await ui.desktopViewModel.open(
+      deviceId: 'ABC123',
+      app: chrome,
+      show: const OpenApp('com.android.chrome'),
+      route: _AppsRoute(),
+      target: const MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9'),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(ui.desktopViewModel.isOpen('ABC123', chrome), isTrue);
+    expect(find.byType(AppWindowPage), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   group('JPEG fallback picture', () {
     testWidgets('an image picture is drawn with RawImage', (tester) async {
       final image = await tester.runAsync(

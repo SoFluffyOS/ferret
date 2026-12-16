@@ -551,6 +551,25 @@ void main() {
     expect(launcher.results, [example]);
   });
 
+  test('an app picked again while its page is still going waits for it, '
+      'then opens anew', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await launcher.open(_chrome);
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+    final lastFrame = Completer<void>();
+
+    final going = viewModel.windowClosingAfter(id, lastFrame.future);
+    final again = launcher.open(_chrome);
+    await settle();
+    expect(broughtForward, isEmpty, reason: 'not a page that only looks open');
+
+    lastFrame.complete();
+    await going;
+    await again;
+    expect(windows, [id, id]);
+    expect(viewModel.sessionFor(id), isNotNull);
+  });
+
   test('an app closed on the phone closes its window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(

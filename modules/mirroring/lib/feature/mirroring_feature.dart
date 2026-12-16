@@ -255,11 +255,11 @@ class MirroringFeature extends Feature {
     }
 
     try {
-      final reply = await session.request(
-        featureId,
-        AppListRequest(),
-        timeout: appListTimeout,
-      );
+      // The whole of it, sending too: a stalled link must not keep the
+      // launcher from asking adb instead.
+      final reply = await session
+          .request(featureId, AppListRequest(), timeout: appListTimeout)
+          .timeout(appListTimeout);
       final list = payloadOf(reply, AppList.new);
       if (list == null) {
         return null;

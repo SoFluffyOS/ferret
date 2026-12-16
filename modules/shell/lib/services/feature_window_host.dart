@@ -190,7 +190,7 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<bool> openAlongside(FeatureWindow window) async {
-    if (!_canOpen) {
+    if (!_canOpen || _disposed) {
       return false;
     }
 
@@ -213,6 +213,14 @@ class FeatureWindowHost extends ChangeNotifier
     }
 
     if (viewId == null) {
+      return false;
+    }
+
+    // Gone meanwhile: the window that opened goes too, and its feature
+    // hears that it closed, once.
+    if (_disposed) {
+      unawaited(_menubar.closeAlongsideWindow(window.id));
+      window.onClosed?.call();
       return false;
     }
 
