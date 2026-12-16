@@ -82,6 +82,7 @@ void main() {
     bool canFullScreen = false,
     Size size = phoneWindow,
     List<String> flags = const [MirroringFeature.shareFlag],
+    List<MirrorCodec> codecs = const [.h264, .jpeg],
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -135,7 +136,7 @@ void main() {
     revealed = [];
     feature = MirroringFeature(
       decoder: () => decoder,
-      codecs: const [.h264, .jpeg],
+      codecs: codecs,
       audioSink: () => speaker = FakeAudioSink(),
       audioCodecs: const [.opus, .pcm],
       routes: [cable],
@@ -1990,8 +1991,12 @@ void main() {
     late FeatureContext context;
     late int reveals;
 
-    Future<void> startUi(WidgetTester tester, {bool on = true}) async {
-      await start(tester, lookForCable: true);
+    Future<void> startUi(
+      WidgetTester tester, {
+      bool on = true,
+      List<MirrorCodec> codecs = const [.h264, .jpeg],
+    }) async {
+      await start(tester, lookForCable: true, codecs: codecs);
       await tester.runAsync(
         () => MirroringSettings(host.settings).setReceiverOn('airplay', on),
       );
@@ -2146,12 +2151,37 @@ void main() {
       expect(row.title, 'Old tablet');
       expect(row.detail, 'Cable');
       expect(row.actionLabel, 'Show screen');
+      expect(row.secondLabel, 'Desktop');
 
       row.onAction();
       await tester.pump();
 
       expect(ui.viewerViewModel.current?.target.id, 'R58');
       await ui.viewerViewModel.stop();
+    });
+
+    testWidgets('a computer that can\'t decode H.264 offers no Desktop', (
+      tester,
+    ) async {
+      await startUi(tester, codecs: const [.jpeg]);
+      cable.find([cable.target('R58', 'Old tablet')]);
+      await tester.pump();
+      late List<FeatureNearbyRow> rows;
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (buildContext) {
+              rows = ui.nearbyRows(buildContext, context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(rows.single.actionLabel, 'Show screen');
+      expect(rows.single.secondLabel, isNull);
+      expect(rows.single.onSecond, isNull);
+      expect(ui.desktopViewModel.canOpenHere, isFalse);
     });
 
     testWidgets('settings are two switches, each marked Beta, and '

@@ -73,6 +73,11 @@ class DesktopViewModel extends ChangeNotifier {
 
   MirroringFeature get feature => _feature;
 
+  /// Whether this computer can show an app's own display: it comes as
+  /// H.264, which Ferret decodes on a Mac only for now. Desktop isn't
+  /// offered elsewhere.
+  bool get canOpenHere => _feature.codecs.contains(MirrorCodec.h264);
+
   DesktopScale get scale => _feature.settings.desktopScale;
 
   Future<void> setScale(DesktopScale scale) async {

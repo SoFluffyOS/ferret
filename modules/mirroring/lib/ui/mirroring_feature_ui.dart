@@ -353,9 +353,16 @@ class MirroringFeatureUi extends FeatureUi {
           icon: LucideIcons.smartphone,
           actionLabel: l10n.showScreen,
           onAction: () => unawaited(_showTarget(feature, target)),
-          secondLabel: l10n.desktop,
-          onSecond: () =>
-              unawaited(openDesktop(feature, target.id, target.name)),
+          secondLabel: switch (desktopViewModel.canOpenHere) {
+            true => l10n.desktop,
+            false => null,
+          },
+          onSecond: switch (desktopViewModel.canOpenHere) {
+            true => () => unawaited(
+              openDesktop(feature, target.id, target.name),
+            ),
+            false => null,
+          },
         ),
     ];
   }
@@ -867,9 +874,10 @@ class MirroringFeatureUi extends FeatureUi {
 
   /// An iPhone or iPad shows its screen by picking this computer itself.
   /// Whether [device] gets Ferret Desktop here: an Android phone, on a
-  /// computer that can reach phones over a cable.
+  /// computer that can reach phones over a cable and decode their apps.
   bool _canOpenDesktop(DeviceStatus device) =>
       device.device.platform == .PLATFORM_ANDROID &&
+      desktopViewModel.canOpenHere &&
       viewerViewModel.isAvailable &&
       viewerViewModel.hasCable;
 

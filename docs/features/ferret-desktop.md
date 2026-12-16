@@ -35,8 +35,8 @@ Without a search, the launcher shows:
 - **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow in the window's bar.
 - **Keyboard**: type as usual. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
-- **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` (`Ctrl+Shift+O`) picks files instead. The file lands in Downloads, not inside the app: open it from there.
-- **Screenshot**: the camera in the window's bar, or `⇧⌘S` (`Ctrl+Shift+S` on Windows and Linux), saves just that app to **Downloads › Ferret**, named after the phone and the app.
+- **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
+- **Screenshot**: the camera in the window's bar, or `⇧⌘S`, saves just that app to **Downloads › Ferret**, named after the phone and the app.
 - **Close the window** and the app goes **back to the phone's screen**, still open.
 
 ## 📏 Size
@@ -70,7 +70,7 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 | Computer | Works |
 |---|---|
 | macOS | Yes, each app in its own window |
-| Windows, Linux | No windows of their own yet: the app shows inside Ferret's window, one app at a time. Written, not tested yet |
+| Windows, Linux | Not yet: Ferret can't decode the app's picture there yet, so **Desktop** doesn't show |
 | Android, iPhone | No |
 
 - **How many apps at once** depends on the phone: most can send 2 to 4. Ferret tells you when it's full.

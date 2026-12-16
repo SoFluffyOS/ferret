@@ -138,7 +138,10 @@ class MirrorToolbarFrame extends StatelessWidget {
       },
       onPinned: (value) => unawaited(viewModel.setToolbarPinned(value)),
       onPopup: onPopup,
-      onDesktop: switch ((onCable && !isCamera, desktop?.showLauncher)) {
+      onDesktop: switch ((
+        onCable && !isCamera && (desktop?.canOpenHere ?? false),
+        desktop?.showLauncher,
+      )) {
         (true, final show?) => () => show(deviceId, deviceName),
         _ => null,
       },
