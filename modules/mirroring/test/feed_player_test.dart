@@ -106,6 +106,38 @@ void main() {
   });
 
   test(
+    'giving up on a config a newer one is replacing changes nothing',
+    () async {
+      final decoder = SlowSetupDecoder();
+      var gaveUp = 0;
+      final player = FeedPlayer(
+        decoder: decoder,
+        clock: DateTime.now,
+        maxDecoding: 12,
+        onShown: () {},
+        onKeyframeNeeded: () {},
+        onGaveUp: () => gaveUp++,
+      );
+      final first = player.configure(_config(1170));
+      decoder.answers.first.complete();
+      await first;
+
+      // The phone turned; the old stream's last frames break every decoder
+      // while the new config is set up.
+      final second = player.configure(_config(2532));
+      decoder.giveUp();
+      expect(gaveUp, 0);
+
+      // Once it is set up, giving up counts again.
+      decoder.answers.last.complete();
+      await second;
+      decoder.giveUp();
+      expect(gaveUp, 1);
+      await player.close();
+    },
+  );
+
+  test(
     'a decoder that gave up is told on, and no keyframe is asked for',
     () async {
       final decoder = FakeDecoder(keepsUp: true);

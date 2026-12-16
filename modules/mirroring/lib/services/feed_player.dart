@@ -253,8 +253,11 @@ class FeedPlayer {
 
   /// The decoder can't go on with this stream, not even from a keyframe:
   /// asking the other side for one would freeze the picture for good.
+  /// While a newer config is being set up, the decoder giving up on the
+  /// older one says nothing about it: the newer one tries every decoder
+  /// again.
   void _giveUp() {
-    if (_closed) {
+    if (_closed || _configuring) {
       return;
     }
 
