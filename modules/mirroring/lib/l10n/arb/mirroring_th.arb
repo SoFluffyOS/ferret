@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} ส่ง {app} ไม่ได้",
   "appFailedBody": "ลองอีกครั้ง หรือรีสตาร์ทโทรศัพท์",
   "appDisconnectedTitle": "{device} ไม่ได้เชื่อมต่อแล้ว",
-  "appDisconnectedBody": "{app} กลับไปอยู่บนโทรศัพท์แล้ว"
+  "appDisconnectedBody": "{app} กลับไปอยู่บนโทรศัพท์แล้ว",
+  "desktopUnreachableTitle": "ดูแอปของ {device} ไม่ได้"
 }

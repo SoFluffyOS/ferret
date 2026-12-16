@@ -1997,4 +1997,9 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app กลับไปอยู่บนโทรศัพท์แล้ว';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'ดูแอปของ $device ไม่ได้';
+  }
 }

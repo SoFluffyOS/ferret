@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} не зміг надіслати {app}",
   "appFailedBody": "Спробуйте ще раз або перезапустіть телефон.",
   "appDisconnectedTitle": "{device} більше не підключено",
-  "appDisconnectedBody": "{app} знову на телефоні."
+  "appDisconnectedBody": "{app} знову на телефоні.",
+  "desktopUnreachableTitle": "Не вдалося переглянути застосунки на {device}"
 }

@@ -2003,4 +2003,9 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app đã trở lại điện thoại.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Không xem được ứng dụng của $device';
+  }
 }

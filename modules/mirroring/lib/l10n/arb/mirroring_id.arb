@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} tidak bisa mengirim {app}",
   "appFailedBody": "Coba lagi, atau mulai ulang ponsel.",
   "appDisconnectedTitle": "{device} tidak terhubung lagi",
-  "appDisconnectedBody": "{app} kembali ke ponsel."
+  "appDisconnectedBody": "{app} kembali ke ponsel.",
+  "desktopUnreachableTitle": "Tidak bisa melihat aplikasi {device}"
 }

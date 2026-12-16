@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} 无法发送 {app}",
   "appFailedBody": "请重试，或重启手机。",
   "appDisconnectedTitle": "{device} 已断开连接",
-  "appDisconnectedBody": "{app} 已回到手机上。"
+  "appDisconnectedBody": "{app} 已回到手机上。",
+  "desktopUnreachableTitle": "无法查看 {device} 的应用"
 }

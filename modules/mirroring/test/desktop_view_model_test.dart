@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,15 +17,31 @@ class _AppRoute extends FakeRoute implements AppDisplayRoute {
   final List<AppDisplayOptions> opened = [];
   final List<FakeFeed> appFeeds = [];
 
+  /// Throws from [apps] once, as adb failing midway does.
+  Object? failApps;
+
+  /// What [tasks] waits for, for a phone slow to answer.
+  Future<void>? tasksGate;
+
   @override
   Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
       support;
 
   @override
-  Future<List<PhoneApp>> apps(MirrorTarget target) async => phoneApps;
+  Future<List<PhoneApp>> apps(MirrorTarget target) async {
+    if (failApps case final error?) {
+      failApps = null;
+      throw error;
+    }
+
+    return phoneApps;
+  }
 
   @override
-  Future<List<PhoneTask>> tasks(MirrorTarget target) async => openTasks;
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async {
+    await tasksGate;
+    return openTasks;
+  }
 
   @override
   Future<MirrorFeed> openApp(
@@ -370,6 +387,45 @@ void main() {
 
     expect(windows, [id, id]);
     expect(broughtForward, [id]);
+  });
+
+  test('a look that fails can be tried again', () async {
+    cable.failApps = const FileSystemException('server file');
+
+    final launcher = await launch('ABC123', 'Pixel 9');
+    expect(launcher.state, isA<DesktopUnreachable>());
+
+    await launcher.refresh();
+    expect(launcher.state, isA<DesktopReady>());
+  });
+
+  test('a look at the phone that answers after the cable went is too '
+      'late', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    launcher.search('ma');
+    final gate = Completer<void>();
+    cable.tasksGate = gate.future;
+    viewModel.dispose();
+    viewModel = DesktopViewModel(feature, taskPoll: Duration.zero)
+      ..openWindow = (id, session) async => true;
+    final polling = viewModel.launcherFor('ABC123', 'Pixel 9');
+    launchers.add(polling);
+    cable.tasksGate = null;
+    await polling.refresh();
+    polling.search('ma');
+
+    cable.tasksGate = gate.future;
+    unawaited(polling.start());
+    await settle();
+    cable.find(const []);
+    await settle();
+    await polling.open(_maps);
+    gate.complete();
+    await settle();
+
+    expect(polling.state, isA<DesktopNeedsCable>());
+    expect(polling.query, isEmpty, reason: 'the search went with the list');
+    expect(launcher.query, 'ma');
   });
 
   test('two launchers for two phones never mix', () async {

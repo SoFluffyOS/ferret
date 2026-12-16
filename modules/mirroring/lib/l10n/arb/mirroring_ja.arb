@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} は {app} を送れませんでした",
   "appFailedBody": "もう一度試すか、スマートフォンを再起動してください。",
   "appDisconnectedTitle": "{device} は接続されていません",
-  "appDisconnectedBody": "{app} はスマートフォンに戻りました。"
+  "appDisconnectedBody": "{app} はスマートフォンに戻りました。",
+  "desktopUnreachableTitle": "{device} のアプリを確認できませんでした"
 }

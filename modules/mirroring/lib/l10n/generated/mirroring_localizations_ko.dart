@@ -1969,4 +1969,9 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app이(가) 휴대전화로 돌아갔습니다.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '$device의 앱을 확인할 수 없습니다';
+  }
 }

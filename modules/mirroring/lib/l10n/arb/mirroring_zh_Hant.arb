@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} 無法傳送 {app}",
   "appFailedBody": "請再試一次，或重新啟動手機。",
   "appDisconnectedTitle": "{device} 已中斷連線",
-  "appDisconnectedBody": "{app} 已回到手機上。"
+  "appDisconnectedBody": "{app} 已回到手機上。",
+  "desktopUnreachableTitle": "無法查看 {device} 的應用程式"
 }

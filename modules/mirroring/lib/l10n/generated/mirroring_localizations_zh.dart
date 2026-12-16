@@ -1965,6 +1965,11 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app 已回到手机上。';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '无法查看 $device 的应用';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3927,5 +3932,10 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   @override
   String appDisconnectedBody(String app) {
     return '$app 已回到手機上。';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '無法查看 $device 的應用程式';
   }
 }

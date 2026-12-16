@@ -399,5 +399,6 @@
 "appFailedTitle": "{device} kon {app} niet sturen",
 "appFailedBody": "Probeer het opnieuw, of herstart de telefoon.",
 "appDisconnectedTitle": "{device} is niet meer verbonden",
-"appDisconnectedBody": "{app} staat weer op de telefoon."
+"appDisconnectedBody": "{app} staat weer op de telefoon.",
+"desktopUnreachableTitle": "Kon de apps van {device} niet bekijken"
 }

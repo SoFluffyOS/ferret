@@ -399,5 +399,6 @@
   "appFailedTitle": "{device}, {app} uygulamasını gönderemedi",
   "appFailedBody": "Yeniden deneyin veya telefonu yeniden başlatın.",
   "appDisconnectedTitle": "{device} artık bağlı değil",
-  "appDisconnectedBody": "{app} telefona geri döndü."
+  "appDisconnectedBody": "{app} telefona geri döndü.",
+  "desktopUnreachableTitle": "{device} uygulamalarına bakılamadı"
 }

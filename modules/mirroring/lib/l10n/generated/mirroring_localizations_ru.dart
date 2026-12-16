@@ -2016,4 +2016,9 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app снова на телефоне.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Не удалось посмотреть приложения на $device';
+  }
 }

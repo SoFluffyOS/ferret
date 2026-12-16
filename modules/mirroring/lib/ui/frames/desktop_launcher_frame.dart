@@ -54,6 +54,19 @@ class DesktopLauncherFrame extends StatelessWidget {
         title: l10n.desktopNeedsAndroidTitle,
         body: l10n.desktopNeedsAndroidBody(deviceName, androidVersion),
       ),
+      DesktopUnreachable() => MirrorMessage(
+        icon: LucideIcons.triangleAlert,
+        tone: .warning,
+        title: l10n.desktopUnreachableTitle(deviceName),
+        body: l10n.appFailedBody,
+        actions: [
+          MessageAction(
+            label: l10n.tryAgain,
+            primary: true,
+            onPressed: viewModel.refresh,
+          ),
+        ],
+      ),
       DesktopNoApps() => MirrorMessage(
         icon: LucideIcons.layoutGrid,
         title: l10n.desktopNoAppsTitle,

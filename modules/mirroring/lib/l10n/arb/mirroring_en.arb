@@ -1997,5 +1997,13 @@
         "type": "String"
       }
     }
+  },
+  "desktopUnreachableTitle": "Couldn't look at {device}'s apps",
+  "@desktopUnreachableTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
   }
 }

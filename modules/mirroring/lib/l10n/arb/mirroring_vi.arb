@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} không gửi được {app}",
   "appFailedBody": "Hãy thử lại hoặc khởi động lại điện thoại.",
   "appDisconnectedTitle": "{device} không còn được kết nối",
-  "appDisconnectedBody": "{app} đã trở lại điện thoại."
+  "appDisconnectedBody": "{app} đã trở lại điện thoại.",
+  "desktopUnreachableTitle": "Không xem được ứng dụng của {device}"
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mirroring/models/models.dart';
@@ -105,6 +106,15 @@ class DesktopLauncher extends ChangeNotifier {
   /// older one's answer count for nothing.
   Future<void> refresh() async {
     final load = ++_loads;
+    try {
+      await _look(load);
+    } on Object catch (error) {
+      printWarning('Looking at a phone for Desktop failed', error);
+      _set(load, const DesktopUnreachable());
+    }
+  }
+
+  Future<void> _look(int load) async {
     final reach = _reach();
     if (reach == null) {
       _set(load, const DesktopNeedsCable());
@@ -197,7 +207,8 @@ class DesktopLauncher extends ChangeNotifier {
   Future<void> _open(PhoneApp app, AppToShow show) async {
     final reach = _reach();
     if (reach == null) {
-      _set(_loads, const DesktopNeedsCable());
+      // What a look still under way says comes too late.
+      _set(++_loads, const DesktopNeedsCable());
       return;
     }
 
@@ -252,8 +263,10 @@ class DesktopLauncher extends ChangeNotifier {
       return null;
     }
 
+    // A paired phone only when Ferret on it said which it is: another phone
+    // of the same name must never get its apps. A stranger by its serial.
     final target =
-        routes.cableTargetFor(deviceId) ??
+        routes.provenCableTargetFor(deviceId) ??
         routes.targets.where((target) => target.id == deviceId).firstOrNull;
     if (target == null) {
       return null;
@@ -276,6 +289,12 @@ class DesktopLauncher extends ChangeNotifier {
   void _set(int load, DesktopLauncherState state) {
     if (!_isCurrent(load)) {
       return;
+    }
+
+    // The search goes with the list: the field starts empty when it is
+    // back.
+    if (state is! DesktopReady) {
+      _query = '';
     }
 
     _state = state;

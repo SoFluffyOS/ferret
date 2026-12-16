@@ -47,6 +47,12 @@ class DesktopNeedsAndroid10 extends DesktopLauncherState {
   };
 }
 
+/// Looking at the phone failed, such as adb going away midway. The
+/// launcher can try again.
+class DesktopUnreachable extends DesktopLauncherState {
+  const DesktopUnreachable();
+}
+
 /// The phone answered with no apps, such as while it is locked.
 class DesktopNoApps extends DesktopLauncherState {
   const DesktopNoApps();

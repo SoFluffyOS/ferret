@@ -1976,4 +1976,9 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app はスマートフォンに戻りました。';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '$device のアプリを確認できませんでした';
+  }
 }

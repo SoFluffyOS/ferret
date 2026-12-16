@@ -2016,4 +2016,9 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app ha vuelto al teléfono.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'No se pudieron ver las apps de $device';
+  }
 }

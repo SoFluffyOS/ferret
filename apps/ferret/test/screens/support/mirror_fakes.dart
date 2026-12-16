@@ -278,8 +278,13 @@ class CableRoute implements ToolInstaller, AppDisplayRoute {
   @override
   String get id => 'adb';
 
-  MirrorTarget target(String id, String name) =>
-      MirrorTarget(routeId: this.id, id: id, name: name);
+  MirrorTarget target(String id, String name, {String? ferretDeviceId}) =>
+      MirrorTarget(
+        routeId: this.id,
+        id: id,
+        name: name,
+        ferretDeviceId: ferretDeviceId,
+      );
 
   void find(List<MirrorTarget> targets) {
     found = targets;
@@ -306,8 +311,17 @@ class CableRoute implements ToolInstaller, AppDisplayRoute {
   Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
       support;
 
+  /// Throws from [apps], as adb failing midway does.
+  Object? failApps;
+
   @override
-  Future<List<PhoneApp>> apps(MirrorTarget target) async => phoneApps;
+  Future<List<PhoneApp>> apps(MirrorTarget target) async {
+    if (failApps case final error?) {
+      throw error;
+    }
+
+    return phoneApps;
+  }
 
   @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => openTasks;

@@ -253,7 +253,7 @@ class _Rig {
   /// favourite and two recent ones: Ferret Desktop's launcher, filled.
   Future<void> plugInWithApps() async {
     cable
-      ..find([cable.target('2A13', 'Pixel 9')])
+      ..find([cable.target('2A13', 'Pixel 9', ferretDeviceId: 'pixel')])
       ..phoneApps = _phoneApps
       ..openTasks = const [
         PhoneTask(taskId: 41, packageName: 'com.google.maps', displayId: 0),
@@ -716,6 +716,19 @@ final _screens = <_Screen>[
       await launcher.open(_phoneApps[2]);
       await tester.pump();
     },
+  ),
+  _Screen(
+    'desktop_11_unreachable',
+    windows: _computerWindows,
+    before: (rig) async {
+      await rig.plugInWithApps();
+      rig.cable.failApps = const FileSystemException('server file');
+    },
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
   ),
   _Screen(
     'desktop_04_needs_cable',

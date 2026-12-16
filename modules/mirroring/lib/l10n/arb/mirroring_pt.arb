@@ -399,5 +399,6 @@
   "appFailedTitle": "{device} não conseguiu enviar {app}",
   "appFailedBody": "Tente de novo, ou reinicie o telemóvel.",
   "appDisconnectedTitle": "{device} já não está ligado",
-  "appDisconnectedBody": "{app} voltou ao telemóvel."
+  "appDisconnectedBody": "{app} voltou ao telemóvel.",
+  "desktopUnreachableTitle": "Não foi possível ver as apps de {device}"
 }

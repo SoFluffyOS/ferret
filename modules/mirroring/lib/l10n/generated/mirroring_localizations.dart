@@ -2527,6 +2527,12 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'{app} is back on the phone.'**
   String appDisconnectedBody(String app);
+
+  /// No description provided for @desktopUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t look at {device}\'s apps'**
+  String desktopUnreachableTitle(String device);
 }
 
 class _MirroringLocalizationsDelegate

@@ -2014,4 +2014,9 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app staat weer op de telefoon.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Kon de apps van $device niet bekijken';
+  }
 }

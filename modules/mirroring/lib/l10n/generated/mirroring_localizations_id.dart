@@ -2011,4 +2011,9 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String appDisconnectedBody(String app) {
     return '$app kembali ke ponsel.';
   }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Tidak bisa melihat aplikasi $device';
+  }
 }
