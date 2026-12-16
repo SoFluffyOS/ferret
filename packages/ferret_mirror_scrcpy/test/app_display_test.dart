@@ -334,6 +334,21 @@ void main() {
       );
     });
 
+    test('keeps the window\'s size sent before the sockets, and lets go of '
+        'input from then', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+      (feed.control as DisplayResizing).resizeDisplay(1200, 800);
+      feed.control?.press(.back);
+
+      await _until(() => adb.connected);
+      await pumpEventQueue();
+
+      expect(adb.control, ControlMessage.resizeDisplay(1200, 800));
+
+      await feed.stop();
+    });
+
     test('resizes its display with the window', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       _Recorder(feed);

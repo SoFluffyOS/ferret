@@ -148,9 +148,17 @@ class ScrcpyFeed implements MirrorFeed {
   /// The one ending every [stop] waits for.
   Future<void>? _ending;
 
-  /// What was sent before the sockets were there: the server can say which
-  /// display it made a moment before they are.
+  /// The feed's own messages sent before the sockets were there, such as
+  /// the window's size: the server can say which display it made a moment
+  /// before they are. Input from that moment is let go, so a lock that
+  /// comes before the sockets can't let a held tap or key through after.
   final List<Uint8List> _waitingControl = [];
+
+  /// The messages kept until the sockets are there; all others are input.
+  static const _kept = {
+    ControlMessage.typeResizeDisplay,
+    ControlMessage.typeResetVideo,
+  };
   bool _framesArrived = false;
 
   /// The display the server made for the app, once it said which.
@@ -348,7 +356,10 @@ class ScrcpyFeed implements MirrorFeed {
 
     final sockets = _sockets;
     if (sockets == null) {
-      _waitingControl.add(message);
+      if (message.isNotEmpty && _kept.contains(message.first)) {
+        _waitingControl.add(message);
+      }
+
       return;
     }
 
