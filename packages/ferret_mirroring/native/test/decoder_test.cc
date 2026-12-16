@@ -842,29 +842,65 @@ void TestMemoryCaps() {
   EXPECT(!huge_store.Put(image));
 }
 
+// Holds every frame in Decode until the session it belongs to is closing.
+class HeldBackend : public DecoderBackend {
+ public:
+  HeldBackend(std::atomic<DecoderSession*>* session, std::atomic<bool>* held)
+      : session_(session), held_(held) {}
+
+  bool Open(const Bytes&, const Bytes&, std::string*) override { return true; }
+
+  DecodeResult Decode(const Bytes&, int64_t, PictureSink&) override {
+    *held_ = true;
+    while (true) {
+      DecoderSession* session = *session_;
+      if (session != nullptr && session->closing()) {
+        return DecodeResult::kOk;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+  }
+
+ private:
+  std::atomic<DecoderSession*>* session_;
+  std::atomic<bool>* held_;
+};
+
 void TestConfigureAnswersOnClose() {
   std::puts("configure answers when the session closes");
-  std::atomic<int> taken{0};
+  std::atomic<DecoderSession*> current{nullptr};
+  std::atomic<bool> held{false};
   PictureStore store;
   Counts counts;
-  std::atomic<int> answers{0};
+  int answers = 0;
+  ConfigureResult answer = ConfigureResult::kReady;
+  std::string why;
   {
     DecoderSession session(
-        {Fake("stuck", true,
-              [&taken] {
-                return std::make_unique<SlowFakeBackend>(
-                    std::chrono::milliseconds(300), 2, 2, &taken);
+        {Fake("held", true,
+              [&current, &held] {
+                return std::make_unique<HeldBackend>(&current, &held);
               })},
         &store, counts.callbacks());
+    current = &session;
     std::string detail;
     EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+
+    // The decoding thread is held until the session closes, so this
+    // configure is still waiting then, every time.
     session.Decode(kKeyframe.data(), kKeyframe.size(), 0, true);
-    session.ConfigureAsync(kSps, kPps,
-                           [&answers](ConfigureResult, const std::string&) {
-                             answers++;
-                           });
+    WaitFor([&] { return held.load(); });
+    session.ConfigureAsync(
+        Bytes{0x67, 0x42}, kPps,
+        [&](ConfigureResult result, const std::string& detail) {
+          answers++;
+          answer = result;
+          why = detail;
+        });
   }
   EXPECT(answers == 1);
+  EXPECT(answer == ConfigureResult::kRefused);
+  EXPECT(why == "The decoder closed");
 }
 
 // Breaks on every stream until [fixed] is set, as a backend that can't

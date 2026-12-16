@@ -100,6 +100,9 @@ class DecoderSession : private PictureSink {
   // The backend decoding now, empty when none is.
   std::string backend();
 
+  // The session is closing: nothing more is decoded. For tests.
+  bool closing() const { return stopping_flag_; }
+
  private:
   struct Frame {
     Bytes data;
