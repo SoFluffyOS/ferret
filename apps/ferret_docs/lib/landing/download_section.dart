@@ -68,6 +68,8 @@ class DownloadSection extends StatelessComponent {
         const span(classes: 'platform-soon', [Component.text('Coming soon')]),
       ],
     },
+    if (platform.installHelp case (:final label, :final href))
+      a(classes: 'platform-help', href: href, [Component.text(label)]),
     a(classes: 'platform-go', href: platform.guide, [
       const Component.text('Install guide →'),
     ]),
