@@ -9,9 +9,10 @@ class AppDelegate: FlutterAppDelegate {
     return false
   }
 
-  // A click on the Dock icon opens the window, or brings it to the front.
+  // A click on the Dock icon brings Ferret's open windows to the front,
+  // and opens the main window only when none is open.
   override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-    FerretMenubarPlugin.openWindow()
+    FerretMenubarPlugin.reopen()
     return false
   }
 
