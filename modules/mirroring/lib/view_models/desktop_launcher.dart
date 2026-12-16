@@ -26,6 +26,7 @@ class DesktopLauncher extends ChangeNotifier {
   String _query = '';
   Timer? _poll;
   int _loads = 0;
+  bool _lookingOnPhone = false;
   bool _disposed = false;
 
   DesktopLauncherState get state => _state;
@@ -221,16 +222,23 @@ class DesktopLauncher extends ChangeNotifier {
     );
   }
 
+  /// One look at a time: a slow one that answered after a newer one would
+  /// put back what was open before.
   Future<void> _refreshOnPhone() async {
     final load = _loads;
     final state = _state;
     final reach = _reach();
-    if (state is! DesktopReady || reach == null) {
+    if (state is! DesktopReady || reach == null || _lookingOnPhone) {
       return;
     }
 
-    final onPhone = await _onPhone(reach, state.apps);
-    _set(load, DesktopReady(apps: state.apps, onPhone: onPhone));
+    _lookingOnPhone = true;
+    try {
+      final onPhone = await _onPhone(reach, state.apps);
+      _set(load, DesktopReady(apps: state.apps, onPhone: onPhone));
+    } finally {
+      _lookingOnPhone = false;
+    }
   }
 
   Future<List<({PhoneApp app, PhoneTask task})>> _onPhone(

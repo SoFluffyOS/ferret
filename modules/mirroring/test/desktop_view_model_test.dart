@@ -43,8 +43,12 @@ class _AppRoute extends FakeRoute implements AppDisplayRoute, DeviceFilesRoute {
     return phoneApps;
   }
 
+  /// How many times [tasks] was asked.
+  int tasksAsked = 0;
+
   @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async {
+    tasksAsked++;
     await tasksGate;
     return openTasks;
   }
@@ -514,6 +518,27 @@ void main() {
     expect(polling.state, isA<DesktopNeedsCable>());
     expect(polling.query, isEmpty, reason: 'the search went with the list');
     expect(launcher.query, 'ma');
+  });
+
+  test('a slow look at what is open isn\'t overtaken by the next', () async {
+    viewModel.dispose();
+    viewModel = DesktopViewModel(
+      feature,
+      taskPoll: const Duration(milliseconds: 5),
+    )..openWindow = (id, session) async => true;
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    launchers.add(launcher);
+    await launcher.start();
+    final gate = Completer<void>();
+    cable.tasksGate = gate.future;
+    final asked = cable.tasksAsked;
+
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    // A dozen polls came by; only the first asked the phone.
+    expect(cable.tasksAsked - asked, 1);
+    cable.tasksGate = null;
+    gate.complete();
   });
 
   test('two launchers for two phones never mix', () async {
