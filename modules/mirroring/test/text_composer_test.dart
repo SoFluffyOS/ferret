@@ -19,6 +19,7 @@ void main() {
   Future<List<InputAction>> pump(
     WidgetTester tester, {
     bool locked = false,
+    Listenable? leaving,
   }) async {
     final actions = <InputAction>[];
     await tester.pumpWidget(
@@ -31,6 +32,7 @@ void main() {
             desktopMouse: true,
             composesText: true,
             locked: locked,
+            leaving: leaving,
             onAction: actions.add,
             child: const SizedBox.expand(),
           ),
@@ -171,6 +173,30 @@ void main() {
     );
     expect(sent.text, 'ê');
     expect(actions.indexOf(sent), lessThan(down));
+  });
+
+  testWidgets('Back on the bar starts the word over: the next rewrite '
+      'never erases in the screen Back went to', (tester) async {
+    final leaving = ChangeNotifier();
+    addTearDown(leaving.dispose);
+    final actions = await pump(tester, leaving: leaving);
+    tester.testTextInput.enterText('e');
+    await tester.pump();
+
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    leaving.notifyListeners();
+    await tester.pump();
+    actions.clear();
+
+    final controller = tester
+        .widget<EditableText>(find.byType(EditableText))
+        .controller;
+    expect(controller.text, isEmpty);
+    tester.testTextInput.enterText('ê');
+    await tester.pump();
+
+    expect(actions.whereType<SendKey>(), isEmpty, reason: 'no Backspace');
+    expect((actions.single as PasteText).text, 'ê');
   });
 
   testWidgets('a letter held into a shortcut lets go on the device too', (

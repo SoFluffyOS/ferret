@@ -66,10 +66,12 @@ class AppWindowPage extends StatefulWidget {
 
 class _AppWindowPageState extends State<AppWindowPage> {
   ({int width, int height})? _sent;
+  final _leaving = _Leaving();
 
   @override
   void dispose() {
     widget.onGone?.call();
+    _leaving.dispose();
     super.dispose();
   }
 
@@ -99,8 +101,10 @@ class _AppWindowPageState extends State<AppWindowPage> {
                       icon: LucideIcons.arrowLeft,
                       tooltip: l10n.back,
                       mirrors: true,
-                      onTap: () =>
-                          session.perform(const PressButton(DeviceButton.back)),
+                      onTap: () {
+                        _leaving.fire();
+                        session.perform(const PressButton(DeviceButton.back));
+                      },
                     ),
                     Spacing.h6,
                     AppIcon(app: session.app, size: Spacing.d16),
@@ -135,7 +139,10 @@ class _AppWindowPageState extends State<AppWindowPage> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   _follow(context, constraints.biggest);
-                  final picture = _AppPicture(onClose: widget.onClose);
+                  final picture = _AppPicture(
+                    onClose: widget.onClose,
+                    leaving: _leaving,
+                  );
                   final drops = widget.drops;
                   if (drops == null) {
                     return picture;
@@ -206,9 +213,10 @@ class _AppWindowPageState extends State<AppWindowPage> {
 }
 
 class _AppPicture extends StatelessWidget {
-  const _AppPicture({required this.onClose});
+  const _AppPicture({required this.onClose, required this.leaving});
 
   final VoidCallback onClose;
+  final Listenable leaving;
 
   @override
   Widget build(BuildContext context) {
@@ -278,6 +286,7 @@ class _AppPicture extends StatelessWidget {
               },
               desktopMouse: true,
               composesText: true,
+              leaving: leaving,
               locked: context.select<AppWindowSession, bool>(
                 (session) => session.locked,
               ),
@@ -447,4 +456,9 @@ class _MoreMenu extends StatelessWidget {
     },
     onSelected: () => onSelected(!on),
   );
+}
+
+/// Fires before Back on the bar takes the app elsewhere.
+class _Leaving extends ChangeNotifier {
+  void fire() => notifyListeners();
 }

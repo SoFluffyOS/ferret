@@ -31,6 +31,7 @@ class MirrorInput extends StatefulWidget {
     this.desktopMouse = false,
     this.composesText = false,
     this.locked = false,
+    this.leaving,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -64,6 +65,12 @@ class MirrorInput extends StatefulWidget {
   /// Ferret is locked: what the input method settles never reaches the
   /// device, so it is never counted as sent.
   final bool locked;
+
+  /// Fires just before something other than this input moves the
+  /// device elsewhere, such as Back on a window's bar: what the input
+  /// method has goes to the field it was typed in first, and the word
+  /// starts over, as before a click.
+  final Listenable? leaving;
 
   /// Text goes through this computer's input method before the device
   /// gets it, so Vietnamese Telex, Pinyin or accents compose as they do in
@@ -136,6 +143,7 @@ class _MirrorInputState extends State<MirrorInput> {
     super.initState();
     FocusManager.instance.addListener(_takeKeyboard);
     _composer.addListener(_onComposed);
+    widget.leaving?.addListener(_settle);
     // Laid out, it takes the keyboard if its window already has it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -148,11 +156,16 @@ class _MirrorInputState extends State<MirrorInput> {
   void didUpdateWidget(MirrorInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     _touch.pointsPerPixel = widget.touchPointsPerPixel;
+    if (oldWidget.leaving != widget.leaving) {
+      oldWidget.leaving?.removeListener(_settle);
+      widget.leaving?.addListener(_settle);
+    }
   }
 
   @override
   void dispose() {
     FocusManager.instance.removeListener(_takeKeyboard);
+    widget.leaving?.removeListener(_settle);
     _touch.dispose();
     _composer.dispose();
     _composerFocus.dispose();
@@ -383,14 +396,22 @@ class _MirrorInputState extends State<MirrorInput> {
     _send(SendKey(MirrorKey(phase: .up, usage: usage)));
   }
 
+  /// What the input method has goes to the field it was typed in, before
+  /// the device's cursor moves elsewhere; then the word starts over.
+  void _settle() {
+    if (!widget.composesText) {
+      return;
+    }
+
+    if (TextComposer.isComposing(_composer.value)) {
+      _composer.value = _composer.value.copyWith(composing: TextRange.empty);
+    }
+    _startComposerOver();
+  }
+
   void _onDown(PointerDownEvent event, Size size) {
     if (widget.composesText) {
-      // What the input method has goes to the field it was typed in,
-      // before the click moves the device's cursor elsewhere.
-      if (TextComposer.isComposing(_composer.value)) {
-        _composer.value = _composer.value.copyWith(composing: TextRange.empty);
-      }
-      _startComposerOver();
+      _settle();
       _composerFocus.requestFocus();
     }
 
