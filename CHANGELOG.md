@@ -14,7 +14,7 @@
 
 ### Fixed
 
-- 🔌 **Phones on a cable show before you pair anything**: on a fresh install, a phone plugged in with USB debugging now shows under **Nearby** on the welcome screen, with **Show screen**.
+- 🔌 **Phones on a cable show before you pair anything**: with **Look for phones on a cable** on, a phone plugged in with USB debugging now shows under **Nearby** on the welcome screen too, with **Show screen**.
 - 🔒 **Touch ID asks once on a Mac**: with **Lock when hidden** set to Right away, the Touch ID prompt no longer closes Ferret's menu bar window and locks it again behind you. Pass it and Ferret is open.
 - ⌨️ **Shortcuts wait for the unlock**: ⌃⌥V on a locked Ferret shows the lock screen, then Recent clips once you unlock. Same for Settings from the menu bar.
 - 📥 **The shelf shows again after unlocking**: it no longer stays on "3 items, hidden" until something else changes.
