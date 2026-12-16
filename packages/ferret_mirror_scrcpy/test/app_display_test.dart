@@ -311,6 +311,29 @@ void main() {
       await feed.stop();
     });
 
+    test('a feed stopped while the task is looked at moves nothing', () async {
+      final answer = Completer<List<PhoneTask>>();
+      var looks = 0;
+      look = () {
+        looks++;
+        return answer.future;
+      };
+      final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => looks == 1);
+      final stopping = feed.stop();
+      answer.complete([chromeAlone]);
+      await stopping;
+
+      expect(
+        adb.commands.any((command) => command.contains('move-stack')),
+        isFalse,
+      );
+    });
+
     test('resizes its display with the window', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       _Recorder(feed);

@@ -403,7 +403,13 @@ class ScrcpyFeed implements MirrorFeed {
       case OpenApp(:final packageName):
         _control.startApp(packageName);
       case MoveTask(:final rootTaskId, :final packageName):
-        if (!await _movesAlone(rootTaskId, packageName)) {
+        final movesAlone = await _movesAlone(rootTaskId, packageName);
+        // Stopped while the phone was asked: nothing moves.
+        if (_ended) {
+          return;
+        }
+
+        if (!movesAlone) {
           _setAppPlace(.stayedOnPhone);
           return;
         }
