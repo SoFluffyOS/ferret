@@ -280,69 +280,6 @@ class PlatformNotification {
   }
 }
 
-/// An app a person can pick for mirroring.
-class PlatformApp {
-  PlatformApp({
-    required this.packageName,
-    required this.name,
-    this.icon,
-    this.lastPostedMs,
-  });
-
-  String packageName;
-
-  String name;
-
-  Uint8List? icon;
-
-  /// When the app's newest notification still showing was posted, or null
-  /// when it has none.
-  int? lastPostedMs;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      packageName,
-      name,
-      icon,
-      lastPostedMs,
-    ];
-  }
-
-  Object encode() {
-    return _toList();  }
-
-  static PlatformApp decode(Object result) {
-    result as List<Object?>;
-    return PlatformApp(
-      packageName: result[0]! as String,
-      name: result[1]! as String,
-      icon: result[2] as Uint8List?,
-      lastPostedMs: result[3] as int?,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! PlatformApp || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(packageName, other.packageName) && _deepEquals(name, other.name) && _deepEquals(icon, other.icon) && _deepEquals(lastPostedMs, other.lastPostedMs);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'PlatformApp(packageName: $packageName, name: $name, icon: $icon, lastPostedMs: $lastPostedMs)';
-  }
-}
-
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -357,9 +294,6 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PlatformNotification) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is PlatformApp) {
-      buffer.putUint8(131);
-      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -372,8 +306,6 @@ class _PigeonCodec extends StandardMessageCodec {
         return PlatformNotificationAction.decode(readValue(buffer)!);
       case 130:
         return PlatformNotification.decode(readValue(buffer)!);
-      case 131:
-        return PlatformApp.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -491,9 +423,11 @@ class NotificationsHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  /// Apps that have a launcher entry, sorted by name.
-  Future<List<PlatformApp>> listApps() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.listApps$pigeonVar_messageChannelSuffix';
+  /// When each app's newest notification still showing was posted, by
+  /// package name, in milliseconds since the epoch. Apps without one are
+  /// left out. The apps themselves come from `ferret_apps`.
+  Future<Map<String, int>> lastPostedTimes() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.lastPostedTimes$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -507,7 +441,7 @@ class NotificationsHostApi {
         isNullValid: false,
     )
     ;
-    return (pigeonVar_replyValue! as List<Object?>).cast<PlatformApp>();
+    return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String, int>();
   }
 
   /// Runs action [actionId] of the notification [key], with [replyText] for a

@@ -10,15 +10,11 @@ import java.io.ByteArrayOutputStream
 /** Small PNGs of app icons, cached per package. */
 internal object AppIcons {
     private const val NOTIFICATION_ICON_PX = 96
-    private const val PICKER_ICON_PX = 72
 
     private val cache = LruCache<String, ByteArray>(128)
 
     fun notificationIcon(context: Context, packageName: String): ByteArray? =
         cached("$packageName@$NOTIFICATION_ICON_PX") { render(context, packageName, NOTIFICATION_ICON_PX) }
-
-    fun pickerIcon(context: Context, packageName: String): ByteArray? =
-        cached("$packageName@$PICKER_ICON_PX") { render(context, packageName, PICKER_ICON_PX) }
 
     private fun cached(key: String, load: () -> ByteArray?): ByteArray? {
         cache.get(key)?.let { return it }

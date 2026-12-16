@@ -10,6 +10,8 @@ environment:
 dependencies:
   feature_kit:
     path: ../../packages/feature_kit
+  ferret_apps:
+    path: ../../packages/ferret_apps
   ferret_drop:
     path: ../../packages/ferret_drop
   ferret_mirror_airplay:
@@ -18,8 +20,6 @@ dependencies:
     path: ../../packages/ferret_mirror_scrcpy
   ferret_mirroring:
     path: ../../packages/ferret_mirroring
-  ferret_notifications:
-    path: ../../packages/ferret_notifications
   ferret_system:
     path: ../../packages/ferret_system
   mirroring:
@@ -77,6 +77,8 @@ dev_dependencies:
     path: ../../packages/ferret_calls
   ferret_clipboard:
     path: ../../packages/ferret_clipboard
+  ferret_notifications:
+    path: ../../packages/ferret_notifications
   ferret_actions:
     path: ../../packages/ferret_actions
   ferret_remote_input:

@@ -1,7 +1,6 @@
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
-import 'package:ferret_notifications/ferret_notifications.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notifications/notifications.dart';
@@ -347,8 +346,8 @@ void main() {
       await connect();
       await until(() => laptopFeature.senderSettings.containsKey(phoneId()));
       source.apps = [
-        PlatformApp(packageName: signal, name: 'Signal'),
-        PlatformApp(packageName: game, name: 'Game'),
+        const PickableApp(packageName: signal, name: 'Signal'),
+        const PickableApp(packageName: game, name: 'Game'),
       ];
 
       final apps = await laptopFeature.fetchApps(phoneId());

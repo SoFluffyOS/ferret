@@ -44,7 +44,9 @@ class FerretNotifications {
 
   Future<bool> isDeviceInUse() => _hostApi.isDeviceInUse();
 
-  Future<List<PlatformApp>> listApps() => _hostApi.listApps();
+  /// When each app's newest notification still showing was posted, by
+  /// package name. The apps themselves come from `ferret_apps`.
+  Future<Map<String, int>> lastPostedTimes() => _hostApi.lastPostedTimes();
 
   Future<bool> invokeAction(String key, String actionId, {String? replyText}) =>
       _hostApi.invokeAction(key, actionId, replyText);

@@ -561,7 +561,7 @@ class NotificationsFeature extends Feature implements MirrorControl {
     return item;
   }
 
-  int _lastPosted(PlatformApp app) {
+  int _lastPosted(PickableApp app) {
     final seen = _lastPostedByApp[app.packageName] ?? 0;
     final showing = app.lastPostedMs ?? 0;
     return switch (seen > showing) {

@@ -52,7 +52,7 @@ void main() {
     setUp(() async {
       source = FakeNotificationSource()
         ..accessGranted = false
-        ..apps = [.new(packageName: signal, name: 'Signal')];
+        ..apps = [const .new(packageName: signal, name: 'Signal')];
       feature = NotificationsFeature(source: source);
       settings = MemorySettingsStore();
       await feature.start(SettingsOnlyHost(settings));

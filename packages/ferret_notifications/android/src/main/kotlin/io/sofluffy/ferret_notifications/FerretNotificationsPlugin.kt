@@ -21,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** Reads, acts on and dismisses other apps' notifications for Dart. */
 class FerretNotificationsPlugin :
@@ -131,36 +130,12 @@ class FerretNotificationsPlugin :
         return power?.isInteractive == true && keyguard?.isKeyguardLocked != true
     }
 
-    override suspend fun listApps(): List<PlatformApp> {
-        val context = requireContext()
-
-        return withContext(Dispatchers.IO) {
-            val packageManager = context.packageManager
-            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-
-            val lastPosted = FerretNotificationListener.connected
-                ?.let { listener -> runCatching { listener.activeNotifications }.getOrNull() }
-                .orEmpty()
-                .groupBy { it.packageName }
-                .mapValues { (_, posted) -> posted.maxOf { it.postTime } }
-
-            @Suppress("DEPRECATION")
-            val activities = packageManager.queryIntentActivities(launcher, 0)
-            activities
-                .map { it.activityInfo.packageName }
-                .distinct()
-                .filter { it != context.packageName }
-                .map { packageName ->
-                    PlatformApp(
-                        packageName = packageName,
-                        name = NotificationReader.appName(packageManager, packageName),
-                        icon = AppIcons.pickerIcon(context, packageName),
-                        lastPostedMs = lastPosted[packageName],
-                    )
-                }
-                .sortedBy { it.name.lowercase() }
-        }
-    }
+    override fun lastPostedTimes(): Map<String, Long> =
+        FerretNotificationListener.connected
+            ?.let { listener -> runCatching { listener.activeNotifications }.getOrNull() }
+            .orEmpty()
+            .groupBy { it.packageName }
+            .mapValues { (_, posted) -> posted.maxOf { it.postTime } }
 
     override fun invokeAction(key: String, actionId: String, replyText: String?): Boolean {
         val context = requireContext()
