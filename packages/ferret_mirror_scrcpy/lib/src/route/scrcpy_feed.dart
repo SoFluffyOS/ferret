@@ -572,9 +572,7 @@ class ScrcpyFeed implements MirrorFeed {
       await server.done.timeout(_serverExitGrace, onTimeout: server.kill);
     }
 
-    await _quietly(
-      () => _adb.release(target.id, _serverOptions.socketName),
-    );
+    await _quietly(() => _adb.release(target.id, _serverOptions.socketName));
     await _removeServerFile();
   }
 

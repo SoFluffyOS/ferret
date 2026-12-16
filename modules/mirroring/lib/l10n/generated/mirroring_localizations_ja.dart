@@ -1981,4 +1981,189 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String desktopUnreachableTitle(String device) {
     return '$device のアプリを確認できませんでした';
   }
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'ドロップして$deviceに送信';
+  }
+
+  @override
+  String get dropHoverAdb => 'アプリ (.apk) はインストールされます。ほかのファイルはダウンロードに保存されます。';
+
+  @override
+  String get dropHoverFerret =>
+      'ファイルは Ferret が受け取ったものを保存する場所に届きます。アプリをインストールするには、ケーブルでつなぐか、ワイヤレス デバッグをオンにしてください。';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return '$fileを$deviceにコピーしています… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    return '$count個のファイルを$deviceにコピーしています… $percent%';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return '$fileを$deviceに送信しています… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    return '$count個のファイルを$deviceに送信しています… $percent%';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return '$appを$deviceにコピーしています… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return '$appをインストールしています…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return '$appをインストールしています ($index/$total)…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return '$appをインストールしています… $deviceで確認を求められていないか見てください。';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return '$appをインストールしました。';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return '$appを更新しました。';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のアプリをインストールしました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: '$installed個のアプリをインストールしました',
+    );
+    return '$_temp0。$failed個はできませんでした。';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$deviceには新しいバージョンの$appがあります。そのデータはこの古いバージョンでは使えないかもしれません。';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '$device では新しい $app がそのまま残ります。古いバージョンに戻せるのはテスト用ビルドだけです。';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$deviceの$appは別の提供元のものです。これをインストールするには、先にそちらでアンインストールしてください。アプリのデータは消えるので、先にバックアップしてください。';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return '$deviceの空き容量が足りないため、$appを入れられません。';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$appは$device向けではありません。';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$appには新しい Android が必要です。';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$deviceはパソコンからのインストールをブロックしています。';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return '$appをインストールできませんでした。';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Android の応答: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$fileは$deviceのダウンロードにあります。';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    return '$count個のファイルが$deviceのダウンロードにあります。';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret はまだ .$extension ファイルをインストールできません。ファイルは$deviceのダウンロードにあります。';
+  }
+
+  @override
+  String get foldersNotYet => 'フォルダはまだ送信できません。';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return '$fileを$deviceに送信できませんでした。';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    return '$count個のファイルを$deviceに送信できませんでした。';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$fileは$deviceにあります。ここからインストールするには、ケーブルでつなぐか、ワイヤレス デバッグをオンにしてください。';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return '$fileを$deviceに送信しました。';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    return '$count個のファイルを$deviceに送信しました。';
+  }
+
+  @override
+  String get installAnyway => 'それでも試す';
+
+  @override
+  String get openApp => '開く';
+
+  @override
+  String get showDetails => '詳細';
+
+  @override
+  String get showFailed => '表示';
+
+  @override
+  String get sendFile => 'ファイルを送信…';
 }

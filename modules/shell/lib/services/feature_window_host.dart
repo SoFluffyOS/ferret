@@ -132,6 +132,15 @@ class FeatureWindowHost extends ChangeNotifier
   Future<void> bringToFront() => _menubar.focusPictureWindow();
 
   @override
+  Future<List<String>?> pickFiles() async {
+    if (_window == null) {
+      return null;
+    }
+
+    return _menubar.pickFilesInPictureWindow();
+  }
+
+  @override
   Future<void> startDrag() async {
     if (_window == null) {
       return;

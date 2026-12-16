@@ -991,6 +991,27 @@ class MenubarHostApi {
     ;
   }
 
+  /// Asks for files in an open panel on the picture window, modal for it
+  /// rather than for the app. Empty when cancelled, or without a picture
+  /// window.
+  Future<List<String>> pickFilesInPictureWindow() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.pickFilesInPictureWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
   /// Moves the picture window with the pointer, from a press on its bar.
   Future<void> dragPictureWindow() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.dragPictureWindow$pigeonVar_messageChannelSuffix';

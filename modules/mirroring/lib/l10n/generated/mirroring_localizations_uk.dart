@@ -2024,4 +2024,196 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String desktopUnreachableTitle(String device) {
     return 'Не вдалося переглянути застосунки на $device';
   }
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'Відпустіть, щоб надіслати на $device';
+  }
+
+  @override
+  String get dropHoverAdb =>
+      'Застосунки (.apk) встановляться. Інші файли потраплять у папку «Завантаження».';
+
+  @override
+  String get dropHoverFerret =>
+      'Файли потраплять туди, куди Ferret зберігає отримане. Щоб встановлювати застосунки, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return 'Копіювання $file на $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    return 'Копіювання файлів ($count) на $device… $percent%';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return 'Надсилання $file на $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    return 'Надсилання файлів ($count) на $device… $percent%';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return 'Копіювання $app на $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return 'Встановлення $app…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return 'Встановлення $app, $index з $total…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return 'Встановлення $app… Перевірте $device, можливо, там треба відповісти на запитання.';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return 'Застосунок $app встановлено.';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return 'Застосунок $app оновлено.';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Встановлено $count застосунку.',
+      many: 'Встановлено $count застосунків.',
+      few: 'Встановлено $count застосунки.',
+      one: 'Встановлено $count застосунок.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: 'Встановлено $installed застосунку',
+      many: 'Встановлено $installed застосунків',
+      few: 'Встановлено $installed застосунки',
+      one: 'Встановлено $installed застосунок',
+    );
+    return '$_temp0, не встановлено: $failed.';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return 'На $device є новіша версія $app. Її дані можуть не працювати з цією старішою.';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return 'На $device лишається новіша версія $app. Android дозволяє повернутися до старішої версії лише тестовим збіркам.';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return 'Застосунок $app на $device від когось іншого. Щоб встановити цей, спершу видаліть його там. Це видалить його дані, тож спершу зробіть резервну копію.';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return 'Недостатньо місця на $device для $app.';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app не підходить для $device.';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return 'Для $app потрібна новіша версія Android.';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device блокує встановлення з компʼютера.';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return 'Не вдалося встановити $app.';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Відповідь Android: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file лежить у папці «Завантаження» на $device.';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    return 'Файли ($count) лежать у папці «Завантаження» на $device.';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret поки не вміє встановлювати файли .$extension. Файл лежить у папці «Завантаження» на $device.';
+  }
+
+  @override
+  String get foldersNotYet => 'Папки поки не можна надсилати.';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return 'Не вдалося надіслати $file на $device.';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    return 'Не вдалося надіслати файли ($count) на $device.';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file на $device. Щоб встановити його звідси, підключіть кабель або ввімкніть «Налагодження через Wi-Fi».';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return 'Надіслано на $device: $file.';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    return 'Файли ($count) надіслано на $device.';
+  }
+
+  @override
+  String get installAnyway => 'Усе одно спробувати';
+
+  @override
+  String get openApp => 'Відкрити';
+
+  @override
+  String get showDetails => 'Докладніше';
+
+  @override
+  String get showFailed => 'Показати';
+
+  @override
+  String get sendFile => 'Надіслати файл…';
 }

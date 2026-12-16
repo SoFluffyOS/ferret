@@ -132,10 +132,7 @@ class ProcessAudioSink implements AudioSink {
 
   Future<bool> _start(AudioPlayerCommand command) async {
     try {
-      final player = await Process.start(
-        command.executable,
-        command.arguments,
-      );
+      final player = await Process.start(command.executable, command.arguments);
       // A player that ends early leaves a closed pipe behind: writing to
       // it must not bring the app down.
       unawaited(player.stdin.done.catchError((Object _) {}));

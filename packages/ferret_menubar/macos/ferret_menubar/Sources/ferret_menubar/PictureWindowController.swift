@@ -16,6 +16,7 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
     private let defaults: UserDefaults
     private var window: PictureWindow?
     private var viewController: FlutterViewController?
+    private var dragView: DragDestinationView?
     private var id: String?
     private var picture = NSSize(width: 9, height: 16)
     private var bar: CGFloat = 0
@@ -29,6 +30,11 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
     private static let defaultsPrefix = "FerretPictureWindow."
 
     var onClosed: ((Int64) -> Void)?
+    var onDragEntered: ((Int64, NSPoint, Int, MenubarDragKind, Bool) -> Void)?
+    var onDragUpdated: ((Int64, NSPoint) -> Void)?
+    var onDragExited: ((Int64) -> Void)?
+    var onDragPerformed: ((Int64, [String], NSPoint) -> Void)?
+    var onTextDropped: ((Int64, String, Bool, NSPoint) -> Void)?
 
     init(engine: FlutterEngine, dock: DockPresence, defaults: UserDefaults = .standard) {
         self.engine = engine
@@ -38,6 +44,14 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
     }
 
     var isOpen: Bool { viewController != nil }
+
+    var viewId: Int64? { viewController?.viewIdentifier }
+
+    /// Whether a drop where the pointer is now would be taken: Dart says
+    /// so as the pointer moves over what the feature draws.
+    func setDropAllowed(_ allowed: Bool) {
+        dragView?.dropAllowed = allowed
+    }
 
     /// Opens the window for `id`, or brings it to the front when it is the
     /// one open. Another id takes the open window's place. Returns the id
@@ -87,6 +101,7 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
         window.contentViewController = viewController
         self.window = window
         self.viewController = viewController
+        addDragView(over: viewController.view, viewId: viewController.viewIdentifier)
 
         applyShape()
         place(window)
@@ -123,6 +138,23 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
         remember()
     }
 
+    /// An open panel as a sheet on this window, so it belongs to the
+    /// picture it sends to and blocks only that window.
+    func pickFiles(_ done: @escaping ([String]) -> Void) {
+        guard let window else {
+            done([])
+            return
+        }
+
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.beginSheetModal(for: window) { response in
+            done(response == .OK ? panel.urls.map(\.path) : [])
+        }
+    }
+
     func focus() {
         guard isOpen else { return }
 
@@ -141,6 +173,26 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
 
     func close() {
         window?.close()
+    }
+
+    /// Files dragged onto the picture go to Dart, like on the app's own
+    /// window, so a feature can take them.
+    private func addDragView(over view: NSView, viewId: Int64) {
+        let dragView = DragDestinationView(frame: view.bounds)
+        dragView.autoresizingMask = [.width, .height]
+        dragView.onEntered = { [weak self] point, count, kind, fromApp in
+            self?.onDragEntered?(viewId, point, count, kind, fromApp)
+        }
+        dragView.onUpdated = { [weak self] point in self?.onDragUpdated?(viewId, point) }
+        dragView.onExited = { [weak self] in self?.onDragExited?(viewId) }
+        dragView.onPerformed = { [weak self] paths, point in
+            self?.onDragPerformed?(viewId, paths, point)
+        }
+        dragView.onTextPerformed = { [weak self] text, isLink, point in
+            self?.onTextDropped?(viewId, text, isLink, point)
+        }
+        view.addSubview(dragView)
+        self.dragView = dragView
     }
 
     private func resize(_ step: PictureWindowStep) {
@@ -317,6 +369,8 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
 
         remember()
         let viewId = viewController.viewIdentifier
+        dragView?.removeFromSuperview()
+        dragView = nil
         window.delegate = nil
         window.contentViewController = nil
         window.contentView = NSView()

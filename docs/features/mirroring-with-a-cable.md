@@ -77,6 +77,8 @@ The toolbar has **Back**, **Home**, **Recents**, **Rotate** and **Keyboard**. Vo
 
 Accents and emoji just work. Ferret passes them through the phone's clipboard.
 
+Drop an `.apk` on the phone's screen and it installs. Any other file goes to its Downloads. See [Drop files and apps on the phone](mirroring.md#-drop-files-and-apps-on-the-phone).
+
 ## 🌑 Keep the phone's screen dark
 
 Controlling the phone from the computer, its own screen doesn't need to be on. Click **•••**, then **Phone screen off**. The phone's screen goes dark, and the picture, the mouse and the keyboard keep working. It saves battery, and nobody near the phone sees what you do.

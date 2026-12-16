@@ -5,6 +5,7 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -155,6 +156,7 @@ void main() {
       ),
       systemMirrors: systemMirrors,
       clock: () => now,
+      stampOf: (path) async => path,
     );
     addTearDown(() async {
       viewModel.dispose();
@@ -2261,5 +2263,193 @@ void main() {
     }
 
     expect(put, ['from the phone']);
+  });
+
+  group('dropping files on the screen', () {
+    late FakeDeviceFiles files;
+
+    Future<void> startWithFiles(WidgetTester tester) async {
+      await start(tester, lookForCable: true);
+      files = FakeDeviceFiles();
+      files.apps['/a/notes.apk'] = const AppPackage(
+        packageName: 'com.example.notes',
+        label: 'Notes',
+      );
+      files.launchable.add('com.example.notes');
+      cable.files = files;
+    }
+
+    testWidgets('over a cable, says apps install and the rest goes to '
+        'Downloads', (tester) async {
+      await startWithFiles(tester);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      viewModel.drops.hover(over: true);
+      await tester.pump();
+
+      expect(find.text('Drop to send to Old tablet'), findsOneWidget);
+      expect(
+        find.text('Apps (.apk) install. Other files go to Downloads.'),
+        findsOneWidget,
+      );
+      expect(find.byType(DropReceiverRegion), findsOneWidget);
+
+      viewModel.drops.hover(over: false);
+      await tester.pump();
+      expect(find.text('Drop to send to Old tablet'), findsNothing);
+    });
+
+    testWidgets('a dropped app installs, and Open opens it', (tester) async {
+      await startWithFiles(tester);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      await viewModel.drops.takeFiles(['/a/notes.apk']);
+      await tester.pump();
+
+      expect(find.text('Notes installed.'), findsOneWidget);
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+
+      expect(files.opened, ['com.example.notes']);
+      expect(find.text('Notes installed.'), findsNothing);
+    });
+
+    testWidgets('a phone that has a newer one offers Try anyway', (
+      tester,
+    ) async {
+      await startWithFiles(tester);
+      files.results['/a/notes.apk'] = const InstallResult.failed(
+        .versionDowngrade,
+      );
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      await viewModel.drops.takeFiles(['/a/notes.apk']);
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Old tablet has a newer Notes. Its data may not work with this '
+          'older one.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Try anyway'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(files.log, ['install notes.apk', 'install -d notes.apk']);
+    });
+
+    testWidgets('a phone that blocks installs says so, with How', (
+      tester,
+    ) async {
+      await startWithFiles(tester);
+      files.results['/a/notes.apk'] = const InstallResult.failed(
+        .userRestricted,
+      );
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      await viewModel.drops.takeFiles(['/a/notes.apk']);
+      await tester.pump();
+
+      expect(
+        find.text('Old tablet blocks installs from a computer.'),
+        findsOneWidget,
+      );
+      expect(find.text('How'), findsOneWidget);
+    });
+
+    testWidgets('More has Send file, with its keys', (tester) async {
+      await startWithFiles(tester);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+
+      expect(find.text('Send file…'), findsOneWidget);
+      final keys = switch (defaultTargetPlatform) {
+        .macOS || .iOS => '⇧⌘O',
+        _ => 'Ctrl+Shift+O',
+      };
+      expect(find.text(keys), findsOneWidget);
+    });
+
+    testWidgets('over Ferret, an Android hears that apps need the cable', (
+      tester,
+    ) async {
+      await start(tester);
+      viewModel.drops.sendWithDrop = (paths, deviceId) async =>
+          Stream.value(const FilesSent());
+      await streamOverFerret(tester);
+      await pumpStage(tester);
+
+      viewModel.drops.hover(over: true);
+      await tester.pump();
+
+      expect(find.text('Drop to send to Pixel'), findsOneWidget);
+      expect(
+        find.text(
+          'Files go where Ferret saves what it receives. To install apps, '
+          'plug in a cable or turn on Wireless debugging.',
+        ),
+        findsOneWidget,
+      );
+
+      await viewModel.drops.takeFiles(['/a/notes.apk']);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.text(
+          'notes.apk is on Pixel. To install it from here, plug in a cable '
+          'or turn on Wireless debugging.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a screen nothing can be sent to takes no drop', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+
+      expect(viewModel.dropWay, DropWay.none);
+      expect(find.byType(DropReceiverRegion), findsNothing);
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+      expect(find.text('Send file…'), findsNothing);
+    });
   });
 }

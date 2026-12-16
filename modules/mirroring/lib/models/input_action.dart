@@ -54,6 +54,11 @@ class TakeScreenshot extends InputAction {
   const TakeScreenshot();
 }
 
+/// Picks files to send to the device being shown.
+class PickFiles extends InputAction {
+  const PickFiles();
+}
+
 /// Taken, with nothing to send: the other half of a press that already
 /// did its work.
 class NoInput extends InputAction {

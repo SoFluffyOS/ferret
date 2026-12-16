@@ -206,7 +206,7 @@ class AppWindowSession extends ChangeNotifier {
         control.press(button);
       case TakeScreenshot():
         unawaited(screenshot());
-      case OpenTextField() || NoInput():
+      case OpenTextField() || PickFiles() || NoInput():
         return;
     }
   }

@@ -229,7 +229,19 @@ Future<FerretApp> _startApp({
   featureContext
     ..windows = featureWindows
     ..localNetwork = localNetwork
-    ..quit = quit.quit;
+    ..quit = quit.quit
+    ..sendFiles = (paths, deviceId) async {
+      if (appLock.isLocked) {
+        return null;
+      }
+
+      return FeatureFiles.send(
+        features,
+        featureContext,
+        paths,
+        deviceId: deviceId,
+      );
+    };
   if (ferretMenubar.isSupported) {
     featureContext
       ..dragOut = MenubarDragOut(ferretMenubar)

@@ -41,6 +41,8 @@ class MirrorToolbar extends StatefulWidget {
     this.onPinned,
     this.onPopup,
     this.onDesktop,
+    this.onSendFile,
+    this.sendFileKeys = true,
   });
 
   /// Everything the toolbar has for this device, in order. What doesn't
@@ -98,6 +100,14 @@ class MirrorToolbar extends StatefulWidget {
   /// Opens Ferret Desktop for the phone, behind More. Null where it can't:
   /// not a phone on a cable.
   final VoidCallback? onDesktop;
+
+  /// Picks files to send to the device, behind More. Null where nothing
+  /// can be sent to it.
+  final VoidCallback? onSendFile;
+
+  /// Whether the keys for Send file work here: not on a computer shown
+  /// here, which gets every shortcut itself.
+  final bool sendFileKeys;
 
   @override
   State<MirrorToolbar> createState() => _MirrorToolbarState();
@@ -467,6 +477,21 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
           },
         ),
     ];
+    final sending = [
+      if (widget.onSendFile case final onSendFile?)
+        PopupRow(
+          icon: LucideIcons.filePlus,
+          label: l10n.sendFile,
+          detail: switch (widget.sendFileKeys) {
+            true => _sendFileKeys,
+            false => null,
+          },
+          onTap: () {
+            _closeAll();
+            onSendFile();
+          },
+        ),
+    ];
     final buttons = [
       for (final button in widget.moreButtons)
         PopupRow(
@@ -481,7 +506,7 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
     // What stays as it is set, apart from the phone's own keys, so Power
     // never sits next to a setting.
     final groups = [
-      for (final group in [folded, settings, buttons])
+      for (final group in [folded, sending, settings, buttons])
         if (group.isNotEmpty) group,
     ];
 
@@ -512,6 +537,11 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
       child: SizedBox(height: Spacing.d1),
     ),
   );
+
+  String get _sendFileKeys => switch (defaultTargetPlatform) {
+    .macOS || .iOS => '⇧⌘O',
+    _ => 'Ctrl+Shift+O',
+  };
 
   String _askControlName(MirroringLocalizations l10n) =>
       switch (widget.askingControl) {

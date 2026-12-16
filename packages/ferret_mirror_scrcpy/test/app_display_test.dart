@@ -425,7 +425,13 @@ class _AppAdb implements AdbBridge {
   }
 
   @override
-  Future<void> push(String serial, File file, String devicePath) async {}
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    bool Function()? isCancelled,
+    CopyProgress? onProgress,
+  }) async {}
 
   @override
   Future<AdbShell> startShell(String serial, List<String> command) async {
@@ -453,7 +459,11 @@ class _AppAdb implements AdbBridge {
   }
 
   @override
-  Future<String> shell(String serial, List<String> command) async {
+  Future<String> shell(
+    String serial,
+    List<String> command, {
+    Duration? timeout,
+  }) async {
     commands.add(command.join(' '));
     if (command.join(' ') == 'dumpsys display') {
       return switch (display) {

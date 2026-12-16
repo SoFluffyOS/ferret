@@ -233,6 +233,7 @@ class MirroringFeatureUi extends FeatureUi {
     void apply() {
       feature.viewer?.setLocked(lock.isLocked);
       desktopViewModel.setLocked(lock.isLocked);
+      viewerViewModel.drops.setLocked(lock.isLocked);
     }
 
     lock.addListener(apply);
@@ -243,6 +244,10 @@ class MirroringFeatureUi extends FeatureUi {
   Future<void> onAppStarted(FeatureContext context) async {
     stageWindow.attach(context.windows);
     _attachDesktop(context);
+    viewerViewModel.drops
+      ..sendWithDrop = context.sendFiles
+      // On the stage's own window when it has one, not the app's.
+      ..pickInWindow = () async => context.windows?.pickFiles();
     _pauseWhileLocked(context);
     _openOnIncoming = feature.routes?.incoming.listen(
       (feed) => unawaited(_openIncoming(context, feed.target)),

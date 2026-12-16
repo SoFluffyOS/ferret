@@ -2019,4 +2019,192 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   String desktopUnreachableTitle(String device) {
     return 'Kon de apps van $device niet bekijken';
   }
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'Loslaten om naar $device te sturen';
+  }
+
+  @override
+  String get dropHoverAdb =>
+      'Apps (.apk) worden geïnstalleerd. Andere bestanden gaan naar Downloads.';
+
+  @override
+  String get dropHoverFerret =>
+      'Bestanden komen waar Ferret ontvangen bestanden bewaart. Om apps te installeren, sluit je een kabel aan of zet je Draadloze foutopsporing aan.';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return '$file kopiëren naar $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    return '$count bestanden kopiëren naar $device… $percent%';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return '$file sturen naar $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    return '$count bestanden sturen naar $device… $percent%';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return '$app kopiëren naar $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return '$app installeren…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return '$app installeren, $index van $total…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return '$app installeren… Kijk op $device, misschien wordt je iets gevraagd.';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return '$app geïnstalleerd.';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return '$app bijgewerkt.';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps geïnstalleerd.',
+      one: '1 app geïnstalleerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: '$installed apps geïnstalleerd',
+      one: '1 app geïnstalleerd',
+    );
+    return '$_temp0, $failed niet.';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$device heeft een nieuwere $app. De gegevens werken misschien niet met deze oudere versie.';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '$device houdt de nieuwere $app. Android laat alleen testversies terugzetten naar een oudere versie.';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$app op $device komt van iemand anders. Verwijder hem daar eerst om deze te installeren. Daarmee verdwijnen ook zijn gegevens, dus maak eerst een back-up.';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return 'Niet genoeg ruimte op $device voor $app.';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app is niet gemaakt voor $device.';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$app heeft een nieuwere Android nodig.';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device blokkeert installaties vanaf een computer.';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return 'Kan $app niet installeren.';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Android zei: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file staat in Downloads op $device.';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    return '$count bestanden staan in Downloads op $device.';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret kan .$extension-bestanden nog niet installeren. Het staat in Downloads op $device.';
+  }
+
+  @override
+  String get foldersNotYet => 'Mappen kunnen nog niet worden verstuurd.';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return 'Kan $file niet naar $device sturen.';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    return 'Kan $count bestanden niet naar $device sturen.';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file staat op $device. Om het vanaf hier te installeren, sluit je een kabel aan of zet je Draadloze foutopsporing aan.';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return '$file naar $device gestuurd.';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    return '$count bestanden naar $device gestuurd.';
+  }
+
+  @override
+  String get installAnyway => 'Toch proberen';
+
+  @override
+  String get openApp => 'Openen';
+
+  @override
+  String get showDetails => 'Details';
+
+  @override
+  String get showFailed => 'Tonen';
+
+  @override
+  String get sendFile => 'Bestand sturen…';
 }

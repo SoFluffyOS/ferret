@@ -2002,4 +2002,190 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String desktopUnreachableTitle(String device) {
     return 'ดูแอปของ $device ไม่ได้';
   }
+
+  @override
+  String dropHoverTitle(String device) {
+    return 'ปล่อยเพื่อส่งไปยัง $device';
+  }
+
+  @override
+  String get dropHoverAdb =>
+      'แอป (.apk) จะได้รับการติดตั้ง ไฟล์อื่นจะไปอยู่ในดาวน์โหลด';
+
+  @override
+  String get dropHoverFerret =>
+      'ไฟล์จะไปอยู่ที่ที่ Ferret เก็บไฟล์ที่ได้รับ หากต้องการติดตั้งแอป ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
+
+  @override
+  String filesCopying(String file, String device, int percent) {
+    return 'กำลังคัดลอก $file ไปยัง $device… $percent%';
+  }
+
+  @override
+  String filesCopyingCount(int count, String device, int percent) {
+    return 'กำลังคัดลอก $count ไฟล์ไปยัง $device… $percent%';
+  }
+
+  @override
+  String filesSending(String file, String device, int percent) {
+    return 'กำลังส่ง $file ไปยัง $device… $percent%';
+  }
+
+  @override
+  String filesSendingCount(int count, String device, int percent) {
+    return 'กำลังส่ง $count ไฟล์ไปยัง $device… $percent%';
+  }
+
+  @override
+  String appCopying(String app, String device, int percent) {
+    return 'กำลังคัดลอก $app ไปยัง $device… $percent%';
+  }
+
+  @override
+  String appInstalling(String app) {
+    return 'กำลังติดตั้ง $app…';
+  }
+
+  @override
+  String appInstallingOf(String app, int index, int total) {
+    return 'กำลังติดตั้ง $app ($index จาก $total)…';
+  }
+
+  @override
+  String appInstallingCheck(String app, String device) {
+    return 'กำลังติดตั้ง $app… ลองดูที่ $device อาจมีคำถามรออยู่';
+  }
+
+  @override
+  String appInstalled(String app) {
+    return 'ติดตั้ง $app แล้ว';
+  }
+
+  @override
+  String appUpdated(String app) {
+    return 'อัปเดต $app แล้ว';
+  }
+
+  @override
+  String appsInstalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ติดตั้ง $count แอปแล้ว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appsInstalledSome(int installed, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      installed,
+      locale: localeName,
+      other: 'ติดตั้ง $installed แอปแล้ว',
+    );
+    return '$_temp0 อีก $failed แอปติดตั้งไม่ได้';
+  }
+
+  @override
+  String appNewerThere(String device, String app) {
+    return '$device มี $app เวอร์ชันที่ใหม่กว่า ข้อมูลของแอปอาจใช้กับเวอร์ชันเก่านี้ไม่ได้';
+  }
+
+  @override
+  String appOlderFailed(String app, String device) {
+    return '$device ยังใช้ $app เวอร์ชันใหม่กว่าอยู่ Android อนุญาตให้ย้อนกลับเป็นเวอร์ชันเก่าได้เฉพาะบิลด์ทดสอบเท่านั้น';
+  }
+
+  @override
+  String appFromSomeoneElse(String app, String device) {
+    return '$app ใน $device มาจากผู้อื่น ถอนการติดตั้งในเครื่องนั้นก่อนเพื่อติดตั้งตัวนี้ การถอนการติดตั้งจะลบข้อมูลของแอป จึงควรสำรองข้อมูลไว้ก่อน';
+  }
+
+  @override
+  String appNoSpace(String device, String app) {
+    return 'พื้นที่ใน $device ไม่พอสำหรับ $app';
+  }
+
+  @override
+  String appWrongProcessor(String app, String device) {
+    return '$app ไม่ได้สร้างมาสำหรับ $device';
+  }
+
+  @override
+  String appNeedsNewerAndroid(String app) {
+    return '$app ต้องใช้ Android ที่ใหม่กว่านี้';
+  }
+
+  @override
+  String appInstallsBlocked(String device) {
+    return '$device บล็อกการติดตั้งจากคอมพิวเตอร์';
+  }
+
+  @override
+  String appCouldNotInstall(String app) {
+    return 'ติดตั้ง $app ไม่ได้';
+  }
+
+  @override
+  String appFailureCode(String code) {
+    return 'Android แจ้งว่า: $code';
+  }
+
+  @override
+  String filesInDownloads(String file, String device) {
+    return '$file อยู่ในดาวน์โหลดบน $device';
+  }
+
+  @override
+  String filesInDownloadsCount(int count, String device) {
+    return '$count ไฟล์อยู่ในดาวน์โหลดบน $device';
+  }
+
+  @override
+  String bundleInDownloads(String extension, String device) {
+    return 'Ferret ยังติดตั้งไฟล์ .$extension ไม่ได้ ไฟล์อยู่ในดาวน์โหลดบน $device';
+  }
+
+  @override
+  String get foldersNotYet => 'ยังส่งโฟลเดอร์ไม่ได้';
+
+  @override
+  String filesCouldNotSend(String file, String device) {
+    return 'ส่ง $file ไปยัง $device ไม่ได้';
+  }
+
+  @override
+  String filesCouldNotSendCount(int count, String device) {
+    return 'ส่ง $count ไฟล์ไปยัง $device ไม่ได้';
+  }
+
+  @override
+  String apkInDownloads(String file, String device) {
+    return '$file อยู่บน $device อยู่ในดาวน์โหลดบน $device หากต้องการติดตั้งจากที่นี่ ให้เสียบสายหรือเปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi';
+  }
+
+  @override
+  String filesSent(String file, String device) {
+    return 'ส่ง $file ไปยัง $device แล้ว';
+  }
+
+  @override
+  String filesSentCount(int count, String device) {
+    return 'ส่ง $count ไฟล์ไปยัง $device แล้ว';
+  }
+
+  @override
+  String get installAnyway => 'ลองอยู่ดี';
+
+  @override
+  String get openApp => 'เปิด';
+
+  @override
+  String get showDetails => 'รายละเอียด';
+
+  @override
+  String get showFailed => 'แสดง';
+
+  @override
+  String get sendFile => 'ส่งไฟล์…';
 }
