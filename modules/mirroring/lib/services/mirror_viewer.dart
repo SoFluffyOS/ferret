@@ -1097,16 +1097,24 @@ class MirrorViewer {
     _applyHidden();
   }
 
-  Future<void> _closePlayer() async {
+  Future<void> _closePlayer() => _closeTaken(_takePlayer());
+
+  /// Lets go of the current player at once, so nothing started after this
+  /// is mistaken for it, and hands it back to be closed.
+  FeedPlayer? _takePlayer() {
     final player = _player;
     _player = null;
     if (player == null) {
-      return;
+      return null;
     }
 
     player.picture.removeListener(_onPicture);
     _picture.value = null;
-    await player.close();
+    return player;
+  }
+
+  Future<void> _closeTaken(FeedPlayer? player) async {
+    await player?.close();
   }
 
   static Future<void> _turnFile(String path, int quarterTurns) async {
@@ -1256,6 +1264,7 @@ class MirrorViewer {
     }
 
     final feed = _detach();
+    final player = _takePlayer();
     _stopLooking();
     _statsTimer?.cancel();
     _statsTimer = null;
@@ -1278,7 +1287,7 @@ class MirrorViewer {
       await _stopFeed(feed);
     }
 
-    await _closePlayer();
+    await _closeTaken(player);
     if (record != null) {
       await _settings.addRecord(record);
     }

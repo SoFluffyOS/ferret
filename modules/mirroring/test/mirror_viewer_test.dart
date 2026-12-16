@@ -639,6 +639,48 @@ void main() {
     },
   );
 
+  test('an ending closes its own picture, not one shown while it '
+      'cleaned up', () async {
+    await viewer.dispose();
+    await create();
+    pixel = FakeSession(
+      'pixel',
+      flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    final tablet = FakeSession(
+      'tablet',
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel, tablet];
+    await viewer.showCamera('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    route.onFrame(pixel, frame(0, keyframe: true));
+    await settle();
+
+    // The camera's decoders all break; telling the phone to stop takes a
+    // while, and meanwhile another phone's screen shows.
+    final gate = pixel.sendGate = Completer<void>();
+    decoder.giveUp();
+    await settle();
+    expect(viewer.current?.end, ViewEnd.decoderFailed);
+
+    await viewer.show('tablet');
+    route.onAccept(tablet, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(tablet, config());
+    await settle();
+    route.onFrame(tablet, frame(0, keyframe: true));
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+
+    gate.complete();
+    await settle();
+    expect(viewer.current?.phase, ViewPhase.streaming);
+    expect(viewer.picture.value, isNotNull);
+  });
+
   test(
     'screens asking at once share one lookup of what decodes here',
     () async {
