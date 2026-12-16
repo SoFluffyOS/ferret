@@ -1551,6 +1551,10 @@ class _AppsRoute implements AppDisplayRoute {
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
 
   @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
+      true;
+
+  @override
   Future<MirrorFeed> openApp(
     MirrorTarget target,
     AppDisplayOptions options,

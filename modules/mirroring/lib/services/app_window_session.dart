@@ -202,6 +202,10 @@ class AppWindowSession extends ChangeNotifier {
     });
   }
 
+  /// Brings the app to the front of the phone's own screen, once this
+  /// window has given it back.
+  Future<bool> showOnPhone() => _route.showOnPhone(_target, app.packageName);
+
   /// Whether the phone's own screen can go off while this app shows:
   /// over a cable, once the app's display is there.
   bool get canTurnPhoneScreenOff => _feed?.control is DisplayPowerControl;

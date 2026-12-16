@@ -22,6 +22,11 @@ abstract interface class AppDisplayRoute {
   /// [FeedAppChanged] events say where the app is. When the feed ends,
   /// the display goes and the app goes back to the phone's own screen.
   Future<MirrorFeed> openApp(MirrorTarget target, AppDisplayOptions options);
+
+  /// Brings [packageName] to the front of [target]'s own screen, as
+  /// tapping its icon there does: its task comes back as it was. False
+  /// when it couldn't, such as for an app with no launcher icon.
+  Future<bool> showOnPhone(MirrorTarget target, String packageName);
 }
 
 sealed class AppDisplaySupport {

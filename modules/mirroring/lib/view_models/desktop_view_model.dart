@@ -224,6 +224,21 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
+  /// Closes the window [windowId] and brings its app to the front of the
+  /// phone's own screen, once the phone has it back. Closing alone leaves
+  /// it behind what the phone shows.
+  Future<void> moveToPhone(String windowId) async {
+    final session = _sessions[windowId];
+    if (session == null) {
+      return;
+    }
+
+    await closeWindow?.call(windowId);
+    // Waits for the close under way, whoever started it.
+    await windowClosed(windowId);
+    await session.showOnPhone();
+  }
+
   /// Whether the window [windowId] stays above other apps' windows.
   bool isOnTop(String windowId) => _onTop.contains(windowId);
 

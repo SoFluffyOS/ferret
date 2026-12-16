@@ -301,6 +301,74 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     return feed;
   }
 
+  /// Starts the app's launcher activity on the phone's own screen, with
+  /// the flags a launcher uses, so its task comes forward rather than a
+  /// new one.
+  @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
+    if (target.routeId != routeId || !PhoneApp.isPackageName(packageName)) {
+      return false;
+    }
+
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return false;
+    }
+
+    try {
+      final resolved = await adb.shell(target.id, [
+        'cmd',
+        'package',
+        'resolve-activity',
+        '--brief',
+        '-a',
+        'android.intent.action.MAIN',
+        '-c',
+        'android.intent.category.LAUNCHER',
+        packageName,
+      ]);
+      final component = _componentOf(resolved, packageName);
+      if (component == null) {
+        return false;
+      }
+
+      final started = await adb.shell(target.id, [
+        'am',
+        'start',
+        '-n',
+        component,
+        '--display',
+        '0',
+        '-f',
+        '0x${_launcherFlags.toRadixString(16)}',
+      ]);
+      return !started.contains('Error');
+    } on AdbException catch (error) {
+      printWarning('Bringing an app to the phone\'s front failed', error);
+      return false;
+    }
+  }
+
+  /// FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_RESET_TASK_IF_NEEDED: what a
+  /// launcher starts an app with.
+  static const int _launcherFlags = 0x10200000;
+
+  /// The `package/activity` `resolve-activity --brief` ends with, when it
+  /// is [packageName]'s and nothing else.
+  static String? _componentOf(String resolved, String packageName) {
+    final lines = resolved.trim().split('\n');
+    final last = lines.last.trim();
+    final activity = RegExp(r'^[A-Za-z0-9_.$]+$');
+    final parts = last.split('/');
+    if (parts.length != 2 ||
+        parts.first != packageName ||
+        !activity.hasMatch(parts.last)) {
+      return null;
+    }
+
+    return last;
+  }
+
   Future<TaskLook> _askTasks(String serial, DateTime at) async {
     final adb = await _locateAdb();
     if (adb == null) {

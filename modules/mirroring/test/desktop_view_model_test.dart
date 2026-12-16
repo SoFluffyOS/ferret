@@ -46,6 +46,16 @@ class _AppRoute extends FakeRoute implements AppDisplayRoute, DeviceFilesRoute {
   /// How many times [tasks] was asked.
   int tasksAsked = 0;
 
+  /// The apps brought to the phone's front, with how many times their
+  /// display had been asked to stop by then.
+  final List<(String, int)> shownOnPhone = [];
+
+  @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
+    shownOnPhone.add((packageName, appFeeds.last.stops));
+    return true;
+  }
+
   @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async {
     tasksAsked++;
@@ -423,6 +433,30 @@ void main() {
       );
     },
   );
+
+  test('moving an app to the phone closes its window, then brings it to '
+      'the front there once the display let it go', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    final stopping = Completer<void>();
+    cable.appFeeds.single.stopping = stopping.future;
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+
+    final moving = viewModel.moveToPhone(id);
+    await settle();
+    expect(closed, [id]);
+    expect(cable.shownOnPhone, isEmpty, reason: 'the display is still there');
+
+    stopping.complete();
+    await moving;
+    expect(cable.shownOnPhone, [('com.android.chrome', 1)]);
+    expect(viewModel.sessionFor(id), isNull);
+  });
 
   test('an app closed on the phone closes its window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');

@@ -403,7 +403,10 @@ class _MoreMenu extends StatelessWidget {
       MenuEntry(
         label: l10n.appMoveToPhone(session.deviceName),
         icon: LucideIcons.smartphone,
-        onSelected: onClose,
+        onSelected: switch (desktop) {
+          final desktop? => () => unawaited(desktop.moveToPhone(windowId)),
+          null => onClose,
+        },
       ),
     ];
 

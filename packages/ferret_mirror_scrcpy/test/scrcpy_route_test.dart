@@ -319,6 +319,53 @@ void main() {
     });
   });
 
+  group('the phone\'s own screen', () {
+    test('an app comes to its front as from its icon: launcher flags, '
+        'on display 0', () async {
+      adb.found = [pixel];
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isTrue);
+
+      expect(
+        adb.commands.last,
+        [
+          'am start -n com.android.chrome/com.google.android.apps.chrome.Main',
+          '--display 0 -f 0x10200000',
+        ].join(' '),
+      );
+      await scrcpy.dispose();
+    });
+
+    test('only an Android package name reaches adb', () async {
+      adb.found = [pixel];
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'x; reboot'), isFalse);
+
+      expect(adb.commands, isEmpty);
+      await scrcpy.dispose();
+    });
+
+    test('an answer naming another app starts nothing', () async {
+      adb
+        ..found = [pixel]
+        ..launcherActivity = 'com.evil.app/.Main';
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isFalse);
+
+      expect(
+        adb.commands.where((line) => line.startsWith('am start')),
+        isEmpty,
+      );
+      await scrcpy.dispose();
+    });
+  });
+
   group('app displays', () {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
 
@@ -465,6 +512,11 @@ class _FakeAdb extends AdbClient {
   int calls = 0;
   final List<String> commands = [];
 
+  /// What `resolve-activity --brief` answers.
+  String launcherActivity =
+      'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 '
+      'isDefault=true\ncom.android.chrome/com.google.android.apps.chrome.Main';
+
   /// The Ferret device id each serial's app says, and which app says it.
   Map<String, (String package, String deviceId)> ferretIds = {};
 
@@ -498,6 +550,16 @@ class _FakeAdb extends AdbClient {
   }) async {
     if (command.first == 'getprop') {
       return '$sdk\n';
+    }
+
+    if (command.take(3).join(' ') == 'cmd package resolve-activity') {
+      commands.add(command.join(' '));
+      return launcherActivity;
+    }
+
+    if (command.take(2).join(' ') == 'am start') {
+      commands.add(command.join(' '));
+      return 'Starting: Intent { flg=0x10200000 cmp=${command[3]} }';
     }
 
     if (command.join(' ') == 'am stack list') {

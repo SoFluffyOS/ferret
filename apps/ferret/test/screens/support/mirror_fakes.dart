@@ -374,6 +374,10 @@ class CableRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => openTasks;
 
   @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
+      true;
+
+  @override
   Future<MirrorFeed> openApp(
     MirrorTarget target,
     AppDisplayOptions options,
