@@ -14,6 +14,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../retrying_loader.h"
@@ -45,6 +46,8 @@ struct GstAppSinkCallbacks {
 // A GstBuffer's pts follows its GstMiniObject and pool pointer.
 constexpr size_t kBufferPtsOffset = 72;
 constexpr uint64_t kClockTimeNone = ~0ull;
+// One frame's stamp from the next, in nanoseconds.
+constexpr uint64_t kStampStep = 1000000;
 constexpr int kStatePlaying = 4;
 constexpr int kStateNull = 1;
 constexpr int kStateChangeFailure = 0;
@@ -208,11 +211,19 @@ std::vector<std::string> ListH264Decoders(const Gst& gst) {
   return names;
 }
 
+// Held while Ferret reads GStreamer's registry, refreshes it, or builds a
+// pipeline from it, so a refresh never runs alongside another lookup.
+std::mutex& RegistryMutex() {
+  static std::mutex mutex;
+  return mutex;
+}
+
 // [check] again after GStreamer looked at its plugin folders once more,
 // when it found nothing the first time: a plugin installed since Ferret
 // started counts with no restart.
 template <typename Check>
 auto WithFreshRegistry(const Gst& gst, Check check) -> decltype(check()) {
+  std::lock_guard<std::mutex> lock(RegistryMutex());
   auto found = check();
   if (found.empty()) {
     gst.update_registry();
@@ -291,7 +302,10 @@ class GStreamerBackend : public DecoderBackend {
         " ! videoconvert ! video/x-raw,format=RGBA ! appsink name=sink "
         "sync=false max-buffers=3 drop=true enable-last-sample=false";
     GError* parse_error = nullptr;
-    pipeline_ = gst_.parse_launch(description.c_str(), &parse_error);
+    {
+      std::lock_guard<std::mutex> lock(RegistryMutex());
+      pipeline_ = gst_.parse_launch(description.c_str(), &parse_error);
+    }
     if (parse_error != nullptr) {
       *error = parse_error->message;
       g_clear_error(&parse_error);
@@ -343,13 +357,16 @@ class GStreamerBackend : public DecoderBackend {
     }
 
     gst_.buffer_fill(buffer, 0, access_unit.data(), access_unit.size());
-    const uint64_t pts_ns = static_cast<uint64_t>(pts_us) * 1000;
-    std::memcpy(static_cast<uint8_t*>(buffer) + kBufferPtsOffset, &pts_ns,
-                sizeof(pts_ns));
+    // GStreamer gets a stamp of its own for each frame, always rising:
+    // it rewrites timestamps that repeat, which a feed's may.
+    uint64_t stamp = 0;
     {
       std::lock_guard<std::mutex> lock(pending_mutex_);
-      pending_.push_back(pts_ns);
+      stamp = ++next_stamp_ * kStampStep;
+      pending_.push_back({stamp, pts_us});
     }
+    std::memcpy(static_cast<uint8_t*>(buffer) + kBufferPtsOffset, &stamp,
+                sizeof(stamp));
     if (gst_.app_src_push_buffer(source_, buffer) != kFlowOk) {
       return DecodeResult::kBroken;
     }
@@ -400,20 +417,23 @@ class GStreamerBackend : public DecoderBackend {
     return kFlowOk;
   }
 
-  // The frames up to the picture at [pts_ns] are done: a frame the decoder
-  // dropped is let go with the next picture after it. Answers how many
-  // are still inside.
-  int Release(uint64_t pts_ns) {
+  // The frame of the picture stamped [stamp] is done, and so are frames
+  // before it that the decoder dropped. Each picture lets go of exactly
+  // one frame. Answers the frame's own pts, and how many are still
+  // inside.
+  std::pair<int64_t, int> Release(uint64_t stamp) {
     std::lock_guard<std::mutex> lock(pending_mutex_);
-    if (pts_ns == kClockTimeNone && !pending_.empty()) {
+    while (stamp != kClockTimeNone && !pending_.empty() &&
+           pending_.front().stamp < stamp) {
       pending_.pop_front();
     }
-    while (pts_ns != kClockTimeNone && !pending_.empty() &&
-           pending_.front() <= pts_ns) {
+    int64_t pts_us = 0;
+    if (!pending_.empty()) {
+      pts_us = pending_.front().pts_us;
       pending_.pop_front();
     }
     room_.notify_all();
-    return static_cast<int>(pending_.size());
+    return {pts_us, static_cast<int>(pending_.size())};
   }
 
   void Show(void* sample) {
@@ -423,10 +443,10 @@ class GStreamerBackend : public DecoderBackend {
       return;
     }
 
-    uint64_t pts_ns = 0;
-    std::memcpy(&pts_ns, static_cast<uint8_t*>(buffer) + kBufferPtsOffset,
-                sizeof(pts_ns));
-    const int backlog = Release(pts_ns);
+    uint64_t stamp = 0;
+    std::memcpy(&stamp, static_cast<uint8_t*>(buffer) + kBufferPtsOffset,
+                sizeof(stamp));
+    const auto [pts_us, backlog] = Release(stamp);
     void* caps = gst_.sample_get_caps(sample);
     if (picture_sink == nullptr || caps == nullptr) {
       return;
@@ -455,9 +475,7 @@ class GStreamerBackend : public DecoderBackend {
       image.strides[0] = static_cast<int>(stride);
       image.width = width;
       image.height = height;
-      image.pts_us = pts_ns == kClockTimeNone
-                         ? 0
-                         : static_cast<int64_t>(pts_ns / 1000);
+      image.pts_us = pts_us;
       image.backlog = backlog;
       picture_sink->OnImage(image);
     }
@@ -475,7 +493,12 @@ class GStreamerBackend : public DecoderBackend {
   // The pts of each frame pushed and not out of the pipeline yet.
   mutable std::mutex pending_mutex_;
   std::condition_variable room_;
-  std::deque<uint64_t> pending_;
+  struct PendingFrame {
+    uint64_t stamp;
+    int64_t pts_us;
+  };
+  std::deque<PendingFrame> pending_;
+  uint64_t next_stamp_ = 0;
 };
 
 }  // namespace

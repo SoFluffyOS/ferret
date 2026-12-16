@@ -979,8 +979,32 @@ void TestRealDecoders(const std::string& fixtures) {
                 peak_kb - before_kb);
     EXPECT(burst_took < std::chrono::seconds(5));
     ExpectQuadrants(store, 320, 180);
+
+    // Two frames with the same timestamp, as AirPlay may send: each still
+    // counts as one frame inside the decoder.
+    std::string detail;
+    EXPECT(session.Configure(landscape->sps, landscape->pps, &detail) ==
+           ConfigureResult::kReady);
+    for (size_t frame = 0; frame < landscape->frames.size(); frame++) {
+      const Stream::Frame& each = landscape->frames[frame];
+      session.Decode(each.data.data(), each.data.size(),
+                     pts_us + static_cast<int64_t>(frame / 2) * 16667,
+                     each.keyframe);
+    }
+    const int64_t shared_last =
+        pts_us + static_cast<int64_t>((landscape->frames.size() - 1) / 2) *
+                     16667;
+    WaitFor([&] { return last_pts == shared_last; });
+    if (last_pts != shared_last) {
+      std::printf("  shared pts: last %lld, wanted %lld\n",
+                  static_cast<long long>(last_pts.load()),
+                  static_cast<long long>(shared_last));
+    }
+    EXPECT(last_pts == shared_last);
+    EXPECT(session.backend() == factory.id);
     EXPECT(errors == 0);
   }
+
 
   std::printf("%d real decoder(s) tested\n", tested);
   if (const char* wanted = std::getenv("FERRET_TEST_EXPECT_DECODERS")) {
