@@ -20,7 +20,7 @@ Ferret Desktop opens **one app** in **one window**, at the size of that window. 
 
 Already showing the phone's screen over adb? **•••** → **Desktop** opens the same launcher. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
 
-The app opens in a window titled with its name. Open another one and you get another window. ⌘K (Ctrl+K) goes back to the search field.
+The app opens in a window titled with its name. Open another one and you get another window. Back in the launcher, ⌘K goes to the search field.
 
 Without a search, the launcher shows:
 
