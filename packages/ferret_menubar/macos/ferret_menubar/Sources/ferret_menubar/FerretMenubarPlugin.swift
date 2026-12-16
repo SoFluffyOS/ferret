@@ -229,6 +229,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.windowController?.isSupported ?? false
     }
 
+    func canMakeView() throws -> Bool {
+        MultiView.canMakeView
+    }
+
     func openWindow() throws -> Int64 {
         guard let viewId = Self.windowController?.open() else {
             throw PigeonError(

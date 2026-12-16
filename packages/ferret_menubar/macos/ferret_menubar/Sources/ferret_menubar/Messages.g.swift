@@ -746,6 +746,9 @@ protocol MenubarHostApi {
   /// Whether this Flutter can draw a second view, which the desktop window
   /// needs. False leaves the app in its popover only.
   func isWindowSupported() throws -> Bool
+  /// Whether a new window can still get a view of its own: false once
+  /// Flutter refused one. Windows already open keep theirs either way.
+  func canMakeView() throws -> Bool
   /// Opens the desktop window next to the popover, or brings it to the
   /// front when it is open already. Returns the id of its Flutter view.
   func openWindow() throws -> Int64
@@ -971,6 +974,21 @@ class MenubarHostApiSetup {
       }
     } else {
       isWindowSupportedChannel.setMessageHandler(nil)
+    }
+    /// Whether a new window can still get a view of its own: false once
+    /// Flutter refused one. Windows already open keep theirs either way.
+    let canMakeViewChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.canMakeView\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      canMakeViewChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.canMakeView()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      canMakeViewChannel.setMessageHandler(nil)
     }
     /// Opens the desktop window next to the popover, or brings it to the
     /// front when it is open already. Returns the id of its Flutter view.

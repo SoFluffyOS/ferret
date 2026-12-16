@@ -23,9 +23,12 @@ enum MultiView {
         return ivar_getOffset(ivar)
     }
 
-    /// False once a view was refused: this Flutter won't give one, and
-    /// nothing should let go of a window in the hope of a new one.
-    static var isAvailable: Bool { switchOffset != nil && stranded == nil }
+    static var isAvailable: Bool { switchOffset != nil }
+
+    /// False once a view was refused: this Flutter won't give a new one,
+    /// and nothing should let go of a window in the hope of one. Views
+    /// already made go on working.
+    static var canMakeView: Bool { isAvailable && stranded == nil }
 
     /// Returns false when this Flutter can't draw a second view.
     static func enable(on engine: FlutterEngine) -> Bool {

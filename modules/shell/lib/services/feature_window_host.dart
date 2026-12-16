@@ -77,7 +77,7 @@ class FeatureWindowHost extends ChangeNotifier
 
     // Asked again, as the Mac stops opening windows once Flutter refused
     // it a view: the window there is kept rather than given up for none.
-    if (!await _menubar.isWindowSupported()) {
+    if (!await _menubar.canMakeView()) {
       return false;
     }
 

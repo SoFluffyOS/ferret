@@ -199,6 +199,10 @@ abstract class MenubarHostApi {
   /// needs. False leaves the app in its popover only.
   bool isWindowSupported();
 
+  /// Whether a new window can still get a view of its own: false once
+  /// Flutter refused one. Windows already open keep theirs either way.
+  bool canMakeView();
+
   /// Opens the desktop window next to the popover, or brings it to the
   /// front when it is open already. Returns the id of its Flutter view.
   int openWindow();

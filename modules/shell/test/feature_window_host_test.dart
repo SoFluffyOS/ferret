@@ -24,11 +24,14 @@ class _FakeMenubarApi implements MenubarHostApi {
   /// view of its own.
   bool refuses = false;
 
-  /// What the Mac says about opening windows from now on.
-  bool supported = true;
+  /// Whether the Mac can still give a new window a view.
+  bool canMake = true;
 
   @override
-  Future<bool> isWindowSupported() async => supported;
+  Future<bool> isWindowSupported() async => true;
+
+  @override
+  Future<bool> canMakeView() async => canMake;
 
   @override
   Future<int> openPictureWindow(
@@ -148,7 +151,7 @@ void main() {
       'it is', (tester) async {
     await start(tester);
     await host.open(_screenOf('pixel', 'Pixel 9'));
-    api.supported = false;
+    api.canMake = false;
 
     expect(await host.open(_screenOf('tablet', 'Old tablet')), isFalse);
 
