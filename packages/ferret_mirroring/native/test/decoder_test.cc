@@ -1096,29 +1096,83 @@ void TestReplayLossWaitsForKeyframe() {
   EXPECT(counts.last_pts == 4);
 }
 
+// Runs [action] when it goes out of scope, on every way out.
+class AtExit {
+ public:
+  explicit AtExit(std::function<void()> action) : action_(std::move(action)) {}
+  ~AtExit() { action_(); }
+
+ private:
+  std::function<void()> action_;
+};
+
+// A door a test opens: until then, whoever waits at it waits.
+class Gate {
+ public:
+  void Wait() {
+    std::unique_lock<std::mutex> lock(mutex_);
+    open_.wait(lock, [this] { return opened_; });
+  }
+
+  void Open() {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      opened_ = true;
+    }
+    open_.notify_all();
+  }
+
+ private:
+  std::mutex mutex_;
+  std::condition_variable open_;
+  bool opened_ = false;
+};
+
+// Holds each frame in Decode until [gate] opens; says when one is held.
+class GatedBackend : public DecoderBackend {
+ public:
+  GatedBackend(Gate* gate, std::atomic<bool>* held) : gate_(gate), held_(held) {}
+
+  bool Open(const Bytes&, const Bytes&, std::string*) override { return true; }
+
+  DecodeResult Decode(const Bytes&, int64_t, PictureSink&) override {
+    *held_ = true;
+    gate_->Wait();
+    return DecodeResult::kOk;
+  }
+
+ private:
+  Gate* gate_;
+  std::atomic<bool>* held_;
+};
+
 void TestConfigurationsDontPileUp() {
   std::puts("configurations waiting are replaced, not piled up");
-  std::atomic<int> taken{0};
+  // Declared before the session, so its answers have somewhere to go
+  // until it is gone, even when a check fails.
+  std::mutex mutex;
+  std::vector<ConfigureResult> answers;
+  Gate gate;
+  std::atomic<bool> held{false};
   std::atomic<int> made{0};
   PictureStore store;
   Counts counts;
   DecoderSession session(
-      {Fake("slow", true,
-            [&taken, &made] {
+      {Fake("gated", true,
+            [&gate, &held, &made] {
               made++;
-              return std::make_unique<SlowFakeBackend>(
-                  std::chrono::milliseconds(300), 2, 2, &taken);
+              return std::make_unique<GatedBackend>(&gate, &held);
             })},
       &store, counts.callbacks());
+  // Opens the gate before the session goes, on every way out.
+  AtExit let_go([&gate] { gate.Open(); });
   std::string detail;
   EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
 
-  // The decoding thread is busy with a slow frame while a hundred
-  // configurations come, each with other parameter sets.
+  // The decoding thread is held inside a frame until every one of a
+  // hundred configurations, each with other parameter sets, has come.
   session.Decode(kKeyframe.data(), kKeyframe.size(), 0, true);
-  WaitFor([&] { return taken >= 1; });
-  std::mutex mutex;
-  std::vector<ConfigureResult> answers;
+  WaitFor([&] { return held.load(); });
   for (int index = 0; index < 100; index++) {
     session.ConfigureAsync(
         Bytes{0x67, 0x64, static_cast<uint8_t>(index)}, kPps,
@@ -1127,6 +1181,7 @@ void TestConfigurationsDontPileUp() {
           answers.push_back(result);
         });
   }
+  gate.Open();
 
   WaitFor([&] {
     std::lock_guard<std::mutex> lock(mutex);
@@ -1257,15 +1312,6 @@ class CountingSink : public PictureSink {
   std::vector<int> backlogs_;
 };
 
-// Runs [action] when it goes out of scope, on every way out.
-class AtExit {
- public:
-  explicit AtExit(std::function<void()> action) : action_(std::move(action)) {}
-  ~AtExit() { action_(); }
-
- private:
-  std::function<void()> action_;
-};
 
 // At the backend itself, below the session's choice of what to show:
 // every frame comes out as a picture of its own, two frames with the same
