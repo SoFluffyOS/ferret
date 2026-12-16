@@ -18,9 +18,11 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
     required SettingsStore settings,
     PlatformDispatcher? dispatcher,
     this.desktopWindow,
+    void Function(ViewFocusEvent event)? focusView,
   }) : _menubar = menubar,
        _settings = settings,
-       _dispatcher = dispatcher ?? PlatformDispatcher.instance;
+       _dispatcher = dispatcher ?? PlatformDispatcher.instance,
+       _focusView = focusView ?? WidgetsBinding.instance.handleViewFocusChanged;
 
   /// Settings key for when Ferret shows in the Dock: a [MenubarDockMode]
   /// by name.
@@ -32,6 +34,9 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   /// The Windows and Linux window, which may sit hidden in the tray.
   final DesktopWindow? desktopWindow;
   final PlatformDispatcher _dispatcher;
+
+  /// Moves Flutter's keyboard focus into a view, back to what had it there.
+  final void Function(ViewFocusEvent event) _focusView;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   /// The navigator of the main view.
@@ -95,7 +100,8 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _subscriptions
       ..add(_menubar.visibility.listen(_onPopoverVisibility))
-      ..add(_menubar.windowEvents.listen(_onWindowEvent));
+      ..add(_menubar.windowEvents.listen(_onWindowEvent))
+      ..add(_menubar.viewFocused.listen(_onViewFocused));
     _canOpenWindow = await _menubar.isWindowSupported();
     await _menubar.setDockMode(_dockMode);
     // After a hot restart the window is still there, with nobody drawing it.
@@ -105,6 +111,17 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
 
     notifyListeners();
   }
+
+  /// Flutter has one keyboard focus for every view, and the Mac doesn't
+  /// tell it which window has the keyboard: typing in a phone app's window
+  /// would reach the field focused in another window.
+  void _onViewFocused(int viewId) => _focusView(
+    ViewFocusEvent(
+      viewId: viewId,
+      state: ViewFocusState.focused,
+      direction: ViewFocusDirection.undefined,
+    ),
+  );
 
   @override
   void dispose() {

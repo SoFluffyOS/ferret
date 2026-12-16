@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:core/core.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
@@ -66,6 +67,26 @@ void main() {
 
     await views.reveal();
     expect(api.popoverShown, 1);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window that takes the keyboard takes Flutter\'s focus '
+      'too', (tester) async {
+    api = _FakeMenubarApi(tester.view.viewId);
+    menubar = FerretMenubar(api: api);
+    final focused = <ViewFocusEvent>[];
+    views = AppViews(
+      menubar: menubar,
+      settings: MemorySettingsStore(),
+      focusView: focused.add,
+    );
+    addTearDown(views.dispose);
+    await views.start();
+
+    menubar.onViewFocused(7);
+    await tester.pump();
+
+    expect(focused.single.viewId, 7);
+    expect(focused.single.state, ViewFocusState.focused);
   }, skip: !Platform.isMacOS);
 
   testWidgets('on Windows and Linux, reveal brings the window back from '

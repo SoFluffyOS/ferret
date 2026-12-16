@@ -34,6 +34,7 @@ class FerretMenubar implements MenubarFlutterApi {
   final StreamController<int> _pictureWindowClosed = .broadcast();
   final StreamController<({String id, int viewId})> _alongsideWindowClosed =
       .broadcast();
+  final StreamController<int> _viewFocused = .broadcast();
   final StreamController<MenubarSystemDragEvent> _systemDrags = .broadcast();
   final StreamController<(String, bool)> _iconTextDrops = .broadcast();
   final StreamController<void> _noticeActions = .broadcast();
@@ -79,6 +80,9 @@ class FerretMenubar implements MenubarFlutterApi {
   /// the Flutter view that is gone.
   Stream<({String id, int viewId})> get alongsideWindowClosed =>
       _alongsideWindowClosed.stream;
+
+  /// The id of the Flutter view whose window just took the keyboard.
+  Stream<int> get viewFocused => _viewFocused.stream;
 
   /// Draws the icon for [state]. [progress], 0 to 1, fills the ring of
   /// [MenubarIconState.working]. A file drag over the icon shows
@@ -506,6 +510,9 @@ class FerretMenubar implements MenubarFlutterApi {
 
   @override
   void onPictureWindowClosed(int viewId) => _pictureWindowClosed.add(viewId);
+
+  @override
+  void onViewFocused(int viewId) => _viewFocused.add(viewId);
 
   @override
   void onAlongsideWindowClosed(String id, int viewId) =>

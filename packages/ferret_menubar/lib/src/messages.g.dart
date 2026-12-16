@@ -1590,6 +1590,10 @@ abstract class MenubarFlutterApi {
   /// The picture window closed and its Flutter view [viewId] is gone.
   void onPictureWindowClosed(int viewId);
 
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  void onViewFocused(int viewId);
+
   /// The window [id] opened next to the others closed, and its Flutter
   /// view [viewId] is gone.
   void onAlongsideWindowClosed(String id, int viewId);
@@ -1893,6 +1897,27 @@ abstract class MenubarFlutterApi {
           final int arg_viewId = args[0]! as int;
           try {
             api.onPictureWindowClosed(arg_viewId);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onViewFocused$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final int arg_viewId = args[0]! as int;
+          try {
+            api.onViewFocused(arg_viewId);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

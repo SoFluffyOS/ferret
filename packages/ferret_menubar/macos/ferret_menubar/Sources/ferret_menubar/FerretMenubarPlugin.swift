@@ -133,6 +133,23 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
             Task { @MainActor in try? await flutterApi?.onSystemDragEnded() }
         }
 
+        // Flutter has one keyboard focus for all its views: it follows the
+        // window that takes the keyboard.
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
+        ) { [weak flutterViewController] notification in
+            guard let window = notification.object as? NSWindow else { return }
+
+            // The popover's own controller sits between its window and
+            // Flutter's.
+            let popover = flutterViewController.flatMap { $0.view.window === window ? $0 : nil }
+            guard let viewController = (window.contentViewController as? FlutterViewController) ?? popover
+            else { return }
+
+            let viewId = viewController.viewIdentifier
+            Task { @MainActor in try? await flutterApi?.onViewFocused(viewId: viewId) }
+        }
+
         hotKey.onPressed = { [weak controller] in controller?.togglePopover() }
         clipsHotKey.onPressed = {
             Task { @MainActor in try? await flutterApi?.onClipsShortcut() }

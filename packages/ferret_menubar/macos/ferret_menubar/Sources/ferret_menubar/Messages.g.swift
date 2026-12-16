@@ -1622,6 +1622,9 @@ protocol MenubarFlutterApiProtocol {
   @MainActor func onWindowClosed(viewId viewIdArg: Int64) async throws
   /// The picture window closed and its Flutter view [viewId] is gone.
   @MainActor func onPictureWindowClosed(viewId viewIdArg: Int64) async throws
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  @MainActor func onViewFocused(viewId viewIdArg: Int64) async throws
   /// The window [id] opened next to the others closed, and its Flutter
   /// view [viewId] is gone.
   @MainActor func onAlongsideWindowClosed(id idArg: String, viewId viewIdArg: Int64) async throws
@@ -1904,6 +1907,28 @@ class MenubarFlutterApi: MenubarFlutterApiProtocol {
   @MainActor func onPictureWindowClosed(viewId viewIdArg: Int64) async throws {
     return try await withCheckedThrowingContinuation { continuation in
       let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onPictureWindowClosed\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([viewIdArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  @MainActor func onViewFocused(viewId viewIdArg: Int64) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onViewFocused\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
       channel.sendMessage([viewIdArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {

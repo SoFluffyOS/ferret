@@ -413,6 +413,10 @@ abstract class MenubarFlutterApi {
   /// The picture window closed and its Flutter view [viewId] is gone.
   void onPictureWindowClosed(int viewId);
 
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  void onViewFocused(int viewId);
+
   /// The window [id] opened next to the others closed, and its Flutter
   /// view [viewId] is gone.
   void onAlongsideWindowClosed(String id, int viewId);
