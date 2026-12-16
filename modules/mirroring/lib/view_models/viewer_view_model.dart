@@ -455,6 +455,15 @@ class ViewerViewModel extends ChangeNotifier {
     bool proven = false,
   }) {
     if (_cableGuideFor == deviceId) {
+      // Asked again strictly, as Desktop does: the open steps turn strict,
+      // and forget a phone they took for being the only one. They never
+      // turn lenient again.
+      if (proven && !_cableGuideProven) {
+        _cableGuideProven = true;
+        _cableGuideTarget = target;
+        unawaited(_checkSetup());
+        _notify();
+      }
       return;
     }
 

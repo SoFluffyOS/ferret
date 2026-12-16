@@ -658,6 +658,26 @@ void main() {
       expect(viewModel.cableGuideFor, 'pixel', reason: 'still waiting');
     });
 
+    testWidgets('steps already open turn strict when Desktop asks, and '
+        'never show another phone alone on the cable', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('pixel');
+      viewModel.openCableGuide('pixel', proven: true);
+      // An ordinary ask after never makes them lenient again.
+      viewModel.openCableGuide('pixel');
+      await pumpStage(tester);
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([cable.target('Q1', 'Galaxy S24')]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds, isEmpty);
+      expect(viewModel.cableGuideFor, 'pixel', reason: 'still waiting');
+    });
+
     testWidgets('steps opened from Desktop for a phone by its serial show '
         'that phone', (tester) async {
       await start(tester, connected: false);
