@@ -191,6 +191,62 @@ void main() {
     expect(composer().hasFocus, isTrue);
   });
 
+  testWidgets('a letter released in another window doesn\'t swallow the '
+      'release of the same key as a shortcut later', (tester) async {
+    final elsewhere = FocusNode();
+    final window = FocusScopeNode();
+    addTearDown(elsewhere.dispose);
+    addTearDown(window.dispose);
+    final actions = <InputAction>[];
+    await tester.pumpWidget(
+      testApp(
+        Column(
+          children: [
+            Focus(focusNode: elsewhere, child: const SizedBox(height: 10)),
+            FocusScope(
+              node: window,
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MirrorInput(
+                  abilities: abilities,
+                  desktopMouse: true,
+                  composesText: true,
+                  onAction: actions.add,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    window.requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+
+    // A goes down for the input method, and comes up in another window.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA, character: 'a');
+    elsewhere.requestFocus();
+    await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA);
+    window.requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+    actions.clear();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+
+    final keysA = [
+      for (final action in actions)
+        if (action case SendKey(:final key) when key.usage == 0x04) key.phase,
+    ];
+    expect(keysA, [KeyPhase.down, KeyPhase.up]);
+  });
+
   testWidgets('an app whose first picture comes while another window has '
       'the keyboard leaves it there', (tester) async {
     final elsewhere = FocusNode();

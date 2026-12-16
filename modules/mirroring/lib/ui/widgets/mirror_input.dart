@@ -272,6 +272,9 @@ class _MirrorInputState extends State<MirrorInput> {
     _heldKeys.values.forEach(_letGo);
     _heldKeys.clear();
     _typedKeys.clear();
+    // Their release goes elsewhere: kept, one would swallow the release of
+    // the same key pressed later as a shortcut.
+    _composedKeys.clear();
   }
 
   void _letGo(MirrorKey held) => _send(
