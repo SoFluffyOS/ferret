@@ -11,6 +11,12 @@
             "value": "Ferret bewegt den Zeiger und tippt für ein Telefon, das du erlaubt hast, nur solange „… steuert diesen Mac“ auf dem Bildschirm angezeigt wird."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret moves the pointer and types for a phone you allowed, only while “… is controlling this Mac” shows on screen."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -117,6 +123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ferret liest die Seite in deinem Browser und das, was Musik oder Spotify gerade abspielt, nur wenn du sie sendest oder das Teilen einschaltest, damit deine anderen Geräte sie fortsetzen können. Außerdem startet es diesen Mac neu oder schaltet ihn aus, wenn ein Gerät, das du erlaubt hast, darum bittet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret reads the page in your browser and what Music or Spotify is playing, only when you send it or turn on sharing, so your other devices can continue it. It also restarts or shuts down this Mac when a device you allowed asks."
           }
         },
         "es": {
@@ -227,6 +239,12 @@
             "value": "Ferret verbindet sich per Bluetooth mit deinem iPhone, um dessen Mitteilungen und das, was es abspielt, auf diesem Mac anzuzeigen, erst nachdem du das eingeschaltet hast."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret connects to your iPhone over Bluetooth to show its notifications and what it plays on this Mac, only after you turn that on."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -333,6 +351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ferret findet deine eigenen Geräte in diesem Netzwerk und zeigt diesen Computer Telefonen, von denen du Dateien mit Quick Share oder LocalSend sendest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferret finds your own devices on this network, and shows this computer to phones you send files from with Quick Share or LocalSend."
           }
         },
         "es": {
