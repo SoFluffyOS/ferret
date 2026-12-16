@@ -32,24 +32,28 @@ class _DesktopLauncherPageState extends State<DesktopLauncherPage> {
   final FocusNode _search = FocusNode(debugLabel: 'desktop search');
   late final DesktopViewModel _viewModel;
 
+  /// This page's own launcher, for its phone only.
+  late final DesktopLauncher _launcher;
+
   @override
   void initState() {
     super.initState();
     _viewModel = context.read<DesktopViewModel>();
-    // Not while the page is being built: opening it notifies.
+    _launcher = _viewModel.launcherFor(widget.deviceId, widget.deviceName);
+    // Not while the page is being built: starting it notifies.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
 
-      unawaited(_viewModel.openLauncher(widget.deviceId, widget.deviceName));
+      unawaited(_launcher.start());
       _search.requestFocus();
     });
   }
 
   @override
   void dispose() {
-    _viewModel.closeLauncher();
+    _launcher.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -92,9 +96,12 @@ class _DesktopLauncherPageState extends State<DesktopLauncherPage> {
           ),
         ],
         children: [
-          DesktopLauncherFrame(
-            searchFocus: _search,
-            onHowCable: widget.onHowCable,
+          ChangeNotifierProvider.value(
+            value: _launcher,
+            child: DesktopLauncherFrame(
+              searchFocus: _search,
+              onHowCable: widget.onHowCable,
+            ),
           ),
         ],
       ),

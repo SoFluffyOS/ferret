@@ -230,7 +230,11 @@ class MirroringFeatureUi extends FeatureUi {
       return;
     }
 
-    void apply() => feature.viewer?.setLocked(lock.isLocked);
+    void apply() {
+      feature.viewer?.setLocked(lock.isLocked);
+      desktopViewModel.setLocked(lock.isLocked);
+    }
+
     lock.addListener(apply);
     apply();
   }
@@ -924,11 +928,12 @@ class MirroringFeatureUi extends FeatureUi {
         title: session.app.label,
         contentSize: _appWindowSize,
         barHeight: MirrorWindowBar.height,
+        // The Mac's own close: it comes even when nothing showed yet.
+        onClosed: () => unawaited(desktopViewModel.windowClosed(id)),
         builder: (_) => AppWindowPage(
           session: session,
           scale: scale,
           onClose: () => unawaited(windows.closeAlongside(id)),
-          onGone: () => unawaited(desktopViewModel.windowClosed(id)),
           onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
         ),
       ),

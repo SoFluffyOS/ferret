@@ -59,6 +59,12 @@ class AppWindowSession extends ChangeNotifier {
   AppWindowPhase _phase = .starting;
   bool _started = false;
   bool _stopped = false;
+  Future<void>? _opening;
+  Future<void>? _stopping;
+
+  /// While Ferret is locked, nothing typed or pasted here reaches the
+  /// phone: the window shows only the lock screen.
+  bool locked = false;
 
   AppWindowPhase get phase => _phase;
 
@@ -74,12 +80,20 @@ class AppWindowSession extends ChangeNotifier {
     required int width,
     required int height,
     required int dpi,
-  }) async {
+  }) {
     if (_started || _stopped) {
-      return;
+      return Future.value();
     }
 
     _started = true;
+    return _opening = _open(width: width, height: height, dpi: dpi);
+  }
+
+  Future<void> _open({
+    required int width,
+    required int height,
+    required int dpi,
+  }) async {
     final MirrorFeed feed;
     try {
       feed = await _route.openApp(
@@ -140,7 +154,7 @@ class AppWindowSession extends ChangeNotifier {
 
   void perform(InputAction action) {
     final control = _feed?.control;
-    if (control == null || _phase.isOver) {
+    if (control == null || _phase.isOver || locked) {
       return;
     }
 
@@ -163,13 +177,13 @@ class AppWindowSession extends ChangeNotifier {
   }
 
   /// Ends the app's display: the app goes back to the phone's screen.
-  Future<void> stop() async {
-    if (_stopped) {
-      return;
-    }
+  /// Every caller waits for the same ending, a start under way included.
+  Future<void> stop() => _stopping ??= _stopOnce();
 
+  Future<void> _stopOnce() async {
     _stopped = true;
     _resize?.cancel();
+    await _opening;
     await _events?.cancel();
     _player?.picture.removeListener(_onPicture);
     await _feed?.stop();
@@ -233,7 +247,13 @@ class AppWindowSession extends ChangeNotifier {
     });
   }
 
-  void _onPicture() => _picture.value = _player?.picture.value;
+  void _onPicture() {
+    if (_stopped) {
+      return;
+    }
+
+    _picture.value = _player?.picture.value;
+  }
 
   Future<void> _paste(MirrorControl control) async {
     final text = await _readClipboard();
@@ -244,6 +264,8 @@ class AppWindowSession extends ChangeNotifier {
     control.setClipboard(text, paste: true);
   }
 
+  /// A phase that is over lets the phone's encoder go at once: the window
+  /// keeps saying why until it closes.
   void _setPhase(AppWindowPhase phase) {
     if (_phase == phase) {
       return;
@@ -251,6 +273,9 @@ class AppWindowSession extends ChangeNotifier {
 
     _phase = phase;
     notifyListeners();
+    if (phase.isOver) {
+      unawaited(stop());
+    }
   }
 
   static Future<String?> _readSystemClipboard() async {

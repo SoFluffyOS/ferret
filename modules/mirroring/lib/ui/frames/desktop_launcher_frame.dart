@@ -27,11 +27,11 @@ class DesktopLauncherFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.mirroringL10n;
-    final viewModel = context.read<DesktopViewModel>();
-    final state = context.select<DesktopViewModel, DesktopLauncherState>(
+    final viewModel = context.read<DesktopLauncher>();
+    final state = context.select<DesktopLauncher, DesktopLauncherState>(
       (viewModel) => viewModel.state,
     );
-    final deviceName = context.select<DesktopViewModel, String>(
+    final deviceName = context.select<DesktopLauncher, String>(
       (viewModel) => viewModel.deviceName,
     );
 
@@ -79,34 +79,34 @@ class _Apps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.mirroringL10n;
-    final viewModel = context.read<DesktopViewModel>();
-    final deviceName = context.select<DesktopViewModel, String>(
+    final viewModel = context.read<DesktopLauncher>();
+    final deviceName = context.select<DesktopLauncher, String>(
       (viewModel) => viewModel.deviceName,
     );
-    final query = context.select<DesktopViewModel, String>(
+    final query = context.select<DesktopLauncher, String>(
       (viewModel) => viewModel.query,
     );
-    final results = context.select<DesktopViewModel, List<PhoneApp>>(
+    final results = context.select<DesktopLauncher, List<PhoneApp>>(
       (viewModel) => viewModel.results,
     );
     final onPhone = context
-        .select<DesktopViewModel, List<({PhoneApp app, PhoneTask task})>>(
+        .select<DesktopLauncher, List<({PhoneApp app, PhoneTask task})>>(
           (viewModel) => switch (viewModel.state) {
             DesktopReady(:final onPhone) => onPhone,
             _ => const [],
           },
         );
-    final favourites = context.select<DesktopViewModel, List<PhoneApp>>(
+    final favourites = context.select<DesktopLauncher, List<PhoneApp>>(
       (viewModel) => viewModel.favourites,
     );
-    final recent = context.select<DesktopViewModel, List<PhoneApp>>(
+    final recent = context.select<DesktopLauncher, List<PhoneApp>>(
       (viewModel) => viewModel.recent,
     );
-    final limitReachedFor = context.select<DesktopViewModel, String?>(
+    final limitReachedFor = context.select<DesktopLauncher, String?>(
       (viewModel) => viewModel.limitReachedFor,
     );
     // Rebuilds the dots under the apps whose windows open and close.
-    context.select<DesktopViewModel, int>(
+    context.select<DesktopLauncher, int>(
       (viewModel) => viewModel.openWindows,
     );
     final isSearching = query.trim().isNotEmpty;

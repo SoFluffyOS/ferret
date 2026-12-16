@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
@@ -85,7 +87,22 @@ void main() {
       });
   });
 
+  final launchers = <DesktopLauncher>[];
+
+  /// A launcher page for [deviceId], with what the phone said.
+  Future<DesktopLauncher> launch(String deviceId, String deviceName) async {
+    final launcher = viewModel.launcherFor(deviceId, deviceName);
+    launchers.add(launcher);
+    await launcher.refresh();
+    return launcher;
+  }
+
   tearDown(() async {
+    for (final launcher in launchers) {
+      launcher.dispose();
+    }
+
+    launchers.clear();
     viewModel.dispose();
     await feature.stop();
   });
@@ -96,9 +113,9 @@ void main() {
       PhoneTask(taskId: 30, packageName: 'com.android.chrome', displayId: 4),
     ];
 
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    final state = viewModel.state as DesktopReady;
+    final state = launcher.state as DesktopReady;
     expect(state.apps.map((app) => app.label), [
       'Chrome',
       'Gmail',
@@ -120,58 +137,58 @@ void main() {
       ),
     ];
 
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    expect((viewModel.state as DesktopReady).onPhone, isEmpty);
+    expect((launcher.state as DesktopReady).onPhone, isEmpty);
   });
 
   test('search finds names that start with it first', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    viewModel.search('ca');
+    launcher.search('ca');
 
-    expect(viewModel.results, [_calendar]);
+    expect(launcher.results, [_calendar]);
 
-    viewModel.search('g');
-    expect(viewModel.results, [_gmail, _calendar]);
+    launcher.search('g');
+    expect(launcher.results, [_gmail, _calendar]);
 
-    viewModel.search('com.google.m');
-    expect(viewModel.results, [_maps]);
+    launcher.search('com.google.m');
+    expect(launcher.results, [_maps]);
   });
 
   test('without a cable it asks for one', () async {
-    await viewModel.openLauncher('elsewhere', 'Old tablet');
+    final launcher = await launch('elsewhere', 'Old tablet');
 
-    expect(viewModel.state, isA<DesktopNeedsCable>());
+    expect(launcher.state, isA<DesktopNeedsCable>());
   });
 
   test('says which Android a phone older than 10 has', () async {
     cable.support = const AppDisplayNeedsAndroid10(28);
 
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    expect((viewModel.state as DesktopNeedsAndroid10).androidVersion, '9');
+    expect((launcher.state as DesktopNeedsAndroid10).androidVersion, '9');
   });
 
   test('opens an app in a window of its own, once, and remembers it as '
       'recent', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    await viewModel.open(_chrome);
-    await viewModel.open(_chrome);
+    await launcher.open(_chrome);
+    await launcher.open(_chrome);
 
     final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
     expect(windows, [id]);
     expect(broughtForward, [id]);
-    expect(viewModel.isOpen(_chrome), isTrue);
-    expect(viewModel.recent, [_chrome]);
+    expect(launcher.isOpen(_chrome), isTrue);
+    expect(launcher.recent, [_chrome]);
   });
 
   test('moves a task from the phone\'s screen rather than opening it '
       'again', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
     final session = await _openSession(viewModel, cable, () {
-      return viewModel.moveFromPhone(
+      return launcher.moveFromPhone(
         _maps,
         const PhoneTask(
           taskId: 12,
@@ -187,31 +204,32 @@ void main() {
   });
 
   test('favourites stay per phone', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
 
-    await viewModel.setFavourite(_gmail, favourite: true);
+    await launcher.setFavourite(_gmail, favourite: true);
 
-    expect(viewModel.favourites, [_gmail]);
-    expect(viewModel.isFavourite(_gmail), isTrue);
+    expect(launcher.favourites, [_gmail]);
+    expect(launcher.isFavourite(_gmail), isTrue);
     expect(feature.settings.desktopFavourites('other'), isEmpty);
 
-    await viewModel.setFavourite(_gmail, favourite: false);
-    expect(viewModel.favourites, isEmpty);
+    await launcher.setFavourite(_gmail, favourite: false);
+    expect(launcher.favourites, isEmpty);
   });
 
   test('a phone whose encoder says no learns its limit, and the next app '
       'past it is turned away before it starts', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(
       viewModel,
       cable,
-      () => viewModel.open(_chrome),
+      () => launcher.open(_chrome),
       'com.android.chrome',
     );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
     await _openSession(
       viewModel,
       cable,
-      () => viewModel.open(_maps),
+      () => launcher.open(_maps),
       'com.google.maps',
     );
 
@@ -220,20 +238,20 @@ void main() {
 
     final mapsId = DesktopViewModel.windowId('ABC123', 'com.google.maps');
     expect(closed, [mapsId]);
-    expect(viewModel.isOpen(_maps), isFalse);
-    expect(viewModel.limitReachedFor, 'Maps');
+    expect(launcher.isOpen(_maps), isFalse);
+    expect(launcher.limitReachedFor, 'Maps');
 
-    await viewModel.open(_gmail);
+    await launcher.open(_gmail);
     expect(cable.opened, hasLength(2));
-    expect(viewModel.limitReachedFor, 'Gmail');
+    expect(launcher.limitReachedFor, 'Gmail');
   });
 
   test('an app closed on the phone closes its window', () async {
-    await viewModel.openLauncher('ABC123', 'Pixel 9');
+    final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(
       viewModel,
       cable,
-      () => viewModel.open(_chrome),
+      () => launcher.open(_chrome),
       'com.android.chrome',
     );
 
@@ -244,6 +262,114 @@ void main() {
 
     expect(closed, [DesktopViewModel.windowId('ABC123', 'com.android.chrome')]);
     expect(cable.appFeeds.single.stops, 1);
+  });
+
+  test('a phone that only failed to start learns no limit', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+
+    cable.appFeeds.single.emit(const FeedEnded(.busy));
+    await settle();
+    await launcher.open(_maps);
+
+    expect(
+      windows,
+      contains(DesktopViewModel.windowId('ABC123', 'com.google.maps')),
+      reason: 'nothing else was sending',
+    );
+    expect(launcher.limitReachedFor, isNull);
+  });
+
+  test('a limit holds for a while, then the phone may try again', () async {
+    var now = DateTime(2026, 12, 16, 9);
+    viewModel.dispose();
+    viewModel =
+        DesktopViewModel(
+            feature,
+            taskPoll: const Duration(hours: 1),
+            limitLasts: const Duration(minutes: 10),
+            clock: () => now,
+          )
+          ..openWindow = (id, session) async {
+            windows.add(id);
+            return true;
+          };
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+
+    final gmail = DesktopViewModel.windowId('ABC123', 'com.google.gmail');
+    await launcher.open(_gmail);
+    expect(windows, isNot(contains(gmail)));
+
+    now = now.add(const Duration(minutes: 11));
+    await launcher.open(_gmail);
+    expect(windows, contains(gmail));
+  });
+
+  test('an app opened again while it goes back to the phone waits for '
+      'that', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    final stopping = Completer<void>();
+    cable.appFeeds.single.stopping = stopping.future;
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+
+    final closing = viewModel.windowClosed(id);
+    final reopening = launcher.open(_chrome);
+    await settle();
+    expect(windows, [id], reason: 'not again until the first let go');
+
+    stopping.complete();
+    await closing;
+    await reopening;
+    expect(windows, [id, id]);
+  });
+
+  test('two launchers for two phones never mix', () async {
+    final pixel = await launch('ABC123', 'Pixel 9');
+    final tablet = await launch('elsewhere', 'Old tablet');
+
+    expect(pixel.state, isA<DesktopReady>());
+    expect(tablet.state, isA<DesktopNeedsCable>());
+    expect(pixel.deviceId, 'ABC123');
+
+    await pixel.open(_chrome);
+    expect(windows, [
+      DesktopViewModel.windowId('ABC123', 'com.android.chrome'),
+    ]);
+  });
+
+  test('a launcher that goes stops looking at its phone', () async {
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    final loading = launcher.refresh();
+    launcher.dispose();
+    await loading;
+
+    expect(launcher.state, isA<DesktopLoading>());
   });
 }
 

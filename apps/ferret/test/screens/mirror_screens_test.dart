@@ -168,6 +168,10 @@ class _Rig {
     await feature.viewer?.stop();
     await routes?.disarmReceivers();
     stageWindow.dispose();
+    for (final launcher in _launchers) {
+      launcher.dispose();
+    }
+
     desktop.dispose();
     viewModel.dispose();
   }
@@ -267,11 +271,22 @@ class _Rig {
     await Future<void>.microtask(() {});
   }
 
+  final List<DesktopLauncher> _launchers = [];
+
+  /// A launcher for Pixel 9, as a launcher page has, with what the phone
+  /// said.
+  Future<DesktopLauncher> launcher() async {
+    final launcher = desktop.launcherFor('pixel', 'Pixel 9');
+    _launchers.add(launcher);
+    await launcher.refresh();
+    return launcher;
+  }
+
   /// Gmail opened in a window of its own, the window not drawn yet.
   Future<AppWindowSession> openGmail() async {
     await plugInWithApps();
-    await desktop.openLauncher('pixel', 'Pixel 9');
-    await desktop.open(_gmail);
+    final launcher = await this.launcher();
+    await launcher.open(_gmail);
     final session = desktop.sessionFor(
       DesktopViewModel.windowId('pixel', _gmail.packageName),
     );
@@ -686,17 +701,19 @@ final _screens = <_Screen>[
       onHowCable: () {},
     ),
     after: (tester, rig) async {
-      final desktop = rig.desktop;
-      await desktop.open(_gmail);
-      await desktop.open(_phoneApps[5]);
+      final launcher = await rig.launcher();
+      await launcher.open(_gmail);
+      await launcher.open(_phoneApps[5]);
       for (final app in [_gmail, _phoneApps[5]]) {
-        await desktop
+        await rig.desktop
             .sessionFor(DesktopViewModel.windowId('pixel', app.packageName))
             ?.start(width: 2000, height: 1280, dpi: 320);
       }
+      // Gmail is on its way; Maps finds the encoder full.
+      rig.cable.appFeeds.first.emit(const FeedAppChanged(.opening));
       rig.cable.appFeeds.last.emit(const FeedEnded(.busy));
       await tester.pump();
-      await desktop.open(_phoneApps[2]);
+      await launcher.open(_phoneApps[2]);
       await tester.pump();
     },
   ),

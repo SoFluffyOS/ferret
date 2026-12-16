@@ -20,6 +20,9 @@ class _OneApp implements AppDisplayRoute {
   late FakeFeed feed;
   AppDisplayOptions? options;
 
+  /// What [openApp] waits for, for a phone slow to make the display.
+  Future<void>? opening;
+
   @override
   Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
       const AppDisplaySupported();
@@ -36,6 +39,7 @@ class _OneApp implements AppDisplayRoute {
     AppDisplayOptions options,
   ) async {
     this.options = options;
+    await opening;
     return feed = FakeFeed(target, control: control);
   }
 }
@@ -153,4 +157,52 @@ void main() {
 
     expect(route.feed.stops, 1);
   });
+
+  test('an app that stayed on the phone lets the encoder go at once, and '
+      'the window still says why', () async {
+    final session = sessionOf();
+    await session.start(width: 2400, height: 1600, dpi: 320);
+
+    route.feed.emit(const FeedAppChanged(.stayedOnPhone));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(route.feed.stops, 1);
+    expect(session.phase, AppWindowPhase.stayedOnPhone);
+  });
+
+  test('a stop while the display is still being made waits for it, and '
+      'lets it go', () async {
+    final slow = Completer<void>();
+    route.opening = slow.future;
+    final session = sessionOf();
+    final starting = session.start(width: 2400, height: 1600, dpi: 320);
+
+    var stopped = false;
+    final stopping = session.stop().then((_) => stopped = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(stopped, isFalse);
+
+    slow.complete();
+    await starting;
+    await stopping;
+    expect(route.feed.stops, 1);
+    expect(identical(session.stop(), session.stop()), isTrue);
+  });
+
+  test(
+    'nothing typed or pasted reaches the phone while Ferret is locked',
+    () async {
+      final session = sessionOf()..locked = true;
+      await session.start(width: 2400, height: 1600, dpi: 320);
+
+      session
+        ..perform(const SendText('secret'))
+        ..perform(const PasteClipboard());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(route.control.typed, isEmpty);
+      expect(route.control.pasted, isEmpty);
+      await session.stop();
+    },
+  );
 }
