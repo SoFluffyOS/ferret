@@ -1572,9 +1572,10 @@ class MirroringFeatureUi extends FeatureUi {
     }
 
     final route = PageRouteBuilder<void>(
-      pageBuilder: (_, _, _) => ChangeNotifierProvider.value(
-        value: viewerViewModel,
-        child: MirrorPage(deviceId: deviceId, deviceName: deviceName),
+      // The view models the stage reads, Desktop's included: its More
+      // offers Desktop for a phone on a cable.
+      pageBuilder: (_, _, _) => _withViewModels(
+        MirrorPage(deviceId: deviceId, deviceName: deviceName),
       ),
     );
     _page = route;
