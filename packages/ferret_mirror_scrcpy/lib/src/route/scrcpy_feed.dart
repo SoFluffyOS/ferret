@@ -36,13 +36,13 @@ class ScrcpyFeed implements MirrorFeed {
 
   /// One app on a display of its own, sized for its window. [tasks] says
   /// what is open on the phone, and is asked every [appPollInterval] to
-  /// follow the app.
+  /// follow the app, and freshly before a task is moved.
   ScrcpyFeed.app({
     required MirrorTarget target,
     required AdbBridge adb,
     required ScrcpyServerBundle serverBundle,
     required AppDisplayOptions app,
-    required Future<List<PhoneTask>> Function() tasks,
+    required TaskLooker tasks,
     Random? random,
     void Function()? onEnded,
     Duration appPollInterval = const Duration(seconds: 2),
@@ -77,7 +77,7 @@ class ScrcpyFeed implements MirrorFeed {
     required ScrcpyServerOptions serverOptions,
     void Function()? onEnded,
     AppDisplayOptions? app,
-    Future<List<PhoneTask>> Function()? tasks,
+    TaskLooker? tasks,
     this.appPollInterval = const Duration(seconds: 2),
     this.appArrivalTimeout = const Duration(seconds: 8),
     this.displayPoll = const Duration(milliseconds: 250),
@@ -119,7 +119,7 @@ class ScrcpyFeed implements MirrorFeed {
   final FeedOptions _options;
   final ScrcpyServerOptions _serverOptions;
   final AppDisplayOptions? _app;
-  final Future<List<PhoneTask>> Function()? _tasks;
+  final TaskLooker? _tasks;
   final H264FeedAssembler _assembler;
   final ScrcpyDemuxer _demuxer = .new();
   final ScrcpyDemuxer _audioDemuxer = .audio();
@@ -456,10 +456,9 @@ class ScrcpyFeed implements MirrorFeed {
     }
 
     _polling = true;
-    final askedAt = DateTime.now();
-    final List<PhoneTask> open;
+    final TaskLook look;
     try {
-      open = await tasks();
+      look = await tasks(fresh: false);
     } on Object catch (error) {
       _onLookFailed(error);
       return;
@@ -473,7 +472,7 @@ class ScrcpyFeed implements MirrorFeed {
     }
 
     final wanted = _app?.app.packageName;
-    final isThere = open.any(
+    final isThere = look.tasks.any(
       (task) => task.displayId == id && task.packageName == wanted,
     );
     if (isThere) {
@@ -487,10 +486,11 @@ class ScrcpyFeed implements MirrorFeed {
     }
 
     // Only a look taken after the deadline says the app didn't come: an
-    // earlier one that answered late may have missed it arriving.
+    // earlier one, answered late or shared with another window, may have
+    // missed it arriving.
     final since = _displaySince;
     final waited =
-        since != null && askedAt.difference(since) >= appArrivalTimeout;
+        since != null && look.at.difference(since) >= appArrivalTimeout;
     if (_appPlace == .opening && waited) {
       _setAppPlace(.stayedOnPhone);
     }
@@ -508,7 +508,8 @@ class ScrcpyFeed implements MirrorFeed {
   }
 
   /// Whether the root task [rootTaskId] still holds [packageName] alone,
-  /// on the phone's own screen: the move takes the whole root.
+  /// on the phone's own screen: the move takes the whole root, so the
+  /// phone is asked right now, not a moment ago.
   Future<bool> _movesAlone(int rootTaskId, String packageName) async {
     final tasks = _tasks;
     if (tasks == null) {
@@ -517,7 +518,7 @@ class ScrcpyFeed implements MirrorFeed {
 
     try {
       final inRoot = [
-        for (final task in await tasks())
+        for (final task in (await tasks(fresh: true)).tasks)
           if (task.rootTaskId == rootTaskId) task,
       ];
       return inRoot.length == 1 &&

@@ -96,7 +96,7 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   late final StreamController<List<MirrorTarget>> _changes;
   final Set<ScrcpyFeed> _feeds = {};
 
-  final Map<String, ({DateTime at, Future<List<PhoneTask>> tasks})> _tasks = {};
+  final Map<String, ({DateTime at, Future<TaskLook> look})> _looks = {};
 
   AdbClient? _program;
   final Set<String> _blockedPrograms = {};
@@ -252,16 +252,21 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   /// Every window of a phone asks; they share one `am stack list` a
   /// second.
   @override
-  Future<List<PhoneTask>> tasks(MirrorTarget target) async {
-    final known = _tasks[target.id];
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async =>
+      (await taskLook(target, fresh: false)).tasks;
+
+  /// What is open on [target], and when it was asked: [fresh] asks the
+  /// phone now, otherwise a look under a second old answers.
+  Future<TaskLook> taskLook(MirrorTarget target, {required bool fresh}) {
+    final known = _looks[target.id];
     final now = DateTime.now();
-    if (known != null && now.difference(known.at) < tasksFreshFor) {
-      return known.tasks;
+    if (!fresh && known != null && now.difference(known.at) < tasksFreshFor) {
+      return known.look;
     }
 
-    final asking = _askTasks(target.id);
-    _tasks[target.id] = (at: now, tasks: asking);
-    return asking;
+    final look = _askTasks(target.id, now);
+    _looks[target.id] = (at: now, look: look);
+    return look;
   }
 
   @override
@@ -280,20 +285,21 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
       adb: adb,
       serverBundle: _serverBundle,
       app: options,
-      tasks: () => tasks(target),
+      tasks: ({required fresh}) => taskLook(target, fresh: fresh),
       onEnded: () => _feeds.remove(feed),
     );
     _feeds.add(feed);
     return feed;
   }
 
-  Future<List<PhoneTask>> _askTasks(String serial) async {
+  Future<TaskLook> _askTasks(String serial, DateTime at) async {
     final adb = await _locateAdb();
     if (adb == null) {
       throw const AdbException('adb is not installed');
     }
 
-    return StackList.parse(await adb.shell(serial, ['am', 'stack', 'list']));
+    final output = await adb.shell(serial, ['am', 'stack', 'list']);
+    return TaskLook(at: at, tasks: StackList.parse(output));
   }
 
   static Future<void> _quietly(Future<Object?> Function() command) async {

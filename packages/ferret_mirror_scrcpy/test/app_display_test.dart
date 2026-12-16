@@ -85,6 +85,12 @@ void main() {
     /// What a look at the phone does instead of answering [open].
     Future<List<PhoneTask>> Function()? look;
 
+    /// Whether each look asked the phone itself.
+    late List<bool> freshLooks;
+
+    /// When each look says the phone was asked, instead of when it was.
+    DateTime? lookedAt;
+
     const chromeAlone = PhoneTask(
       taskId: 41,
       packageName: 'com.android.chrome',
@@ -96,9 +102,14 @@ void main() {
       adb: adb,
       serverBundle: bundle,
       app: _options(app),
-      tasks: () async => switch (look) {
-        final answer? => answer(),
-        null => open,
+      tasks: ({required fresh}) async {
+        freshLooks.add(fresh);
+        final at = lookedAt ?? DateTime.now();
+        final tasks = switch (look) {
+          final answer? => await answer(),
+          null => open,
+        };
+        return TaskLook(at: at, tasks: tasks);
       },
       appPollInterval: const Duration(milliseconds: 10),
       appArrivalTimeout: const Duration(milliseconds: 60),
@@ -110,6 +121,8 @@ void main() {
       adb = _AppAdb();
       open = [];
       look = null;
+      freshLooks = [];
+      lookedAt = null;
     });
 
     test('opens the app on the display the server made', () async {
@@ -264,6 +277,45 @@ void main() {
       await _until(() => recorder.places.length == 2);
 
       expect(recorder.places, [AppPlace.opening, AppPlace.shown]);
+      await feed.stop();
+    });
+
+    test('a look shared from before the deadline can\'t say the app '
+        'stayed', () async {
+      lookedAt = DateTime.now();
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => freshLooks.isNotEmpty);
+      // Asked well after the deadline, each answer still says it is a look
+      // from before it.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(recorder.places, [AppPlace.opening]);
+
+      lookedAt = null;
+      open = const [
+        PhoneTask(taskId: 41, packageName: 'com.android.chrome', displayId: 7),
+      ];
+      await _until(() => recorder.places.length == 2);
+
+      expect(recorder.places, [AppPlace.opening, AppPlace.shown]);
+      await feed.stop();
+    });
+
+    test('asks the phone itself before moving a task, then follows it with '
+        'ordinary looks', () async {
+      open = [chromeAlone];
+      final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => freshLooks.length >= 2);
+
+      expect(freshLooks.first, isTrue);
+      expect(freshLooks.skip(1), everyElement(isFalse));
       await feed.stop();
     });
 

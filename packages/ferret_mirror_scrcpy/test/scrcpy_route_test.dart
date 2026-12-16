@@ -326,6 +326,24 @@ RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
       expect(second, first);
       expect(adb.stackLists, 1);
     });
+
+    test('a fresh look asks the phone again, and says when', () async {
+      adb.stacks = '''
+RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=12: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=true
+''';
+      final scrcpy = route();
+
+      final cached = await scrcpy.taskLook(target, fresh: false);
+      final shared = await scrcpy.taskLook(target, fresh: false);
+      final fresh = await scrcpy.taskLook(target, fresh: true);
+
+      expect(adb.stackLists, 2);
+      expect(shared.at, cached.at);
+      expect(fresh.tasks.single.packageName, 'com.android.chrome');
+      expect(fresh.at.isBefore(cached.at), isFalse);
+    });
   });
 
   test('a feed that ended is let go', () async {
