@@ -154,6 +154,9 @@ class MissingDecoder implements MirrorDecoder {
   Stream<void> get errors => const .empty();
 
   @override
+  bool get keepsUp => false;
+
+  @override
   Future<void> configure(MirrorStreamConfig config) async => throw missing;
 
   @override
@@ -181,6 +184,9 @@ class StillDecoder implements MirrorDecoder {
 
   @override
   Stream<void> get errors => const .empty();
+
+  @override
+  bool get keepsUp => false;
 
   @override
   Future<void> configure(MirrorStreamConfig config) async {}

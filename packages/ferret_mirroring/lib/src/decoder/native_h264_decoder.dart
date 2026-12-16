@@ -49,6 +49,11 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
   @override
   ValueListenable<MirrorPicture?> get picture => _picture;
 
+  /// VideoToolbox and MediaCodec decode every frame they get; the ones on
+  /// Windows and Linux say otherwise.
+  @override
+  bool get keepsUp => false;
+
   @override
   Stream<DecodedFrame> get decoded => _decoded.stream;
 
@@ -218,6 +223,11 @@ class MediaCodecDecoder extends NativeH264Decoder {
 /// with the Media Feature Pack.
 class MediaFoundationDecoder extends NativeH264Decoder {
   MediaFoundationDecoder({super.api, super.jpeg, super.missing});
+
+  /// The native side decodes every frame and shows only the newest when
+  /// behind (native/decoder_session.cc).
+  @override
+  bool get keepsUp => _codec == .h264;
 }
 
 /// Linux: H.264 decoded by the system's GStreamer, with a hardware decoder
@@ -225,4 +235,9 @@ class MediaFoundationDecoder extends NativeH264Decoder {
 /// texture. Neither ships with Ferret: they are the system's own.
 class LinuxH264Decoder extends NativeH264Decoder {
   LinuxH264Decoder({super.api, super.jpeg, super.missing});
+
+  /// The native side decodes every frame and shows only the newest when
+  /// behind (native/decoder_session.cc).
+  @override
+  bool get keepsUp => _codec == .h264;
 }

@@ -41,10 +41,10 @@ class FeedPlayer {
   }
 
   /// Frames handed to the decoder and not shown yet at which new ones are
-  /// dropped, up to the next keyframe. Not before the decoder showed its
-  /// first picture: one that takes a moment to start, as GStreamer does,
-  /// isn't behind, and a feed that can't send another keyframe, as an
-  /// iPhone's, would stand still for good.
+  /// dropped, up to the next keyframe. Not for a decoder that keeps up by
+  /// itself ([MirrorDecoder.keepsUp]): it takes them all, and a feed that
+  /// can't send another keyframe, as an iPhone's, would stand still for
+  /// good.
   final int maxDecoding;
 
   /// Frames kept while the decoder is being set up for a new config.
@@ -62,7 +62,6 @@ class FeedPlayer {
   int _configuration = 0;
   bool _configuring = false;
   bool _needsKeyframe = true;
-  bool _started = false;
   bool _closed = false;
   bool _paused = false;
   DateTime? _keyframeAskedAt;
@@ -91,7 +90,6 @@ class FeedPlayer {
     final configuration = ++_configuration;
     _configuring = true;
     _needsKeyframe = true;
-    _started = false;
     _held.clear();
     _decodingSince.clear();
     try {
@@ -211,7 +209,7 @@ class FeedPlayer {
       return;
     }
 
-    if (_started && _decodingSince.length >= maxDecoding) {
+    if (!_decoder.keepsUp && _decodingSince.length >= maxDecoding) {
       _droppedInWindow++;
       _decodingSince.clear();
       _loseKeyframe();
@@ -224,7 +222,6 @@ class FeedPlayer {
   }
 
   void _onDecoded(DecodedFrame frame) {
-    _started = true;
     _shownInWindow++;
     _shownPtsUs = frame.ptsUs;
     final since = _decodingSince.remove(frame.ptsUs);

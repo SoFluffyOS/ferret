@@ -81,6 +81,12 @@ abstract interface class MirrorDecoder {
   /// The picture to draw, or null before the first frame.
   ValueListenable<MirrorPicture?> get picture;
 
+  /// Whether this decoder keeps up by itself: it takes every frame, and
+  /// when it falls behind it skips showing pictures rather than holding
+  /// frames without end. Whoever feeds it then never drops frames for it,
+  /// which would cost a keyframe some feeds can't send again.
+  bool get keepsUp;
+
   /// One event per frame that reached [picture].
   Stream<DecodedFrame> get decoded;
 

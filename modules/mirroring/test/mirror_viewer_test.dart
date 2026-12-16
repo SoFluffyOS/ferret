@@ -460,21 +460,19 @@ void main() {
     await settle();
 
     route.onFrame(pixel, frame(0, keyframe: true));
-    await settle();
-    decoder.show(decoder.frames.single);
     for (var sequence = 1; sequence <= 20; sequence++) {
       route.onFrame(pixel, frame(sequence));
     }
 
     await settle();
-    expect(decoder.frames, hasLength(13));
+    expect(decoder.frames, hasLength(12));
     expect(pixel.sentOf<KeyframeRequest>(), hasLength(1));
   });
 
-  test('a decoder that is still starting isn\'t behind: nothing is dropped '
-      'before its first picture', () async {
+  test('a decoder that keeps up by itself gets every frame, before its '
+      'first picture and after', () async {
     await viewer.dispose();
-    await create(withDecoder: FakeDecoder(autoShow: false));
+    await create(withDecoder: FakeDecoder(autoShow: false, keepsUp: true));
     await viewer.show('pixel');
     route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
     route.onConfig(pixel, config());
@@ -487,6 +485,16 @@ void main() {
 
     await settle();
     expect(decoder.frames, hasLength(21));
+
+    // Its first picture comes long after: what it still holds isn't held
+    // against it.
+    decoder.show(decoder.frames.first);
+    for (var sequence = 21; sequence <= 40; sequence++) {
+      route.onFrame(pixel, frame(sequence));
+    }
+
+    await settle();
+    expect(decoder.frames, hasLength(41));
     expect(pixel.sentOf<KeyframeRequest>(), isEmpty);
   });
 

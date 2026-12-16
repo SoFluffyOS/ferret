@@ -241,7 +241,13 @@ class FakeDecoder implements MirrorDecoder {
     this.failH264 = false,
     this.missing,
     this.autoShow = true,
+    this.keepsUp = false,
   });
+
+  /// Like the Windows and Linux decoders: takes every frame, and keeps up
+  /// by itself.
+  @override
+  final bool keepsUp;
 
   final bool failConfigure;
 

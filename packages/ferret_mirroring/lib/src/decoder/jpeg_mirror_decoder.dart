@@ -32,6 +32,9 @@ class JpegMirrorDecoder implements MirrorDecoder {
   ValueListenable<MirrorPicture?> get picture => _picture;
 
   @override
+  bool get keepsUp => false;
+
+  @override
   Stream<DecodedFrame> get decoded => _decoded.stream;
 
   @override
