@@ -138,6 +138,23 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
         remember()
     }
 
+    /// An open panel as a sheet on this window, so it belongs to the
+    /// picture it sends to and blocks only that window.
+    func pickFiles(_ done: @escaping ([String]) -> Void) {
+        guard let window else {
+            done([])
+            return
+        }
+
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.beginSheetModal(for: window) { response in
+            done(response == .OK ? panel.urls.map(\.path) : [])
+        }
+    }
+
     func focus() {
         guard isOpen else { return }
 

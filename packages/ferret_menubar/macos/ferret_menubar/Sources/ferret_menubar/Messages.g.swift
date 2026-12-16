@@ -770,6 +770,10 @@ protocol MenubarHostApi {
   /// phone was turned: the window turns with it and keeps its long side.
   func setPictureWindowSize(width: Double, height: Double) throws
   func focusPictureWindow() throws
+  /// Asks for files in an open panel on the picture window, modal for it
+  /// rather than for the app. Empty when cancelled, or without a picture
+  /// window.
+  func pickFilesInPictureWindow() async throws -> [String]
   /// Moves the picture window with the pointer, from a press on its bar.
   func dragPictureWindow() throws
   /// Closes the picture window and removes its Flutter view.
@@ -1087,6 +1091,24 @@ class MenubarHostApiSetup {
       }
     } else {
       focusPictureWindowChannel.setMessageHandler(nil)
+    }
+    /// Asks for files in an open panel on the picture window, modal for it
+    /// rather than for the app. Empty when cancelled, or without a picture
+    /// window.
+    let pickFilesInPictureWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.pickFilesInPictureWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      pickFilesInPictureWindowChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.pickFilesInPictureWindow()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      pickFilesInPictureWindowChannel.setMessageHandler(nil)
     }
     /// Moves the picture window with the pointer, from a press on its bar.
     let dragPictureWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.dragPictureWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

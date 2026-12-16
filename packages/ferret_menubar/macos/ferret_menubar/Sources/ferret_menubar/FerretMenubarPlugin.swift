@@ -255,6 +255,19 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.pictureController?.setPicture(NSSize(width: width, height: height))
     }
 
+    func pickFilesInPictureWindow() async throws -> [String] {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async {
+                guard let controller = Self.pictureController else {
+                    continuation.resume(returning: [])
+                    return
+                }
+
+                controller.pickFiles { paths in continuation.resume(returning: paths) }
+            }
+        }
+    }
+
     func focusPictureWindow() throws {
         Self.pictureController?.focus()
     }
