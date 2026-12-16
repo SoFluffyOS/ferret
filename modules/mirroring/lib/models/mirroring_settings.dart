@@ -198,7 +198,12 @@ class MirroringSettings {
     for (final past in history.take(historyLength - 1)) past.toJson(),
   ]);
 
-  Future<void> clearHistory() => _store.set(historyKey, const <Object?>[]);
+  /// Forgets past times of mirroring, and the apps Ferret Desktop opened
+  /// last.
+  Future<void> clearHistory() async {
+    await _store.set(historyKey, const <Object?>[]);
+    await _store.set(desktopRecentKey, const <Object?>[]);
+  }
 
   bool get _hadMoreWays => _store.get<bool>(moreWaysKey) ?? false;
 

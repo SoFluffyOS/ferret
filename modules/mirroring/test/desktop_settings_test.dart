@@ -34,4 +34,17 @@ void main() {
     expect(recent.where((app) => app == 'app.5'), hasLength(1));
     expect(settings.desktopRecent('galaxy'), ['app.galaxy']);
   });
+
+  test(
+    'Start over forgets the apps Desktop opened, not the favourites',
+    () async {
+      await settings.addDesktopRecent('pixel', 'com.android.chrome');
+      await settings.setDesktopFavourite('pixel', 'com.slack', favourite: true);
+
+      await settings.clearHistory();
+
+      expect(settings.desktopRecent('pixel'), isEmpty);
+      expect(settings.desktopFavourites('pixel'), ['com.slack']);
+    },
+  );
 }

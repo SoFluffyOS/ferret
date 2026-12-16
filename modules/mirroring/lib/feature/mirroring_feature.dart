@@ -210,9 +210,16 @@ class MirroringFeature extends Feature {
 
   List<MirrorCodec> get codecs => _codecs ?? MirrorDecoder.platformCodecs;
 
-  /// What a phone's app copied lands on this computer's clipboard, the
-  /// same way as what a shown phone copies.
-  Future<void> putCopied(String text) => _putCopiedText(text);
+  /// What a phone's app copied lands on this computer's clipboard the
+  /// same way as what a shown phone copies: held while Ferret is locked.
+  Future<void> putCopied(String text) async {
+    if (_viewer case final viewer?) {
+      viewer.copyFromDevice(text);
+      return;
+    }
+
+    await _putCopiedText(text);
+  }
 
   /// The launcher apps of the paired phone [deviceId], with their icons,
   /// asked over Ferret's own connection. Null when the phone can't say:
