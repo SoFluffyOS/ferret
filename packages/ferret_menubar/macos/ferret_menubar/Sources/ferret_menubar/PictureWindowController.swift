@@ -68,10 +68,13 @@ final class PictureWindowController: NSObject, NSWindowDelegate {
             return viewController.viewIdentifier
         }
 
-        close()
         guard canAddViews, picture.width > 0, picture.height > 0,
               let viewController = MultiView.newViewController(on: engine)
         else { return nil }
+
+        // The old window goes only once the new one has its view: a
+        // refusal leaves it as it was.
+        close()
 
         self.id = id
         self.picture = picture

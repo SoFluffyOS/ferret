@@ -77,9 +77,11 @@ class FeatureWindowHost extends ChangeNotifier
 
     // What the window showed goes before the window does, so nothing draws
     // into a view that is gone.
+    final (kept, keptViewId) = (_window, _viewId);
     _release();
     final viewId = await _openNative(window);
     if (viewId == null) {
+      _keep(kept, keptViewId);
       return false;
     }
 
@@ -165,6 +167,19 @@ class FeatureWindowHost extends ChangeNotifier
     } on PlatformException {
       return null;
     }
+  }
+
+  /// The Mac keeps the window it had when it can't open another: so does
+  /// its content, unless its view went after all.
+  void _keep(FeatureWindow? window, int? viewId) {
+    if (window == null || viewId == null) {
+      return;
+    }
+
+    _window = window;
+    _viewId = viewId;
+    _sync();
+    notifyListeners();
   }
 
   void _release() {

@@ -5,6 +5,7 @@ import 'package:ferret_menubar/ferret_menubar.dart';
 // The pigeon API is what a fake of the Mac side implements.
 // ignore: implementation_imports
 import 'package:ferret_menubar/src/messages.g.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shell/services/services.dart';
@@ -19,6 +20,10 @@ class _FakeMenubarApi implements MenubarHostApi {
   int dragged = 0;
   int closed = 0;
 
+  /// The Mac turns the next window down, keeping the one it has, as when
+  /// Flutter won't give it a view of its own.
+  bool refuses = false;
+
   @override
   Future<bool> isWindowSupported() async => true;
 
@@ -31,6 +36,10 @@ class _FakeMenubarApi implements MenubarHostApi {
     double barHeight,
     bool fullScreen,
   ) async {
+    if (refuses) {
+      throw PlatformException(code: 'no_window');
+    }
+
     opened.add(
       '$id: $title, ${width.round()} × ${height.round()}, bar ${barHeight.round()}',
     );
@@ -130,6 +139,19 @@ void main() {
 
     expect(host.openId, 'tablet');
     expect(host.window?.title, 'Old tablet — Screen');
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window the Mac turns down leaves the one before as it was, '
+      'what it shows and all', (tester) async {
+    await start(tester);
+    await host.open(_screenOf('pixel', 'Pixel 9'));
+    api.refuses = true;
+
+    expect(await host.open(_screenOf('tablet', 'Old tablet')), isFalse);
+
+    expect(host.openId, 'pixel');
+    expect(host.window?.title, 'Pixel 9 — Screen');
+    expect(host.view?.viewId, tester.view.viewId);
   }, skip: !Platform.isMacOS);
 
   testWidgets('closing the window lets go of what it showed', (tester) async {
