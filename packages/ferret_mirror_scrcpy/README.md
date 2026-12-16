@@ -89,7 +89,7 @@ final feed = await route.openApp(
 5. `resizeDisplay` follows the window. The video restarts at the new size.
 6. `stop()` ends the server once, after waiting up to 3 seconds for a move under way (adb may take longer to give up on it), and every caller waits for the same ending. The display goes and **the app goes back to the phone's screen**.
 
-`apps()` lists the launcher apps by name (`list_apps=true`), without icons. It throws when adb or the server fails on the way: an empty list means the phone has no apps to show. A phone's encoder runs a few pictures at once at most: an app feed whose encoder said `NO_MEMORY` before its first picture ends with `FeedEnd.busy`. Other capture errors end it with `failed`.
+`apps()` lists the launcher apps by name (`list_apps=true`), without icons. It throws when there is no adb, when adb or the server fails on the way, or when the server never printed its list (a `FormatException`): only a list that started and has nothing in it means the phone has no apps to show. Likewise `tasks()` throws when `am stack list` answers nothing at all, as a query cut short does: every phone lists at least its home screen. A phone's encoder runs a few pictures at once at most: an app feed whose encoder said `NO_MEMORY` before its first picture ends with `FeedEnd.busy`. Other capture errors end it with `failed`.
 
 Checked on an Android 16 emulator. On Android 13 and later a refused move only logs on the phone, which is why the feed looks instead of trusting the command.
 

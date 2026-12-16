@@ -236,7 +236,7 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   Future<List<PhoneApp>> apps(MirrorTarget target) async {
     final adb = await _locateAdb();
     if (adb == null) {
-      return const [];
+      throw const AdbException('adb is not installed');
     }
 
     final options = ScrcpyServerOptions(scid: Random.secure().nextInt(1 << 31));
@@ -385,6 +385,12 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     }
 
     final output = await adb.shell(serial, ['am', 'stack', 'list']);
+    // Every phone has a home screen to list: nothing at all is a query
+    // cut short, not a phone with nothing open.
+    if (output.trim().isEmpty) {
+      throw const AdbException('am stack list answered nothing');
+    }
+
     return TaskLook(at: at, tasks: StackList.parse(output));
   }
 

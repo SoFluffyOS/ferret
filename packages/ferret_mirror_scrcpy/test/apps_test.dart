@@ -89,6 +89,18 @@ RootTask id=20 bounds=[0,0][1080,2400] displayId=0 userId=0
       ]);
     });
 
+    test('a root with an unnamed task besides is shared: a move would take '
+        'both', () {
+      const mixed = '''
+RootTask id=30 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=31: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=true
+  taskId=32: unknown bounds=[0,0][1080,2400] userId=0 visible=false
+''';
+
+      expect(StackList.parse(mixed).single.sharesRoot, isTrue);
+    });
+
     test('leaves out the home screen and tasks of no standard type', () {
       final packages = [
         for (final task in StackList.parse(_android16)) task.packageName,
@@ -206,8 +218,26 @@ second                         com.example.real
       ]);
     });
 
-    test('has no apps before the list starts', () {
-      expect(AppList.parse('[server] INFO: Device: Pixel 9'), isEmpty);
+    test('a server that never started its list is an error, not a phone '
+        'with no apps', () {
+      expect(
+        () => AppList.parse('[server] INFO: Device: Pixel 9'),
+        throwsFormatException,
+      );
+    });
+
+    test('an empty list is a phone with no apps', () {
+      expect(AppList.parse('[server] INFO: List of apps:'), isEmpty);
+    });
+
+    test('keeps an app whose name holds a carriage return', () {
+      expect(
+        AppList.parse(
+          '[server] INFO: List of apps:\n'
+          ' - Foo\rBar                        com.example.foo',
+        ),
+        [const PhoneApp(packageName: 'com.example.foo', label: 'Foo\rBar')],
+      );
     });
   });
 

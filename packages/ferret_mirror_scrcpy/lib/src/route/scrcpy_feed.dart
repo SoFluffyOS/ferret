@@ -376,7 +376,11 @@ class ScrcpyFeed implements MirrorFeed {
     final deadline = DateTime.now().add(displayWait);
     while (!_ended && DateTime.now().isBefore(deadline)) {
       try {
-        final displays = await _adb.shell(target.id, ['dumpsys', 'display']);
+        // Within what is left of the wait, however slow the phone is.
+        final displays = await _adb.shell(target.id, [
+          'dumpsys',
+          'display',
+        ], timeout: deadline.difference(DateTime.now()));
         final id = ServerLog.displayIdIn(
           displays,
           _serverOptions.displayName,
@@ -389,7 +393,11 @@ class ScrcpyFeed implements MirrorFeed {
         printDebug('Looking for the app\'s display: ${error.message}');
       }
 
-      await Future<void>.delayed(displayPoll);
+      final left = deadline.difference(DateTime.now());
+      await Future<void>.delayed(switch (left < displayPoll) {
+        true => left,
+        false => displayPoll,
+      });
     }
 
     if (!_ended) {

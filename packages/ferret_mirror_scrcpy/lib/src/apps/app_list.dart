@@ -6,15 +6,21 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 /// characters or more puts the package alone on the next line, and a name
 /// with a line break in it, even a first one, goes on over the lines after.
 abstract final class AppList {
-  static final RegExp _entry = RegExp(r'^ ([*-])(?: (.*))?$');
-  static final RegExp _nameAndPackage = RegExp(r'^(.*?)\s*\b([\w.]+)$');
+  // A name may hold a carriage return: `.` takes it too.
+  static final RegExp _entry = RegExp(r'^ ([*-])(?: (.*))?$', dotAll: true);
+  static final RegExp _nameAndPackage = RegExp(
+    r'^(.*?)\s*\b([\w.]+)$',
+    dotAll: true,
+  );
   static final RegExp _packageOnly = RegExp(r'^\s{3,}([\w.]+)$');
 
+  /// Throws a [FormatException] when the list never started, such as when
+  /// the server failed first: that isn't a phone with no apps.
   static List<PhoneApp> parse(String output) {
     final lines = output.split('\n').map((line) => line.trimRight()).toList();
     final start = lines.indexWhere((line) => line.contains('List of apps:'));
     if (start < 0) {
-      return const [];
+      throw const FormatException('scrcpy printed no list of apps');
     }
 
     final apps = <PhoneApp>[];

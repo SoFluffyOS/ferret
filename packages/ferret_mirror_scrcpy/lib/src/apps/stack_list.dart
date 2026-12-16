@@ -14,6 +14,9 @@ abstract final class StackList {
   static final RegExp _type = RegExp(r'mActivityType=(\w+)');
   static final RegExp _child = RegExp(r'^\s*taskId=(\d+): ([\w.]+)/\S*');
 
+  /// Any task, named or not: an unnamed one still moves with its root.
+  static final RegExp _anyChild = RegExp(r'^\s*taskId=\d+:');
+
   static List<PhoneTask> parse(String output) {
     final roots = <_Root>[];
     for (final line in output.split('\n')) {
@@ -37,6 +40,10 @@ abstract final class StackList {
         continue;
       }
 
+      if (_anyChild.hasMatch(line)) {
+        root.tasks++;
+      }
+
       if (_child.firstMatch(line) case final match?) {
         root.children.add((
           taskId: int.parse(match.group(1) ?? '0'),
@@ -56,7 +63,7 @@ abstract final class StackList {
               packageName: child.packageName,
               displayId: root.displayId,
               visible: child.visible,
-              sharesRoot: root.children.length > 1,
+              sharesRoot: root.tasks > 1,
             ),
     ];
   }
@@ -68,5 +75,8 @@ class _Root {
   final int id;
   final int displayId;
   String? type;
+
+  /// Every task in it, with or without a name.
+  int tasks = 0;
   final List<({int taskId, String packageName, bool visible})> children = [];
 }

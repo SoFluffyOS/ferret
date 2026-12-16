@@ -42,7 +42,10 @@ class ScrcpyServerBundle {
 
     try {
       await folder.create(recursive: true);
-      final partial = File('${target.path}.part');
+      // One per writer: two launchers may write it at once.
+      final partial = File(
+        '${target.path}.$pid.${DateTime.now().microsecondsSinceEpoch}.part',
+      );
       await partial.writeAsBytes(bytes, flush: true);
       return await partial.rename(target.path);
     } on FileSystemException catch (error) {

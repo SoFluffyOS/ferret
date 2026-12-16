@@ -436,6 +436,25 @@ void main() {
         expect(apps, isEmpty);
       });
 
+      test(
+        'a server that printed no list is an error, not an empty one',
+        () async {
+          adb.appListing = '[server] ERROR: Could not list apps';
+
+          expect(
+            route(serverBundle: bundle()).apps(target),
+            throwsFormatException,
+          );
+        },
+      );
+
+      test('no adb at all is an error, not an empty list', () async {
+        expect(
+          route(hasAdb: false, serverBundle: bundle()).apps(target),
+          throwsA(isA<AdbException>()),
+        );
+      });
+
       test('adb failing on the way is an error, not an empty list', () async {
         adb.pushFails = true;
 
@@ -530,6 +549,9 @@ class _FakeAdb extends AdbClient {
   int calls = 0;
   final List<String> commands = [];
 
+  /// What the server prints for its list of apps.
+  String appListing = '[server] INFO: List of apps:';
+
   /// What `resolve-activity --brief` answers.
   String launcherActivity =
       'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 '
@@ -578,6 +600,10 @@ class _FakeAdb extends AdbClient {
     if (command.take(2).join(' ') == 'am start') {
       commands.add(command.join(' '));
       return 'Starting: Intent { flg=0x10200000 }';
+    }
+
+    if (command.contains('list_apps=true')) {
+      return appListing;
     }
 
     if (command.join(' ') == 'am stack list') {

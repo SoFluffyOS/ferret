@@ -97,24 +97,26 @@ void main() {
       displayId: 0,
     );
 
-    ScrcpyFeed feedFor(AppToShow app) => ScrcpyFeed.app(
-      target: _target,
-      adb: adb,
-      serverBundle: bundle,
-      app: _options(app),
-      tasks: ({required fresh}) async {
-        freshLooks.add(fresh);
-        final at = lookedAt ?? DateTime.now();
-        final tasks = switch (look) {
-          final answer? => await answer(),
-          null => open,
-        };
-        return TaskLook(at: at, tasks: tasks);
-      },
-      appPollInterval: const Duration(milliseconds: 10),
-      appArrivalTimeout: const Duration(milliseconds: 60),
-      displayPoll: const Duration(milliseconds: 5),
-      displayWait: const Duration(milliseconds: 500),
+    ScrcpyFeed feedFor(AppToShow app) => _stoppedAfter(
+      ScrcpyFeed.app(
+        target: _target,
+        adb: adb,
+        serverBundle: bundle,
+        app: _options(app),
+        tasks: ({required fresh}) async {
+          freshLooks.add(fresh);
+          final at = lookedAt ?? DateTime.now();
+          final tasks = switch (look) {
+            final answer? => await answer(),
+            null => open,
+          };
+          return TaskLook(at: at, tasks: tasks);
+        },
+        appPollInterval: const Duration(milliseconds: 10),
+        appArrivalTimeout: const Duration(milliseconds: 60),
+        displayPoll: const Duration(milliseconds: 5),
+        displayWait: const Duration(milliseconds: 500),
+      ),
     );
 
     setUp(() {
@@ -564,4 +566,10 @@ class _Connection implements AdbConnection {
 
   @override
   void close() {}
+}
+
+/// Stops [feed] when its test ends, even one that fails first.
+ScrcpyFeed _stoppedAfter(ScrcpyFeed feed) {
+  addTearDown(feed.stop);
+  return feed;
 }
