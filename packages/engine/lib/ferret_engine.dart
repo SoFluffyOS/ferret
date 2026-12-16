@@ -1680,8 +1680,16 @@ class FerretEngine implements FeatureHost, GuestEngine {
     );
   }
 
+  /// The number of the latest announce heard from each device. Handling
+  /// one can wait on the checks below, so a newer announce may finish
+  /// first; the older one then stops, rather than undo what is said now.
+  final Map<String, int> _latestAnnounces = {};
+  int _announcesHeard = 0;
+
   void _onPeer(DiscoveredPeer peer) {
-    unawaited(_onPeerFrom(peer));
+    final heard = ++_announcesHeard;
+    _latestAnnounces[peer.deviceId] = heard;
+    unawaited(_onPeerFrom(peer, heard));
   }
 
   Set<String>? _ownAddresses;
@@ -1692,7 +1700,7 @@ class FerretEngine implements FeatureHost, GuestEngine {
     ...await _localAddresses(),
   };
 
-  Future<void> _onPeerFrom(DiscoveredPeer peer) async {
+  Future<void> _onPeerFrom(DiscoveredPeer peer, int heard) async {
     // A virtual machine behind this computer's NAT (an Android emulator)
     // announces through this computer's own address. Dialing that reaches
     // this device itself, never the announcer.
@@ -1706,6 +1714,10 @@ class FerretEngine implements FeatureHost, GuestEngine {
     if (peer.deviceId != identity.deviceId) {
       _lastHeardOthers = DateTime.now();
       await _noteOtherAccount(peer);
+    }
+
+    if (_latestAnnounces[peer.deviceId] != heard) {
+      return;
     }
 
     if (trustStore.isTrusted(peer.deviceId)) {
