@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:core/core.dart';
@@ -13,17 +14,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late MemoryDiscoveryBus bus;
-  final engines = <FerretEngine>[];
 
   setUp(() => bus = MemoryDiscoveryBus());
-
-  tearDown(() async {
-    for (final engine in engines) {
-      await engine.stop();
-    }
-
-    engines.clear();
-  });
 
   Future<FerretEngine> startEngine(
     String name,
@@ -41,8 +33,8 @@ void main() {
       discovery: bus.join(),
       port: 0,
     );
+    addTearDown(engine.shutdown);
     await engine.start();
-    engines.add(engine);
     return engine;
   }
 
@@ -148,5 +140,34 @@ void main() {
     await phoneFeature.settings.setEnabled(false);
 
     expect(await macFeature.launcherAppsOf(phoneId), isEmpty);
+  });
+
+  test('a phone that turns Show screen off while it reads its apps gives '
+      'none', () async {
+    final reading = Completer<List<PhoneApp>>();
+    var asked = false;
+    final phoneFeature = MirroringFeature(
+      capture: FakeCapture.new,
+      canShare: true,
+      canView: false,
+      texts: textsFor,
+      launcherApps: () {
+        asked = true;
+        return reading.future;
+      },
+    );
+    final macFeature = computer();
+    final mac = await startEngine('MacBook', macFeature);
+    final phone = await startEngine('Pixel', phoneFeature);
+    final phoneId = await pair(mac, phone);
+
+    final asking = macFeature.launcherAppsOf(phoneId);
+    await until(() => asked);
+    await phoneFeature.settings.setEnabled(false);
+    reading.complete(const [
+      PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+    ]);
+
+    expect(await asking, isEmpty);
   });
 }

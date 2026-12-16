@@ -276,6 +276,11 @@ class MirroringFeature extends Feature {
     }
 
     final apps = await list();
+    // Turned off while the apps were read: nothing goes.
+    if (!settings.enabled) {
+      return AppList();
+    }
+
     return AppList(
       apps: [
         for (final app in apps)
