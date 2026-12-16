@@ -44,6 +44,8 @@ constexpr int kPixelFormatYuv420p = 0;
 constexpr int kPixelFormatYuvj420p = 12;
 constexpr int kPixelFormatNv12 = 23;
 constexpr int kErrorAgain = -11;
+// AVERROR_EOF: FFERRTAG('E', 'O', 'F', ' ').
+constexpr int kErrorEof = -541478725;
 
 struct Av {
   void* (*find_decoder_by_name)(const char*);
@@ -154,6 +156,11 @@ class LibavcodecBackend : public DecoderBackend {
     av_.dict_set(&options, "flags", "low_delay", 0);
     av_.dict_set(&options, "threads", "auto", 0);
     av_.dict_set(&options, "thread_type", "slice", 0);
+    // A picture bigger than Ferret would show is refused before FFmpeg
+    // allocates it.
+    const std::string max_pixels = std::to_string(
+        static_cast<int64_t>(PictureStore::kMaxSide) * PictureStore::kMaxSide);
+    av_.dict_set(&options, "max_pixels", max_pixels.c_str(), 0);
     const int opened = av_.open2(context_, codec, &options);
     av_.dict_free(&options);
     if (opened < 0) {
@@ -183,11 +190,18 @@ class LibavcodecBackend : public DecoderBackend {
       return DecodeResult::kFailed;
     }
 
-    while (av_.receive_frame(context_, frame_) == 0) {
+    while (true) {
+      const int received = av_.receive_frame(context_, frame_);
+      if (received == kErrorAgain || received == kErrorEof) {
+        return DecodeResult::kOk;
+      }
+      if (received < 0) {
+        return DecodeResult::kFailed;
+      }
+
       Show(sink);
       av_.frame_unref(frame_);
     }
-    return DecodeResult::kOk;
   }
 
  private:
