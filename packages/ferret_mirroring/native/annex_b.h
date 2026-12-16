@@ -21,7 +21,7 @@ bool ContainsNal(const uint8_t* data, size_t size, int type);
 
 // The access unit as a decoder needs it: AirPlay and Ferret's own feeds
 // send the parameter sets once, outside the pictures, so a keyframe that
-// doesn't carry them gets [sps] and [pps] (without start codes) in front.
+// doesn't carry both gets [sps] and [pps] (without start codes) in front.
 Bytes WithParameterSets(const Bytes& sps, const Bytes& pps,
                         const uint8_t* data, size_t size, bool keyframe);
 

@@ -154,6 +154,14 @@ void TestAnnexB() {
          keyframe);
   EXPECT(ContainsNal(idr.data(), idr.size(), kNalIdrSlice));
   EXPECT(!ContainsNal(inter.data(), inter.size(), kNalIdrSlice));
+
+  // A keyframe with its own SPS but no PPS gets both in front, its own
+  // SPS after them.
+  const Bytes sps_only = {0, 0, 0, 1, 0x67, 7, 0, 0, 0, 1, 0x65, 9};
+  EXPECT((WithParameterSets(sps, pps, sps_only.data(), sps_only.size(),
+                            true) == Bytes{0, 0, 0, 1, 0x67, 1, 2, 0, 0, 0, 1,
+                                           0x68, 3, 0, 0, 0, 1, 0x67, 7, 0,
+                                           0, 0, 1, 0x65, 9}));
 }
 
 void TestConversion() {

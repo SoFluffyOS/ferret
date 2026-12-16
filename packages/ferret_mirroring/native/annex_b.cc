@@ -236,8 +236,11 @@ Bytes ParameterSets(const Bytes& sps, const Bytes& pps) {
 
 Bytes WithParameterSets(const Bytes& sps, const Bytes& pps,
                         const uint8_t* data, size_t size, bool keyframe) {
+  // A keyframe that carries both is as it should be. One that carries
+  // only one of them gets both in front: the ones it carries come later,
+  // so they win.
   if (!keyframe || sps.empty() || pps.empty() ||
-      ContainsNal(data, size, kNalSps)) {
+      (ContainsNal(data, size, kNalSps) && ContainsNal(data, size, kNalPps))) {
     return Bytes(data, data + size);
   }
 
