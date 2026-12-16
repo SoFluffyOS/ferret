@@ -344,6 +344,35 @@ void main() {
     expect(launcher.limitReachedFor, isNull);
   });
 
+  test('an app that fails while sending clears the no-room notice, and '
+      'its window stays to say so', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+    expect(launcher.limitReachedFor, 'Maps');
+
+    cable.appFeeds.first.emit(const FeedEnded(.failed));
+    await settle();
+
+    final chromeId = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+    expect(launcher.limitReachedFor, isNull);
+    expect(closed, isNot(contains(chromeId)));
+    expect(viewModel.sessionFor(chromeId)?.phase, AppWindowPhase.failed);
+  });
+
   test('a window kept on top stays so until it closes', () async {
     final onTop = <(String, bool)>[];
     viewModel.keepWindowOnTop = (id, keep) async => onTop.add((id, keep));

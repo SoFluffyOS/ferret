@@ -454,6 +454,21 @@ class DesktopViewModel extends ChangeNotifier {
       unawaited(closeWindow?.call(id));
     }
 
+    // Failed while sending, its window stays to say so, but its encoder
+    // is free once it stops: the app turned away may open now.
+    if (session.phase.isOver && _sent.remove(id)) {
+      unawaited(_freeRoomAfter(deviceId, session));
+    }
+
+    _notify();
+  }
+
+  Future<void> _freeRoomAfter(
+    String deviceId,
+    AppWindowSession session,
+  ) async {
+    await session.stop();
+    _freeRoom(deviceId);
     _notify();
   }
 
