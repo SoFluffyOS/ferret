@@ -155,9 +155,12 @@ class ScrcpyFeed implements MirrorFeed {
   final List<Uint8List> _waitingControl = [];
 
   /// The messages kept until the sockets are there; all others are input.
+  /// Turning the phone's screen off or on is a setting, not input: the
+  /// toolbar already says it is done, so it must reach the phone.
   static const _kept = {
     ControlMessage.typeResizeDisplay,
     ControlMessage.typeResetVideo,
+    ControlMessage.typeSetDisplayPower,
   };
   bool _framesArrived = false;
 

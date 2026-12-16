@@ -340,11 +340,15 @@ void main() {
       _Recorder(feed);
       (feed.control as DisplayResizing).resizeDisplay(1200, 800);
       feed.control?.press(.back);
+      (feed.control as DisplayPowerControl).setDisplayPower(on: false);
 
       await _until(() => adb.connected);
       await pumpEventQueue();
 
-      expect(adb.control, ControlMessage.resizeDisplay(1200, 800));
+      expect(adb.control, [
+        ...ControlMessage.resizeDisplay(1200, 800),
+        ...ControlMessage.setDisplayPower(on: false),
+      ]);
 
       await feed.stop();
     });
