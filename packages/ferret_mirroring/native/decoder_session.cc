@@ -1,6 +1,7 @@
 #include "decoder_session.h"
 
 #include <cstdio>
+#include <algorithm>
 #include <future>
 #include <sstream>
 #include <utility>
@@ -213,18 +214,37 @@ void DecoderSession::Run() {
   const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
   while (true) {
+    // A backend holding frames is looked at now and then even when no
+    // new frame comes, so one that went quiet is left in time.
+    const bool holding = backend_ && backend_->Pending() > 0;
     std::function<void()> task;
     {
       std::unique_lock<std::mutex> lock(mutex_);
-      wake_.wait(lock, [this] { return stopping_ || !tasks_.empty(); });
+      const auto ready = [this] { return stopping_ || !tasks_.empty(); };
+      if (holding) {
+        wake_.wait_for(lock, kStallCheckEvery, ready);
+      }
+      if (!holding) {
+        wake_.wait(lock, ready);
+      }
       if (stopping_) {
         break;
       }
 
-      task = std::move(tasks_.front());
-      tasks_.pop_front();
+      if (!tasks_.empty()) {
+        task = std::move(tasks_.front());
+        tasks_.pop_front();
+      }
     }
-    task();
+
+    if (task) {
+      task();
+      continue;
+    }
+
+    if (backend_ && Stalled(Clock::now())) {
+      FailOver();
+    }
   }
 
   // Backends stop their own threads when they go, so no picture arrives
@@ -268,6 +288,7 @@ ConfigureResult DecoderSession::OpenFrom(size_t first, std::string* detail) {
     backend_ = std::move(backend);
     backend_index_ = index;
     keyframe_fed_at_.reset();
+    busy_since_ = Clock::time_point();
     fed_after_keyframe_ = 0;
     decoded_ = 0;
     {
@@ -353,6 +374,10 @@ bool DecoderSession::Feed(const Frame& frame, DecodeResult* result) {
     fed_after_keyframe_++;
   }
 
+  if (backend_->Pending() == 0) {
+    busy_since_ = Clock::now();
+  }
+
   while (backend_->Pending() >= kMaxPending) {
     if (stopping_flag_ || Stalled(Clock::now())) {
       return false;
@@ -373,9 +398,12 @@ bool DecoderSession::Stalled(Clock::time_point now) const {
            (backend_->Pending() > 0 || fed_after_keyframe_ > 0);
   }
 
+  // Time spent with nothing to do doesn't count: the interval starts with
+  // the last picture or with the work handed over since, the later.
   const auto last = Clock::time_point(std::chrono::duration_cast<Clock::duration>(
       std::chrono::nanoseconds(last_decoded_ns_.load())));
-  return backend_->Pending() >= kMaxPending && now - last > kStallTimeout;
+  const auto since = (std::max)(last, busy_since_);
+  return backend_->Pending() >= kMaxPending && now - since > kStallTimeout;
 }
 
 // The backend broke, or never showed anything: the next one in order gets

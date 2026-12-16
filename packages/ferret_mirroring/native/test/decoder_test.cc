@@ -867,6 +867,80 @@ void TestConfigureAnswersOnClose() {
   EXPECT(answers == 1);
 }
 
+void TestQuietBackendIsLeftWithoutNewFrames() {
+  std::puts("a backend that goes quiet is left, with no frame after it");
+  std::atomic<int> taken{0};
+  PictureStore store;
+  Counts counts;
+  DecoderSession session(
+      {Fake("silent", true,
+            [&taken] {
+              return std::make_unique<AsyncFakeBackend>(
+                  std::chrono::milliseconds(0), std::chrono::milliseconds(0),
+                  false, &taken);
+            }),
+       Fake("works", true,
+            [&taken] {
+              return std::make_unique<AsyncFakeBackend>(
+                  std::chrono::milliseconds(0), std::chrono::milliseconds(0),
+                  true, &taken);
+            })},
+      &store, counts.callbacks());
+  std::string detail;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+  const auto started = std::chrono::steady_clock::now();
+
+  // One keyframe, then the phone sends nothing: its screen stands still.
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 5, true);
+  WaitFor([&] { return counts.last_pts == 5; });
+  EXPECT(counts.last_pts == 5);
+  EXPECT(session.backend() == "works");
+  std::lock_guard<std::mutex> lock(counts.mutex);
+  EXPECT(counts.backend_times.size() == 2);
+  if (counts.backend_times.size() == 2) {
+    const auto waited = counts.backend_times[1] - started;
+    EXPECT(waited >= DecoderSession::kStallTimeout);
+    EXPECT(waited < DecoderSession::kStallTimeout + std::chrono::seconds(1));
+  }
+}
+
+void TestIdleIsNotAStall() {
+  std::puts("time with nothing to do isn't a stall");
+  std::atomic<int> taken{0};
+  PictureStore store;
+  Counts counts;
+  DecoderSession session(
+      {Fake("steady", true,
+            [&taken] {
+              return std::make_unique<AsyncFakeBackend>(
+                  std::chrono::milliseconds(0), std::chrono::milliseconds(20),
+                  true, &taken);
+            }),
+       Fake("next", true,
+            [&taken] {
+              return std::make_unique<AsyncFakeBackend>(
+                  std::chrono::milliseconds(0), std::chrono::milliseconds(0),
+                  true, &taken);
+            })},
+      &store, counts.callbacks());
+  std::string detail;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 0, true);
+  WaitFor([&] { return counts.last_pts == 0; });
+
+  // Nothing for longer than the stall timeout, then a burst that fills
+  // the backend before its first picture out.
+  std::this_thread::sleep_for(DecoderSession::kStallTimeout +
+                              std::chrono::milliseconds(500));
+  for (int frame = 1; frame <= 30; frame++) {
+    session.Decode(kInter.data(), kInter.size(), frame, false);
+  }
+  WaitFor([&] { return counts.last_pts == 30; });
+  EXPECT(counts.last_pts == 30);
+  EXPECT(session.backend() == "steady");
+  EXPECT(counts.failed == 0);
+}
+
 // The process's resident memory in kB, where the system says; 0 where it
 // doesn't.
 long ResidentKb() {
@@ -1040,6 +1114,8 @@ int main(int argc, char** argv) {
   TestBehindSkipsPictures();
   TestMemoryCaps();
   TestConfigureAnswersOnClose();
+  TestQuietBackendIsLeftWithoutNewFrames();
+  TestIdleIsNotAStall();
   if (argc > 1) {
     TestRealDecoders(argv[1]);
   }

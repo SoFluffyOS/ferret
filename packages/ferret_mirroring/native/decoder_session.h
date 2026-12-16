@@ -73,6 +73,10 @@ class DecoderSession : private PictureSink {
   // While behind, a picture still shows this often, so the screen moves.
   static constexpr std::chrono::milliseconds kShowEvery{100};
 
+  // How often a backend holding frames is checked for a stall while no
+  // new frame comes.
+  static constexpr std::chrono::milliseconds kStallCheckEvery{250};
+
   DecoderSession(std::vector<BackendFactory> factories, PictureStore* store,
                  Callbacks callbacks);
   ~DecoderSession() override;
@@ -138,6 +142,9 @@ class DecoderSession : private PictureSink {
   Bytes pps_;
   bool needs_keyframe_ = true;
   std::optional<Clock::time_point> keyframe_fed_at_;
+
+  // When the backend last went from holding nothing to holding a frame.
+  Clock::time_point busy_since_;
   int fed_after_keyframe_ = 0;
   std::vector<Frame> since_keyframe_;
   size_t since_keyframe_bytes_ = 0;
