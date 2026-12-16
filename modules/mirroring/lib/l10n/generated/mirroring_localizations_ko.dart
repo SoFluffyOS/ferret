@@ -1869,11 +1869,6 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktop => '데스크톱';
 
   @override
-  String desktopTitle(String device) {
-    return '$device — 데스크톱';
-  }
-
-  @override
   String desktopSearchHint(String device) {
     return '$device의 앱 검색';
   }
@@ -1881,6 +1876,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   @override
   String desktopOnPhone(String device) {
     return '$device에서 열린 앱';
+  }
+
+  @override
+  String get appKeepOnTop => '항상 위에 표시';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '$device(으)로 옮기기';
   }
 
   @override

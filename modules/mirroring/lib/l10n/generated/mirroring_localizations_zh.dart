@@ -1865,11 +1865,6 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktop => '桌面';
 
   @override
-  String desktopTitle(String device) {
-    return '$device — 桌面';
-  }
-
-  @override
   String desktopSearchHint(String device) {
     return '搜索 $device 的应用';
   }
@@ -1877,6 +1872,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   @override
   String desktopOnPhone(String device) {
     return '在 $device 上打开的应用';
+  }
+
+  @override
+  String get appKeepOnTop => '保持置顶';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '移回 $device';
   }
 
   @override
@@ -4058,11 +4061,6 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String get desktop => '桌面';
 
   @override
-  String desktopTitle(String device) {
-    return '$device — 桌面';
-  }
-
-  @override
   String desktopSearchHint(String device) {
     return '搜尋 $device 的應用程式';
   }
@@ -4070,6 +4068,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   @override
   String desktopOnPhone(String device) {
     return '在 $device 上開啟的應用程式';
+  }
+
+  @override
+  String get appKeepOnTop => '保持置頂';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '移回 $device';
   }
 
   @override

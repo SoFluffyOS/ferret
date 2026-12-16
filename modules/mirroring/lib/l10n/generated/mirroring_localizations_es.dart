@@ -1915,11 +1915,6 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   String get desktop => 'Escritorio';
 
   @override
-  String desktopTitle(String device) {
-    return '$device — Escritorio';
-  }
-
-  @override
   String desktopSearchHint(String device) {
     return 'Buscar apps de $device';
   }
@@ -1927,6 +1922,14 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   @override
   String desktopOnPhone(String device) {
     return 'Abiertas en $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Mantener encima';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Pasar a $device';
   }
 
   @override

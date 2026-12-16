@@ -1862,14 +1862,6 @@
   },
   "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
   "desktop": "Desktop",
-  "desktopTitle": "{device} — Desktop",
-  "@desktopTitle": {
-    "placeholders": {
-      "device": {
-        "type": "String"
-      }
-    }
-  },
   "desktopSearchHint": "Search {device}'s apps",
   "@desktopSearchHint": {
     "placeholders": {
@@ -1880,6 +1872,19 @@
   },
   "desktopOnPhone": "Open on {device}",
   "@desktopOnPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appKeepOnTop": "Keep on top",
+  "@appKeepOnTop": {
+    "description": "A checked row in an app window's More menu: keeps the window above other apps' windows"
+  },
+  "appMoveToPhone": "Move to {device}",
+  "@appMoveToPhone": {
+    "description": "In an app window's More menu: closes the window, and the app goes back to the phone's own screen",
     "placeholders": {
       "device": {
         "type": "String"

@@ -14,10 +14,10 @@ import 'package:mirroring/view_models/view_models.dart';
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// One phone app in a window of its own: a slim bar with its icon, its
-/// name, Screenshot and Back, and the app filling the rest at the window's size. The
-/// app lays itself out again whenever the window is resized. Closing the
-/// window gives the app back to the phone.
+/// One phone app in a window of its own: a slim bar with Back, its icon
+/// and name, then Screenshot and More, and the app filling the rest at
+/// the window's size. The app lays itself out again whenever the window
+/// is resized. Closing the window gives the app back to the phone.
 class AppWindowPage extends StatefulWidget {
   const AppWindowPage({
     super.key,
@@ -29,7 +29,12 @@ class AppWindowPage extends StatefulWidget {
     this.hasBar = true,
     this.drops,
     this.windowId = '',
+    this.desktop,
   });
+
+  /// Keeps this window on top and turns its phone's screen off, from
+  /// More. Null where the app shows inside Ferret's own window.
+  final DesktopViewModel? desktop;
 
   final AppWindowSession session;
 
@@ -85,7 +90,22 @@ class _AppWindowPageState extends State<AppWindowPage> {
               MirrorWindowBar(
                 title: session.app.label,
                 onDragStart: widget.onDragWindow,
-                leading: AppIcon(app: session.app, size: Spacing.d16),
+                // Back where every window has it, first, away from what
+                // is on the other end.
+                leading: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    HeaderIconButton(
+                      icon: LucideIcons.arrowLeft,
+                      tooltip: l10n.back,
+                      mirrors: true,
+                      onTap: () =>
+                          session.perform(const PressButton(DeviceButton.back)),
+                    ),
+                    Spacing.h6,
+                    AppIcon(app: session.app, size: Spacing.d16),
+                  ],
+                ),
                 trailing: Row(
                   mainAxisSize: .min,
                   children: [
@@ -100,15 +120,13 @@ class _AppWindowPageState extends State<AppWindowPage> {
                       ),
                       onTap: () => unawaited(session.screenshot()),
                     ),
-                    // Far enough apart that aiming for one never hits the
-                    // other.
-                    Spacing.h16,
-                    HeaderIconButton(
-                      icon: LucideIcons.arrowLeft,
-                      tooltip: l10n.back,
-                      mirrors: true,
-                      onTap: () =>
-                          session.perform(const PressButton(DeviceButton.back)),
+                    Spacing.h4,
+                    _MoreMenu(
+                      session: session,
+                      desktop: widget.desktop,
+                      drops: widget.drops,
+                      windowId: widget.windowId,
+                      onClose: widget.onClose,
                     ),
                   ],
                 ),
@@ -319,4 +337,108 @@ class _Notice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What else this window can do: keep it on top, turn the phone's own
+/// screen off, send files, or give the app back to the phone.
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({
+    required this.session,
+    required this.desktop,
+    required this.drops,
+    required this.windowId,
+    required this.onClose,
+  });
+
+  final AppWindowSession session;
+  final DesktopViewModel? desktop;
+  final StageDropsViewModel? drops;
+  final String windowId;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final desktop = this.desktop;
+    if (desktop == null) {
+      return _menu(context, null);
+    }
+
+    return ListenableBuilder(
+      listenable: desktop,
+      builder: (context, _) => _menu(context, desktop),
+    );
+  }
+
+  Widget _menu(BuildContext context, DesktopViewModel? desktop) {
+    final l10n = context.mirroringL10n;
+    final drops = this.drops;
+
+    final settings = [
+      if (desktop != null && desktop.keepWindowOnTop != null)
+        _checked(
+          label: l10n.appKeepOnTop,
+          on: desktop.isOnTop(windowId),
+          onSelected: (on) => unawaited(desktop.setOnTop(windowId, onTop: on)),
+        ),
+      if (desktop != null && session.canTurnPhoneScreenOff)
+        _checked(
+          label: l10n.phoneScreenOff,
+          on: desktop.isPhoneScreenOff(windowId),
+          onSelected: (off) => desktop.setPhoneScreenOff(windowId, off: off),
+        ),
+    ];
+    final sending = [
+      if (drops != null)
+        MenuEntry(
+          label: l10n.sendFile,
+          icon: LucideIcons.filePlus,
+          shortcut: switch (defaultTargetPlatform) {
+            .macOS => '⇧⌘O',
+            _ => 'Ctrl+Shift+O',
+          },
+          onSelected: () => unawaited(drops.pickAndSend()),
+        ),
+    ];
+    final leaving = [
+      MenuEntry(
+        label: l10n.appMoveToPhone(session.deviceName),
+        icon: LucideIcons.smartphone,
+        onSelected: onClose,
+      ),
+    ];
+
+    return MenuButton(
+      icon: LucideIcons.ellipsis,
+      tooltip: l10n.more,
+      entries: [
+        for (final (index, group) in [
+          settings,
+          sending,
+          leaving,
+        ].where((group) => group.isNotEmpty).indexed)
+          for (final (row, entry) in group.indexed)
+            MenuEntry(
+              label: entry.label,
+              icon: entry.icon,
+              shortcut: entry.shortcut,
+              startsGroup: index > 0 && row == 0,
+              onSelected: entry.onSelected,
+            ),
+      ],
+    );
+  }
+
+  /// A row ticked while [on], that sets the other way when picked.
+  static MenuEntry _checked({
+    required String label,
+    required bool on,
+    required ValueChanged<bool> onSelected,
+  }) => MenuEntry(
+    label: label,
+    icon: switch (on) {
+      true => LucideIcons.check,
+      false => null,
+    },
+    onSelected: () => onSelected(!on),
+  );
 }

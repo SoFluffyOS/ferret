@@ -329,6 +329,101 @@ void main() {
     expect(launcher.limitReachedFor, isNull);
   });
 
+  test('a window kept on top stays so until it closes', () async {
+    final onTop = <(String, bool)>[];
+    viewModel.keepWindowOnTop = (id, keep) async => onTop.add((id, keep));
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await launcher.open(_chrome);
+    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+
+    await viewModel.setOnTop(id, onTop: true);
+    expect(viewModel.isOnTop(id), isTrue);
+    expect(onTop, [(id, true)]);
+
+    await viewModel.windowClosed(id);
+    expect(viewModel.isOnTop(id), isFalse);
+  });
+
+  test('the phone\'s screen is off for all its windows, and off again '
+      'when one of them closes, as the phone turns it on', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_maps),
+      'com.google.maps',
+    );
+    final chrome = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+    final maps = DesktopViewModel.windowId('ABC123', 'com.google.maps');
+    List<bool> powerOf(int feed) =>
+        (cable.appFeeds[feed].control as FakeControl).displayPower;
+
+    viewModel.setPhoneScreenOff(chrome, off: true);
+    expect(viewModel.isPhoneScreenOff(maps), isTrue);
+    expect(
+      [powerOf(0), powerOf(1)],
+      [
+        [false],
+        [false],
+      ],
+    );
+
+    // A window opened meanwhile keeps it off too.
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_gmail),
+      'com.google.gmail',
+    );
+    expect(powerOf(2), [false]);
+
+    await viewModel.windowClosed(chrome);
+    expect(
+      [powerOf(1), powerOf(2)],
+      [
+        [false, false],
+        [false, false],
+      ],
+    );
+
+    viewModel.setPhoneScreenOff(maps, off: false);
+    expect([powerOf(1).last, powerOf(2).last], [true, true]);
+  });
+
+  test(
+    'with its last window gone, the phone\'s screen isn\'t kept off',
+    () async {
+      final launcher = await launch('ABC123', 'Pixel 9');
+      await _openSession(
+        viewModel,
+        cable,
+        () => launcher.open(_chrome),
+        'com.android.chrome',
+      );
+      final chrome = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+      viewModel.setPhoneScreenOff(chrome, off: true);
+
+      await viewModel.windowClosed(chrome);
+      await _openSession(
+        viewModel,
+        cable,
+        () => launcher.open(_maps),
+        'com.google.maps',
+      );
+
+      expect(
+        (cable.appFeeds.last.control as FakeControl).displayPower,
+        isEmpty,
+      );
+    },
+  );
+
   test('an app closed on the phone closes its window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(

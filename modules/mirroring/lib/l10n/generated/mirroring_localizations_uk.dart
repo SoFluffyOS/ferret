@@ -1918,11 +1918,6 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get desktop => 'Робочий стіл';
 
   @override
-  String desktopTitle(String device) {
-    return '$device — Робочий стіл';
-  }
-
-  @override
   String desktopSearchHint(String device) {
     return 'Пошук застосунків на $device';
   }
@@ -1930,6 +1925,14 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   @override
   String desktopOnPhone(String device) {
     return 'Відкриті на $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Поверх інших вікон';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Перенести на $device';
   }
 
   @override

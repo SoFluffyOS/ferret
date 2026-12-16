@@ -923,6 +923,14 @@ class MirroringFeatureUi extends FeatureUi {
     desktopViewModel.bringWindowToFront = (id) =>
         _bringAppWindowToFront(context, id);
     desktopViewModel.closeWindow = (id) => _closeAppWindow(context, id);
+    // Only real windows can stay above other apps' windows.
+    desktopViewModel.keepWindowOnTop = switch (context.windows) {
+      final windows? when windows.canOpen => (
+        id,
+        onTop,
+      ) => windows.setAlongsideOnTop(id, onTop: onTop),
+      _ => null,
+    };
   }
 
   /// One app in a window of its own, next to the others. Where no window
@@ -951,6 +959,7 @@ class MirroringFeatureUi extends FeatureUi {
           scale: scale,
           drops: desktopViewModel.dropsFor(id),
           windowId: id,
+          desktop: desktopViewModel,
           onClose: () => unawaited(windows.closeAlongside(id)),
           onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
         ),

@@ -71,17 +71,18 @@ class _DesktopLauncherPageState extends State<DesktopLauncherPage> {
         const SingleActivator(.keyK, control: true): _search.requestFocus,
       },
       child: FerretPage(
-        title: l10n.desktopTitle(widget.deviceName),
+        // The section above already names the phone.
+        title: l10n.desktop,
         backLabel: l10n.back,
         status: switch (BetaFeature.desktop.isBeta) {
           true => l10n.beta,
           false => null,
         },
         actions: [
+          // Set once and left: the menu ticks the size in use.
           MenuButton(
             icon: LucideIcons.scaling,
             tooltip: l10n.desktopScale,
-            label: l10n.desktopScalePercent('${scale.percent}'),
             entries: [
               for (final option in DesktopScale.values)
                 MenuEntry(

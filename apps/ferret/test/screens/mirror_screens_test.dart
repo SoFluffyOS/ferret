@@ -858,6 +858,28 @@ final _screens = <_Screen>[
       },
     ),
   _Screen(
+    'desktop_15_app_more',
+    windows: _appWindows,
+    desktop: true,
+    before: (rig) async {
+      rig.desktop.keepWindowOnTop = (id, onTop) async {};
+      rig.gmail = await rig.openGmail();
+    },
+    body: (rig) => _AppWindow(rig),
+    after: (tester, rig) async {
+      await tester.pump();
+      rig.cable.appFeeds.last
+        ..play(width: 2000, height: 1216)
+        ..emit(const FeedAppChanged(.shown));
+      await tester.pump();
+      final id = DesktopViewModel.windowId('pixel', _gmail.packageName);
+      await tester.runAsync(() => rig.desktop.setOnTop(id, onTop: true));
+      await tester.pump();
+      await tester.tap(find.byIcon(LucideIcons.ellipsis));
+      await tester.pump();
+    },
+  ),
+  _Screen(
     'desktop_12_app_screenshot',
     windows: _appWindows,
     desktop: true,
@@ -1452,6 +1474,9 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
   Future<void> startAlongsideDrag(String id) async {}
 
   @override
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {}
+
+  @override
   Future<void> closeAlongside(String id) async {
     _alongside.remove(id);
     notifyListeners();
@@ -1919,6 +1944,7 @@ class _AppWindow extends StatelessWidget {
       onClose: () {},
       drops: rig.desktop.dropsFor(id),
       windowId: id,
+      desktop: rig.desktop,
     );
   }
 }

@@ -73,6 +73,7 @@ class AppWindowSession extends ChangeNotifier {
   StageNotice? _notice;
   Timer? _noticeTimer;
   String? _screenshotPath;
+  bool _phoneScreenOff = false;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
   /// phone, and nothing is decoded: the window shows only the lock screen.
@@ -155,6 +156,9 @@ class AppWindowSession extends ChangeNotifier {
 
     _feed = feed;
     _applySize();
+    if (_phoneScreenOff) {
+      _applyPhoneScreen();
+    }
     final player = FeedPlayer(
       decoder: _createDecoder(),
       clock: _clock,
@@ -196,6 +200,24 @@ class AppWindowSession extends ChangeNotifier {
       _waitingSize = (width: width, height: height);
       _applySize();
     });
+  }
+
+  /// Whether the phone's own screen can go off while this app shows:
+  /// over a cable, once the app's display is there.
+  bool get canTurnPhoneScreenOff => _feed?.control is DisplayPowerControl;
+
+  /// Turns the phone's own screen off, or back on, while the app goes on
+  /// showing here. Sent again whenever asked: the phone turns it back on
+  /// by itself when another window of it closes.
+  void setPhoneScreenOff(bool off) {
+    _phoneScreenOff = off;
+    _applyPhoneScreen();
+  }
+
+  void _applyPhoneScreen() {
+    if (_feed?.control case final DisplayPowerControl power) {
+      power.setDisplayPower(on: !_phoneScreenOff);
+    }
   }
 
   /// The window's last size goes to the display once there is one to

@@ -49,6 +49,18 @@ class DesktopViewModel extends ChangeNotifier {
   Future<void> Function(String id)? bringWindowToFront;
   Future<void> Function(String id)? closeWindow;
 
+  /// Set by the UI where app windows are windows of their own: keeps the
+  /// window [id] above other apps' windows, or lets it go back among
+  /// them.
+  Future<void> Function(String id, bool onTop)? keepWindowOnTop;
+
+  /// The windows kept above other apps' windows.
+  final Set<String> _onTop = {};
+
+  /// The phones whose own screen is off while their apps show here, by
+  /// device id.
+  final Set<String> _screenOff = {};
+
   /// The apps whose windows are open, and their phones, by window id.
   final Map<String, AppWindowSession> _sessions = {};
 
@@ -199,6 +211,9 @@ class DesktopViewModel extends ChangeNotifier {
       },
     )..setLocked(_locked);
     _phoneOf[id] = deviceId;
+    if (_screenOff.contains(deviceId)) {
+      session.setPhoneScreenOff(true);
+    }
     session.addListener(() => _onSession(deviceId, id, session));
     unawaited(_feature.settings.addDesktopRecent(deviceId, app.packageName));
     _notify();
@@ -209,12 +224,61 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
+  /// Whether the window [windowId] stays above other apps' windows.
+  bool isOnTop(String windowId) => _onTop.contains(windowId);
+
+  Future<void> setOnTop(String windowId, {required bool onTop}) async {
+    final keep = keepWindowOnTop;
+    if (keep == null || !_sessions.containsKey(windowId)) {
+      return;
+    }
+
+    if (onTop) {
+      _onTop.add(windowId);
+    }
+    if (!onTop) {
+      _onTop.remove(windowId);
+    }
+    _notify();
+    await keep(windowId, onTop);
+  }
+
+  /// Whether the phone of the window [windowId] has its own screen off.
+  bool isPhoneScreenOff(String windowId) =>
+      _screenOff.contains(_phoneOf[windowId]);
+
+  /// Turns the own screen of the phone of [windowId] off, or back on, for
+  /// every window of that phone: it is one screen.
+  void setPhoneScreenOff(String windowId, {required bool off}) {
+    final deviceId = _phoneOf[windowId];
+    if (deviceId == null) {
+      return;
+    }
+
+    if (off) {
+      _screenOff.add(deviceId);
+    }
+    if (!off) {
+      _screenOff.remove(deviceId);
+    }
+    for (final session in _sessionsOf(deviceId)) {
+      session.setPhoneScreenOff(off);
+    }
+    _notify();
+  }
+
+  Iterable<AppWindowSession> _sessionsOf(String deviceId) => [
+    for (final MapEntry(:key, :value) in _sessions.entries)
+      if (_phoneOf[key] == deviceId) value,
+  ];
+
   /// The window [windowId] closed: its app goes back to the phone. Done
   /// once the phone has let the display go.
   Future<void> windowClosed(String windowId) async {
     final session = _sessions.remove(windowId);
     final deviceId = _phoneOf.remove(windowId);
     _drops.remove(windowId)?.dispose();
+    _onTop.remove(windowId);
     if (session == null) {
       return _closing[windowId];
     }
@@ -231,8 +295,29 @@ class DesktopViewModel extends ChangeNotifier {
     final closing = _letGo(session);
     _closing[windowId] = closing;
     await closing;
+    _keepScreenOff(deviceId);
     if (identical(_closing[windowId], closing)) {
       unawaited(_closing.remove(windowId));
+    }
+  }
+
+  /// A window's display turns the phone's screen back on as it goes: the
+  /// others of that phone turn it off again, and with none left it stays
+  /// on.
+  void _keepScreenOff(String? deviceId) {
+    if (deviceId == null || !_screenOff.contains(deviceId)) {
+      return;
+    }
+
+    final others = _sessionsOf(deviceId);
+    if (others.isEmpty) {
+      _screenOff.remove(deviceId);
+      _notify();
+      return;
+    }
+
+    for (final session in others) {
+      session.setPhoneScreenOff(true);
     }
   }
 

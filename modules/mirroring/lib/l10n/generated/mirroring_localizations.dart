@@ -2384,12 +2384,6 @@ abstract class MirroringLocalizations {
   /// **'Desktop'**
   String get desktop;
 
-  /// No description provided for @desktopTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{device} — Desktop'**
-  String desktopTitle(String device);
-
   /// No description provided for @desktopSearchHint.
   ///
   /// In en, this message translates to:
@@ -2401,6 +2395,18 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Open on {device}'**
   String desktopOnPhone(String device);
+
+  /// A checked row in an app window's More menu: keeps the window above other apps' windows
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on top'**
+  String get appKeepOnTop;
+
+  /// In an app window's More menu: closes the window, and the app goes back to the phone's own screen
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {device}'**
+  String appMoveToPhone(String device);
 
   /// No description provided for @desktopFavourites.
   ///

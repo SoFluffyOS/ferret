@@ -32,16 +32,20 @@ Without a search, the launcher shows:
 ## 🪟 Use it like a desktop app
 
 - **Resize the window** and the app follows. It isn't stretched: the phone makes room for it at that size.
-- **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow in the window's bar.
+- **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow at the start of the window's bar.
 - **Keyboard**: type as usual. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
 - **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
 - **Screenshot**: the camera in the window's bar, or `⇧⌘S`, saves just that app to **Downloads › Ferret**, named after the phone and the app.
-- **Close the window** and the app goes **back to the phone's screen**, still open.
+- **Close the window** and the app goes **back to the phone's screen**, still open. **•••** › **Move to Pixel 9** does the same.
+- **•••** in the window's bar:
+  - 📌 **Keep on top**: the window stays above your other apps, handy for a chat.
+  - 🌙 **Phone screen off**: the phone's own screen goes dark while its apps go on here. It's one screen, so it goes for every window of that phone, and comes back on when the last one closes.
+  - 📎 **Send file…** (`⇧⌘O`): the same as dropping files on the window.
 
 ## 📏 Size
 
-The window gives the app its room. **100 %** (top right of the launcher) makes one point on your screen one point in the app, the size things have on a tablet. Pick **125 %** or **150 %** if the text is too small for you. It applies to the next window you open.
+The window gives the app its room. **100 %** (the size button, top right of the launcher) makes one point on your screen one point in the app, the size things have on a tablet. Pick **125 %** or **150 %** if the text is too small for you. It applies to the next window you open.
 
 ## 🔌 What you need
 
