@@ -162,6 +162,9 @@ void FerretMirroringPlugin::Configure(
             case ConfigureResult::kNoDecoder:
               result(FlutterError("decoder_missing", detail));
               return;
+            case ConfigureResult::kSuperseded:
+              result(FlutterError("decoder_superseded", detail));
+              return;
             case ConfigureResult::kRefused:
               break;
           }

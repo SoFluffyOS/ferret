@@ -1096,6 +1096,52 @@ void TestReplayLossWaitsForKeyframe() {
   EXPECT(counts.last_pts == 4);
 }
 
+void TestConfigurationsDontPileUp() {
+  std::puts("configurations waiting are replaced, not piled up");
+  std::atomic<int> taken{0};
+  std::atomic<int> made{0};
+  PictureStore store;
+  Counts counts;
+  DecoderSession session(
+      {Fake("slow", true,
+            [&taken, &made] {
+              made++;
+              return std::make_unique<SlowFakeBackend>(
+                  std::chrono::milliseconds(300), 2, 2, &taken);
+            })},
+      &store, counts.callbacks());
+  std::string detail;
+  EXPECT(session.Configure(kSps, kPps, &detail) == ConfigureResult::kReady);
+
+  // The decoding thread is busy with a slow frame while a hundred
+  // configurations come, each with other parameter sets.
+  session.Decode(kKeyframe.data(), kKeyframe.size(), 0, true);
+  WaitFor([&] { return taken >= 1; });
+  std::mutex mutex;
+  std::vector<ConfigureResult> answers;
+  for (int index = 0; index < 100; index++) {
+    session.ConfigureAsync(
+        Bytes{0x67, 0x64, static_cast<uint8_t>(index)}, kPps,
+        [&](ConfigureResult result, const std::string&) {
+          std::lock_guard<std::mutex> lock(mutex);
+          answers.push_back(result);
+        });
+  }
+
+  WaitFor([&] {
+    std::lock_guard<std::mutex> lock(mutex);
+    return answers.size() == 100;
+  });
+  std::lock_guard<std::mutex> lock(mutex);
+  EXPECT(answers.size() == 100);
+  const auto superseded = std::count(answers.begin(), answers.end(),
+                                     ConfigureResult::kSuperseded);
+  EXPECT(superseded == 99);
+  EXPECT(!answers.empty() && answers.back() == ConfigureResult::kReady);
+  // Only the newest was set up: one decoder for it, after the first.
+  EXPECT(made == 2);
+}
+
 // The process's resident memory in kB, where the system says; 0 where it
 // doesn't.
 long ResidentKb() {
@@ -1401,6 +1447,7 @@ int main(int argc, char** argv) {
   TestBehindSkipsPictures();
   TestMemoryCaps();
   TestConfigureAnswersOnClose();
+  TestConfigurationsDontPileUp();
   TestNewStreamRetriesBrokenBackends();
   TestQuietBackendIsLeftWithoutNewFrames();
   TestIdleIsNotAStall();

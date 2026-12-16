@@ -29,6 +29,9 @@ enum class ConfigureResult {
   kNoDecoder,
   // Some are, but none took these parameter sets, or all of them broke.
   kRefused,
+  // A newer configuration came before this one was set up, and takes its
+  // place.
+  kSuperseded,
 };
 
 // Status codes [Callbacks::on_error] reports.
@@ -86,7 +89,9 @@ class DecoderSession : private PictureSink {
 
   // Sets up for a stream with these parameter sets, trying each backend
   // in order, on the decoding thread. [done] runs there too, unless the
-  // session closes first.
+  // session closes first. One that waits with nothing queued after it is
+  // replaced by the next, which answers it kSuperseded: configurations
+  // never pile up.
   void ConfigureAsync(const Bytes& sps, const Bytes& pps, ConfigureDone done);
 
   // The same, waiting for the answer. [detail] says why, when the result
@@ -110,8 +115,17 @@ class DecoderSession : private PictureSink {
     bool keyframe;
   };
 
+  // A configuration waiting for the decoding thread.
+  struct PendingConfigure {
+    Bytes sps;
+    Bytes pps;
+    std::shared_ptr<ConfigureDone> done;
+  };
+
   void Run();
   void Post(std::function<void()> task);
+  void RunConfigure(const std::shared_ptr<PendingConfigure>& pending);
+  static size_t BytesOf(const PendingConfigure& pending);
   ConfigureResult OpenFrom(size_t first, std::string* detail);
   void DecodeNow(const Frame& frame);
 
@@ -136,6 +150,10 @@ class DecoderSession : private PictureSink {
   bool dropping_ = false;
   std::string backend_id_;
   std::vector<std::shared_ptr<ConfigureDone>> waiting_configures_;
+
+  // The configuration last in the queue, while nothing is queued after it
+  // and it hasn't started: the next one takes its place.
+  std::shared_ptr<PendingConfigure> last_configure_;
 
   // Only the decoding thread touches these.
   std::unique_ptr<DecoderBackend> backend_;

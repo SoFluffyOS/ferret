@@ -254,6 +254,14 @@ static void handle_configure(
             return;
           }
 
+          if (result == ConfigureResult::kSuperseded) {
+            ferret_mirroring_mirror_decoder_host_api_respond_error_configure(
+                response_handle, "decoder_superseded", detail.c_str(),
+                nullptr);
+            g_object_unref(response_handle);
+            return;
+          }
+
           const char* code = "decoder_refused";
           if (result == ConfigureResult::kNoDecoder) {
             code = "decoder_missing";

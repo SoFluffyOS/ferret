@@ -96,26 +96,93 @@ DecoderSession::~DecoderSession() {
   }
 }
 
+size_t DecoderSession::BytesOf(const PendingConfigure& pending) {
+  // Its parameter sets, and about what keeping it costs besides.
+  return pending.sps.size() + pending.pps.size() + 256;
+}
+
 void DecoderSession::ConfigureAsync(const Bytes& sps, const Bytes& pps,
                                     ConfigureDone done) {
   auto waiting = std::make_shared<ConfigureDone>(std::move(done));
+  std::shared_ptr<ConfigureDone> superseded;
+  bool posted = false;
+  bool closed = false;
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    waiting_configures_.push_back(waiting);
+    closed = stopping_;
+  }
+  if (closed) {
+    (*waiting)(ConfigureResult::kRefused, "The decoder closed");
+    return;
   }
 
-  Post([this, sps, pps, waiting] {
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+
+    waiting_configures_.push_back(waiting);
+    if (last_configure_) {
+      // Nothing is queued after it: this one takes its place.
+      PendingConfigure& pending = *last_configure_;
+      superseded = pending.done;
       auto& list = waiting_configures_;
       for (auto at = list.begin(); at != list.end(); at++) {
-        if (*at == waiting) {
+        if (*at == superseded) {
           list.erase(at);
           break;
         }
       }
+      queued_bytes_ -= BytesOf(pending);
+      pending.sps = sps;
+      pending.pps = pps;
+      pending.done = waiting;
+      queued_bytes_ += BytesOf(pending);
     }
 
+    if (!superseded) {
+      auto pending = std::make_shared<PendingConfigure>(
+          PendingConfigure{sps, pps, waiting});
+      // Counted with the frames, so configurations take from the same
+      // budget: past it, frames go and configurations then follow each
+      // other and are replaced.
+      queued_bytes_ += BytesOf(*pending);
+      last_configure_ = pending;
+      tasks_.push_back([this, pending] { RunConfigure(pending); });
+      posted = true;
+    }
+  }
+
+  if (posted) {
+    wake_.notify_one();
+  }
+  if (superseded) {
+    (*superseded)(ConfigureResult::kSuperseded, "A newer configuration came");
+  }
+}
+
+void DecoderSession::RunConfigure(
+    const std::shared_ptr<PendingConfigure>& pending) {
+  Bytes sps;
+  Bytes pps;
+  std::shared_ptr<ConfigureDone> waiting;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (last_configure_ == pending) {
+      last_configure_.reset();
+    }
+    queued_bytes_ -= BytesOf(*pending);
+    sps = std::move(pending->sps);
+    pps = std::move(pending->pps);
+    waiting = pending->done;
+    auto& list = waiting_configures_;
+    for (auto at = list.begin(); at != list.end(); at++) {
+      if (*at == waiting) {
+        list.erase(at);
+        break;
+      }
+    }
+  }
+
+  {
     if (sps != sps_ || pps != pps_) {
       broken_.clear();
     }
@@ -132,7 +199,7 @@ void DecoderSession::ConfigureAsync(const Bytes& sps, const Bytes& pps,
     std::string why;
     const ConfigureResult opened = OpenFrom(0, &why);
     (*waiting)(opened, why);
-  });
+  }
 }
 
 ConfigureResult DecoderSession::Configure(const Bytes& sps, const Bytes& pps,
@@ -208,6 +275,8 @@ void DecoderSession::Post(std::function<void()> task) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     tasks_.push_back(std::move(task));
+    // Something is queued after the last configuration now.
+    last_configure_.reset();
   }
   wake_.notify_one();
 }
