@@ -66,6 +66,32 @@ void main() {
     expect((actions.single as PasteText).text, 'việt ');
   });
 
+  testWidgets('Telex as the Mac types it: letters it rewrites go back with '
+      'Backspace and come again as they became', (tester) async {
+    final actions = await pump(tester);
+
+    for (final typed in ['v', 'vi', 'vie', 'viê', 'viêt', 'việt', 'việt ']) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: typed,
+          selection: TextSelection.collapsed(offset: typed.length),
+        ),
+      );
+      await tester.pump();
+    }
+
+    final sent = [
+      for (final action in actions)
+        switch (action) {
+          SendText(:final text) => text,
+          PasteText(:final text) => text,
+          SendKey(:final key) when key.phase == .down => '⌫',
+          _ => null,
+        },
+    ].nonNulls.join();
+    expect(sent, 'vie⌫êt⌫⌫ệt ');
+  });
+
   testWidgets('plain letters go as text the device types', (tester) async {
     final actions = await pump(tester);
 
@@ -104,5 +130,58 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
 
     expect(actions, isEmpty);
+  });
+
+  testWidgets('the field takes the keyboard when its window does', (
+    tester,
+  ) async {
+    final elsewhere = FocusNode();
+    final window = FocusScopeNode();
+    addTearDown(elsewhere.dispose);
+    addTearDown(window.dispose);
+    final withApp = ValueNotifier(false);
+    addTearDown(withApp.dispose);
+    await tester.pumpWidget(
+      testApp(
+        ValueListenableBuilder(
+          valueListenable: withApp,
+          builder: (context, shown, _) => Column(
+            children: [
+              Focus(focusNode: elsewhere, child: const SizedBox(height: 10)),
+              if (shown)
+                FocusScope(
+                  node: window,
+                  child: const SizedBox(
+                    width: 400,
+                    height: 300,
+                    child: MirrorInput(
+                      abilities: abilities,
+                      composesText: true,
+                      child: SizedBox.expand(),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    withApp.value = true;
+    await tester.pump();
+    // Another window takes the keyboard.
+    elsewhere.requestFocus();
+    await tester.pump();
+    FocusNode composer() =>
+        tester.widget<EditableText>(find.byType(EditableText)).focusNode;
+    expect(composer().hasFocus, isFalse);
+
+    // The app's window takes it back, and its view's focus lands on the
+    // window itself, as when nothing in it had the keyboard yet.
+    window.requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+
+    expect(composer().hasFocus, isTrue);
   });
 }

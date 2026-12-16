@@ -87,10 +87,18 @@ class _MirrorInputState extends State<MirrorInput> {
   final Map<int, int> _pressed = {};
 
   /// With [MirrorInput.composesText]: the field the input method works
-  /// in, and the keys whose press went to it.
+  /// in, the keys whose press went to it, and the text of it the device
+  /// has. The field keeps the word being typed: Vietnamese Telex turns
+  /// "ee" into "ê" by rewriting what it typed before.
   final TextEditingController _composer = TextEditingController();
   final FocusNode _composerFocus = FocusNode(debugLabel: 'mirror composer');
   final Set<PhysicalKeyboardKey> _composedKeys = {};
+  String _sentText = '';
+
+  /// The field starts over past this many characters: only the last word
+  /// matters to an input method.
+  static const _composerKept = 64;
+  static const _usageBackspace = 0x2A;
 
   late final TouchMouse _touch = TouchMouse(
     send: (pointer) => _send(SendPointer(pointer)),
@@ -113,6 +121,13 @@ class _MirrorInputState extends State<MirrorInput> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_takeKeyboard);
+    _composer.addListener(_onComposed);
+  }
+
+  @override
   void didUpdateWidget(MirrorInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     _touch.pointsPerPixel = widget.touchPointsPerPixel;
@@ -120,6 +135,7 @@ class _MirrorInputState extends State<MirrorInput> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_takeKeyboard);
     _touch.dispose();
     _composer.dispose();
     _composerFocus.dispose();
@@ -199,8 +215,6 @@ class _MirrorInputState extends State<MirrorInput> {
             child: TextComposer(
               controller: _composer,
               focusNode: _composerFocus,
-              onCommitted: (text) =>
-                  _send(MirrorKeys.textAction(text, widget.abilities)),
             ),
           ),
         ],
@@ -255,7 +269,77 @@ class _MirrorInputState extends State<MirrorInput> {
     ),
   );
 
+  /// With [MirrorInput.composesText], the field the input method works in
+  /// takes the keyboard whenever its window does: focus that lands on a
+  /// scope around it, as when the window becomes the key one, goes on to
+  /// the field. A field can't take it on its own while another window had
+  /// it.
+  void _takeKeyboard() {
+    final primary = FocusManager.instance.primaryFocus;
+    final arrivedAround =
+        primary is FocusScopeNode && _composerFocus.ancestors.contains(primary);
+    if (!widget.composesText || _composerFocus.hasFocus || !arrivedAround) {
+      return;
+    }
+
+    _composerFocus.requestFocus();
+  }
+
+  /// What the input method settled on goes to the device as an edit of
+  /// what it has: Backspace over what changed, then the new text.
+  void _onComposed() {
+    final value = _composer.value;
+    if (TextComposer.isComposing(value) || value.text == _sentText) {
+      return;
+    }
+
+    final kept = _commonPrefix(_sentText, value.text);
+    final removed = _sentText.characters.length - kept.characters.length;
+    final added = value.text.substring(kept.length);
+    _sentText = value.text;
+    for (var count = 0; count < removed; count++) {
+      _tapKey(_usageBackspace);
+    }
+
+    if (added.isNotEmpty) {
+      _send(MirrorKeys.textAction(added, widget.abilities));
+    }
+
+    if (_sentText.length > _composerKept) {
+      _startComposerOver();
+    }
+  }
+
+  /// The device's cursor may have moved: the field forgets the word.
+  void _startComposerOver() {
+    if (TextComposer.isComposing(_composer.value)) {
+      return;
+    }
+
+    _sentText = '';
+    _composer.value = TextEditingValue.empty;
+  }
+
+  void _tapKey(int usage) {
+    _send(SendKey(MirrorKey(phase: .down, usage: usage)));
+    _send(SendKey(MirrorKey(phase: .up, usage: usage)));
+  }
+
+  static String _commonPrefix(String a, String b) {
+    var index = 0;
+    while (index < a.length && index < b.length && a[index] == b[index]) {
+      index++;
+    }
+
+    return a.substring(0, index);
+  }
+
   void _onDown(PointerDownEvent event, Size size) {
+    if (widget.composesText) {
+      _startComposerOver();
+      _composerFocus.requestFocus();
+    }
+
     if (_isFinger(event)) {
       _touch.down(event.pointer, event.localPosition, size);
       return;
@@ -372,6 +456,10 @@ class _MirrorInputState extends State<MirrorInput> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (_goesToComposer(event)) {
       return .ignored;
+    }
+
+    if (widget.composesText && event is KeyDownEvent) {
+      _startComposerOver();
     }
 
     if (event is KeyUpEvent) {
