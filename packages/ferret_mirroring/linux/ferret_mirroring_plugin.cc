@@ -77,6 +77,24 @@ static FerretMirroringTexture* ferret_mirroring_texture_new(
 
 namespace {
 
+// The generated Flutter API calls hold their task, channel and API until
+// someone finishes them, so every call gets one of these even though
+// nobody needs Dart's answer.
+void OnDecodedSent(GObject* api, GAsyncResult* result, gpointer user_data) {
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(FerretMirroringMirrorDecoderFlutterApiOnDecodedResponse) response =
+      ferret_mirroring_mirror_decoder_flutter_api_on_decoded_finish(
+          FERRET_MIRRORING_MIRROR_DECODER_FLUTTER_API(api), result, &error);
+}
+
+void OnDecodeErrorSent(GObject* api, GAsyncResult* result,
+                       gpointer user_data) {
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(FerretMirroringMirrorDecoderFlutterApiOnDecodeErrorResponse)
+      response = ferret_mirroring_mirror_decoder_flutter_api_on_decode_error_finish(
+          FERRET_MIRRORING_MIRROR_DECODER_FLUTTER_API(api), result, &error);
+}
+
 // Runs [task] on the main loop, where Flutter's channels live.
 void RunOnMainThread(std::function<void()> task) {
   g_main_context_invoke_full(
@@ -185,7 +203,7 @@ static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
       fl_texture_registrar_mark_texture_frame_available(state->textures,
                                                         state->texture);
       ferret_mirroring_mirror_decoder_flutter_api_on_decoded(
-          state->flutter_api, pts_us, width, height, nullptr, nullptr,
+          state->flutter_api, pts_us, width, height, nullptr, OnDecodedSent,
           nullptr);
     });
   };
@@ -197,7 +215,7 @@ static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
       }
 
       ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(
-          state->flutter_api, status, nullptr, nullptr, nullptr);
+          state->flutter_api, status, nullptr, OnDecodeErrorSent, nullptr);
     });
   };
   callbacks.on_backend = [](const std::string& id) {
