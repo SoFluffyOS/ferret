@@ -252,13 +252,28 @@ class _MirrorInputState extends State<MirrorInput> {
         character.runes.every((rune) => rune >= 0x20 && rune != 0x7F) &&
         !keyboard.isControlPressed &&
         !keyboard.isMetaPressed;
-    final types = TextComposer.isComposing(_composer.value) || typesCharacter;
+    final types =
+        TextComposer.isComposing(_composer.value) ||
+        typesCharacter ||
+        _startsAccent(event, keyboard);
     if (types) {
       _composedKeys.add(event.physicalKey);
     }
 
     return types;
   }
+
+  /// A Mac dead key, such as Option+E for "é" or ^ on a French keyboard:
+  /// no character yet, on a key that types one. The input method starts
+  /// an accent with it; taken here, the next letter would come plain.
+  /// Arrows and other keys that type nothing never look like one.
+  static bool _startsAccent(KeyEvent event, HardwareKeyboard keyboard) =>
+      defaultTargetPlatform == TargetPlatform.macOS &&
+      (event.character ?? '').isEmpty &&
+      event.logicalKey.keyId & LogicalKeyboardKey.planeMask ==
+          LogicalKeyboardKey.unicodePlane &&
+      !keyboard.isControlPressed &&
+      !keyboard.isMetaPressed;
 
   void _send(InputAction action) => widget.onAction?.call(action);
 

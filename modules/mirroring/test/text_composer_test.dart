@@ -321,6 +321,41 @@ void main() {
     expect(sent, '😀⌫😃');
   });
 
+  testWidgets('a Mac dead key, such as Option+E, goes to the input method '
+      'to start an accent; Option+arrow still goes to the device', (
+    tester,
+  ) async {
+    final actions = await pump(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    // Option+E is a dead key: the Mac gives it no character, which the
+    // test keyboard can't send. The field's own handler gets it instead.
+    final composer = composerOf(tester);
+    final result = switch (composer.onKeyEvent) {
+      final onKey? => onKey(
+        composer,
+        const KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.keyE,
+          logicalKey: LogicalKeyboardKey.keyE,
+          timeStamp: Duration.zero,
+        ),
+      ),
+      null => KeyEventResult.handled,
+    };
+    expect(result, KeyEventResult.ignored, reason: 'left to the input method');
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+
+    final keys = [
+      for (final action in actions)
+        if (action case SendKey(:final key) when key.phase == .down) key.usage,
+    ];
+    expect(keys, isNot(contains(0x08)), reason: 'E is the input method\'s');
+    expect(keys, contains(0x50));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('outside composing, arrows and Delete are the device\'s, not '
       'the hidden field\'s', (tester) async {
     final actions = await pump(tester);
