@@ -223,7 +223,11 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     final packageName = installed.packageName;
     final files = installed.files;
     final device = installed.device;
-    if (packageName == null || files == null || device == null) {
+    final ticket = _ticket();
+    if (packageName == null ||
+        files == null ||
+        device == null ||
+        ticket == null) {
       return;
     }
 
@@ -231,6 +235,11 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       // Another phone at the address by now opens nothing.
       if (await files.identity() != device) {
         throw StateError('Another device');
+      }
+
+      // Nor does a Ferret locked, or a stage closed, while it was asked.
+      if (!_holds(ticket)) {
+        return;
       }
 
       await files.open(packageName);
@@ -415,7 +424,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
         dropped.bundles.isEmpty &&
         dropped.files.isEmpty;
     if (onlyFolders) {
-      _show(const FoldersSkipped(), stageId: stageId);
+      _showOn(stageId, const FoldersSkipped());
       return true;
     }
 
@@ -424,9 +433,9 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     final device = await identity;
     if (device == null) {
       if (_holds(ticket)) {
-        _show(
+        _showOn(
+          stageId,
           FilesFailed(name: p.basename(paths.first), count: paths.length),
-          stageId: stageId,
         );
       }
 
@@ -621,8 +630,8 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           row,
           AppFailed(
             app: name,
+            // Ferret didn't ask Android: there is nothing it said.
             failure: .other,
-            code: 'DEVICE_CHANGED',
             apks: job.apks,
             files: files,
             stageId: job.stageId,
@@ -980,14 +989,20 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       return;
     }
 
-    final heldShows = _isHeld(_notice) && _noticeStage == job.stageId;
+    _showOn(job.stageId, notice);
+  }
+
+  /// [notice] for [stageId], with a held line kept: one that is done
+  /// waits behind it, anything else parks it until after.
+  void _showOn(String stageId, FilesNotice notice) {
+    final heldShows = _isHeld(_notice) && _noticeStage == stageId;
     if (heldShows && notice is AppsInstalled) {
-      _show(notice, stageId: job.stageId);
+      _show(notice, stageId: stageId);
       return;
     }
 
     if (heldShows && notice is! AppFailed && _isDone(notice)) {
-      _waiting.add((notice, job.stageId));
+      _waiting.add((notice, stageId));
       return;
     }
 
@@ -997,7 +1012,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       _parkHeld();
     }
 
-    _show(notice, stageId: job.stageId);
+    _show(notice, stageId: stageId);
   }
 
   void _clearFor(DropJob job) {

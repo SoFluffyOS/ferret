@@ -193,6 +193,13 @@ class FilesNoticeFrame extends StatelessWidget {
         l10n.how,
         () => unawaited(launchUrl(blockedHelp)),
       ),
+      // Without a word from Android, such as a phone Ferret couldn't
+      // check, there are no details to show.
+      .other when failed.code == null => (
+        l10n.appCouldNotInstall(app),
+        null,
+        null,
+      ),
       .other => (l10n.appCouldNotInstall(app), l10n.showDetails, details),
     };
   }

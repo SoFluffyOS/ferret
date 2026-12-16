@@ -822,6 +822,43 @@ void main() {
       expect(drops.notice, isA<FilesCopied>());
     });
 
+    test('Open opens nothing once Ferret locked while the phone was '
+        'asked', () async {
+      files.launchable.add('com.example.notes');
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final installed = drops.notice;
+      if (installed is! AppInstalled) {
+        fail('The app should have installed');
+      }
+
+      final opening = drops.openApp(installed);
+      drops
+        ..setLocked(true)
+        ..setLocked(false);
+      await opening;
+
+      expect(files.opened, isEmpty);
+    });
+
+    test('a drop turned away keeps the line with Open', () async {
+      files.launchable.add('com.example.notes');
+      await drops.takeFiles(['/a/notes.apk']);
+      await pumpEventQueue();
+      final installed = drops.notice;
+      if (installed is! AppInstalled) {
+        fail('The app should have installed');
+      }
+
+      files.identityNow = null;
+      await drops.takeFiles(['/a/report.pdf']);
+      await pumpEventQueue();
+
+      expect(drops.notice, same(installed));
+      drops.dismiss();
+      expect(drops.notice, isA<FilesFailed>());
+    });
+
     test('Open opens nothing on another phone at the same address', () async {
       files.launchable.add('com.example.notes');
       await drops.takeFiles(['/a/notes.apk']);
