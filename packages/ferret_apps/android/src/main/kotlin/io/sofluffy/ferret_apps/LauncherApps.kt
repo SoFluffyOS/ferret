@@ -2,7 +2,6 @@ package io.sofluffy.ferret_apps
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 
 /** The apps with an icon in the launcher, through the `<queries>` launcher filter. */
 internal object LauncherApps {
@@ -13,21 +12,20 @@ internal object LauncherApps {
         @Suppress("DEPRECATION")
         val activities = packageManager.queryIntentActivities(launcher, 0)
         return activities
-            .map { it.activityInfo.packageName }
-            .distinct()
-            .filter { it != context.packageName }
-            .map { packageName ->
+            .distinctBy { it.activityInfo.packageName }
+            .filter { it.activityInfo.packageName != context.packageName }
+            .map { activity ->
+                val packageName = activity.activityInfo.packageName
                 LauncherApp(
                     packageName = packageName,
-                    label = labelOf(packageManager, packageName),
-                    icon = AppIcons.launcherIcon(context, packageName),
+                    // As the phone's launcher shows it: the launcher
+                    // activity's own name when it has one, the app's
+                    // otherwise.
+                    label = runCatching { activity.loadLabel(packageManager).toString() }
+                        .getOrDefault(packageName),
+                    icon = AppIcons.launcherIcon(context, activity),
                 )
             }
             .sortedBy { it.label.lowercase() }
     }
-
-    private fun labelOf(packageManager: PackageManager, packageName: String): String =
-        runCatching {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
-        }.getOrDefault(packageName)
 }

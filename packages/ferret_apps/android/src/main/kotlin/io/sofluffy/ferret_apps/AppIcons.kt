@@ -1,32 +1,42 @@
 package io.sofluffy.ferret_apps
 
 import android.content.Context
+import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.util.LruCache
 import java.io.ByteArrayOutputStream
 
-/** Small PNGs of app icons, cached per package. */
+/**
+ * Small PNGs of launcher icons, cached per launcher activity and install:
+ * an app updated with a new icon gets it.
+ */
 internal object AppIcons {
     private const val LAUNCHER_ICON_PX = 72
 
     private val cache = LruCache<String, ByteArray>(256)
 
-    fun launcherIcon(context: Context, packageName: String): ByteArray? {
-        cache.get(packageName)?.let { return it }
+    fun launcherIcon(context: Context, activity: ResolveInfo): ByteArray? {
+        val info = activity.activityInfo
+        val key = "${info.packageName}/${info.name}@${installedAt(context, info.packageName)}"
+        cache.get(key)?.let { return it }
 
-        val bytes = render(context, packageName) ?: return null
-        cache.put(packageName, bytes)
+        // The launcher activity's own icon when it has one, the app's
+        // otherwise, as the phone's launcher shows it.
+        val drawable = runCatching { activity.loadIcon(context.packageManager) }
+            .getOrNull() ?: return null
+        val bytes = runCatching { toPng(drawable) }.getOrNull() ?: return null
+        cache.put(key, bytes)
         return bytes
     }
 
-    private fun render(context: Context, packageName: String): ByteArray? {
-        val drawable = runCatching { context.packageManager.getApplicationIcon(packageName) }
-            .getOrNull() ?: return null
-
-        return runCatching { toPng(drawable) }.getOrNull()
-    }
+    /** When [packageName] was last installed or updated: 0 when unknown. */
+    private fun installedAt(context: Context, packageName: String): Long =
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(packageName, 0).lastUpdateTime
+        }.getOrDefault(0L)
 
     private fun toPng(drawable: Drawable): ByteArray {
         val bitmap = Bitmap.createBitmap(LAUNCHER_ICON_PX, LAUNCHER_ICON_PX, Bitmap.Config.ARGB_8888)
