@@ -159,6 +159,11 @@ class ScrcpyFeed implements MirrorFeed {
   DateTime? _displaySince;
   Timer? _appPoll;
   bool _polling = false;
+  int _failedLooks = 0;
+
+  /// Failed looks in a row at what is open before an app on its way is
+  /// given up on.
+  static const maxFailedLooks = 5;
 
   @override
   Stream<FeedEvent> get events => _events.stream;
@@ -397,7 +402,12 @@ class ScrcpyFeed implements MirrorFeed {
     switch (app.app) {
       case OpenApp(:final packageName):
         _control.startApp(packageName);
-      case MoveTask(:final rootTaskId):
+      case MoveTask(:final rootTaskId, :final packageName):
+        if (!await _movesAlone(rootTaskId, packageName)) {
+          _setAppPlace(.stayedOnPhone);
+          return;
+        }
+
         await _quietly(
           () => _adb.shell(target.id, [
             'am',
@@ -426,15 +436,18 @@ class ScrcpyFeed implements MirrorFeed {
     }
 
     _polling = true;
+    final askedAt = DateTime.now();
     final List<PhoneTask> open;
     try {
       open = await tasks();
-    } on AdbException {
+    } on Object catch (error) {
+      _onLookFailed(error);
       return;
     } finally {
       _polling = false;
     }
 
+    _failedLooks = 0;
     if (_ended) {
       return;
     }
@@ -453,11 +466,46 @@ class ScrcpyFeed implements MirrorFeed {
       return;
     }
 
+    // Only a look taken after the deadline says the app didn't come: an
+    // earlier one that answered late may have missed it arriving.
     final since = _displaySince;
     final waited =
-        since != null && DateTime.now().difference(since) >= appArrivalTimeout;
+        since != null && askedAt.difference(since) >= appArrivalTimeout;
     if (_appPlace == .opening && waited) {
       _setAppPlace(.stayedOnPhone);
+    }
+  }
+
+  /// The phone keeps not saying what is open: an app on its way can't be
+  /// told from one that stayed, so the feed says it failed. An app already
+  /// shown stays: its pictures say enough.
+  void _onLookFailed(Object error) {
+    _failedLooks++;
+    printDebug('Looking at what is open on the phone failed: $error');
+    if (_failedLooks >= maxFailedLooks && _appPlace == .opening) {
+      unawaited(_end(.failed, detail: 'The phone stopped saying what is open'));
+    }
+  }
+
+  /// Whether the root task [rootTaskId] still holds [packageName] alone,
+  /// on the phone's own screen: the move takes the whole root.
+  Future<bool> _movesAlone(int rootTaskId, String packageName) async {
+    final tasks = _tasks;
+    if (tasks == null) {
+      return false;
+    }
+
+    try {
+      final inRoot = [
+        for (final task in await tasks())
+          if (task.rootTaskId == rootTaskId) task,
+      ];
+      return inRoot.length == 1 &&
+          inRoot.single.packageName == packageName &&
+          inRoot.single.onPhone;
+    } on Object catch (error) {
+      printDebug('Looking at the task to move failed: $error');
+      return false;
     }
   }
 

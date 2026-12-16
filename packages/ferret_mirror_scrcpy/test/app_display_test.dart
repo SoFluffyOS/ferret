@@ -82,12 +82,24 @@ void main() {
     late _AppAdb adb;
     late List<PhoneTask> open;
 
+    /// What a look at the phone does instead of answering [open].
+    Future<List<PhoneTask>> Function()? look;
+
+    const chromeAlone = PhoneTask(
+      taskId: 41,
+      packageName: 'com.android.chrome',
+      displayId: 0,
+    );
+
     ScrcpyFeed feedFor(AppToShow app) => ScrcpyFeed.app(
       target: _target,
       adb: adb,
       serverBundle: bundle,
       app: _options(app),
-      tasks: () async => open,
+      tasks: () async => switch (look) {
+        final answer? => answer(),
+        null => open,
+      },
       appPollInterval: const Duration(milliseconds: 10),
       appArrivalTimeout: const Duration(milliseconds: 60),
       displayPoll: const Duration(milliseconds: 5),
@@ -97,6 +109,7 @@ void main() {
     setUp(() {
       adb = _AppAdb();
       open = [];
+      look = null;
     });
 
     test('opens the app on the display the server made', () async {
@@ -129,6 +142,7 @@ void main() {
     });
 
     test('moves a task that is open on the phone', () async {
+      open = [chromeAlone];
       final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
       _Recorder(feed);
 
@@ -205,6 +219,7 @@ void main() {
 
     test('every stop waits for the same ending, move and clean-up '
         'included', () async {
+      open = [chromeAlone];
       final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
       _Recorder(feed);
       await _until(() => adb.connected);
@@ -219,6 +234,81 @@ void main() {
 
       expect(identical(first, second), isTrue);
       expect(adb.commands.last, startsWith('rm -f'));
+    });
+
+    test('a look that answers late can\'t say the app stayed', () async {
+      final slow = Completer<List<PhoneTask>>();
+      var looks = 0;
+      look = () {
+        looks++;
+        return switch (looks) {
+          1 => slow.future,
+          _ => Future.value(const [
+            PhoneTask(
+              taskId: 41,
+              packageName: 'com.android.chrome',
+              displayId: 7,
+            ),
+          ]),
+        };
+      };
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => looks == 1);
+      // Asked before the deadline, answered after it, with nothing there.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      slow.complete(const []);
+      await _until(() => recorder.places.length == 2);
+
+      expect(recorder.places, [AppPlace.opening, AppPlace.shown]);
+      await feed.stop();
+    });
+
+    test('a phone that keeps not saying what is open ends the feed', () async {
+      look = () => Future.error(const AdbException('device offline'));
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => recorder.end != null);
+
+      expect(recorder.end, FeedEnd.failed);
+      expect(recorder.places, [AppPlace.opening]);
+    });
+
+    test('a task that shares its root by now isn\'t moved', () async {
+      open = const [
+        PhoneTask(
+          taskId: 41,
+          packageName: 'com.android.chrome',
+          displayId: 0,
+          sharesRoot: true,
+        ),
+        PhoneTask(
+          taskId: 42,
+          rootTaskId: 41,
+          packageName: 'com.google.maps',
+          displayId: 0,
+          sharesRoot: true,
+        ),
+      ];
+      final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => recorder.places.length == 2);
+
+      expect(recorder.places, [AppPlace.opening, AppPlace.stayedOnPhone]);
+      expect(
+        adb.commands.any((command) => command.contains('move-stack')),
+        isFalse,
+      );
+      await feed.stop();
     });
 
     test('resizes its display with the window', () async {
