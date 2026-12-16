@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/feed_player.dart';
+import 'package:mirroring/services/screenshot_store.dart';
 
 /// One phone app in one window on this computer: the display the phone
 /// makes for it, its pictures, and the mouse and keyboard that drive it.
@@ -21,14 +22,17 @@ class AppWindowSession extends ChangeNotifier {
     DateTime Function()? clock,
     Future<String?> Function()? readClipboard,
     Future<void> Function(String text)? writeClipboard,
+    ScreenshotStore? screenshots,
     this.resizeDelay = const Duration(milliseconds: 150),
+    this.noticeTime = const Duration(seconds: 10),
   }) : _target = target,
        _route = route,
        _createDecoder = createDecoder,
        _codecs = codecs,
        _clock = clock ?? DateTime.now,
        _readClipboard = readClipboard ?? _readSystemClipboard,
-       _writeClipboard = writeClipboard ?? _writeSystemClipboard;
+       _writeClipboard = writeClipboard ?? _writeSystemClipboard,
+       _screenshots = screenshots ?? ScreenshotStore();
 
   /// Text on a big window needs more than a phone's screen.
   static const bitrate = 12000000;
@@ -37,6 +41,9 @@ class AppWindowSession extends ChangeNotifier {
   /// The window's last size is sent this long after it stopped changing,
   /// so a drag to resize doesn't restart the phone's encoder at each step.
   final Duration resizeDelay;
+
+  /// How long a notice such as a saved screenshot stays.
+  final Duration noticeTime;
 
   final PhoneApp app;
 
@@ -50,6 +57,7 @@ class AppWindowSession extends ChangeNotifier {
   final DateTime Function() _clock;
   final Future<String?> Function() _readClipboard;
   final Future<void> Function(String text) _writeClipboard;
+  final ScreenshotStore _screenshots;
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
 
   MirrorFeed? _feed;
@@ -62,6 +70,9 @@ class AppWindowSession extends ChangeNotifier {
   Future<void>? _opening;
   Future<void>? _stopping;
   ({int width, int height})? _waitingSize;
+  StageNotice? _notice;
+  Timer? _noticeTimer;
+  String? _screenshotPath;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
   /// phone: the window shows only the lock screen.
@@ -74,6 +85,13 @@ class AppWindowSession extends ChangeNotifier {
 
   /// The phone the app is on.
   String get deviceName => _target.name;
+
+  /// What the window says over the app for a moment, such as where a
+  /// screenshot went.
+  StageNotice? get notice => _notice;
+
+  /// The folder screenshots go to, as people read it.
+  String get screenshotFolder => _screenshots.folderLabel;
 
   /// Starts the app's display at [width] by [height] pixels, the window's
   /// size, drawn at [dpi].
@@ -186,9 +204,69 @@ class AppWindowSession extends ChangeNotifier {
         unawaited(_paste(control));
       case PressButton(:final button):
         control.press(button);
-      case OpenTextField() || TakeScreenshot() || NoInput():
+      case TakeScreenshot():
+        unawaited(screenshot());
+      case OpenTextField() || NoInput():
         return;
     }
+  }
+
+  /// Saves the app's picture as it is right now to a file named after the
+  /// phone and the app, and says where it went. Nothing is saved while
+  /// Ferret is locked.
+  Future<void> screenshot() async {
+    final player = _player;
+    if (player == null || _picture.value == null || locked || _stopped) {
+      return;
+    }
+
+    final path = _screenshots.pathFor('$deviceName ${app.label}', _clock());
+    final saved = await player.savePicture(path);
+    if (_stopped) {
+      return;
+    }
+
+    if (!saved) {
+      _screenshotPath = null;
+      _showNotice(.screenshotFailed);
+      return;
+    }
+
+    _screenshotPath = path;
+    _showNotice(.screenshotSaved);
+  }
+
+  /// Shows the last screenshot in its folder.
+  Future<void> revealScreenshot() async {
+    final path = _screenshotPath;
+    if (path == null) {
+      return;
+    }
+
+    dismissNotice();
+    try {
+      await _screenshots.reveal(path);
+    } on Object catch (error) {
+      printWarning('Showing the screenshot in its folder failed', error);
+    }
+  }
+
+  void dismissNotice() {
+    _noticeTimer?.cancel();
+    _noticeTimer = null;
+    if (_notice == null || _stopped) {
+      return;
+    }
+
+    _notice = null;
+    notifyListeners();
+  }
+
+  void _showNotice(StageNotice notice) {
+    _noticeTimer?.cancel();
+    _notice = notice;
+    _noticeTimer = Timer(noticeTime, dismissNotice);
+    notifyListeners();
   }
 
   /// Ends the app's display: the app goes back to the phone's screen.
@@ -198,6 +276,7 @@ class AppWindowSession extends ChangeNotifier {
   Future<void> _stopOnce() async {
     _stopped = true;
     _resize?.cancel();
+    _noticeTimer?.cancel();
     await _opening;
     await _events?.cancel();
     _player?.picture.removeListener(_onPicture);

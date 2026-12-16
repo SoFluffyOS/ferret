@@ -786,6 +786,22 @@ final _screens = <_Screen>[
       },
     ),
   _Screen(
+    'desktop_12_app_screenshot',
+    windows: _appWindows,
+    desktop: true,
+    before: (rig) async => rig.gmail = await rig.openGmail(),
+    body: (rig) => _AppWindow(rig),
+    after: (tester, rig) async {
+      await tester.pump();
+      rig.cable.appFeeds.last
+        ..play(width: 2000, height: 1216)
+        ..emit(const FeedAppChanged(.shown));
+      await tester.pump();
+      await tester.runAsync(() async => rig.gmail?.screenshot());
+      await tester.pump();
+    },
+  ),
+  _Screen(
     'mirror_34_nearby_cable',
     before: (rig) async =>
         rig.cable.find([rig.cable.target('2A13', 'Old tablet')]),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
@@ -12,7 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 /// One phone app in a window of its own: a slim bar with its icon, its
-/// name and Back, and the app filling the rest at the window's size. The
+/// name, Screenshot and Back, and the app filling the rest at the window's size. The
 /// app lays itself out again whenever the window is resized. Closing the
 /// window gives the app back to the phone.
 class AppWindowPage extends StatefulWidget {
@@ -73,12 +74,29 @@ class _AppWindowPageState extends State<AppWindowPage> {
                 title: session.app.label,
                 onDragStart: widget.onDragWindow,
                 leading: AppIcon(app: session.app, size: Spacing.d16),
-                trailing: HeaderIconButton(
-                  icon: LucideIcons.arrowLeft,
-                  tooltip: l10n.back,
-                  mirrors: true,
-                  onTap: () =>
-                      session.perform(const PressButton(DeviceButton.back)),
+                trailing: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    HeaderIconButton(
+                      icon: LucideIcons.camera,
+                      tooltip: l10n.tooltipWithKey(
+                        l10n.buttonScreenshot,
+                        switch (defaultTargetPlatform) {
+                          .macOS => '⇧⌘S',
+                          _ => 'Ctrl+Shift+S',
+                        },
+                      ),
+                      onTap: () => unawaited(session.screenshot()),
+                    ),
+                    Spacing.h4,
+                    HeaderIconButton(
+                      icon: LucideIcons.arrowLeft,
+                      tooltip: l10n.back,
+                      mirrors: true,
+                      onTap: () =>
+                          session.perform(const PressButton(DeviceButton.back)),
+                    ),
+                  ],
                 ),
               ),
             Expanded(
@@ -206,7 +224,52 @@ class _AppPicture extends StatelessWidget {
           },
         ),
         ?message,
+        if (message == null) const _Notice(),
       ],
+    );
+  }
+}
+
+/// Where a screenshot went, or that it couldn't be saved, for a moment
+/// over the top of the app.
+class _Notice extends StatelessWidget {
+  const _Notice();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.mirroringL10n;
+    final session = context.read<AppWindowSession>();
+    final notice = context.select<AppWindowSession, StageNotice?>(
+      (session) => session.notice,
+    );
+    final (text, actionLabel, onAction) = switch (notice) {
+      .screenshotSaved => (
+        l10n.screenshotSaved(session.screenshotFolder),
+        switch (defaultTargetPlatform) {
+          .macOS => l10n.showInFinder,
+          _ => l10n.showInFolder,
+        },
+        () => unawaited(session.revealScreenshot()),
+      ),
+      .screenshotFailed => (l10n.screenshotFailed, null, null),
+      _ => (null, null, null),
+    };
+    if (text == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Align(
+      alignment: .topCenter,
+      child: Padding(
+        padding: EdgeInsets.all(Spacing.d8),
+        child: StageNoticeBar(
+          text: text,
+          actionLabel: actionLabel,
+          onAction: onAction,
+          dismissLabel: l10n.dismiss,
+          onDismiss: session.dismissNotice,
+        ),
+      ),
     );
   }
 }

@@ -49,12 +49,15 @@ void main() {
   const chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
   late _OneApp route;
   late List<String> copied;
+  late List<String> revealed;
 
   AppWindowSession sessionOf({
     AppToShow show = const OpenApp('x'),
     MirrorDecoder Function()? decoder,
     Future<String?> Function()? readClipboard,
+    Duration noticeTime = const Duration(seconds: 10),
   }) => AppWindowSession(
+    noticeTime: noticeTime,
     app: chrome,
     show: show,
     target: target,
@@ -63,11 +66,98 @@ void main() {
     codecs: const [.h264, .jpeg],
     writeClipboard: (text) async => copied.add(text),
     readClipboard: readClipboard ?? () async => 'from the Mac',
+    clock: () => DateTime(2026, 12, 16, 9, 5, 7),
+    screenshots: ScreenshotStore(
+      downloads: '/Users/me/Downloads',
+      run: (executable, arguments) async =>
+          revealed.add('$executable ${arguments.join(' ')}'),
+    ),
   );
 
   setUp(() {
     route = _OneApp();
     copied = [];
+    revealed = [];
+  });
+
+  /// A session showing its first picture, with the decoder that drew it.
+  Future<(AppWindowSession, FakeDecoder)> shown({
+    Duration noticeTime = const Duration(seconds: 10),
+  }) async {
+    late FakeDecoder decoder;
+    final session = sessionOf(
+      decoder: () => decoder = FakeDecoder(),
+      noticeTime: noticeTime,
+    );
+    addTearDown(session.stop);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    route.feed.play();
+    await pumpEventQueue();
+    return (session, decoder);
+  }
+
+  test('a screenshot saves the app\'s picture, named after the phone and '
+      'the app, and shows it in its folder', () async {
+    final (session, decoder) = await shown();
+
+    await session.screenshot();
+
+    expect(decoder.saved, [
+      '/Users/me/Downloads/Ferret/Pixel 9 Chrome 2026-12-16 at 09.05.07.png',
+    ]);
+    expect(session.notice, StageNotice.screenshotSaved);
+    expect(session.screenshotFolder, 'Downloads › Ferret');
+
+    await session.revealScreenshot();
+
+    expect(revealed, [
+      'open -R /Users/me/Downloads/Ferret/'
+          'Pixel 9 Chrome 2026-12-16 at 09.05.07.png',
+    ]);
+    expect(session.notice, isNull);
+  }, testOn: 'mac-os');
+
+  test('⇧⌘S takes the screenshot, and one that can\'t be saved says '
+      'so', () async {
+    final (session, decoder) = await shown();
+    decoder.canSave = false;
+
+    session.perform(const TakeScreenshot());
+    await pumpEventQueue();
+
+    expect(session.notice, StageNotice.screenshotFailed);
+    session.dismissNotice();
+    expect(session.notice, isNull);
+  });
+
+  test('nothing is saved while Ferret is locked, or before the first '
+      'picture', () async {
+    final early = sessionOf();
+    addTearDown(early.stop);
+    await early.start(width: 2400, height: 1600, dpi: 320);
+    await early.screenshot();
+    expect(early.notice, isNull);
+
+    final (session, decoder) = await shown();
+    session.locked = true;
+
+    await session.screenshot();
+
+    expect(decoder.saved, isEmpty);
+    expect(session.notice, isNull);
+  });
+
+  test('the notice goes away by itself', () async {
+    final (session, _) = await shown(
+      noticeTime: const Duration(milliseconds: 20),
+    );
+
+    await session.screenshot();
+    expect(session.notice, StageNotice.screenshotSaved);
+
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    expect(session.notice, isNull);
   });
 
   test('starts the app\'s display at the window\'s size, H.264 only', () async {
