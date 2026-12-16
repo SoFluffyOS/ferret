@@ -141,6 +141,26 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         windowController?.open() != nil
     }
 
+    /// The Dock icon was clicked: brings Ferret's open windows to the
+    /// front, such as a phone's screen left open after the main window
+    /// was closed. A minimized one comes back when none is showing, and
+    /// the main window opens only when there is no window at all.
+    public static func reopen() {
+        let windows = NSApp.windows.filter { $0 is AppWindow || $0 is PictureWindow }
+        if windows.contains(where: { $0.isVisible }) {
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        if let minimized = windows.last(where: { $0.isMiniaturized }) {
+            minimized.deminiaturize(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        openWindow()
+    }
+
     private static func dragEntered(
         _ viewId: Int64, _ point: NSPoint, _ count: Int, _ kind: MenubarDragKind, _ fromApp: Bool
     ) {
