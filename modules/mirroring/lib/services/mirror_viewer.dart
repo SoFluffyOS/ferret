@@ -134,6 +134,10 @@ class MirrorViewer {
   /// are asked for JPEG pictures instead, for as long as Ferret runs.
   /// Their cameras, and other devices, still get H.264.
   final Set<String> _h264FailedFor = {};
+
+  /// A lookup of what decodes here that is under way, shared by every
+  /// screen that asks meanwhile.
+  Future<List<MirrorCodec>>? _finding;
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -614,7 +618,14 @@ class MirrorViewer {
       return;
     }
 
-    _codecs = await findCodecs();
+    final finding = _finding ??= findCodecs();
+    try {
+      _codecs = await finding;
+    } finally {
+      if (identical(_finding, finding)) {
+        _finding = null;
+      }
+    }
   }
 
   /// What [target]'s screen is offered: [_codecs], without H.264 once it

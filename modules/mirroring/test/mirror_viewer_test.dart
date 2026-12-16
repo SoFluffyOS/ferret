@@ -531,6 +531,28 @@ void main() {
     ]);
   });
 
+  test(
+    'screens asking at once share one lookup of what decodes here',
+    () async {
+      await viewer.dispose();
+      var asked = 0;
+      final found = Completer<List<MirrorCodec>>();
+      await create(
+        codecs: const [.jpeg],
+        findCodecs: () {
+          asked++;
+          return found.future;
+        },
+      );
+
+      final first = viewer.show('pixel');
+      final second = viewer.show('pixel');
+      found.complete(const [.h264, .jpeg]);
+      await Future.wait([first, second]);
+      expect(asked, 1);
+    },
+  );
+
   test('a rotation reconfigures the decoder', () async {
     await stream();
 
