@@ -274,7 +274,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return '$device을(를) 여기에 표시하려면 Windows에 Media Feature Pack이 필요해요: 설정 → 시스템 → 선택적 기능 → 기능 보기. 설치하고 PC를 다시 시작한 다음 다시 시도하세요.';
+    return '$device을(를) 여기에 표시하려면 Windows에 Media Feature Pack이 필요해요. Windows 11: 설정 → 시스템 → 선택적 기능 → 기능 보기. Windows 10: 설정 → 앱 → 앱 및 기능 → 선택적 기능 → 기능 추가. 설치하고 PC를 다시 시작한 다음 다시 시도하세요.';
   }
 
   @override

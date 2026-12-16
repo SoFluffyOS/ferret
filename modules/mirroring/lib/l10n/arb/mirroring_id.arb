@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "Video dari {device} tidak dapat diputar di sini.",
   "endDecoderMissingTitle": "Komputer ini belum bisa memutar video",
   "endDecoderMissingBody": "Untuk menampilkan {device} di sini, instal {package}, lalu coba lagi.",
-  "endDecoderMissingWindowsBody": "Untuk menampilkan {device} di sini, Windows memerlukan Media Feature Pack: Pengaturan → Sistem → Fitur opsional → Lihat fitur. Instal, mulai ulang PC, lalu coba lagi.",
+  "endDecoderMissingWindowsBody": "Untuk menampilkan {device} di sini, Windows memerlukan Media Feature Pack. Windows 11: Pengaturan → Sistem → Fitur opsional → Lihat fitur. Windows 10: Pengaturan → Aplikasi → Aplikasi & fitur → Fitur opsional → Tambahkan fitur. Instal, mulai ulang PC, lalu coba lagi.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} md",
   "statusBitrate": "{megabits} Mbps",

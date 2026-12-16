@@ -277,7 +277,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return 'Để hiển thị $device ở đây, Windows cần Media Feature Pack: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.';
+    return 'Để hiển thị $device ở đây, Windows cần Media Feature Pack. Windows 11: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Windows 10: Cài đặt → Ứng dụng → Ứng dụng & tính năng → Tính năng tùy chọn → Thêm tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.';
   }
 
   @override

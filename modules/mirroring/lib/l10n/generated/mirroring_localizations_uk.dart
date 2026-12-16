@@ -278,7 +278,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return 'Щоб показати тут $device, Windows потрібен Media Feature Pack: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.';
+    return 'Щоб показати тут $device, Windows потрібен Media Feature Pack. Windows 11: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Windows 10: Параметри → Програми → Програми та компоненти → Додаткові компоненти → Додати компонент. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.';
   }
 
   @override

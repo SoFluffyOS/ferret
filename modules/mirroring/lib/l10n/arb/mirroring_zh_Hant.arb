@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "來自 {device} 的影片無法在這裡播放。",
   "endDecoderMissingTitle": "這台電腦暫時無法播放影片",
   "endDecoderMissingBody": "要在這裡顯示 {device}，請安裝 {package}，然後再試一次。",
-  "endDecoderMissingWindowsBody": "要在這裡顯示 {device}，Windows 需要 Media Feature Pack：設定 → 系統 → 選用功能 → 檢視功能。安裝後重新啟動電腦，然後再試一次。",
+  "endDecoderMissingWindowsBody": "要在這裡顯示 {device}，Windows 需要 Media Feature Pack。Windows 11：設定 → 系統 → 選用功能 → 檢視功能。Windows 10：設定 → 應用程式 → 應用程式與功能 → 選用功能 → 新增功能。安裝後重新啟動電腦，然後再試一次。",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

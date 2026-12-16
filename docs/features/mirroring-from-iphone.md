@@ -72,7 +72,7 @@ An iOS update can change that handshake. If it does, iPhones will stop connectin
 
 An iPhone sends its screen as H.264 video. Ferret doesn't bring its own decoder: it uses the one your computer already has.
 
-- **Windows** has one built in. Windows N and KN editions get it with the **Media Feature Pack**: **Settings → System → Optional features → View features**, search for Media Feature Pack and install it. Restart the PC, then click **Try again**.
+- **Windows** has one built in. Windows N and KN editions get it with the **Media Feature Pack**. On Windows 11: **Settings → System → Optional features → View features**. On Windows 10: **Settings → Apps → Apps & features → Optional features → Add a feature**. Search for Media Feature Pack and install it, restart the PC, then click **Try again**.
 - **Linux**: Ferret uses GStreamer, the media framework most desktops come with, and picks the hardware decoder when there is one. If GStreamer can't play H.264, it uses FFmpeg's. Missing both? Install the package for your system, then click **Try again**:
 
 | System | Install |

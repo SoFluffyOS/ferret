@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "{device}からのビデオを、ここで再生できませんでした。",
   "endDecoderMissingTitle": "このパソコンではまだビデオを再生できません",
   "endDecoderMissingBody": "{device}をここに表示するには、{package}をインストールしてから、もう一度お試しください。",
-  "endDecoderMissingWindowsBody": "{device}をここに表示するには、WindowsにMedia Feature Packが必要です：設定 → システム → オプション機能 → 機能を表示。インストールしてPCを再起動し、もう一度お試しください。",
+  "endDecoderMissingWindowsBody": "{device}をここに表示するには、WindowsにMedia Feature Packが必要です。Windows 11：設定 → システム → オプション機能 → 機能を表示。Windows 10：設定 → アプリ → アプリと機能 → オプション機能 → 機能の追加。インストールしてPCを再起動し、もう一度お試しください。",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

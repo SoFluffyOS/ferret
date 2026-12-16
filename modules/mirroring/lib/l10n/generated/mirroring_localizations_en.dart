@@ -278,7 +278,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return 'To show $device here, Windows needs its Media Feature Pack: Settings → System → Optional features → View features. Install it, restart the PC, then try again.';
+    return 'To show $device here, Windows needs its Media Feature Pack. Windows 11: Settings → System → Optional features → View features. Windows 10: Settings → Apps → Apps & features → Optional features → Add a feature. Install it, restart the PC, then try again.';
   }
 
   @override

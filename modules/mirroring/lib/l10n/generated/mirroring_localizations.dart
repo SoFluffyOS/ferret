@@ -453,7 +453,7 @@ abstract class MirroringLocalizations {
   /// A Windows N edition without the Media Feature Pack, which brings Windows' own H.264 decoder. Use the names Windows shows in your language.
   ///
   /// In en, this message translates to:
-  /// **'To show {device} here, Windows needs its Media Feature Pack: Settings → System → Optional features → View features. Install it, restart the PC, then try again.'**
+  /// **'To show {device} here, Windows needs its Media Feature Pack. Windows 11: Settings → System → Optional features → View features. Windows 10: Settings → Apps → Apps & features → Optional features → Add a feature. Install it, restart the PC, then try again.'**
   String endDecoderMissingWindowsBody(String device);
 
   /// No description provided for @statusPicture.

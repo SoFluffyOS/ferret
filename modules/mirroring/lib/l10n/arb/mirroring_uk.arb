@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "Відео з {device} тут не відтворилося.",
   "endDecoderMissingTitle": "Цей компʼютер поки не може відтворити відео",
   "endDecoderMissingBody": "Щоб показати тут {device}, встановіть {package} і спробуйте ще раз.",
-  "endDecoderMissingWindowsBody": "Щоб показати тут {device}, Windows потрібен Media Feature Pack: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.",
+  "endDecoderMissingWindowsBody": "Щоб показати тут {device}, Windows потрібен Media Feature Pack. Windows 11: Параметри → Система → Додаткові компоненти → Переглянути компоненти. Windows 10: Параметри → Програми → Програми та компоненти → Додаткові компоненти → Додати компонент. Встановіть його, перезапустіть компʼютер і спробуйте ще раз.",
   "statusPicture": "{codec} · {width}×{height} · {fps} к/с",
   "statusLatency": "{milliseconds} мс",
   "statusBitrate": "{megabits} Мбіт/с",

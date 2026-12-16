@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "วิดีโอจาก {device} เล่นที่นี่ไม่ได้",
   "endDecoderMissingTitle": "คอมพิวเตอร์เครื่องนี้ยังเล่นวิดีโอไม่ได้",
   "endDecoderMissingBody": "หากต้องการแสดง {device} ที่นี่ ให้ติดตั้ง {package} แล้วลองอีกครั้ง",
-  "endDecoderMissingWindowsBody": "หากต้องการแสดง {device} ที่นี่ Windows ต้องมี Media Feature Pack: การตั้งค่า → ระบบ → คุณลักษณะเสริม → ดูคุณลักษณะ ติดตั้ง รีสตาร์ท PC แล้วลองอีกครั้ง",
+  "endDecoderMissingWindowsBody": "หากต้องการแสดง {device} ที่นี่ Windows ต้องมี Media Feature Pack Windows 11: การตั้งค่า → ระบบ → คุณลักษณะเสริม → ดูคุณลักษณะ Windows 10: การตั้งค่า → แอป → แอปและฟีเจอร์ → ฟีเจอร์เสริม → เพิ่มฟีเจอร์ ติดตั้ง รีสตาร์ท PC แล้วลองอีกครั้ง",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} มิลลิวินาที",
   "statusBitrate": "{megabits} Mbps",

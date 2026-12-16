@@ -274,7 +274,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return '要在这里显示 $device，Windows 需要 Media Feature Pack：设置 → 系统 → 可选功能 → 查看功能。安装后重启电脑，然后重试。';
+    return '要在这里显示 $device，Windows 需要 Media Feature Pack。Windows 11：设置 → 系统 → 可选功能 → 查看功能。Windows 10：设置 → 应用 → 应用和功能 → 可选功能 → 添加功能。安装后重启电脑，然后重试。';
   }
 
   @override
@@ -2011,7 +2011,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String endDecoderMissingWindowsBody(String device) {
-    return '要在這裡顯示 $device，Windows 需要 Media Feature Pack：設定 → 系統 → 選用功能 → 檢視功能。安裝後重新啟動電腦，然後再試一次。';
+    return '要在這裡顯示 $device，Windows 需要 Media Feature Pack。Windows 11：設定 → 系統 → 選用功能 → 檢視功能。Windows 10：設定 → 應用程式 → 應用程式與功能 → 選用功能 → 新增功能。安裝後重新啟動電腦，然後再試一次。';
   }
 
   @override

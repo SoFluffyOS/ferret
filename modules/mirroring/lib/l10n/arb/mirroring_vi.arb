@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "Video từ {device} không phát được ở đây.",
   "endDecoderMissingTitle": "Máy tính này chưa phát được video",
   "endDecoderMissingBody": "Để hiển thị {device} ở đây, hãy cài {package} rồi thử lại.",
-  "endDecoderMissingWindowsBody": "Để hiển thị {device} ở đây, Windows cần Media Feature Pack: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.",
+  "endDecoderMissingWindowsBody": "Để hiển thị {device} ở đây, Windows cần Media Feature Pack. Windows 11: Cài đặt → Hệ thống → Tính năng tùy chọn → Xem tính năng. Windows 10: Cài đặt → Ứng dụng → Ứng dụng & tính năng → Tính năng tùy chọn → Thêm tính năng. Cài đặt, khởi động lại máy tính rồi thử lại.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "Видео с {device} не воспроизвелось здесь.",
   "endDecoderMissingTitle": "Этот компьютер пока не может воспроизвести видео",
   "endDecoderMissingBody": "Чтобы показать здесь {device}, установите {package} и повторите попытку.",
-  "endDecoderMissingWindowsBody": "Чтобы показать здесь {device}, Windows нужен Media Feature Pack: Параметры → Система → Дополнительные компоненты → Просмотреть компоненты. Установите его, перезагрузите компьютер и повторите попытку.",
+  "endDecoderMissingWindowsBody": "Чтобы показать здесь {device}, Windows нужен Media Feature Pack. Windows 11: Параметры → Система → Дополнительные компоненты → Просмотреть компоненты. Windows 10: Параметры → Приложения → Приложения и возможности → Дополнительные компоненты → Добавить компонент. Установите его, перезагрузите компьютер и повторите попытку.",
   "statusPicture": "{codec} · {width}×{height} · {fps} кадр/с",
   "statusLatency": "{milliseconds} мс",
   "statusBitrate": "{megabits} Мбит/с",

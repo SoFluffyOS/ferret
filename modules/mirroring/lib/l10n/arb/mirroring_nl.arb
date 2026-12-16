@@ -54,7 +54,7 @@
 "endDecoderFailedBody": "De video van {device} is hier niet afgespeeld.",
 "endDecoderMissingTitle": "Deze computer kan de video nog niet afspelen",
 "endDecoderMissingBody": "Installeer {package} om {device} hier te tonen en probeer het dan opnieuw.",
-"endDecoderMissingWindowsBody": "Om {device} hier te tonen, heeft Windows het Media Feature Pack nodig: Instellingen → Systeem → Optionele onderdelen → Onderdelen weergeven. Installeer het, start de pc opnieuw op en probeer het dan opnieuw.",
+"endDecoderMissingWindowsBody": "Om {device} hier te tonen, heeft Windows het Media Feature Pack nodig. Windows 11: Instellingen → Systeem → Optionele onderdelen → Onderdelen weergeven. Windows 10: Instellingen → Apps → Apps en onderdelen → Optionele onderdelen → Een onderdeel toevoegen. Installeer het, start de pc opnieuw op en probeer het dan opnieuw.",
 "statusPicture": "{codec} · {width}×{height} · {fps} fps",
 "statusLatency": "{milliseconds} ms",
 "statusBitrate": "{megabits} Mbps",

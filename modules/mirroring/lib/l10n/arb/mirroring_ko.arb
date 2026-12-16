@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "{device}에서 온 영상을 여기서 재생하지 못했어요.",
   "endDecoderMissingTitle": "이 컴퓨터는 아직 영상을 재생할 수 없어요",
   "endDecoderMissingBody": "{device}을(를) 여기에 표시하려면 {package}을(를) 설치한 다음 다시 시도하세요.",
-  "endDecoderMissingWindowsBody": "{device}을(를) 여기에 표시하려면 Windows에 Media Feature Pack이 필요해요: 설정 → 시스템 → 선택적 기능 → 기능 보기. 설치하고 PC를 다시 시작한 다음 다시 시도하세요.",
+  "endDecoderMissingWindowsBody": "{device}을(를) 여기에 표시하려면 Windows에 Media Feature Pack이 필요해요. Windows 11: 설정 → 시스템 → 선택적 기능 → 기능 보기. Windows 10: 설정 → 앱 → 앱 및 기능 → 선택적 기능 → 기능 추가. 설치하고 PC를 다시 시작한 다음 다시 시도하세요.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

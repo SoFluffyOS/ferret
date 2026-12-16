@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "El vídeo de {device} no se reprodujo aquí.",
   "endDecoderMissingTitle": "Este equipo aún no puede reproducir el vídeo",
   "endDecoderMissingBody": "Para ver {device} aquí, instala {package} y vuelve a intentarlo.",
-  "endDecoderMissingWindowsBody": "Para ver {device} aquí, Windows necesita el Media Feature Pack: Configuración → Sistema → Características opcionales → Ver características. Instálalo, reinicia el PC y vuelve a intentarlo.",
+  "endDecoderMissingWindowsBody": "Para ver {device} aquí, Windows necesita el Media Feature Pack. Windows 11: Configuración → Sistema → Características opcionales → Ver características. Windows 10: Configuración → Aplicaciones → Aplicaciones y características → Características opcionales → Agregar una característica. Instálalo, reinicia el PC y vuelve a intentarlo.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

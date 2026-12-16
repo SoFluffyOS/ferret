@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "{device} cihazından gelen video burada oynatılamadı.",
   "endDecoderMissingTitle": "Bu bilgisayar videoyu henüz oynatamıyor",
   "endDecoderMissingBody": "{device} cihazını burada göstermek için {package} paketini kur, sonra tekrar dene.",
-  "endDecoderMissingWindowsBody": "{device} cihazını burada göstermek için Windows’un Media Feature Pack’e ihtiyacı var: Ayarlar → Sistem → İsteğe bağlı özellikler → Özellikleri görüntüle. Kur, bilgisayarı yeniden başlat, sonra tekrar dene.",
+  "endDecoderMissingWindowsBody": "{device} cihazını burada göstermek için Windows’un Media Feature Pack’e ihtiyacı var. Windows 11: Ayarlar → Sistem → İsteğe bağlı özellikler → Özellikleri görüntüle. Windows 10: Ayarlar → Uygulamalar → Uygulamalar ve özellikler → İsteğe bağlı özellikler → Özellik ekle. Kur, bilgisayarı yeniden başlat, sonra tekrar dene.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbps",

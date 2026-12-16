@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "La vidéo de {device} ne s’est pas lue ici.",
   "endDecoderMissingTitle": "Cet ordinateur ne peut pas encore lire la vidéo",
   "endDecoderMissingBody": "Pour afficher {device} ici, installez {package}, puis réessayez.",
-  "endDecoderMissingWindowsBody": "Pour afficher {device} ici, Windows a besoin du Media Feature Pack : Paramètres → Système → Fonctionnalités facultatives → Afficher les fonctionnalités. Installez-le, redémarrez le PC, puis réessayez.",
+  "endDecoderMissingWindowsBody": "Pour afficher {device} ici, Windows a besoin du Media Feature Pack. Windows 11 : Paramètres → Système → Fonctionnalités facultatives → Afficher les fonctionnalités. Windows 10 : Paramètres → Applications → Applications et fonctionnalités → Fonctionnalités facultatives → Ajouter une fonctionnalité. Installez-le, redémarrez le PC, puis réessayez.",
   "statusPicture": "{codec} · {width}×{height} · {fps} i/s",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbit/s",

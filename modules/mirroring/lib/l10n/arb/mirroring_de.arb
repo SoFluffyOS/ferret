@@ -54,7 +54,7 @@
   "endDecoderFailedBody": "Das Video von {device} wurde hier nicht abgespielt.",
   "endDecoderMissingTitle": "Dieser Computer kann das Video noch nicht abspielen",
   "endDecoderMissingBody": "Um {device} hier zu zeigen, installiere {package} und versuche es dann erneut.",
-  "endDecoderMissingWindowsBody": "Um {device} hier zu zeigen, braucht Windows das Media Feature Pack: Einstellungen → System → Optionale Features → Features anzeigen. Installiere es, starte den PC neu und versuche es dann erneut.",
+  "endDecoderMissingWindowsBody": "Um {device} hier zu zeigen, braucht Windows das Media Feature Pack. Windows 11: Einstellungen → System → Optionale Features → Features anzeigen. Windows 10: Einstellungen → Apps → Apps & Features → Optionale Features → Feature hinzufügen. Installiere es, starte den PC neu und versuche es dann erneut.",
   "statusPicture": "{codec} · {width}×{height} · {fps} fps",
   "statusLatency": "{milliseconds} ms",
   "statusBitrate": "{megabits} Mbit/s",
