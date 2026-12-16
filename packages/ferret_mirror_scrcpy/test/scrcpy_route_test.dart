@@ -331,7 +331,9 @@ void main() {
       expect(
         adb.commands.last,
         [
-          'am start -n com.android.chrome/com.google.android.apps.chrome.Main',
+          'am start -a android.intent.action.MAIN',
+          '-c android.intent.category.LAUNCHER',
+          '-n com.android.chrome/com.google.android.apps.chrome.Main',
           '--display 0 -f 0x10200000',
         ].join(' '),
       );
@@ -559,7 +561,7 @@ class _FakeAdb extends AdbClient {
 
     if (command.take(2).join(' ') == 'am start') {
       commands.add(command.join(' '));
-      return 'Starting: Intent { flg=0x10200000 cmp=${command[3]} }';
+      return 'Starting: Intent { flg=0x10200000 }';
     }
 
     if (command.join(' ') == 'am stack list') {

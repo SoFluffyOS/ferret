@@ -301,9 +301,8 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     return feed;
   }
 
-  /// Starts the app's launcher activity on the phone's own screen, with
-  /// the flags a launcher uses, so its task comes forward rather than a
-  /// new one.
+  /// Sends the phone's own screen the intent its launcher sends for the
+  /// app, flags and all, so its task comes forward as it was.
   @override
   Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
     if (target.routeId != routeId || !PhoneApp.isPackageName(packageName)) {
@@ -332,9 +331,17 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
         return false;
       }
 
+      // The very intent its task started with, so Android brings that
+      // task forward untouched ("Activity not started, its current task
+      // has been brought to the front"). The component alone would start
+      // the app's first screen again on top of it.
       final started = await adb.shell(target.id, [
         'am',
         'start',
+        '-a',
+        'android.intent.action.MAIN',
+        '-c',
+        'android.intent.category.LAUNCHER',
         '-n',
         component,
         '--display',
