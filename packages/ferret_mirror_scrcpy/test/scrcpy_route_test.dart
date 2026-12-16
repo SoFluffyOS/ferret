@@ -22,9 +22,11 @@ void main() {
     String system = 'macos',
     bool hasAdb = true,
     ScrcpyServerBundle? serverBundle,
+    bool Function(String deviceId)? isPairedHere,
   }) {
     return ScrcpyRoute(
       operatingSystem: system,
+      isPairedHere: isPairedHere,
       serverBundle: serverBundle,
       pollInterval: const Duration(milliseconds: 10),
       findAdb: () async => switch (hasAdb) {
@@ -121,6 +123,33 @@ void main() {
         hasLength(2),
         reason: 'one without Ferret is not asked every poll',
       );
+      await scrcpy.dispose();
+    });
+
+    test('a phone with two Ferrets is the one paired here, even when it '
+        'pairs later', () async {
+      adb
+        ..found = [pixel]
+        ..ferretIds = {'ABC123': ('io.sofluffy.ferret', 'installedapp')}
+        ..moreFerretIds = {
+          'ABC123': [('io.sofluffy.ferret.qa', 'testbuild')],
+        };
+      final paired = <String>{};
+      final scrcpy = route(isPairedHere: paired.contains);
+
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      await _until(() => seen.isNotEmpty);
+      expect(seen.last.single.ferretDeviceId, 'installedapp');
+
+      paired.add('testbuild');
+      await _until(() => seen.last.single.ferretDeviceId == 'testbuild');
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(2),
+        reason: 'both answers are kept, not asked again',
+      );
+      await subscription.cancel();
       await scrcpy.dispose();
     });
 
@@ -438,6 +467,9 @@ class _FakeAdb extends AdbClient {
 
   /// The Ferret device id each serial's app says, and which app says it.
   Map<String, (String package, String deviceId)> ferretIds = {};
+
+  /// Other Ferrets on the same phone, such as a test build.
+  Map<String, List<(String package, String deviceId)>> moreFerretIds = {};
   final List<String> asked = [];
 
   String sdk = '34';
@@ -475,12 +507,16 @@ class _FakeAdb extends AdbClient {
 
     final uri = command.last;
     asked.add('$serial $uri');
-    return switch (ferretIds[serial]) {
-      (final package, final deviceId)
-          when uri == 'content://$package.identity' =>
-        'Row: 0 device_id=$deviceId',
-      _ => 'No result found.',
-    };
+    for (final (package, deviceId) in [
+      ?ferretIds[serial],
+      ...?moreFerretIds[serial],
+    ]) {
+      if (uri == 'content://$package.identity') {
+        return 'Row: 0 device_id=$deviceId';
+      }
+    }
+
+    return 'No result found.';
   }
 
   @override

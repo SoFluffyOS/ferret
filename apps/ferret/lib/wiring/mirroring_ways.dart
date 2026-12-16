@@ -28,6 +28,8 @@ abstract final class MirroringWays {
             final paths = await AppPaths.get();
             return paths.create(paths.tools);
           },
+          isPairedHere: (deviceId) =>
+              mirroring.feature.host.trustStore.isTrusted(deviceId),
         ),
       ],
       receivers: [

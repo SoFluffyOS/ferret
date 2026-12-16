@@ -31,8 +31,10 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     AdbHostClient? hostAdb,
     ScrcpyServerBundle? serverBundle,
     String? operatingSystem,
+    bool Function(String deviceId)? isPairedHere,
     this.pollInterval = const Duration(seconds: 2),
-  }) : _toolsDirectory = toolsDirectory ?? _defaultToolsDirectory,
+  }) : _isPairedHere = isPairedHere ?? _nonePaired,
+       _toolsDirectory = toolsDirectory ?? _defaultToolsDirectory,
        _findAdbOverride = findAdb,
        _hostAdb = hostAdb ?? AdbHostClient(),
        _environment = environment ?? Platform.environment,
@@ -85,6 +87,11 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   /// How often `adb devices` is asked while someone listens to [targets].
   final Duration pollInterval;
 
+  /// Whether this computer is paired with the Ferret device [deviceId]: of
+  /// a phone with several Ferrets (the one people install and a test
+  /// build), the one paired here is the one it is.
+  final bool Function(String deviceId) _isPairedHere;
+
   final Future<Directory> Function() _toolsDirectory;
   final Future<AdbBridge?> Function()? _findAdbOverride;
   final AdbHostClient _hostAdb;
@@ -105,10 +112,11 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   bool _isPolling = false;
   int _polls = 0;
 
-  /// The Ferret device each phone adb sees said it is, by serial, and the
-  /// poll it was asked on. A phone without a recent Ferret says nothing,
-  /// and is asked again now and then: Ferret may be installed meanwhile.
-  final Map<String, ({String? deviceId, int poll})> _ferretIds = {};
+  /// The Ferret devices each phone adb sees said it is, one per Ferret on
+  /// it, by serial, and the poll they were asked on. A phone without a
+  /// recent Ferret says nothing, and is asked again now and then: Ferret
+  /// may be installed meanwhile.
+  final Map<String, ({List<String> deviceIds, int poll})> _ferretIds = {};
 
   @override
   String get id => routeId;
@@ -517,21 +525,25 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
 
   /// Which Ferret device the phone [serial] is, as Ferret on it says over
   /// adb, or null for a phone without a recent Ferret.
+  /// Of several, the one paired here, so pairing later counts at once.
   Future<String?> _ferretIdOf(AdbBridge adb, String serial) async {
     final known = _ferretIds[serial];
     final isFresh =
         known != null &&
-        (known.deviceId != null || _polls - known.poll < askIdAgainAfter);
-    if (isFresh) {
-      return known.deviceId;
+        (known.deviceIds.isNotEmpty || _polls - known.poll < askIdAgainAfter);
+    final deviceIds = switch (known) {
+      final known? when isFresh => known.deviceIds,
+      _ => await _askFerretIds(adb, serial),
+    };
+    if (!isFresh) {
+      _ferretIds[serial] = (deviceIds: deviceIds, poll: _polls);
     }
 
-    final deviceId = await _askFerretId(adb, serial);
-    _ferretIds[serial] = (deviceId: deviceId, poll: _polls);
-    return deviceId;
+    return deviceIds.where(_isPairedHere).firstOrNull ?? deviceIds.firstOrNull;
   }
 
-  Future<String?> _askFerretId(AdbBridge adb, String serial) async {
+  Future<List<String>> _askFerretIds(AdbBridge adb, String serial) async {
+    final deviceIds = <String>[];
     for (final package in ferretPackages) {
       try {
         final answer = await adb.shell(serial, [
@@ -540,8 +552,8 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
           '--uri',
           'content://$package.identity',
         ]);
-        if (_deviceIdPattern.firstMatch(answer) case final match?) {
-          return match.group(1);
+        if (_deviceIdPattern.firstMatch(answer)?.group(1) case final id?) {
+          deviceIds.add(id);
         }
       } on AdbException catch (error) {
         printWarning(
@@ -550,8 +562,10 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
       }
     }
 
-    return null;
+    return deviceIds;
   }
+
+  static bool _nonePaired(String deviceId) => false;
 
   static bool _sameTargets(
     List<MirrorTarget> found,
