@@ -19,5 +19,6 @@ export 'package:mirroring/ui/widgets/popup_row.dart';
 export 'package:mirroring/ui/widgets/quality_mark.dart';
 export 'package:mirroring/ui/widgets/setup_step_row.dart';
 export 'package:mirroring/ui/widgets/stage_notice_bar.dart';
+export 'package:mirroring/ui/widgets/text_composer.dart';
 export 'package:mirroring/ui/widgets/toolbar_button.dart';
 export 'package:mirroring/ui/widgets/toolbar_popup.dart';

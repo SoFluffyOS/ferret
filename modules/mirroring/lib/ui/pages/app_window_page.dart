@@ -199,6 +199,7 @@ class _AppPicture extends StatelessWidget {
                 .rawKeys,
               },
               desktopMouse: true,
+              composesText: true,
               onAction: session.perform,
               child: MirrorSurface(picture: picture),
             );

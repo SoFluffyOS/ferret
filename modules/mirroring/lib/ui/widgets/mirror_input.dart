@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/ui/widgets/text_composer.dart';
 
 /// Turns the mouse, the trackpad and the keyboard on a mirrored picture
 /// into what its device understands: a click is a touch, a right-click is
@@ -28,6 +29,7 @@ class MirrorInput extends StatefulWidget {
     this.focusNode,
     this.touchPointsPerPixel = 1,
     this.desktopMouse = false,
+    this.composesText = false,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -58,6 +60,12 @@ class MirrorInput extends StatefulWidget {
   /// mouse's back button is Back. This computer's own pointer stays.
   final bool desktopMouse;
 
+  /// Text goes through this computer's input method before the device
+  /// gets it, so Vietnamese Telex, Pinyin or accents compose as they do in
+  /// any app here. Letters then go as text, not as held keys; Enter,
+  /// Backspace, the arrows and shortcuts still go as keys.
+  final bool composesText;
+
   @override
   State<MirrorInput> createState() => _MirrorInputState();
 }
@@ -77,6 +85,12 @@ class _MirrorInputState extends State<MirrorInput> {
 
   /// The mouse buttons each pointer pressed, for its moves and release.
   final Map<int, int> _pressed = {};
+
+  /// With [MirrorInput.composesText]: the field the input method works
+  /// in, and the keys whose press went to it.
+  final TextEditingController _composer = TextEditingController();
+  final FocusNode _composerFocus = FocusNode(debugLabel: 'mirror composer');
+  final Set<PhysicalKeyboardKey> _composedKeys = {};
 
   late final TouchMouse _touch = TouchMouse(
     send: (pointer) => _send(SendPointer(pointer)),
@@ -107,6 +121,8 @@ class _MirrorInputState extends State<MirrorInput> {
   @override
   void dispose() {
     _touch.dispose();
+    _composer.dispose();
+    _composerFocus.dispose();
     super.dispose();
   }
 
@@ -159,13 +175,64 @@ class _MirrorInputState extends State<MirrorInput> {
       ),
     };
 
+    if (!widget.composesText) {
+      return Focus(
+        focusNode: widget.focusNode,
+        autofocus: true,
+        onFocusChange: _onFocusChange,
+        onKeyEvent: _onKey,
+        child: pointing,
+      );
+    }
+
     return Focus(
       focusNode: widget.focusNode,
-      autofocus: true,
       onFocusChange: _onFocusChange,
       onKeyEvent: _onKey,
-      child: pointing,
+      child: Stack(
+        fit: .expand,
+        children: [
+          pointing,
+          PositionedDirectional(
+            start: 0,
+            bottom: 0,
+            child: TextComposer(
+              controller: _composer,
+              focusNode: _composerFocus,
+              onCommitted: (text) =>
+                  _send(MirrorKeys.textAction(text, widget.abilities)),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  /// With [MirrorInput.composesText], what the input method takes: every
+  /// key while it composes, and keys that type a character without a
+  /// shortcut modifier. Their release is its own too.
+  bool _goesToComposer(KeyEvent event) {
+    if (!widget.composesText) {
+      return false;
+    }
+
+    if (event is KeyUpEvent) {
+      return _composedKeys.remove(event.physicalKey);
+    }
+
+    final keyboard = HardwareKeyboard.instance;
+    final character = event.character ?? '';
+    final typesCharacter =
+        character.isNotEmpty &&
+        character.runes.every((rune) => rune >= 0x20 && rune != 0x7F) &&
+        !keyboard.isControlPressed &&
+        !keyboard.isMetaPressed;
+    final types = TextComposer.isComposing(_composer.value) || typesCharacter;
+    if (types) {
+      _composedKeys.add(event.physicalKey);
+    }
+
+    return types;
   }
 
   void _send(InputAction action) => widget.onAction?.call(action);
@@ -303,6 +370,10 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (_goesToComposer(event)) {
+      return .ignored;
+    }
+
     if (event is KeyUpEvent) {
       final held = _heldKeys.remove(event.physicalKey);
       final typed = _typedKeys.remove(event.physicalKey);
