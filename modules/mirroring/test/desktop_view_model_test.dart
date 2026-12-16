@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
 
@@ -84,6 +85,8 @@ const _calendar = PhoneApp(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late _AppRoute cable;
   late MirroringFeature feature;
   late DesktopViewModel viewModel;
@@ -371,6 +374,41 @@ void main() {
     expect(launcher.limitReachedFor, isNull);
     expect(closed, isNot(contains(chromeId)));
     expect(viewModel.sessionFor(chromeId)?.phase, AppWindowPhase.failed);
+  });
+
+  test('what an app window copies waits while Ferret is locked, then goes '
+      'once', () async {
+    // This computer's clipboard, fixed: nothing copied here meanwhile.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.getData') {
+            return {'text': 'already here'};
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final written = <String>[];
+    feature.putCopiedText = (text) async => written.add(text);
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+
+    feature.viewer?.setLocked(true);
+    cable.appFeeds.single.emit(const FeedCopied('a secret'));
+    await pumpEventQueue();
+    expect(written, isEmpty);
+
+    feature.viewer?.setLocked(false);
+    await pumpEventQueue();
+    expect(written, ['a secret']);
   });
 
   test('a window kept on top stays so until it closes', () async {
