@@ -200,6 +200,57 @@ void main() {
     onReveal: onReveal,
   );
 
+  testWidgets('where no window can open, an app picked before the one '
+      'before it showed sends that one back to its phone', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = FakeWindows(canOpen: false);
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    final cable = _AppsRoute();
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9');
+    const chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
+    const maps = PhoneApp(packageName: 'com.google.maps', label: 'Maps');
+    final desktop = ui.desktopViewModel;
+
+    // Two picks in a row, with no frame between them.
+    final first = desktop.open(
+      deviceId: 'ABC123',
+      app: chrome,
+      show: const OpenApp('com.android.chrome'),
+      route: cable,
+      target: target,
+    );
+    final second = desktop.open(
+      deviceId: 'ABC123',
+      app: maps,
+      show: const OpenApp('com.google.maps'),
+      route: cable,
+      target: target,
+    );
+    await first;
+    await second;
+    await tester.pump();
+    await tester.pump();
+
+    expect(desktop.isOpen('ABC123', chrome), isFalse);
+    expect(desktop.isOpen('ABC123', maps), isTrue);
+
+    unawaited(
+      desktop.closeWindow?.call(
+        DesktopViewModel.windowId('ABC123', 'com.google.maps'),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(desktop.openWindows, 0);
+  });
+
   group('JPEG fallback picture', () {
     testWidgets('an image picture is drawn with RawImage', (tester) async {
       final image = await tester.runAsync(
@@ -1415,4 +1466,23 @@ void main() {
     expect(pointers[1].x, closeTo(0.25, 0.0001));
     expect(pointers[1].y, closeTo(0.25, 0.0001));
   });
+}
+
+/// A cable that opens a phone's apps on displays of their own.
+class _AppsRoute implements AppDisplayRoute {
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
+      const AppDisplaySupported();
+
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async => const [];
+
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async => FakeFeed(target, control: FakeControl());
 }

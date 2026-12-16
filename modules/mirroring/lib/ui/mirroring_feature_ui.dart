@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
@@ -960,8 +961,9 @@ class MirroringFeatureUi extends FeatureUi {
       return false;
     }
 
-    final open = _appPages.values.firstOrNull;
-    final route = ferretRoute<void>(
+    final open = _appPages.entries.firstOrNull;
+    late final Route<void> route;
+    route = ferretRoute<void>(
       Builder(
         builder: (pageContext) => FerretPage(
           title: session.app.label,
@@ -978,6 +980,11 @@ class MirroringFeatureUi extends FeatureUi {
                 windowId: id,
                 onClose: () => Navigator.of(pageContext).pop(),
                 onGone: () {
+                  // A page replaced or closed from here was let go then.
+                  if (!identical(_appPages[id], route)) {
+                    return;
+                  }
+
                   _appPages.remove(id);
                   unawaited(desktopViewModel.windowClosed(id));
                 },
@@ -989,11 +996,29 @@ class MirroringFeatureUi extends FeatureUi {
     );
     _appPages[id] = route;
     unawaited(navigator.push(route));
-    if (open != null && open.isActive) {
-      navigator.removeRoute(open);
+    // One app at a time. The one before may not have been built yet, so
+    // its page's own going can't be counted on to give its app back.
+    if (open != null) {
+      unawaited(_letGoOfAppPage(navigator, open.key, open.value));
     }
 
     return true;
+  }
+
+  Future<void> _letGoOfAppPage(
+    NavigatorState? navigator,
+    String id,
+    Route<void> route,
+  ) async {
+    _appPages.remove(id);
+    if (route.isActive) {
+      navigator?.removeRoute(route);
+      // Its page draws once more as it goes: the session it shows is let
+      // go after that.
+      await SchedulerBinding.instance.endOfFrame;
+    }
+
+    await desktopViewModel.windowClosed(id);
   }
 
   Future<void> _bringAppWindowToFront(FeatureContext context, String id) async {
@@ -1001,8 +1026,8 @@ class MirroringFeatureUi extends FeatureUi {
   }
 
   Future<void> _closeAppWindow(FeatureContext context, String id) async {
-    if (_appPages[id] case final route? when route.isActive) {
-      context.navigatorKey.currentState?.removeRoute(route);
+    if (_appPages[id] case final route?) {
+      await _letGoOfAppPage(context.navigatorKey.currentState, id, route);
       return;
     }
 
