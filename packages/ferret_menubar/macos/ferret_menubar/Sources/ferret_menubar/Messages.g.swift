@@ -792,6 +792,9 @@ protocol MenubarHostApi {
   func focusAlongsideWindow(id: String) throws
   /// Moves the window [id] with the pointer, from a press on its bar.
   func dragAlongsideWindow(id: String) throws
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  func setAlongsideOnTop(id: String, onTop: Bool) throws
   /// Closes the window [id] and removes its Flutter view.
   func closeAlongsideWindow(id: String) throws
   /// Closes every window opened next to the others, such as those left
@@ -1241,6 +1244,24 @@ class MenubarHostApiSetup {
       }
     } else {
       dragAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    /// Keeps the window [id] above other apps' windows, or lets it go back
+    /// among them.
+    let setAlongsideOnTopChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setAlongsideOnTop\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setAlongsideOnTopChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let onTopArg = args[1] as! Bool
+        do {
+          try api.setAlongsideOnTop(id: idArg, onTop: onTopArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setAlongsideOnTopChannel.setMessageHandler(nil)
     }
     /// Closes the window [id] and removes its Flutter view.
     let closeAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

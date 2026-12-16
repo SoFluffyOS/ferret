@@ -449,6 +449,19 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
   @override
   Future<void> startAlongsideDrag(String id) async => drags++;
 
+  /// The windows kept above other apps' windows.
+  final Set<String> onTop = {};
+
+  @override
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {
+    if (onTop) {
+      this.onTop.add(id);
+      return;
+    }
+
+    this.onTop.remove(id);
+  }
+
   @override
   Future<void> closeAlongside(String id) async {
     final closed = alongside.remove(id);

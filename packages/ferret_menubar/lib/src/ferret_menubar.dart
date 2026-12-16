@@ -248,6 +248,11 @@ class FerretMenubar implements MenubarFlutterApi {
   Future<void> dragAlongsideWindow(String id) =>
       _call(() => _api.dragAlongsideWindow(id));
 
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) =>
+      _call(() => _api.setAlongsideOnTop(id, onTop));
+
   Future<void> closeAlongsideWindow(String id) =>
       _call(() => _api.closeAlongsideWindow(id));
 

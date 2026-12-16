@@ -276,6 +276,10 @@ abstract class MenubarHostApi {
   /// Moves the window [id] with the pointer, from a press on its bar.
   void dragAlongsideWindow(String id);
 
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  void setAlongsideOnTop(String id, bool onTop);
+
   /// Closes the window [id] and removes its Flutter view.
   void closeAlongsideWindow(String id);
 

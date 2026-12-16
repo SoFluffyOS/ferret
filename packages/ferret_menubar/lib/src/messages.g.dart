@@ -1144,6 +1144,25 @@ class MenubarHostApi {
     ;
   }
 
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  Future<void> setAlongsideOnTop(String id, bool onTop) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setAlongsideOnTop$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, onTop]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Closes the window [id] and removes its Flutter view.
   Future<void> closeAlongsideWindow(String id) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow$pigeonVar_messageChannelSuffix';

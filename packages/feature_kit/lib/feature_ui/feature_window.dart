@@ -102,6 +102,10 @@ abstract interface class FeatureWindows implements Listenable {
   /// Moves the window [id] with the pointer, from a press on its bar.
   Future<void> startAlongsideDrag(String id);
 
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  Future<void> setAlongsideOnTop(String id, {required bool onTop});
+
   /// Closes the window [id]. Its content is disposed like after the person
   /// closed it.
   Future<void> closeAlongside(String id);

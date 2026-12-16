@@ -106,6 +106,12 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
 
     /// Moves the window with the pointer, from a press Flutter saw on the
     /// bar. Flutter's view takes every click there, so it asks.
+    /// Above other apps' windows, as a floating panel is, or back among
+    /// them.
+    func setOnTop(id: String, onTop: Bool) {
+        windows[id]?.level = onTop ? .floating : .normal
+    }
+
     func drag(id: String) {
         guard let window = windows[id],
             let event = window.currentEvent ?? NSApp.currentEvent,

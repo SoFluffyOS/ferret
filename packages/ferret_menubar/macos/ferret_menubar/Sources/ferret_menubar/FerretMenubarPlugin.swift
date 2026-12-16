@@ -366,6 +366,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.alongsideController?.drag(id: id)
     }
 
+    func setAlongsideOnTop(id: String, onTop: Bool) throws {
+        Self.alongsideController?.setOnTop(id: id, onTop: onTop)
+    }
+
     func closeAlongsideWindow(id: String) throws {
         Self.alongsideController?.close(id: id)
     }

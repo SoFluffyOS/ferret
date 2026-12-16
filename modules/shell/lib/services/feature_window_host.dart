@@ -232,6 +232,15 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   @override
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    await _menubar.setAlongsideOnTop(id, onTop: onTop);
+  }
+
+  @override
   Future<void> closeAlongside(String id) async {
     if (!_alongside.containsKey(id)) {
       return;
