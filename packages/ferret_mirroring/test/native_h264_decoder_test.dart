@@ -190,7 +190,9 @@ void main() {
     final secondShown = <DecodedFrame>[];
     decoder.decoded.listen(firstShown.add);
     second.decoded.listen(secondShown.add);
+    var firstErrors = 0;
     var secondErrors = 0;
+    decoder.errors.listen((_) => firstErrors++);
     second.errors.listen((_) => secondErrors++);
 
     // As the platform calls back over its channel.
@@ -221,11 +223,30 @@ void main() {
     expect((picture.textureId, picture.width), (12, 1280));
     expect(secondShown.single.ptsUs, 2);
     expect(secondErrors, 1);
+    expect(firstErrors, 0);
 
     await second.dispose();
     expect(api.calls.last, 'dispose @12');
     decoder.decode(MirrorFrame(data: Uint8List(4), ptsUs: 3, keyframe: false));
     expect(api.calls.last, 'decode 3 false');
+
+    // The first decoder still hears about its own texture.
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi'
+          '.onDecoded',
+          MirrorDecoderFlutterApi.pigeonChannelCodec.encodeMessage([
+            11,
+            3,
+            1080,
+            2400,
+          ]),
+          (_) {},
+        );
+    await pumpEventQueue();
+
+    expect((decoder.picture.value! as TexturePicture).textureId, 11);
+    expect(firstShown.single.ptsUs, 3);
   });
 
   test('the window goes full screen through the plugin', () async {
