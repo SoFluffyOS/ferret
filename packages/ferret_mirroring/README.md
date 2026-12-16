@@ -34,6 +34,13 @@ Regenerate the platform channel with `dart run pigeon --input pigeon/messages.da
 The Windows and Linux decoding lives in `native/`, shared by both plugins, with its design in [doc/desktop-h264-decoding.md](doc/desktop-h264-decoding.md). Its tests build without Flutter and decode `test/fixtures` with every decoder the computer has:
 
 ```bash
+# From this folder, on Linux (or with Ninja anywhere):
 cmake -S native/test -B build/native_test && cmake --build build/native_test
 build/native_test/decoder_test test/fixtures
+
+# On Windows with Visual Studio's generator, which builds into a folder
+# per configuration (from a Developer PowerShell):
+cmake -S native/test -B build/native_test
+cmake --build build/native_test --config Debug
+build/native_test/Debug/decoder_test.exe test/fixtures
 ```
