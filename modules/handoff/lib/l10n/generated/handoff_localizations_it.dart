@@ -238,11 +238,14 @@ class HandoffLocalizationsIt extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'questo Mac',
-      'windows': 'questo PC',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'questo Mac',
+        'windows': 'questo PC',
+        'other': 'questo computer',
+      },
+    );
     return 'Permette all’estensione di Ferret in Chrome, Edge, Brave o Firefox di inviare schede e aprire pagine dai tuoi dispositivi. Ascolta solo su $_temp0.';
   }
 

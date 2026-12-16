@@ -42,11 +42,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceから応答がありません。$_temp0の近くに置いて、もう一度お試しください。';
   }
 
@@ -55,11 +58,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return 'iPhone の通知とメディアをここに表示するには、$_temp0で Bluetooth をオンにしてください。';
   }
 
@@ -68,11 +74,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0のプライバシー設定で Ferret の Bluetooth を許可してから、もう一度お試しください。';
   }
 
@@ -81,31 +90,40 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0とペアリングしてから、Ferret で選択してください。';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceは$_temp0と共有していません';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceで「設定」→「Bluetooth」を開き、$_temp0の横の ⓘ をタップして、「システム通知を共有」をオンにしてください。一覧にない場合は、もう一度ペアリングしてください。';
   }
 
@@ -143,11 +161,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0でのメッセージ（SMS とiMessage）の読み取りと送信、通話の応答です。ファイル、クリップボード、Handoff は、Apple が Apple 製のデバイス間に限定しています。';
   }
 
@@ -187,11 +208,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0では利用できません';
   }
 
@@ -207,21 +231,27 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceは通知を共有していません。$deviceで「設定」→「Bluetooth」を開き、$_temp0の横の ⓘ をタップして、「システム通知を共有」をオンにしてください。';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceは再生中の内容を$_temp0と共有していません。';
   }
 
@@ -246,11 +276,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return 'iPhone に確認が表示されたら、$_temp0への通知の表示を許可してください。';
   }
 
@@ -330,11 +363,14 @@ class IphoneLocalizationsJa extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceに届きませんでした。$_temp0の近くに置いて、もう一度お試しください。';
   }
 }

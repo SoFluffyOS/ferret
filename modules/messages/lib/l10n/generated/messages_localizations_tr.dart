@@ -361,11 +361,14 @@ class MessagesLocalizationsTr extends MessagesLocalizations {
 
   @override
   String forgetDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Telefon çevrimdışıyken görünsün diye Ferret son mesajları $_temp0 tutar.';
   }
 
@@ -374,11 +377,14 @@ class MessagesLocalizationsTr extends MessagesLocalizations {
 
   @override
   String forgetConfirmBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Bu, $_temp0 kayıtlı mesajları siler. Telefonun hepsini saklar.';
   }
 

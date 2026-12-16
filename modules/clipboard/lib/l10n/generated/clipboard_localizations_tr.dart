@@ -159,10 +159,13 @@ class ClipboardLocalizationsTr extends ClipboardLocalizations {
 
   @override
   String settingsAutoSendBodyManual(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Bu tablet',
-      'other': 'Bu telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Bu tablet',
+        'other': 'Bu telefon',
+      },
+    );
     return '$_temp0 buna yalnızca Ferret içinde yapılan kopyalamalarda izin veriyor. Geri kalanı için Panoyu gönder’i kullan.';
   }
 

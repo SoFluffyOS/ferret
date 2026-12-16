@@ -133,21 +133,27 @@ class WakeLocalizationsUk extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'цей Mac',
-      'windows': 'цей ПК',
-      'other': 'цей компʼютер',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'цей Mac',
+        'windows': 'цей ПК',
+        'other': 'цей компʼютер',
+      },
+    );
     return 'Дозволити моїм пристроям будити $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'цього Mac',
-      'windows': 'цього ПК',
-      'other': 'цього компʼютера',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'цього Mac',
+        'windows': 'цього ПК',
+        'other': 'цього компʼютера',
+      },
+    );
     return 'Повідомляє вашим пристроям із парою, і лише їм, адресу (MAC) мережевої картки $_temp0, щоб вони могли його розбудити.';
   }
 
@@ -156,11 +162,14 @@ class WakeLocalizationsUk extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'цей Mac',
-      'windows': 'цей ПК',
-      'other': 'цей компʼютер',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'цей Mac',
+        'windows': 'цей ПК',
+        'other': 'цей компʼютер',
+      },
+    );
     return 'Коли один із ваших телефонів просить, $_temp0 надсилає сигнал пробудження іншому вашому компʼютеру в цій мережі.';
   }
 

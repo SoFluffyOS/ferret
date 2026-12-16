@@ -154,10 +154,13 @@ class FindLocalizationsId extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tablet ini',
-      'other': 'ponsel ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tablet ini',
+        'other': 'ponsel ini',
+      },
+    );
     return 'Tanpa itu, $_temp0 berbunyi saat senyap tetapi tetap diam dalam mode Jangan Ganggu. Ketuk Izinkan di Setelan, cari Ferret di daftar, lalu aktifkan.';
   }
 
@@ -182,10 +185,13 @@ class FindLocalizationsId extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'iPad ini',
-      'other': 'iPhone ini',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'iPad ini',
+        'other': 'iPhone ini',
+      },
+    );
     return '$_temp0 berbunyi, bahkan saat senyap, hanya selama Ferret terbuka. iOS menghentikan aplikasi tak lama setelah keluar dari layar.';
   }
 

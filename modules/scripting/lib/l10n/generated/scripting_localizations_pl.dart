@@ -33,11 +33,14 @@ class ScriptingLocalizationsPl extends ScriptingLocalizations {
 
   @override
   String settingsIntro(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'tym Macu',
-      'windows': 'tym komputerze',
-      'other': 'tym komputerze',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'tym Macu',
+        'windows': 'tym komputerze',
+        'other': 'tym komputerze',
+      },
+    );
     return 'Skrypty na $_temp0 mogą śledzić, co robi Ferret, przez `ferret-cli watch`, i reagować na to za pomocą hooków: pliku wykonywalnego nazwanego od zdarzenia, na przykład device.connected, w folderze poniżej.';
   }
 

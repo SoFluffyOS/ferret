@@ -130,66 +130,81 @@ class MediaLocalizationsIt extends MediaLocalizations {
 
   @override
   String healthSharesMine(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'questo Mac',
-      'android': 'questo telefono',
-      'ios': 'questo iPhone',
-      'windows': 'questo PC',
-      'tablet': 'questo tablet',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'questo Mac',
+        'android': 'questo telefono',
+        'ios': 'questo iPhone',
+        'windows': 'questo PC',
+        'tablet': 'questo tablet',
+        'other': 'questo computer',
+      },
+    );
     return '$name vede ciò che si riproduce su $_temp0.';
   }
 
   @override
   String healthShowsAndShares(String name, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'questo Mac',
-      'android': 'questo telefono',
-      'ios': 'questo iPhone',
-      'windows': 'questo PC',
-      'tablet': 'questo tablet',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'questo Mac',
+        'android': 'questo telefono',
+        'ios': 'questo iPhone',
+        'windows': 'questo PC',
+        'tablet': 'questo tablet',
+        'other': 'questo computer',
+      },
+    );
     return 'Condivide ciò che si riproduce. $name vede ciò che si riproduce su $_temp0.';
   }
 
   @override
   String healthLostAccess(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'questo Mac',
-      'android': 'questo telefono',
-      'ios': 'questo iPhone',
-      'windows': 'questo PC',
-      'tablet': 'questo tablet',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'questo Mac',
+        'android': 'questo telefono',
+        'ios': 'questo iPhone',
+        'windows': 'questo PC',
+        'tablet': 'questo tablet',
+        'other': 'questo computer',
+      },
+    );
     return 'Ferret non vede ciò che si riproduce su $_temp0';
   }
 
   @override
   String healthOffHere(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'questo Mac',
-      'android': 'questo telefono',
-      'ios': 'questo iPhone',
-      'windows': 'questo PC',
-      'tablet': 'questo tablet',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'questo Mac',
+        'android': 'questo telefono',
+        'ios': 'questo iPhone',
+        'windows': 'questo PC',
+        'tablet': 'questo tablet',
+        'other': 'questo computer',
+      },
+    );
     return 'Disattivato su $_temp0';
   }
 
   @override
   String healthNotShared(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macos': 'questo Mac',
-      'android': 'questo telefono',
-      'ios': 'questo iPhone',
-      'windows': 'questo PC',
-      'tablet': 'questo tablet',
-      'other': 'questo computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macos': 'questo Mac',
+        'android': 'questo telefono',
+        'ios': 'questo iPhone',
+        'windows': 'questo PC',
+        'tablet': 'questo tablet',
+        'other': 'questo computer',
+      },
+    );
     return 'Non condiviso da $_temp0';
   }
 
@@ -203,10 +218,13 @@ class MediaLocalizationsIt extends MediaLocalizations {
 
   @override
   String accessAndroid(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'questo tablet',
-      'other': 'questo telefono',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'questo tablet',
+        'other': 'questo telefono',
+      },
+    );
     return 'Ferret ha bisogno dell’accesso alle notifiche per vedere ciò che si riproduce su $_temp0. Qui legge solo i controlli multimediali.';
   }
 
@@ -233,10 +251,13 @@ class MediaLocalizationsIt extends MediaLocalizations {
 
   @override
   String limitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'L’iPad',
-      'other': 'L’iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'L’iPad',
+        'other': 'L’iPhone',
+      },
+    );
     return '$_temp0 non permette alle app di vedere ciò che riproducono le altre app. Puoi comunque vedere e controllare i contenuti multimediali sugli altri tuoi dispositivi.';
   }
 

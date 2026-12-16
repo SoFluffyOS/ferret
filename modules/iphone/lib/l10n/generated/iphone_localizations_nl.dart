@@ -42,11 +42,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String commandFailed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return '$device heeft niet geantwoord. Houd het dicht bij $_temp0 en probeer het opnieuw.';
   }
 
@@ -55,11 +58,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String problemBluetoothOffBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Zet Bluetooth aan op $_temp0 om de meldingen en media van je iPhone hier te krijgen.';
   }
 
@@ -68,11 +74,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String problemUnauthorizedBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Sta Bluetooth toe voor Ferret in de privacy-instellingen van $_temp0 en probeer het opnieuw.';
   }
 
@@ -81,31 +90,40 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String problemNoDeviceBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Koppel hem met $_temp0 en kies hem dan in Ferret.';
   }
 
   @override
   String problemNotSharedTitle(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return '$device deelt niet met $_temp0';
   }
 
   @override
   String problemNotSharedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Ga op $device naar Instellingen → Bluetooth, tik op ⓘ naast $_temp0 en zet Systeemmeldingen delen aan. Staat hij daar niet bij? Koppel hem opnieuw.';
   }
 
@@ -144,11 +162,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String limitsBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Berichten lezen en sturen (sms en iMessage) en gesprekken aannemen op $_temp0. Apple houdt bestanden, klembord en Handoff voor de eigen apparaten.';
   }
 
@@ -189,11 +210,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String summaryUnavailable(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Niet beschikbaar op $_temp0';
   }
 
@@ -209,21 +233,27 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String notificationsNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return '$device deelt de meldingen niet. Ga op $device naar Instellingen → Bluetooth, tik op ⓘ naast $_temp0 en zet Systeemmeldingen delen aan.';
   }
 
   @override
   String mediaNotShared(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return '$device deelt niet wat het afspeelt met $_temp0.';
   }
 
@@ -248,11 +278,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String setupStepAllow(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Als de iPhone erom vraagt, sta dan toe dat hij meldingen toont op $_temp0.';
   }
 
@@ -334,11 +367,14 @@ class IphoneLocalizationsNl extends IphoneLocalizations {
 
   @override
   String actionFailedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'deze Mac',
-      'windows': 'deze pc',
-      'other': 'deze computer',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'deze Mac',
+        'windows': 'deze pc',
+        'other': 'deze computer',
+      },
+    );
     return 'Dat is niet bij $device aangekomen. Houd het dicht bij $_temp0 en probeer het opnieuw.';
   }
 }

@@ -45,10 +45,13 @@ class CameraLocalizationsZh extends CameraLocalizations {
 
   @override
   String noticeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '这台平板',
-      'other': '这部手机',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '这台平板',
+        'other': '这部手机',
+      },
+    );
     return '点按即可在$_temp0上回应。';
   }
 
@@ -184,10 +187,13 @@ class CameraLocalizationsZhHant extends CameraLocalizationsZh {
 
   @override
   String noticeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': '這台平板',
-      'other': '這支手機',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': '這台平板',
+        'other': '這支手機',
+      },
+    );
     return '輕觸即可在$_temp0上回應。';
   }
 

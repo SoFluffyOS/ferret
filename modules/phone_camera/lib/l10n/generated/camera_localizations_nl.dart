@@ -46,10 +46,13 @@ class CameraLocalizationsNl extends CameraLocalizations {
 
   @override
   String noticeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'deze tablet',
-      'other': 'deze telefoon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'deze tablet',
+        'other': 'deze telefoon',
+      },
+    );
     return 'Tik om te antwoorden op $_temp0.';
   }
 

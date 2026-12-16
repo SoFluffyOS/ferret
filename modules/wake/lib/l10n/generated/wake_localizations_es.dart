@@ -133,21 +133,27 @@ class WakeLocalizationsEs extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'este Mac',
-      'windows': 'este PC',
-      'other': 'este equipo',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'este Mac',
+        'windows': 'este PC',
+        'other': 'este equipo',
+      },
+    );
     return 'Permitir que mis dispositivos reactiven $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'este Mac',
-      'windows': 'este PC',
-      'other': 'este equipo',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'este Mac',
+        'windows': 'este PC',
+        'other': 'este equipo',
+      },
+    );
     return 'Indica a tus dispositivos vinculados, y solo a ellos, la dirección (MAC) de la tarjeta de red de $_temp0, para que puedan reactivarlo.';
   }
 
@@ -156,11 +162,14 @@ class WakeLocalizationsEs extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'este Mac',
-      'windows': 'este PC',
-      'other': 'este equipo',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'este Mac',
+        'windows': 'este PC',
+        'other': 'este equipo',
+      },
+    );
     return 'Cuando uno de tus teléfonos lo pide, $_temp0 envía la señal de reactivación a otro de tus equipos en esta red.';
   }
 

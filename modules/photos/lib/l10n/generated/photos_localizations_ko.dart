@@ -101,11 +101,14 @@ class PhotosLocalizationsKo extends PhotosLocalizations {
 
   @override
   String notAllowedBody(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac을',
-      'windows': '이 PC를',
-      'other': '이 컴퓨터를',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac을',
+        'windows': '이 PC를',
+        'other': '이 컴퓨터를',
+      },
+    );
     return '허용하기 전까지 사진은 휴대폰에만 있어요. $device 기기의 Ferret에서 $_temp0 열고, 사용할 수 있는 기능에서 사진 스위치를 켜세요.';
   }
 
@@ -149,11 +152,14 @@ class PhotosLocalizationsKo extends PhotosLocalizations {
 
   @override
   String hidden(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$device 기기의 사진은 지금 $_temp0에서 숨겨져 있어요.';
   }
 
@@ -202,11 +208,14 @@ class PhotosLocalizationsKo extends PhotosLocalizations {
 
   @override
   String failNotAllowed(String device, String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '이 Mac',
-      'windows': '이 PC',
-      'other': '이 컴퓨터',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '이 Mac',
+        'windows': '이 PC',
+        'other': '이 컴퓨터',
+      },
+    );
     return '$device 기기에서 $_temp0에 사진을 공유하지 않아요.';
   }
 

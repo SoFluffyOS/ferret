@@ -53,51 +53,66 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String consentSleep(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0をスリープさせることを許可しますか？';
   }
 
   @override
   String consentRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0を再起動することを許可しますか？';
   }
 
   @override
   String consentShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0のシステムを終了することを許可しますか？';
   }
 
   @override
   String consentSound(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0の音量を変更することを許可しますか？';
   }
 
   @override
   String consentCustom(String device, String name, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0で「$name」を実行することを許可しますか？';
   }
 
@@ -119,21 +134,27 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String countdownRestart(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$seconds秒後に$_temp0を再起動します';
   }
 
   @override
   String countdownShutDown(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$seconds秒後に$_temp0のシステムを終了します';
   }
 
@@ -144,21 +165,27 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String countdownNoticeRestart(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0を再起動しています';
   }
 
   @override
   String countdownNoticeShutDown(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが$_temp0のシステムを終了しています';
   }
 
@@ -326,11 +353,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String settingsEnabled(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return 'デバイスから$_temp0のアクションを実行できるようにする';
   }
 
@@ -410,51 +440,66 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String permissionLock(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return 'ワンタップで$_temp0をロック';
   }
 
   @override
   String permissionSleep(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '確認なしで$_temp0をスリープ';
   }
 
   @override
   String permissionRestart(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '確認なしで$_temp0を再起動';
   }
 
   @override
   String permissionShutDown(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '確認なしで$_temp0のシステムを終了';
   }
 
   @override
   String permissionSound(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '確認なしで$_temp0の音量を変更';
   }
 
@@ -488,11 +533,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String healthHostOff(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0ではアクションがオフです';
   }
 
@@ -504,11 +552,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String leaveSwitch(String device, String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが離れたら$_temp0をロック';
   }
 
@@ -536,21 +587,27 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String leaveNoPhones(String computer) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return 'Android スマートフォンをペアリングすると、離れたときに$_temp0をロックできます。iPhone は対象外です。iOSでは Ferret がバックグラウンドで停止するため、常に離れているように見えてしまいます。';
   }
 
   @override
   String leaveCountdownTitle(String computer, int seconds) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$seconds秒後に$_temp0をロックします';
   }
 
@@ -561,11 +618,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String leaveNoticeTitle(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0をロックします: $deviceが離れました';
   }
 
@@ -574,11 +634,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String leaveLocked(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$_temp0をロックしました: $deviceが離れました';
   }
 
@@ -597,11 +660,14 @@ class ActionsLocalizationsJa extends ActionsLocalizations {
 
   @override
   String leaveFailed(String computer, String device) {
-    String _temp0 = intl.Intl.selectLogic(computer, {
-      'mac': 'この Mac',
-      'windows': 'この PC',
-      'other': 'このパソコン',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      computer,
+      {
+        'mac': 'この Mac',
+        'windows': 'この PC',
+        'other': 'このパソコン',
+      },
+    );
     return '$deviceが離れましたが、$_temp0をロックできませんでした';
   }
 

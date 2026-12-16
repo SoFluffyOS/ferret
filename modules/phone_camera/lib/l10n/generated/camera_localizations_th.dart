@@ -45,10 +45,13 @@ class CameraLocalizationsTh extends CameraLocalizations {
 
   @override
   String noticeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'แท็บเล็ตเครื่องนี้',
-      'other': 'โทรศัพท์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'แท็บเล็ตเครื่องนี้',
+        'other': 'โทรศัพท์เครื่องนี้',
+      },
+    );
     return 'แตะเพื่อตอบบน$_temp0';
   }
 

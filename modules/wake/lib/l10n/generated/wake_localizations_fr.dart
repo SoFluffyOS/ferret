@@ -134,21 +134,27 @@ class WakeLocalizationsFr extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'ce Mac',
-      'windows': 'cet ordinateur',
-      'other': 'cet ordinateur',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ce Mac',
+        'windows': 'cet ordinateur',
+        'other': 'cet ordinateur',
+      },
+    );
     return 'Laisser mes appareils réveiller $_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'ce Mac',
-      'windows': 'cet ordinateur',
-      'other': 'cet ordinateur',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ce Mac',
+        'windows': 'cet ordinateur',
+        'other': 'cet ordinateur',
+      },
+    );
     return 'Indique à vos appareils associés, et à eux seuls, l’adresse (MAC) de la carte réseau de $_temp0, pour qu’ils puissent le réveiller.';
   }
 
@@ -157,11 +163,14 @@ class WakeLocalizationsFr extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'ce Mac',
-      'windows': 'cet ordinateur',
-      'other': 'cet ordinateur',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'ce Mac',
+        'windows': 'cet ordinateur',
+        'other': 'cet ordinateur',
+      },
+    );
     return 'Quand l’un de vos téléphones le demande, $_temp0 envoie le signal de réveil à un autre de vos ordinateurs sur ce réseau.';
   }
 

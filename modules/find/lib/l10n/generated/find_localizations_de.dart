@@ -155,10 +155,13 @@ class FindLocalizationsDe extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'dieses Tablet',
-      'other': 'dieses Telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'dieses Tablet',
+        'other': 'dieses Telefon',
+      },
+    );
     return 'Ohne diesen Zugriff klingelt $_temp0 bei Stumm, bleibt bei „Bitte nicht stören“ aber leise. Tippe auf „In den Einstellungen erlauben“, suche Ferret in der Liste und schalte es ein.';
   }
 
@@ -183,10 +186,13 @@ class FindLocalizationsDe extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Dieses iPad',
-      'other': 'Dieses iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Dieses iPad',
+        'other': 'Dieses iPhone',
+      },
+    );
     return '$_temp0 klingelt, auch bei Stumm, nur solange Ferret geöffnet ist. iOS stoppt Apps kurz nachdem sie den Bildschirm verlassen.';
   }
 

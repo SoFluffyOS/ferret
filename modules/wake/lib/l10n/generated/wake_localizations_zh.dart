@@ -131,21 +131,27 @@ class WakeLocalizationsZh extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '允许我的设备唤醒$_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '把$_temp0的网卡地址（MAC）告诉你已配对的设备，且只告诉它们，这样它们才能唤醒它。';
   }
 
@@ -154,11 +160,14 @@ class WakeLocalizationsZh extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '当你的某部手机提出请求时，$_temp0会向这个网络里你的另一台电脑发送唤醒信号。';
   }
 
@@ -298,21 +307,27 @@ class WakeLocalizationsZhHant extends WakeLocalizationsZh {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '讓我的裝置喚醒$_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '只告訴你已配對的裝置$_temp0的網路卡位址 (MAC)，讓它們可以喚醒它。';
   }
 
@@ -321,11 +336,14 @@ class WakeLocalizationsZhHant extends WakeLocalizationsZh {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '當你的某支手機提出要求時，$_temp0會對這個網路上你的另一台電腦傳送喚醒訊號。';
   }
 

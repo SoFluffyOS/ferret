@@ -1,3 +1,4 @@
+import 'package:ferret_docs/landing/landing.dart';
 import 'package:jaspr_content/jaspr_content.dart';
 import 'package:path/path.dart' as p;
 
@@ -9,8 +10,14 @@ class MarkdownLinksExtension implements PageExtension {
 
   @override
   Future<List<Node>> apply(Page page, List<Node> nodes) async => [
-    for (final node in nodes) _rewrite(node, page.path),
+    for (final node in nodes) _rewrite(node, sitePath(page.path)),
   ];
+
+  /// The loader serves `docs` under [SiteLinks.docs] and leaves the prefix
+  /// out of a page's path: `features/drop.md` is `docs/features/drop.md` on
+  /// the site, which relative links resolve against.
+  static String sitePath(String pagePath) =>
+      p.posix.join(SiteLinks.docs.substring(1), pagePath);
 
   Node _rewrite(Node node, String pagePath) {
     if (node is! ElementNode) {

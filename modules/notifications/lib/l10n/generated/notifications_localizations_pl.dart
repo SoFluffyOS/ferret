@@ -14,19 +14,25 @@ class NotificationsLocalizationsPl extends NotificationsLocalizations {
 
   @override
   String explainer(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tego tabletu',
-      'other': 'tego telefonu',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tego tabletu',
+        'other': 'tego telefonu',
+      },
+    );
     return 'Pokazuje na komputerze powiadomienia $_temp0. Przychodzą ze wszystkich aplikacji, a te, których nie chcesz, możesz wyciszyć.';
   }
 
   @override
   String offerDescription(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tego tabletu',
-      'other': 'tego telefonu',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tego tabletu',
+        'other': 'tego telefonu',
+      },
+    );
     return 'Zobacz na komputerze powiadomienia $_temp0.';
   }
 
@@ -189,10 +195,13 @@ class NotificationsLocalizationsPl extends NotificationsLocalizations {
 
   @override
   String thisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'ten tablet',
-      'other': 'ten telefon',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'ten tablet',
+        'other': 'ten telefon',
+      },
+    );
     return '$_temp0';
   }
 
@@ -290,10 +299,13 @@ class NotificationsLocalizationsPl extends NotificationsLocalizations {
 
   @override
   String phoneHomePaused(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tym tablecie',
-      'other': 'tym telefonie',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tym tablecie',
+        'other': 'tym telefonie',
+      },
+    );
     return 'Dostęp do powiadomień jest wyłączony na $_temp0, więc komputer nie dostaje powiadomień.';
   }
 
@@ -371,19 +383,25 @@ class NotificationsLocalizationsPl extends NotificationsLocalizations {
 
   @override
   String healthOffThisPhone(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tym tablecie',
-      'other': 'tym telefonie',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tym tablecie',
+        'other': 'tym telefonie',
+      },
+    );
     return 'Wyłączone na $_temp0';
   }
 
   @override
   String healthOffThisPhoneHelp(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tym tablecie',
-      'other': 'tym telefonie',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tym tablecie',
+        'other': 'tym telefonie',
+      },
+    );
     return 'Na $_temp0: Ustawienia → Na komputer → Powiadomienia.';
   }
 
@@ -415,10 +433,13 @@ class NotificationsLocalizationsPl extends NotificationsLocalizations {
 
   @override
   String hideCodesDetail(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'tym tablecie',
-      'other': 'tym telefonie',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'tym tablecie',
+        'other': 'tym telefonie',
+      },
+    );
     return 'Kody logowania, bankowe i dostawy zostają na $_temp0. Komputery pokazują aplikację i „Kod ukryty”.';
   }
 

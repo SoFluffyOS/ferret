@@ -239,11 +239,14 @@ class HandoffLocalizationsTr extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': 'bu Mac’te',
-      'windows': 'bu bilgisayarda',
-      'other': 'bu bilgisayarda',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': 'bu Mac’te',
+        'windows': 'bu bilgisayarda',
+        'other': 'bu bilgisayarda',
+      },
+    );
     return 'Chrome, Edge, Brave veya Firefox’taki Ferret uzantısının sekme göndermesine ve cihazlarından gelen sayfaları açmasına izin verir. Yalnızca $_temp0 dinler.';
   }
 

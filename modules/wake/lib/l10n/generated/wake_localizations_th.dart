@@ -134,21 +134,27 @@ class WakeLocalizationsTh extends WakeLocalizations {
 
   @override
   String settingsShare(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'ให้อุปกรณ์ของฉันปลุก$_temp0';
   }
 
   @override
   String settingsShareBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'บอกที่อยู่การ์ดเครือข่าย (MAC) ของ$_temp0แก่อุปกรณ์ที่จับคู่ของคุณเท่านั้น เพื่อให้ปลุกได้';
   }
 
@@ -157,11 +163,14 @@ class WakeLocalizationsTh extends WakeLocalizations {
 
   @override
   String settingsRelayBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': ' Mac เครื่องนี้',
-      'windows': 'พีซีเครื่องนี้',
-      'other': 'คอมพิวเตอร์เครื่องนี้',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': ' Mac เครื่องนี้',
+        'windows': 'พีซีเครื่องนี้',
+        'other': 'คอมพิวเตอร์เครื่องนี้',
+      },
+    );
     return 'เมื่อโทรศัพท์เครื่องใดเครื่องหนึ่งของคุณขอ$_temp0จะส่งสัญญาณปลุกไปยังคอมพิวเตอร์เครื่องอื่นของคุณในเครือข่ายนี้';
   }
 

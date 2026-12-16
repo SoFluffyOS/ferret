@@ -41,8 +41,7 @@ abstract final class LandingContent {
     (
       icon: 'apple',
       name: 'Mac',
-      how:
-          'Menubar app with a popover and a full window. macOS 12 or later, signed and notarized.',
+      how: 'Menubar app with a popover and a full window. macOS 12 or later, signed and notarized.',
       guide: '/docs/getting-started/mac',
       download: '${SiteLinks.latest}/Ferret-mac.dmg',
       downloadLabel: 'Download .dmg',
@@ -60,8 +59,7 @@ abstract final class LandingContent {
     (
       icon: 'linux',
       name: 'Linux',
-      how:
-          'Window and tray icon. AppImage or .deb, for 2024 or newer distributions.',
+      how: 'Window and tray icon. AppImage or .deb, for 2024 or newer distributions.',
       guide: '/docs/getting-started/linux',
       download: null,
       downloadLabel: null,

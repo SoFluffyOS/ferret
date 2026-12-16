@@ -155,10 +155,13 @@ class FindLocalizationsUk extends FindLocalizations {
 
   @override
   String settingsDndHowTo(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'цей планшет',
-      'other': 'цей телефон',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'цей планшет',
+        'other': 'цей телефон',
+      },
+    );
     return 'Без нього $_temp0 дзвонить без звуку, але мовчить у режимі «Не турбувати». Торкніться «Дозволити в налаштуваннях», знайдіть Ferret у списку й увімкніть.';
   }
 
@@ -183,10 +186,13 @@ class FindLocalizationsUk extends FindLocalizations {
 
   @override
   String settingsLimitIos(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'tablet': 'Цей iPad',
-      'other': 'Цей iPhone',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'tablet': 'Цей iPad',
+        'other': 'Цей iPhone',
+      },
+    );
     return '$_temp0 дзвонить, навіть коли звук вимкнено, лише поки Ferret відкрито. iOS зупиняє застосунки невдовзі після того, як вони залишають екран.';
   }
 

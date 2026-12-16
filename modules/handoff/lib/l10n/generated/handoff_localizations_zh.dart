@@ -230,11 +230,14 @@ class HandoffLocalizationsZh extends HandoffLocalizations {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '这台 Mac',
-      'windows': '这台电脑',
-      'other': '这台电脑',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '这台 Mac',
+        'windows': '这台电脑',
+        'other': '这台电脑',
+      },
+    );
     return '让 Chrome、Edge、Brave 或 Firefox 里的 Ferret 扩展可以发送标签页，并打开你设备发来的页面。它只在$_temp0上监听。';
   }
 
@@ -540,11 +543,14 @@ class HandoffLocalizationsZhHant extends HandoffLocalizationsZh {
 
   @override
   String settingsBrowserBridgeBody(String here) {
-    String _temp0 = intl.Intl.selectLogic(here, {
-      'macOS': '這台 Mac',
-      'windows': '這台電腦',
-      'other': '這台電腦',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      here,
+      {
+        'macOS': '這台 Mac',
+        'windows': '這台電腦',
+        'other': '這台電腦',
+      },
+    );
     return '讓 Chrome、Edge、Brave 或 Firefox 中的 Ferret 擴充功能傳送分頁，並開啟你裝置傳來的網頁。它只會在$_temp0上監聽。';
   }
 
