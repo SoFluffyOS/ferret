@@ -16,7 +16,10 @@ void main() {
     ControlAbility.rawKeys,
   };
 
-  Future<List<InputAction>> pump(WidgetTester tester) async {
+  Future<List<InputAction>> pump(
+    WidgetTester tester, {
+    bool locked = false,
+  }) async {
     final actions = <InputAction>[];
     await tester.pumpWidget(
       testApp(
@@ -27,6 +30,7 @@ void main() {
             abilities: abilities,
             desktopMouse: true,
             composesText: true,
+            locked: locked,
             onAction: actions.add,
             child: const SizedBox.expand(),
           ),
@@ -128,6 +132,62 @@ void main() {
     expect(controller.text, 'abc');
     expect(controller.selection, const TextSelection.collapsed(offset: 3));
     expect(actions, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('text settled while Ferret is locked is never counted as '
+      'sent', (tester) async {
+    final actions = await pump(tester, locked: true);
+
+    tester.testTextInput.enterText('abc');
+    await tester.pump();
+
+    final controller = tester
+        .widget<EditableText>(find.byType(EditableText))
+        .controller;
+    expect(controller.text, isEmpty, reason: 'the field starts over');
+  });
+
+  testWidgets('a click while a word is composing sends the word where it '
+      'was typed, then clicks', (tester) async {
+    final actions = await pump(tester);
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'ê',
+        selection: TextSelection.collapsed(offset: 1),
+        composing: TextRange(start: 0, end: 1),
+      ),
+    );
+    await tester.pump();
+    // Not ASCII: it goes as a paste.
+    expect(actions.whereType<PasteText>(), isEmpty, reason: 'composing');
+
+    await tester.tap(find.byType(MirrorInput));
+    await tester.pump();
+
+    final sent = actions.whereType<PasteText>().single;
+    final down = actions.indexWhere(
+      (action) => action is SendPointer && action.pointer.phase == .down,
+    );
+    expect(sent.text, 'ê');
+    expect(actions.indexOf(sent), lessThan(down));
+  });
+
+  testWidgets('a letter held into a shortcut lets go on the device too', (
+    tester,
+  ) async {
+    final actions = await pump(tester);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+
+    final keys = actions.whereType<SendKey>().map((action) => action.key);
+    final downs = keys.where((key) => key.phase == .down).length;
+    final ups = keys.where((key) => key.phase == .up).length;
+    expect(downs, greaterThan(0), reason: 'the shortcut reached the device');
+    expect(ups, downs);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('Enter and Backspace still go as keys', (tester) async {

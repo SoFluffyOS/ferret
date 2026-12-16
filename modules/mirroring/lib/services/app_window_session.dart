@@ -25,6 +25,7 @@ class AppWindowSession extends ChangeNotifier {
     ScreenshotStore? screenshots,
     this.resizeDelay = const Duration(milliseconds: 150),
     this.noticeTime = const Duration(seconds: 10),
+    this.firstPictureTimeout = const Duration(seconds: 10),
   }) : _target = target,
        _route = route,
        _createDecoder = createDecoder,
@@ -44,6 +45,10 @@ class AppWindowSession extends ChangeNotifier {
 
   /// How long a notice such as a saved screenshot stays.
   final Duration noticeTime;
+
+  /// How long the app's display has to show its first picture, as a
+  /// phone's screen has.
+  final Duration firstPictureTimeout;
 
   final PhoneApp app;
 
@@ -74,6 +79,7 @@ class AppWindowSession extends ChangeNotifier {
   Timer? _noticeTimer;
   String? _screenshotPath;
   bool _phoneScreenOff = false;
+  Timer? _firstPicture;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
   /// phone, and nothing is decoded: the window shows only the lock screen.
@@ -87,6 +93,7 @@ class AppWindowSession extends ChangeNotifier {
 
     _locked = locked;
     _applyLock();
+    notifyListeners();
   }
 
   bool _locked = false;
@@ -155,6 +162,13 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     _feed = feed;
+    // Shown with nothing to show, a window would stay blank for good:
+    // without a first picture by then, it says it failed.
+    _firstPicture = Timer(firstPictureTimeout, () {
+      if (_picture.value == null && !_phase.isOver && !_stopped) {
+        _setPhase(.failed);
+      }
+    });
     _applySize();
     if (_phoneScreenOff) {
       _applyPhoneScreen();
@@ -238,9 +252,16 @@ class AppWindowSession extends ChangeNotifier {
     }
   }
 
+  /// While Ferret is locked nothing new goes, but the release of a key or
+  /// a button pressed before still does: held, it would stay down on the
+  /// phone. A release types nothing.
   void perform(InputAction action) {
     final control = _feed?.control;
-    if (control == null || _phase.isOver || locked) {
+    if (control == null || _phase.isOver) {
+      return;
+    }
+
+    if (locked && !_isRelease(action)) {
       return;
     }
 
@@ -263,6 +284,13 @@ class AppWindowSession extends ChangeNotifier {
         return;
     }
   }
+
+  static bool _isRelease(InputAction action) => switch (action) {
+    SendKey(:final key) => key.phase == .up,
+    SendPointer(:final pointer) =>
+      pointer.phase == .up || pointer.phase == .cancel,
+    _ => false,
+  };
 
   /// Saves the app's picture as it is right now to a file named after the
   /// phone and the app, and says where it went. Nothing is saved while
@@ -329,6 +357,7 @@ class AppWindowSession extends ChangeNotifier {
   Future<void> _stopOnce() async {
     _stopped = true;
     _resize?.cancel();
+    _firstPicture?.cancel();
     _noticeTimer?.cancel();
     await _opening;
     await _events?.cancel();
@@ -414,6 +443,9 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     _picture.value = _player?.picture.value;
+    if (_picture.value != null) {
+      _firstPicture?.cancel();
+    }
   }
 
   Future<void> _paste(MirrorControl control) async {

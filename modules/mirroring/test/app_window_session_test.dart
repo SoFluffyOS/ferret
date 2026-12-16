@@ -61,8 +61,10 @@ void main() {
     MirrorDecoder Function()? decoder,
     Future<String?> Function()? readClipboard,
     Duration noticeTime = const Duration(seconds: 10),
+    Duration firstPictureTimeout = const Duration(seconds: 10),
   }) => AppWindowSession(
     noticeTime: noticeTime,
+    firstPictureTimeout: firstPictureTimeout,
     app: chrome,
     show: show,
     target: target,
@@ -349,6 +351,59 @@ void main() {
 
     expect(route.control.pasted, isEmpty);
     await session.stop();
+  });
+
+  test('locked, only releases of what was pressed before go: no key or '
+      'button stays down on the phone', () async {
+    final session = sessionOf();
+    addTearDown(session.stop);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    session.locked = true;
+
+    session
+      ..perform(const SendKey(MirrorKey(phase: .down, usage: 0x04)))
+      ..perform(const SendText('secret'))
+      ..perform(
+        const SendPointer(MirrorPointer(phase: .down, x: 0.5, y: 0.5)),
+      )
+      ..perform(const SendKey(MirrorKey(phase: .up, usage: 0x04)))
+      ..perform(
+        const SendPointer(MirrorPointer(phase: .up, x: 0.5, y: 0.5)),
+      );
+
+    expect(route.control.keys.map((key) => key.phase), [KeyPhase.up]);
+    expect(route.control.typed, isEmpty);
+    expect(route.control.pointers.map((pointer) => pointer.phase), [
+      PointerPhase.up,
+    ]);
+  });
+
+  test('a window whose first picture never comes says it failed', () async {
+    final session = sessionOf(
+      firstPictureTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(session.stop);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    route.feed.emit(const FeedAppChanged(.shown));
+
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    expect(session.phase, AppWindowPhase.failed);
+  });
+
+  test('a first picture in time keeps the window', () async {
+    final session = sessionOf(
+      firstPictureTimeout: const Duration(milliseconds: 40),
+    );
+    addTearDown(session.stop);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    route.feed
+      ..play()
+      ..emit(const FeedAppChanged(.shown));
+
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+
+    expect(session.phase, AppWindowPhase.shown);
   });
 
   test('a picture this computer can\'t decode ends the window', () async {

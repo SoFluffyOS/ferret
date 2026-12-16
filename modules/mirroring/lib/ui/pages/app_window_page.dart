@@ -278,6 +278,9 @@ class _AppPicture extends StatelessWidget {
               },
               desktopMouse: true,
               composesText: true,
+              locked: context.select<AppWindowSession, bool>(
+                (session) => session.locked,
+              ),
               onAction: (action) => switch (action) {
                 PickFiles() => unawaited(
                   context.read<StageDropsViewModel?>()?.pickAndSend(),

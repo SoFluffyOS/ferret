@@ -30,6 +30,7 @@ class MirrorInput extends StatefulWidget {
     this.touchPointsPerPixel = 1,
     this.desktopMouse = false,
     this.composesText = false,
+    this.locked = false,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -59,6 +60,10 @@ class MirrorInput extends StatefulWidget {
   /// would: hovering reaches it, a right-click is a right-click, and the
   /// mouse's back button is Back. This computer's own pointer stays.
   final bool desktopMouse;
+
+  /// Ferret is locked: what the input method settles never reaches the
+  /// device, so it is never counted as sent.
+  final bool locked;
 
   /// Text goes through this computer's input method before the device
   /// gets it, so Vietnamese Telex, Pinyin or accents compose as they do in
@@ -242,7 +247,10 @@ class _MirrorInputState extends State<MirrorInput> {
     }
 
     if (event is KeyUpEvent) {
-      return _composedKeys.remove(event.physicalKey);
+      final composed = _composedKeys.remove(event.physicalKey);
+      // Repeated with a shortcut modifier, it went to the device too:
+      // the device gets its release.
+      return composed && !_heldKeys.containsKey(event.physicalKey);
     }
 
     final keyboard = HardwareKeyboard.instance;
@@ -325,6 +333,14 @@ class _MirrorInputState extends State<MirrorInput> {
       return;
     }
 
+    // Nothing reaches the device now: the field starts over, so the next
+    // word isn't told apart from text the device never got.
+    if (widget.locked) {
+      _sentText = '';
+      _composer.value = TextEditingValue.empty;
+      return;
+    }
+
     // By whole characters: an emoji shares half of itself with the next
     // in UTF-16, and Backspace takes a whole one.
     final before = _sentText.characters.toList();
@@ -369,6 +385,11 @@ class _MirrorInputState extends State<MirrorInput> {
 
   void _onDown(PointerDownEvent event, Size size) {
     if (widget.composesText) {
+      // What the input method has goes to the field it was typed in,
+      // before the click moves the device's cursor elsewhere.
+      if (TextComposer.isComposing(_composer.value)) {
+        _composer.value = _composer.value.copyWith(composing: TextRange.empty);
+      }
       _startComposerOver();
       _composerFocus.requestFocus();
     }
