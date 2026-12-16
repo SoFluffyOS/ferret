@@ -112,6 +112,16 @@ class FerretMenubar implements MenubarFlutterApi {
 
   /// Whether the desktop window can open here. It draws a second Flutter
   /// view on the same engine, so the app's state is the popover's.
+  /// Whether a new window can still get a view of its own: false once
+  /// Flutter refused one. Windows already open keep theirs either way.
+  Future<bool> canMakeView() async {
+    if (!isSupported) {
+      return false;
+    }
+
+    return _api.canMakeView();
+  }
+
   Future<bool> isWindowSupported() async {
     if (!isSupported) {
       return false;

@@ -852,6 +852,26 @@ class MenubarHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Whether a new window can still get a view of its own: false once
+  /// Flutter refused one. Windows already open keep theirs either way.
+  Future<bool> canMakeView() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.canMakeView$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// Opens the desktop window next to the popover, or brings it to the
   /// front when it is open already. Returns the id of its Flutter view.
   Future<int> openWindow() async {
