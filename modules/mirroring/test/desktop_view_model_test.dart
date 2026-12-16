@@ -432,31 +432,34 @@ void main() {
     expect(windows, [id, id]);
   });
 
-  test('an open waiting on a close opens nothing once Desktop is gone', () async {
-    final launcher = await launch('ABC123', 'Pixel 9');
-    await _openSession(
-      viewModel,
-      cable,
-      () => launcher.open(_chrome),
-      'com.android.chrome',
-    );
-    final stopping = Completer<void>();
-    cable.appFeeds.single.stopping = stopping.future;
-    final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+  test(
+    'an open waiting on a close opens nothing once Desktop is gone',
+    () async {
+      final launcher = await launch('ABC123', 'Pixel 9');
+      await _openSession(
+        viewModel,
+        cable,
+        () => launcher.open(_chrome),
+        'com.android.chrome',
+      );
+      final stopping = Completer<void>();
+      cable.appFeeds.single.stopping = stopping.future;
+      final id = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
 
-    final closing = viewModel.windowClosed(id);
-    final reopening = launcher.open(_chrome);
-    await settle();
-    final gone = viewModel;
-    viewModel = DesktopViewModel(feature, taskPoll: const Duration(hours: 1));
-    gone.dispose();
-    stopping.complete();
-    await closing;
-    await reopening;
+      final closing = viewModel.windowClosed(id);
+      final reopening = launcher.open(_chrome);
+      await settle();
+      final gone = viewModel;
+      viewModel = DesktopViewModel(feature, taskPoll: const Duration(hours: 1));
+      gone.dispose();
+      stopping.complete();
+      await closing;
+      await reopening;
 
-    expect(windows, [id]);
-    expect(cable.appFeeds, hasLength(1));
-  });
+      expect(windows, [id]);
+      expect(cable.appFeeds, hasLength(1));
+    },
+  );
 
   test('two opens waiting on the same close make one window', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
