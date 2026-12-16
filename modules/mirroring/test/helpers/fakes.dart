@@ -354,8 +354,9 @@ class FakeDecoder implements MirrorDecoder {
 class FakeWindows extends ChangeNotifier implements FeatureWindows {
   FakeWindows({this.canOpen = true});
 
+  /// The Mac says whether it opens windows a moment after start.
   @override
-  final bool canOpen;
+  bool canOpen;
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;

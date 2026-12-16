@@ -201,6 +201,31 @@ void main() {
     onReveal: onReveal,
   );
 
+  testWidgets('an app window can stay on top even when the Mac said it '
+      'opens windows only after Desktop started', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final windows = FakeWindows(canOpen: false);
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = windows;
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    windows.canOpen = true;
+
+    final keep = ui.desktopViewModel.keepWindowOnTop;
+    if (keep == null) {
+      fail('Desktop should offer to keep its windows on top');
+    }
+    await keep('mirroring.app', true);
+
+    expect(windows.onTop, {'mirroring.app'});
+  });
+
   testWidgets('where no window can open, an app picked before the one '
       'before it showed sends that one back to its phone', (tester) async {
     await startComputer(tester);

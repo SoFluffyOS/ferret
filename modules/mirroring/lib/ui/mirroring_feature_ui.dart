@@ -923,13 +923,15 @@ class MirroringFeatureUi extends FeatureUi {
     desktopViewModel.bringWindowToFront = (id) =>
         _bringAppWindowToFront(context, id);
     desktopViewModel.closeWindow = (id) => _closeAppWindow(context, id);
-    // Only real windows can stay above other apps' windows.
+    // Only real windows can stay above other apps' windows. Whether this
+    // Mac opens them is known a moment after start: asked when used.
     desktopViewModel.keepWindowOnTop = switch (context.windows) {
-      final windows? when windows.canOpen => (
-        id,
-        onTop,
-      ) => windows.setAlongsideOnTop(id, onTop: onTop),
-      _ => null,
+      final windows? => (id, onTop) async {
+        if (windows.canOpen) {
+          await windows.setAlongsideOnTop(id, onTop: onTop);
+        }
+      },
+      null => null,
     };
   }
 
