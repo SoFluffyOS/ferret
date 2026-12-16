@@ -1795,24 +1795,26 @@ class CameraCaptureFlutterApi: CameraCaptureFlutterApiProtocol {
     }
   }
 }
-/// Decodes H.264 into a Flutter texture: VideoToolbox on macOS, MediaCodec
-/// on Android.
+/// Decodes H.264 into Flutter textures: VideoToolbox on macOS, MediaCodec
+/// on Android. Each texture has its own decoder, so several feeds play at
+/// once; every call names the texture it is for.
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol MirrorDecoderHostApi {
-  /// Registers the texture pictures are drawn to and returns its id.
+  /// Registers a new texture with its own decoder and returns its id.
   func create() throws -> Int64
-  /// Sets up the decoder for these parameter sets (NAL units without start
-  /// codes). Throws when VideoToolbox refuses them.
-  func configure(sps: FlutterStandardTypedData, pps: FlutterStandardTypedData) throws
-  /// Decodes one Annex-B access unit. Results arrive through
-  /// [MirrorDecoderFlutterApi].
-  func decode(data: FlutterStandardTypedData, ptsUs: Int64, keyframe: Bool) throws
-  func dispose() throws
-  /// Saves the picture that is on the texture right now as a PNG file at
+  /// Sets up [textureId]'s decoder for these parameter sets (NAL units
+  /// without start codes). Throws when the decoder refuses them.
+  func configure(textureId: Int64, sps: FlutterStandardTypedData, pps: FlutterStandardTypedData) throws
+  /// Decodes one Annex-B access unit onto [textureId]. Results arrive
+  /// through [MirrorDecoderFlutterApi].
+  func decode(textureId: Int64, data: FlutterStandardTypedData, ptsUs: Int64, keyframe: Bool) throws
+  /// Lets go of [textureId] and its decoder.
+  func dispose(textureId: Int64) throws
+  /// Saves the picture that is on [textureId] right now as a PNG file at
   /// [path], making its folder when it isn't there. False when there is no
   /// picture yet or the file couldn't be written.
-  func savePicture(path: String) async throws -> Bool
+  func savePicture(textureId: Int64, path: String) async throws -> Bool
   /// Whether the window showing Flutter can go full screen.
   func canFullScreen() throws -> Bool
   func isFullScreen() throws -> Bool
@@ -1825,7 +1827,7 @@ class MirrorDecoderHostApiSetup {
   /// Sets up an instance of `MirrorDecoderHostApi` to handle messages through the `binaryMessenger`.
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: MirrorDecoderHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
-    /// Registers the texture pictures are drawn to and returns its id.
+    /// Registers a new texture with its own decoder and returns its id.
     let createChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.create\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       createChannel.setMessageHandler { _, reply in
@@ -1839,16 +1841,17 @@ class MirrorDecoderHostApiSetup {
     } else {
       createChannel.setMessageHandler(nil)
     }
-    /// Sets up the decoder for these parameter sets (NAL units without start
-    /// codes). Throws when VideoToolbox refuses them.
+    /// Sets up [textureId]'s decoder for these parameter sets (NAL units
+    /// without start codes). Throws when the decoder refuses them.
     let configureChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.configure\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       configureChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let spsArg = args[0] as! FlutterStandardTypedData
-        let ppsArg = args[1] as! FlutterStandardTypedData
+        let textureIdArg = args[0] as! Int64
+        let spsArg = args[1] as! FlutterStandardTypedData
+        let ppsArg = args[2] as! FlutterStandardTypedData
         do {
-          try api.configure(sps: spsArg, pps: ppsArg)
+          try api.configure(textureId: textureIdArg, sps: spsArg, pps: ppsArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
@@ -1857,17 +1860,18 @@ class MirrorDecoderHostApiSetup {
     } else {
       configureChannel.setMessageHandler(nil)
     }
-    /// Decodes one Annex-B access unit. Results arrive through
-    /// [MirrorDecoderFlutterApi].
+    /// Decodes one Annex-B access unit onto [textureId]. Results arrive
+    /// through [MirrorDecoderFlutterApi].
     let decodeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.decode\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       decodeChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let dataArg = args[0] as! FlutterStandardTypedData
-        let ptsUsArg = args[1] as! Int64
-        let keyframeArg = args[2] as! Bool
+        let textureIdArg = args[0] as! Int64
+        let dataArg = args[1] as! FlutterStandardTypedData
+        let ptsUsArg = args[2] as! Int64
+        let keyframeArg = args[3] as! Bool
         do {
-          try api.decode(data: dataArg, ptsUs: ptsUsArg, keyframe: keyframeArg)
+          try api.decode(textureId: textureIdArg, data: dataArg, ptsUs: ptsUsArg, keyframe: keyframeArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
@@ -1876,11 +1880,14 @@ class MirrorDecoderHostApiSetup {
     } else {
       decodeChannel.setMessageHandler(nil)
     }
+    /// Lets go of [textureId] and its decoder.
     let disposeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.dispose\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      disposeChannel.setMessageHandler { _, reply in
+      disposeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let textureIdArg = args[0] as! Int64
         do {
-          try api.dispose()
+          try api.dispose(textureId: textureIdArg)
           reply(wrapResult(nil))
         } catch {
           reply(wrapError(error))
@@ -1889,17 +1896,18 @@ class MirrorDecoderHostApiSetup {
     } else {
       disposeChannel.setMessageHandler(nil)
     }
-    /// Saves the picture that is on the texture right now as a PNG file at
+    /// Saves the picture that is on [textureId] right now as a PNG file at
     /// [path], making its folder when it isn't there. False when there is no
     /// picture yet or the file couldn't be written.
     let savePictureChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.savePicture\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       savePictureChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let pathArg = args[0] as! String
+        let textureIdArg = args[0] as! Int64
+        let pathArg = args[1] as! String
         Task { @MainActor in
           do {
-            let result = try await api.savePicture(path: pathArg)
+            let result = try await api.savePicture(textureId: textureIdArg, path: pathArg)
             reply(wrapResult(result))
           } catch {
             reply(wrapError(error))
@@ -1956,15 +1964,16 @@ class MirrorDecoderHostApiSetup {
 
 /// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
 protocol MirrorDecoderFlutterApiProtocol {
-  /// A picture reached the texture.
-  @MainActor func onDecoded(ptsUs ptsUsArg: Int64, width widthArg: Int64, height heightArg: Int64) async throws
-  /// A frame couldn't be decoded; the next one must be a keyframe.
-  @MainActor func onDecodeError(status statusArg: Int64) async throws
-  /// Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+  /// A picture reached [textureId].
+  @MainActor func onDecoded(textureId textureIdArg: Int64, ptsUs ptsUsArg: Int64, width widthArg: Int64, height heightArg: Int64) async throws
+  /// A frame couldn't be decoded onto [textureId]; the next one must be a
+  /// keyframe.
+  @MainActor func onDecodeError(textureId textureIdArg: Int64, status statusArg: Int64) async throws
+  /// Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
   /// only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
   /// is the picture. Sent before the first picture of a new size, only
   /// where Flutter doesn't cut the buffers itself.
-  @MainActor func onBufferSize(bufferWidth bufferWidthArg: Int64, bufferHeight bufferHeightArg: Int64, cropLeft cropLeftArg: Int64, cropTop cropTopArg: Int64) async throws
+  @MainActor func onBufferSize(textureId textureIdArg: Int64, bufferWidth bufferWidthArg: Int64, bufferHeight bufferHeightArg: Int64, cropLeft cropLeftArg: Int64, cropTop cropTopArg: Int64) async throws
 }
 class MirrorDecoderFlutterApi: MirrorDecoderFlutterApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -1976,12 +1985,12 @@ class MirrorDecoderFlutterApi: MirrorDecoderFlutterApiProtocol {
   var codec: MessagesPigeonCodec {
     return MessagesPigeonCodec.shared
   }
-  /// A picture reached the texture.
-  @MainActor func onDecoded(ptsUs ptsUsArg: Int64, width widthArg: Int64, height heightArg: Int64) async throws {
+  /// A picture reached [textureId].
+  @MainActor func onDecoded(textureId textureIdArg: Int64, ptsUs ptsUsArg: Int64, width widthArg: Int64, height heightArg: Int64) async throws {
     return try await withCheckedThrowingContinuation { continuation in
       let channelName: String = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecoded\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
-      channel.sendMessage([ptsUsArg, widthArg, heightArg] as [Any?]) { response in
+      channel.sendMessage([textureIdArg, ptsUsArg, widthArg, heightArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return
@@ -1997,12 +2006,13 @@ class MirrorDecoderFlutterApi: MirrorDecoderFlutterApiProtocol {
       }
     }
   }
-  /// A frame couldn't be decoded; the next one must be a keyframe.
-  @MainActor func onDecodeError(status statusArg: Int64) async throws {
+  /// A frame couldn't be decoded onto [textureId]; the next one must be a
+  /// keyframe.
+  @MainActor func onDecodeError(textureId textureIdArg: Int64, status statusArg: Int64) async throws {
     return try await withCheckedThrowingContinuation { continuation in
       let channelName: String = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecodeError\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
-      channel.sendMessage([statusArg] as [Any?]) { response in
+      channel.sendMessage([textureIdArg, statusArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return
@@ -2018,15 +2028,15 @@ class MirrorDecoderFlutterApi: MirrorDecoderFlutterApiProtocol {
       }
     }
   }
-  /// Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+  /// Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
   /// only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
   /// is the picture. Sent before the first picture of a new size, only
   /// where Flutter doesn't cut the buffers itself.
-  @MainActor func onBufferSize(bufferWidth bufferWidthArg: Int64, bufferHeight bufferHeightArg: Int64, cropLeft cropLeftArg: Int64, cropTop cropTopArg: Int64) async throws {
+  @MainActor func onBufferSize(textureId textureIdArg: Int64, bufferWidth bufferWidthArg: Int64, bufferHeight bufferHeightArg: Int64, cropLeft cropLeftArg: Int64, cropTop cropTopArg: Int64) async throws {
     return try await withCheckedThrowingContinuation { continuation in
       let channelName: String = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onBufferSize\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
-      channel.sendMessage([bufferWidthArg, bufferHeightArg, cropLeftArg, cropTopArg] as [Any?]) { response in
+      channel.sendMessage([textureIdArg, bufferWidthArg, bufferHeightArg, cropLeftArg, cropTopArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return

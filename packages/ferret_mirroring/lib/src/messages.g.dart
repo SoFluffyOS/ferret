@@ -1842,8 +1842,9 @@ abstract class CameraCaptureFlutterApi {
   }
 }
 
-/// Decodes H.264 into a Flutter texture: VideoToolbox on macOS, MediaCodec
-/// on Android.
+/// Decodes H.264 into Flutter textures: VideoToolbox on macOS, MediaCodec
+/// on Android. Each texture has its own decoder, so several feeds play at
+/// once; every call names the texture it is for.
 class MirrorDecoderHostApi {
   /// Constructor for [MirrorDecoderHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -1861,7 +1862,7 @@ class MirrorDecoderHostApi {
   final String pigeonVar_messageChannelSuffix;
 
 
-  /// Registers the texture pictures are drawn to and returns its id.
+  /// Registers a new texture with its own decoder and returns its id.
   Future<int> create() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.create$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1880,16 +1881,16 @@ class MirrorDecoderHostApi {
     return pigeonVar_replyValue! as int;
   }
 
-  /// Sets up the decoder for these parameter sets (NAL units without start
-  /// codes). Throws when VideoToolbox refuses them.
-  Future<void> configure(Uint8List sps, Uint8List pps) async {
+  /// Sets up [textureId]'s decoder for these parameter sets (NAL units
+  /// without start codes). Throws when the decoder refuses them.
+  Future<void> configure(int textureId, Uint8List sps, Uint8List pps) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.configure$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[sps, pps]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[textureId, sps, pps]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -1899,16 +1900,16 @@ class MirrorDecoderHostApi {
     ;
   }
 
-  /// Decodes one Annex-B access unit. Results arrive through
-  /// [MirrorDecoderFlutterApi].
-  Future<void> decode(Uint8List data, int ptsUs, bool keyframe) async {
+  /// Decodes one Annex-B access unit onto [textureId]. Results arrive
+  /// through [MirrorDecoderFlutterApi].
+  Future<void> decode(int textureId, Uint8List data, int ptsUs, bool keyframe) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.decode$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[data, ptsUs, keyframe]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[textureId, data, ptsUs, keyframe]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -1918,14 +1919,15 @@ class MirrorDecoderHostApi {
     ;
   }
 
-  Future<void> dispose() async {
+  /// Lets go of [textureId] and its decoder.
+  Future<void> dispose(int textureId) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.dispose$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[textureId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -1935,17 +1937,17 @@ class MirrorDecoderHostApi {
     ;
   }
 
-  /// Saves the picture that is on the texture right now as a PNG file at
+  /// Saves the picture that is on [textureId] right now as a PNG file at
   /// [path], making its folder when it isn't there. False when there is no
   /// picture yet or the file couldn't be written.
-  Future<bool> savePicture(String path) async {
+  Future<bool> savePicture(int textureId, String path) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.savePicture$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[path]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[textureId, path]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
         pigeonVar_replyList,
@@ -2014,17 +2016,18 @@ class MirrorDecoderHostApi {
 abstract class MirrorDecoderFlutterApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
-  /// A picture reached the texture.
-  void onDecoded(int ptsUs, int width, int height);
+  /// A picture reached [textureId].
+  void onDecoded(int textureId, int ptsUs, int width, int height);
 
-  /// A frame couldn't be decoded; the next one must be a keyframe.
-  void onDecodeError(int status);
+  /// A frame couldn't be decoded onto [textureId]; the next one must be a
+  /// keyframe.
+  void onDecodeError(int textureId, int status);
 
-  /// Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+  /// Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
   /// only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
   /// is the picture. Sent before the first picture of a new size, only
   /// where Flutter doesn't cut the buffers itself.
-  void onBufferSize(int bufferWidth, int bufferHeight, int cropLeft, int cropTop);
+  void onBufferSize(int textureId, int bufferWidth, int bufferHeight, int cropLeft, int cropTop);
 
   static void setUp(MirrorDecoderFlutterApi? api, {
     BinaryMessenger? binaryMessenger, 
@@ -2041,11 +2044,12 @@ abstract class MirrorDecoderFlutterApi {
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           final List<Object?> args = message! as List<Object?>;
-          final int arg_ptsUs = args[0]! as int;
-          final int arg_width = args[1]! as int;
-          final int arg_height = args[2]! as int;
+          final int arg_textureId = args[0]! as int;
+          final int arg_ptsUs = args[1]! as int;
+          final int arg_width = args[2]! as int;
+          final int arg_height = args[3]! as int;
           try {
-            api.onDecoded(arg_ptsUs, arg_width, arg_height);
+            api.onDecoded(arg_textureId, arg_ptsUs, arg_width, arg_height);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
@@ -2064,9 +2068,10 @@ abstract class MirrorDecoderFlutterApi {
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           final List<Object?> args = message! as List<Object?>;
-          final int arg_status = args[0]! as int;
+          final int arg_textureId = args[0]! as int;
+          final int arg_status = args[1]! as int;
           try {
-            api.onDecodeError(arg_status);
+            api.onDecodeError(arg_textureId, arg_status);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
@@ -2085,12 +2090,13 @@ abstract class MirrorDecoderFlutterApi {
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           final List<Object?> args = message! as List<Object?>;
-          final int arg_bufferWidth = args[0]! as int;
-          final int arg_bufferHeight = args[1]! as int;
-          final int arg_cropLeft = args[2]! as int;
-          final int arg_cropTop = args[3]! as int;
+          final int arg_textureId = args[0]! as int;
+          final int arg_bufferWidth = args[1]! as int;
+          final int arg_bufferHeight = args[2]! as int;
+          final int arg_cropLeft = args[3]! as int;
+          final int arg_cropTop = args[4]! as int;
           try {
-            api.onBufferSize(arg_bufferWidth, arg_bufferHeight, arg_cropLeft, arg_cropTop);
+            api.onBufferSize(arg_textureId, arg_bufferWidth, arg_bufferHeight, arg_cropLeft, arg_cropTop);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

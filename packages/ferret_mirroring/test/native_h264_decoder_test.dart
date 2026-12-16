@@ -9,32 +9,44 @@ class FakeDecoderApi implements MirrorDecoderHostApi {
   bool refuseConfig = false;
   bool fullScreen = false;
 
+  int _nextTexture = 11;
+
+  /// Every call goes to one texture, so the call names it when there is
+  /// more than the first.
+  String _on(int textureId) => textureId == 11 ? '' : ' @$textureId';
+
   @override
   Future<int> create() async {
     calls.add('create');
-    return 11;
+    return _nextTexture++;
   }
 
   @override
-  Future<void> configure(Uint8List sps, Uint8List pps) async {
+  Future<void> configure(int textureId, Uint8List sps, Uint8List pps) async {
     if (refuseConfig) {
       throw StateError('bad_config');
     }
 
-    calls.add('configure ${sps.length} ${pps.length}');
+    calls.add('configure ${sps.length} ${pps.length}${_on(textureId)}');
   }
 
   @override
-  Future<void> decode(Uint8List data, int ptsUs, bool keyframe) async {
-    calls.add('decode $ptsUs $keyframe');
+  Future<void> decode(
+    int textureId,
+    Uint8List data,
+    int ptsUs,
+    bool keyframe,
+  ) async {
+    calls.add('decode $ptsUs $keyframe${_on(textureId)}');
   }
 
   @override
-  Future<void> dispose() async => calls.add('dispose');
+  Future<void> dispose(int textureId) async =>
+      calls.add('dispose${_on(textureId)}');
 
   @override
-  Future<bool> savePicture(String path) async {
-    calls.add('savePicture $path');
+  Future<bool> savePicture(int textureId, String path) async {
+    calls.add('savePicture $path${_on(textureId)}');
     return true;
   }
 
@@ -154,6 +166,66 @@ void main() {
     await decoder.dispose();
 
     expect(api.calls.last, 'dispose');
+  });
+
+  test('two decoders at once each get a texture of their own, and the '
+      'platform\'s news about one texture reaches only its decoder', () async {
+    final second = VideoToolboxDecoder(api: api);
+    addTearDown(second.dispose);
+    await decoder.configure(h264());
+    await second.configure(h264(width: 1280, height: 720));
+
+    decoder.decode(MirrorFrame(data: Uint8List(4), ptsUs: 1, keyframe: true));
+    second.decode(MirrorFrame(data: Uint8List(4), ptsUs: 2, keyframe: true));
+    expect(api.calls, [
+      'create',
+      'configure 3 2',
+      'create',
+      'configure 3 2 @12',
+      'decode 1 true',
+      'decode 2 true @12',
+    ]);
+
+    final firstShown = <DecodedFrame>[];
+    final secondShown = <DecodedFrame>[];
+    decoder.decoded.listen(firstShown.add);
+    second.decoded.listen(secondShown.add);
+    var secondErrors = 0;
+    second.errors.listen((_) => secondErrors++);
+
+    // As the platform calls back over its channel.
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi'
+          '.onDecoded',
+          MirrorDecoderFlutterApi.pigeonChannelCodec.encodeMessage([
+            12,
+            2,
+            1280,
+            720,
+          ]),
+          (_) {},
+        );
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          'dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi'
+          '.onDecodeError',
+          MirrorDecoderFlutterApi.pigeonChannelCodec.encodeMessage([12, -1]),
+          (_) {},
+        );
+    await pumpEventQueue();
+
+    expect(decoder.picture.value, isNull);
+    expect(firstShown, isEmpty);
+    final picture = second.picture.value! as TexturePicture;
+    expect((picture.textureId, picture.width), (12, 1280));
+    expect(secondShown.single.ptsUs, 2);
+    expect(secondErrors, 1);
+
+    await second.dispose();
+    expect(api.calls.last, 'dispose @12');
+    decoder.decode(MirrorFrame(data: Uint8List(4), ptsUs: 3, keyframe: false));
+    expect(api.calls.last, 'decode 3 false');
   });
 
   test('the window goes full screen through the plugin', () async {

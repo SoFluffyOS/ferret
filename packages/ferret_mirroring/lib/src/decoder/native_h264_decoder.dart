@@ -12,11 +12,11 @@ import 'package:flutter/foundation.dart';
 /// H.264 decoded by the platform's own (hardware) decoder into a texture
 /// Flutter draws without copying pixels: [VideoToolboxDecoder] on macOS,
 /// [MediaCodecDecoder] on Android. JPEG streams go to [JpegMirrorDecoder].
-class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
+class NativeH264Decoder implements MirrorDecoder {
   NativeH264Decoder({MirrorDecoderHostApi? api, JpegMirrorDecoder? jpeg})
     : _api = api ?? MirrorDecoderHostApi(),
       _jpeg = jpeg ?? JpegMirrorDecoder() {
-    MirrorDecoderFlutterApi.setUp(this);
+    _NativeDecoders.listen();
     _jpeg.picture.addListener(_onJpegPicture);
     _subscriptions
       ..add(_jpeg.decoded.listen(_decoded.add))
@@ -32,6 +32,9 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
 
   MirrorCodec _codec = .h264;
   int? _textureId;
+
+  /// The texture being made, so overlapping configures share one.
+  Future<int>? _creating;
 
   /// The texture's buffers and where the picture starts in them, when
   /// the platform said they are bigger than the picture.
@@ -60,9 +63,9 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
       throw ArgumentError('An H.264 stream needs its parameter sets');
     }
 
-    _textureId ??= await _api.create();
+    final textureId = await (_creating ??= _create());
     _buffer = null;
-    await _api.configure(sps, pps);
+    await _api.configure(textureId, sps, pps);
   }
 
   @override
@@ -76,9 +79,14 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
       return;
     }
 
+    final textureId = _textureId;
+    if (textureId == null) {
+      return;
+    }
+
     unawaited(
       _api
-          .decode(frame.data, frame.ptsUs, frame.keyframe)
+          .decode(textureId, frame.data, frame.ptsUs, frame.keyframe)
           .catchError((Object _) => _reportError()),
     );
   }
@@ -89,12 +97,13 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
       return _jpeg.savePicture(path);
     }
 
-    if (_disposed || _textureId == null) {
+    final textureId = _textureId;
+    if (_disposed || textureId == null) {
       return false;
     }
 
     try {
-      return await _api.savePicture(path);
+      return await _api.savePicture(textureId, path);
     } on Object {
       return false;
     }
@@ -107,7 +116,6 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
     }
 
     _disposed = true;
-    MirrorDecoderFlutterApi.setUp(null);
     _jpeg.picture.removeListener(_onJpegPicture);
     for (final subscription in _subscriptions) {
       await subscription.cancel();
@@ -115,9 +123,11 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
 
     _picture.value = null;
     await _jpeg.dispose();
-    if (_textureId != null) {
+    final textureId = _textureId;
+    if (textureId != null) {
       _textureId = null;
-      await _api.dispose().catchError((Object _) {});
+      _NativeDecoders.byTexture.remove(textureId);
+      await _api.dispose(textureId).catchError((Object _) {});
     }
 
     _picture.dispose();
@@ -125,7 +135,8 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
     await _errors.close();
   }
 
-  @override
+  /// A picture reached this decoder's texture.
+  @visibleForTesting
   void onDecoded(int ptsUs, int width, int height) {
     final textureId = _textureId;
     if (_disposed || textureId == null || _codec != .h264) {
@@ -149,10 +160,13 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
     _decoded.add(DecodedFrame(ptsUs: ptsUs, width: width, height: height));
   }
 
-  @override
+  /// A frame couldn't be decoded; the next one must be a keyframe.
+  @visibleForTesting
   void onDecodeError(int status) => _reportError();
 
-  @override
+  /// The texture's buffers are bigger than the picture, see
+  /// [MirrorDecoderFlutterApi.onBufferSize].
+  @visibleForTesting
   void onBufferSize(
     int bufferWidth,
     int bufferHeight,
@@ -165,6 +179,28 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
       left: cropLeft,
       top: cropTop,
     );
+  }
+
+  Future<int> _create() async {
+    final int textureId;
+    try {
+      textureId = await _api.create();
+    } on Object {
+      // The next configure tries again.
+      _creating = null;
+      rethrow;
+    }
+
+    _textureId = textureId;
+    _NativeDecoders.byTexture[textureId] = this;
+    if (_disposed) {
+      _NativeDecoders.byTexture.remove(textureId);
+      _textureId = null;
+      await _api.dispose(textureId).catchError((Object _) {});
+      throw StateError('The decoder was disposed while its texture was made');
+    }
+
+    return textureId;
   }
 
   void _onJpegPicture() {
@@ -180,6 +216,46 @@ class NativeH264Decoder implements MirrorDecoder, MirrorDecoderFlutterApi {
       _errors.add(null);
     }
   }
+}
+
+/// Hands what the platform says about each texture to the decoder that
+/// owns it: every window plays its own feed.
+class _NativeDecoders implements MirrorDecoderFlutterApi {
+  _NativeDecoders._();
+
+  static final Map<int, NativeH264Decoder> byTexture = {};
+  static bool _listening = false;
+
+  static void listen() {
+    if (_listening) {
+      return;
+    }
+
+    _listening = true;
+    MirrorDecoderFlutterApi.setUp(_NativeDecoders._());
+  }
+
+  @override
+  void onDecoded(int textureId, int ptsUs, int width, int height) =>
+      byTexture[textureId]?.onDecoded(ptsUs, width, height);
+
+  @override
+  void onDecodeError(int textureId, int status) =>
+      byTexture[textureId]?.onDecodeError(status);
+
+  @override
+  void onBufferSize(
+    int textureId,
+    int bufferWidth,
+    int bufferHeight,
+    int cropLeft,
+    int cropTop,
+  ) => byTexture[textureId]?.onBufferSize(
+    bufferWidth,
+    bufferHeight,
+    cropLeft,
+    cropTop,
+  );
 }
 
 /// macOS: H.264 decoded by VideoToolbox (the Mac's hardware decoder).

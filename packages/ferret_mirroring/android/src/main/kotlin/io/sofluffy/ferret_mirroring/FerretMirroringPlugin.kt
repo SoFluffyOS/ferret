@@ -83,7 +83,7 @@ class FerretMirroringPlugin :
         camera = null
         MirrorDecoderHostApi.setUp(binding.binaryMessenger, null)
         MirrorScreenHostApi.setUp(binding.binaryMessenger, null)
-        decoder?.dispose()
+        decoder?.disposeAll()
         decoder = null
         scope.cancel()
         flutterApi = null
