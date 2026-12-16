@@ -129,10 +129,11 @@ class MirrorViewer {
   /// How the current attempt's stream is encoded, once it said.
   MirrorCodec? _streamCodec;
 
-  /// H.264 from a phone over Ferret didn't play here before its first
-  /// picture: phones are asked for JPEG pictures instead, for as long as
-  /// Ferret runs.
-  bool _h264Failed = false;
+  /// Phones whose screen sent H.264 over Ferret that didn't play here
+  /// before its first picture, by [ViewSession.deviceId]: their screens
+  /// are asked for JPEG pictures instead, for as long as Ferret runs.
+  /// Their cameras, and other devices, still get H.264.
+  final Set<String> _h264FailedFor = {};
   final StreamController<void> _changes = .broadcast();
   final StreamController<void> _statsChanges = .broadcast();
   final ValueNotifier<MirrorPicture?> _picture = .new(null);
@@ -616,11 +617,15 @@ class MirrorViewer {
     _codecs = await findCodecs();
   }
 
-  /// What phones are offered: [_codecs], without H.264 once it failed.
-  List<MirrorCodec> get _offered => [
-    for (final codec in _codecs)
-      if (codec != .h264 || !_h264Failed) codec,
-  ];
+  /// What [target]'s screen is offered: [_codecs], without H.264 once it
+  /// failed for that phone.
+  List<MirrorCodec> _screenCodecs(MirrorTarget target) {
+    final failed = _h264FailedFor.contains(ViewSession.deviceIdOf(target));
+    return [
+      for (final codec in _codecs)
+        if (codec != .h264 || !failed) codec,
+    ];
+  }
 
   /// What a route is asked for: the picture as the settings say, and the
   /// sound when it plays here. A camera comes as video only, at the size
@@ -633,19 +638,22 @@ class MirrorViewer {
     if (target.display) {
       return FeedOptions(
         codecs: [
-          for (final codec in _offered)
+          for (final codec in _codecs)
             if (codec == .h264) codec,
         ],
       );
     }
 
     if (!target.camera) {
-      return _settings.quality.options(_offered, audioCodecs: sound);
+      return _settings.quality.options(
+        _screenCodecs(target),
+        audioCodecs: sound,
+      );
     }
 
     return FeedOptions(
       codecs: [
-        for (final codec in _offered)
+        for (final codec in _codecs)
           if (codec == .h264) codec,
       ],
       maxSize: MirrorProtocol.cameraLongSide,
@@ -1267,7 +1275,7 @@ class MirrorViewer {
   bool _retriesAsJpeg(ViewSession session, ViewEnd end) {
     final failed = end == .decoderFailed || end == .noAnswer;
     return failed &&
-        !_h264Failed &&
+        !_h264FailedFor.contains(session.deviceId) &&
         !_hasShown &&
         _streamCodec == .h264 &&
         session.target.routeId == _routes.ferret.id &&
@@ -1277,13 +1285,13 @@ class MirrorViewer {
   }
 
   /// Asks the phone of [session] again, for JPEG pictures, and keeps
-  /// H.264 off for as long as Ferret runs.
+  /// H.264 off for its screen for as long as Ferret runs.
   Future<void> _askForJpeg(ViewSession session) async {
     printWarning(
       'H.264 didn\'t play here: asking ${session.deviceName} for JPEG '
       'pictures instead',
     );
-    _h264Failed = true;
+    _h264FailedFor.add(session.deviceId);
     final attempt = _attempt;
     final feed = _detach();
     await _closePlayer();

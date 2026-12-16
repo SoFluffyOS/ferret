@@ -498,6 +498,39 @@ void main() {
     expect(pixel.sentOf<KeyframeRequest>(), isEmpty);
   });
 
+  test('H.264 that failed for one phone\'s screen is still offered to its '
+      'camera and to other phones', () async {
+    await viewer.dispose();
+    await create(withDecoder: FakeDecoder(failH264: true));
+    pixel = FakeSession(
+      'pixel',
+      flags: const [MirroringFeature.shareFlag, MirroringFeature.cameraFlag],
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel];
+    await viewer.show('pixel');
+    route.onAccept(pixel, StartAccept(version: 1, codec: .CODEC_H264));
+    route.onConfig(pixel, config());
+    await settle();
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_JPEG]);
+    await viewer.stop();
+
+    await viewer.showCamera('pixel');
+    expect((pixel.requests.last as StartRequest).codecs, [Codec.CODEC_H264]);
+    await viewer.stop();
+
+    final tablet = FakeSession(
+      'tablet',
+      answer: (_) => StartPending(timeoutSeconds: 60),
+    );
+    host.sessions = [pixel, tablet];
+    await viewer.show('tablet');
+    expect((tablet.requests.single as StartRequest).codecs, [
+      Codec.CODEC_H264,
+      Codec.CODEC_JPEG,
+    ]);
+  });
+
   test('a rotation reconfigures the decoder', () async {
     await stream();
 
