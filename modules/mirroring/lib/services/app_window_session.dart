@@ -61,6 +61,7 @@ class AppWindowSession extends ChangeNotifier {
   bool _stopped = false;
   Future<void>? _opening;
   Future<void>? _stopping;
+  ({int width, int height})? _waitingSize;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
   /// phone: the window shows only the lock screen.
@@ -123,6 +124,7 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     _feed = feed;
+    _applySize();
     final player = FeedPlayer(
       decoder: _createDecoder(),
       clock: _clock,
@@ -146,10 +148,23 @@ class AppWindowSession extends ChangeNotifier {
   void resize(int width, int height) {
     _resize?.cancel();
     _resize = Timer(resizeDelay, () {
-      if (_feed?.control case final DisplayResizing display) {
-        display.resizeDisplay(width, height);
-      }
+      _waitingSize = (width: width, height: height);
+      _applySize();
     });
+  }
+
+  /// The window's last size goes to the display once there is one to
+  /// resize: a resize before the feed came isn't lost.
+  void _applySize() {
+    final size = _waitingSize;
+    if (size == null) {
+      return;
+    }
+
+    if (_feed?.control case final DisplayResizing display) {
+      _waitingSize = null;
+      display.resizeDisplay(size.width, size.height);
+    }
   }
 
   void perform(InputAction action) {
@@ -200,7 +215,7 @@ class AppWindowSession extends ChangeNotifier {
   void _onEvent(FeedEvent event) {
     switch (event) {
       case FeedConfigured(:final config):
-        unawaited(_player?.configure(config));
+        unawaited(_configure(config));
       case FeedFrame(:final frame, :final lost):
         _player?.add(frame, lost: lost);
       case FeedAppChanged(:final place):
@@ -219,6 +234,20 @@ class AppWindowSession extends ChangeNotifier {
           FeedSourceState() ||
           FeedStats():
         return;
+    }
+  }
+
+  /// A picture this computer can't decode ends the app's window. One a
+  /// newer config replaced is no news.
+  Future<void> _configure(MirrorStreamConfig config) async {
+    final player = _player;
+    if (player == null) {
+      return;
+    }
+
+    final result = await player.configure(config);
+    if (result == .failed && identical(_player, player) && !_stopped) {
+      _setPhase(.failed);
     }
   }
 
@@ -257,7 +286,8 @@ class AppWindowSession extends ChangeNotifier {
 
   Future<void> _paste(MirrorControl control) async {
     final text = await _readClipboard();
-    if (text == null || text.isEmpty) {
+    // Locked, or closed, while the clipboard was read: nothing goes.
+    if (text == null || text.isEmpty || locked || _stopped) {
       return;
     }
 

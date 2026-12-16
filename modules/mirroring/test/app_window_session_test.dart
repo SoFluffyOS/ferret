@@ -50,17 +50,20 @@ void main() {
   late _OneApp route;
   late List<String> copied;
 
-  AppWindowSession sessionOf({AppToShow show = const OpenApp('x')}) =>
-      AppWindowSession(
-        app: chrome,
-        show: show,
-        target: target,
-        route: route,
-        createDecoder: FakeDecoder.new,
-        codecs: const [.h264, .jpeg],
-        writeClipboard: (text) async => copied.add(text),
-        readClipboard: () async => 'from the Mac',
-      );
+  AppWindowSession sessionOf({
+    AppToShow show = const OpenApp('x'),
+    MirrorDecoder Function()? decoder,
+    Future<String?> Function()? readClipboard,
+  }) => AppWindowSession(
+    app: chrome,
+    show: show,
+    target: target,
+    route: route,
+    createDecoder: decoder ?? FakeDecoder.new,
+    codecs: const [.h264, .jpeg],
+    writeClipboard: (text) async => copied.add(text),
+    readClipboard: readClipboard ?? () async => 'from the Mac',
+  );
 
   setUp(() {
     route = _OneApp();
@@ -205,4 +208,49 @@ void main() {
       await session.stop();
     },
   );
+
+  test('Ferret locking while the clipboard is read pastes nothing', () async {
+    final reading = Completer<String?>();
+    final session = sessionOf(readClipboard: () => reading.future);
+    await session.start(width: 2400, height: 1600, dpi: 320);
+
+    session.perform(const PasteClipboard());
+    session.locked = true;
+    reading.complete('a secret');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(route.control.pasted, isEmpty);
+    await session.stop();
+  });
+
+  test('a picture this computer can\'t decode ends the window', () async {
+    final session = sessionOf(
+      decoder: () => FakeDecoder(failConfigure: true),
+    );
+    await session.start(width: 2400, height: 1600, dpi: 320);
+
+    route.feed.play();
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(session.phase, AppWindowPhase.failed);
+  });
+
+  test('a resize before the display is there goes once it is', () {
+    fakeAsync((async) {
+      final slow = Completer<void>();
+      route.opening = slow.future;
+      final session = sessionOf();
+      unawaited(session.start(width: 2400, height: 1600, dpi: 320));
+
+      session.resize(1800, 1200);
+      async.elapse(session.resizeDelay);
+      slow.complete();
+      async.flushMicrotasks();
+
+      expect(route.control.sizes, [(1800, 1200)]);
+      unawaited(session.stop());
+      async.flushMicrotasks();
+    });
+  });
 }
