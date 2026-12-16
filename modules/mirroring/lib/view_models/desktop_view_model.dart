@@ -132,7 +132,7 @@ class DesktopViewModel extends ChangeNotifier {
     required MirrorTarget target,
   }) async {
     final opener = openWindow;
-    if (opener == null) {
+    if (opener == null || _disposed) {
       return;
     }
 
@@ -144,6 +144,11 @@ class DesktopViewModel extends ChangeNotifier {
 
     if (_closing[id] case final closing?) {
       await closing;
+      // Desktop went with Ferret's window while it waited.
+      if (_disposed) {
+        return;
+      }
+
       // Another open waited on the same close and won.
       if (_sessions.containsKey(id)) {
         await bringWindowToFront?.call(id);
