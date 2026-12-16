@@ -6,7 +6,9 @@ Captures an Android screen as H.264 (or JPEG pictures) and shows it on a compute
 |---|---|---|
 | Android | Capture | MediaProjection (the system prompt every time) → VirtualDisplay → MediaCodec H.264, inside a `mediaProjection` foreground service with an ongoing notice. JPEG through an ImageReader as the fallback |
 | macOS | Decode | VideoToolbox `VTDecompressionSession` → `CVPixelBuffer` → Flutter texture, through `sofluffy_texture`. Full screen for a normal window |
-| Windows, Linux, iOS | Decode | JPEG only, with Flutter's own image codecs (`JpegMirrorDecoder`). No native code |
+| Windows | Decode | Windows' own H.264 decoder through Media Foundation (`mfplat.dll` loaded at run time, for Windows N) → RGBA → Flutter pixel buffer texture |
+| Linux | Decode | The system's GStreamer (`decodebin`, so VA-API, NVDEC or software), then a named software decoder, then FFmpeg's libavcodec, all loaded at run time → RGBA → Flutter pixel buffer texture. `FERRET_H264_DECODER=libavcodec,gstreamer` (or `none`) picks and orders them |
+| Windows, Linux, iOS | Decode | JPEG, with Flutter's own image codecs (`JpegMirrorDecoder`), where there is no H.264 decoder |
 | macOS | Extra display | `DisplayCapture`: a `CGVirtualDisplay` sized to the other device's screen → ScreenCaptureKit (that display only) → VideoToolbox real-time H.264, and the other device's pointer posted onto it. Needs Screen Recording, and Accessibility for the pointer |
 
 ```dart
@@ -27,4 +29,18 @@ The consent is never kept: every capture starts with Android's own prompt.
 
 The extra display on macOS borrows from [OpenDisplay](https://github.com/peetzweg/opendisplay) (GPL-3.0): the private `CGVirtualDisplay` interface and its setup (first published by Khaos Tian in VirtualDisplayExp), the capture and the encoder settings. Each file that does says so at its top.
 
-Regenerate the platform channel with `dart run pigeon --input pigeon/messages.dart`.
+Regenerate the platform channel with `dart run pigeon --input pigeon/messages.dart`, and the Windows and Linux one with `--input pigeon/desktop_messages.dart`.
+
+The Windows and Linux decoding lives in `native/`, shared by both plugins, with its design in [doc/desktop-h264-decoding.md](doc/desktop-h264-decoding.md). Its tests build without Flutter and decode `test/fixtures` with every decoder the computer has:
+
+```bash
+# From this folder, on Linux (or with Ninja anywhere):
+cmake -S native/test -B build/native_test && cmake --build build/native_test
+build/native_test/decoder_test test/fixtures
+
+# On Windows with Visual Studio's generator, which builds into a folder
+# per configuration (from a Developer PowerShell):
+cmake -S native/test -B build/native_test
+cmake --build build/native_test --config Debug
+build/native_test/Debug/decoder_test.exe test/fixtures
+```

@@ -66,13 +66,33 @@ An iOS update can change that handshake. If it does, iPhones will stop connectin
 | The computer isn't in the iPhone's list | Same Wi-Fi on both? Is Ferret still listening (the clock on the page)? A guest network often hides devices from each other |
 | It is in the list, but connecting fails | Did you say yes on the computer? If you did, your iOS version may not work yet |
 | A firewall asks about Ferret | Allow it on private networks. The iPhone has to reach the computer |
+| "This computer can't play the video yet" | Your computer has no H.264 decoder. See below |
+
+## 🎬 This computer can't play the video yet
+
+An iPhone sends its screen as H.264 video. Ferret doesn't bring its own decoder: it uses the one your computer already has.
+
+- **Windows** has one built in. Windows N and KN editions get it with the **Media Feature Pack**. On Windows 11: **Settings → System → Optional features → View features**. On Windows 10: **Settings → Apps → Apps & features → Optional features → Add a feature**. Search for Media Feature Pack and install it, restart the PC, then click **Try again**.
+- **Linux**: Ferret uses GStreamer, the media framework most desktops come with, and picks the hardware decoder when there is one. If GStreamer can't play H.264, it uses FFmpeg's. Missing both? Install the package for your system, then click **Try again**:
+
+| System | Install |
+|---|---|
+| Ubuntu, Debian, Linux Mint, Pop!_OS | `sudo apt install gstreamer1.0-libav` |
+| Fedora | `sudo dnf install gstreamer1-plugin-openh264` |
+| Arch, Manjaro | `sudo pacman -S gst-libav` |
+| openSUSE | `sudo zypper install gstreamer-plugins-libav` |
+| Flatpak | Nothing: the runtime's codecs come with it. Check `flatpak list --runtime` shows `org.freedesktop.Platform.codecs-extra` |
+
+Ferret names the package for your system on the page itself.
+
+Picture green, frozen or garbled on Linux? A hardware decoder may be at fault. Start Ferret with `FERRET_H264_DECODER=gstreamer-software` (or `libavcodec`) to use another one; Ferret already moves on by itself when one shows nothing. These names are Linux's only: Windows has one decoder, so leave `FERRET_H264_DECODER` unset there (a name it doesn't know is ignored).
 
 ## 🧭 Limits
 
 | Computer | Works |
 |---|---|
-| Windows | Written, not tested yet |
-| Linux | Written, not tested yet |
+| Windows | Yes, tested without a real iPhone yet |
+| Linux | Yes, with GStreamer's or FFmpeg's H.264 decoder. Tested without a real iPhone yet |
 | macOS | Written, off by default. Use the Mac's own AirPlay Receiver |
 | Android, iPhone | No. Showing a phone on a phone isn't offered |
 

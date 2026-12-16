@@ -1876,6 +1876,41 @@ void main() {
       await feature.routes?.disarmReceivers();
     });
 
+    testWidgets('a click on its picture says it is view only, with no cable '
+        'to plug in', (tester) async {
+      await start(tester);
+      await viewModel.openAirplayGuide('iphone');
+      await pumpGuide(tester);
+      final answer = receiver.ask("Simon's iPhone");
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.text('Show'));
+      expect(await answer, isTrue);
+      final feed = FakeFeed(
+        const MirrorTarget(
+          routeId: 'airplay',
+          id: 'aa:bb',
+          name: "Simon's iPhone",
+        ),
+      );
+      receiver.receive(feed);
+      await tester.pump();
+      feed.play();
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byType(Texture));
+      await tester.pump();
+
+      expect(
+        find.text('An iPhone or iPad shares its picture, not its controls.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('plug it in'), findsNothing);
+      await viewModel.leaveStage('iphone');
+      await feature.routes?.disarmReceivers();
+    });
+
     testWidgets('Not mine turns it away', (tester) async {
       await start(tester);
       await viewModel.openAirplayGuide('iphone');

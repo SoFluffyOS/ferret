@@ -109,18 +109,20 @@ extension MirroringLabels on MirroringLocalizations {
     _ => endTitle(end, device),
   };
 
-  /// What to do about it.
-  String cameraEndBody(ViewEnd end, String device) => switch (end) {
-    .denied => cameraDeniedBody(device),
-    .busy => cameraBusyBody,
-    .unsupported => cameraUnsupportedBody,
-    .turnedOff => cameraTurnedOffBody(device, ThisComputer.here),
-    .cannotAsk => cameraCannotStartBody(device),
-    .stoppedHere => cameraStoppedHereBody(device),
-    .systemEnded => cameraSystemEndedBody(device),
-    .failed || .needsSetup => cameraFailedBody(device),
-    _ => endBody(end, device),
-  };
+  /// What to do about it. [package] is what brings a decoder, with
+  /// [ViewEnd.decoderMissing].
+  String cameraEndBody(ViewEnd end, String device, {String? package}) =>
+      switch (end) {
+        .denied => cameraDeniedBody(device),
+        .busy => cameraBusyBody,
+        .unsupported => cameraUnsupportedBody,
+        .turnedOff => cameraTurnedOffBody(device, ThisComputer.here),
+        .cannotAsk => cameraCannotStartBody(device),
+        .stoppedHere => cameraStoppedHereBody(device),
+        .systemEnded => cameraSystemEndedBody(device),
+        .failed || .needsSetup => cameraFailedBody(device),
+        _ => endBody(end, device, package: package),
+      };
 
   /// Why the computer isn't showing the phone's screen, in a few words.
   String endTitle(ViewEnd end, String device) => switch (end) {
@@ -140,27 +142,35 @@ extension MirroringLabels on MirroringLocalizations {
     .lostConnection => endLostConnectionTitle(device),
     .failed || .needsSetup => endFailedTitle,
     .decoderFailed => endDecoderFailedTitle,
+    .decoderMissing => endDecoderMissingTitle,
   };
 
-  /// What to do about it.
-  String endBody(ViewEnd end, String device) => switch (end) {
-    .denied => endDeniedBody(device),
-    .timedOut => endTimedOutBody(device),
-    .busy => endBusyBody,
-    .unsupported => endUnsupportedBody,
-    .turnedOff => endTurnedOffBody(device, ThisComputer.here),
-    .cannotAsk => endCannotAskBody(device),
-    .version => endVersionBody(device),
-    .noCodec => endNoCodecBody(device, ThisComputer.here),
-    .notConnected => endNotConnectedBody(device, ThisComputer.here),
-    .noAnswer => endNoAnswerBody(device),
-    .stoppedHere => endStoppedHereBody(device),
-    .stoppedOnPhone => endStoppedOnPhoneBody(device),
-    .systemEnded => endSystemEndedBody(device),
-    .lostConnection => endLostConnectionBody(device, ThisComputer.here),
-    .failed || .needsSetup => endFailedBody(device),
-    .decoderFailed => endDecoderFailedBody(device),
-  };
+  /// What to do about it. [package] is what brings a decoder, with
+  /// [ViewEnd.decoderMissing]; without one, Windows' Media Feature Pack
+  /// does.
+  String endBody(ViewEnd end, String device, {String? package}) =>
+      switch (end) {
+        .denied => endDeniedBody(device),
+        .timedOut => endTimedOutBody(device),
+        .busy => endBusyBody,
+        .unsupported => endUnsupportedBody,
+        .turnedOff => endTurnedOffBody(device, ThisComputer.here),
+        .cannotAsk => endCannotAskBody(device),
+        .version => endVersionBody(device),
+        .noCodec => endNoCodecBody(device, ThisComputer.here),
+        .notConnected => endNotConnectedBody(device, ThisComputer.here),
+        .noAnswer => endNoAnswerBody(device),
+        .stoppedHere => endStoppedHereBody(device),
+        .stoppedOnPhone => endStoppedOnPhoneBody(device),
+        .systemEnded => endSystemEndedBody(device),
+        .lostConnection => endLostConnectionBody(device, ThisComputer.here),
+        .failed || .needsSetup => endFailedBody(device),
+        .decoderFailed => endDecoderFailedBody(device),
+        .decoderMissing => switch (package) {
+          final package? => endDecoderMissingBody(device, package),
+          null => endDecoderMissingWindowsBody(device),
+        },
+      };
 
   /// What a receiver's switch says. Receivers this build doesn't know by
   /// name get the general words.

@@ -74,6 +74,11 @@ enum ViewEnd {
   /// This computer couldn't decode the stream.
   decoderFailed,
 
+  /// This computer has no decoder for the stream at all, such as a Linux
+  /// computer without GStreamer's H.264 plugin: see
+  /// [ViewSession.setupDetail] for the package to install.
+  decoderMissing,
+
   /// The way to this device needs a step from its owner first: see
   /// [ViewSession.setup].
   needsSetup;
@@ -126,7 +131,7 @@ enum ViewEnd {
     .noAnswer => .noAnswer,
     .systemEnded => .systemEnded,
     .lostConnection => .lostConnection,
-    .failed || .decoderFailed || .needsSetup => .failed,
+    .failed || .decoderFailed || .decoderMissing || .needsSetup => .failed,
   };
 }
 
@@ -197,7 +202,8 @@ class ViewSession {
   /// What the route still needs, when [end] is [ViewEnd.needsSetup].
   final RouteSetup? setup;
 
-  /// Something the route said to show next to [setup], such as a path.
+  /// Something the route said to show next to [setup], such as a path,
+  /// or with [ViewEnd.decoderMissing] the package that brings a decoder.
   final String? setupDetail;
 
   /// When the phone's owner said yes.

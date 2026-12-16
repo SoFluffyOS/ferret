@@ -49,6 +49,10 @@ class MirrorEndedFrame extends StatelessWidget {
     final hasCable = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.hasCable && !isCamera,
     );
+    // With no decoder here: the package that brings one.
+    final package = context.select<ViewerViewModel, String?>(
+      (viewModel) => viewModel.sessionFor(deviceId)?.setupDetail,
+    );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;
     final title = switch (isCamera) {
@@ -56,8 +60,8 @@ class MirrorEndedFrame extends StatelessWidget {
       false => l10n.endTitle(end, deviceName),
     };
     final body = switch (isCamera) {
-      true => l10n.cameraEndBody(end, deviceName),
-      false => l10n.endBody(end, deviceName),
+      true => l10n.cameraEndBody(end, deviceName, package: package),
+      false => l10n.endBody(end, deviceName, package: package),
     };
     void again() => unawaited(viewModel.again(deviceId));
     final close = [

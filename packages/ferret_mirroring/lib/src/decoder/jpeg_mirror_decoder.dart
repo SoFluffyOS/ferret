@@ -32,10 +32,17 @@ class JpegMirrorDecoder implements MirrorDecoder {
   ValueListenable<MirrorPicture?> get picture => _picture;
 
   @override
+  bool get keepsUp => false;
+
+  @override
   Stream<DecodedFrame> get decoded => _decoded.stream;
 
   @override
   Stream<void> get errors => _errors.stream;
+
+  /// Flutter's image codecs are always there.
+  @override
+  Stream<void> get gaveUp => const .empty();
 
   @override
   Future<void> configure(MirrorStreamConfig config) async {
