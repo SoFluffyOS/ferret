@@ -340,6 +340,9 @@ class _NoticeFrame extends StatelessWidget {
     final cableOffers = context.select<ViewerViewModel, bool>(
       (viewModel) => viewModel.cableOffers(deviceId),
     );
+    final overAirplay = context.select<ViewerViewModel, bool>(
+      (viewModel) => viewModel.current?.way == .airplay,
+    );
     final viewModel = context.read<ViewerViewModel>();
     final l10n = context.mirroringL10n;
     if (notice == null) {
@@ -356,6 +359,8 @@ class _NoticeFrame extends StatelessWidget {
         () => unawaited(viewModel.setPreset(.fast)),
       ),
       .slow => (l10n.noticeSlowHelp(deviceName), null, null),
+      // A cable gives an iPhone no controls either.
+      .viewOnly when overAirplay => (l10n.viewOnlyAirplayBody, null, null),
       .viewOnly when cableOffers => (
         l10n.viewOnlyToast,
         l10n.controlWithCable,
