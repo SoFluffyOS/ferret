@@ -85,10 +85,7 @@ void main() {
         buttons: 1,
       );
 
-      expect(
-        message,
-        hex('03 00000104 00000402 0438 0780 7fff 8000 00000001'),
-      );
+      expect(message, hex('03 00000104 00000402 0438 0780 7fff 8000 00000001'));
     });
 
     test('inject scroll keeps within 16 notches', () {

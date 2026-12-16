@@ -305,7 +305,13 @@ class QuietSpeaker implements AudioSink {
 }
 
 /// The cable in memory: the screen says where it stands and what it finds.
-class CableRoute implements ToolInstaller {
+/// Like adb's, it puts files and apps on the phone it shows.
+class CableRoute implements ToolInstaller, DeviceFilesRoute {
+  final PhoneFiles files = PhoneFiles();
+
+  @override
+  DeviceFiles? filesFor(MirrorTarget target) => files;
+
   final StreamController<List<MirrorTarget>> _targets = .broadcast(sync: true);
   final List<CableFeed> feeds = [];
   RouteStatus statusNow = const RouteReady();
@@ -521,4 +527,69 @@ class PhoneScreenCapture implements ScreenCapture {
 
   @override
   Future<void> dispose() async => _events.close();
+}
+
+/// A phone's Downloads and apps over the cable, in memory. The screen says
+/// how far a copy gets, whether an install hangs, and how it ends.
+class PhoneFiles implements DeviceFiles {
+  /// Where the copy stops for good, below 1.
+  double copyStopsAt = 1;
+
+  /// The install never ends, as while the phone asks its owner.
+  bool installHangs = false;
+  InstallResult result = const InstallResult.installed();
+  bool installedAlready = false;
+
+  @override
+  Future<AppPackage?> readApp(String path) async => const AppPackage(
+    packageName: 'com.example.notes',
+    label: 'Notes',
+    version: '2.1.0',
+  );
+
+  @override
+  Future<String> copyToDownloads(
+    String path, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    await _copy(onProgress);
+    return path.split('/').last;
+  }
+
+  @override
+  Future<String?> identity() async => 'P9';
+
+  @override
+  Future<bool> isInstalled(String packageName) async => installedAlready;
+
+  @override
+  Future<InstallResult> install(
+    List<String> apks, {
+    bool allowDowngrade = false,
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+    void Function()? onInstalling,
+  }) async {
+    await _copy(onProgress);
+    onInstalling?.call();
+    if (installHangs) {
+      await Completer<void>().future;
+    }
+
+    return result;
+  }
+
+  @override
+  Future<bool> canOpen(String packageName) async => true;
+
+  @override
+  Future<void> open(String packageName) async {}
+
+  Future<void> _copy(CopyProgress? onProgress) async {
+    onProgress?.call((copyStopsAt * 100).round(), 100);
+    if (copyStopsAt < 1) {
+      await Completer<void>().future;
+    }
+  }
 }

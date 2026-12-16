@@ -323,18 +323,12 @@ class _FileDropZoneState extends State<FileDropZone> {
     }
 
     final scope = ShellScope.read(context);
-    for (final feature in scope.features) {
-      final progress = await feature.onFilesDropped(
-        scope.featureContext,
-        paths,
-        deviceId: deviceId,
-      );
-      if (progress != null) {
-        return progress;
-      }
-    }
-
-    return null;
+    return FeatureFiles.send(
+      scope.features,
+      scope.featureContext,
+      paths,
+      deviceId: deviceId,
+    );
   }
 
   /// Text goes to the first feature that takes text (the clipboard), a

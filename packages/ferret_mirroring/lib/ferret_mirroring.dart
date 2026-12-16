@@ -34,6 +34,7 @@ export 'package:ferret_mirroring/src/display/mac_display_capture.dart';
 export 'package:ferret_mirroring/src/display/unsupported_display_capture.dart';
 export 'package:ferret_mirroring/src/messages.g.dart';
 export 'package:ferret_mirroring/src/route/control_access.dart';
+export 'package:ferret_mirroring/src/route/device_files.dart';
 export 'package:ferret_mirroring/src/route/mirror_control.dart';
 export 'package:ferret_mirroring/src/route/mirror_feed.dart';
 export 'package:ferret_mirroring/src/route/mirror_route.dart';

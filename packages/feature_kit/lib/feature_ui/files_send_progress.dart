@@ -12,7 +12,11 @@ final class FilesSending extends FilesSendProgress {
 
 /// Every file arrived.
 final class FilesSent extends FilesSendProgress {
-  const FilesSent();
+  const FilesSent({this.names});
+
+  /// The files that arrived, by name, when the sender knows them: what was
+  /// asked for, less anything it couldn't send, such as a file gone since.
+  final List<String>? names;
 }
 
 /// Sending stopped; [reason] says why in plain words.

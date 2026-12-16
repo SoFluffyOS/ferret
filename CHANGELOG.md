@@ -4,6 +4,7 @@
 
 ### Added
 
+- 📦 **Drop an app on the phone's screen to install it**: over a cable or Wireless debugging, an `.apk` dropped on the phone's screen installs, and any other file goes to its Downloads, with progress and one plain line if it fails. Over Wi-Fi, files go with Drop. No mouse? **••• → Send file…**.
 - 📋 **Copy on the phone, paste on your computer**: while a phone's screen shows over a cable, whatever it copies lands on your computer's clipboard.
 
 ### Changed

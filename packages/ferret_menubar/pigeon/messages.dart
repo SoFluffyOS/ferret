@@ -237,6 +237,12 @@ abstract class MenubarHostApi {
 
   void focusPictureWindow();
 
+  /// Asks for files in an open panel on the picture window, modal for it
+  /// rather than for the app. Empty when cancelled, or without a picture
+  /// window.
+  @async
+  List<String> pickFilesInPictureWindow();
+
   /// Moves the picture window with the pointer, from a press on its bar.
   void dragPictureWindow();
 

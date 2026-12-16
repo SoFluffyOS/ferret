@@ -82,6 +82,26 @@ void main() {
     expect(File(p.join(saved, '.DS_Store')).existsSync(), isFalse);
   });
 
+  test('locked while the folder was read, nothing is offered', () async {
+    final folder = await photos();
+    var asked = 0;
+
+    final transfer = await link.laptop.feature.sendFiles(
+      link.phone.id,
+      [folder.path],
+      mayGo: () {
+        asked++;
+        return false;
+      },
+    );
+
+    expect(transfer, isNull);
+    expect(asked, 1);
+    expect(link.laptop.feature.registry.all, isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(link.phone.feature.registry.all, isEmpty);
+  });
+
   test('never merges into a folder that is there: Photos (2)', () async {
     final folder = await photos();
     final existing = await Directory(

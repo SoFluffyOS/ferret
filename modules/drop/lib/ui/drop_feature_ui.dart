@@ -591,7 +591,12 @@ class DropFeatureUi extends FeatureUi {
 
     final transferIds = <String>[];
     for (final target in targets) {
-      final transfer = await _dropViewModel.sendFiles(target.deviceId, paths);
+      // Locked while a folder's files were read: nothing is offered.
+      final transfer = await _dropViewModel.sendFiles(
+        target.deviceId,
+        paths,
+        mayGo: () => !feature.isLocked,
+      );
       if (transfer != null) {
         transferIds.add(transfer.id);
       }
@@ -623,6 +628,8 @@ class DropFeatureUi extends FeatureUi {
     subscription = feature.updates
         .where((transfer) => transferIds.contains(transfer.id))
         .listen((_) => emit());
+    // Whoever stops listening lets go of the transfers' updates too.
+    controller.onCancel = subscription.cancel;
     emit();
     return controller.stream;
   }
@@ -639,7 +646,12 @@ class DropFeatureUi extends FeatureUi {
 
     final done = transfers.every((transfer) => transfer.status == .done);
     if (done) {
-      return const FilesSent();
+      return FilesSent(
+        names: [
+          for (final transfer in transfers)
+            for (final file in transfer.files) file.name,
+        ],
+      );
     }
 
     final total = transfers.fold(
