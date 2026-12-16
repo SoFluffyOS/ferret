@@ -96,6 +96,7 @@ void main() {
           icon: icon,
         ),
         const PhoneApp(packageName: 'com.example.plain', label: 'Plain'),
+        const PhoneApp(packageName: '+com.example.stop', label: 'Sneaky'),
       ],
     );
     final macFeature = computer();

@@ -236,7 +236,7 @@ class DesktopViewModel extends ChangeNotifier {
 
   /// Moves [task], open on the phone's screen, into a window.
   Future<void> moveFromPhone(PhoneApp app, PhoneTask task) =>
-      _open(app, MoveTask(task.taskId, app.packageName));
+      _open(app, MoveTask(task.rootTaskId, app.packageName));
 
   /// The window [windowId] closed: its app goes back to the phone.
   Future<void> windowClosed(String windowId) async {
@@ -369,8 +369,10 @@ class DesktopViewModel extends ChangeNotifier {
 
     final byPackage = {for (final app in apps) app.packageName: app};
     return [
+      // A task that shares its root, such as half of a split screen, would
+      // take the rest along: it isn't offered.
       for (final task in tasks)
-        if (task.onPhone)
+        if (task.onPhone && task.movesAlone)
           if (byPackage[task.packageName] case final app?)
             (app: app, task: task),
     ];

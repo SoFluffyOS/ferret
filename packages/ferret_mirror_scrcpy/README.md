@@ -37,7 +37,7 @@ route.targets.listen((targets) async {
 
 - `adb/`: `AdbBridge`, what the route needs from adb, and its two ways there: `AdbHostClient` (adb's server on port 5037) and `AdbClient` (the `adb` program). Also `AdbLocator` (PATH, `ANDROID_HOME` / `ANDROID_SDK_ROOT`, the usual install folders), `AdbInstaller` (downloads platform-tools) and `AdbDevice`.
 - `download/`: `VerifiedDownload`, which keeps a file only when its SHA-256 is the pinned one.
-- `apps/`: `StackList` (`am stack list`), `AppList` (the server's `list_apps`), `ServerLog` (the display id and encoder failures in what the server prints).
+- `apps/`: `StackList` (`am stack list`), `AppList` (the server's `list_apps`), `ServerLog` (the display's id in `dumpsys display`, and an encoder with no room in what the server prints).
 - `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line), `ScrcpyNewDisplay`.
 - `assets/`: `scrcpy-server-v5.1` as released, with scrcpy's licence and a notice.
 - `protocol/`: `ScrcpyDemuxer` (the video and audio sockets), `H264Sps`, `AnnexB`, `H264FeedAssembler` (packets to `FeedConfigured` and `FeedFrame`), `AudioFeedAssembler` (packets to `FeedAudioConfigured` and `FeedAudio`), `ControlMessage`, `HidKeycodes`.
@@ -82,14 +82,14 @@ final feed = await route.openApp(
 (feed.control as DisplayResizing).resizeDisplay(1800, 1200);
 ```
 
-1. The server starts with `new_display=WxH/dpi flex_display=true vd_destroy_content=false vd_system_decorations=false vd_name=ferret-<scid> keep_active=true display_ime_policy=hide`.
-2. It prints `New display: 2400x1600/320 (id=7)`. That is the display id.
-3. `OpenApp` sends scrcpy's start-app message. An app that is already open on the phone moves over with what it was doing. `MoveTask` runs `am display move-stack <rootTaskId> <displayId>` instead: the id is the `RootTask id=` (Android 12+) or `Stack id=` (10–11) of `am stack list`, never a plain task id.
-4. `am stack list` is read every 2 seconds (`tasks()`, shared by every window of a phone for a second) and the feed says where the app is with `FeedAppChanged`: `opening`, `shown`, `stayedOnPhone` (nothing came within 8 seconds), `left`.
+1. The server starts with `new_display=WxH/dpi flex_display=true vd_destroy_content=false vd_system_decorations=false vd_name=ferret-<scid> keep_active=true display_ime_policy=hide log_level=warn`. At `info` it would write every app it opens into the phone's log.
+2. The display is found by its name in `dumpsys display` (`DisplayInfo{"ferret-<scid>", displayId 7…`), which names no app.
+3. `OpenApp` sends scrcpy's start-app message, only for a package name (`PhoneApp.isPackageName`): the server reads a leading `+` as "force-stop first" and `?` as "find by label". An app that is already open on the phone moves over with what it was doing. `MoveTask` runs `am display move-stack <rootTaskId> <displayId>` instead: the id is the `RootTask id=` (Android 12+) or `Stack id=` (10–11) of `am stack list`. A root that holds more than one task, such as a split screen, would move them all: `PhoneTask.movesAlone` says when a task can go on its own.
+4. `am stack list` is read every 2 seconds (`tasks()`, shared by every window of a phone for a second) and the feed says where the app is with `FeedAppChanged`: `opening`, `shown` (the package asked for is on the display), `stayedOnPhone` (it didn't come within 8 seconds), `left`.
 5. `resizeDisplay` follows the window. The video restarts at the new size.
-6. `stop()` ends the server; the display goes and **the app goes back to the phone's screen**.
+6. `stop()` ends the server once, after any move under way, and every caller waits for the same ending. The display goes and **the app goes back to the phone's screen**.
 
-`apps()` lists the launcher apps by name (`list_apps=true`), without icons. A phone's encoder runs a few pictures at once at most: an app feed whose encoder never started ends with `FeedEnd.busy`.
+`apps()` lists the launcher apps by name (`list_apps=true`), without icons. A phone's encoder runs a few pictures at once at most: an app feed whose encoder said `NO_MEMORY` before its first picture ends with `FeedEnd.busy`. Other capture errors end it with `failed`.
 
 Checked on an Android 16 emulator. On Android 13 and later a refused move only logs on the phone, which is why the feed looks instead of trusting the command.
 

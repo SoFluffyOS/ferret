@@ -240,16 +240,19 @@ class MirroringFeature extends Feature {
         return null;
       }
 
+      // Only what is a package name and nothing else goes on to the phone's
+      // adb as an app to open, whoever answered.
       return [
         for (final app in list.apps)
-          PhoneApp(
-            packageName: app.packageName,
-            label: app.label,
-            icon: switch (app.iconPng.isEmpty) {
-              true => null,
-              false => Uint8List.fromList(app.iconPng),
-            },
-          ),
+          if (PhoneApp.isPackageName(app.packageName))
+            PhoneApp(
+              packageName: app.packageName,
+              label: app.label,
+              icon: switch (app.iconPng.isEmpty) {
+                true => null,
+                false => Uint8List.fromList(app.iconPng),
+              },
+            ),
       ];
     } on Object catch (error) {
       printWarning('Asking $deviceId for its apps failed', error);

@@ -49,6 +49,7 @@ void main() {
           'vd_system_decorations=false',
           'vd_name=ferret-00001234',
           'keep_active=true',
+          'log_level=warn',
           'display_ime_policy=hide',
           'audio=false',
         ]),
@@ -62,6 +63,18 @@ void main() {
         options.listAppsCommand,
         containsAll(['list_apps=true', 'video=false', 'control=false']),
       );
+    });
+
+    test('logs nothing that names an app on the phone', () {
+      final app = ScrcpyServerOptions.forApp(
+        _options(const OpenApp('com.android.chrome')),
+        scid: 1,
+      );
+      const screen = ScrcpyServerOptions(scid: 1);
+
+      expect(app.shellCommand, isNot(contains('log_level=info')));
+      expect(app.listAppsCommand, isNot(contains('log_level=info')));
+      expect(screen.shellCommand, contains('log_level=info'));
     });
   });
 
@@ -77,6 +90,8 @@ void main() {
       tasks: () async => open,
       appPollInterval: const Duration(milliseconds: 10),
       appArrivalTimeout: const Duration(milliseconds: 60),
+      displayPoll: const Duration(milliseconds: 5),
+      displayWait: const Duration(milliseconds: 500),
     );
 
     setUp(() {
@@ -89,7 +104,7 @@ void main() {
       final recorder = _Recorder(feed);
 
       await _until(() => adb.connected);
-      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      adb.display = 7;
       await _until(() => recorder.places.isNotEmpty);
 
       expect(feed.displayId, 7);
@@ -118,7 +133,7 @@ void main() {
       _Recorder(feed);
 
       await _until(() => adb.connected);
-      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      adb.display = 7;
       await _until(
         () => adb.commands.any((command) => command.contains('move-stack')),
       );
@@ -134,7 +149,7 @@ void main() {
       final recorder = _Recorder(feed);
 
       await _until(() => adb.connected);
-      adb.say('[server] INFO: New display: 2400x1600/320 (id=7)');
+      adb.display = 7;
       await _until(() => recorder.places.length == 2);
 
       expect(recorder.places, [AppPlace.opening, AppPlace.stayedOnPhone]);
@@ -149,12 +164,61 @@ void main() {
       await _until(() => adb.connected);
       adb
         ..say(
-          r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0xfffffff4',
+          r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0xfffffff4 (NO_MEMORY)',
         )
         ..endServer();
 
       await _until(() => recorder.end != null);
       expect(recorder.end, FeedEnd.busy);
+    });
+
+    test('another app on the display isn\'t the one asked for', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final recorder = _Recorder(feed);
+      open = [
+        const PhoneTask(
+          taskId: 50,
+          packageName: 'com.example.other',
+          displayId: 7,
+        ),
+      ];
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => recorder.places.length == 2);
+
+      expect(recorder.places, [AppPlace.opening, AppPlace.stayedOnPhone]);
+      await feed.stop();
+    });
+
+    test('a name that isn\'t a package never starts anything', () async {
+      final feed = feedFor(const OpenApp('+com.android.chrome'));
+      final recorder = _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(() => recorder.end != null);
+
+      expect(recorder.end, FeedEnd.failed);
+      expect(adb.control, isEmpty);
+    });
+
+    test('every stop waits for the same ending, move and clean-up '
+        'included', () async {
+      final feed = feedFor(const MoveTask(41, 'com.android.chrome'));
+      _Recorder(feed);
+      await _until(() => adb.connected);
+      adb.display = 7;
+      await _until(
+        () => adb.commands.any((command) => command.contains('move-stack')),
+      );
+
+      final first = feed.stop();
+      final second = feed.stop();
+      await Future.wait([first, second]);
+
+      expect(identical(first, second), isTrue);
+      expect(adb.commands.last, startsWith('rm -f'));
     });
 
     test('resizes its display with the window', () async {
@@ -214,6 +278,10 @@ class _AppAdb implements AdbBridge {
   final Completer<void> _done = .new();
   final List<String> commands = [];
   List<int> control = [];
+
+  /// The display the server made, once it made it.
+  int? display;
+  String _displayName = '';
   int _dialed = 0;
   bool connected = false;
 
@@ -232,8 +300,15 @@ class _AppAdb implements AdbBridge {
   Future<void> push(String serial, File file, String devicePath) async {}
 
   @override
-  Future<AdbShell> startShell(String serial, List<String> command) async =>
-      AdbShell(lines: _lines.stream, done: _done.future, kill: endServer);
+  Future<AdbShell> startShell(String serial, List<String> command) async {
+    for (final option in command) {
+      if (option.startsWith('vd_name=')) {
+        _displayName = option.substring('vd_name='.length);
+      }
+    }
+
+    return AdbShell(lines: _lines.stream, done: _done.future, kill: endServer);
+  }
 
   @override
   Future<AdbConnection?> open(String serial, String socketName) async {
@@ -252,6 +327,15 @@ class _AppAdb implements AdbBridge {
   @override
   Future<String> shell(String serial, List<String> command) async {
     commands.add(command.join(' '));
+    if (command.join(' ') == 'dumpsys display') {
+      return switch (display) {
+        final id? =>
+          'mBaseDisplayInfo=DisplayInfo{"$_displayName", '
+              'displayId $id, FLAG_PRESENTATION}',
+        null => 'mBaseDisplayInfo=DisplayInfo{"Built-in Screen", displayId 0}',
+      };
+    }
+
     return '';
   }
 

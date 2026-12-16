@@ -66,6 +66,18 @@ class ScrcpyServerOptions {
   /// The abstract socket the server listens on.
   String get socketName => 'scrcpy_$scidHex';
 
+  /// The name of the display made for an app, in the phone's display list:
+  /// nothing but this run's id.
+  String get displayName => 'ferret-$scidHex';
+
+  /// What the server writes to the phone's log. For an app's display, only
+  /// warnings: at info it would name every app it opens. The display is
+  /// found by [displayName] instead.
+  String get _logLevel => switch (newDisplay) {
+    null => 'info',
+    _ => 'warn',
+  };
+
   /// Where the server's file goes on the device. One per run: the server
   /// deletes its own file when it ends.
   String get devicePath => '/data/local/tmp/ferret-scrcpy-server-$scidHex.jar';
@@ -84,7 +96,7 @@ class ScrcpyServerOptions {
     'com.genymobile.scrcpy.Server',
     ScrcpyRelease.version,
     'scid=$scidHex',
-    'log_level=info',
+    'log_level=$_logLevel',
     'tunnel_forward=true',
     'video_codec=h264',
     ...switch (audioCodec) {
@@ -97,7 +109,7 @@ class ScrcpyServerOptions {
     if (maxSize > 0) 'max_size=$maxSize',
     if (maxFps > 0) 'max_fps=$maxFps',
     if (videoBitRate > 0) 'video_bit_rate=$videoBitRate',
-    ...?newDisplay?.options(name: 'ferret-$scidHex'),
+    ...?newDisplay?.options(name: displayName),
   ];
 
   /// Lists the apps with a launcher icon, then ends: no sockets.
@@ -108,7 +120,7 @@ class ScrcpyServerOptions {
     'com.genymobile.scrcpy.Server',
     ScrcpyRelease.version,
     'scid=$scidHex',
-    'log_level=info',
+    'log_level=warn',
     'list_apps=true',
     'video=false',
     'audio=false',

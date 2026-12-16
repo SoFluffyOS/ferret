@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+
 /// The messages scrcpy's server reads on its control socket, as scrcpy
 /// 5.1 serializes them (`app/src/control_msg.c`). All numbers are
 /// big-endian.
@@ -20,7 +22,6 @@ abstract final class ControlMessage {
 
   /// The server's own limits, in UTF-8 bytes.
   static const int maxTextLength = 300;
-  static const int maxAppNameLength = 255;
   static const int maxClipboardLength = (1 << 18) - 14;
 
   /// What scrcpy uses for the mouse: the server treats it as a real mouse
@@ -129,8 +130,16 @@ abstract final class ControlMessage {
 
   /// Opens the app [packageName] on the display the server shows. An app
   /// that is already open moves there with what it was doing.
+  ///
+  /// Only an Android package name goes: the server reads a leading `+` as
+  /// "force-stop it first" and `?` as "find it by its label". Throws an
+  /// [ArgumentError] for anything else.
   static Uint8List startApp(String packageName) {
-    final bytes = _utf8Truncated(packageName, maxAppNameLength);
+    if (!PhoneApp.isPackageName(packageName)) {
+      throw ArgumentError.value(packageName, 'packageName', 'not a package');
+    }
+
+    final bytes = utf8.encode(packageName);
     final message = Uint8List(2 + bytes.length)
       ..[0] = typeStartApp
       ..[1] = bytes.length;

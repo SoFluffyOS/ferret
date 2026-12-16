@@ -47,6 +47,8 @@ class ScrcpyFeed implements MirrorFeed {
     void Function()? onEnded,
     Duration appPollInterval = const Duration(seconds: 2),
     Duration appArrivalTimeout = const Duration(seconds: 8),
+    Duration displayPoll = const Duration(milliseconds: 250),
+    Duration displayWait = const Duration(seconds: 8),
   }) : this._(
          target: target,
          adb: adb,
@@ -63,6 +65,8 @@ class ScrcpyFeed implements MirrorFeed {
          tasks: tasks,
          appPollInterval: appPollInterval,
          appArrivalTimeout: appArrivalTimeout,
+         displayPoll: displayPoll,
+         displayWait: displayWait,
        );
 
   ScrcpyFeed._({
@@ -76,6 +80,8 @@ class ScrcpyFeed implements MirrorFeed {
     Future<List<PhoneTask>> Function()? tasks,
     this.appPollInterval = const Duration(seconds: 2),
     this.appArrivalTimeout = const Duration(seconds: 8),
+    this.displayPoll = const Duration(milliseconds: 250),
+    this.displayWait = const Duration(seconds: 8),
   }) : _adb = adb,
        _onEnded = onEnded,
        _serverBundle = serverBundle,
@@ -90,12 +96,20 @@ class ScrcpyFeed implements MirrorFeed {
 
   static const Duration _serverExitGrace = Duration(seconds: 1);
 
+  /// How long a move that is under way may hold up the ending.
+  static const Duration _placingGrace = Duration(seconds: 3);
+
   /// How often an app's display is looked at, to follow the app on it.
   final Duration appPollInterval;
 
   /// How long an app has to come onto its display before it is said to
   /// have stayed on the phone.
   final Duration appArrivalTimeout;
+
+  /// How often, and how long, the phone's display list is read for the
+  /// app's display.
+  final Duration displayPoll;
+  final Duration displayWait;
 
   @override
   final MirrorTarget target;
@@ -124,7 +138,15 @@ class ScrcpyFeed implements MirrorFeed {
   final DeviceMessageReader _replies = DeviceMessageReader();
   String _lastServerLine = '';
   bool _ended = false;
-  bool _encoderFailed = false;
+  bool _encoderExhausted = false;
+
+  /// Finding the app's display and putting the app on it: the feed ends
+  /// only once that is done, so a task is never moved onto a display that
+  /// is going away.
+  Future<void>? _placing;
+
+  /// The one ending every [stop] waits for.
+  Future<void>? _ending;
 
   /// What was sent before the sockets were there: the server can say which
   /// display it made a moment before they are.
@@ -212,6 +234,9 @@ class ScrcpyFeed implements MirrorFeed {
     _sockets = sockets;
     _waitingControl.forEach(sockets.sendControl);
     _waitingControl.clear();
+    if (_app != null) {
+      _placing = _findDisplay();
+    }
     _videoSubscription = sockets.video.listen(
       _onVideo,
       onDone: () => unawaited(_end(.lostConnection)),
@@ -234,20 +259,15 @@ class ScrcpyFeed implements MirrorFeed {
   }
 
   /// Keeps the server's last words for a failure's detail, and ends the
-  /// feed when the server ends first. For an app, the display the server
-  /// made is where it goes.
+  /// feed when the server ends first.
   void _watch(AdbShell server) {
     server.lines.listen((line) {
       if (line.trim().isNotEmpty) {
         _lastServerLine = line.trim();
       }
 
-      if (ServerLog.isEncoderFailure(line)) {
-        _encoderFailed = true;
-      }
-
-      if (ServerLog.newDisplayId(line) case final id? when displayId == null) {
-        unawaited(_onDisplay(id));
+      if (ServerLog.isEncoderExhausted(line)) {
+        _encoderExhausted = true;
       }
     }, onError: (Object _) {});
     unawaited(
@@ -330,6 +350,34 @@ class ScrcpyFeed implements MirrorFeed {
     sockets.sendControl(message);
   }
 
+  /// The display the server made, by its name in the phone's display
+  /// list. The server doesn't say it here: it would have to log it, with
+  /// what it opens.
+  Future<void> _findDisplay() async {
+    final deadline = DateTime.now().add(displayWait);
+    while (!_ended && DateTime.now().isBefore(deadline)) {
+      try {
+        final displays = await _adb.shell(target.id, ['dumpsys', 'display']);
+        final id = ServerLog.displayIdIn(
+          displays,
+          _serverOptions.displayName,
+        );
+        if (id != null) {
+          await _onDisplay(id);
+          return;
+        }
+      } on AdbException catch (error) {
+        printDebug('Looking for the app\'s display: ${error.message}');
+      }
+
+      await Future<void>.delayed(displayPoll);
+    }
+
+    if (!_ended) {
+      unawaited(_end(.failed, detail: 'The app\'s display never showed'));
+    }
+  }
+
   /// Puts the app on the display [id] the server made: opens it there, or
   /// moves its task over. Then follows it.
   Future<void> _onDisplay(int id) async {
@@ -339,18 +387,23 @@ class ScrcpyFeed implements MirrorFeed {
       return;
     }
 
+    if (!PhoneApp.isPackageName(app.app.packageName)) {
+      unawaited(_end(.failed, detail: 'Not a package name'));
+      return;
+    }
+
     _displaySince = DateTime.now();
     _setAppPlace(.opening);
     switch (app.app) {
       case OpenApp(:final packageName):
         _control.startApp(packageName);
-      case MoveTask(:final taskId):
+      case MoveTask(:final rootTaskId):
         await _quietly(
           () => _adb.shell(target.id, [
             'am',
             'display',
             'move-stack',
-            '$taskId',
+            '$rootTaskId',
             '$id',
           ]),
         );
@@ -386,7 +439,10 @@ class ScrcpyFeed implements MirrorFeed {
       return;
     }
 
-    final isThere = open.any((task) => task.displayId == id);
+    final wanted = _app?.app.packageName;
+    final isThere = open.any(
+      (task) => task.displayId == id && task.packageName == wanted,
+    );
     if (isThere) {
       _setAppPlace(.shown);
       return;
@@ -414,22 +470,24 @@ class ScrcpyFeed implements MirrorFeed {
     _events.add(FeedAppChanged(place));
   }
 
-  Future<void> _end(FeedEnd reason, {String? detail}) async {
-    if (_ended) {
-      return;
-    }
+  /// Ends the feed once: every caller gets the same ending, and waits for
+  /// all of it.
+  Future<void> _end(FeedEnd reason, {String? detail}) =>
+      _ending ??= _endOnce(reason, detail);
 
+  Future<void> _endOnce(FeedEnd reason, String? detail) async {
     _ended = true;
     _appPoll?.cancel();
-    // An app's display whose encoder never started: the phone is most
-    // likely sending as many pictures as it can already.
+    // An app's display whose encoder had no room: the phone is sending as
+    // many pictures as it can already.
     final reasonHere = switch (_app != null &&
-        _encoderFailed &&
+        _encoderExhausted &&
         !_framesArrived) {
       true => FeedEnd.busy,
       false => reason,
     };
     _events.add(FeedEnded(reasonHere, detail: detail));
+    await _placing?.timeout(_placingGrace, onTimeout: () {});
     await _cleanUp();
     unawaited(_events.close());
     _onEnded?.call();

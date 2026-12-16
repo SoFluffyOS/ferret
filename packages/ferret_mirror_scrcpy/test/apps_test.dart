@@ -61,6 +61,34 @@ void main() {
       ]);
     });
 
+    test('keeps every task of a split screen, each knowing its root', () {
+      const split = '''
+RootTask id=20 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=21: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,1200] userId=0 visible=true
+  taskId=22: com.google.maps/com.google.maps.Main bounds=[0,1200][1080,2400] userId=0 visible=true
+''';
+
+      expect(StackList.parse(split), const [
+        PhoneTask(
+          taskId: 21,
+          rootTaskId: 20,
+          packageName: 'com.android.chrome',
+          displayId: 0,
+          visible: true,
+          sharesRoot: true,
+        ),
+        PhoneTask(
+          taskId: 22,
+          rootTaskId: 20,
+          packageName: 'com.google.maps',
+          displayId: 0,
+          visible: true,
+          sharesRoot: true,
+        ),
+      ]);
+    });
+
     test('leaves out the home screen and tasks of no standard type', () {
       final packages = [
         for (final task in StackList.parse(_android16)) task.packageName,
@@ -76,7 +104,8 @@ void main() {
     test('reads Android 10 and 11, which say Stack', () {
       expect(StackList.parse(_android11), const [
         PhoneTask(
-          taskId: 31,
+          taskId: 345,
+          rootTaskId: 31,
           packageName: 'com.android.chrome',
           displayId: 0,
           visible: true,
@@ -117,31 +146,49 @@ void main() {
   });
 
   group('ServerLog', () {
-    test('reads the id of the display the server made', () {
+    test('finds the display by its name, as Android 10, 12 and 17 write '
+        'it', () {
+      const name = 'ferret-0000abcd';
+
       expect(
-        ServerLog.newDisplayId(
-          '[server] INFO: New display: 1600x1000/320 (id=4)',
-        ),
+        ServerLog.displayIdIn('DisplayInfo{"$name, displayId 4", ...', name),
         4,
       );
-      expect(ServerLog.newDisplayId('[server] INFO: Device: Pixel 9'), isNull);
+      expect(
+        ServerLog.displayIdIn('DisplayInfo{"$name", displayId 5", ...', name),
+        5,
+      );
+      expect(
+        ServerLog.displayIdIn('DisplayInfo{"$name", displayId 6, ...', name),
+        6,
+      );
+      expect(
+        ServerLog.displayIdIn('DisplayInfo{"scrcpy", displayId 2, ...', name),
+        isNull,
+      );
     });
 
-    test('knows an encoder that could not start', () {
+    test('knows an encoder with no room, and only that', () {
       expect(
-        ServerLog.isEncoderFailure(
+        ServerLog.isEncoderExhausted(
           r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0xfffffff4',
         ),
         isTrue,
       );
       expect(
-        ServerLog.isEncoderFailure(
+        ServerLog.isEncoderExhausted(
           'Failed to initialize video/avc, error 0xfffffff4 (NO_MEMORY)',
         ),
         isTrue,
       );
       expect(
-        ServerLog.isEncoderFailure('[server] INFO: Starting app'),
+        ServerLog.isEncoderExhausted(
+          r'[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException: Error 0x80001001',
+        ),
+        isFalse,
+      );
+      expect(
+        ServerLog.isEncoderExhausted('[server] INFO: Starting app'),
         isFalse,
       );
     });

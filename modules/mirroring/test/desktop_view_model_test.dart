@@ -109,6 +109,22 @@ void main() {
     expect(state.onPhone.single.task.taskId, 12);
   });
 
+  test('half of a split screen isn\'t offered to move', () async {
+    cable.openTasks = const [
+      PhoneTask(
+        taskId: 21,
+        rootTaskId: 20,
+        packageName: 'com.google.maps',
+        displayId: 0,
+        sharesRoot: true,
+      ),
+    ];
+
+    await viewModel.openLauncher('ABC123', 'Pixel 9');
+
+    expect((viewModel.state as DesktopReady).onPhone, isEmpty);
+  });
+
   test('search finds names that start with it first', () async {
     await viewModel.openLauncher('ABC123', 'Pixel 9');
 
@@ -166,7 +182,7 @@ void main() {
     }, 'com.google.maps');
 
     expect(cable.opened.single.app, isA<MoveTask>());
-    expect((cable.opened.single.app as MoveTask).taskId, 12);
+    expect((cable.opened.single.app as MoveTask).rootTaskId, 12);
     expect(session.phase, AppWindowPhase.starting);
   });
 

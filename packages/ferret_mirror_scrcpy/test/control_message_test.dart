@@ -130,18 +130,22 @@ void main() {
     });
 
     test('start app', () {
-      expect(ControlMessage.startApp('firefox'), [
+      // scrcpy's own test sends "firefox"; Ferret only sends package names,
+      // in the same layout.
+      expect(ControlMessage.startApp('org.mozilla.firefox'), [
         ControlMessage.typeStartApp,
-        7,
-        ...'firefox'.codeUnits,
+        19,
+        ...'org.mozilla.firefox'.codeUnits,
       ]);
     });
 
-    test('start app stops at 255 bytes, on a whole character', () {
-      final message = ControlMessage.startApp('é' * 200);
-
-      expect(message[1], 254);
-      expect(message.length, 256);
+    test('start app takes a package name and nothing else', () {
+      expect(
+        () => ControlMessage.startApp('+com.android.chrome'),
+        throwsArgumentError,
+      );
+      expect(() => ControlMessage.startApp('?Chrome'), throwsArgumentError);
+      expect(() => ControlMessage.startApp('é' * 200), throwsArgumentError);
     });
 
     test('resize display', () {

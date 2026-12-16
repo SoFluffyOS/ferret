@@ -14,12 +14,13 @@ class OpenApp extends AppToShow {
   const OpenApp(super.packageName);
 }
 
-/// Moves the task [taskId] over, such as one web app among several of a
-/// browser's tasks.
+/// Moves the root task [rootTaskId] over, such as one web app among
+/// several of a browser's tasks. Only for a task that moves alone
+/// ([PhoneTask.movesAlone]).
 class MoveTask extends AppToShow {
-  const MoveTask(this.taskId, super.packageName);
+  const MoveTask(this.rootTaskId, super.packageName);
 
-  final int taskId;
+  final int rootTaskId;
 }
 
 /// How a route makes a display of its own on a phone for one app, sized

@@ -22,6 +22,18 @@ class PhoneApp {
   /// Came with the phone, rather than installed by its owner.
   final bool system;
 
+  /// The most bytes an Android package name may have.
+  static const maxPackageNameLength = 255;
+
+  static final RegExp _packageName = RegExp(
+    r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$',
+  );
+
+  /// Whether [name] is an Android package name and nothing else, such as
+  /// `com.android.chrome`: never a label or a command, whoever sent it.
+  static bool isPackageName(String name) =>
+      name.length <= maxPackageNameLength && _packageName.hasMatch(name);
+
   @override
   bool operator ==(Object other) =>
       other is PhoneApp &&
