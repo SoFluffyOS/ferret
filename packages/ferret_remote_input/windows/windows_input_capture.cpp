@@ -249,7 +249,9 @@ std::optional<FlutterError> WindowsInputCapture::StopCapture() {
     filter_.Stop();
   }
   ended_ = -1;
-  const bool let_go = AskHookThread(kStopMessage, 0);
+  // The stop names its capture: one that answers late leaves the next be.
+  const bool let_go = AskHookThread(
+      kStopMessage, static_cast<WPARAM>(generation_.load()));
   Deliver();
   if (!let_go) {
     return FlutterError("stop", "The hooks let input through, but stay");
@@ -360,7 +362,9 @@ bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
       return InstallHooks(x, y);
     case kStopMessage: {
       std::lock_guard<std::mutex> lock(mutex_);
-      filter_.Stop();
+      if (wparam == static_cast<WPARAM>(generation_.load())) {
+        filter_.Stop();
+      }
     }
       LetGo();
       return true;
