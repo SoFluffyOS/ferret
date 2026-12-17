@@ -53,6 +53,7 @@ class WindowsInputCapture : public InputCaptureHostApi {
   void LetGo();
   void RemoveHooks();
   void CheckHold();
+  void Rehook();
   void EndHere(NativeCaptureEnd reason);
   bool RegisterSwitchKeys();
   void UnregisterSwitchKeys();

@@ -176,6 +176,10 @@ std::optional<FlutterError> WindowsInputCapture::OpenCaptureSettings() {
 ErrorOr<bool> WindowsInputCapture::SecureInputOn() { return false; }
 
 ErrorOr<bool> WindowsInputCapture::SetSwitchKeys(bool enabled) {
+  // Without the delivery window nothing caught could reach Dart.
+  if (delivery_window_ == nullptr) {
+    return !enabled;
+  }
   WPARAM on = 0;
   if (enabled) {
     on = 1;
@@ -190,7 +194,8 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
       return filter_.modifiers();
     }
   }
-  if (!OnDefaultDesktop()) {
+  // Without the delivery window, the hooks would hold input nobody hears.
+  if (delivery_window_ == nullptr || !OnDefaultDesktop()) {
     return static_cast<int64_t>(-1);
   }
 
@@ -237,9 +242,18 @@ std::optional<FlutterError> WindowsInputCapture::StopCapture() {
     }
   }
 
+  // Right here, not only on the hook thread: from the next event on, the
+  // hooks let everything through, even if that thread never answers.
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    filter_.Stop();
+  }
   ended_ = -1;
-  AskHookThread(kStopMessage, 0);
+  const bool let_go = AskHookThread(kStopMessage, 0);
   Deliver();
+  if (!let_go) {
+    return FlutterError("stop", "The hooks let input through, but stay");
+  }
   return std::nullopt;
 }
 
@@ -374,6 +388,14 @@ bool WindowsInputCapture::InstallHooks(int x, int y) {
                kCoverHalf * 2, kCoverHalf * 2,
                SWP_NOACTIVATE | SWP_SHOWWINDOW);
   SetCursorPos(x, y);
+  // An app may keep the pointer in a rectangle of its own, such as a game:
+  // pinned anywhere else, every move would read as a jump.
+  POINT now = {};
+  if (!GetCursorPos(&now) || now.x != x || now.y != y) {
+    ShowWindow(cover_window_, SW_HIDE);
+    SetCursorPos(before_.x, before_.y);
+    return false;
+  }
   caps_lock_on_ = (GetKeyState(VK_CAPITAL) & 1) != 0;
 
   const HINSTANCE instance = GetModuleHandle(nullptr);
@@ -392,6 +414,12 @@ bool WindowsInputCapture::InstallHooks(int x, int y) {
   }
   if (check_timer_ == 0) {
     check_timer_ = SetTimer(nullptr, 0, kCheckEvery, nullptr);
+  }
+  // Without the check, a lock or a dropped hook would go unnoticed.
+  if (check_timer_ == 0) {
+    RemoveHooks();
+    SetCursorPos(before_.x, before_.y);
+    return false;
   }
   return true;
 }
@@ -421,6 +449,11 @@ void WindowsInputCapture::LetGo() {
 }
 
 void WindowsInputCapture::RemoveHooks() {
+  // A pointer pinned goes back where it was, also after a start Dart had
+  // given up on.
+  if (mouse_hook_ != nullptr) {
+    SetCursorPos(before_.x, before_.y);
+  }
   if (keyboard_hook_ != nullptr) {
     UnhookWindowsHookEx(keyboard_hook_);
     keyboard_hook_ = nullptr;
@@ -459,6 +492,10 @@ void WindowsInputCapture::CheckHold() {
     RemoveHooks();
     return;
   }
+  // Windows drops a hook that was slow without a word, and nothing tells
+  // a dropped keyboard hook from an idle keyboard: putting fresh ones in
+  // every check brings a dropped one back.
+  Rehook();
   if (!capturing) {
     return;
   }
@@ -481,6 +518,25 @@ void WindowsInputCapture::CheckHold() {
   }
   // Something else moved it, such as an app: back to the pin.
   SetCursorPos(pin_.x, pin_.y);
+}
+
+void WindowsInputCapture::Rehook() {
+  const HINSTANCE instance = GetModuleHandle(nullptr);
+  if (keyboard_hook_ != nullptr) {
+    // The new one first, then the old: no moment without one.
+    HHOOK fresh = SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProc, instance, 0);
+    if (fresh != nullptr) {
+      UnhookWindowsHookEx(keyboard_hook_);
+      keyboard_hook_ = fresh;
+    }
+  }
+  if (mouse_hook_ != nullptr) {
+    HHOOK fresh = SetWindowsHookExW(WH_MOUSE_LL, MouseProc, instance, 0);
+    if (fresh != nullptr) {
+      UnhookWindowsHookEx(mouse_hook_);
+      mouse_hook_ = fresh;
+    }
+  }
 }
 
 // Ends the capture from the hook thread, and tells Dart why.
@@ -681,8 +737,10 @@ void WindowsInputCapture::AfterHook(SwitchAction action) {
     std::lock_guard<std::mutex> lock(mutex_);
     has_events = filter_.has_events();
   }
-  if (has_events && !delivery_posted_.exchange(true)) {
-    PostMessageW(delivery_window_, kDeliverMessage, 0, 0);
+  if (has_events && !delivery_posted_.exchange(true) &&
+      !PostMessageW(delivery_window_, kDeliverMessage, 0, 0)) {
+    // The next event tries again.
+    delivery_posted_ = false;
   }
   if (action == SwitchAction::kNext) {
     PostMessageW(delivery_window_, kDeliverMessage, 0, 0);
