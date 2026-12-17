@@ -393,6 +393,13 @@ class ScreenSwitch {
       return;
     }
 
+    // Taken for a request already replaced, even by one to the same
+    // computer: that one starts its own.
+    if (request != _request) {
+      await _quietly(capture.stop);
+      return;
+    }
+
     final current = _client.current;
     // Turned off while the capture started: it gives everything back.
     if (!enabled) {
@@ -538,7 +545,14 @@ class ScreenSwitch {
     .home => home(),
   };
 
-  Future<void> _onEnded(NativeCaptureEnd end) => _bringHome(
+  /// The capture ended on its own, such as Ctrl+Alt+Esc in the reader: a
+  /// switch still checking stops with it, as for [home].
+  Future<void> _onEnded(NativeCaptureEnd end) {
+    _request++;
+    return _endedHome(end);
+  }
+
+  Future<void> _endedHome(NativeCaptureEnd end) => _bringHome(
     problem: switch (end) {
       // Locking the PC brings them home on purpose: nothing to say.
       .homeKey || .locked => null,

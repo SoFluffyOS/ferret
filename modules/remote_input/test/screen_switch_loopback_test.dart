@@ -236,6 +236,29 @@ void main() {
     expect(capture.startsAsked, 0);
   });
 
+  test(
+    'Ctrl+Alt+Esc ending the capture cancels a switch still checking',
+    () async {
+      final screenSwitch = await pairMacWithPc();
+      await switchOver(screenSwitch, .allowOnce);
+      await until(() => screenSwitch.state.isAway);
+      final pcId = screenSwitch.state.deviceId ?? fail('away somewhere');
+
+      final gate = Completer<void>();
+      capture.accessGate = gate;
+      final switching = screenSwitch.goTo(pcId);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      capture.end(.homeKey);
+      await until(() => screenSwitch.state.phase == .home);
+
+      gate.complete();
+      await switching;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(capture.startsAsked, 1);
+      expect(screenSwitch.state.phase, ScreenSwitchPhase.home);
+    },
+  );
+
   test('losing the other computer brings everything back at once', () async {
     final screenSwitch = await pairMacWithPc();
     await switchOver(screenSwitch, .always);
