@@ -41,6 +41,13 @@ constexpr UINT kCheckEvery = 500;
 // checks in a row: Windows dropped the hook.
 constexpr int kMissesToFail = 2;
 
+// Checks in a row with keys held and nothing heard before the hook counts
+// as gone: longer than the longest key repeat delay Windows offers (1 s).
+constexpr int kSilentChecksToFail = 3;
+
+// How often an end Dart hasn't heard yet is told again.
+constexpr UINT kEndRetryEvery = 100;
+
 // How long Dart waits for the hook thread to answer.
 constexpr auto kAnswerTimeout = std::chrono::seconds(2);
 
@@ -337,6 +344,10 @@ void WindowsInputCapture::RunHookThread() {
         break;
       }
       case WM_TIMER:
+        if (end_timer_ != 0 && message.wParam == end_timer_) {
+          RetryEnd();
+          break;
+        }
         CheckHold();
         break;
       case WM_HOTKEY:
@@ -510,7 +521,31 @@ void WindowsInputCapture::CheckHold() {
   // every check brings a dropped one back. One that can't be put in may be
   // gone already: the keyboard would type here while the switch says it
   // went, so the capture ends.
-  const bool rehooked = Rehook();
+  //
+  // A fresh hook can't know what came up while the old one was gone, so
+  // with keys held back it isn't swapped: held keys repeat, and a live hook
+  // keeps hearing them. Held keys and nothing heard for a whole check: the
+  // hook is gone, or missed their release. Either way the capture ends.
+  bool keys_held = false;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    keys_held = filter_.holds_keys();
+  }
+  // The first repeat may come up to a second after a press: silence
+  // counts only over checks that outlast it.
+  const bool heard_keys = keyboard_events_ != keyboard_events_checked_;
+  keyboard_events_checked_ = keyboard_events_;
+  silent_checks_ = 0;
+  if (keys_held && !heard_keys) {
+    silent_checks_ = previous_silent_checks_ + 1;
+  }
+  previous_silent_checks_ = silent_checks_;
+  if (capturing && silent_checks_ >= kSilentChecksToFail) {
+    previous_silent_checks_ = 0;
+    EndHere(NativeCaptureEnd::kTapFailed);
+    return;
+  }
+  const bool rehooked = keys_held || Rehook();
   if (!capturing) {
     return;
   }
@@ -576,8 +611,36 @@ void WindowsInputCapture::EndHere(NativeCaptureEnd reason) {
   ended_ = generation;
   RemoveHooks();
   SetCursorPos(before_.x, before_.y);
-  PostMessageW(delivery_window_, kEndedMessage,
-               static_cast<WPARAM>(generation), static_cast<LPARAM>(reason));
+  PostEnd(generation, reason);
+}
+
+// Tells Dart a capture ended, until it has heard: a full message queue
+// would otherwise leave it showing away while input stays here. Its own
+// timer, as the hooks' check goes with them.
+void WindowsInputCapture::PostEnd(int generation, NativeCaptureEnd reason) {
+  end_generation_ = generation;
+  end_reason_ = reason;
+  end_pending_ = true;
+  RetryEnd();
+}
+
+void WindowsInputCapture::RetryEnd() {
+  if (!end_pending_) {
+    return;
+  }
+  if (PostMessageW(delivery_window_, kEndedMessage,
+                   static_cast<WPARAM>(end_generation_),
+                   static_cast<LPARAM>(end_reason_))) {
+    end_pending_ = false;
+    if (end_timer_ != 0) {
+      KillTimer(nullptr, end_timer_);
+      end_timer_ = 0;
+    }
+    return;
+  }
+  if (end_timer_ == 0) {
+    end_timer_ = SetTimer(nullptr, 0, kEndRetryEvery, nullptr);
+  }
 }
 
 bool WindowsInputCapture::RegisterSwitchKeys() {
@@ -661,6 +724,7 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
     return CallNextHookEx(nullptr, code, message, data);
   }
 
+  keyboard_events_++;
   const auto& key = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
   const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
   const bool injected = (key.flags & LLKHF_INJECTED) != 0;
@@ -776,9 +840,7 @@ void WindowsInputCapture::AfterHook(SwitchAction action) {
   }
   if (action == SwitchAction::kHome) {
     PostThreadMessageW(GetCurrentThreadId(), kLetGoMessage, 0, 0);
-    PostMessageW(delivery_window_, kEndedMessage,
-                 static_cast<WPARAM>(generation_.load()),
-                 static_cast<LPARAM>(NativeCaptureEnd::kHomeKey));
+    PostEnd(generation_.load(), NativeCaptureEnd::kHomeKey);
   }
 }
 

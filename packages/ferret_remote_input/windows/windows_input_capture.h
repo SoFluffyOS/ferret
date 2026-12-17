@@ -55,6 +55,8 @@ class WindowsInputCapture : public InputCaptureHostApi {
   void CheckHold();
   bool Rehook();
   void EndHere(NativeCaptureEnd reason);
+  void PostEnd(int generation, NativeCaptureEnd reason);
+  void RetryEnd();
   bool RegisterSwitchKeys();
   void UnregisterSwitchKeys();
   std::string TextOf(const KBDLLHOOKSTRUCT& key);
@@ -98,6 +100,17 @@ class WindowsInputCapture : public InputCaptureHostApi {
   // Mouse events the hook saw, to tell a dropped hook from a moved one.
   uint64_t mouse_events_ = 0;
   uint64_t mouse_events_checked_ = 0;
+  // Keyboard events the hook saw, to tell a live hook while keys are held.
+  uint64_t keyboard_events_ = 0;
+  uint64_t keyboard_events_checked_ = 0;
+  int silent_checks_ = 0;
+  int previous_silent_checks_ = 0;
+
+  // An end Dart hasn't heard yet, told again on its own timer.
+  bool end_pending_ = false;
+  int end_generation_ = 0;
+  NativeCaptureEnd end_reason_ = NativeCaptureEnd::kHomeKey;
+  UINT_PTR end_timer_ = 0;
 
   std::mutex mutex_;
   CaptureFilter filter_;

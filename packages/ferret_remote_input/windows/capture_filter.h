@@ -117,6 +117,17 @@ class CaptureFilter {
   // Whether the right Alt key is down, which is AltGr on many layouts.
   bool right_alt_down() const;
 
+  // Whether keys (not buttons) are held back: their release is still to
+  // come through the hook.
+  bool holds_keys() const {
+    for (const int key : held_back_) {
+      if (key > 0x06) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Whether [virtual_key] is down, as far as this filter saw.
   bool is_down(int virtual_key) const {
     return keys_down_.count(virtual_key) > 0;

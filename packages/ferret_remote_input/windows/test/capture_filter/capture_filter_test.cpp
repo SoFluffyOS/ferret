@@ -293,6 +293,18 @@ TEST(CaptureFilter, ResetForgetsEveryKey) {
   EXPECT_EQ(filter.modifiers(), 0);
 }
 
+TEST(CaptureFilter, KnowsWhenKeysNotButtonsAreHeldBack) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  filter.Button(0, true, false);
+  EXPECT_FALSE(filter.holds_keys());
+
+  Press(filter, vk::kLeftShift);
+  EXPECT_TRUE(filter.holds_keys());
+  Release(filter, vk::kLeftShift);
+  EXPECT_FALSE(filter.holds_keys());
+}
+
 TEST(CaptureFilter, SideButtonsAreHeldBackOneByOne) {
   CaptureFilter filter;
   filter.Start({}, 0, 0);
