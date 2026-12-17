@@ -1,6 +1,6 @@
 import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:protocol/remote_input.dart';
-import 'package:remote_input/models/host_kind.dart';
+import 'package:remote_input/models/models.dart';
 import 'package:remote_input/services/input_codec.dart';
 
 /// Where translated input goes: the control of another computer.
@@ -148,6 +148,14 @@ class CaptureTranslator {
     final text = event.text ?? '';
     if (text.isEmpty || isShortcut || !_isPrintable(text)) {
       return;
+    }
+
+    // AltGr's Ctrl and Alt, or ⌥ for an accent, went over on their own:
+    // let go of them first, or the other computer types a shortcut.
+    final kept = _sent.intersection({KeyModifier.shift});
+    if (kept.length != _sent.length) {
+      _sent = kept;
+      sink.add(InputCodec.modifierState(kept));
     }
 
     sink.add(InputCodec.text(text));

@@ -206,6 +206,22 @@ void main() {
     ]);
   });
 
+  test('AltGr text lets go of the Ctrl and Alt that went over first', () {
+    final sink = _Sink();
+    CaptureTranslator.between(from: .windows, toMac: false)
+      ..translate(captured(.modifiers, modifiers: _control | _option), sink)
+      ..translate(
+        captured(.key, code: 0x51, pressed: true, text: '@'),
+        sink,
+      );
+
+    expect(sink.actions, const [
+      ModifiersAction({.control, .alt}),
+      ModifiersAction({}),
+      TextAction('@'),
+    ]);
+  });
+
   test('a key up with no key down sends nothing', () {
     final sink = _Sink();
     CaptureTranslator().translate(captured(.key, code: _keyC), sink);
