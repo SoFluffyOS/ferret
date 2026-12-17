@@ -221,36 +221,46 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
   GetCursorPos(&pointer);
   const POINT pin = MiddleOfScreen(pointer);
 
-  // The hooks first, letting everything through while the filter is idle.
-  // The hook thread reads where the pointer was from the request, so it
-  // goes back there.
+  // All of the start happens on the hook thread, in one go (StartHere):
+  // the check that may remove the hooks runs there too, so it can't fall
+  // between them and the filter. The hook thread reads where the pointer
+  // was from the request, so it goes back there.
   before_ = pointer;
+  ended_ = -1;
   if (!AskHookThread(kStartMessage, 0, pin.x, pin.y)) {
     PostThreadMessageW(hook_thread_id_, kTrackingOverMessage, 0, 0);
     return static_cast<int64_t>(-1);
   }
+  return started_with_.load();
+}
 
-  // Then what is down, read and taken in under the lock the hooks take: a
-  // key let go of from now on is heard by the filter, one let go of before
-  // isn't read as down. The new generation goes with it, so a late stop of
-  // the last capture can't fall between them.
-  int64_t held = 0;
-  {
+// On the hook thread: the hooks, then what is down, taken in with the new
+// generation under the lock the hooks take. Hook calls wait for this
+// thread, so no key event comes between: a key let go of before is no
+// longer down here, one let go of after reaches the started filter.
+bool WindowsInputCapture::StartHere(int x, int y) {
+  if (!InstallHooks(x, y)) {
+    // The keyboard hook went with them: what it tracked can't be followed.
     std::lock_guard<std::mutex> lock(mutex_);
-    std::set<int> down;
-    for (int key = 1; key < 0xFF; key++) {
-      if (GetAsyncKeyState(key) & 0x8000) {
-        down.insert(key);
-      }
+    if (!filter_.capturing()) {
+      filter_.Reset();
     }
-    filter_.Start(down, pin.x, pin.y);
-    held = filter_.modifiers();
-    generation_++;
-    // Moves let through meanwhile may have taken the pointer off the pin.
-    SetCursorPos(pin.x, pin.y);
+    return false;
   }
-  ended_ = -1;
-  return held;
+
+  std::lock_guard<std::mutex> lock(mutex_);
+  std::set<int> down;
+  for (int key = 1; key < 0xFF; key++) {
+    if (GetAsyncKeyState(key) & 0x8000) {
+      down.insert(key);
+    }
+  }
+  filter_.Start(down, x, y);
+  started_with_ = filter_.modifiers();
+  generation_++;
+  // Moves let through meanwhile may have taken the pointer off the pin.
+  SetCursorPos(x, y);
+  return true;
 }
 
 // Gives the keyboard and mouse back, then hands Dart what was taken
@@ -384,7 +394,7 @@ void WindowsInputCapture::RunHookThread() {
 bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
   switch (message) {
     case kStartMessage:
-      return InstallHooks(x, y);
+      return StartHere(x, y);
     case kStopMessage: {
       std::lock_guard<std::mutex> lock(mutex_);
       if (wparam == static_cast<WPARAM>(generation_.load())) {

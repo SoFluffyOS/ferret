@@ -47,6 +47,7 @@ class WindowsInputCapture : public InputCaptureHostApi {
   // Runs on the hook thread.
   void RunHookThread();
   bool Answer(UINT message, WPARAM wparam, int x, int y);
+  bool StartHere(int x, int y);
   bool InstallHooks(int x, int y);
   // Gives the pointer back, and the keyboard too unless the filter still
   // tracks keys it held back.
@@ -115,6 +116,10 @@ class WindowsInputCapture : public InputCaptureHostApi {
   std::mutex mutex_;
   CaptureFilter filter_;
   std::atomic<bool> delivery_posted_{false};
+
+  // The modifiers held when the last capture started, from the hook
+  // thread.
+  std::atomic<int64_t> started_with_{0};
 
   // Counts captures, so a late end meant for one never ends the next.
   std::atomic<int> generation_{0};

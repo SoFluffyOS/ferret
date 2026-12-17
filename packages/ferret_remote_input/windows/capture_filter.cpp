@@ -280,11 +280,19 @@ Verdict CaptureFilter::Move(int x, int y, bool injected) {
 }
 
 Verdict CaptureFilter::Button(int button, bool pressed, bool injected) {
+  const int key = ButtonKey(button);
+  // Ferret's own, for a computer controlling this one: it passes, and
+  // Windows shows it down, as it should.
   if (injected) {
+    if (pressed) {
+      buttons_before_.insert(key);
+    }
+    if (!pressed) {
+      buttons_before_.erase(key);
+    }
     return Verdict::kPass;
   }
 
-  const int key = ButtonKey(button);
   if (!capturing_) {
     return Track(key, pressed);
   }

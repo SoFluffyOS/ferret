@@ -322,6 +322,15 @@ TEST(CaptureFilter, ButtonsDownBeforeAreKnownUntilTheyComeUp) {
   EXPECT_FALSE(filter.button_down_before(0x01));
 }
 
+TEST(CaptureFilter, FerretsOwnButtonPressIsExpectedDown) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  EXPECT_EQ(filter.Button(0, true, true), Verdict::kPass);
+  EXPECT_TRUE(filter.button_down_before(0x01));
+  EXPECT_EQ(filter.Button(0, false, true), Verdict::kPass);
+  EXPECT_FALSE(filter.button_down_before(0x01));
+}
+
 TEST(CaptureFilter, AModifierDownSinceBeforeCountsAsHeld) {
   // Sent to the other computer when entering: its release must come too.
   CaptureFilter filter;
