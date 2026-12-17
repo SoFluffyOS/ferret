@@ -222,7 +222,7 @@ void main() {
       ..key(Evdev.keyLeftShift, pressed: true)
       ..key(Evdev.keyLeftShift, pressed: false)
       // A start while the second keyboard still holds it.
-      ..resetKeys(modifiers: {Evdev.keyLeftShift});
+      ..resetKeys(modifiers: {Evdev.keyLeftShift: 1});
     expect(text?.key(Evdev.keyA, pressed: true), 'A');
     text
       ?..key(Evdev.keyA, pressed: false)
@@ -231,8 +231,19 @@ void main() {
 
     // Let go of while the devices were closed: a start brings it up.
     text
-      ?..key(Evdev.keyLeftShift, pressed: true)
+      ?..key(Evdev.keyA, pressed: false)
+      ..key(Evdev.keyLeftShift, pressed: true)
       ..resetKeys();
+    expect(text?.key(Evdev.keyA, pressed: true), 'a');
+
+    // Two keyboards held it, one let go while closed: one press stays, and
+    // the other keyboard's release brings it up.
+    text
+      ?..key(Evdev.keyA, pressed: false)
+      ..key(Evdev.keyLeftShift, pressed: true)
+      ..key(Evdev.keyLeftShift, pressed: true)
+      ..resetKeys(modifiers: {Evdev.keyLeftShift: 1})
+      ..key(Evdev.keyLeftShift, pressed: false);
     expect(text?.key(Evdev.keyA, pressed: true), 'a');
   }, skip: _skip);
 

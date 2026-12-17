@@ -157,7 +157,7 @@ class _Locks implements KeyText {
   bool get levelThree => false;
 
   @override
-  void resetKeys({Set<int> modifiers = const {}}) {}
+  void resetKeys({Map<int, int> modifiers = const {}}) {}
 
   @override
   void syncLocks({required bool caps, required bool num}) {

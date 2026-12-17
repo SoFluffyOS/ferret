@@ -52,9 +52,10 @@ abstract interface class KeyText {
   String? key(int code, {required bool pressed, bool repeat = false});
 
   /// Forgets keys other than modifiers and locks, and a pending dead key,
-  /// and takes [modifiers] as the ones held now: one let go of while the
-  /// devices were closed comes up, one pressed then goes down.
-  void resetKeys({Set<int> modifiers = const {}});
+  /// and takes [modifiers] as the ones held now, with how many keyboards
+  /// hold each: one let go of while the devices were closed comes up, one
+  /// pressed then goes down.
+  void resetKeys({Map<int, int> modifiers = const {}});
 
   /// Caps Lock and Num Lock as the keyboard's lights show them.
   void syncLocks({required bool caps, required bool num});
@@ -71,7 +72,7 @@ class NoKeyText implements KeyText {
   String? key(int code, {required bool pressed, bool repeat = false}) => null;
 
   @override
-  void resetKeys({Set<int> modifiers = const {}}) {}
+  void resetKeys({Map<int, int> modifiers = const {}}) {}
 
   @override
   void syncLocks({required bool caps, required bool num}) {}
@@ -247,12 +248,15 @@ class EvdevCaptureState {
     _moveY = 0;
     _scrollX = 0;
     _scrollY = 0;
-    _text.resetKeys(
-      modifiers: {
-        for (final device in _devices.values)
-          ...device.pressed.where(_isModifier),
-      },
-    );
+    // How many keyboards hold each modifier, for the layout.
+    final holding = <int, int>{};
+    for (final device in _devices.values) {
+      for (final code in device.pressed.where(_isModifier)) {
+        holding[code] = (holding[code] ?? 0) + 1;
+      }
+    }
+
+    _text.resetKeys(modifiers: holding);
     for (final device in _devices.values) {
       device
         ..wanted = device.pressed.isEmpty

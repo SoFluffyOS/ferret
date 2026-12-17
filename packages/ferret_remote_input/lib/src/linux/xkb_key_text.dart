@@ -314,27 +314,28 @@ class XkbKeyText implements KeyText {
   /// Lets go of keys other than modifiers and locks, which the layout
   /// follows always, then lines the modifiers up with [modifiers], held now.
   @override
-  void resetKeys({Set<int> modifiers = const {}}) {
+  void resetKeys({Map<int, int> modifiers = const {}}) {
     for (final MapEntry(key: xCode, value: count) in [..._presses.entries]) {
       final code = xCode - _xOffset;
       if (count == 0 || (_followsAlways(code) && !_isModifierCode(code))) {
         continue;
       }
 
-      // Still held: its presses stay, one per keyboard holding it.
-      if (_isModifierCode(code) && modifiers.contains(code)) {
-        continue;
-      }
-
-      for (var release = 0; release < count; release++) {
+      // As many presses as keyboards hold it now; the rest came up while
+      // the devices were closed.
+      final held = switch (_isModifierCode(code)) {
+        true => modifiers[code] ?? 0,
+        false => 0,
+      };
+      for (var release = held; release < count; release++) {
         _release(xCode);
       }
     }
 
-    // Held now but not here: pressed while the devices were closed.
-    for (final code in modifiers) {
+    // Held now on more keyboards than here: pressed while closed.
+    for (final MapEntry(key: code, value: held) in modifiers.entries) {
       final xCode = code + _xOffset;
-      if ((_presses[xCode] ?? 0) == 0) {
+      for (var press = _presses[xCode] ?? 0; press < held; press++) {
         _press(xCode);
       }
     }

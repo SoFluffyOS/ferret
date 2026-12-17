@@ -69,7 +69,9 @@ class LinuxInputCapture implements InputCapture {
         case ('events', final List<NativeCapturedEvent> events):
           _events.add(events);
         case ('switch', final int key):
-          unawaited(_switchKey(NativeSwitchKey.values[key]));
+          _switchQueue = _switchQueue.then(
+            (_) => _switchKey(NativeSwitchKey.values[key], DateTime.now()),
+          );
         case ('ended', final int reason):
           _capturing = false;
           _lockWatch?.cancel();
@@ -159,10 +161,22 @@ class LinuxInputCapture implements InputCapture {
     return true;
   }
 
+  /// Switch keys, one after another in the order heard: a check that
+  /// takes longer never lets an older key act after a newer one.
+  Future<void> _switchQueue = Future.value();
+
+  /// A key older than this, held up by the session check, acts on nothing:
+  /// the switch it was pressed for has moved on.
+  static const switchKeyFresh = Duration(seconds: 1);
+
   /// A switch key heard in a session in the background or locked is
   /// another person's keyboard: it starts nothing.
-  Future<void> _switchKey(NativeSwitchKey key) async {
+  Future<void> _switchKey(NativeSwitchKey key, DateTime heardAt) async {
     if (await _sessionLocked()) {
+      return;
+    }
+
+    if (DateTime.now().difference(heardAt) > switchKeyFresh) {
       return;
     }
 

@@ -60,7 +60,7 @@ class _Layout implements KeyText {
   }
 
   @override
-  void resetKeys({Set<int> modifiers = const {}}) {
+  void resetKeys({Map<int, int> modifiers = const {}}) {
     _presses.removeWhere(
       (code, _) =>
           code != Evdev.keyLeftShift &&
@@ -72,10 +72,7 @@ class _Layout implements KeyText {
       Evdev.keyRightAlt,
       Evdev.keyLeftCtrl,
     ]) {
-      _presses[code] = switch (modifiers.contains(code)) {
-        true => 1,
-        false => 0,
-      };
+      _presses[code] = modifiers[code] ?? 0;
     }
   }
 }
