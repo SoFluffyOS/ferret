@@ -416,6 +416,20 @@ void main() {
     );
   });
 
+  test('a button two mice hold comes up only when both let go', () {
+    state.addDevice(5, .mouse);
+    startHeld();
+    key(Evdev.btnLeft, 1, device: _mouse);
+    key(Evdev.btnLeft, 1, device: 5);
+    state
+      ..take()
+      ..removeDevice(_mouse);
+    expect(state.take(), isEmpty);
+
+    key(Evdev.btnLeft, 0, device: 5);
+    expect(state.take().single.pressed, isFalse);
+  });
+
   group('a touchpad', () {
     void touch(int code, int value) {
       state.handle(_touchpad, Evdev.keyType, code, value, now);

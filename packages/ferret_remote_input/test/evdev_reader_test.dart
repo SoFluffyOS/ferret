@@ -314,6 +314,65 @@ void main() {
     expect(reader.keyboardTaken, isTrue);
   });
 
+  test('a failed query after dropped events is tried again', () {
+    reader.scan();
+    state.start();
+    reader.applyHolds();
+    devices.byPath['/dev/input/event0']?.waiting.add((
+      Evdev.keyType,
+      Evdev.keyA,
+      1,
+    ));
+    reader.pump(0);
+    state.take();
+
+    devices
+      ..keyStateFails = true
+      ..byPath['/dev/input/event0']?.waiting.add((
+        Evdev.synType,
+        Evdev.synDropped,
+        0,
+      ));
+    reader.pump(0);
+    expect(state.take(), isEmpty, reason: 'unknown is not up');
+
+    devices.keyStateFails = false;
+    reader.pump(0);
+    final up = state.take().single;
+    expect((up.code, up.pressed), (Evdev.keyA, false));
+  });
+
+  test('a hold another program had last time is tried again', () {
+    devices.heldElsewhere.add('/dev/input/event0');
+    reader.scan();
+    state.start();
+    reader.applyHolds();
+    expect(reader.keyboardTaken, isFalse);
+    state.stop();
+    reader.applyHolds();
+
+    devices.heldElsewhere.clear();
+    reader.prepareStart();
+    state.start();
+    reader.applyHolds();
+    expect(reader.keyboardTaken, isTrue);
+  });
+
+  test("another seat's keyboard is left alone", () {
+    final seated = EvdevReader(
+      devices,
+      state,
+      list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (path) => switch (path) {
+        '/dev/input/event0' => 'seat1',
+        _ => 'seat0',
+      },
+    )..scan();
+
+    expect(seated.readable, 1);
+  });
+
   test('the keyboard lights set the layout\'s locks before a capture', () {
     final text = _Locks();
     final locked = EvdevReader(

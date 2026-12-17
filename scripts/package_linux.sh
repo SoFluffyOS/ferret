@@ -130,9 +130,22 @@ build_flatpak() {
   local scratch
   scratch="$(mktemp -d)"
 
+  # --device=input needs Flatpak 1.15.6; older ones refuse the whole
+  # manifest. There the app builds without it, and can't lend the keyboard
+  # and mouse. The copy sits next to the manifest for its relative paths.
+  local manifest="$PACKAGING/flatpak/$APP_ID.yml"
+  local have
+  have="$(flatpak --version | awk '{print $2}')"
+  if [ "$(printf '%s\n' 1.15.6 "$have" | sort -V | head -n1)" != 1.15.6 ]; then
+    echo "    Flatpak $have is older than 1.15.6: building without --device=input" >&2
+    manifest="$PACKAGING/flatpak/.$APP_ID.no-input.yml"
+    grep -v -- '--device=input' "$PACKAGING/flatpak/$APP_ID.yml" > "$manifest"
+    trap 'rm -f "$PACKAGING/flatpak/.$APP_ID.no-input.yml"' RETURN
+  fi
+
   flatpak-builder --force-clean --user --install-deps-from=flathub \
     --state-dir="$scratch/state" --repo="$OUT/flatpak-repo" \
-    "$scratch/build" "$PACKAGING/flatpak/$APP_ID.yml"
+    "$scratch/build" "$manifest"
   flatpak build-bundle "$OUT/flatpak-repo" "$OUT/ferret-$version-$appimage_arch.flatpak" "$APP_ID"
 }
 

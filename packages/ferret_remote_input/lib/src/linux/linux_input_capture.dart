@@ -40,6 +40,9 @@ class LinuxInputCapture implements InputCapture {
   bool _capturing = false;
   Timer? _lockWatch;
 
+  /// Counts captures, so a lock check of one never ends the next.
+  int _generation = 0;
+
   /// How often a capture checks the session isn't locked.
   static const lockCheckEvery = Duration(seconds: 2);
 
@@ -166,7 +169,8 @@ class LinuxInputCapture implements InputCapture {
     }
 
     _capturing = true;
-    _watchLock();
+    _generation++;
+    _watchLock(_generation);
     return {
       for (final modifier in KeyModifier.values)
         if (bits & modifier.bit != 0) modifier,
@@ -182,36 +186,70 @@ class LinuxInputCapture implements InputCapture {
 
   /// A lock screen takes input below the desktop, which a hold would keep
   /// from it: a locked session brings everything home, as on Windows.
-  void _watchLock() {
+  void _watchLock(int generation) {
     _lockWatch?.cancel();
-    _lockWatch = Timer.periodic(lockCheckEvery, (_) async {
-      if (!_capturing || !await _sessionLocked()) {
+    bool current() => _capturing && _generation == generation;
+    _lockWatch = Timer.periodic(lockCheckEvery, (timer) async {
+      if (!current() || !await _sessionLocked()) {
         return;
       }
 
-      _lockWatch?.cancel();
+      // Asked before the capture stopped, it isn't this one's to end.
+      if (!current()) {
+        return;
+      }
+
+      timer.cancel();
       _capturing = false;
       await _ask('stop');
       _ends.add(.locked);
     });
   }
 
+  /// logind's word, over D-Bus (the Flatpak may talk to login1), else from
+  /// `loginctl` on the host.
   static Future<bool> _sessionLocked() async {
+    final dbus = await _run('gdbus', [
+      'call',
+      '--system',
+      '--dest',
+      'org.freedesktop.login1',
+      '--object-path',
+      '/org/freedesktop/login1/session/auto',
+      '--method',
+      'org.freedesktop.DBus.Properties.Get',
+      'org.freedesktop.login1.Session',
+      'LockedHint',
+    ]);
+    if (dbus != null) {
+      return dbus.contains('true');
+    }
+
     final session = switch (Platform.environment['XDG_SESSION_ID']) {
       final id? when id.isNotEmpty => id,
       _ => 'auto',
     };
+    final loginctl = await _run('loginctl', [
+      'show-session',
+      session,
+      '-p',
+      'LockedHint',
+      '--value',
+    ]);
+    return loginctl?.trim() == 'yes';
+  }
+
+  /// What [command] printed, or null when it isn't there or failed.
+  static Future<String?> _run(String command, List<String> arguments) async {
     try {
-      final result = await Process.run('loginctl', [
-        'show-session',
-        session,
-        '-p',
-        'LockedHint',
-        '--value',
-      ]);
-      return '${result.stdout}'.trim() == 'yes';
+      final result = await Process.run(command, arguments);
+      if (result.exitCode != 0) {
+        return null;
+      }
+
+      return '${result.stdout}';
     } on Object {
-      return false;
+      return null;
     }
   }
 
@@ -227,6 +265,9 @@ class LinuxInputCapture implements InputCapture {
 
 /// How long the reader waits for input before it looks at its commands.
 const _pumpMs = 20;
+
+/// How long it waits between looks at its commands with nothing open.
+const _idle = Duration(milliseconds: 100);
 
 /// How often it looks for keyboards and mice plugged in or out.
 const _scanEvery = Duration(seconds: 2);
@@ -270,14 +311,27 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
     }
   }
 
+  /// Devices stay open only while the setting is on or a capture runs.
+  bool active() => state.switchKeysOn || state.capturing;
+
+  void rest() {
+    if (!active()) {
+      reader.closeAll();
+    }
+  }
+
   commands.listen((message) {
     switch (message) {
       case ('access', final int id, _):
         reader.scan();
+        final readable = reader.readable > 0;
+        rest();
         reportFds();
-        out.send(('reply', id, reader.readable > 0));
+        out.send(('reply', id, readable));
       case ('switchKeys', final int id, final bool on):
         state.switchKeysOn = on;
+        rest();
+        reportFds();
         out.send(('reply', id, true));
       case ('start', final int id, _):
         reader.scan();
@@ -306,6 +360,8 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         state.stop();
         reader.applyHolds();
         flush();
+        rest();
+        reportFds();
         out.send(('reply', id, 0));
     }
   });
@@ -315,8 +371,22 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
       // One bad read or device never ends the reader: it holds the
       // keyboard and mouse.
       try {
+        if (!active()) {
+          // Nothing open: nothing to read.
+          await Future<void>.delayed(_idle);
+          continue;
+        }
+
         reader.pump(_pumpMs);
         flush();
+        // The last keyboard went to another program: typing would stay.
+        if (state.capturing && !reader.keyboardTaken) {
+          state.stop();
+          reader.applyHolds();
+          flush();
+          out.send(('ended', NativeCaptureEnd.tapFailed.index));
+        }
+
         if (DateTime.now().difference(lastScan) > _scanEvery) {
           reader.scan();
           reportFds();

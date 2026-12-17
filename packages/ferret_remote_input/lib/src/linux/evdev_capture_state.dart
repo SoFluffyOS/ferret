@@ -168,7 +168,7 @@ class EvdevCaptureState {
   void _releaseGone(_Device device, Set<int> codes) {
     for (final code in codes) {
       if (device.buttons.remove(code) case final button?) {
-        _queue(_buttonEvent(button, pressed: false));
+        _buttonUp(button);
         continue;
       }
 
@@ -429,6 +429,17 @@ class EvdevCaptureState {
     }
   }
 
+  /// One button for the other computer, whichever devices press it: it
+  /// comes up once none holds it.
+  void _buttonUp(int button) {
+    final stillHeld = _devices.values.any(
+      (device) => device.buttons.containsValue(button),
+    );
+    if (!stillHeld) {
+      _queue(_buttonEvent(button, pressed: false));
+    }
+  }
+
   void _end() {
     _ended = .homeKey;
     stop();
@@ -494,7 +505,7 @@ class EvdevCaptureState {
     // from a clickpad pressed with two fingers that one finger left.
     if (value == 0) {
       if (device.buttons.remove(code) case final button?) {
-        _queue(_buttonEvent(button, pressed: false));
+        _buttonUp(button);
       }
 
       return;

@@ -14,8 +14,12 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   # Keyboards and mice in /dev/input, to lend them to another computer
-  # (Flatpak 1.15.6 and later). Reading them still takes the input group.
+  # (Flatpak 1.15.6 and later; scripts/package_linux.sh leaves it out on
+  # older ones). Reading them still takes the input group, and Ferret opens
+  # them only while that setting is on.
   - --device=input
+  # Whether the session is locked (LockedHint), to give them back.
+  - --system-talk-name=org.freedesktop.login1
   # Pairing, discovery (mDNS) and the encrypted link to your devices.
   - --share=network
   # The tray icon (StatusNotifierItem) and notifications.

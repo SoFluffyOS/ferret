@@ -15,8 +15,39 @@ class EvdevReader {
     this.directory = '/dev/input',
     List<String> Function(String directory)? list,
     DateTime? Function(String path)? changedAt,
+    String Function(String path)? seatOf,
+    String? seat,
   }) : _list = list ?? _eventFiles,
-       _changedAt = changedAt ?? _statChanged;
+       _changedAt = changedAt ?? _statChanged,
+       _seatOf = seatOf ?? udevSeat,
+       seat = seat ?? _sessionSeat;
+
+  /// The seat of this session, whose devices are its own.
+  final String seat;
+  final String Function(String path) _seatOf;
+
+  static String get _sessionSeat => switch (Platform.environment['XDG_SEAT']) {
+    final seat? when seat.isNotEmpty => seat,
+    _ => 'seat0',
+  };
+
+  /// The seat udev gave the device at [path]: `seat0` unless it says.
+  static String udevSeat(String path) {
+    try {
+      final name = path.split('/').last;
+      final number = File('/sys/class/input/$name/dev').readAsStringSync();
+      final data = File('/run/udev/data/c${number.trim()}').readAsLinesSync();
+      for (final line in data) {
+        if (line.startsWith('E:ID_SEAT=')) {
+          return line.substring('E:ID_SEAT='.length);
+        }
+      }
+    } on FileSystemException {
+      return 'seat0';
+    }
+
+    return 'seat0';
+  }
 
   final EvdevSyscalls _syscalls;
   final EvdevCaptureState state;
@@ -81,6 +112,13 @@ class EvdevReader {
     final fd = _syscalls.openRead(path);
     if (fd < 0) {
       denied++;
+      return;
+    }
+
+    // Another seat's keyboard is another person's: never this one's to lend.
+    if (_seatOf(path) != seat) {
+      _syscalls.close(fd);
+      _skipped[path] = changed;
       return;
     }
 
@@ -154,6 +192,11 @@ class EvdevReader {
   /// had it, then every device says what is down, and the layout takes the
   /// keyboard's lock lights.
   void prepareStart() {
+    // A hold another program had last time may be free now.
+    for (final open in _open.values) {
+      open.grabFailed = false;
+    }
+
     pump(0);
     var caps = false;
     var num = false;
@@ -191,6 +234,7 @@ class EvdevReader {
   /// holds or lets go of devices as it says.
   void pump(int timeoutMs) {
     final opened = [..._open.entries];
+    _resync();
     if (opened.isEmpty) {
       sleep(Duration(milliseconds: timeoutMs));
       return;
@@ -214,13 +258,29 @@ class EvdevReader {
       final bytes = _syscalls.read(open.fd, eventSize * 64);
       // The kernel dropped events: what is down is asked again.
       if (_feed(open.id, bytes, eventSize)) {
-        if (_keysDown(open.fd) case final down?) {
-          state.resync(open.id, down);
-        }
+        _resyncing.add(open.id);
       }
     }
 
+    _resync();
     applyHolds();
+  }
+
+  /// Devices that dropped events and still need asking what is down: a
+  /// query that fails is tried again every pump, quiet ones too.
+  final Set<int> _resyncing = {};
+
+  void _resync() {
+    for (final open in _open.values) {
+      if (!_resyncing.contains(open.id)) {
+        continue;
+      }
+
+      if (_keysDown(open.fd) case final down?) {
+        state.resync(open.id, down);
+        _resyncing.remove(open.id);
+      }
+    }
   }
 
   /// Feeds [bytes] to the state; true when they say events were dropped.
