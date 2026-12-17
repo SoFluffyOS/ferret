@@ -72,6 +72,12 @@ class LinuxInputCapture implements InputCapture {
           _waiting.remove(id)?.complete(value);
         case ('events', final List<NativeCapturedEvent> events):
           _events.add(events);
+        // Home is always safe: at once, past the queue and its checks, and
+        // whatever Next still waits there acts on nothing.
+        case ('switch', final int key)
+            when NativeSwitchKey.values[key] == NativeSwitchKey.home:
+          _epoch++;
+          _switchKeys.add(NativeSwitchKey.home);
         case ('switch', final int key):
           // Heard now, however long it waits behind the keys before it,
           // and for the switch as it stands now.
@@ -210,6 +216,13 @@ class LinuxInputCapture implements InputCapture {
     if (bits is! int || bits < 0) {
       // An answer too late would hold the devices with nobody to say so.
       unawaited(_ask('stop'));
+      return null;
+    }
+
+    // The session may have changed while the reader took the devices: asked
+    // again before anything goes over, it lets them go if so.
+    if (await _sessionLocked()) {
+      await _ask('stop');
       return null;
     }
 
