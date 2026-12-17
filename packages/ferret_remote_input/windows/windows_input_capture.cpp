@@ -804,7 +804,12 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string text;
-    if (pressed && !injected && filter_.capturing()) {
+    // A character another program typed comes whole, in the scan code.
+    if (pressed && key.vkCode == VK_PACKET) {
+      text = packets_.Feed(static_cast<uint16_t>(key.scanCode));
+    }
+    if (pressed && !injected && filter_.capturing() &&
+        key.vkCode != VK_PACKET) {
       text = TextOf(key);
     }
     const bool was_tracking = filter_.tracking();
@@ -835,8 +840,9 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
 
   mouse_events_++;
   const auto& mouse = *reinterpret_cast<const MSLLHOOKSTRUCT*>(data);
-  const bool injected =
-      IsOurs(mouse.flags & LLMHF_INJECTED, mouse.dwExtraInfo);
+  // Any program's mouse input stays here: what it clicks is this PC's, and
+  // the button check expects it down. Only keys from remappers go over.
+  const bool injected = (mouse.flags & LLMHF_INJECTED) != 0;
   const int wheel = static_cast<short>(HIWORD(mouse.mouseData));
   int side_button = 3;
   if (HIWORD(mouse.mouseData) == XBUTTON2) {

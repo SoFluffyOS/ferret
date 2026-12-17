@@ -66,6 +66,17 @@ enum class Verdict {
 
 enum class SwitchAction { kNone, kNext, kHome };
 
+// Characters another program types with KEYEVENTF_UNICODE come as
+// VK_PACKET, one UTF-16 unit each: this joins them into UTF-8, a surrogate
+// pair into one character, and a lone surrogate into U+FFFD.
+class Utf16Joiner {
+ public:
+  std::string Feed(uint16_t unit);
+
+ private:
+  uint16_t high_ = 0;
+};
+
 // What the low-level hooks decide while this PC's keyboard and mouse are
 // used on another computer: which events Windows never sees, what goes to
 // Dart, and the switch keys Ctrl+Alt+→ and Ctrl+Alt+Esc, caught here so
@@ -163,6 +174,7 @@ class CaptureFilter {
   static bool StaysHere(int virtual_key);
 
   Verdict Track(int key, bool pressed);
+  Verdict SyntheticKey(int virtual_key, bool pressed, const std::string& text);
   void QueueModifiers();
   void TakeMotion();
   bool HasMotion() const;
@@ -184,6 +196,8 @@ class CaptureFilter {
   std::set<int> held_back_;
   // Switch keys held back on the way down: their release isn't sent.
   std::set<int> switch_keys_;
+  // Another program's keys held back, apart from the person's.
+  std::set<int> synthetic_down_;
   // Buttons down past the filter, until Windows sees them come up.
   std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;

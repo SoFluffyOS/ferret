@@ -169,6 +169,33 @@ TEST(CaptureFilter, AnotherProgramsKeysNeverSwitch) {
   EXPECT_EQ(filter.Take().size(), 1u);
 }
 
+TEST(CaptureFilter, AnotherProgramsEscapeNeverBlocksThePersonsHome) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  // A remapper's Escape, still held.
+  filter.Key(vk::kEscape, true, false, "", &action, true);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+
+  // The person's own Escape still goes home.
+  filter.Key(vk::kEscape, true, false, "", &action, false);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(Utf16Joiner, JoinsCharactersAndSurrogatePairs) {
+  Utf16Joiner joiner;
+  EXPECT_EQ(joiner.Feed(0x61), "a");
+  EXPECT_EQ(joiner.Feed(0x00E9), "\xC3\xA9");
+  // 🦊 U+1F98A is D83E DD8A.
+  EXPECT_EQ(joiner.Feed(0xD83E), "");
+  EXPECT_EQ(joiner.Feed(0xDD8A), "\xF0\x9F\xA6\x8A");
+  // Lone surrogates.
+  EXPECT_EQ(joiner.Feed(0xDD8A), "\xEF\xBF\xBD");
+  EXPECT_EQ(joiner.Feed(0xD83E), "");
+  EXPECT_EQ(joiner.Feed(0x62), "\xEF\xBF\xBD" "b");
+}
+
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {
   CaptureFilter filter;
   filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kLeftWin}, 0, 0);
