@@ -51,6 +51,8 @@ class EvdevReader {
     }
   }
 
+  static final _byteMask = BigInt.from(0xff);
+
   /// A sysfs capability bitmap as bytes, least significant first, as the
   /// ioctls give them.
   static List<int> bitsFromSysfs(String text, {int wordBytes = 8}) {
@@ -58,7 +60,9 @@ class EvdevReader {
     return [
       for (final word in words)
         for (var byte = 0; byte < wordBytes; byte++)
-          (BigInt.parse(word, radix: 16) >> (byte * 8)).toInt() & 0xff,
+          // Masked while still a BigInt: toInt() clamps a word with its top
+          // bit set, which would make up bits.
+          ((BigInt.parse(word, radix: 16) >> (byte * 8)) & _byteMask).toInt(),
     ];
   }
 

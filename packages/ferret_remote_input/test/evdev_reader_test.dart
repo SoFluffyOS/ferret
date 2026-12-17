@@ -395,6 +395,16 @@ void main() {
     expect(Evdev.hasBit(bits, Evdev.keyEnter), isTrue);
     expect(Evdev.hasBit(bits, Evdev.btnLeft), isTrue);
     expect(Evdev.hasBit(bits, Evdev.keyEscape), isFalse);
+
+    // A word with only its top bit: bit 63, and none below it.
+    final top = EvdevReader.bitsFromSysfs('8000000000000000');
+    expect(Evdev.hasBit(top, 63), isTrue);
+    expect(
+      [for (var bit = 0; bit < 63; bit++) Evdev.hasBit(top, bit)],
+      [
+        for (var bit = 0; bit < 63; bit++) false,
+      ],
+    );
   });
 
   test('a hold another program had last time is tried again', () {
