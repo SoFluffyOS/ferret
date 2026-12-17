@@ -96,6 +96,7 @@ On a Mac, the PC's **Ctrl+C** is **⌘C**, and the Windows key is ⌃. To anothe
 - ✅ Windows asks for no permission. Nothing to allow.
 - 🙈 While they're away, the PC's pointer stays put and hides, and nothing you type lands on the PC.
 - 🔊 Volume and media keys, and Caps Lock, stay on the PC.
+- 🔒 Lock the PC, or press Ctrl+Alt+Del, while they're away and they come home.
 - 🔐 The sign-in screen, **Yes/No** admin prompts and apps running as administrator don't see Ferret's keyboard hold. That's a Windows rule too. Your keys go to them, on the PC.
 
 For now a Mac or a PC sends, and a Mac, a PC or a Linux computer receives. Linux sending, and pushing the pointer off the edge of the screen, come next ([#49](https://github.com/SoFluffyOS/ferret/issues/49)).

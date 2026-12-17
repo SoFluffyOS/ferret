@@ -192,6 +192,20 @@ void main() {
     ]);
   });
 
+  test('letting go of the switch keys one by one sends nothing', () {
+    final sink = _Sink();
+    final translator = CaptureTranslator()..enter({.control, .alt});
+    translator
+      ..translate(captured(.modifiers, modifiers: _option), sink)
+      ..translate(captured(.modifiers, modifiers: 0), sink)
+      ..translate(captured(.modifiers, modifiers: _option), sink);
+
+    // Ctrl first, then Alt: no Alt tap. Alt pressed again later is real.
+    expect(sink.actions, const [
+      ModifiersAction({.alt}),
+    ]);
+  });
+
   test('a key up with no key down sends nothing', () {
     final sink = _Sink();
     CaptureTranslator().translate(captured(.key, code: _keyC), sink);

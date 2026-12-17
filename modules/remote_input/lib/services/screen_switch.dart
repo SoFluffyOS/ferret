@@ -481,7 +481,8 @@ class ScreenSwitch {
 
   Future<void> _onEnded(NativeCaptureEnd end) => _bringHome(
     problem: switch (end) {
-      .homeKey => null,
+      // Locking the PC brings them home on purpose: nothing to say.
+      .homeKey || .locked => null,
       .secureInput => .secureInput,
       .tapFailed => .captureFailed,
     },

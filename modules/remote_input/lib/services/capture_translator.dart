@@ -59,14 +59,28 @@ class CaptureTranslator {
   };
 
   Set<KeyModifier> _sent = const {};
+
+  /// The switch keys' modifiers still held from the switch: the other
+  /// computer never hears them, not even going up, or letting go of Ctrl
+  /// before Alt would tap Alt there and open a menu.
+  Set<KeyModifier> _switchHeld = const {};
   final Map<int, (InputKey, Set<KeyModifier>)> _keysDown = {};
 
   /// The modifiers to send on entering, for [held] down here right now,
   /// less ⌃⌥ (Ctrl+Alt) that were pressed for the switch.
   Set<KeyModifier> enter(Set<KeyModifier> held) {
     _keysDown.clear();
+    _switchHeld = held.intersection(switchModifiers);
     _sent = _mapped(held.difference(switchModifiers));
     return _sent;
+  }
+
+  /// [bits] down now, less the switch's own modifiers until they are let
+  /// go of.
+  Set<KeyModifier> _heldOf(int bits) {
+    final held = _modifiersOf(bits);
+    _switchHeld = _switchHeld.intersection(held);
+    return _mapped(held.difference(_switchHeld));
   }
 
   void translate(NativeCapturedEvent event, InputSink sink) {
@@ -88,7 +102,7 @@ class CaptureTranslator {
 
         sink.add(InputCodec.button(button, pressed: event.pressed));
       case .modifiers:
-        final held = _mapped(_modifiersOf(event.modifiers));
+        final held = _heldOf(event.modifiers);
         if (held.length == _sent.length && held.containsAll(_sent)) {
           return;
         }
@@ -112,7 +126,7 @@ class CaptureTranslator {
       return;
     }
 
-    final held = _mapped(_modifiersOf(event.modifiers));
+    final held = _heldOf(event.modifiers);
     final isShortcut = held.any((modifier) => modifier != .shift);
     final key = keys[code];
     if (key != null && (isShortcut || !_typesText(key))) {
