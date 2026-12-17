@@ -30,11 +30,14 @@ class CaptureTranslator {
   }) : keys = keys ?? macKeys;
 
   /// For a sender, of kind [from], and the computer it sends to.
+  /// [swap] off keeps ⌘ and Ctrl as they are, for someone who swapped
+  /// them in macOS already.
   factory CaptureTranslator.between({
     required HostKind from,
     required bool toMac,
+    bool swap = true,
   }) => CaptureTranslator(
-    swapCommandAndControl: (from == .mac) != toMac,
+    swapCommandAndControl: swap && (from == .mac) != toMac,
     keys: switch (from) {
       .mac => macKeys,
       .windows => windowsKeys,
@@ -134,6 +137,18 @@ class CaptureTranslator {
 
       sink.add(InputCodec.key(key, pressed: false, modifiers: modifiers ?? {}));
       return;
+    }
+
+    // A key pressed while the switch's own Ctrl or Alt is still down was
+    // meant with it, such as Ctrl+Alt+→ then A with Ctrl kept down for
+    // Ctrl+A: the other computer hears that Ctrl now.
+    if (_switchHeld.isNotEmpty) {
+      _switchHeld = const {};
+      final now = _heldOf(event.modifiers);
+      if (now.length != _sent.length || !now.containsAll(_sent)) {
+        _sent = now;
+        sink.add(InputCodec.modifierState(now));
+      }
     }
 
     final held = _heldOf(event.modifiers);
