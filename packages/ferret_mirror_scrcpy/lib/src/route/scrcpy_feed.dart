@@ -17,7 +17,7 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 ///
 /// The device's owner isn't asked again: allowing this computer to debug
 /// the device was the question. So there is never a [FeedWaiting].
-class ScrcpyFeed implements MirrorFeed {
+class ScrcpyFeed implements MirrorFeed, DisplayDensity {
   ScrcpyFeed({
     required MirrorTarget target,
     required AdbBridge adb,
@@ -170,6 +170,13 @@ class ScrcpyFeed implements MirrorFeed {
 
   /// The display the server made for the app, once it said which.
   int? displayId;
+
+  /// The density asked for the app's display, once it differs from the
+  /// one it was made with; null keeps that one.
+  int? _density;
+
+  /// Density changes, one after the other, in the order asked.
+  Future<void> _densityChanges = Future.value();
   AppPlace? _appPlace;
   DateTime? _displaySince;
   Timer? _appPoll;
@@ -414,6 +421,9 @@ class ScrcpyFeed implements MirrorFeed {
   Future<void> _onDisplay(int id) async {
     final app = _app;
     displayId = id;
+    if (_density != null) {
+      _applyDensity();
+    }
     if (app == null || _ended) {
       return;
     }
@@ -542,6 +552,47 @@ class ScrcpyFeed implements MirrorFeed {
     }
   }
 
+  /// scrcpy keeps a display's density through resizes, so Android's own
+  /// override changes it: the app on it lays itself out again, still open.
+  /// The density it was made with needs no override.
+  @override
+  void setDisplayDensity(int dpi) {
+    final app = _app;
+    if (app == null || _ended) {
+      return;
+    }
+
+    final wanted = switch (dpi == app.dpi) {
+      true => null,
+      false => dpi,
+    };
+    if (wanted == _density) {
+      return;
+    }
+
+    _density = wanted;
+    if (displayId != null) {
+      _applyDensity();
+    }
+  }
+
+  void _applyDensity() {
+    _densityChanges = _densityChanges.then((_) async {
+      final id = displayId;
+      if (id == null || _ended) {
+        return;
+      }
+
+      final density = switch (_density) {
+        final dpi? => '$dpi',
+        null => 'reset',
+      };
+      await _quietly(
+        () => _adb.shell(target.id, ['wm', 'density', density, '-d', '$id']),
+      );
+    });
+  }
+
   void _setAppPlace(AppPlace place) {
     if (_appPlace == place || _ended) {
       return;
@@ -581,6 +632,15 @@ class ScrcpyFeed implements MirrorFeed {
   /// Closing the sockets is what tells the server to end. It gets a moment
   /// to do so and delete its own file, then it is cut off.
   Future<void> _cleanUp() async {
+    await _densityChanges;
+    // An override names the display by a key a later one never reuses,
+    // but none is left behind anyway.
+    if ((displayId, _density) case (final id?, _?)) {
+      await _quietly(
+        () => _adb.shell(target.id, ['wm', 'density', 'reset', '-d', '$id']),
+      );
+    }
+
     await _videoSubscription?.cancel();
     await _audioSubscription?.cancel();
     await _repliesSubscription?.cancel();

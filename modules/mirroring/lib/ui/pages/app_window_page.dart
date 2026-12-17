@@ -66,6 +66,7 @@ class AppWindowPage extends StatefulWidget {
 
 class _AppWindowPageState extends State<AppWindowPage> {
   ({int width, int height})? _sent;
+  int? _sentDpi;
   final _leaving = _Leaving();
 
   @override
@@ -191,23 +192,28 @@ class _AppWindowPageState extends State<AppWindowPage> {
     }
 
     final pixels = (width: width, height: height);
-    if (pixels == _sent) {
+    final dpi = widget.scale.dpiFor(ratio);
+    if (pixels == _sent && dpi == _sentDpi) {
       return;
     }
 
     final isFirst = _sent == null;
     _sent = pixels;
     if (isFirst) {
+      _sentDpi = dpi;
       unawaited(
-        widget.session.start(
-          width: width,
-          height: height,
-          dpi: widget.scale.dpiFor(ratio),
-        ),
+        widget.session.start(width: width, height: height, dpi: dpi),
       );
       return;
     }
 
+    // On a screen with another pixel ratio, the same window is as many
+    // points wide in more or fewer pixels: the density follows, so the
+    // app stays as many dp wide as the window is points.
+    if (dpi != _sentDpi) {
+      _sentDpi = dpi;
+      widget.session.setDensity(dpi);
+    }
     widget.session.resize(width, height);
   }
 }

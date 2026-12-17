@@ -16,9 +16,19 @@ class _ResizingControl extends FakeControl implements DisplayResizing {
   void resizeDisplay(int width, int height) => sizes.add((width, height));
 }
 
+/// An app's own display whose density can change: remembers each one.
+class _DensityFeed extends FakeFeed implements DisplayDensity {
+  _DensityFeed(super.target, {super.control});
+
+  final List<int> densities = [];
+
+  @override
+  void setDisplayDensity(int dpi) => densities.add(dpi);
+}
+
 class _OneApp implements AppDisplayRoute {
   final control = _ResizingControl();
-  late FakeFeed feed;
+  late _DensityFeed feed;
   AppDisplayOptions? options;
 
   /// What [openApp] waits for, for a phone slow to make the display.
@@ -45,7 +55,7 @@ class _OneApp implements AppDisplayRoute {
   ) async {
     this.options = options;
     await opening;
-    return feed = FakeFeed(target, control: control);
+    return feed = _DensityFeed(target, control: control);
   }
 }
 
@@ -455,6 +465,23 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(session.phase, AppWindowPhase.failed);
+  });
+
+  test('a window moved to a screen with another pixel ratio gives its '
+      'display the new density, also before the display is there', () async {
+    final slow = Completer<void>();
+    route.opening = slow.future;
+    final session = sessionOf();
+    addTearDown(session.stop);
+    final starting = session.start(width: 2400, height: 1600, dpi: 320);
+
+    session.setDensity(160);
+    slow.complete();
+    await starting;
+    expect(route.feed.densities, [160]);
+
+    session.setDensity(320);
+    expect(route.feed.densities, [160, 320]);
   });
 
   test('a resize before the display is there goes once it is', () {

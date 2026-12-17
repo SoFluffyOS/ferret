@@ -162,6 +162,7 @@ class AppWindowSession extends ChangeNotifier {
     }
 
     _feed = feed;
+    _applyDensity();
     _applySize();
     if (_phoneScreenOff) {
       _applyPhoneScreen();
@@ -224,6 +225,21 @@ class AppWindowSession extends ChangeNotifier {
       _waitingSize = (width: width, height: height);
       _applySize();
     });
+  }
+
+  /// The window went to a screen with another pixel ratio: the app's
+  /// display takes [dpi], and the app lays itself out again, still open.
+  void setDensity(int dpi) {
+    _density = dpi;
+    _applyDensity();
+  }
+
+  int? _density;
+
+  void _applyDensity() {
+    if ((_feed, _density) case (final DisplayDensity display, final dpi?)) {
+      display.setDisplayDensity(dpi);
+    }
   }
 
   /// Brings the app to the front of the phone's own screen, once this

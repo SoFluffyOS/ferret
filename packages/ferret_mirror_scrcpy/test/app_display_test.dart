@@ -425,6 +425,35 @@ void main() {
       await feed.stop();
     });
 
+    test('a new density waits for the display, goes as Android\'s own '
+        'override, and is taken off before the display goes', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      feed.setDisplayDensity(160);
+      await pumpEventQueue();
+      expect(adb.commands.where((line) => line.startsWith('wm ')), isEmpty);
+
+      adb.display = 7;
+      await _until(() => adb.commands.contains('wm density 160 -d 7'));
+
+      // Back to the density it was made with: no override is needed.
+      feed.setDisplayDensity(320);
+      await _until(() => adb.commands.contains('wm density reset -d 7'));
+
+      feed.setDisplayDensity(240);
+      await _until(() => adb.commands.contains('wm density 240 -d 7'));
+      await feed.stop();
+
+      expect(adb.commands.where((line) => line.startsWith('wm ')), [
+        'wm density 160 -d 7',
+        'wm density reset -d 7',
+        'wm density 240 -d 7',
+        'wm density reset -d 7',
+      ]);
+    });
+
     test('resizes its display with the window', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       _Recorder(feed);
