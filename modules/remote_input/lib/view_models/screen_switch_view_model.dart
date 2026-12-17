@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:flutter/foundation.dart';
@@ -34,8 +35,20 @@ class ScreenSwitchViewModel extends ChangeNotifier {
   /// switch on.
   bool get swapsModifiers => feature.settings.screenSwap;
 
+  /// One that can't be saved goes back to what is saved, so the switch
+  /// never shows what a restart would lose.
   Future<void> setSwapsModifiers(bool value) async {
-    await feature.settings.setScreenSwap(value);
+    try {
+      await feature.settings.setScreenSwap(value);
+    } on Object catch (error) {
+      printWarning('Could not save the Ctrl and ⌘ setting', error);
+      try {
+        await feature.settings.setScreenSwap(!value);
+      } on Object {
+        // Still unsaved: the next start reads it from the file again.
+      }
+    }
+
     notifyListeners();
   }
 
