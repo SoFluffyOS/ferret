@@ -15,13 +15,15 @@ class EvdevReader {
     this.directory = '/dev/input',
     List<String> Function(String directory)? list,
     DateTime? Function(String path)? changedAt,
-    String Function(String path)? seatOf,
+    String? Function(String path)? seatOf,
     String? seat,
+    bool Function()? isOneSeat,
     EvdevKind? Function(String path)? sysfsKind,
   }) : _list = list ?? _eventFiles,
        _sysfsKind = sysfsKind ?? sysfsKindOf,
        _changedAt = changedAt ?? _statChanged,
        _seatOf = seatOf ?? udevSeat,
+       _isOneSeat = isOneSeat ?? oneSeat,
        seat = seat ?? _sessionSeat;
 
   final EvdevKind? Function(String path) _sysfsKind;
@@ -68,7 +70,7 @@ class EvdevReader {
 
   /// The seat of this session, whose devices are its own.
   final String seat;
-  final String Function(String path) _seatOf;
+  final String? Function(String path) _seatOf;
 
   static String get _sessionSeat => switch (Platform.environment['XDG_SEAT']) {
     final seat? when seat.isNotEmpty => seat,
@@ -76,7 +78,8 @@ class EvdevReader {
   };
 
   /// The seat udev gave the device at [path]: `seat0` unless it says.
-  static String udevSeat(String path) {
+  /// Null when its udev data can't be read: not the same as `seat0`.
+  static String? udevSeat(String path) {
     try {
       final name = path.split('/').last;
       final number = File('/sys/class/input/$name/dev').readAsStringSync();
@@ -87,11 +90,53 @@ class EvdevReader {
         }
       }
     } on FileSystemException {
-      return 'seat0';
+      return null;
     }
 
     return 'seat0';
   }
+
+  /// Whether this computer has one seat only, so a device whose seat can't
+  /// be read is this session's: from systemd's seat list, else logind's.
+  /// Not known counts as several.
+  static bool oneSeat() {
+    try {
+      final seats = Directory('/run/systemd/seats').listSync();
+      return seats.length == 1;
+    } on FileSystemException {
+      try {
+        final result = Process.runSync('gdbus', [
+          'call',
+          '--system',
+          '--dest',
+          'org.freedesktop.login1',
+          '--object-path',
+          '/org/freedesktop/login1',
+          '--method',
+          'org.freedesktop.login1.Manager.ListSeats',
+        ]);
+        if (result.exitCode != 0) {
+          return false;
+        }
+
+        return RegExp(r"'seat[^']*'").allMatches('${result.stdout}').length ==
+            1;
+      } on Object {
+        return false;
+      }
+    }
+  }
+
+  /// The seat of the device at [path], or null when it can't be told.
+  String? _seatOfDevice(String path) =>
+      _seatOf(path) ??
+      switch (_oneSeat ??= _isOneSeat()) {
+        true => 'seat0',
+        false => null,
+      };
+
+  final bool Function() _isOneSeat;
+  bool? _oneSeat;
 
   final EvdevSyscalls _syscalls;
   final EvdevCaptureState state;
@@ -163,7 +208,7 @@ class EvdevReader {
       denied++;
       // Unreadable, it may still be a keyboard of this seat that would go
       // on typing here: sysfs says what it is without opening it.
-      if (_seatOf(path) == seat && _sysfsKind(path) != null) {
+      if (_seatOfDevice(path) == seat && _sysfsKind(path) != null) {
         deniedInputs++;
       }
 
@@ -171,7 +216,7 @@ class EvdevReader {
     }
 
     // Another seat's keyboard is another person's: never this one's to lend.
-    if (_seatOf(path) != seat) {
+    if (_seatOfDevice(path) != seat) {
       _syscalls.close(fd);
       _skipped[path] = changed;
       return;

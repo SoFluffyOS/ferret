@@ -303,7 +303,11 @@ class LinuxInputCapture implements InputCapture {
       timer.cancel();
       _capturing = false;
       await _ask('stop');
-      _ends.add(.locked);
+      // Only if no newer capture began while it stopped: its end isn't
+      // this one's to tell.
+      if (_generation == generation) {
+        _ends.add(.locked);
+      }
     });
   }
 
@@ -361,7 +365,10 @@ class LinuxInputCapture implements InputCapture {
           _capturing = false;
           _lockWatch?.cancel();
           await _ask('stop');
-          _ends.add(.locked);
+          if (_generation == generation) {
+            _ends.add(.locked);
+          }
+
           break;
         }
       }

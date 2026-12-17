@@ -423,6 +423,20 @@ void main() {
     expect(reader.taken, isTrue);
   });
 
+  test('a device whose seat can\'t be told is ours on one seat only', () {
+    EvdevReader reader({required bool one}) => EvdevReader(
+      devices,
+      EvdevCaptureState(),
+      list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => null,
+      isOneSeat: () => one,
+    )..scan();
+
+    expect(reader(one: true).readable, 2);
+    expect(reader(one: false).readable, 0);
+  });
+
   test("another seat's keyboard is left alone", () {
     final seated = EvdevReader(
       devices,
