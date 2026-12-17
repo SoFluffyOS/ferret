@@ -91,7 +91,9 @@ It works the other way round too. On the PC or the Linux computer, turn on **Use
 - **Ctrl+Alt+→** sends the PC's keyboard and mouse to the next connected computer.
 - **Ctrl+Alt+Esc** brings them back. ALWAYS.
 
-On a Mac, **Ctrl+C** is **⌘C**, and the Windows or Super key is ⌃. To another PC or Linux computer, Ctrl stays Ctrl.
+On a Mac, **Ctrl+C** is **⌘C**, and the Windows or Super key is ⌃. To another PC or Linux computer, Ctrl stays Ctrl. Already swapped Ctrl and ⌘ in macOS settings? Turn off **Ctrl is ⌘ on a Mac** (on a Mac: **⌘ is Ctrl on a PC or Linux computer**) in **Settings → Control**, or they'd swap twice.
+
+- ⌨️ A Ctrl made by PowerToys, AutoHotkey or Logi Options+ goes over like your own: Ferret lets through only what it typed itself.
 
 - ✅ Windows asks for no permission. Nothing to allow.
 - 🙈 While they're away, the PC's pointer stays put and hides, and nothing you type lands on the PC.
