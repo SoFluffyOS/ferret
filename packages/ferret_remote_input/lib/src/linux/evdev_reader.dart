@@ -128,12 +128,21 @@ class EvdevReader {
   }
 
   /// The seat of the device at [path], or null when it can't be told.
-  String? _seatOfDevice(String path) =>
-      _seatOf(path) ??
-      switch (_oneSeat ??= _isOneSeat()) {
-        true => 'seat0',
-        false => null,
-      };
+  /// Only one seat is remembered: a lookup that failed is tried again.
+  String? _seatOfDevice(String path) {
+    if (_seatOf(path) case final seat?) {
+      return seat;
+    }
+
+    if (_oneSeat != true) {
+      _oneSeat = _isOneSeat();
+    }
+
+    return switch (_oneSeat) {
+      true => 'seat0',
+      _ => null,
+    };
+  }
 
   final bool Function() _isOneSeat;
   bool? _oneSeat;
@@ -216,9 +225,15 @@ class EvdevReader {
     }
 
     // Another seat's keyboard is another person's: never this one's to lend.
-    if (_seatOfDevice(path) != seat) {
+    // Known to be another seat's: left alone for good. Not known yet: left
+    // alone for now, looked at again next scan.
+    final deviceSeat = _seatOfDevice(path);
+    if (deviceSeat != seat) {
       _syscalls.close(fd);
-      _skipped[path] = changed;
+      if (deviceSeat != null) {
+        _skipped[path] = changed;
+      }
+
       return;
     }
 

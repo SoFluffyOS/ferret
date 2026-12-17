@@ -437,6 +437,25 @@ void main() {
     expect(reader(one: false).readable, 0);
   });
 
+  test('a seat that couldn\'t be told is looked at again', () {
+    String? seat;
+    var one = false;
+    final reader = EvdevReader(
+      devices,
+      EvdevCaptureState(),
+      list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => seat,
+      isOneSeat: () => one,
+    )..scan();
+    expect(reader.readable, 0);
+
+    // The seat list answers now.
+    one = true;
+    reader.scan();
+    expect(reader.readable, 2);
+  });
+
   test("another seat's keyboard is left alone", () {
     final seated = EvdevReader(
       devices,
