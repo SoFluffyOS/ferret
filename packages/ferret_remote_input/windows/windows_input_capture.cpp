@@ -210,12 +210,14 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
   const POINT pin = MiddleOfScreen(pointer);
 
   int64_t held = 0;
+  // The new generation with the new filter, under one lock: a late stop
+  // of the last capture can't fall between them.
   {
     std::lock_guard<std::mutex> lock(mutex_);
     filter_.Start(down, pin.x, pin.y);
     held = filter_.modifiers();
+    generation_++;
   }
-  generation_++;
   ended_ = -1;
 
   // The hook thread reads where the pointer was from the request, so it
