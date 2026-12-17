@@ -69,8 +69,10 @@ class LinuxInputCapture implements InputCapture {
         case ('events', final List<NativeCapturedEvent> events):
           _events.add(events);
         case ('switch', final int key):
+          // Heard now, however long it waits behind the keys before it.
+          final heardAt = DateTime.now();
           _switchQueue = _switchQueue.then(
-            (_) => _switchKey(NativeSwitchKey.values[key], DateTime.now()),
+            (_) => _switchKey(NativeSwitchKey.values[key], heardAt),
           );
         case ('ended', final int reason):
           _capturing = false;

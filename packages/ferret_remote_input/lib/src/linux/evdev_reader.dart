@@ -355,13 +355,18 @@ class EvdevReader {
   /// pointer is held by another program: a capture without the keyboard
   /// would only take the pointer, and one with a pointer left here would
   /// click here while typing goes away.
+  /// Only what the capture really has counts: a hold the kernel
+  /// confirmed, or one waiting for keys down before it, not one tried and
+  /// let go of because the kernel wouldn't say what was down.
   bool get taken =>
       _open.values.any(
-        (open) => open.kind == EvdevKind.keyboard && !open.grabFailed,
+        (open) => open.kind == EvdevKind.keyboard && _has(open),
       ) &&
-      !_open.values.any(
-        (open) => open.kind != EvdevKind.keyboard && open.grabFailed,
+      _open.values.every(
+        (open) => open.kind == EvdevKind.keyboard || _has(open),
       );
+
+  bool _has(_Open open) => !open.grabFailed && state.heldOrWaiting(open.id);
 
   bool _grab(_Open open, {required bool on}) {
     final value = switch (on) {

@@ -315,7 +315,8 @@ void main() {
     reader.applyHolds();
 
     expect(devices.grabs.map((grab) => grab.$2), [1, 0, 1, 0]);
-    expect(reader.taken, isTrue);
+    // Not held, and not waiting on a key: the capture doesn't have it.
+    expect(reader.taken, isFalse);
   });
 
   test('a failed query after dropped events is tried again', () {

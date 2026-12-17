@@ -143,6 +143,17 @@ class EvdevCaptureState {
     return true;
   }
 
+  /// Device [id] is held, or waits for keys held before the capture to
+  /// come up: either way the capture has it.
+  bool heldOrWaiting(int id) {
+    final device = _devices[id];
+    if (device == null) {
+      return false;
+    }
+
+    return device.held || (!device.wanted && device.pressed.isNotEmpty);
+  }
+
   /// The keys down on device [id] as the kernel says, after events were
   /// dropped or before a capture.
   void resync(int id, Set<int> down) {
