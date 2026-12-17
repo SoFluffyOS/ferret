@@ -425,12 +425,13 @@ void main() {
       await feed.stop();
     });
 
-    test('a new density waits for the display, goes as Android\'s own '
-        'override, and is taken off before the display goes', () async {
+    test('a new density waits for the display, names its dpi each time, '
+        'and is taken off before the display goes', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       _Recorder(feed);
 
       await _until(() => adb.connected);
+      feed.setDisplayDensity(320);
       feed.setDisplayDensity(160);
       await pumpEventQueue();
       expect(adb.commands.where((line) => line.startsWith('wm ')), isEmpty);
@@ -438,20 +439,63 @@ void main() {
       adb.display = 7;
       await _until(() => adb.commands.contains('wm density 160 -d 7'));
 
-      // Back to the density it was made with: no override is needed.
+      // Back on the first screen: its dpi again, by name, as a resize
+      // may have moved what a reset would go back to.
+      (feed.control as DisplayResizing).resizeDisplay(1200, 800);
       feed.setDisplayDensity(320);
-      await _until(() => adb.commands.contains('wm density reset -d 7'));
-
-      feed.setDisplayDensity(240);
-      await _until(() => adb.commands.contains('wm density 240 -d 7'));
+      await _until(() => adb.commands.contains('wm density 320 -d 7'));
       await feed.stop();
 
       expect(adb.commands.where((line) => line.startsWith('wm ')), [
         'wm density 160 -d 7',
-        'wm density reset -d 7',
-        'wm density 240 -d 7',
+        'wm density 320 -d 7',
         'wm density reset -d 7',
       ]);
+    });
+
+    test('a density change the phone fails is tried again', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+      adb.failingWm = 1;
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      feed.setDisplayDensity(160);
+      await _until(
+        () =>
+            adb.commands
+                .where((line) => line == 'wm density 160 -d 7')
+                .length ==
+            2,
+      );
+
+      // Taken now: asked again, it isn't sent again.
+      feed.setDisplayDensity(160);
+      await pumpEventQueue();
+      expect(
+        adb.commands.where((line) => line == 'wm density 160 -d 7'),
+        hasLength(2),
+      );
+      await feed.stop();
+    });
+
+    test('a phone that never answers about density keeps no window from '
+        'closing for long', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      feed.setDisplayDensity(160);
+      await _until(() => adb.commands.contains('wm density 160 -d 7'));
+      adb.hangingWm = true;
+      feed.setDisplayDensity(240);
+      await _until(() => adb.commands.contains('wm density 240 -d 7'));
+
+      final closing = Stopwatch()..start();
+      await feed.stop();
+
+      expect(closing.elapsed, lessThan(const Duration(seconds: 4)));
     });
 
     test('resizes its display with the window', () async {
@@ -520,6 +564,12 @@ class _AppAdb implements AdbBridge {
 
   void say(String line) => _lines.add(line);
 
+  /// How many `wm` commands fail before one goes.
+  int failingWm = 0;
+
+  /// Every `wm` command from now on waits out its timeout.
+  bool hangingWm = false;
+
   final StreamController<Uint8List> _video = .new();
 
   /// The video socket closes while the server goes on, for a moment.
@@ -573,6 +623,16 @@ class _AppAdb implements AdbBridge {
     Duration? timeout,
   }) async {
     commands.add(command.join(' '));
+    if (command.first == 'wm' && hangingWm) {
+      await Future<void>.delayed(timeout ?? const Duration(seconds: 20));
+      throw const AdbException('timed out');
+    }
+
+    if (command.first == 'wm' && failingWm > 0) {
+      failingWm--;
+      throw const AdbException('wm failed');
+    }
+
     if (command.join(' ') == 'dumpsys display') {
       return switch (display) {
         final id? =>

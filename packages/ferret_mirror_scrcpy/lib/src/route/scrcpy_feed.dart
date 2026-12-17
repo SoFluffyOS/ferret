@@ -103,6 +103,11 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
   /// for the server's last words: they may say its encoder had no room.
   static const Duration _lastWordsGrace = Duration(seconds: 1);
 
+  /// How long one density change may take on the phone, and how many
+  /// times a failed one is tried.
+  static const Duration densityTimeout = Duration(seconds: 1);
+  static const int densityAttempts = 3;
+
   /// How often an app's display is looked at, to follow the app on it.
   final Duration appPollInterval;
 
@@ -171,9 +176,13 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
   /// The display the server made for the app, once it said which.
   int? displayId;
 
-  /// The density asked for the app's display, once it differs from the
-  /// one it was made with; null keeps that one.
+  /// The density asked for the app's display; null keeps the one it was
+  /// made with.
   int? _density;
+
+  /// The density the phone took last: an override from Ferret, once one
+  /// went. Only a change that went counts, so a failed one is tried again.
+  int? _densityApplied;
 
   /// Density changes, one after the other, in the order asked.
   Future<void> _densityChanges = Future.value();
@@ -554,7 +563,8 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
 
   /// scrcpy keeps a display's density through resizes, so Android's own
   /// override changes it: the app on it lays itself out again, still open.
-  /// The density it was made with needs no override.
+  /// Each change names its dpi, the first one too: a resize can move the
+  /// display's own density, so `reset` is only for the end.
   @override
   void setDisplayDensity(int dpi) {
     final app = _app;
@@ -562,15 +572,7 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
       return;
     }
 
-    final wanted = switch (dpi == app.dpi) {
-      true => null,
-      false => dpi,
-    };
-    if (wanted == _density) {
-      return;
-    }
-
-    _density = wanted;
+    _density = dpi;
     if (displayId != null) {
       _applyDensity();
     }
@@ -578,18 +580,33 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
 
   void _applyDensity() {
     _densityChanges = _densityChanges.then((_) async {
-      final id = displayId;
-      if (id == null || _ended) {
-        return;
-      }
+      for (var attempt = 1; attempt <= densityAttempts; attempt++) {
+        final id = displayId;
+        final wanted = _density;
+        // Asked for the density it was made with, before any override:
+        // nothing to change.
+        final isMade = _densityApplied == null && wanted == _app?.dpi;
+        if (id == null || wanted == null || _ended || isMade) {
+          return;
+        }
 
-      final density = switch (_density) {
-        final dpi? => '$dpi',
-        null => 'reset',
-      };
-      await _quietly(
-        () => _adb.shell(target.id, ['wm', 'density', density, '-d', '$id']),
-      );
+        if (wanted == _densityApplied) {
+          return;
+        }
+
+        try {
+          await _adb.shell(target.id, [
+            'wm',
+            'density',
+            '$wanted',
+            '-d',
+            '$id',
+          ], timeout: densityTimeout);
+          _densityApplied = wanted;
+        } on Object catch (error) {
+          printDebug('Setting the app display\'s density failed: $error');
+        }
+      }
     });
   }
 
@@ -632,13 +649,22 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
   /// Closing the sockets is what tells the server to end. It gets a moment
   /// to do so and delete its own file, then it is cut off.
   Future<void> _cleanUp() async {
-    await _densityChanges;
-    // An override names the display by a key a later one never reuses,
-    // but none is left behind anyway.
-    if ((displayId, _density) case (final id?, _?)) {
-      await _quietly(
-        () => _adb.shell(target.id, ['wm', 'density', 'reset', '-d', '$id']),
-      );
+    // Briefly: the sockets close, and the display goes, whatever the phone
+    // says. An override names the display by a key a later one never
+    // reuses, but none is left behind when the phone answers in time.
+    await _densityChanges.timeout(densityTimeout, onTimeout: () {});
+    if ((displayId, _densityApplied) case (final id?, _?)) {
+      try {
+        await _adb.shell(target.id, [
+          'wm',
+          'density',
+          'reset',
+          '-d',
+          '$id',
+        ], timeout: densityTimeout);
+      } on Object catch (error) {
+        printDebug('Resetting the app display\'s density failed: $error');
+      }
     }
 
     await _videoSubscription?.cancel();
