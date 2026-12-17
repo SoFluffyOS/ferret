@@ -183,16 +183,22 @@ void main() {
     await switchOver(screenSwitch, .allowOnce);
     await until(() => capture.startsAsked == 1);
 
-    // Changed mind while the start is slow, then asked again.
+    // Changed mind while the start is slow, then asked again, and this
+    // time the PC said yes before the first start gave up.
     await screenSwitch.home();
-    capture.startGate = null;
+    capture
+      ..startGate = null
+      ..failStart = false;
     await screenSwitch.next();
     await until(() => pcFeature.controlHost?.pending != null);
+    await pcFeature.controlHost?.answer(.allowOnce);
+    await until(() => pcFeature.controlHost?.active != null);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
 
     gate.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(screenSwitch.state.phase, ScreenSwitchPhase.asking);
+    await until(() => screenSwitch.state.isAway);
     expect(screenSwitch.state.problem, isNull);
+    expect(capture.capturing, isTrue);
   });
 
   test('losing the other computer brings everything back at once', () async {

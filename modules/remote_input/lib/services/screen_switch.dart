@@ -301,10 +301,17 @@ class ScreenSwitch {
           }
 
           _entering = true;
+          final request = _request;
           try {
             await _enter(deviceId);
           } finally {
             _entering = false;
+          }
+
+          // A newer request may have been granted while this one entered,
+          // and found it busy: its turn now.
+          if (request != _request) {
+            await _onClient();
           }
         case .requesting || .waitingForConsent:
           return;

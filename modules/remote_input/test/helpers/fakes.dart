@@ -333,8 +333,10 @@ class FakeCapture implements InputCapture {
   @override
   Future<Set<KeyModifier>?> start() async {
     startsAsked++;
+    // Whether it fails is decided when asked, however long it then takes.
+    final fails = failStart;
     await startGate?.future;
-    if (failStart) {
+    if (fails) {
       return null;
     }
 
