@@ -31,7 +31,7 @@ class OffNotificationSource implements NotificationSource, NotificationAccess {
   Future<bool> isDeviceInUse() async => false;
 
   @override
-  Future<List<PlatformApp>> listApps() async => const [];
+  Future<List<PickableApp>> listApps() async => const [];
 
   @override
   Future<bool> invokeAction(

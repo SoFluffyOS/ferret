@@ -304,9 +304,10 @@ class QuietSpeaker implements AudioSink {
   Future<void> dispose() async {}
 }
 
-/// The cable in memory: the screen says where it stands and what it finds.
-/// Like adb's, it puts files and apps on the phone it shows.
-class CableRoute implements ToolInstaller, DeviceFilesRoute {
+/// The cable in memory: the screen says where it stands and what it finds,
+/// and which apps the phone on it has for Ferret Desktop. Like adb's, it
+/// puts files and apps on the phone it shows.
+class CableRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   final PhoneFiles files = PhoneFiles();
 
   @override
@@ -314,14 +315,23 @@ class CableRoute implements ToolInstaller, DeviceFilesRoute {
 
   final StreamController<List<MirrorTarget>> _targets = .broadcast(sync: true);
   final List<CableFeed> feeds = [];
+  final List<CableFeed> appFeeds = [];
+  AppDisplaySupport support = const AppDisplaySupported();
+  List<PhoneApp> phoneApps = const [];
+  List<PhoneTask> openTasks = const [];
   RouteStatus statusNow = const RouteReady();
   List<MirrorTarget> found = const [];
 
   @override
   String get id => 'adb';
 
-  MirrorTarget target(String id, String name) =>
-      MirrorTarget(routeId: this.id, id: id, name: name);
+  MirrorTarget target(String id, String name, {String? ferretDeviceId}) =>
+      MirrorTarget(
+        routeId: this.id,
+        id: id,
+        name: name,
+        ferretDeviceId: ferretDeviceId,
+      );
 
   void find(List<MirrorTarget> targets) {
     found = targets;
@@ -341,6 +351,42 @@ class CableRoute implements ToolInstaller, DeviceFilesRoute {
   Future<MirrorFeed> open(MirrorTarget target, FeedOptions options) async {
     final feed = CableFeed(target, control: CableControl());
     feeds.add(feed);
+    return feed;
+  }
+
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
+      support;
+
+  /// Throws from [apps], as adb failing midway does.
+  Object? failApps;
+
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async {
+    if (failApps case final error?) {
+      throw error;
+    }
+
+    return phoneApps;
+  }
+
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async => openTasks;
+
+  @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
+      showsOnPhone;
+
+  /// Whether the phone brings an app to its front when asked.
+  bool showsOnPhone = true;
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async {
+    final feed = CableFeed(target, control: CableControl());
+    appFeeds.add(feed);
     return feed;
   }
 

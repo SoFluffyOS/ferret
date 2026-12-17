@@ -27,7 +27,7 @@ void main() {
         'app_process',
         '/',
         'com.genymobile.scrcpy.Server',
-        '5.0.1',
+        '5.1',
         'scid=7fffffff',
         'log_level=info',
         'tunnel_forward=true',
@@ -110,7 +110,7 @@ void main() {
       expect(digest.toString(), ScrcpyRelease.serverSha256);
       expect(
         ScrcpyRelease.serverAsset,
-        'packages/ferret_mirror_scrcpy/assets/scrcpy-server-v5.0.1',
+        'packages/ferret_mirror_scrcpy/assets/scrcpy-server-v5.1',
       );
     });
 
@@ -121,6 +121,7 @@ void main() {
       expect(licence, contains('Apache License'));
       expect(notice, contains(ScrcpyRelease.serverSha256));
       expect(notice, contains('not modified'));
+      expect(notice, contains('releases/tag/v${ScrcpyRelease.version}'));
     });
 
     test('writes the bundled server out once', () async {

@@ -4,7 +4,7 @@
 /// after checking them against the new version's `doc/develop.md`,
 /// `Options.java` and `control_msg.c`.
 abstract final class ScrcpyRelease {
-  static const String version = '5.0.1';
+  static const String version = '5.1';
 
   static const String serverFileName = 'scrcpy-server-v$version';
 
@@ -14,5 +14,5 @@ abstract final class ScrcpyRelease {
 
   /// SHA-256 from the release's own `SHA256SUMS.txt`, lowercase hex.
   static const String serverSha256 =
-      '764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536';
+      '7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739';
 }

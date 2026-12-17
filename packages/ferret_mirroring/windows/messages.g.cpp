@@ -446,19 +446,25 @@ void MirrorDecoderHostApi::SetUp(
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
         try {
           const auto& args = std::get<EncodableList>(message);
-          const auto& encodable_sps_arg = args.at(0);
+          const auto& encodable_texture_id_arg = args.at(0);
+          if (encodable_texture_id_arg.IsNull()) {
+            reply(WrapError("texture_id_arg unexpectedly null."));
+            return;
+          }
+          const int64_t texture_id_arg = encodable_texture_id_arg.LongValue();
+          const auto& encodable_sps_arg = args.at(1);
           if (encodable_sps_arg.IsNull()) {
             reply(WrapError("sps_arg unexpectedly null."));
             return;
           }
           const auto& sps_arg = std::get<std::vector<uint8_t>>(encodable_sps_arg);
-          const auto& encodable_pps_arg = args.at(1);
+          const auto& encodable_pps_arg = args.at(2);
           if (encodable_pps_arg.IsNull()) {
             reply(WrapError("pps_arg unexpectedly null."));
             return;
           }
           const auto& pps_arg = std::get<std::vector<uint8_t>>(encodable_pps_arg);
-          api->Configure(sps_arg, pps_arg, [reply](std::optional<FlutterError>&& output) {
+          api->Configure(texture_id_arg, sps_arg, pps_arg, [reply](std::optional<FlutterError>&& output) {
             if (output.has_value()) {
               reply(WrapError(output.value()));
               return;
@@ -481,25 +487,31 @@ void MirrorDecoderHostApi::SetUp(
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
         try {
           const auto& args = std::get<EncodableList>(message);
-          const auto& encodable_data_arg = args.at(0);
+          const auto& encodable_texture_id_arg = args.at(0);
+          if (encodable_texture_id_arg.IsNull()) {
+            reply(WrapError("texture_id_arg unexpectedly null."));
+            return;
+          }
+          const int64_t texture_id_arg = encodable_texture_id_arg.LongValue();
+          const auto& encodable_data_arg = args.at(1);
           if (encodable_data_arg.IsNull()) {
             reply(WrapError("data_arg unexpectedly null."));
             return;
           }
           const auto& data_arg = std::get<std::vector<uint8_t>>(encodable_data_arg);
-          const auto& encodable_pts_us_arg = args.at(1);
+          const auto& encodable_pts_us_arg = args.at(2);
           if (encodable_pts_us_arg.IsNull()) {
             reply(WrapError("pts_us_arg unexpectedly null."));
             return;
           }
           const int64_t pts_us_arg = encodable_pts_us_arg.LongValue();
-          const auto& encodable_keyframe_arg = args.at(2);
+          const auto& encodable_keyframe_arg = args.at(3);
           if (encodable_keyframe_arg.IsNull()) {
             reply(WrapError("keyframe_arg unexpectedly null."));
             return;
           }
           const auto& keyframe_arg = std::get<bool>(encodable_keyframe_arg);
-          std::optional<FlutterError> output = api->Decode(data_arg, pts_us_arg, keyframe_arg);
+          std::optional<FlutterError> output = api->Decode(texture_id_arg, data_arg, pts_us_arg, keyframe_arg);
           if (output.has_value()) {
             reply(WrapError(output.value()));
             return;
@@ -520,7 +532,14 @@ void MirrorDecoderHostApi::SetUp(
     if (api != nullptr) {
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
         try {
-          std::optional<FlutterError> output = api->Dispose();
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_texture_id_arg = args.at(0);
+          if (encodable_texture_id_arg.IsNull()) {
+            reply(WrapError("texture_id_arg unexpectedly null."));
+            return;
+          }
+          const int64_t texture_id_arg = encodable_texture_id_arg.LongValue();
+          std::optional<FlutterError> output = api->Dispose(texture_id_arg);
           if (output.has_value()) {
             reply(WrapError(output.value()));
             return;
@@ -542,13 +561,19 @@ void MirrorDecoderHostApi::SetUp(
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
         try {
           const auto& args = std::get<EncodableList>(message);
-          const auto& encodable_path_arg = args.at(0);
+          const auto& encodable_texture_id_arg = args.at(0);
+          if (encodable_texture_id_arg.IsNull()) {
+            reply(WrapError("texture_id_arg unexpectedly null."));
+            return;
+          }
+          const int64_t texture_id_arg = encodable_texture_id_arg.LongValue();
+          const auto& encodable_path_arg = args.at(1);
           if (encodable_path_arg.IsNull()) {
             reply(WrapError("path_arg unexpectedly null."));
             return;
           }
           const auto& path_arg = std::get<std::string>(encodable_path_arg);
-          api->SavePicture(path_arg, [reply](ErrorOr<bool>&& output) {
+          api->SavePicture(texture_id_arg, path_arg, [reply](ErrorOr<bool>&& output) {
             if (output.has_error()) {
               reply(WrapError(output.error()));
               return;
@@ -669,6 +694,7 @@ const ::flutter::StandardMessageCodec& MirrorDecoderFlutterApi::GetCodec() {
 }
 
 void MirrorDecoderFlutterApi::OnDecoded(
+  int64_t texture_id_arg,
   int64_t pts_us_arg,
   int64_t width_arg,
   int64_t height_arg,
@@ -677,6 +703,7 @@ void MirrorDecoderFlutterApi::OnDecoded(
   const std::string channel_name = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecoded" + message_channel_suffix_;
   BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
   EncodableValue encoded_api_arguments = EncodableValue(EncodableList{
+    EncodableValue(texture_id_arg),
     EncodableValue(pts_us_arg),
     EncodableValue(width_arg),
     EncodableValue(height_arg),
@@ -698,12 +725,14 @@ void MirrorDecoderFlutterApi::OnDecoded(
 }
 
 void MirrorDecoderFlutterApi::OnDecodeError(
+  int64_t texture_id_arg,
   int64_t status_arg,
   std::function<void(void)>&& on_success,
   std::function<void(const FlutterError&)>&& on_error) {
   const std::string channel_name = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecodeError" + message_channel_suffix_;
   BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
   EncodableValue encoded_api_arguments = EncodableValue(EncodableList{
+    EncodableValue(texture_id_arg),
     EncodableValue(status_arg),
   });
   channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {
@@ -723,6 +752,7 @@ void MirrorDecoderFlutterApi::OnDecodeError(
 }
 
 void MirrorDecoderFlutterApi::OnBufferSize(
+  int64_t texture_id_arg,
   int64_t buffer_width_arg,
   int64_t buffer_height_arg,
   int64_t crop_left_arg,
@@ -732,6 +762,7 @@ void MirrorDecoderFlutterApi::OnBufferSize(
   const std::string channel_name = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onBufferSize" + message_channel_suffix_;
   BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
   EncodableValue encoded_api_arguments = EncodableValue(EncodableList{
+    EncodableValue(texture_id_arg),
     EncodableValue(buffer_width_arg),
     EncodableValue(buffer_height_arg),
     EncodableValue(crop_left_arg),

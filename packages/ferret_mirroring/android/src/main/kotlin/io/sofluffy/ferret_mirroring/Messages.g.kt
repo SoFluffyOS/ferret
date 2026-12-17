@@ -1899,31 +1899,33 @@ class CameraCaptureFlutterApi(private val binaryMessenger: BinaryMessenger, priv
   }
 }
 /**
- * Decodes H.264 into a Flutter texture: VideoToolbox on macOS, MediaCodec
- * on Android.
+ * Decodes H.264 into Flutter textures: VideoToolbox on macOS, MediaCodec
+ * on Android. Each texture has its own decoder, so several feeds play at
+ * once; every call names the texture it is for.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
 interface MirrorDecoderHostApi {
-  /** Registers the texture pictures are drawn to and returns its id. */
+  /** Registers a new texture with its own decoder and returns its id. */
   fun create(): Long
   /**
-   * Sets up the decoder for these parameter sets (NAL units without start
-   * codes). Throws when VideoToolbox refuses them.
+   * Sets up [textureId]'s decoder for these parameter sets (NAL units
+   * without start codes). Throws when the decoder refuses them.
    */
-  fun configure(sps: ByteArray, pps: ByteArray)
+  fun configure(textureId: Long, sps: ByteArray, pps: ByteArray)
   /**
-   * Decodes one Annex-B access unit. Results arrive through
-   * [MirrorDecoderFlutterApi].
+   * Decodes one Annex-B access unit onto [textureId]. Results arrive
+   * through [MirrorDecoderFlutterApi].
    */
-  fun decode(data: ByteArray, ptsUs: Long, keyframe: Boolean)
-  fun dispose()
+  fun decode(textureId: Long, data: ByteArray, ptsUs: Long, keyframe: Boolean)
+  /** Lets go of [textureId] and its decoder. */
+  fun dispose(textureId: Long)
   /**
-   * Saves the picture that is on the texture right now as a PNG file at
+   * Saves the picture that is on [textureId] right now as a PNG file at
    * [path], making its folder when it isn't there. False when there is no
    * picture yet or the file couldn't be written.
    */
-  suspend fun savePicture(path: String): Boolean
+  suspend fun savePicture(textureId: Long, path: String): Boolean
   /** Whether the window showing Flutter can go full screen. */
   fun canFullScreen(): Boolean
   fun isFullScreen(): Boolean
@@ -1958,10 +1960,11 @@ interface MirrorDecoderHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val spsArg = args[0] as ByteArray
-            val ppsArg = args[1] as ByteArray
+            val textureIdArg = args[0] as Long
+            val spsArg = args[1] as ByteArray
+            val ppsArg = args[2] as ByteArray
             val wrapped: List<Any?> = try {
-              api.configure(spsArg, ppsArg)
+              api.configure(textureIdArg, spsArg, ppsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -1977,11 +1980,12 @@ interface MirrorDecoderHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val dataArg = args[0] as ByteArray
-            val ptsUsArg = args[1] as Long
-            val keyframeArg = args[2] as Boolean
+            val textureIdArg = args[0] as Long
+            val dataArg = args[1] as ByteArray
+            val ptsUsArg = args[2] as Long
+            val keyframeArg = args[3] as Boolean
             val wrapped: List<Any?> = try {
-              api.decode(dataArg, ptsUsArg, keyframeArg)
+              api.decode(textureIdArg, dataArg, ptsUsArg, keyframeArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -1995,9 +1999,11 @@ interface MirrorDecoderHostApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderHostApi.dispose$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val textureIdArg = args[0] as Long
             val wrapped: List<Any?> = try {
-              api.dispose()
+              api.dispose(textureIdArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -2013,10 +2019,11 @@ interface MirrorDecoderHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val pathArg = args[0] as String
+            val textureIdArg = args[0] as Long
+            val pathArg = args[1] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.savePicture(pathArg))
+                listOf(api.savePicture(textureIdArg, pathArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }
@@ -2086,34 +2093,14 @@ class MirrorDecoderFlutterApi(private val binaryMessenger: BinaryMessenger, priv
       MessagesPigeonCodec()
     }
   }
-  /** A picture reached the texture. */
-  suspend fun onDecoded(ptsUsArg: Long, widthArg: Long, heightArg: Long)
+  /** A picture reached [textureId]. */
+  suspend fun onDecoded(textureIdArg: Long, ptsUsArg: Long, widthArg: Long, heightArg: Long)
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
       val channelName = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecoded$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
-      channel.send(listOf(ptsUsArg, widthArg, heightArg)) {
-        if (it is List<*>) {
-          if (it.size > 1) {
-            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
-          } else {
-            continuation.resume(Unit)
-          }
-        } else {
-          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
-        } 
-      }
-    }
-  }
-  /** A frame couldn't be decoded; the next one must be a keyframe. */
-  suspend fun onDecodeError(statusArg: Long)
-{
-    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
-    return suspendCancellableCoroutine { continuation ->
-      val channelName = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecodeError$separatedMessageChannelSuffix"
-      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
-      channel.send(listOf(statusArg)) {
+      channel.send(listOf(textureIdArg, ptsUsArg, widthArg, heightArg)) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
@@ -2127,18 +2114,41 @@ class MirrorDecoderFlutterApi(private val binaryMessenger: BinaryMessenger, priv
     }
   }
   /**
-   * Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+   * A frame couldn't be decoded onto [textureId]; the next one must be a
+   * keyframe.
+   */
+  suspend fun onDecodeError(textureIdArg: Long, statusArg: Long)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onDecodeError$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(textureIdArg, statusArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /**
+   * Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
    * only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
    * is the picture. Sent before the first picture of a new size, only
    * where Flutter doesn't cut the buffers itself.
    */
-  suspend fun onBufferSize(bufferWidthArg: Long, bufferHeightArg: Long, cropLeftArg: Long, cropTopArg: Long)
+  suspend fun onBufferSize(textureIdArg: Long, bufferWidthArg: Long, bufferHeightArg: Long, cropLeftArg: Long, cropTopArg: Long)
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
       val channelName = "dev.flutter.pigeon.ferret_mirroring.MirrorDecoderFlutterApi.onBufferSize$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
-      channel.send(listOf(bufferWidthArg, bufferHeightArg, cropLeftArg, cropTopArg)) {
+      channel.send(listOf(textureIdArg, bufferWidthArg, bufferHeightArg, cropLeftArg, cropTopArg)) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))

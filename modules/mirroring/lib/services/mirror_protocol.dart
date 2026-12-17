@@ -24,6 +24,10 @@ abstract final class MirrorProtocol {
   /// a device with [displayFlag].
   static const extendFlag = 'extend';
 
+  /// Flag in a device's feature support: it answers an `AppListRequest`
+  /// with its launcher apps, for Ferret Desktop.
+  static const appsFlag = 'apps';
+
   /// An extra display is a whole desktop of small text: it needs more
   /// bits than a phone's screen.
   static const displayMinBitrate = 3000000;

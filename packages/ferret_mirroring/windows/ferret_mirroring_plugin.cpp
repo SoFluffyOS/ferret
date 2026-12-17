@@ -79,13 +79,18 @@ FerretMirroringPlugin::FerretMirroringPlugin(
       flutter_api_(
           std::make_unique<MirrorDecoderFlutterApi>(registrar->messenger())) {}
 
-FerretMirroringPlugin::~FerretMirroringPlugin() { CloseDecoder(); }
+FerretMirroringPlugin::~FerretMirroringPlugin() {
+  while (!decoders_.empty()) {
+    CloseDecoder(decoders_.begin()->first);
+  }
+}
+
+bool FerretMirroringPlugin::Holds(int64_t texture_id, int generation) const {
+  const auto found = decoders_.find(texture_id);
+  return found != decoders_.end() && found->second.generation == generation;
+}
 
 ErrorOr<int64_t> FerretMirroringPlugin::Create() {
-  if (session_) {
-    return texture_id_;
-  }
-
   auto picture = std::make_shared<Picture>();
   Picture* raw = picture.get();
   picture->texture = std::make_unique<flutter::TextureVariant>(
@@ -108,50 +113,54 @@ ErrorOr<int64_t> FerretMirroringPlugin::Create() {
     return FlutterError("no_texture", "Flutter didn't take the texture");
   }
 
-  picture_ = picture;
-  texture_id_ = texture_id;
   const int generation = ++generation_;
   std::shared_ptr<MainThread::Poster> poster = main_thread_.poster();
   DecoderSession::Callbacks callbacks;
   callbacks.on_picture = [this, poster, generation, texture_id](
                              int64_t pts_us, int width, int height) {
     textures_->MarkTextureFrameAvailable(texture_id);
-    poster->Post([this, generation, pts_us, width, height] {
-      if (generation != generation_) {
+    poster->Post([this, generation, texture_id, pts_us, width, height] {
+      if (!Holds(texture_id, generation)) {
         return;
       }
-      flutter_api_->OnDecoded(pts_us, width, height, [] {},
+      flutter_api_->OnDecoded(texture_id, pts_us, width, height, [] {},
                               [](const FlutterError&) {});
     });
   };
-  callbacks.on_error = [this, poster, generation](int status) {
-    poster->Post([this, generation, status] {
-      if (generation != generation_) {
+  callbacks.on_error = [this, poster, generation, texture_id](int status) {
+    poster->Post([this, generation, texture_id, status] {
+      if (!Holds(texture_id, generation)) {
         return;
       }
-      flutter_api_->OnDecodeError(status, [] {}, [](const FlutterError&) {});
+      flutter_api_->OnDecodeError(texture_id, status, [] {},
+                                  [](const FlutterError&) {});
     });
   };
   callbacks.on_backend = [](const std::string& id) {
     OutputDebugStringA(("ferret_mirroring: decoding with " + id + "\n").c_str());
   };
-  session_ = std::make_unique<DecoderSession>(PlatformBackends(),
-                                              &picture->store, callbacks);
-  return texture_id_;
+  Decoding& decoding = decoders_[texture_id];
+  decoding.generation = generation;
+  decoding.picture = picture;
+  decoding.session = std::make_unique<DecoderSession>(
+      PlatformBackends(), &picture->store, callbacks);
+  return texture_id;
 }
 
 // Opening a decoder can take a while: the answer comes once it is open,
 // and Flutter's thread goes on meanwhile.
 void FerretMirroringPlugin::Configure(
-    const std::vector<uint8_t>& sps, const std::vector<uint8_t>& pps,
+    int64_t texture_id, const std::vector<uint8_t>& sps,
+    const std::vector<uint8_t>& pps,
     std::function<void(std::optional<FlutterError> reply)> result) {
-  if (!session_) {
+  const auto found = decoders_.find(texture_id);
+  if (found == decoders_.end()) {
     result(FlutterError("no_decoder", "Call create first"));
     return;
   }
 
   std::shared_ptr<MainThread::Poster> poster = main_thread_.poster();
-  session_->ConfigureAsync(
+  found->second.session->ConfigureAsync(
       sps, pps,
       [poster, result](ConfigureResult opened, const std::string& detail) {
         poster->Post([result, opened, detail] {
@@ -174,24 +183,29 @@ void FerretMirroringPlugin::Configure(
 }
 
 std::optional<FlutterError> FerretMirroringPlugin::Decode(
-    const std::vector<uint8_t>& data, int64_t pts_us, bool keyframe) {
-  if (session_) {
-    session_->Decode(data.data(), data.size(), pts_us, keyframe);
+    int64_t texture_id, const std::vector<uint8_t>& data, int64_t pts_us,
+    bool keyframe) {
+  const auto found = decoders_.find(texture_id);
+  if (found != decoders_.end()) {
+    found->second.session->Decode(data.data(), data.size(), pts_us, keyframe);
   }
   return std::nullopt;
 }
 
-std::optional<FlutterError> FerretMirroringPlugin::Dispose() {
-  CloseDecoder();
+std::optional<FlutterError> FerretMirroringPlugin::Dispose(int64_t texture_id) {
+  CloseDecoder(texture_id);
   return std::nullopt;
 }
 
 void FerretMirroringPlugin::SavePicture(
-    const std::string& path, std::function<void(ErrorOr<bool> reply)> result) {
+    int64_t texture_id, const std::string& path,
+    std::function<void(ErrorOr<bool> reply)> result) {
   std::vector<uint8_t> rgba;
   int width = 0;
   int height = 0;
-  if (!picture_ || !picture_->store.Snapshot(&rgba, &width, &height)) {
+  const auto found = decoders_.find(texture_id);
+  if (found == decoders_.end() ||
+      !found->second.picture->store.Snapshot(&rgba, &width, &height)) {
     result(false);
     return;
   }
@@ -236,18 +250,20 @@ void FerretMirroringPlugin::Support(
   }).detach();
 }
 
-void FerretMirroringPlugin::CloseDecoder() {
-  // Joins the decoding thread: nothing touches the store after this.
-  session_.reset();
-  generation_++;
-  if (!picture_) {
+void FerretMirroringPlugin::CloseDecoder(int64_t texture_id) {
+  const auto found = decoders_.find(texture_id);
+  if (found == decoders_.end()) {
     return;
   }
 
+  // Joins the decoding thread: nothing touches the store after this.
+  found->second.session.reset();
+  std::shared_ptr<Picture> picture = std::move(found->second.picture);
+  decoders_.erase(found);
+
   // The texture and its pixels stay until Flutter has let go of them.
-  auto* kept = new std::shared_ptr<Picture>(std::move(picture_));
-  textures_->UnregisterTexture(texture_id_, [kept] { delete kept; });
-  texture_id_ = -1;
+  auto* kept = new std::shared_ptr<Picture>(std::move(picture));
+  textures_->UnregisterTexture(texture_id, [kept] { delete kept; });
 }
 
 }  // namespace ferret_mirroring

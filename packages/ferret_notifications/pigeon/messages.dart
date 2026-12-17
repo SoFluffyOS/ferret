@@ -68,24 +68,6 @@ class PlatformNotification {
   List<PlatformNotificationAction> actions;
 }
 
-/// An app a person can pick for mirroring.
-class PlatformApp {
-  PlatformApp({
-    required this.packageName,
-    required this.name,
-    this.icon,
-    this.lastPostedMs,
-  });
-
-  String packageName;
-  String name;
-  Uint8List? icon;
-
-  /// When the app's newest notification still showing was posted, or null
-  /// when it has none.
-  int? lastPostedMs;
-}
-
 @HostApi()
 abstract class NotificationsHostApi {
   /// Whether the person turned on notification access for this app.
@@ -104,9 +86,10 @@ abstract class NotificationsHostApi {
   /// The screen is on and unlocked.
   bool isDeviceInUse();
 
-  /// Apps that have a launcher entry, sorted by name.
-  @async
-  List<PlatformApp> listApps();
+  /// When each app's newest notification still showing was posted, by
+  /// package name, in milliseconds since the epoch. Apps without one are
+  /// left out. The apps themselves come from `ferret_apps`.
+  Map<String, int> lastPostedTimes();
 
   /// Runs action [actionId] of the notification [key], with [replyText] for a
   /// reply action. Returns false when the notification or action is gone.

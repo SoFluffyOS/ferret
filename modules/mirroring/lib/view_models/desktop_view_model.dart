@@ -1,0 +1,531 @@
+import 'dart:async';
+
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/foundation.dart';
+import 'package:mirroring/feature/mirroring_feature.dart';
+import 'package:mirroring/models/models.dart';
+import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/desktop_launcher.dart';
+import 'package:mirroring/view_models/stage_drops_view_model.dart';
+
+/// Opens [session] in a window of its own, with [id], titled with its
+/// app's name. False when no window could open.
+typedef AppWindowOpener = Future<bool> Function(
+  String id,
+  AppWindowSession session,
+);
+
+/// Ferret Desktop across this computer: the app windows open for every
+/// phone, and what each phone can send at once. Each launcher page has a
+/// [DesktopLauncher] of its own, for one phone.
+class DesktopViewModel extends ChangeNotifier {
+  DesktopViewModel(
+    this._feature, {
+    this.taskPoll = defaultTaskPoll,
+    this.limitLasts = defaultLimitLasts,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
+
+  static const defaultTaskPoll = Duration(seconds: 3);
+
+  /// How long a phone's limit holds before it may try one more app again.
+  static const defaultLimitLasts = Duration(minutes: 10);
+
+  final MirroringFeature _feature;
+  final DateTime Function() _clock;
+
+  /// How often a launcher looks at what is open on its phone.
+  final Duration taskPoll;
+  final Duration limitLasts;
+
+  /// Set by the UI: opens one app's window.
+  AppWindowOpener? openWindow;
+
+  /// Set by the UI: shows the launcher for a phone, from wherever Desktop
+  /// was asked for, such as the stage's More.
+  void Function(String deviceId, String deviceName)? showLauncher;
+
+  /// Set by the UI: brings the window [id] forward, or closes it.
+  Future<void> Function(String id)? bringWindowToFront;
+  Future<void> Function(String id)? closeWindow;
+
+  /// Set by the UI where app windows are windows of their own: keeps the
+  /// window [id] above other apps' windows, or lets it go back among
+  /// them.
+  Future<void> Function(String id, bool onTop)? keepWindowOnTop;
+
+  /// The windows kept above other apps' windows.
+  final Set<String> _onTop = {};
+
+  /// The phones whose own screen is off while their apps show here, by
+  /// device id.
+  final Set<String> _screenOff = {};
+
+  /// The apps whose windows are open, and their phones, by window id.
+  final Map<String, AppWindowSession> _sessions = {};
+
+  /// What is dropped on each app's window, by window id: apps install on
+  /// its phone, other files go to its Downloads.
+  final Map<String, StageDropsViewModel> _drops = {};
+  final Map<String, String> _phoneOf = {};
+
+  /// Windows whose app is still going back to its phone, by window id: the
+  /// same app waits for that before it opens again.
+  final Map<String, Future<void>> _closing = {};
+
+  /// Windows that close once something else is done, such as their page's
+  /// last frame, by window id.
+  final Map<String, Future<void>> _goingAway = {};
+
+  /// How many apps each phone sent at once when its encoder had no room
+  /// for one more, and since when.
+  final Map<String, ({int count, DateTime since})> _limits = {};
+
+  /// The app each phone had no room for, to say so.
+  final Map<String, String> _turnedAway = {};
+
+  /// The app each phone got back from a window but couldn't bring to the
+  /// front, to say so. By device id.
+  final Map<String, String> _leftBehind = {};
+
+  /// Tells the launcher when a phone's limit runs out, so its notice
+  /// goes without another try. By device id.
+  final Map<String, Timer> _limitEnds = {};
+
+  /// The windows whose app the phone has sent, by window id: their close
+  /// frees an encoder, even after the app closed on the phone.
+  final Set<String> _sent = {};
+
+  /// One for every window: two screenshots in the same second, of apps
+  /// with the same name, never get the same file.
+  final ScreenshotStore _screenshots = ScreenshotStore();
+
+  bool _locked = false;
+  bool _disposed = false;
+
+  MirroringFeature get feature => _feature;
+
+  /// Whether this computer can show an app's own display: it comes as
+  /// H.264, which only a Mac is known to decode before a screen starts
+  /// (Windows and Linux look for a decoder then). Desktop isn't offered
+  /// elsewhere.
+  bool get canOpenHere => _feature.codecs.contains(MirrorCodec.h264);
+
+  DesktopScale get scale => _feature.settings.desktopScale;
+
+  Future<void> setScale(DesktopScale scale) async {
+    await _feature.settings.setDesktopScale(scale);
+    _notify();
+  }
+
+  /// A launcher for the phone [deviceId], for one page. Dispose it with
+  /// the page.
+  DesktopLauncher launcherFor(String deviceId, String deviceName) =>
+      DesktopLauncher(this, deviceId: deviceId, deviceName: deviceName);
+
+  /// The window id of [packageName] on the phone [deviceId].
+  static String windowId(String deviceId, String packageName) =>
+      'desktop.$deviceId.$packageName';
+
+  /// How many app windows are open, of every phone.
+  int get openWindows => _sessions.length;
+
+  bool isOpen(String deviceId, PhoneApp app) =>
+      _sessions.containsKey(windowId(deviceId, app.packageName));
+
+  AppWindowSession? sessionFor(String windowId) => _sessions[windowId];
+
+  /// What takes the files and apps dropped on the window [windowId].
+  StageDropsViewModel? dropsFor(String windowId) => _drops[windowId];
+
+  /// The app [deviceId] last had no room for, while that still holds:
+  /// it goes with the limit, when the phone may be tried again.
+  String? turnedAwayOn(String deviceId) {
+    final limit = _limits[deviceId];
+    if (limit == null || _clock().difference(limit.since) >= limitLasts) {
+      return null;
+    }
+
+    return _turnedAway[deviceId];
+  }
+
+  void dismissTurnedAway(String deviceId) {
+    if (_turnedAway.remove(deviceId) != null) {
+      _notify();
+    }
+  }
+
+  /// While Ferret is locked, nothing typed or pasted in an app's window
+  /// reaches its phone.
+  void setLocked(bool locked) {
+    _locked = locked;
+    for (final session in _sessions.values) {
+      session.locked = locked;
+    }
+    for (final drops in _drops.values) {
+      drops.setLocked(locked);
+    }
+  }
+
+  /// Opens [show] of [app] on the phone [deviceId] in a window of its own,
+  /// through [route] to [target]. One already open comes to the front; one
+  /// still going back to its phone is waited for.
+  Future<void> open({
+    required String deviceId,
+    required PhoneApp app,
+    required AppToShow show,
+    required AppDisplayRoute route,
+    required MirrorTarget target,
+  }) async {
+    final opener = openWindow;
+    if (opener == null || _disposed) {
+      return;
+    }
+
+    final id = windowId(deviceId, app.packageName);
+    if (_goingAway[id] case final going?) {
+      await going;
+      if (_disposed) {
+        return;
+      }
+    }
+
+    if (_sessions.containsKey(id)) {
+      await bringWindowToFront?.call(id);
+      return;
+    }
+
+    if (_closing[id] case final closing?) {
+      await closing;
+      // Desktop went with Ferret's window while it waited.
+      if (_disposed) {
+        return;
+      }
+
+      // Another open waited on the same close and won.
+      if (_sessions.containsKey(id)) {
+        await bringWindowToFront?.call(id);
+        return;
+      }
+    }
+
+    if (_isFull(deviceId)) {
+      _turnedAway[deviceId] = app.label;
+      _notify();
+      return;
+    }
+
+    _turnedAway.remove(deviceId);
+    final session = AppWindowSession(
+      app: app,
+      show: show,
+      target: target,
+      route: route,
+      createDecoder: _feature.createDecoder,
+      codecs: _feature.codecs,
+      writeClipboard: _feature.putCopied,
+      screenshots: _screenshots,
+    )..locked = _locked;
+    _sessions[id] = session;
+    final files = switch (route) {
+      final DeviceFilesRoute route => route.filesFor(target),
+      _ => null,
+    };
+    // A fresh one per window: what an earlier window of the same app
+    // still had to say is gone with it.
+    _drops.remove(id)?.dispose();
+    _drops[id] = StageDropsViewModel(
+      way: () => switch (files) {
+        null => .none,
+        _ => .adb,
+      },
+      files: () => files,
+      deviceId: () => null,
+      stageId: () => switch (_sessions.containsKey(id)) {
+        true => id,
+        false => null,
+      },
+    )..setLocked(_locked);
+    _phoneOf[id] = deviceId;
+    if (_screenOff.contains(deviceId)) {
+      session.setPhoneScreenOff(true);
+    }
+    session.addListener(() => _onSession(deviceId, id, session));
+    _notify();
+
+    final opened = await opener(id, session);
+    if (!opened) {
+      await windowClosed(id);
+      return;
+    }
+
+    // Recent are apps that opened, not those that only were asked for.
+    await _feature.settings.addDesktopRecent(deviceId, app.packageName);
+    _notify();
+  }
+
+  /// Closes the window [windowId] and brings its app to the front of the
+  /// phone's own screen, once the phone has it back. Closing alone leaves
+  /// it behind what the phone shows.
+  Future<void> moveToPhone(String windowId) async {
+    final session = _sessions[windowId];
+    if (session == null) {
+      return;
+    }
+
+    final deviceId = _phoneOf[windowId];
+    await closeWindow?.call(windowId);
+    // Waits for the close under way, whoever started it.
+    await windowClosed(windowId);
+    final shown = await session.showOnPhone().catchError((Object _) => false);
+    if (deviceId == null || _disposed) {
+      return;
+    }
+
+    // The window is gone already: the launcher says where the app went.
+    if (!shown) {
+      _leftBehind[deviceId] = session.app.label;
+    }
+    if (shown) {
+      _leftBehind.remove(deviceId);
+    }
+    _notify();
+  }
+
+  /// The app [deviceId] got back from a window and couldn't bring to the
+  /// front of its own screen: it is there, behind what the phone shows.
+  String? leftBehindOn(String deviceId) => _leftBehind[deviceId];
+
+  void dismissLeftBehind(String deviceId) {
+    if (_leftBehind.remove(deviceId) != null) {
+      _notify();
+    }
+  }
+
+  /// Whether the window [windowId] stays above other apps' windows.
+  bool isOnTop(String windowId) => _onTop.contains(windowId);
+
+  Future<void> setOnTop(String windowId, {required bool onTop}) async {
+    final keep = keepWindowOnTop;
+    if (keep == null || !_sessions.containsKey(windowId)) {
+      return;
+    }
+
+    if (onTop) {
+      _onTop.add(windowId);
+    }
+    if (!onTop) {
+      _onTop.remove(windowId);
+    }
+    _notify();
+    await keep(windowId, onTop);
+  }
+
+  /// Whether the phone of the window [windowId] has its own screen off.
+  bool isPhoneScreenOff(String windowId) =>
+      _screenOff.contains(_phoneOf[windowId]);
+
+  /// Turns the own screen of the phone of [windowId] off, or back on, for
+  /// every window of that phone: it is one screen.
+  void setPhoneScreenOff(String windowId, {required bool off}) {
+    final deviceId = _phoneOf[windowId];
+    if (deviceId == null) {
+      return;
+    }
+
+    if (off) {
+      _screenOff.add(deviceId);
+    }
+    if (!off) {
+      _screenOff.remove(deviceId);
+    }
+    for (final session in _sessionsOf(deviceId)) {
+      session.setPhoneScreenOff(off);
+    }
+    _notify();
+  }
+
+  Iterable<AppWindowSession> _sessionsOf(String deviceId) => [
+    for (final MapEntry(:key, :value) in _sessions.entries)
+      if (_phoneOf[key] == deviceId) value,
+  ];
+
+  /// The window [windowId] is going, and closes once [after] is done: an
+  /// open of the same app meanwhile waits for it, not for a window that
+  /// only looks open.
+  Future<void> windowClosingAfter(String windowId, Future<void> after) async {
+    final going = after.then((_) => windowClosed(windowId));
+    _goingAway[windowId] = going;
+    try {
+      await going;
+    } finally {
+      if (identical(_goingAway[windowId], going)) {
+        unawaited(_goingAway.remove(windowId));
+      }
+    }
+  }
+
+  /// The window [windowId] closed: its app goes back to the phone. Done
+  /// once the phone has let the display go.
+  Future<void> windowClosed(String windowId) async {
+    final session = _sessions.remove(windowId);
+    final deviceId = _phoneOf.remove(windowId);
+    _drops.remove(windowId)?.dispose();
+    _onTop.remove(windowId);
+    if (session == null) {
+      return _closing[windowId];
+    }
+
+    // One sending window fewer: the phone may have room again, and the
+    // app it had none for may open now.
+    final wasSending = _sent.remove(windowId);
+    if (wasSending) {
+      _freeRoom(deviceId);
+    }
+
+    _notify();
+    final closing = _letGo(session);
+    _closing[windowId] = closing;
+    await closing;
+    // Its encoder is free only now: a limit learned meanwhile counted it.
+    if (wasSending) {
+      _freeRoom(deviceId);
+      _notify();
+    }
+    _keepScreenOff(deviceId);
+    if (identical(_closing[windowId], closing)) {
+      unawaited(_closing.remove(windowId));
+    }
+  }
+
+  void _freeRoom(String? deviceId) {
+    _limits.remove(deviceId);
+    _turnedAway.remove(deviceId);
+    _limitEnds.remove(deviceId)?.cancel();
+  }
+
+  /// A window's display turns the phone's screen back on as it goes: the
+  /// others of that phone turn it off again, and with none left it stays
+  /// on.
+  void _keepScreenOff(String? deviceId) {
+    if (deviceId == null || !_screenOff.contains(deviceId)) {
+      return;
+    }
+
+    final others = _sessionsOf(deviceId);
+    if (others.isEmpty) {
+      _screenOff.remove(deviceId);
+      _notify();
+      return;
+    }
+
+    for (final session in others) {
+      session.setPhoneScreenOff(true);
+    }
+  }
+
+  static Future<void> _letGo(AppWindowSession session) async {
+    await session.stop();
+    session.dispose();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    for (final end in _limitEnds.values) {
+      end.cancel();
+    }
+    _limitEnds.clear();
+    for (final session in _sessions.values) {
+      session.dispose();
+    }
+
+    _sessions.clear();
+    for (final drops in _drops.values) {
+      drops.dispose();
+    }
+
+    _drops.clear();
+    super.dispose();
+  }
+
+  /// A phone whose encoder had no room for one more app can send as many
+  /// as were sending then: the next one past that is turned away before it
+  /// starts, for a while.
+  void _onSession(String deviceId, String id, AppWindowSession session) {
+    if (!identical(_sessions[id], session)) {
+      return;
+    }
+
+    if (session.phase == .opening || session.phase == .shown) {
+      _sent.add(id);
+    }
+
+    if (session.phase == .busy) {
+      // Turned away: its close frees nothing.
+      _sent.remove(id);
+      final sending = _sendingOn(deviceId);
+      if (sending > 0) {
+        _limits[deviceId] = (count: sending, since: _clock());
+        _turnedAway[deviceId] = session.app.label;
+        _limitEnds.remove(deviceId)?.cancel();
+        _limitEnds[deviceId] = Timer(limitLasts, () {
+          _limitEnds.remove(deviceId);
+          _notify();
+        });
+        unawaited(closeWindow?.call(id));
+      }
+    }
+
+    if (session.phase == .closedOnPhone) {
+      unawaited(closeWindow?.call(id));
+    }
+
+    // Failed while sending, its window stays to say so, but its encoder
+    // is free once it stops: the app turned away may open now.
+    if (session.phase.isOver && _sent.remove(id)) {
+      unawaited(_freeRoomAfter(deviceId, session));
+    }
+
+    _notify();
+  }
+
+  Future<void> _freeRoomAfter(
+    String deviceId,
+    AppWindowSession session,
+  ) async {
+    await session.stop();
+    _freeRoom(deviceId);
+    _notify();
+  }
+
+  bool _isFull(String deviceId) {
+    final limit = _limits[deviceId];
+    if (limit == null) {
+      return false;
+    }
+
+    if (_clock().difference(limit.since) >= limitLasts) {
+      _limits.remove(deviceId);
+      return false;
+    }
+
+    return _sendingOn(deviceId) >= limit.count;
+  }
+
+  /// The windows of [deviceId] whose app the phone is sending: not those
+  /// still starting, nor those over.
+  int _sendingOn(String deviceId) => _sessions.entries
+      .where(
+        (entry) =>
+            _phoneOf[entry.key] == deviceId &&
+            (entry.value.phase == .opening || entry.value.phase == .shown),
+      )
+      .length;
+
+  void _notify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+}

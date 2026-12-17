@@ -1,4 +1,8 @@
+export 'package:mirroring/ui/widgets/app_icon.dart';
+export 'package:mirroring/ui/widgets/app_section.dart';
+export 'package:mirroring/ui/widgets/app_tile.dart';
 export 'package:mirroring/ui/widgets/countdown.dart';
+export 'package:mirroring/ui/widgets/desktop_notice.dart';
 export 'package:mirroring/ui/widgets/dismiss_button.dart';
 export 'package:mirroring/ui/widgets/display_bar.dart';
 export 'package:mirroring/ui/widgets/display_here.dart';
@@ -16,5 +20,6 @@ export 'package:mirroring/ui/widgets/quality_mark.dart';
 export 'package:mirroring/ui/widgets/setup_step_row.dart';
 export 'package:mirroring/ui/widgets/stage_drop_card.dart';
 export 'package:mirroring/ui/widgets/stage_notice_bar.dart';
+export 'package:mirroring/ui/widgets/text_composer.dart';
 export 'package:mirroring/ui/widgets/toolbar_button.dart';
 export 'package:mirroring/ui/widgets/toolbar_popup.dart';

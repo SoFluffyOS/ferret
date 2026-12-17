@@ -11,6 +11,8 @@ class FeatureWindow {
     required this.builder,
     this.barHeight = 0,
     this.fullScreen = false,
+    this.minimumSize = const Size(360, 360),
+    this.onClosed,
   });
 
   /// What the remembered size and place go by, such as a device's id.
@@ -21,7 +23,14 @@ class FeatureWindow {
 
   /// The picture's size in its own pixels. The window takes its shape, and
   /// is never bigger than this unless the person makes it so.
+  ///
+  /// For a window opened with [FeatureWindows.openAlongside], which has no
+  /// shape to keep: its first size, in points.
   final Size contentSize;
+
+  /// For [FeatureWindows.openAlongside]: the smallest it can be made, in
+  /// points.
+  final Size minimumSize;
 
   /// A bar this many logical pixels tall along the window's top edge,
   /// beside the title bar's own buttons, for the feature's controls. The
@@ -35,6 +44,10 @@ class FeatureWindow {
   /// What fills the window. It sits under the app's theme and strings,
   /// with a navigator of its own.
   final WidgetBuilder builder;
+
+  /// The window closed, however it was: the person, the feature or the
+  /// app quitting. Comes once, even when [builder]'s content never showed.
+  final VoidCallback? onClosed;
 }
 
 /// Opens a [FeatureWindow] where the platform has one to give: one at a
@@ -74,4 +87,26 @@ abstract interface class FeatureWindows implements Listenable {
   Future<void> setFullScreen(bool fullScreen);
 
   Future<bool> isFullScreen();
+
+  /// Opens [window] next to the others, one per [FeatureWindow.id], such
+  /// as one app of a phone each, or brings it to the front when it is
+  /// open. It resizes freely; what it shows follows its size. False when
+  /// no window could open.
+  Future<bool> openAlongside(FeatureWindow window);
+
+  /// Whether the window [id] opened with [openAlongside] is open.
+  bool isOpenAlongside(String id);
+
+  Future<void> bringAlongsideToFront(String id);
+
+  /// Moves the window [id] with the pointer, from a press on its bar.
+  Future<void> startAlongsideDrag(String id);
+
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  Future<void> setAlongsideOnTop(String id, {required bool onTop});
+
+  /// Closes the window [id]. Its content is disposed like after the person
+  /// closed it.
+  Future<void> closeAlongside(String id);
 }

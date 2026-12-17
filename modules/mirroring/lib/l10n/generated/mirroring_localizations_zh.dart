@@ -1862,6 +1862,144 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get displayingBody => '点按即可再次查看。放在后台 10 分钟后会自动停止。';
 
   @override
+  String get desktop => '桌面';
+
+  @override
+  String desktopSearchHint(String device) {
+    return '搜索 $device 的应用';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '在 $device 上打开的应用';
+  }
+
+  @override
+  String get appKeepOnTop => '保持置顶';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '移回 $device';
+  }
+
+  @override
+  String get desktopFavourites => '收藏';
+
+  @override
+  String get desktopRecent => '最近';
+
+  @override
+  String get desktopAllApps => '所有应用';
+
+  @override
+  String desktopNoResults(String query) {
+    return '没有与“$query”匹配的应用';
+  }
+
+  @override
+  String get desktopScale => '大小';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get desktopAddFavourite => '添加到收藏';
+
+  @override
+  String get desktopRemoveFavourite => '从收藏中移除';
+
+  @override
+  String desktopLoading(String device) {
+    return '正在查看 $device 的应用…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '连接 $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      '桌面通过 adb 打开手机上的应用：开启 USB 调试的 USB 数据线，或同一 Wi-Fi 下的无线调试。';
+
+  @override
+  String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或更高版本';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device 运行的是 Android $version。';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '未找到应用';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '请解锁 $device 后重试。';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device 无法同时发送更多应用';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '关闭它的一个窗口即可打开 $app。';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app 已回到 $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody => 'Ferret 无法将其切换到前台。请从手机的最近应用中打开它。';
+
+  @override
+  String appOpening(String app) {
+    return '正在打开 $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '正在从 $device 移动 $app…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app 留在了 $device 上';
+  }
+
+  @override
+  String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。正在分屏？退出分屏后再试。';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device 无法发送 $app';
+  }
+
+  @override
+  String get appFailedBody => '请重试，或重启手机。';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device 已断开连接';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '重新连接后，再打开 $app。';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '无法查看 $device 的应用';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return '松开即可发送到 $device';
   }
@@ -3929,6 +4067,144 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String get displayingBody => '輕觸即可再次查看。在背景執行 10 分鐘後，會自動停止。';
 
   @override
+  String get desktop => '桌面';
+
+  @override
+  String desktopSearchHint(String device) {
+    return '搜尋 $device 的應用程式';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '在 $device 上開啟的應用程式';
+  }
+
+  @override
+  String get appKeepOnTop => '保持置頂';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '移回 $device';
+  }
+
+  @override
+  String get desktopFavourites => '我的最愛';
+
+  @override
+  String get desktopRecent => '最近';
+
+  @override
+  String get desktopAllApps => '所有應用程式';
+
+  @override
+  String desktopNoResults(String query) {
+    return '沒有符合「$query」的應用程式';
+  }
+
+  @override
+  String get desktopScale => '大小';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get desktopAddFavourite => '加入我的最愛';
+
+  @override
+  String get desktopRemoveFavourite => '從我的最愛移除';
+
+  @override
+  String desktopLoading(String device) {
+    return '正在查看 $device 的應用程式…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '連接 $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      '桌面會透過 adb 開啟手機上的 App：開啟 USB 偵錯的 USB 傳輸線，或同一個 Wi-Fi 下的無線偵錯。';
+
+  @override
+  String get desktopNeedsAndroidTitle => '桌面需要 Android 10 或以上版本';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device 執行的是 Android $version。';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '找不到應用程式';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '請解鎖 $device 後再試一次。';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device 無法同時傳送更多應用程式';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '關閉它的一個視窗即可開啟 $app。';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app 已回到 $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody => 'Ferret 無法將其切換到前景。請從手機的最近使用的應用程式中開啟它。';
+
+  @override
+  String appOpening(String app) {
+    return '正在開啟 $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '正在從 $device 移動 $app…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app 留在了 $device 上';
+  }
+
+  @override
+  String get appStayedBody => '有些 App 只能在手機自己的螢幕上開啟。正在分割畫面？離開分割畫面後再試一次。';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device 無法傳送 $app';
+  }
+
+  @override
+  String get appFailedBody => '請再試一次，或重新啟動手機。';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device 已中斷連線';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '重新連接後，再開啟 $app。';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '無法查看 $device 的應用程式';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return '放開即可傳送到 $device';
   }
@@ -3947,7 +4223,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesCopyingCount(int count, String device, int percent) {
-    return '正在將 $count 個檔案複製到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在將 $count 個檔案複製到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3957,7 +4238,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesSendingCount(int count, String device, int percent) {
-    return '正在將 $count 個檔案傳送到 $device… $percent%';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在將 $count 個檔案傳送到 $device… $percent%',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4062,7 +4348,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesInDownloadsCount(int count, String device) {
-    return '$count 個檔案在 $device 的「下載」中。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個檔案在 $device 的「下載」中。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4080,7 +4371,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesCouldNotSendCount(int count, String device) {
-    return '無法將 $count 個檔案傳送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '無法將 $count 個檔案傳送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4095,7 +4391,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String filesSentCount(int count, String device) {
-    return '已將 $count 個檔案傳送到 $device。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已將 $count 個檔案傳送到 $device。',
+    );
+    return '$_temp0';
   }
 
   @override

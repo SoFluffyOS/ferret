@@ -22,8 +22,15 @@ class FeatureWindowHost extends ChangeNotifier
   final FerretMenubar _menubar;
   final PlatformDispatcher _dispatcher;
   StreamSubscription<int>? _closed;
+  StreamSubscription<({String id, int viewId})>? _alongsideClosed;
+
+  /// The windows open next to the others, by id, and their views once
+  /// Flutter has them.
+  final Map<String, ({FeatureWindow window, int viewId, FlutterView? view})>
+  _alongside = {};
   bool _canOpen = false;
   bool _started = false;
+  bool _disposed = false;
   FeatureWindow? _window;
   int? _viewId;
   FlutterView? _view;
@@ -40,6 +47,13 @@ class FeatureWindowHost extends ChangeNotifier
   /// The window's view, once Flutter has it.
   FlutterView? get view => _view;
 
+  /// The windows open next to the others whose views Flutter has, with
+  /// what each feature wants drawn in them.
+  List<({FeatureWindow window, FlutterView view})> get alongside => [
+    for (final open in _alongside.values)
+      if (open.view case final view?) (window: open.window, view: view),
+  ];
+
   Future<void> start() async {
     if (_started || !_menubar.isSupported) {
       return;
@@ -48,19 +62,34 @@ class FeatureWindowHost extends ChangeNotifier
     _started = true;
     WidgetsBinding.instance.addObserver(this);
     _closed = _menubar.pictureWindowClosed.listen(_forget);
+    _alongsideClosed = _menubar.alongsideWindowClosed.listen(
+      (closed) => _forgetAlongside(closed.id, viewId: closed.viewId),
+    );
     _canOpen = await _menubar.isWindowSupported();
-    // After a hot restart the window is still there, with nobody drawing it.
+    // After a hot restart the windows are still there, with nobody drawing
+    // them.
     await _menubar.closePictureWindow();
+    await _menubar.closeAllAlongsideWindows();
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
     }
 
     unawaited(_closed?.cancel());
+    unawaited(_alongsideClosed?.cancel());
+    for (final id in _alongside.keys.toList()) {
+      _forgetAlongside(id);
+    }
+
+    if (_started) {
+      unawaited(_menubar.closeAllAlongsideWindows());
+    }
+
     super.dispose();
   }
 
@@ -159,6 +188,87 @@ class FeatureWindowHost extends ChangeNotifier
     return _menubar.isPictureWindowFullScreen();
   }
 
+  @override
+  Future<bool> openAlongside(FeatureWindow window) async {
+    if (!_canOpen || _disposed) {
+      return false;
+    }
+
+    if (_alongside.containsKey(window.id)) {
+      await _menubar.focusAlongsideWindow(window.id);
+      return true;
+    }
+
+    final int? viewId;
+    try {
+      viewId = await _menubar.openAlongsideWindow(
+        id: window.id,
+        title: window.title,
+        size: window.contentSize,
+        minimumSize: window.minimumSize,
+        barHeight: window.barHeight,
+      );
+    } on PlatformException {
+      return false;
+    }
+
+    if (viewId == null) {
+      return false;
+    }
+
+    // Gone meanwhile: the window that opened goes too, and its feature
+    // hears that it closed, once.
+    if (_disposed) {
+      unawaited(_menubar.closeAlongsideWindow(window.id));
+      window.onClosed?.call();
+      return false;
+    }
+
+    _alongside[window.id] = (window: window, viewId: viewId, view: null);
+    _sync();
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  bool isOpenAlongside(String id) => _alongside.containsKey(id);
+
+  @override
+  Future<void> bringAlongsideToFront(String id) async {
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    await _menubar.focusAlongsideWindow(id);
+  }
+
+  @override
+  Future<void> startAlongsideDrag(String id) async {
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    await _menubar.dragAlongsideWindow(id);
+  }
+
+  @override
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    await _menubar.setAlongsideOnTop(id, onTop: onTop);
+  }
+
+  @override
+  Future<void> closeAlongside(String id) async {
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    await _menubar.closeAlongsideWindow(id);
+  }
+
   /// Views come and go through the engine, a moment apart from the
   /// plugin's own events, so this is where the window's view really
   /// appears and disappears.
@@ -180,10 +290,12 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   void _release() {
-    if (_window == null) {
+    final window = _window;
+    if (window == null) {
       return;
     }
 
+    window.onClosed?.call();
     _window = null;
     _viewId = null;
     _view = null;
@@ -198,7 +310,23 @@ class FeatureWindowHost extends ChangeNotifier
     _release();
   }
 
+  /// The window [id] is gone: its feature hears it once. A late goodbye
+  /// from an earlier window of the same id, with another view, is ignored.
+  void _forgetAlongside(String id, {int? viewId}) {
+    final open = _alongside[id];
+    if (open == null || (viewId != null && open.viewId != viewId)) {
+      return;
+    }
+
+    _alongside.remove(id);
+    open.window.onClosed?.call();
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
   void _sync() {
+    _syncAlongside();
     final viewId = _viewId;
     if (viewId == null) {
       return;
@@ -216,5 +344,28 @@ class FeatureWindowHost extends ChangeNotifier
 
     _view = view;
     notifyListeners();
+  }
+
+  void _syncAlongside() {
+    var changed = false;
+    for (final MapEntry(key: id, value: open) in _alongside.entries.toList()) {
+      final view = _dispatcher.view(id: open.viewId);
+      if (view == open.view) {
+        continue;
+      }
+
+      changed = true;
+      if (view == null && open.view != null) {
+        _alongside.remove(id);
+        open.window.onClosed?.call();
+        continue;
+      }
+
+      _alongside[id] = (window: open.window, viewId: open.viewId, view: view);
+    }
+
+    if (changed) {
+      notifyListeners();
+    }
   }
 }

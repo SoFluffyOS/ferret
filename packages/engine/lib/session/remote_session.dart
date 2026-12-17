@@ -294,7 +294,24 @@ class Session {
       return Future.error(const SessionClosedException());
     }
 
-    return channel.send(envelope.writeToBuffer());
+    // Access can be taken back while a message waits its turn, behind a
+    // Goodbye too: only an error still goes for a blocked feature. The
+    // caller hears it as the same no a blocked feature gets at once.
+    return channel
+        .send(
+          envelope.writeToBuffer(),
+          stillWanted: switch (envelope.hasError()) {
+            true => null,
+            false => () => !_isBlocked(envelope.feature),
+          },
+        )
+        .catchError(
+          (Object _) => throw RemoteErrorException(
+            .ERROR_CODE_UNSUPPORTED,
+            envelope.feature,
+          ),
+          test: (error) => error is SendWithdrawnException,
+        );
   }
 
   Int64 _takeId() => Int64(_nextId++);

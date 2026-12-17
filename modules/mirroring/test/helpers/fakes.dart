@@ -354,8 +354,12 @@ class FakeDecoder implements MirrorDecoder {
 class FakeWindows extends ChangeNotifier implements FeatureWindows {
   FakeWindows({this.canOpen = true});
 
+  /// The Mac says whether it opens windows a moment after start.
   @override
-  final bool canOpen;
+  bool canOpen;
+
+  /// Says it can open windows, then fails to open the next one.
+  bool refusesAlongside = false;
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;
@@ -375,7 +379,10 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
       return true;
     }
 
+    // As the host does, the window it replaces closes.
+    final replaced = this.window;
     this.window = window;
+    replaced?.onClosed?.call();
     shapes.add(window.contentSize);
     notifyListeners();
     return true;
@@ -399,7 +406,13 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<void> close() async {
+    final closed = window;
+    if (closed == null) {
+      return;
+    }
+
     window = null;
+    closed.onClosed?.call();
     notifyListeners();
   }
 
@@ -411,6 +424,60 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   @override
   Future<bool> isFullScreen() async => fullScreen;
+
+  /// The windows open next to the others, by id.
+  final Map<String, FeatureWindow> alongside = {};
+
+  @override
+  Future<bool> openAlongside(FeatureWindow window) async {
+    if (!canOpen || refusesAlongside) {
+      return false;
+    }
+
+    if (alongside.containsKey(window.id)) {
+      broughtToFront++;
+      return true;
+    }
+
+    alongside[window.id] = window;
+    notifyListeners();
+    return true;
+  }
+
+  @override
+  bool isOpenAlongside(String id) => alongside.containsKey(id);
+
+  @override
+  Future<void> bringAlongsideToFront(String id) async => broughtToFront++;
+
+  @override
+  Future<void> startAlongsideDrag(String id) async => drags++;
+
+  /// The windows kept above other apps' windows.
+  final Set<String> onTop = {};
+
+  @override
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {
+    if (onTop) {
+      this.onTop.add(id);
+      return;
+    }
+
+    this.onTop.remove(id);
+  }
+
+  @override
+  Future<void> closeAlongside(String id) async {
+    final closed = alongside.remove(id);
+    if (closed == null) {
+      return;
+    }
+
+    // As the Mac says a window closed: once.
+    closed.onClosed?.call();
+
+    notifyListeners();
+  }
 }
 
 /// A window that remembers whether it is full screen.

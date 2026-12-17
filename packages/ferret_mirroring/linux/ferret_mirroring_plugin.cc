@@ -1,5 +1,5 @@
-// Decodes mirrored screens with GStreamer or libavcodec into a Flutter
-// pixel buffer texture.
+// Decodes mirrored screens with GStreamer or libavcodec, each into a
+// Flutter pixel buffer texture of its own.
 
 #include "include/ferret_mirroring/ferret_mirroring_plugin.h"
 
@@ -7,6 +7,7 @@
 #include <gtk/gtk.h>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <thread>
@@ -111,29 +112,56 @@ void RunOnMainThread(std::function<void()> task) {
 // other threads reaches it through a weak pointer, so nothing runs once
 // the plugin is gone.
 struct State {
+  // One texture and the decoder drawing on it.
+  struct Decoding {
+    std::shared_ptr<PictureStore> store;
+    FlTexture* texture = nullptr;
+    std::unique_ptr<DecoderSession> session;
+    // Tells this decoder from an earlier one, so a picture from one that
+    // is gone is never told.
+    int generation = 0;
+  };
+
   FlTextureRegistrar* textures = nullptr;
   FerretMirroringMirrorDecoderFlutterApi* flutter_api = nullptr;
-  std::shared_ptr<PictureStore> store;
-  FlTexture* texture = nullptr;
-  int64_t texture_id = -1;
-
-  // Counts decoders, so a picture from one that is gone is never told.
+  std::map<int64_t, Decoding> decoders;
   int generation = 0;
-  std::unique_ptr<DecoderSession> session;
 
   ~State() {
-    Close();
+    while (!decoders.empty()) {
+      Close(decoders.begin()->first);
+    }
     g_clear_object(&flutter_api);
     g_clear_object(&textures);
   }
 
-  void Close() {
-    // Joins the decoding thread: nothing touches the store after this.
-    session.reset();
-    generation++;
-    if (texture == nullptr) {
+  Decoding* Find(int64_t texture_id) {
+    const auto found = decoders.find(texture_id);
+    if (found == decoders.end()) {
+      return nullptr;
+    }
+    return &found->second;
+  }
+
+  // [texture_id]'s decoder when it is still the one [generation] made.
+  Decoding* Holding(int64_t texture_id, int generation) {
+    Decoding* decoding = Find(texture_id);
+    if (decoding == nullptr || decoding->generation != generation) {
+      return nullptr;
+    }
+    return decoding;
+  }
+
+  void Close(int64_t texture_id) {
+    const auto found = decoders.find(texture_id);
+    if (found == decoders.end()) {
       return;
     }
+
+    // Joins the decoding thread: nothing touches the store after this.
+    found->second.session.reset();
+    FlTexture* texture = found->second.texture;
+    decoders.erase(found);
 
     fl_texture_registrar_unregister_texture(textures, texture);
     // The render thread may be copying its last picture right now: the
@@ -145,9 +173,6 @@ struct State {
           return G_SOURCE_REMOVE;
         },
         texture);
-    texture = nullptr;
-    store.reset();
-    texture_id = -1;
   }
 };
 
@@ -172,11 +197,6 @@ static std::shared_ptr<State>& state_of(gpointer user_data) {
 static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
     gpointer user_data) {
   std::shared_ptr<State>& state = state_of(user_data);
-  if (state->session) {
-    return ferret_mirroring_mirror_decoder_host_api_create_response_new(
-        state->texture_id);
-  }
-
   auto store = std::make_shared<PictureStore>();
   FerretMirroringTexture* texture = ferret_mirroring_texture_new(store);
   if (!fl_texture_registrar_register_texture(state->textures,
@@ -186,63 +206,70 @@ static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
         "no_texture", "Flutter didn't take the texture", nullptr);
   }
 
-  state->store = store;
-  state->texture = FL_TEXTURE(texture);
-  state->texture_id = fl_texture_get_id(state->texture);
+  const int64_t texture_id = fl_texture_get_id(FL_TEXTURE(texture));
   const int generation = ++state->generation;
   std::weak_ptr<State> weak = state;
   DecoderSession::Callbacks callbacks;
-  callbacks.on_picture = [weak, generation](int64_t pts_us, int width,
-                                            int height) {
-    RunOnMainThread([weak, generation, pts_us, width, height] {
+  callbacks.on_picture = [weak, generation, texture_id](
+                             int64_t pts_us, int width, int height) {
+    RunOnMainThread([weak, generation, texture_id, pts_us, width, height] {
       std::shared_ptr<State> state = weak.lock();
-      if (!state || state->generation != generation) {
+      if (!state) {
+        return;
+      }
+      State::Decoding* decoding = state->Holding(texture_id, generation);
+      if (decoding == nullptr) {
         return;
       }
 
       fl_texture_registrar_mark_texture_frame_available(state->textures,
-                                                        state->texture);
+                                                        decoding->texture);
       ferret_mirroring_mirror_decoder_flutter_api_on_decoded(
-          state->flutter_api, pts_us, width, height, nullptr, OnDecodedSent,
-          nullptr);
+          state->flutter_api, texture_id, pts_us, width, height, nullptr,
+          OnDecodedSent, nullptr);
     });
   };
-  callbacks.on_error = [weak, generation](int status) {
-    RunOnMainThread([weak, generation, status] {
+  callbacks.on_error = [weak, generation, texture_id](int status) {
+    RunOnMainThread([weak, generation, texture_id, status] {
       std::shared_ptr<State> state = weak.lock();
-      if (!state || state->generation != generation) {
+      if (!state || state->Holding(texture_id, generation) == nullptr) {
         return;
       }
 
       ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(
-          state->flutter_api, status, nullptr, OnDecodeErrorSent, nullptr);
+          state->flutter_api, texture_id, status, nullptr, OnDecodeErrorSent,
+          nullptr);
     });
   };
   callbacks.on_backend = [](const std::string& id) {
     g_message("ferret_mirroring: decoding with %s", id.c_str());
   };
-  state->session =
+  State::Decoding& decoding = state->decoders[texture_id];
+  decoding.generation = generation;
+  decoding.store = store;
+  decoding.texture = FL_TEXTURE(texture);
+  decoding.session =
       std::make_unique<DecoderSession>(PlatformBackends(), store.get(), callbacks);
   return ferret_mirroring_mirror_decoder_host_api_create_response_new(
-      state->texture_id);
+      texture_id);
 }
 
 // Opening a decoder can take a while: the answer comes once it is open,
 // and the main loop goes on meanwhile.
 static void handle_configure(
-    const uint8_t* sps, size_t sps_length, const uint8_t* pps,
-    size_t pps_length,
+    int64_t texture_id, const uint8_t* sps, size_t sps_length,
+    const uint8_t* pps, size_t pps_length,
     FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle,
     gpointer user_data) {
-  std::shared_ptr<State>& state = state_of(user_data);
-  if (!state->session) {
+  State::Decoding* decoding = state_of(user_data)->Find(texture_id);
+  if (decoding == nullptr) {
     ferret_mirroring_mirror_decoder_host_api_respond_error_configure(
         response_handle, "no_decoder", "Call create first", nullptr);
     return;
   }
 
   g_object_ref(response_handle);
-  state->session->ConfigureAsync(
+  decoding->session->ConfigureAsync(
       ferret_mirroring::Bytes(sps, sps + sps_length),
       ferret_mirroring::Bytes(pps, pps + pps_length),
       [response_handle](ConfigureResult result, const std::string& detail) {
@@ -276,30 +303,31 @@ static void handle_configure(
 }
 
 static FerretMirroringMirrorDecoderHostApiDecodeResponse* handle_decode(
-    const uint8_t* data, size_t data_length, int64_t pts_us, gboolean keyframe,
-    gpointer user_data) {
-  std::shared_ptr<State>& state = state_of(user_data);
-  if (state->session) {
-    state->session->Decode(data, data_length, pts_us, keyframe);
+    int64_t texture_id, const uint8_t* data, size_t data_length,
+    int64_t pts_us, gboolean keyframe, gpointer user_data) {
+  State::Decoding* decoding = state_of(user_data)->Find(texture_id);
+  if (decoding != nullptr) {
+    decoding->session->Decode(data, data_length, pts_us, keyframe);
   }
   return ferret_mirroring_mirror_decoder_host_api_decode_response_new();
 }
 
 static FerretMirroringMirrorDecoderHostApiDisposeResponse* handle_dispose(
-    gpointer user_data) {
-  state_of(user_data)->Close();
+    int64_t texture_id, gpointer user_data) {
+  state_of(user_data)->Close(texture_id);
   return ferret_mirroring_mirror_decoder_host_api_dispose_response_new();
 }
 
 static void handle_save_picture(
-    const gchar* path,
+    int64_t texture_id, const gchar* path,
     FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle,
     gpointer user_data) {
-  std::shared_ptr<State>& state = state_of(user_data);
+  State::Decoding* decoding = state_of(user_data)->Find(texture_id);
   std::vector<uint8_t> rgba;
   int width = 0;
   int height = 0;
-  if (!state->store || !state->store->Snapshot(&rgba, &width, &height)) {
+  if (decoding == nullptr ||
+      !decoding->store->Snapshot(&rgba, &width, &height)) {
     ferret_mirroring_mirror_decoder_host_api_respond_save_picture(
         response_handle, FALSE);
     return;

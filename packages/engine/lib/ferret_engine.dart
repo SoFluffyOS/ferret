@@ -2824,9 +2824,19 @@ class FerretEngine implements FeatureHost, GuestEngine {
   ) async {
     try {
       final reply = await feature.onEnvelope(session, envelope);
-      if (reply != null && envelope.expectsReply) {
-        await session.reply(envelope, reply);
+      if (reply == null || !envelope.expectsReply) {
+        return;
       }
+
+      // Access taken back while the feature worked on it: no answer goes.
+      if (access.isBlocked(session.remoteDeviceId, envelope.feature)) {
+        await session
+            .replyError(envelope, .ERROR_CODE_UNSUPPORTED, envelope.feature)
+            .catchError((Object _) {});
+        return;
+      }
+
+      await session.reply(envelope, reply);
     } on Object catch (error, stackTrace) {
       printError(
         'Feature ${feature.id} failed on ${envelope.type}',

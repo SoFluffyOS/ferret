@@ -1896,6 +1896,147 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
       'Stuknij, aby zobaczyć go ponownie. Zatrzymuje się sam po 10 minutach w tle.';
 
   @override
+  String get desktop => 'Pulpit';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Szukaj w aplikacjach na $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Otwarte na $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Zawsze na wierzchu';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Przenieś na $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Ulubione';
+
+  @override
+  String get desktopRecent => 'Ostatnie';
+
+  @override
+  String get desktopAllApps => 'Wszystkie aplikacje';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Żadna aplikacja nie pasuje do „$query”';
+  }
+
+  @override
+  String get desktopScale => 'Rozmiar';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Dodaj do ulubionych';
+
+  @override
+  String get desktopRemoveFavourite => 'Usuń z ulubionych';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Sprawdzanie aplikacji na $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Połącz $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Pulpit otwiera aplikacje telefonu przez adb: kablem USB z debugowaniem USB albo przez debugowanie bezprzewodowe w tej samej sieci Wi-Fi.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Pulpit wymaga Androida 10 lub nowszego';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device ma Androida $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Nie znaleziono aplikacji';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Odblokuj $device i spróbuj ponownie.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device nie może wysyłać więcej aplikacji naraz';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Zamknij jedno z jego okien, aby otworzyć $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app wróciła na $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret nie mógł przenieść jej na pierwszy plan. Otwórz ją z ostatnich aplikacji telefonu.';
+
+  @override
+  String appOpening(String app) {
+    return 'Otwieranie $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Przenoszenie $app z $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app została na $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Niektóre aplikacje otwierają się tylko na ekranie samego telefonu. Podzielony ekran? Wyjdź z niego i spróbuj ponownie.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device nie może wysłać $app';
+  }
+
+  @override
+  String get appFailedBody => 'Spróbuj ponownie albo uruchom telefon ponownie.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device nie jest już połączony';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Połącz go ponownie, a potem znów otwórz $app.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Nie udało się sprawdzić aplikacji na $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Upuść, aby wysłać do $device';
   }

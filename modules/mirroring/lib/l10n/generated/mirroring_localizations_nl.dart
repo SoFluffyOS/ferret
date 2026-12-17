@@ -1910,6 +1910,147 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
       'Tik om het weer te zien. Het stopt vanzelf na 10 minuten op de achtergrond.';
 
   @override
+  String get desktop => 'Bureaublad';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Zoek in de apps van $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Open op $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Altijd bovenop';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Naar $device verplaatsen';
+  }
+
+  @override
+  String get desktopFavourites => 'Favorieten';
+
+  @override
+  String get desktopRecent => 'Recent';
+
+  @override
+  String get desktopAllApps => 'Alle apps';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Geen app past bij ‘$query’';
+  }
+
+  @override
+  String get desktopScale => 'Grootte';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Aan favorieten toevoegen';
+
+  @override
+  String get desktopRemoveFavourite => 'Uit favorieten verwijderen';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Apps van $device bekijken…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Verbind $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Bureaublad opent de apps van de telefoon via adb: een USB-kabel met USB-foutopsporing, of draadloze foutopsporing op hetzelfde wifi.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Bureaublad heeft Android 10 of nieuwer nodig';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device heeft Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Geen apps gevonden';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Ontgrendel $device en probeer het opnieuw.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device kan niet meer apps tegelijk sturen';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Sluit een van zijn vensters om $app te openen.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app staat weer op $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret kon de app niet naar voren halen. Open hem via de recente apps van de telefoon.';
+
+  @override
+  String appOpening(String app) {
+    return '$app openen…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$app van $device halen…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app is op $device gebleven';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Sommige apps openen alleen op het eigen scherm van de telefoon. In gesplitst scherm? Sluit dat en probeer het opnieuw.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device kon $app niet sturen';
+  }
+
+  @override
+  String get appFailedBody => 'Probeer het opnieuw, of herstart de telefoon.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device is niet meer verbonden';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Verbind hem opnieuw en open $app nog een keer.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Kon de apps van $device niet bekijken';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Loslaten om naar $device te sturen';
   }

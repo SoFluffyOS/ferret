@@ -5,7 +5,7 @@ import 'package:ferret_mirror_scrcpy/src/protocol/byte_queue.dart';
 import 'package:ferret_mirror_scrcpy/src/protocol/scrcpy_packet.dart';
 
 /// Reads the video or the audio socket of scrcpy's server (protocol of
-/// scrcpy 4.0 and later, checked against 5.0.1). On the first socket, the
+/// scrcpy 4.0 and later, checked against 5.1). On the first socket, the
 /// video one here: on a forward tunnel one dummy byte, then 64 bytes of
 /// device name. On both: the codec id, and from there 12-byte headers, each
 /// one a session packet (video only) or the header of a media packet.

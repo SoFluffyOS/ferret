@@ -138,8 +138,8 @@ void main() {
     test('the phone migrates when it starts', () async {
       final source = FakeNotificationSource()
         ..apps = [
-          .new(packageName: signal, name: 'Signal'),
-          .new(packageName: game, name: 'Game'),
+          const .new(packageName: signal, name: 'Signal'),
+          const .new(packageName: game, name: 'Game'),
         ];
       final settings = MemorySettingsStore({
         MirrorPreferences.allowedAppsKey: [signal],
@@ -156,8 +156,8 @@ void main() {
   test('the app list says when each app last posted', () async {
     final source = FakeNotificationSource()
       ..apps = [
-        .new(packageName: signal, name: 'Signal', lastPostedMs: 500),
-        .new(packageName: game, name: 'Game', lastPostedMs: 100),
+        const .new(packageName: signal, name: 'Signal', lastPostedMs: 500),
+        const .new(packageName: game, name: 'Game', lastPostedMs: 100),
       ];
     final feature = NotificationsFeature(source: source);
     await feature.start(SettingsOnlyHost());

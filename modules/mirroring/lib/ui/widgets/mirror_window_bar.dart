@@ -11,6 +11,7 @@ class MirrorWindowBar extends StatelessWidget {
     super.key,
     required this.title,
     this.onDragStart,
+    this.leading,
     this.trailing,
   });
 
@@ -22,6 +23,9 @@ class MirrorWindowBar extends StatelessWidget {
 
   final String title;
   final VoidCallback? onDragStart;
+
+  /// Before the name, such as an app's icon.
+  final Widget? leading;
   final Widget? trailing;
 
   @override
@@ -43,6 +47,7 @@ class MirrorWindowBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) => Row(
               children: [
+                if (leading case final leading?) ...[leading, Spacing.h6],
                 Expanded(
                   child: Text(
                     title,

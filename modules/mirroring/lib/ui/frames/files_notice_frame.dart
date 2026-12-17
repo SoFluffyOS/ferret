@@ -32,11 +32,12 @@ class FilesNoticeFrame extends StatelessWidget {
     final notice = context.select<StageDropsViewModel, FilesNotice?>(
       (drops) => drops.noticeFor(deviceId),
     );
-    final hasCable = context.select<ViewerViewModel, bool>(
-      (viewModel) => viewModel.hasCable,
+    // An app's own window has no stage around it: no cable guide there.
+    final hasCable = context.select<ViewerViewModel?, bool>(
+      (viewModel) => viewModel?.hasCable ?? false,
     );
     final drops = context.read<StageDropsViewModel>();
-    final viewModel = context.read<ViewerViewModel>();
+    final viewModel = context.read<ViewerViewModel?>();
     final l10n = context.mirroringL10n;
     if (notice == null) {
       return const SizedBox.shrink();
@@ -134,7 +135,7 @@ class FilesNoticeFrame extends StatelessWidget {
           true => l10n.how,
           false => null,
         },
-        () => viewModel.openCableGuide(deviceId),
+        () => viewModel?.openCableGuide(deviceId),
       ),
       FilesSentWithDrop(count: 1, :final name) => (
         l10n.filesSent(name, device),

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:core/core.dart';
 import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
+import 'package:ferret_mirror_scrcpy/src/apps/apps.dart';
 import 'package:ferret_mirror_scrcpy/src/files/files.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
@@ -20,7 +22,7 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// [toolsDirectory] is where downloaded platform tools and scrcpy's server
 /// go; it defaults to a `mirror_scrcpy` folder in the app support folder.
-class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
+class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   ScrcpyRoute({
     Future<Directory> Function()? toolsDirectory,
     Future<AdbBridge?> Function()? findAdb,
@@ -29,8 +31,10 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
     AdbHostClient? hostAdb,
     ScrcpyServerBundle? serverBundle,
     String? operatingSystem,
+    bool Function(String deviceId)? isPairedHere,
     this.pollInterval = const Duration(seconds: 2),
-  }) : _toolsDirectory = toolsDirectory ?? _defaultToolsDirectory,
+  }) : _isPairedHere = isPairedHere ?? _nonePaired,
+       _toolsDirectory = toolsDirectory ?? _defaultToolsDirectory,
        _findAdbOverride = findAdb,
        _hostAdb = hostAdb ?? AdbHostClient(),
        _environment = environment ?? Platform.environment,
@@ -73,8 +77,20 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
 
   static final RegExp _deviceIdPattern = RegExp('device_id=([a-z0-9]+)');
 
+  /// Android 10: the first with displays an app can be put on.
+  static const int appDisplaySdk = 29;
+
+  /// How long what is open on a phone is known before it is asked again:
+  /// several windows of one phone share one look.
+  static const Duration tasksFreshFor = Duration(seconds: 1);
+
   /// How often `adb devices` is asked while someone listens to [targets].
   final Duration pollInterval;
+
+  /// Whether this computer is paired with the Ferret device [deviceId]: of
+  /// a phone with several Ferrets (the one people install and a test
+  /// build), the one paired here is the one it is.
+  final bool Function(String deviceId) _isPairedHere;
 
   final Future<Directory> Function() _toolsDirectory;
   final Future<AdbBridge?> Function()? _findAdbOverride;
@@ -87,6 +103,8 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
   late final StreamController<List<MirrorTarget>> _changes;
   final Set<ScrcpyFeed> _feeds = {};
 
+  final Map<String, ({DateTime at, Future<TaskLook> look})> _looks = {};
+
   AdbClient? _program;
   final Set<String> _blockedPrograms = {};
   Timer? _poll;
@@ -94,10 +112,11 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
   bool _isPolling = false;
   int _polls = 0;
 
-  /// The Ferret device each phone adb sees said it is, by serial, and the
-  /// poll it was asked on. A phone without a recent Ferret says nothing,
-  /// and is asked again now and then: Ferret may be installed meanwhile.
-  final Map<String, ({String? deviceId, int poll})> _ferretIds = {};
+  /// The Ferret devices each phone adb sees said it is, one per Ferret on
+  /// it, by serial, and the poll they were asked on. A phone without a
+  /// recent Ferret says nothing, and is asked again now and then: Ferret
+  /// may be installed meanwhile.
+  final Map<String, ({List<String> deviceIds, int poll})> _ferretIds = {};
 
   @override
   String get id => routeId;
@@ -181,6 +200,206 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
     );
     _feeds.add(feed);
     return feed;
+  }
+
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return const AppDisplayUnreachable();
+    }
+
+    try {
+      final answer = await adb.shell(target.id, [
+        'getprop',
+        'ro.build.version.sdk',
+      ]);
+      final sdk = int.tryParse(answer.trim());
+      if (sdk == null) {
+        return const AppDisplayUnreachable();
+      }
+
+      if (sdk < appDisplaySdk) {
+        return AppDisplayNeedsAndroid10(sdk);
+      }
+
+      return const AppDisplaySupported();
+    } on AdbException {
+      return const AppDisplayUnreachable();
+    }
+  }
+
+  /// Asks scrcpy's server, which prints each launcher app's name and
+  /// package and ends. Throws when adb or the server fails on the way: a
+  /// phone that couldn't be asked isn't a phone with no apps.
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw const AdbException('adb is not installed');
+    }
+
+    final options = ScrcpyServerOptions(scid: Random.secure().nextInt(1 << 31));
+    try {
+      final serverFile = await _serverBundle.ensure();
+      await adb.push(target.id, serverFile, options.devicePath);
+      final output = await adb.shell(target.id, options.listAppsCommand);
+      return AppList.parse(output);
+    } on AdbException catch (error) {
+      printWarning('Listing the apps of ${target.id} failed: ${error.message}');
+      rethrow;
+    } on ScrcpyServerException catch (error) {
+      printWarning('Listing apps needs the server: ${error.message}');
+      rethrow;
+    } finally {
+      await _quietly(
+        () => adb.shell(target.id, ['rm', '-f', options.devicePath]),
+      );
+    }
+  }
+
+  /// Every window of a phone asks; they share one `am stack list` a
+  /// second.
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async =>
+      (await taskLook(target, fresh: false)).tasks;
+
+  /// What is open on [target], and when it was asked: [fresh] asks the
+  /// phone now, otherwise a look under a second old answers.
+  Future<TaskLook> taskLook(MirrorTarget target, {required bool fresh}) {
+    final known = _looks[target.id];
+    final now = DateTime.now();
+    if (!fresh && known != null && now.difference(known.at) < tasksFreshFor) {
+      return known.look;
+    }
+
+    final look = _askTasks(target.id, now);
+    _looks[target.id] = (at: now, look: look);
+    return look;
+  }
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw StateError('adb is not installed: check status() first');
+    }
+
+    late final ScrcpyFeed feed;
+    feed = ScrcpyFeed.app(
+      target: target,
+      adb: adb,
+      serverBundle: _serverBundle,
+      app: options,
+      tasks: ({required fresh}) => taskLook(target, fresh: fresh),
+      onEnded: () => _feeds.remove(feed),
+    );
+    _feeds.add(feed);
+    return feed;
+  }
+
+  /// Sends the phone's own screen the intent its launcher sends for the
+  /// app, flags and all, so its task comes forward as it was.
+  @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
+    if (target.routeId != routeId || !PhoneApp.isPackageName(packageName)) {
+      return false;
+    }
+
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return false;
+    }
+
+    try {
+      final resolved = await adb.shell(target.id, [
+        'cmd',
+        'package',
+        'resolve-activity',
+        '--brief',
+        '-a',
+        'android.intent.action.MAIN',
+        '-c',
+        'android.intent.category.LAUNCHER',
+        packageName,
+      ]);
+      final component = _componentOf(resolved, packageName);
+      if (component == null) {
+        return false;
+      }
+
+      // The very intent its task started with, so Android brings that
+      // task forward untouched ("Activity not started, its current task
+      // has been brought to the front"). The component alone would start
+      // the app's first screen again on top of it.
+      final started = await adb.shell(target.id, [
+        'am',
+        'start',
+        '-a',
+        'android.intent.action.MAIN',
+        '-c',
+        'android.intent.category.LAUNCHER',
+        '-n',
+        // `adb shell` joins its words unquoted: a nested activity's `$`
+        // would be the phone shell's.
+        ShellQuote.quote(component),
+        '--display',
+        '0',
+        '-f',
+        '0x${_launcherFlags.toRadixString(16)}',
+      ]);
+      return !started.contains('Error');
+    } on AdbException catch (error) {
+      printWarning('Bringing an app to the phone\'s front failed', error);
+      return false;
+    }
+  }
+
+  /// FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_RESET_TASK_IF_NEEDED: what a
+  /// launcher starts an app with.
+  static const int _launcherFlags = 0x10200000;
+
+  /// The `package/activity` `resolve-activity --brief` ends with, when it
+  /// is [packageName]'s and nothing else.
+  static String? _componentOf(String resolved, String packageName) {
+    final lines = resolved.trim().split('\n');
+    final last = lines.last.trim();
+    final activity = RegExp(r'^[A-Za-z0-9_.$]+$');
+    final parts = last.split('/');
+    if (parts.length != 2 ||
+        parts.first != packageName ||
+        !activity.hasMatch(parts.last)) {
+      return null;
+    }
+
+    return last;
+  }
+
+  Future<TaskLook> _askTasks(String serial, DateTime at) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw const AdbException('adb is not installed');
+    }
+
+    final output = await adb.shell(serial, ['am', 'stack', 'list']);
+    // Every phone has a home screen to list: nothing at all is a query
+    // cut short, not a phone with nothing open.
+    if (output.trim().isEmpty) {
+      throw const AdbException('am stack list answered nothing');
+    }
+
+    return TaskLook(at: at, tasks: StackList.parse(output));
+  }
+
+  static Future<void> _quietly(Future<Object?> Function() command) async {
+    try {
+      await command();
+    } on AdbException catch (error) {
+      printDebug('adb clean-up skipped: ${error.message}');
+    }
   }
 
   /// Files go to the device's Downloads and apps install, over the same
@@ -389,21 +608,28 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
 
   /// Which Ferret device the phone [serial] is, as Ferret on it says over
   /// adb, or null for a phone without a recent Ferret.
+  /// Of several, the one paired here, so pairing later counts at once.
+  /// Until one of them is paired here, the phone is asked again now and
+  /// then: a Ferret set up on it later, then paired, is found too.
   Future<String?> _ferretIdOf(AdbBridge adb, String serial) async {
     final known = _ferretIds[serial];
     final isFresh =
         known != null &&
-        (known.deviceId != null || _polls - known.poll < askIdAgainAfter);
-    if (isFresh) {
-      return known.deviceId;
+        (known.deviceIds.any(_isPairedHere) ||
+            _polls - known.poll < askIdAgainAfter);
+    final deviceIds = switch (known) {
+      final known? when isFresh => known.deviceIds,
+      _ => await _askFerretIds(adb, serial),
+    };
+    if (!isFresh) {
+      _ferretIds[serial] = (deviceIds: deviceIds, poll: _polls);
     }
 
-    final deviceId = await _askFerretId(adb, serial);
-    _ferretIds[serial] = (deviceId: deviceId, poll: _polls);
-    return deviceId;
+    return deviceIds.where(_isPairedHere).firstOrNull ?? deviceIds.firstOrNull;
   }
 
-  Future<String?> _askFerretId(AdbBridge adb, String serial) async {
+  Future<List<String>> _askFerretIds(AdbBridge adb, String serial) async {
+    final deviceIds = <String>[];
     for (final package in ferretPackages) {
       try {
         final answer = await adb.shell(serial, [
@@ -412,8 +638,8 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
           '--uri',
           'content://$package.identity',
         ]);
-        if (_deviceIdPattern.firstMatch(answer) case final match?) {
-          return match.group(1);
+        if (_deviceIdPattern.firstMatch(answer)?.group(1) case final id?) {
+          deviceIds.add(id);
         }
       } on AdbException catch (error) {
         printWarning(
@@ -422,8 +648,10 @@ class ScrcpyRoute implements ToolInstaller, DeviceFilesRoute {
       }
     }
 
-    return null;
+    return deviceIds;
   }
+
+  static bool _nonePaired(String deviceId) => false;
 
   static bool _sameTargets(
     List<MirrorTarget> found,

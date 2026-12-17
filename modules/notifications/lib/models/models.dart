@@ -4,3 +4,4 @@ export 'package:notifications/models/messaging_apps.dart';
 export 'package:notifications/models/mirror_event.dart';
 export 'package:notifications/models/mirrored_notification.dart';
 export 'package:notifications/models/phone_apps.dart';
+export 'package:notifications/models/pickable_app.dart';

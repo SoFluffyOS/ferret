@@ -29,7 +29,10 @@ enum BetaFeature {
   cableScreen,
 
   /// A computer as a screen receiver, such as AirPlay from an iPhone.
-  screenReceiver;
+  screenReceiver,
+
+  /// Ferret Desktop: a phone's apps in windows of their own on a computer.
+  desktop;
 
   /// The features still in beta. Once one has met enough real devices,
   /// take it out of this set: every tag and "(beta)" for it goes away.
@@ -42,6 +45,7 @@ enum BetaFeature {
     wifiScreen,
     cableScreen,
     screenReceiver,
+    desktop,
   };
 
   bool get isBeta => _inBeta.contains(this);

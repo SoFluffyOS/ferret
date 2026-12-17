@@ -18,7 +18,7 @@ class DesktopDecoderApi implements MirrorDecoderHostApi {
   }
 
   @override
-  Future<void> configure(Uint8List sps, Uint8List pps) async {
+  Future<void> configure(int textureId, Uint8List sps, Uint8List pps) async {
     calls.add('configure');
     if (configureError case final error?) {
       throw error;
@@ -26,7 +26,7 @@ class DesktopDecoderApi implements MirrorDecoderHostApi {
   }
 
   @override
-  Future<void> dispose() async => calls.add('dispose');
+  Future<void> dispose(int textureId) async => calls.add('dispose');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

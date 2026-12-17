@@ -99,13 +99,23 @@ class _Nearby extends StatelessWidget {
             ),
         if (!isCollapsed)
           for (final row in rows)
-            SidebarRow(
+            ContextMenuRegion(
               key: ValueKey(row.id),
-              label: row.title,
-              icon: row.icon,
-              tooltip: row.detail,
-              trailing: Text(row.actionLabel, style: pairStyle),
-              onTap: row.onAction,
+              entries: [
+                MenuEntry(label: row.actionLabel, onSelected: row.onAction),
+                if ((row.secondLabel, row.onSecond) case (
+                  final label?,
+                  final onSecond?,
+                ))
+                  MenuEntry(label: label, onSelected: onSecond),
+              ],
+              child: SidebarRow(
+                label: row.title,
+                icon: row.icon,
+                tooltip: row.detail,
+                trailing: Text(row.actionLabel, style: pairStyle),
+                onTap: row.onAction,
+              ),
             ),
       ],
     );

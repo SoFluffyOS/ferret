@@ -147,6 +147,30 @@ class FeedStats extends FeedEvent {
   final int droppedFrames;
 }
 
+/// Where the app a feed made a display for is now, see
+/// `AppDisplayRoute.openApp`. Again whenever that changes.
+class FeedAppChanged extends FeedEvent {
+  const FeedAppChanged(this.place);
+
+  final AppPlace place;
+}
+
+/// Where an app sent to a display of its own is.
+enum AppPlace {
+  /// The display is there and the app is on its way.
+  opening,
+
+  /// On its display, in its window.
+  shown,
+
+  /// It didn't come over: some apps only open on the phone's own screen.
+  stayedOnPhone,
+
+  /// It was on its display and isn't anymore: closed on the phone, or
+  /// moved back there.
+  left,
+}
+
 class FeedEnded extends FeedEvent {
   const FeedEnded(this.reason, {this.detail});
 

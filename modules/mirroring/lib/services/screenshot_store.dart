@@ -21,7 +21,8 @@ class ScreenshotStore {
   String get folderLabel => 'Downloads › $_folderName';
 
   /// A file for [deviceName]'s screen at [at], named so that two taken in
-  /// a row sort in order and never collide.
+  /// a row sort in order and never collide: a second one in the same
+  /// second, or a name already on disk, gets a number after it.
   String pathFor(String deviceName, DateTime at) {
     String two(int value) => value.toString().padLeft(2, '0');
 
@@ -31,8 +32,24 @@ class ScreenshotStore {
     );
     final day = '${at.year}-${two(at.month)}-${two(at.day)}';
     final time = '${two(at.hour)}.${two(at.minute)}.${two(at.second)}';
-    return '$folder${Platform.pathSeparator}${safeName.trim()} $day at $time.png';
+    final base =
+        '$folder${Platform.pathSeparator}${safeName.trim()} $day at $time';
+    var path = '$base.png';
+    for (
+      var copy = 2;
+      _given.contains(path) || File(path).existsSync();
+      copy++
+    ) {
+      path = '$base $copy.png';
+    }
+
+    _given.add(path);
+    return path;
   }
+
+  /// Every path handed out, so one whose picture is still being written
+  /// isn't handed out again.
+  final Set<String> _given = {};
 
   /// Opens the folder with the file at [path] picked out, where the
   /// system's file manager can do that.

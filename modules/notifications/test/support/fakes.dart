@@ -21,7 +21,7 @@ class FakeNotificationSource implements NotificationSource, NotificationAccess {
   bool actionResult = true;
   int openedAccessSettings = 0;
   int openedAppInfo = 0;
-  List<PlatformApp> apps = [];
+  List<PickableApp> apps = [];
   final List<String> cancelled = [];
   final List<(String, String, String?)> invoked = [];
 
@@ -49,7 +49,7 @@ class FakeNotificationSource implements NotificationSource, NotificationAccess {
   Future<bool> isDeviceInUse() async => deviceInUse;
 
   @override
-  Future<List<PlatformApp>> listApps() async => apps;
+  Future<List<PickableApp>> listApps() async => apps;
 
   @override
   Future<bool> invokeAction(

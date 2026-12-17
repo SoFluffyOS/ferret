@@ -350,63 +350,6 @@ data class PlatformNotification (
     return "PlatformNotification(key=$key, packageName=$packageName, appName=$appName, title=$title, text=$text, postedAtMs=$postedAtMs, appIcon=${appIcon?.contentToString()}, isConversation=$isConversation, isOngoing=$isOngoing, isForegroundService=$isForegroundService, isGroupSummary=$isGroupSummary, isMedia=$isMedia, importance=$importance, actions=$actions)"
   }
 }
-
-/**
- * An app a person can pick for mirroring.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class PlatformApp (
-  val packageName: String,
-  val name: String,
-  val icon: ByteArray? = null,
-  /**
-   * When the app's newest notification still showing was posted, or null
-   * when it has none.
-   */
-  val lastPostedMs: Long? = null
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): PlatformApp {
-      val packageName = pigeonVar_list[0] as String
-      val name = pigeonVar_list[1] as String
-      val icon = pigeonVar_list[2] as ByteArray?
-      val lastPostedMs = pigeonVar_list[3] as Long?
-      return PlatformApp(packageName, name, icon, lastPostedMs)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      packageName,
-      name,
-      icon,
-      lastPostedMs,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as PlatformApp
-    return MessagesPigeonUtils.deepEquals(this.packageName, other.packageName) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.icon, other.icon) && MessagesPigeonUtils.deepEquals(this.lastPostedMs, other.lastPostedMs)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.packageName)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.icon)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.lastPostedMs)
-    return result
-  }
-  override fun toString(): String {
-    return "PlatformApp(packageName=$packageName, name=$name, icon=${icon?.contentToString()}, lastPostedMs=$lastPostedMs)"
-  }
-}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -418,11 +361,6 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       130.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PlatformNotification.fromList(it)
-        }
-      }
-      131.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          PlatformApp.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -438,15 +376,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
-      is PlatformApp -> {
-        stream.write(131)
-        writeValue(stream, value.toList())
-      }
       else -> super.writeValue(stream, value)
     }
   }
 }
-
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface NotificationsHostApi {
@@ -463,8 +396,12 @@ interface NotificationsHostApi {
   fun openAppInfo()
   /** The screen is on and unlocked. */
   fun isDeviceInUse(): Boolean
-  /** Apps that have a launcher entry, sorted by name. */
-  suspend fun listApps(): List<PlatformApp>
+  /**
+   * When each app's newest notification still showing was posted, by
+   * package name, in milliseconds since the epoch. Apps without one are
+   * left out. The apps themselves come from `ferret_apps`.
+   */
+  fun lastPostedTimes(): Map<String, Long>
   /**
    * Runs action [actionId] of the notification [key], with [replyText] for a
    * reply action. Returns false when the notification or action is gone.
@@ -563,17 +500,15 @@ interface NotificationsHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.listApps$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.lastPostedTimes$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
-            CoroutineScope(Dispatchers.Main).launch {
-              val wrapped: List<Any?> = try {
-                listOf(api.listApps())
-              } catch (exception: Throwable) {
-                MessagesPigeonUtils.wrapError(exception)
-              }
-              reply.reply(wrapped)
+            val wrapped: List<Any?> = try {
+              listOf(api.lastPostedTimes())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
             }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

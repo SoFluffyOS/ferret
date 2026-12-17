@@ -11,6 +11,7 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
     private static var controller: MenubarController?
     private static var windowController: AppWindowController?
     private static var pictureController: PictureWindowController?
+    private static var alongsideController: AlongsideWindowController?
     private static var panelController: FloatingPanelController?
     private static let dragWatcher = DragWatcher()
     private static var popoverViewId: Int64 = 0
@@ -108,6 +109,20 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         pictureController.onTextDropped = textDropped
         self.pictureController = pictureController
 
+        let alongsideController = AlongsideWindowController(
+            engine: flutterViewController.engine, dock: dock)
+        alongsideController.onClosed = { id, viewId in
+            Task { @MainActor in
+                try? await flutterApi?.onAlongsideWindowClosed(id: id, viewId: viewId)
+            }
+        }
+        alongsideController.onDragEntered = dragEntered
+        alongsideController.onDragUpdated = dragUpdated
+        alongsideController.onDragExited = dragExited
+        alongsideController.onDragPerformed = dragPerformed
+        alongsideController.onTextDropped = textDropped
+        self.alongsideController = alongsideController
+
         let panelController = FloatingPanelController(engine: flutterViewController.engine)
         panelController.onDragEntered = dragEntered
         panelController.onDragUpdated = dragUpdated
@@ -126,6 +141,23 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         }
         dragWatcher.onEnded = {
             Task { @MainActor in try? await flutterApi?.onSystemDragEnded() }
+        }
+
+        // Flutter has one keyboard focus for all its views: it follows the
+        // window that takes the keyboard.
+        NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
+        ) { [weak flutterViewController] notification in
+            guard let window = notification.object as? NSWindow else { return }
+
+            // The popover's own controller sits between its window and
+            // Flutter's.
+            let popover = flutterViewController.flatMap { $0.view.window === window ? $0 : nil }
+            guard let viewController = (window.contentViewController as? FlutterViewController) ?? popover
+            else { return }
+
+            let viewId = viewController.viewIdentifier
+            Task { @MainActor in try? await flutterApi?.onViewFocused(viewId: viewId) }
         }
 
         hotKey.onPressed = { [weak controller] in controller?.togglePopover() }
@@ -312,6 +344,44 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
         Self.pictureController?.isFullScreen ?? false
     }
 
+    func openAlongsideWindow(
+        id: String, title: String, width: Double, height: Double, minWidth: Double,
+        minHeight: Double, barHeight: Double
+    ) throws -> Int64 {
+        guard
+            let viewId = Self.alongsideController?.open(
+                id: id, title: title, size: NSSize(width: width, height: height),
+                minimum: NSSize(width: minWidth, height: minHeight), bar: CGFloat(barHeight))
+        else {
+            throw PigeonError(
+                code: "window-unsupported",
+                message: "This Flutter can't draw one more view.",
+                details: nil)
+        }
+
+        return viewId
+    }
+
+    func focusAlongsideWindow(id: String) throws {
+        Self.alongsideController?.focus(id: id)
+    }
+
+    func dragAlongsideWindow(id: String) throws {
+        Self.alongsideController?.drag(id: id)
+    }
+
+    func setAlongsideOnTop(id: String, onTop: Bool) throws {
+        Self.alongsideController?.setOnTop(id: id, onTop: onTop)
+    }
+
+    func closeAlongsideWindow(id: String) throws {
+        Self.alongsideController?.close(id: id)
+    }
+
+    func closeAllAlongsideWindows() throws {
+        Self.alongsideController?.closeAll()
+    }
+
     func setDropAllowed(viewId: Int64, allowed: Bool) throws {
         if viewId == Self.popoverViewId {
             Self.controller?.setDropAllowed(allowed)
@@ -325,6 +395,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
 
         if viewId == Self.pictureController?.viewId {
             Self.pictureController?.setDropAllowed(allowed)
+            return
+        }
+
+        if Self.alongsideController?.setDropAllowed(viewId: viewId, allowed: allowed) == true {
             return
         }
 

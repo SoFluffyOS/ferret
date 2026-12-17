@@ -1915,6 +1915,147 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
       'Tocca per vederlo di nuovo. Si interrompe da solo dopo 10 minuti in background.';
 
   @override
+  String get desktop => 'Desktop';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Cerca nelle app di $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Aperte su $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Mantieni in primo piano';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Sposta su $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Preferite';
+
+  @override
+  String get desktopRecent => 'Recenti';
+
+  @override
+  String get desktopAllApps => 'Tutte le app';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Nessuna app corrisponde a «$query»';
+  }
+
+  @override
+  String get desktopScale => 'Dimensione';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Aggiungi alle preferite';
+
+  @override
+  String get desktopRemoveFavourite => 'Rimuovi dalle preferite';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Ricerca delle app di $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Collega $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Desktop apre le app del telefono tramite adb: un cavo USB con il debug USB, o il debug wireless sulla stessa rete Wi-Fi.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Desktop richiede Android 10 o versioni successive';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device ha Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Nessuna app trovata';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Sblocca $device e riprova.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device non può inviare altre app insieme';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Chiudi una delle sue finestre per aprire $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app è tornata su $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret non è riuscito a portarla in primo piano. Aprila dalle app recenti del telefono.';
+
+  @override
+  String appOpening(String app) {
+    return 'Apertura di $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Spostamento di $app da $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app è rimasta su $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Alcune app si aprono solo sullo schermo del telefono. In schermo diviso? Escine e riprova.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device non è riuscito a inviare $app';
+  }
+
+  @override
+  String get appFailedBody => 'Riprova, oppure riavvia il telefono.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device non è più collegato';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Ricollegalo, poi riapri $app.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Impossibile vedere le app di $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Rilascia per inviare a $device';
   }

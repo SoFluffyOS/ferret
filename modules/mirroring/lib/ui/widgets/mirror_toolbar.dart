@@ -40,6 +40,7 @@ class MirrorToolbar extends StatefulWidget {
     this.pinned,
     this.onPinned,
     this.onPopup,
+    this.onDesktop,
     this.onSendFile,
     this.sendFileKeys = true,
   });
@@ -95,6 +96,10 @@ class MirrorToolbar extends StatefulWidget {
 
   /// A popup opened or closed, for chrome that hides when idle.
   final ValueChanged<bool>? onPopup;
+
+  /// Opens Ferret Desktop for the phone, behind More. Null where it can't:
+  /// not a phone on a cable.
+  final VoidCallback? onDesktop;
 
   /// Picks files to send to the device, behind More. Null where nothing
   /// can be sent to it.
@@ -434,6 +439,15 @@ class _MirrorToolbarState extends State<MirrorToolbar> {
         },
     ];
     final settings = [
+      if (widget.onDesktop case final openDesktop?)
+        PopupRow(
+          icon: LucideIcons.appWindow,
+          label: BetaFeature.desktop.label(l10n.desktop, l10n.inBeta),
+          onTap: () {
+            _closeAll();
+            openDesktop();
+          },
+        ),
       if (soundPanel != null)
         PopupRow(
           icon: switch (widget.soundMuted) {

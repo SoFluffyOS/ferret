@@ -16,6 +16,7 @@ class ScreenSectionPage extends StatelessWidget {
     required this.deviceId,
     required this.deviceName,
     required this.onShow,
+    this.onDesktop,
     this.clock,
   });
 
@@ -24,6 +25,9 @@ class ScreenSectionPage extends StatelessWidget {
 
   /// Show screen was pressed on the launcher.
   final VoidCallback onShow;
+
+  /// Desktop was pressed on the launcher. Null hides it.
+  final VoidCallback? onDesktop;
   final DateTime Function()? clock;
 
   @override
@@ -57,7 +61,11 @@ class ScreenSectionPage extends StatelessWidget {
       color: background,
       child: AdaptiveContent(
         width: .narrow,
-        child: ScreenLauncherFrame(deviceName: deviceName, onShow: onShow),
+        child: ScreenLauncherFrame(
+          deviceName: deviceName,
+          onShow: onShow,
+          onDesktop: onDesktop,
+        ),
       ),
     );
   }

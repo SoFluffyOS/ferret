@@ -32,6 +32,9 @@ class FerretMenubar implements MenubarFlutterApi {
   final StreamController<PopoverDrag> _drags = .broadcast();
   final StreamController<MenubarWindowEvent> _windowEvents = .broadcast();
   final StreamController<int> _pictureWindowClosed = .broadcast();
+  final StreamController<({String id, int viewId})> _alongsideWindowClosed =
+      .broadcast();
+  final StreamController<int> _viewFocused = .broadcast();
   final StreamController<MenubarSystemDragEvent> _systemDrags = .broadcast();
   final StreamController<(String, bool)> _iconTextDrops = .broadcast();
   final StreamController<void> _noticeActions = .broadcast();
@@ -72,6 +75,14 @@ class FerretMenubar implements MenubarFlutterApi {
 
   /// The picture window closing: the id of the Flutter view that is gone.
   Stream<int> get pictureWindowClosed => _pictureWindowClosed.stream;
+
+  /// A window opened next to the others closing: its id, and the id of
+  /// the Flutter view that is gone.
+  Stream<({String id, int viewId})> get alongsideWindowClosed =>
+      _alongsideWindowClosed.stream;
+
+  /// The id of the Flutter view whose window just took the keyboard.
+  Stream<int> get viewFocused => _viewFocused.stream;
 
   /// Draws the icon for [state]. [progress], 0 to 1, fills the ring of
   /// [MenubarIconState.working]. A file drag over the icon shows
@@ -212,6 +223,51 @@ class FerretMenubar implements MenubarFlutterApi {
       return false;
     }
   }
+
+  /// Opens a window next to the others for [id], such as one app of a
+  /// phone, [size] points at first. It resizes freely, never under
+  /// [minimumSize], and gets back the size and place it had for [id].
+  /// Asked again for an [id] that is open, it comes to the front. Gives
+  /// the id of its Flutter view, or null where there is no such window.
+  Future<int?> openAlongsideWindow({
+    required String id,
+    required String title,
+    required Size size,
+    Size minimumSize = const Size(360, 360),
+    double barHeight = 0,
+  }) async {
+    if (!await isWindowSupported()) {
+      return null;
+    }
+
+    return _api.openAlongsideWindow(
+      id,
+      title,
+      size.width,
+      size.height,
+      minimumSize.width,
+      minimumSize.height,
+      barHeight,
+    );
+  }
+
+  Future<void> focusAlongsideWindow(String id) =>
+      _call(() => _api.focusAlongsideWindow(id));
+
+  /// Moves the window [id] with the pointer, from a press on its bar.
+  Future<void> dragAlongsideWindow(String id) =>
+      _call(() => _api.dragAlongsideWindow(id));
+
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  Future<void> setAlongsideOnTop(String id, {required bool onTop}) =>
+      _call(() => _api.setAlongsideOnTop(id, onTop));
+
+  Future<void> closeAlongsideWindow(String id) =>
+      _call(() => _api.closeAlongsideWindow(id));
+
+  Future<void> closeAllAlongsideWindows() =>
+      _call(_api.closeAllAlongsideWindows);
 
   Future<void> setDetachable(bool detachable) =>
       _call(() => _api.setDetachable(detachable));
@@ -482,6 +538,13 @@ class FerretMenubar implements MenubarFlutterApi {
 
   @override
   void onPictureWindowClosed(int viewId) => _pictureWindowClosed.add(viewId);
+
+  @override
+  void onViewFocused(int viewId) => _viewFocused.add(viewId);
+
+  @override
+  void onAlongsideWindowClosed(String id, int viewId) =>
+      _alongsideWindowClosed.add((id: id, viewId: viewId));
 
   @override
   void onSystemDragStarted(MenubarSystemDrag drag) =>

@@ -1895,6 +1895,146 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
       'แตะเพื่อดูอีกครั้ง จะหยุดเองหลังอยู่เบื้องหลัง 10 นาที';
 
   @override
+  String get desktop => 'เดสก์ท็อป';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'ค้นหาแอปของ $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'เปิดอยู่บน $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'แสดงไว้บนสุดเสมอ';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'ย้ายไปที่ $device';
+  }
+
+  @override
+  String get desktopFavourites => 'รายการโปรด';
+
+  @override
+  String get desktopRecent => 'ล่าสุด';
+
+  @override
+  String get desktopAllApps => 'แอปทั้งหมด';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'ไม่มีแอปที่ตรงกับ “$query”';
+  }
+
+  @override
+  String get desktopScale => 'ขนาด';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'เพิ่มในรายการโปรด';
+
+  @override
+  String get desktopRemoveFavourite => 'นำออกจากรายการโปรด';
+
+  @override
+  String desktopLoading(String device) {
+    return 'กำลังดูแอปของ $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'เชื่อมต่อ $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'เดสก์ท็อปเปิดแอปของโทรศัพท์ผ่าน adb: สาย USB ที่เปิดการแก้ไขข้อบกพร่อง USB หรือการแก้ไขข้อบกพร่องแบบไร้สายใน Wi-Fi เดียวกัน';
+
+  @override
+  String get desktopNeedsAndroidTitle => 'เดสก์ท็อปต้องใช้ Android 10 ขึ้นไป';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device ใช้ Android $version';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'ไม่พบแอป';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'ปลดล็อก $device แล้วลองอีกครั้ง';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device ส่งแอปพร้อมกันมากกว่านี้ไม่ได้';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'ปิดหน้าต่างของมันหนึ่งหน้าต่างเพื่อเปิด $app';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app กลับไปที่ $device แล้ว';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์';
+
+  @override
+  String appOpening(String app) {
+    return 'กำลังเปิด $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'กำลังย้าย $app จาก $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app ยังอยู่บน $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'บางแอปเปิดได้เฉพาะบนหน้าจอของโทรศัพท์เอง ใช้แยกหน้าจออยู่หรือไม่ ออกจากแยกหน้าจอแล้วลองอีกครั้ง';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device ส่ง $app ไม่ได้';
+  }
+
+  @override
+  String get appFailedBody => 'ลองอีกครั้ง หรือรีสตาร์ทโทรศัพท์';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device ไม่ได้เชื่อมต่อแล้ว';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'เชื่อมต่ออีกครั้ง แล้วเปิด $app ใหม่';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'ดูแอปของ $device ไม่ได้';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'ปล่อยเพื่อส่งไปยัง $device';
   }

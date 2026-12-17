@@ -1899,6 +1899,146 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       'Nhấn để xem lại. Sẽ tự dừng sau 10 phút chạy nền.';
 
   @override
+  String get desktop => 'Màn hình nền';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Tìm ứng dụng của $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Đang mở trên $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Luôn ở trên cùng';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Chuyển về $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Yêu thích';
+
+  @override
+  String get desktopRecent => 'Gần đây';
+
+  @override
+  String get desktopAllApps => 'Tất cả ứng dụng';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Không có ứng dụng nào khớp với “$query”';
+  }
+
+  @override
+  String get desktopScale => 'Kích thước';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Thêm vào yêu thích';
+
+  @override
+  String get desktopRemoveFavourite => 'Xóa khỏi yêu thích';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Đang xem ứng dụng của $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Kết nối $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Màn hình máy tính mở ứng dụng của điện thoại qua adb: cáp USB có bật gỡ lỗi USB, hoặc gỡ lỗi không dây trên cùng Wi-Fi.';
+
+  @override
+  String get desktopNeedsAndroidTitle => 'Màn hình nền cần Android 10 trở lên';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device đang chạy Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Không tìm thấy ứng dụng';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Mở khóa $device rồi thử lại.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device không thể gửi thêm ứng dụng cùng lúc';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Đóng một cửa sổ của nó để mở $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app đã về lại $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.';
+
+  @override
+  String appOpening(String app) {
+    return 'Đang mở $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Đang chuyển $app từ $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app vẫn ở trên $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại. Đang chia đôi màn hình? Thoát ra rồi thử lại.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device không gửi được $app';
+  }
+
+  @override
+  String get appFailedBody => 'Hãy thử lại hoặc khởi động lại điện thoại.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device không còn được kết nối';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Kết nối lại, rồi mở lại $app.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Không xem được ứng dụng của $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Thả để gửi đến $device';
   }

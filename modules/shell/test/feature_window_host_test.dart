@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:feature_kit/feature_kit.dart';
@@ -72,6 +73,43 @@ class _FakeMenubarApi implements MenubarHostApi {
 
   @override
   Future<void> closePictureWindow() async => closed++;
+
+  final List<String> alongside = [];
+
+  /// What the next alongside open waits on, for one still under way.
+  Future<void>? alongsideGate;
+  final List<String> alongsideFocused = [];
+  final List<String> alongsideClosed = [];
+
+  @override
+  Future<int> openAlongsideWindow(
+    String id,
+    String title,
+    double width,
+    double height,
+    double minWidth,
+    double minHeight,
+    double barHeight,
+  ) async {
+    await alongsideGate;
+    alongside.add(
+      '$id: $title, ${width.round()} × ${height.round()}, '
+      'at least ${minWidth.round()} × ${minHeight.round()}, bar ${barHeight.round()}',
+    );
+    return viewId;
+  }
+
+  @override
+  Future<void> focusAlongsideWindow(String id) async =>
+      alongsideFocused.add(id);
+
+  @override
+  Future<void> closeAlongsideWindow(String id) async => alongsideClosed.add(id);
+
+  int closedAll = 0;
+
+  @override
+  Future<void> closeAllAlongsideWindows() async => closedAll++;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -184,6 +222,94 @@ void main() {
     expect(api.closed, 2);
     expect(host.openId, isNull);
     expect(host.view, isNull);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window still opening when the host goes is closed, and '
+      'its feature told so once', (tester) async {
+    // Its own host: this test disposes it.
+    api = _FakeMenubarApi(tester.view.viewId);
+    menubar = FerretMenubar(api: api);
+    host = FeatureWindowHost(menubar: menubar);
+    await host.start();
+    final gate = Completer<void>();
+    api.alongsideGate = gate.future;
+    var closed = 0;
+
+    final opening = host.openAlongside(
+      FeatureWindow(
+        id: 'app',
+        title: 'Gmail',
+        contentSize: const Size(1200, 800),
+        onClosed: () => closed++,
+        builder: (_) => const Text('Gmail'),
+      ),
+    );
+    host.dispose();
+    gate.complete();
+
+    expect(await opening, isFalse);
+    expect(closed, 1);
+    expect(api.alongsideClosed, ['app']);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('windows opened alongside stay open together, each with a '
+      'view, and one closing leaves the others', (tester) async {
+    await start(tester);
+    FeatureWindow app(String id, String name) => FeatureWindow(
+      id: id,
+      title: name,
+      contentSize: const Size(1200, 800),
+      barHeight: 32,
+      builder: (_) => Text(name),
+    );
+
+    expect(await host.openAlongside(app('gmail', 'Gmail')), isTrue);
+    expect(await host.openAlongside(app('maps', 'Maps')), isTrue);
+    expect(await host.openAlongside(app('gmail', 'Gmail')), isTrue);
+
+    expect(api.alongside, [
+      'gmail: Gmail, 1200 × 800, at least 360 × 360, bar 32',
+      'maps: Maps, 1200 × 800, at least 360 × 360, bar 32',
+    ]);
+    expect(api.alongsideFocused, ['gmail']);
+    expect(host.isOpenAlongside('gmail'), isTrue);
+    expect(host.alongside, hasLength(2));
+    expect(host.openId, isNull);
+
+    await host.closeAlongside('maps');
+    expect(api.alongsideClosed, ['maps']);
+    menubar.onAlongsideWindowClosed('maps', tester.view.viewId);
+    await tester.pump();
+
+    expect(host.isOpenAlongside('maps'), isFalse);
+    expect(host.isOpenAlongside('gmail'), isTrue);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a window closed on the Mac tells its feature once, before '
+      'anything showed in it, and a late goodbye from an older one is '
+      'ignored', (tester) async {
+    await start(tester);
+    expect(api.closedAll, 1, reason: 'windows from before a restart go');
+    var closed = 0;
+    FeatureWindow app() => FeatureWindow(
+      id: 'gmail',
+      title: 'Gmail',
+      contentSize: const Size(1200, 800),
+      builder: (_) => const Text('Gmail'),
+      onClosed: () => closed++,
+    );
+
+    await host.openAlongside(app());
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId + 1);
+    await tester.pump();
+    expect(closed, 0);
+    expect(host.isOpenAlongside('gmail'), isTrue);
+
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId);
+    menubar.onAlongsideWindowClosed('gmail', tester.view.viewId);
+    await tester.pump();
+    expect(closed, 1);
+    expect(host.isOpenAlongside('gmail'), isFalse);
   }, skip: !Platform.isMacOS);
 
   testWidgets('files are asked for on the window, and only while it is '

@@ -6,7 +6,7 @@ Other apps' notifications on Android, for Ferret's notification mirroring:
 - 💬 Run a notification's actions, including replies through `RemoteInput`.
 - 🧹 Dismiss notifications.
 - 🔑 Check and open notification access, and detect Android 13+ "restricted settings" for apps installed from a file.
-- 📱 List launcher apps with their icons, for an app picker.
+- 🕒 Say when each app last posted a notification still showing. The apps themselves come from `ferret_apps`.
 
 ```dart
 final notifications = FerretNotifications();

@@ -112,6 +112,42 @@ void main() {
       );
     });
 
+    test('an answer still being worked on when access is taken back never '
+        'goes', () async {
+      final laptopEcho = _EchoFeature()..gate = Completer();
+      final laptop = await startEngine('Laptop', features: [laptopEcho]);
+      final phone = await startEngine('Phone', features: [_EchoFeature()]);
+      await pairByOffer(phone, laptop);
+      await _until(
+        () =>
+            phone.sessions.isNotEmpty &&
+            phone.sessions.single.supports('echo') &&
+            laptop.sessions.isNotEmpty,
+      );
+      final phoneId = phone.identity.deviceId;
+
+      final asked = phone.sessions.single.request('echo', Ping());
+      await laptopEcho.pinged.future;
+      // Taken back while the answer is on its way out, the session still
+      // open behind its Goodbye.
+      final takenBack = laptop.access.setAllowed(
+        phoneId,
+        'echo',
+        allowed: false,
+      );
+      laptopEcho.gate?.complete();
+      await takenBack;
+
+      // Taking access back starts the session over: a no, or the close,
+      // never the answer.
+      await expectLater(
+        asked,
+        throwsA(
+          anyOf(isA<RemoteErrorException>(), isA<SessionClosedException>()),
+        ),
+      );
+    });
+
     test('turning it back on brings it back', () async {
       final laptopEcho = _EchoFeature();
       final laptop = await startEngine('Laptop', features: [laptopEcho]);
@@ -640,6 +676,12 @@ class _EchoFeature extends Feature {
 
   bool isStopped = false;
 
+  /// Held, each answer waits for it: the time a feature takes to look.
+  Completer<void>? gate;
+
+  /// Told when a ping arrives, before its answer.
+  final Completer<void> pinged = Completer();
+
   @override
   Future<void> stop() async => isStopped = true;
 
@@ -652,6 +694,11 @@ class _EchoFeature extends Feature {
     if (ping == null) {
       return null;
     }
+
+    if (!pinged.isCompleted) {
+      pinged.complete();
+    }
+    await gate?.future;
 
     return Pong(pingSentAtMs: ping.sentAtMs);
   }

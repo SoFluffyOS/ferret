@@ -8,6 +8,7 @@ import 'package:ferret_phone_control/ferret_phone_control.dart';
 import 'package:ferret_phone_control/testing.dart';
 import 'package:ferret_power/testing.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -199,6 +200,112 @@ void main() {
     notifier: notifier ?? _QuietNotifier(),
     onReveal: onReveal,
   );
+
+  testWidgets('an app window can stay on top even when the Mac said it '
+      'opens windows only after Desktop started', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final windows = FakeWindows(canOpen: false);
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = windows;
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    windows.canOpen = true;
+
+    final keep = ui.desktopViewModel.keepWindowOnTop;
+    if (keep == null) {
+      fail('Desktop should offer to keep its windows on top');
+    }
+    await keep('mirroring.app', true);
+
+    expect(windows.onTop, {'mirroring.app'});
+  });
+
+  testWidgets('where no window can open, an app picked before the one '
+      'before it showed sends that one back to its phone', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = FakeWindows(canOpen: false);
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    final cable = _AppsRoute();
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9');
+    const chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
+    const maps = PhoneApp(packageName: 'com.google.maps', label: 'Maps');
+    final desktop = ui.desktopViewModel;
+
+    // Two picks in a row, with no frame between them.
+    final first = desktop.open(
+      deviceId: 'ABC123',
+      app: chrome,
+      show: const OpenApp('com.android.chrome'),
+      route: cable,
+      target: target,
+    );
+    final second = desktop.open(
+      deviceId: 'ABC123',
+      app: maps,
+      show: const OpenApp('com.google.maps'),
+      route: cable,
+      target: target,
+    );
+    await first;
+    await second;
+    await tester.pump();
+    await tester.pump();
+
+    expect(desktop.isOpen('ABC123', chrome), isFalse);
+    expect(desktop.isOpen('ABC123', maps), isTrue);
+
+    unawaited(
+      desktop.closeWindow?.call(
+        DesktopViewModel.windowId('ABC123', 'com.google.maps'),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(desktop.openWindows, 0);
+  });
+
+  testWidgets('a window the Mac fails to open shows the app in Ferret\'s '
+      'own window instead', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = (FakeWindows()..refusesAlongside = true);
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+    await ui.onAppStarted(context);
+    const chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
+
+    await ui.desktopViewModel.open(
+      deviceId: 'ABC123',
+      app: chrome,
+      show: const OpenApp('com.android.chrome'),
+      route: _AppsRoute(),
+      target: const MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9'),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(ui.desktopViewModel.isOpen('ABC123', chrome), isTrue);
+    expect(find.byType(AppWindowPage), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
 
   group('JPEG fallback picture', () {
     testWidgets('an image picture is drawn with RawImage', (tester) async {
@@ -1415,4 +1522,71 @@ void main() {
     expect(pointers[1].x, closeTo(0.25, 0.0001));
     expect(pointers[1].y, closeTo(0.25, 0.0001));
   });
+
+  testWidgets('a mouse is the phone\'s one mouse pointer, whatever device '
+      'the computer calls it, as scrcpy does', (tester) async {
+    final actions = <InputAction>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: .ltr,
+        child: Center(
+          child: SizedBox(
+            width: 400,
+            height: 200,
+            child: MirrorInput(
+              abilities: const {
+                ControlAbility.pointer,
+                ControlAbility.keys,
+                ControlAbility.mouse,
+              },
+              onAction: actions.add,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // A Mac numbers its trackpad apart from its mouse: a pointer the phone
+    // sees for it would never be lifted, and Android drops what follows.
+    final at =
+        tester.getTopLeft(find.byType(MirrorInput)) + const Offset(100, 50);
+    final mouse = TestPointer(7, .mouse, 1);
+    final to = at + const Offset(10, 0);
+    await tester.sendEventToBinding(mouse.addPointer(location: at));
+    await tester.sendEventToBinding(mouse.hover(to));
+    await tester.sendEventToBinding(mouse.down(to, buttons: kPrimaryButton));
+    await tester.sendEventToBinding(mouse.up());
+    await tester.sendEventToBinding(mouse.removePointer());
+
+    final pointers = [
+      for (final action in actions)
+        if (action is SendPointer) action.pointer,
+    ];
+    expect(pointers, isNotEmpty);
+    expect({for (final pointer in pointers) pointer.pointerId}, {0});
+  });
+}
+
+/// A cable that opens a phone's apps on displays of their own.
+class _AppsRoute implements AppDisplayRoute {
+  @override
+  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
+      const AppDisplaySupported();
+
+  @override
+  Future<List<PhoneApp>> apps(MirrorTarget target) async => const [];
+
+  @override
+  Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
+
+  @override
+  Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
+      true;
+
+  @override
+  Future<MirrorFeed> openApp(
+    MirrorTarget target,
+    AppDisplayOptions options,
+  ) async => FakeFeed(target, control: FakeControl());
 }

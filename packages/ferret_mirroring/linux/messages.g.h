@@ -230,10 +230,10 @@ FerretMirroringMirrorDecoderHostApiSetFullScreenResponse* ferret_mirroring_mirro
  */
 typedef struct {
   FerretMirroringMirrorDecoderHostApiCreateResponse* (*create)(gpointer user_data);
-  void (*configure)(const uint8_t* sps, size_t sps_length, const uint8_t* pps, size_t pps_length, FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle, gpointer user_data);
-  FerretMirroringMirrorDecoderHostApiDecodeResponse* (*decode)(const uint8_t* data, size_t data_length, int64_t pts_us, gboolean keyframe, gpointer user_data);
-  FerretMirroringMirrorDecoderHostApiDisposeResponse* (*dispose)(gpointer user_data);
-  void (*save_picture)(const gchar* path, FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle, gpointer user_data);
+  void (*configure)(int64_t texture_id, const uint8_t* sps, size_t sps_length, const uint8_t* pps, size_t pps_length, FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle, gpointer user_data);
+  FerretMirroringMirrorDecoderHostApiDecodeResponse* (*decode)(int64_t texture_id, const uint8_t* data, size_t data_length, int64_t pts_us, gboolean keyframe, gpointer user_data);
+  FerretMirroringMirrorDecoderHostApiDisposeResponse* (*dispose)(int64_t texture_id, gpointer user_data);
+  void (*save_picture)(int64_t texture_id, const gchar* path, FerretMirroringMirrorDecoderHostApiResponseHandle* response_handle, gpointer user_data);
   FerretMirroringMirrorDecoderHostApiCanFullScreenResponse* (*can_full_screen)(gpointer user_data);
   FerretMirroringMirrorDecoderHostApiIsFullScreenResponse* (*is_full_screen)(gpointer user_data);
   FerretMirroringMirrorDecoderHostApiSetFullScreenResponse* (*set_full_screen)(gboolean full_screen, gpointer user_data);
@@ -448,6 +448,7 @@ FerretMirroringMirrorDecoderFlutterApi* ferret_mirroring_mirror_decoder_flutter_
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_decoded:
  * @api: a #FerretMirroringMirrorDecoderFlutterApi.
+ * @texture_id: parameter for this method.
  * @pts_us: parameter for this method.
  * @width: parameter for this method.
  * @height: parameter for this method.
@@ -455,9 +456,9 @@ FerretMirroringMirrorDecoderFlutterApi* ferret_mirroring_mirror_decoder_flutter_
  * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
  * @user_data: (closure): user data to pass to @callback.
  *
- * A picture reached the texture.
+ * A picture reached [textureId].
  */
-void ferret_mirroring_mirror_decoder_flutter_api_on_decoded(FerretMirroringMirrorDecoderFlutterApi* api, int64_t pts_us, int64_t width, int64_t height, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+void ferret_mirroring_mirror_decoder_flutter_api_on_decoded(FerretMirroringMirrorDecoderFlutterApi* api, int64_t texture_id, int64_t pts_us, int64_t width, int64_t height, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
 
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_decoded_finish:
@@ -474,14 +475,16 @@ FerretMirroringMirrorDecoderFlutterApiOnDecodedResponse* ferret_mirroring_mirror
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_decode_error:
  * @api: a #FerretMirroringMirrorDecoderFlutterApi.
+ * @texture_id: parameter for this method.
  * @status: parameter for this method.
  * @cancellable: (allow-none): a #GCancellable or %NULL.
  * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
  * @user_data: (closure): user data to pass to @callback.
  *
- * A frame couldn't be decoded; the next one must be a keyframe.
+ * A frame couldn't be decoded onto [textureId]; the next one must be a
+ * keyframe.
  */
-void ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(FerretMirroringMirrorDecoderFlutterApi* api, int64_t status, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+void ferret_mirroring_mirror_decoder_flutter_api_on_decode_error(FerretMirroringMirrorDecoderFlutterApi* api, int64_t texture_id, int64_t status, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
 
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_decode_error_finish:
@@ -498,6 +501,7 @@ FerretMirroringMirrorDecoderFlutterApiOnDecodeErrorResponse* ferret_mirroring_mi
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size:
  * @api: a #FerretMirroringMirrorDecoderFlutterApi.
+ * @texture_id: parameter for this method.
  * @buffer_width: parameter for this method.
  * @buffer_height: parameter for this method.
  * @crop_left: parameter for this method.
@@ -506,12 +510,12 @@ FerretMirroringMirrorDecoderFlutterApiOnDecodeErrorResponse* ferret_mirroring_mi
  * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
  * @user_data: (closure): user data to pass to @callback.
  *
- * Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+ * Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
  * only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
  * is the picture. Sent before the first picture of a new size, only
  * where Flutter doesn't cut the buffers itself.
  */
-void ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size(FerretMirroringMirrorDecoderFlutterApi* api, int64_t buffer_width, int64_t buffer_height, int64_t crop_left, int64_t crop_top, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+void ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size(FerretMirroringMirrorDecoderFlutterApi* api, int64_t texture_id, int64_t buffer_width, int64_t buffer_height, int64_t crop_left, int64_t crop_top, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
 
 /**
  * ferret_mirroring_mirror_decoder_flutter_api_on_buffer_size_finish:

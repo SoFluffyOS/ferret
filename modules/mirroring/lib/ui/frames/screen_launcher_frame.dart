@@ -11,10 +11,15 @@ class ScreenLauncherFrame extends StatelessWidget {
     super.key,
     required this.deviceName,
     required this.onShow,
+    this.onDesktop,
   });
 
   final String deviceName;
   final VoidCallback onShow;
+
+  /// Opens Ferret Desktop for the phone: its apps in windows of their own.
+  /// Null where this computer can't.
+  final VoidCallback? onDesktop;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +31,8 @@ class ScreenLauncherFrame extends StatelessWidget {
       body: l10n.launcherBody(deviceName),
       actions: [
         MessageAction(label: l10n.showScreen, primary: true, onPressed: onShow),
+        if (onDesktop case final openDesktop?)
+          MessageAction(label: l10n.desktop, onPressed: openDesktop),
       ],
     );
   }

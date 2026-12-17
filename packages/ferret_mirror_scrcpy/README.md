@@ -37,15 +37,16 @@ route.targets.listen((targets) async {
 
 - `adb/`: `AdbBridge`, what the route needs from adb, and its two ways there: `AdbHostClient` (adb's server on port 5037) and `AdbClient` (the `adb` program). Also `AdbLocator` (PATH, `ANDROID_HOME` / `ANDROID_SDK_ROOT`, the usual install folders), `AdbInstaller` (downloads platform-tools) and `AdbDevice`.
 - `download/`: `VerifiedDownload`, which keeps a file only when its SHA-256 is the pinned one.
-- `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line).
-- `assets/`: `scrcpy-server-v5.0.1` as released, with scrcpy's licence and a notice.
+- `apps/`: `StackList` (`am stack list`), `AppList` (the server's `list_apps`), `ServerLog` (the display's id in `dumpsys display`, and an encoder with no room in what the server prints).
+- `server/`: `ScrcpyRelease` (the pinned version and hash), `ScrcpyServerBundle` (the bundled server, checked and written out), `ScrcpyServerOptions` (the server's command line), `ScrcpyNewDisplay`.
+- `assets/`: `scrcpy-server-v5.1` as released, with scrcpy's licence and a notice.
 - `protocol/`: `ScrcpyDemuxer` (the video and audio sockets), `H264Sps`, `AnnexB`, `H264FeedAssembler` (packets to `FeedConfigured` and `FeedFrame`), `AudioFeedAssembler` (packets to `FeedAudioConfigured` and `FeedAudio`), `ControlMessage`, `HidKeycodes`.
 - `route/`: `ScrcpyRoute`, `ScrcpyFeed`, `ScrcpyControl`.
 
 ## How a feed starts
 
 1. The bundled server (one file, about 730 KB) is checked against its SHA-256 and pushed to `/data/local/tmp/ferret-scrcpy-server-<scid>.jar`.
-2. `shell CLASSPATH=… app_process / com.genymobile.scrcpy.Server 5.0.1 scid=<scid> tunnel_forward=true video_codec=h264 audio=false control=true clipboard_autosync=false max_size=… max_fps=… video_bit_rate=…`
+2. `shell CLASSPATH=… app_process / com.genymobile.scrcpy.Server 5.1 scid=<scid> tunnel_forward=true video_codec=h264 audio=false control=true clipboard_autosync=false max_size=… max_fps=… video_bit_rate=…`
 3. Two connections to `localabstract:scrcpy_<scid>` on the device: video first, control second. With sound, three: video, audio, control.
 4. On the video socket: one dummy byte, 64 bytes of device name, the codec id, then 12-byte headers. A header is a session packet (the video size, sent again on every rotation) or a media packet (config flag, keyframe flag, PTS, size) followed by Annex-B H.264.
 5. The config packet's SPS and PPS become a `MirrorStreamConfig` (size read from the SPS). They are also put back in front of the next keyframe, as scrcpy's own client does, so every keyframe decodes on its own.
@@ -62,6 +63,35 @@ Pass `FeedOptions.audioCodecs` (what this computer plays, best first) and the se
 - The phone's media volume sets how loud the sound arrives.
 
 `stop()` closes the sockets, which ends the server. The server deletes its own file. It is cut off if it is still there a second later, and a forwarded port is removed.
+
+## An app on a display of its own
+
+`ScrcpyRoute` is also an `AppDisplayRoute`: it opens one of the phone's apps on a new display, sized for one window on this computer, while the phone's own screen stays free. Android 10 and later (`appDisplaySupport`).
+
+```dart
+final feed = await route.openApp(
+  target,
+  const AppDisplayOptions(
+    app: OpenApp('com.google.android.gm'), // or MoveTask(rootTaskId, package)
+    width: 2400,
+    height: 1600,
+    dpi: 320,
+    codecs: [.h264],
+  ),
+);
+(feed.control as DisplayResizing).resizeDisplay(1800, 1200);
+```
+
+1. The server starts with `new_display=WxH/dpi flex_display=true vd_destroy_content=false vd_system_decorations=false vd_name=ferret-<scid> keep_active=true display_ime_policy=hide log_level=warn`. At `info` it would write every app it opens into the phone's log.
+2. The display is found by its name in `dumpsys display` (`DisplayInfo{"ferret-<scid>", displayId 7…`), which names no app.
+3. `OpenApp` sends scrcpy's start-app message, only for a package name (`PhoneApp.isPackageName`): the server reads a leading `+` as "force-stop first" and `?` as "find by label". An app that is already open on the phone moves over with what it was doing. `MoveTask` runs `am display move-stack <rootTaskId> <displayId>` instead: the id is the `RootTask id=` (Android 12+) or `Stack id=` (10–11) of `am stack list`. A root that holds more than one task, such as a split screen, would move them all: `PhoneTask.movesAlone` says when a task can go on its own, and the feed looks again right before the move. A root that holds anything else by then isn't moved: `stayedOnPhone`.
+4. `am stack list` is read every 2 seconds (`tasks()`, shared by every window of a phone for a second) and the feed says where the app is with `FeedAppChanged`: `opening`, `shown` (the package asked for is on the display), `stayedOnPhone` (a look taken after the 8 seconds still doesn't find it; a look asked earlier that answers late doesn't count), `left`. When five looks in a row fail while the app is on its way, the feed ends with `failed`: it can't tell an app coming from one that stayed. An app already shown stays.
+5. `resizeDisplay` follows the window. The video restarts at the new size.
+6. `stop()` ends the server once, after waiting up to 3 seconds for a move under way (adb may take longer to give up on it), and every caller waits for the same ending. The display goes and **the app goes back to the phone's screen**.
+
+`apps()` lists the launcher apps by name (`list_apps=true`), without icons. It throws when there is no adb, when adb or the server fails on the way, or when the server never printed its list (a `FormatException`): only a list that started and has nothing in it means the phone has no apps to show. Likewise `tasks()` throws when `am stack list` answers nothing at all, as a query cut short does: every phone lists at least its home screen. A phone's encoder runs a few pictures at once at most: an app feed whose encoder said `NO_MEMORY` before its first picture ends with `FeedEnd.busy`. Other capture errors end it with `failed`.
+
+Checked on an Android 16 emulator. On Android 13 and later a refused move only logs on the phone, which is why the feed looks instead of trusting the command.
 
 ## Things to know
 

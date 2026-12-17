@@ -999,6 +999,29 @@ New or changed messages and their conversations, pushed by the source without a 
 
 ## `ferret.mirroring.v1`
 
+### message `AppListRequest`
+
+Asks the phone for its launcher apps.
+
+
+### message `AppList`
+
+The phone's launcher apps, sorted by label.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `apps` | `repeated LauncherApp` | 1 |  |
+
+### message `LauncherApp`
+
+One app with a launcher icon.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `package_name` | `string` | 1 | Android's package name, such as `com.android.chrome`: what opens it. |
+| `label` | `string` | 2 | The name under its icon on the phone, such as "Chrome". |
+| `icon_png` | `bytes` | 3 | Its icon as a small PNG, about 72 pixels square. Empty when the phone couldn't draw it. |
+
 ### enum `ControlStatus`
 
 Where control stands on the source.

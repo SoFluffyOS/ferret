@@ -1904,6 +1904,147 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       'Tekrar görmek için dokun. Arka planda 10 dakika sonra kendiliğinden durur.';
 
   @override
+  String get desktop => 'Masaüstü';
+
+  @override
+  String desktopSearchHint(String device) {
+    return '$device uygulamalarında ara';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '$device üzerinde açık';
+  }
+
+  @override
+  String get appKeepOnTop => 'Her zaman üstte';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '$device cihazına taşı';
+  }
+
+  @override
+  String get desktopFavourites => 'Favoriler';
+
+  @override
+  String get desktopRecent => 'Son kullanılanlar';
+
+  @override
+  String get desktopAllApps => 'Tüm uygulamalar';
+
+  @override
+  String desktopNoResults(String query) {
+    return '“$query” ile eşleşen uygulama yok';
+  }
+
+  @override
+  String get desktopScale => 'Boyut';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Favorilere ekle';
+
+  @override
+  String get desktopRemoveFavourite => 'Favorilerden kaldır';
+
+  @override
+  String desktopLoading(String device) {
+    return '$device uygulamalarına bakılıyor…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '$device cihazını bağla';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Masaüstü telefonun uygulamalarını adb ile açar: USB hata ayıklama açık bir USB kablosu veya aynı Wi-Fi\'de kablosuz hata ayıklama.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Masaüstü için Android 10 veya üstü gerekir';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device cihazında Android $version var.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Uygulama bulunamadı';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '$device kilidini açıp yeniden deneyin.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device aynı anda daha fazla uygulama gönderemiyor';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '$app uygulamasını açmak için pencerelerinden birini kapatın.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app, $device cihazına geri döndü';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret uygulamayı öne getiremedi. Telefonun son uygulamalarından açın.';
+
+  @override
+  String appOpening(String app) {
+    return '$app açılıyor…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$app, $device cihazından taşınıyor…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app, $device üzerinde kaldı';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır. Bölünmüş ekran mı? Çıkıp yeniden dene.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device, $app uygulamasını gönderemedi';
+  }
+
+  @override
+  String get appFailedBody => 'Yeniden deneyin veya telefonu yeniden başlatın.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device artık bağlı değil';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Yeniden bağla, sonra $app uygulamasını tekrar aç.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '$device uygulamalarına bakılamadı';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return '$device cihazına göndermek için bırak';
   }

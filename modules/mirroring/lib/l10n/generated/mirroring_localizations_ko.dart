@@ -1866,6 +1866,146 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get displayingBody => '탭하면 다시 볼 수 있어요. 백그라운드에서 10분이 지나면 자동으로 중지돼요.';
 
   @override
+  String get desktop => '데스크톱';
+
+  @override
+  String desktopSearchHint(String device) {
+    return '$device의 앱 검색';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '$device에서 열린 앱';
+  }
+
+  @override
+  String get appKeepOnTop => '항상 위에 표시';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '$device(으)로 옮기기';
+  }
+
+  @override
+  String get desktopFavourites => '즐겨찾기';
+
+  @override
+  String get desktopRecent => '최근';
+
+  @override
+  String get desktopAllApps => '모든 앱';
+
+  @override
+  String desktopNoResults(String query) {
+    return '“$query”와 일치하는 앱이 없습니다';
+  }
+
+  @override
+  String get desktopScale => '크기';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => '즐겨찾기에 추가';
+
+  @override
+  String get desktopRemoveFavourite => '즐겨찾기에서 제거';
+
+  @override
+  String desktopLoading(String device) {
+    return '$device의 앱을 확인하는 중…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '$device 연결';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      '데스크톱은 adb로 휴대전화의 앱을 엽니다: USB 디버깅을 켠 USB 케이블, 또는 같은 Wi-Fi에서 무선 디버깅.';
+
+  @override
+  String get desktopNeedsAndroidTitle => '데스크톱에는 Android 10 이상이 필요합니다';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device은(는) Android $version입니다.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => '앱을 찾을 수 없습니다';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '$device의 잠금을 해제하고 다시 시도하세요.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device은(는) 더 이상 앱을 동시에 보낼 수 없습니다';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '$app을(를) 열려면 창 하나를 닫으세요.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app이(가) $device(으)로 돌아갔어요';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret이 앱을 앞으로 가져오지 못했어요. 휴대전화의 최근 앱에서 여세요.';
+
+  @override
+  String appOpening(String app) {
+    return '$app 여는 중…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$device에서 $app 옮기는 중…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app이(가) $device에 남아 있습니다';
+  }
+
+  @override
+  String get appStayedBody =>
+      '일부 앱은 휴대전화 자체 화면에서만 열립니다. 분할 화면이라면 해제한 뒤 다시 시도하세요.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device이(가) $app을(를) 보내지 못했습니다';
+  }
+
+  @override
+  String get appFailedBody => '다시 시도하거나 휴대전화를 다시 시작하세요.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device이(가) 더 이상 연결되어 있지 않습니다';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return '다시 연결한 다음 $app을(를) 다시 여세요.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '$device의 앱을 확인할 수 없습니다';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return '놓으면 $device에 보내요';
   }

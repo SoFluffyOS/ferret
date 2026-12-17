@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/bytes.dart';
 
-/// The expected bytes are the ones in scrcpy 5.0.1's own
+/// The expected bytes are the ones in scrcpy 5.1's own
 /// `app/tests/test_control_msg_serialize.c`.
 void main() {
   group('ControlMessage', () {
@@ -127,6 +127,35 @@ void main() {
           utf8.encode('hello, world!'),
         ]),
       );
+    });
+
+    test('start app', () {
+      // scrcpy's own test sends "firefox"; Ferret only sends package names,
+      // in the same layout.
+      expect(ControlMessage.startApp('org.mozilla.firefox'), [
+        ControlMessage.typeStartApp,
+        19,
+        ...'org.mozilla.firefox'.codeUnits,
+      ]);
+    });
+
+    test('start app takes a package name and nothing else', () {
+      expect(
+        () => ControlMessage.startApp('+com.android.chrome'),
+        throwsArgumentError,
+      );
+      expect(() => ControlMessage.startApp('?Chrome'), throwsArgumentError);
+      expect(() => ControlMessage.startApp('é' * 200), throwsArgumentError);
+    });
+
+    test('resize display', () {
+      expect(ControlMessage.resizeDisplay(1920, 1080), [
+        ControlMessage.typeResizeDisplay,
+        1920 >> 8,
+        1920 & 0xff,
+        1080 >> 8,
+        1080 & 0xff,
+      ]);
     });
 
     test('messages without a body are one byte', () {

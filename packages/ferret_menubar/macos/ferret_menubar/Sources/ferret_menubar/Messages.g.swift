@@ -784,6 +784,25 @@ protocol MenubarHostApi {
   /// Puts the picture window in full screen, or takes it out.
   func setPictureWindowFullScreen(fullScreen: Bool) throws
   func isPictureWindowFullScreen() throws -> Bool
+  /// Opens a window next to the others for [id], such as one app of a
+  /// phone, and returns the id of its Flutter view. Its first size is
+  /// [width] by [height] points; then it resizes freely, never under
+  /// [minWidth] by [minHeight], and remembers its size and place for [id].
+  /// Asked again for an [id] that is open, it comes to the front. A
+  /// [barHeight] above zero gives Flutter that many points along the top
+  /// edge, under the traffic lights, for its controls.
+  func openAlongsideWindow(id: String, title: String, width: Double, height: Double, minWidth: Double, minHeight: Double, barHeight: Double) throws -> Int64
+  func focusAlongsideWindow(id: String) throws
+  /// Moves the window [id] with the pointer, from a press on its bar.
+  func dragAlongsideWindow(id: String) throws
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  func setAlongsideOnTop(id: String, onTop: Bool) throws
+  /// Closes the window [id] and removes its Flutter view.
+  func closeAlongsideWindow(id: String) throws
+  /// Closes every window opened next to the others, such as those left
+  /// from before a hot restart, with nobody drawing them.
+  func closeAllAlongsideWindows() throws
   /// Lets people drag the popover off into its own window.
   func setDetachable(detachable: Bool) throws
   /// Keeps the popover open while something else takes the focus for a
@@ -1185,6 +1204,114 @@ class MenubarHostApiSetup {
     } else {
       isPictureWindowFullScreenChannel.setMessageHandler(nil)
     }
+    /// Opens a window next to the others for [id], such as one app of a
+    /// phone, and returns the id of its Flutter view. Its first size is
+    /// [width] by [height] points; then it resizes freely, never under
+    /// [minWidth] by [minHeight], and remembers its size and place for [id].
+    /// Asked again for an [id] that is open, it comes to the front. A
+    /// [barHeight] above zero gives Flutter that many points along the top
+    /// edge, under the traffic lights, for its controls.
+    let openAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.openAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openAlongsideWindowChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let titleArg = args[1] as! String
+        let widthArg = args[2] as! Double
+        let heightArg = args[3] as! Double
+        let minWidthArg = args[4] as! Double
+        let minHeightArg = args[5] as! Double
+        let barHeightArg = args[6] as! Double
+        do {
+          let result = try api.openAlongsideWindow(id: idArg, title: titleArg, width: widthArg, height: heightArg, minWidth: minWidthArg, minHeight: minHeightArg, barHeight: barHeightArg)
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      openAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    let focusAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.focusAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      focusAlongsideWindowChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        do {
+          try api.focusAlongsideWindow(id: idArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      focusAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    /// Moves the window [id] with the pointer, from a press on its bar.
+    let dragAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.dragAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      dragAlongsideWindowChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        do {
+          try api.dragAlongsideWindow(id: idArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      dragAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    /// Keeps the window [id] above other apps' windows, or lets it go back
+    /// among them.
+    let setAlongsideOnTopChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setAlongsideOnTop\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setAlongsideOnTopChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let onTopArg = args[1] as! Bool
+        do {
+          try api.setAlongsideOnTop(id: idArg, onTop: onTopArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setAlongsideOnTopChannel.setMessageHandler(nil)
+    }
+    /// Closes the window [id] and removes its Flutter view.
+    let closeAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeAlongsideWindowChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        do {
+          try api.closeAlongsideWindow(id: idArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      closeAlongsideWindowChannel.setMessageHandler(nil)
+    }
+    /// Closes every window opened next to the others, such as those left
+    /// from before a hot restart, with nobody drawing them.
+    let closeAllAlongsideWindowsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAllAlongsideWindows\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeAllAlongsideWindowsChannel.setMessageHandler { _, reply in
+        do {
+          try api.closeAllAlongsideWindows()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      closeAllAlongsideWindowsChannel.setMessageHandler(nil)
+    }
     /// Lets people drag the popover off into its own window.
     let setDetachableChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setDetachable\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -1574,6 +1701,12 @@ protocol MenubarFlutterApiProtocol {
   @MainActor func onWindowClosed(viewId viewIdArg: Int64) async throws
   /// The picture window closed and its Flutter view [viewId] is gone.
   @MainActor func onPictureWindowClosed(viewId viewIdArg: Int64) async throws
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  @MainActor func onViewFocused(viewId viewIdArg: Int64) async throws
+  /// The window [id] opened next to the others closed, and its Flutter
+  /// view [viewId] is gone.
+  @MainActor func onAlongsideWindowClosed(id idArg: String, viewId viewIdArg: Int64) async throws
   /// A drag started in another app. Ferret's own drags never show here.
   @MainActor func onSystemDragStarted(drag dragArg: MenubarSystemDrag) async throws
   @MainActor func onSystemDragMoved(point pointArg: MenubarDragPoint) async throws
@@ -1855,6 +1988,50 @@ class MenubarFlutterApi: MenubarFlutterApiProtocol {
       let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onPictureWindowClosed\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
       channel.sendMessage([viewIdArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  @MainActor func onViewFocused(viewId viewIdArg: Int64) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onViewFocused\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([viewIdArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// The window [id] opened next to the others closed, and its Flutter
+  /// view [viewId] is gone.
+  @MainActor func onAlongsideWindowClosed(id idArg: String, viewId viewIdArg: Int64) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onAlongsideWindowClosed\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([idArg, viewIdArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return

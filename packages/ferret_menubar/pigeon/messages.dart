@@ -258,6 +258,39 @@ abstract class MenubarHostApi {
 
   bool isPictureWindowFullScreen();
 
+  /// Opens a window next to the others for [id], such as one app of a
+  /// phone, and returns the id of its Flutter view. Its first size is
+  /// [width] by [height] points; then it resizes freely, never under
+  /// [minWidth] by [minHeight], and remembers its size and place for [id].
+  /// Asked again for an [id] that is open, it comes to the front. A
+  /// [barHeight] above zero gives Flutter that many points along the top
+  /// edge, under the traffic lights, for its controls.
+  int openAlongsideWindow(
+    String id,
+    String title,
+    double width,
+    double height,
+    double minWidth,
+    double minHeight,
+    double barHeight,
+  );
+
+  void focusAlongsideWindow(String id);
+
+  /// Moves the window [id] with the pointer, from a press on its bar.
+  void dragAlongsideWindow(String id);
+
+  /// Keeps the window [id] above other apps' windows, or lets it go back
+  /// among them.
+  void setAlongsideOnTop(String id, bool onTop);
+
+  /// Closes the window [id] and removes its Flutter view.
+  void closeAlongsideWindow(String id);
+
+  /// Closes every window opened next to the others, such as those left
+  /// from before a hot restart, with nobody drawing them.
+  void closeAllAlongsideWindows();
+
   /// Lets people drag the popover off into its own window.
   void setDetachable(bool detachable);
 
@@ -397,6 +430,14 @@ abstract class MenubarFlutterApi {
 
   /// The picture window closed and its Flutter view [viewId] is gone.
   void onPictureWindowClosed(int viewId);
+
+  /// A window that draws the Flutter view [viewId] became the one that
+  /// takes the keyboard, so Flutter's focus moves into that view.
+  void onViewFocused(int viewId);
+
+  /// The window [id] opened next to the others closed, and its Flutter
+  /// view [viewId] is gone.
+  void onAlongsideWindowClosed(String id, int viewId);
 
   /// A drag started in another app. Ferret's own drags never show here.
   void onSystemDragStarted(MenubarSystemDrag drag);

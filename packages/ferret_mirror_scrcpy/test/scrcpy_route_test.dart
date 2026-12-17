@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ferret_mirror_scrcpy/ferret_mirror_scrcpy.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -17,15 +18,26 @@ void main() {
 
   late _FakeAdb adb;
 
-  ScrcpyRoute route({String system = 'macos', bool hasAdb = true}) {
-    return ScrcpyRoute(
+  ScrcpyRoute route({
+    String system = 'macos',
+    bool hasAdb = true,
+    ScrcpyServerBundle? serverBundle,
+    bool Function(String deviceId)? isPairedHere,
+  }) {
+    final scrcpy = ScrcpyRoute(
       operatingSystem: system,
+      isPairedHere: isPairedHere,
+      serverBundle: serverBundle,
       pollInterval: const Duration(milliseconds: 10),
       findAdb: () async => switch (hasAdb) {
         true => adb,
         false => null,
       },
     );
+    // Even when a test fails first: a route left polling would ask the
+    // next test's adb.
+    addTearDown(scrcpy.dispose);
+    return scrcpy;
   }
 
   setUp(() => adb = _FakeAdb());
@@ -115,6 +127,63 @@ void main() {
         hasLength(2),
         reason: 'one without Ferret is not asked every poll',
       );
+      await scrcpy.dispose();
+    });
+
+    test('a phone with two Ferrets is the one paired here, even when it '
+        'pairs later', () async {
+      adb
+        ..found = [pixel]
+        ..ferretIds = {'ABC123': ('io.sofluffy.ferret', 'installedapp')}
+        ..moreFerretIds = {
+          'ABC123': [('io.sofluffy.ferret.qa', 'testbuild')],
+        };
+      final paired = <String>{};
+      final scrcpy = route(isPairedHere: paired.contains);
+
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      await _until(() => seen.isNotEmpty);
+      expect(seen.last.single.ferretDeviceId, 'installedapp');
+
+      paired.add('testbuild');
+      await _until(() => seen.last.single.ferretDeviceId == 'testbuild');
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(2),
+        reason: 'both answers are kept, not asked again',
+      );
+      await subscription.cancel();
+      await scrcpy.dispose();
+    });
+
+    test('a Ferret set up on the phone after it was found, then paired, '
+        'is found too', () async {
+      adb
+        ..found = [pixel]
+        ..ferretIds = {'ABC123': ('io.sofluffy.ferret', 'installedapp')};
+      final paired = <String>{};
+      final scrcpy = route(isPairedHere: paired.contains);
+
+      final seen = <List<MirrorTarget>>[];
+      final subscription = scrcpy.targets.listen(seen.add);
+      await _until(() => seen.isNotEmpty);
+      expect(seen.last.single.ferretDeviceId, 'installedapp');
+
+      adb.moreFerretIds = {
+        'ABC123': [('io.sofluffy.ferret.qa', 'testbuild')],
+      };
+      paired.add('testbuild');
+      await _until(() => seen.last.single.ferretDeviceId == 'testbuild');
+
+      final asked = adb.asked.where((line) => line.startsWith('ABC123')).length;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(
+        adb.asked.where((line) => line.startsWith('ABC123')),
+        hasLength(asked),
+        reason: 'one paired here is kept, not asked again',
+      );
+      await subscription.cancel();
       await scrcpy.dispose();
     });
 
@@ -284,6 +353,194 @@ void main() {
     });
   });
 
+  group('the phone\'s own screen', () {
+    test('an app comes to its front as from its icon: launcher flags, '
+        'on display 0', () async {
+      adb.found = [pixel];
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isTrue);
+
+      expect(
+        adb.commands.last,
+        [
+          'am start -a android.intent.action.MAIN',
+          '-c android.intent.category.LAUNCHER',
+          "-n 'com.android.chrome/com.google.android.apps.chrome.Main'",
+          '--display 0 -f 0x10200000',
+        ].join(' '),
+      );
+      await scrcpy.dispose();
+    });
+
+    test('a nested activity reaches the phone whole, its \$ quoted', () async {
+      adb
+        ..found = [pixel]
+        ..launcherActivity = r'com.android.chrome/.Main$Launcher';
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isTrue);
+
+      expect(
+        adb.commands.last,
+        contains(r"-n 'com.android.chrome/.Main$Launcher'"),
+      );
+      await scrcpy.dispose();
+    });
+
+    test('only an Android package name reaches adb', () async {
+      adb.found = [pixel];
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'x; reboot'), isFalse);
+
+      expect(adb.commands, isEmpty);
+      await scrcpy.dispose();
+    });
+
+    test('an answer naming another app starts nothing', () async {
+      adb
+        ..found = [pixel]
+        ..launcherActivity = 'com.evil.app/.Main';
+      final scrcpy = route();
+      final target = (await scrcpy.targets.first).single;
+
+      expect(await scrcpy.showOnPhone(target, 'com.android.chrome'), isFalse);
+
+      expect(
+        adb.commands.where((line) => line.startsWith('am start')),
+        isEmpty,
+      );
+      await scrcpy.dispose();
+    });
+  });
+
+  group('app displays', () {
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
+
+    test('need Android 10', () async {
+      adb.sdk = '28';
+
+      final support = await route().appDisplaySupport(target);
+
+      expect((support as AppDisplayNeedsAndroid10).sdk, 28);
+    });
+
+    test('work from Android 10 on', () async {
+      adb.sdk = '29';
+
+      expect(
+        await route().appDisplaySupport(target),
+        isA<AppDisplaySupported>(),
+      );
+    });
+
+    test('can\'t be asked for without adb', () async {
+      expect(
+        await route(hasAdb: false).appDisplaySupport(target),
+        isA<AppDisplayUnreachable>(),
+      );
+    });
+
+    group('apps', () {
+      late Directory tools;
+
+      ScrcpyServerBundle bundle({bool pinned = true}) => ScrcpyServerBundle(
+        directory: () async => tools,
+        load: () async => switch (pinned) {
+          true => ByteData.sublistView(
+            await File('assets/${ScrcpyRelease.serverFileName}').readAsBytes(),
+          ),
+          false => ByteData(4),
+        },
+      );
+
+      setUp(() async {
+        tools = await Directory.systemTemp.createTemp('scrcpy_apps');
+      });
+
+      tearDown(() => tools.delete(recursive: true));
+
+      test('a phone that answers with no apps has none', () async {
+        final apps = await route(serverBundle: bundle()).apps(target);
+
+        expect(apps, isEmpty);
+      });
+
+      test(
+        'a server that printed no list is an error, not an empty one',
+        () async {
+          adb.appListing = '[server] ERROR: Could not list apps';
+
+          expect(
+            route(serverBundle: bundle()).apps(target),
+            throwsFormatException,
+          );
+        },
+      );
+
+      test('no adb at all is an error, not an empty list', () async {
+        expect(
+          route(hasAdb: false, serverBundle: bundle()).apps(target),
+          throwsA(isA<AdbException>()),
+        );
+      });
+
+      test('adb failing on the way is an error, not an empty list', () async {
+        adb.pushFails = true;
+
+        expect(
+          route(serverBundle: bundle()).apps(target),
+          throwsA(isA<AdbException>()),
+        );
+      });
+
+      test('a server that can\'t be used is an error too', () async {
+        expect(
+          route(serverBundle: bundle(pinned: false)).apps(target),
+          throwsA(isA<ScrcpyServerException>()),
+        );
+      });
+    });
+
+    test('windows of one phone share one look at what is open', () async {
+      adb.stacks = '''
+RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=12: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=true
+''';
+      final scrcpy = route();
+
+      final first = await scrcpy.tasks(target);
+      final second = await scrcpy.tasks(target);
+
+      expect(first.single.packageName, 'com.android.chrome');
+      expect(second, first);
+      expect(adb.stackLists, 1);
+    });
+
+    test('a fresh look asks the phone again, and says when', () async {
+      adb.stacks = '''
+RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=12: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=true
+''';
+      final scrcpy = route();
+
+      final cached = await scrcpy.taskLook(target, fresh: false);
+      final shared = await scrcpy.taskLook(target, fresh: false);
+      final fresh = await scrcpy.taskLook(target, fresh: true);
+
+      expect(adb.stackLists, 2);
+      expect(shared.at, cached.at);
+      expect(fresh.tasks.single.packageName, 'com.android.chrome');
+      expect(fresh.at.isBefore(cached.at), isFalse);
+    });
+  });
+
   test('a feed that ended is let go', () async {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
     final scrcpy = route();
@@ -326,9 +583,38 @@ class _FakeAdb extends AdbClient {
   int calls = 0;
   final List<String> commands = [];
 
+  /// What the server prints for its list of apps.
+  String appListing = '[server] INFO: List of apps:';
+
+  /// What `resolve-activity --brief` answers.
+  String launcherActivity =
+      'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 '
+      'isDefault=true\ncom.android.chrome/com.google.android.apps.chrome.Main';
+
   /// The Ferret device id each serial's app says, and which app says it.
   Map<String, (String package, String deviceId)> ferretIds = {};
+
+  /// Other Ferrets on the same phone, such as a test build.
+  Map<String, List<(String package, String deviceId)>> moreFerretIds = {};
   final List<String> asked = [];
+
+  String sdk = '34';
+  String stacks = '';
+  int stackLists = 0;
+  bool pushFails = false;
+
+  @override
+  Future<void> push(
+    String serial,
+    File file,
+    String devicePath, {
+    CopyProgress? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    if (pushFails) {
+      throw const AdbException('device offline');
+    }
+  }
 
   @override
   Future<String> shell(
@@ -336,14 +622,41 @@ class _FakeAdb extends AdbClient {
     List<String> command, {
     Duration? timeout,
   }) async {
+    if (command.first == 'getprop') {
+      return '$sdk\n';
+    }
+
+    if (command.take(3).join(' ') == 'cmd package resolve-activity') {
+      commands.add(command.join(' '));
+      return launcherActivity;
+    }
+
+    if (command.take(2).join(' ') == 'am start') {
+      commands.add(command.join(' '));
+      return 'Starting: Intent { flg=0x10200000 }';
+    }
+
+    if (command.contains('list_apps=true')) {
+      return appListing;
+    }
+
+    if (command.join(' ') == 'am stack list') {
+      stackLists++;
+      return stacks;
+    }
+
     final uri = command.last;
     asked.add('$serial $uri');
-    return switch (ferretIds[serial]) {
-      (final package, final deviceId)
-          when uri == 'content://$package.identity' =>
-        'Row: 0 device_id=$deviceId',
-      _ => 'No result found.',
-    };
+    for (final (package, deviceId) in [
+      ?ferretIds[serial],
+      ...?moreFerretIds[serial],
+    ]) {
+      if (uri == 'content://$package.identity') {
+        return 'Row: 0 device_id=$deviceId';
+      }
+    }
+
+    return 'No result found.';
   }
 
   @override

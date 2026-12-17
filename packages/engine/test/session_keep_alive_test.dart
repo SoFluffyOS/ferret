@@ -150,7 +150,8 @@ class _FakeChannel implements SecureChannel {
   final void Function(List<int> bytes) _onSend;
 
   @override
-  Future<void> send(List<int> message) async => _onSend(message);
+  Future<void> send(List<int> message, {bool Function()? stillWanted}) async =>
+      _onSend(message);
 
   @override
   Future<void> close() async {}

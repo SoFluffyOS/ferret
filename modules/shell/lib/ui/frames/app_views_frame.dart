@@ -30,6 +30,11 @@ class AppViewsFrame extends StatelessWidget {
     final featureWindow = context.select<FeatureWindowHost?, FeatureWindow?>(
       (host) => host?.window,
     );
+    final alongside = context
+        .select<
+          FeatureWindowHost?,
+          List<({FeatureWindow window, FlutterView view})>
+        >((host) => host?.alongside ?? const []);
     final panelView = context.select<FloatingPanelHost?, FlutterView?>(
       (host) => host?.view,
     );
@@ -56,6 +61,12 @@ class AppViewsFrame extends StatelessWidget {
             key: ValueKey(view.viewId),
             view: view,
             child: FeatureWindowView(window: window),
+          ),
+        for (final open in alongside)
+          View(
+            key: ValueKey(open.view.viewId),
+            view: open.view,
+            child: FeatureWindowView(window: open.window),
           ),
         if ((panelView, panelBuilder, menubar) case (
           final view?,

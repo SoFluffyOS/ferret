@@ -14,16 +14,23 @@ class StageDropFrame extends StatelessWidget {
     super.key,
     required this.deviceName,
     required this.child,
+    this.way,
   });
 
   final String deviceName;
   final Widget child;
 
+  /// How a drop goes, where it isn't the stage's, such as an app's own
+  /// window on a cable.
+  final DropWay? way;
+
   @override
   Widget build(BuildContext context) {
-    final way = context.select<ViewerViewModel, DropWay>(
-      (viewModel) => viewModel.dropWay,
-    );
+    final way =
+        this.way ??
+        context.select<ViewerViewModel?, DropWay>(
+          (viewModel) => viewModel?.dropWay ?? .none,
+        );
     final hovering = context.select<StageDropsViewModel, bool>(
       (drops) => drops.hovering,
     );

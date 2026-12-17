@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/ui/widgets/text_composer.dart';
 
 /// Turns the mouse, the trackpad and the keyboard on a mirrored picture
 /// into what its device understands: a click is a touch, a right-click is
@@ -27,6 +28,10 @@ class MirrorInput extends StatefulWidget {
     this.onEscape,
     this.focusNode,
     this.touchPointsPerPixel = 1,
+    this.desktopMouse = false,
+    this.composesText = false,
+    this.locked = false,
+    this.leaving,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -52,6 +57,27 @@ class MirrorInput extends StatefulWidget {
   /// scrolling with two fingers.
   final double touchPointsPerPixel;
 
+  /// A phone app in a window of its own takes the mouse as a desktop app
+  /// would: hovering reaches it, a right-click is a right-click, and the
+  /// mouse's back button is Back. This computer's own pointer stays.
+  final bool desktopMouse;
+
+  /// Ferret is locked: what the input method settles never reaches the
+  /// device, so it is never counted as sent.
+  final bool locked;
+
+  /// Fires just before something other than this input moves the
+  /// device elsewhere, such as Back on a window's bar: what the input
+  /// method has goes to the field it was typed in first, and the word
+  /// starts over, as before a click.
+  final Listenable? leaving;
+
+  /// Text goes through this computer's input method before the device
+  /// gets it, so Vietnamese Telex, Pinyin or accents compose as they do in
+  /// any app here. Letters then go as text, not as held keys; Enter,
+  /// Backspace, the arrows and shortcuts still go as keys.
+  final bool composesText;
+
   @override
   State<MirrorInput> createState() => _MirrorInputState();
 }
@@ -72,6 +98,26 @@ class _MirrorInputState extends State<MirrorInput> {
   /// The mouse buttons each pointer pressed, for its moves and release.
   final Map<int, int> _pressed = {};
 
+  /// With [MirrorInput.composesText]: the field the input method works
+  /// in, the keys whose press went to it, and the text of it the device
+  /// has. The field keeps the word being typed: Vietnamese Telex turns
+  /// "ee" into "ê" by rewriting what it typed before.
+  final TextEditingController _composer = TextEditingController();
+
+  /// Keys reach this node first, before the field's own editing keys:
+  /// outside composing, arrows, Delete and shortcuts are the device's.
+  late final FocusNode _composerFocus = FocusNode(
+    debugLabel: 'mirror composer',
+    onKeyEvent: _onKey,
+  );
+  final Set<PhysicalKeyboardKey> _composedKeys = {};
+  String _sentText = '';
+
+  /// The field starts over past this many characters: only the last word
+  /// matters to an input method.
+  static const _composerKept = 64;
+  static const _usageBackspace = 0x2A;
+
   late final TouchMouse _touch = TouchMouse(
     send: (pointer) => _send(SendPointer(pointer)),
     pointsPerPixel: widget.touchPointsPerPixel,
@@ -79,6 +125,9 @@ class _MirrorInputState extends State<MirrorInput> {
   );
 
   bool get _isMouse => widget.abilities.contains(ControlAbility.mouse);
+
+  /// Hovering and every button go to the device as they are.
+  bool get _sendsMouse => _isMouse || widget.desktopMouse;
 
   bool get _canPoint => widget.abilities.contains(ControlAbility.pointer);
 
@@ -90,14 +139,36 @@ class _MirrorInputState extends State<MirrorInput> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_takeKeyboard);
+    _composer.addListener(_onComposed);
+    widget.leaving?.addListener(_settle);
+    // Laid out, it takes the keyboard if its window already has it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _takeKeyboard();
+      }
+    });
+  }
+
+  @override
   void didUpdateWidget(MirrorInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     _touch.pointsPerPixel = widget.touchPointsPerPixel;
+    if (oldWidget.leaving != widget.leaving) {
+      oldWidget.leaving?.removeListener(_settle);
+      widget.leaving?.addListener(_settle);
+    }
   }
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_takeKeyboard);
+    widget.leaving?.removeListener(_settle);
     _touch.dispose();
+    _composer.dispose();
+    _composerFocus.dispose();
     super.dispose();
   }
 
@@ -150,14 +221,80 @@ class _MirrorInputState extends State<MirrorInput> {
       ),
     };
 
+    if (!widget.composesText) {
+      return Focus(
+        focusNode: widget.focusNode,
+        autofocus: true,
+        onFocusChange: _onFocusChange,
+        onKeyEvent: _onKey,
+        child: pointing,
+      );
+    }
+
     return Focus(
       focusNode: widget.focusNode,
-      autofocus: true,
       onFocusChange: _onFocusChange,
-      onKeyEvent: _onKey,
-      child: pointing,
+      child: Stack(
+        fit: .expand,
+        children: [
+          pointing,
+          PositionedDirectional(
+            start: 0,
+            bottom: 0,
+            child: TextComposer(
+              controller: _composer,
+              focusNode: _composerFocus,
+            ),
+          ),
+        ],
+      ),
     );
   }
+
+  /// With [MirrorInput.composesText], what the input method takes: every
+  /// key while it composes, and keys that type a character without a
+  /// shortcut modifier. Their release is its own too.
+  bool _goesToComposer(KeyEvent event) {
+    if (!widget.composesText) {
+      return false;
+    }
+
+    if (event is KeyUpEvent) {
+      final composed = _composedKeys.remove(event.physicalKey);
+      // Repeated with a shortcut modifier, it went to the device too:
+      // the device gets its release.
+      return composed && !_heldKeys.containsKey(event.physicalKey);
+    }
+
+    final keyboard = HardwareKeyboard.instance;
+    final character = event.character ?? '';
+    final typesCharacter =
+        character.isNotEmpty &&
+        character.runes.every((rune) => rune >= 0x20 && rune != 0x7F) &&
+        !keyboard.isControlPressed &&
+        !keyboard.isMetaPressed;
+    final types =
+        TextComposer.isComposing(_composer.value) ||
+        typesCharacter ||
+        _startsAccent(event, keyboard);
+    if (types) {
+      _composedKeys.add(event.physicalKey);
+    }
+
+    return types;
+  }
+
+  /// A Mac dead key, such as Option+E for "é" or ^ on a French keyboard:
+  /// no character yet, on a key that types one. The input method starts
+  /// an accent with it; taken here, the next letter would come plain.
+  /// Arrows and other keys that type nothing never look like one.
+  static bool _startsAccent(KeyEvent event, HardwareKeyboard keyboard) =>
+      defaultTargetPlatform == TargetPlatform.macOS &&
+      (event.character ?? '').isEmpty &&
+      event.logicalKey.keyId & LogicalKeyboardKey.planeMask ==
+          LogicalKeyboardKey.unicodePlane &&
+      !keyboard.isControlPressed &&
+      !keyboard.isMetaPressed;
 
   void _send(InputAction action) => widget.onAction?.call(action);
 
@@ -171,6 +308,9 @@ class _MirrorInputState extends State<MirrorInput> {
     _heldKeys.values.forEach(_letGo);
     _heldKeys.clear();
     _typedKeys.clear();
+    // Their release goes elsewhere: kept, one would swallow the release of
+    // the same key pressed later as a shortcut.
+    _composedKeys.clear();
   }
 
   void _letGo(MirrorKey held) => _send(
@@ -179,7 +319,102 @@ class _MirrorInputState extends State<MirrorInput> {
     ),
   );
 
+  /// With [MirrorInput.composesText], the field the input method works in
+  /// takes the keyboard whenever its window does: focus that lands on a
+  /// scope of its window, as when the window becomes the key one, goes on
+  /// to the field. It never takes it otherwise: another window may have
+  /// it.
+  void _takeKeyboard() {
+    // Focus parked on the root belongs to no window: it isn't a sign.
+    final primary = FocusManager.instance.primaryFocus;
+    final arrivedAround =
+        primary is FocusScopeNode &&
+        primary != FocusManager.instance.rootScope &&
+        _composerFocus.ancestors.contains(primary);
+    if (!widget.composesText || _composerFocus.hasFocus || !arrivedAround) {
+      return;
+    }
+
+    _composerFocus.requestFocus();
+  }
+
+  /// What the input method settled on goes to the device as an edit of
+  /// what it has: Backspace over what changed, then the new text.
+  void _onComposed() {
+    final value = _composer.value;
+    if (TextComposer.isComposing(value) || value.text == _sentText) {
+      return;
+    }
+
+    // Nothing reaches the device now: the field starts over, so the next
+    // word isn't told apart from text the device never got.
+    if (widget.locked) {
+      _sentText = '';
+      _composer.value = TextEditingValue.empty;
+      return;
+    }
+
+    // By whole characters: an emoji shares half of itself with the next
+    // in UTF-16, and Backspace takes a whole one.
+    final before = _sentText.characters.toList();
+    final after = value.text.characters.toList();
+    var kept = 0;
+    while (kept < before.length &&
+        kept < after.length &&
+        before[kept] == after[kept]) {
+      kept++;
+    }
+
+    final removed = before.length - kept;
+    final added = after.skip(kept).join();
+    _sentText = value.text;
+    for (var count = 0; count < removed; count++) {
+      _tapKey(_usageBackspace);
+    }
+
+    if (added.isNotEmpty) {
+      _send(MirrorKeys.textAction(added, widget.abilities));
+    }
+
+    if (_sentText.length > _composerKept) {
+      _startComposerOver();
+    }
+  }
+
+  /// The device's cursor may have moved: the field forgets the word.
+  void _startComposerOver() {
+    if (TextComposer.isComposing(_composer.value)) {
+      return;
+    }
+
+    _sentText = '';
+    _composer.value = TextEditingValue.empty;
+  }
+
+  void _tapKey(int usage) {
+    _send(SendKey(MirrorKey(phase: .down, usage: usage)));
+    _send(SendKey(MirrorKey(phase: .up, usage: usage)));
+  }
+
+  /// What the input method has goes to the field it was typed in, before
+  /// the device's cursor moves elsewhere; then the word starts over.
+  void _settle() {
+    if (!widget.composesText) {
+      return;
+    }
+
+    if (TextComposer.isComposing(_composer.value)) {
+      _composer.value = _composer.value.copyWith(composing: TextRange.empty);
+    }
+    _startComposerOver();
+  }
+
   void _onDown(PointerDownEvent event, Size size) {
+    if (widget.composesText) {
+      _settle();
+      _composerFocus.requestFocus();
+    }
+
     if (_isFinger(event)) {
       _touch.down(event.pointer, event.localPosition, size);
       return;
@@ -197,7 +432,7 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   void _onHover(PointerHoverEvent event, Size size) {
-    if (!_isMouse) {
+    if (!_sendsMouse) {
       return;
     }
 
@@ -275,6 +510,13 @@ class _MirrorInputState extends State<MirrorInput> {
       return null;
     }
 
+    if (widget.desktopMouse) {
+      return switch (event.buttons & kBackMouseButton != 0) {
+        true => .back,
+        false => null,
+      };
+    }
+
     if (event.buttons & kSecondaryMouseButton != 0) {
       return .back;
     }
@@ -287,6 +529,14 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (_goesToComposer(event)) {
+      return .ignored;
+    }
+
+    if (widget.composesText && event is KeyDownEvent) {
+      _startComposerOver();
+    }
+
     if (event is KeyUpEvent) {
       final held = _heldKeys.remove(event.physicalKey);
       final typed = _typedKeys.remove(event.physicalKey);
@@ -345,12 +595,21 @@ class _MirrorInputState extends State<MirrorInput> {
         phase: phase,
         x: _fraction(event.localPosition.dx, size.width),
         y: _fraction(event.localPosition.dy, size.height),
-        pointerId: event.device,
-        buttons: switch (_isMouse) {
+        pointerId: _pointerIdOf(event),
+        buttons: switch (_sendsMouse) {
           true => _pressed[event.pointer] ?? 0,
           false => kPrimaryButton,
         },
       );
+
+  /// A mouse and a trackpad are the device's one mouse pointer, as in
+  /// scrcpy: a trackpad has a device of its own here, and a pointer the
+  /// phone never sees lifted makes Android drop every later event. Only
+  /// fingers keep theirs, for several at once.
+  static int _pointerIdOf(PointerEvent event) => switch (event.kind) {
+    .mouse || .trackpad => 0,
+    _ => event.device,
+  };
 
   double _fraction(double position, double length) {
     if (length <= 0) {

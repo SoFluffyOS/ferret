@@ -1912,6 +1912,147 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
       'Нажмите, чтобы увидеть снова. Показ остановится сам через 10 минут в фоне.';
 
   @override
+  String get desktop => 'Рабочий стол';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Поиск приложений на $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Открыто на $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Поверх других окон';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Перенести на $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Избранное';
+
+  @override
+  String get desktopRecent => 'Недавние';
+
+  @override
+  String get desktopAllApps => 'Все приложения';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Нет приложений по запросу «$query»';
+  }
+
+  @override
+  String get desktopScale => 'Размер';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Добавить в избранное';
+
+  @override
+  String get desktopRemoveFavourite => 'Убрать из избранного';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Смотрим приложения на $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Подключите $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Рабочий стол открывает приложения телефона через adb: USB-кабель с отладкой по USB или отладка по Wi-Fi в той же сети.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Для рабочего стола нужен Android 10 или новее';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return 'На $device Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Приложения не найдены';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Разблокируйте $device и попробуйте ещё раз.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device не может отправлять больше приложений одновременно';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Закройте одно из его окон, чтобы открыть $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app снова на $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret не смог вывести приложение на передний план. Откройте его из недавних приложений телефона.';
+
+  @override
+  String appOpening(String app) {
+    return 'Открываем $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Переносим $app с $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app осталось на $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Некоторые приложения открываются только на экране самого телефона. Разделённый экран? Выйдите из него и попробуйте снова.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device не смог отправить $app';
+  }
+
+  @override
+  String get appFailedBody => 'Попробуйте ещё раз или перезапустите телефон.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device больше не подключён';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Подключите его снова и заново откройте $app.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Не удалось посмотреть приложения на $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Отпустите, чтобы отправить на $device';
   }

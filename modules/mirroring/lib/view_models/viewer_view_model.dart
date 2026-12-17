@@ -95,6 +95,7 @@ class ViewerViewModel extends ChangeNotifier {
 
   String? _cableGuideFor;
   MirrorTarget? _cableGuideTarget;
+  bool _cableGuideProven = false;
   DateTime? _cableGuideSince;
   CableSetup? _cableSetup;
   bool _cableUnsupported = false;
@@ -445,15 +446,31 @@ class ViewerViewModel extends ChangeNotifier {
 
   /// Opens the cable steps for [deviceId]. They tick themselves, and the
   /// picture starts once the phone answers. Looking for phones on a cable
-  /// turns on with it.
-  void openCableGuide(String deviceId, {MirrorTarget? target}) {
+  /// turns on with it. With [proven], only a phone whose Ferret said it is
+  /// [deviceId], or whose serial is [deviceId], counts: never the only
+  /// phone on the cable, which may be another one.
+  void openCableGuide(
+    String deviceId, {
+    MirrorTarget? target,
+    bool proven = false,
+  }) {
     if (_cableGuideFor == deviceId) {
+      // Asked again strictly, as Desktop does: the open steps turn strict,
+      // and forget a phone they took for being the only one. They never
+      // turn lenient again.
+      if (proven && !_cableGuideProven) {
+        _cableGuideProven = true;
+        _cableGuideTarget = target;
+        unawaited(_checkSetup());
+        _notify();
+      }
       return;
     }
 
     _closeCableGuide();
     _cableGuideFor = deviceId;
     _cableGuideTarget = target;
+    _cableGuideProven = proven;
     _cableGuideSince = _clock();
     if (!lookForCable) {
       unawaited(setLookForCable(true));
@@ -776,6 +793,7 @@ class ViewerViewModel extends ChangeNotifier {
     _setupTimer = null;
     _cableGuideFor = null;
     _cableGuideTarget = null;
+    _cableGuideProven = false;
     _cableGuideSince = null;
     _cableSetup = null;
   }
@@ -796,8 +814,7 @@ class ViewerViewModel extends ChangeNotifier {
 
     _cableUnsupported = setup == null;
     _cableSetup = setup;
-    final target =
-        _cableGuideTarget ?? routes.cableTargetFor(deviceId, orOnlyOne: true);
+    final target = _cableGuideTarget ?? _guideTargetOf(routes, deviceId);
     final ready = setup != null && setup.isReady && target != null;
     if (!ready || !routes.isReachable(target)) {
       _notify();
@@ -805,6 +822,15 @@ class ViewerViewModel extends ChangeNotifier {
     }
 
     await _startTarget(target);
+  }
+
+  MirrorTarget? _guideTargetOf(MirrorRoutes routes, String deviceId) {
+    if (!_cableGuideProven) {
+      return routes.cableTargetFor(deviceId, orOnlyOne: true);
+    }
+
+    return routes.provenCableTargetFor(deviceId) ??
+        routes.targets.where((target) => target.id == deviceId).firstOrNull;
   }
 
   Future<void> _listenForAirplay() async {

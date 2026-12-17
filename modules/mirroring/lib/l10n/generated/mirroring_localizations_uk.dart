@@ -1915,6 +1915,147 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
       'Торкніться, щоб побачити його знову. Він зупиняється сам через 10 хвилин у фоні.';
 
   @override
+  String get desktop => 'Робочий стіл';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Пошук застосунків на $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Відкриті на $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Поверх інших вікон';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Перенести на $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Вибране';
+
+  @override
+  String get desktopRecent => 'Нещодавні';
+
+  @override
+  String get desktopAllApps => 'Усі застосунки';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Немає застосунків за запитом «$query»';
+  }
+
+  @override
+  String get desktopScale => 'Розмір';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Додати до вибраного';
+
+  @override
+  String get desktopRemoveFavourite => 'Прибрати з вибраного';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Дивимося застосунки на $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Підключіть $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Робочий стіл відкриває застосунки телефона через adb: USB-кабель з налагодженням по USB або бездротове налагодження в тій самій мережі Wi-Fi.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Для робочого столу потрібен Android 10 або новіший';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return 'На $device Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Застосунків не знайдено';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Розблокуйте $device і спробуйте ще раз.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device не може надсилати більше застосунків одночасно';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Закрийте одне з його вікон, щоб відкрити $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app знову на $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret не вдалося вивести застосунок на передній план. Відкрийте його з нещодавніх застосунків телефона.';
+
+  @override
+  String appOpening(String app) {
+    return 'Відкриваємо $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Переносимо $app з $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app залишився на $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Деякі застосунки відкриваються лише на екрані самого телефона. Розділений екран? Вийдіть із нього й спробуйте ще раз.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device не зміг надіслати $app';
+  }
+
+  @override
+  String get appFailedBody => 'Спробуйте ще раз або перезапустіть телефон.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device більше не підключено';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Підключіть його знову й заново відкрийте $app.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Не вдалося переглянути застосунки на $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Відпустіть, щоб надіслати на $device';
   }

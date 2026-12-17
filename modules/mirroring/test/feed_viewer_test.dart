@@ -128,6 +128,20 @@ void main() {
       expect(clipboard, 'the newest');
     });
 
+    test('an app\'s own window copies the same way: held while Ferret is '
+        'locked', () async {
+      clipboard = 'already here';
+
+      viewer.setLocked(true);
+      viewer.copyFromDevice('from an app\'s window');
+      await settle();
+      expect(clipboard, 'already here');
+
+      viewer.setLocked(false);
+      await settle();
+      expect(clipboard, 'from an app\'s window');
+    });
+
     test('Ferret locking while the clipboard is read still holds it', () async {
       final feed = await streaming();
       clipboard = 'already here';

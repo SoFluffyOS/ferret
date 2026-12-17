@@ -1906,6 +1906,147 @@ class MirroringLocalizationsId extends MirroringLocalizations {
       'Ketuk untuk melihatnya lagi. Berhenti sendiri setelah 10 menit di latar belakang.';
 
   @override
+  String get desktop => 'Desktop';
+
+  @override
+  String desktopSearchHint(String device) {
+    return 'Cari aplikasi $device';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return 'Terbuka di $device';
+  }
+
+  @override
+  String get appKeepOnTop => 'Tetap di atas';
+
+  @override
+  String appMoveToPhone(String device) {
+    return 'Pindahkan ke $device';
+  }
+
+  @override
+  String get desktopFavourites => 'Favorit';
+
+  @override
+  String get desktopRecent => 'Terbaru';
+
+  @override
+  String get desktopAllApps => 'Semua aplikasi';
+
+  @override
+  String desktopNoResults(String query) {
+    return 'Tidak ada aplikasi yang cocok dengan “$query”';
+  }
+
+  @override
+  String get desktopScale => 'Ukuran';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'Tambahkan ke favorit';
+
+  @override
+  String get desktopRemoveFavourite => 'Hapus dari favorit';
+
+  @override
+  String desktopLoading(String device) {
+    return 'Mencari aplikasi $device…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return 'Hubungkan $device';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'Desktop membuka aplikasi ponsel lewat adb: kabel USB dengan debugging USB, atau debugging nirkabel di Wi-Fi yang sama.';
+
+  @override
+  String get desktopNeedsAndroidTitle =>
+      'Desktop memerlukan Android 10 atau yang lebih baru';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device memakai Android $version.';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'Tidak ada aplikasi';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return 'Buka kunci $device lalu coba lagi.';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device tidak bisa mengirim lebih banyak aplikasi sekaligus';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return 'Tutup salah satu jendelanya untuk membuka $app.';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app kembali di $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.';
+
+  @override
+  String appOpening(String app) {
+    return 'Membuka $app…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return 'Memindahkan $app dari $device…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app tetap di $device';
+  }
+
+  @override
+  String get appStayedBody =>
+      'Beberapa aplikasi hanya terbuka di layar ponsel itu sendiri. Dalam layar terpisah? Keluar lalu coba lagi.';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device tidak bisa mengirim $app';
+  }
+
+  @override
+  String get appFailedBody => 'Coba lagi, atau mulai ulang ponsel.';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device tidak terhubung lagi';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'Hubungkan lagi, lalu buka $app lagi.';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return 'Tidak bisa melihat aplikasi $device';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'Lepas untuk mengirim ke $device';
   }

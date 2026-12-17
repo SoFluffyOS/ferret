@@ -747,10 +747,19 @@ class MirrorViewer {
         _onSoundUnavailable(reason);
       case FeedStats():
         _onStats(event);
+      // Only an app's own display says where its app is: the stage shows
+      // a whole screen.
+      case FeedAppChanged():
+        break;
       case FeedEnded(:final reason):
         unawaited(_finish(.ofFeed(reason)));
     }
   }
+
+  /// What a device copied, from any of its screens here, such as an app's
+  /// own window: on this computer's clipboard, or held while Ferret is
+  /// locked, as the stage's own copies are.
+  void copyFromDevice(String text) => _onCopied(text);
 
   /// What the device copied lands on this computer's clipboard. While
   /// Ferret is locked it waits instead: someone at the screen could paste

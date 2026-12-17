@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:transport/channel/byte_connection.dart';
+import 'package:transport/channel/send_withdrawn_exception.dart';
 import 'package:transport/framing/framing.dart';
 import 'package:transport/noise/noise.dart';
 
@@ -153,7 +154,11 @@ class SecureChannel {
   bool get isClosed => _closed;
 
   /// Encrypts and sends [message]. Sends are kept in order.
-  Future<void> send(List<int> message) {
+  ///
+  /// [stillWanted] is asked when the message's turn comes: false, and it
+  /// is dropped unsent with a [SendWithdrawnException], however long it
+  /// waited behind others.
+  Future<void> send(List<int> message, {bool Function()? stillWanted}) {
     if (_closed) {
       return Future.error(StateError('Channel is closed.'));
     }
@@ -164,7 +169,13 @@ class SecureChannel {
       );
     }
 
-    final sent = _sendQueue.then((_) => _write(message));
+    final sent = _sendQueue.then((_) {
+      if (stillWanted != null && !stillWanted()) {
+        throw const SendWithdrawnException();
+      }
+
+      return _write(message);
+    });
     _sendQueue = sent.catchError((Object _) {});
     return sent;
   }

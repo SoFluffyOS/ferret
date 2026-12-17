@@ -337,28 +337,30 @@ abstract class CameraCaptureFlutterApi {
   void onEnded(NativeCaptureEnd end);
 }
 
-/// Decodes H.264 into a Flutter texture: VideoToolbox on macOS, MediaCodec
-/// on Android.
+/// Decodes H.264 into Flutter textures: VideoToolbox on macOS, MediaCodec
+/// on Android. Each texture has its own decoder, so several feeds play at
+/// once; every call names the texture it is for.
 @HostApi()
 abstract class MirrorDecoderHostApi {
-  /// Registers the texture pictures are drawn to and returns its id.
+  /// Registers a new texture with its own decoder and returns its id.
   int create();
 
-  /// Sets up the decoder for these parameter sets (NAL units without start
-  /// codes). Throws when VideoToolbox refuses them.
-  void configure(Uint8List sps, Uint8List pps);
+  /// Sets up [textureId]'s decoder for these parameter sets (NAL units
+  /// without start codes). Throws when the decoder refuses them.
+  void configure(int textureId, Uint8List sps, Uint8List pps);
 
-  /// Decodes one Annex-B access unit. Results arrive through
-  /// [MirrorDecoderFlutterApi].
-  void decode(Uint8List data, int ptsUs, bool keyframe);
+  /// Decodes one Annex-B access unit onto [textureId]. Results arrive
+  /// through [MirrorDecoderFlutterApi].
+  void decode(int textureId, Uint8List data, int ptsUs, bool keyframe);
 
-  void dispose();
+  /// Lets go of [textureId] and its decoder.
+  void dispose(int textureId);
 
-  /// Saves the picture that is on the texture right now as a PNG file at
+  /// Saves the picture that is on [textureId] right now as a PNG file at
   /// [path], making its folder when it isn't there. False when there is no
   /// picture yet or the file couldn't be written.
   @async
-  bool savePicture(String path);
+  bool savePicture(int textureId, String path);
 
   /// Whether the window showing Flutter can go full screen.
   bool canFullScreen();
@@ -370,17 +372,19 @@ abstract class MirrorDecoderHostApi {
 
 @FlutterApi()
 abstract class MirrorDecoderFlutterApi {
-  /// A picture reached the texture.
-  void onDecoded(int ptsUs, int width, int height);
+  /// A picture reached [textureId].
+  void onDecoded(int textureId, int ptsUs, int width, int height);
 
-  /// A frame couldn't be decoded; the next one must be a keyframe.
-  void onDecodeError(int status);
+  /// A frame couldn't be decoded onto [textureId]; the next one must be a
+  /// keyframe.
+  void onDecodeError(int textureId, int status);
 
-  /// Android: the texture's buffers are [bufferWidth] × [bufferHeight] and
+  /// Android: [textureId]'s buffers are [bufferWidth] × [bufferHeight] and
   /// only the part from ([cropLeft], [cropTop]) the size [onDecoded] gives
   /// is the picture. Sent before the first picture of a new size, only
   /// where Flutter doesn't cut the buffers itself.
   void onBufferSize(
+    int textureId,
     int bufferWidth,
     int bufferHeight,
     int cropLeft,

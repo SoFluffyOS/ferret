@@ -1,4 +1,6 @@
+import 'package:ferret_apps/ferret_apps.dart';
 import 'package:ferret_notifications/ferret_notifications.dart';
+import 'package:notifications/models/models.dart';
 import 'package:notifications/services/notification_access.dart';
 
 /// Where a device reads its own notifications from. Only Android has one.
@@ -11,7 +13,9 @@ abstract interface class NotificationSource {
   /// The screen is on and unlocked.
   Future<bool> isDeviceInUse();
 
-  Future<List<PlatformApp>> listApps();
+  /// The apps with a launcher icon, sorted by name, with when each last
+  /// posted.
+  Future<List<PickableApp>> listApps();
 
   Future<bool> invokeAction(String key, String actionId, {String? replyText});
 
@@ -21,10 +25,12 @@ abstract interface class NotificationSource {
 /// A [NotificationSource] backed by the Android notification listener.
 class PlatformNotificationSource
     implements NotificationSource, NotificationAccess {
-  PlatformNotificationSource([FerretNotifications? platform])
-    : _platform = platform ?? FerretNotifications();
+  PlatformNotificationSource([FerretNotifications? platform, FerretApps? apps])
+    : _platform = platform ?? FerretNotifications(),
+      _apps = apps ?? FerretApps();
 
   final FerretNotifications _platform;
+  final FerretApps _apps;
 
   @override
   Stream<NotificationEvent> get events => _platform.events;
@@ -45,7 +51,18 @@ class PlatformNotificationSource
   Future<bool> isDeviceInUse() => _platform.isDeviceInUse();
 
   @override
-  Future<List<PlatformApp>> listApps() => _platform.listApps();
+  Future<List<PickableApp>> listApps() async {
+    final lastPosted = await _platform.lastPostedTimes();
+    return [
+      for (final app in await _apps.launcherApps())
+        PickableApp(
+          packageName: app.packageName,
+          name: app.label,
+          icon: app.icon,
+          lastPostedMs: lastPosted[app.packageName],
+        ),
+    ];
+  }
 
   @override
   Future<bool> invokeAction(String key, String actionId, {String? replyText}) =>

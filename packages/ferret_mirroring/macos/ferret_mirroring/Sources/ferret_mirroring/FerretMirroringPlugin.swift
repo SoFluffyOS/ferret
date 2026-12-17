@@ -10,10 +10,15 @@ import sofluffy_texture
 public class FerretMirroringPlugin: NSObject, FlutterPlugin, MirrorDecoderHostApi {
   private let registrar: FlutterPluginRegistrar
   private let flutterApi: MirrorDecoderFlutterApi
-  private var texture: OpaquePointer?
-  private var decoder: H264Decoder?
+  /// One decoder per texture, so every window plays its own feed.
+  private var decoders: [Int64: Decoding] = [:]
   private let audioSink = MirrorAudioSink()
   private var displayCapture: DisplayCapture?
+
+  private struct Decoding {
+    let texture: OpaquePointer
+    let decoder: H264Decoder
+  }
 
   init(registrar: FlutterPluginRegistrar) {
     self.registrar = registrar
@@ -30,30 +35,33 @@ public class FerretMirroringPlugin: NSObject, FlutterPlugin, MirrorDecoderHostAp
   }
 
   func create() throws -> Int64 {
-    try dispose()
     guard let texture = sft_texture_create(registrar.textures, nil, nil) else {
       throw PigeonError(code: "no_texture", message: "Flutter refused the texture", details: nil)
     }
 
+    let id = sft_texture_id(texture)
     let api = flutterApi
-    self.texture = texture
-    decoder = H264Decoder(
+    let decoder = H264Decoder(
       texture: texture,
       onPicture: { width, height, ptsUs in
         Task { @MainActor in
-          try? await api.onDecoded(ptsUs: ptsUs, width: Int64(width), height: Int64(height))
+          try? await api.onDecoded(
+            textureId: id, ptsUs: ptsUs, width: Int64(width), height: Int64(height))
         }
       },
       onError: { status in
         Task { @MainActor in
-          try? await api.onDecodeError(status: Int64(status))
+          try? await api.onDecodeError(textureId: id, status: Int64(status))
         }
       })
-    return sft_texture_id(texture)
+    decoders[id] = Decoding(texture: texture, decoder: decoder)
+    return id
   }
 
-  func configure(sps: FlutterStandardTypedData, pps: FlutterStandardTypedData) throws {
-    guard let decoder else {
+  func configure(textureId: Int64, sps: FlutterStandardTypedData, pps: FlutterStandardTypedData)
+    throws
+  {
+    guard let decoder = decoders[textureId]?.decoder else {
       throw PigeonError(code: "no_decoder", message: "Call create first", details: nil)
     }
 
@@ -64,19 +72,23 @@ public class FerretMirroringPlugin: NSObject, FlutterPlugin, MirrorDecoderHostAp
     }
   }
 
-  func decode(data: FlutterStandardTypedData, ptsUs: Int64, keyframe: Bool) throws {
-    decoder?.decode(data: data.data, ptsUs: ptsUs, keyframe: keyframe)
+  func decode(textureId: Int64, data: FlutterStandardTypedData, ptsUs: Int64, keyframe: Bool)
+    throws
+  {
+    decoders[textureId]?.decoder.decode(data: data.data, ptsUs: ptsUs, keyframe: keyframe)
   }
 
-  func dispose() throws {
-    decoder?.invalidate()
-    decoder = nil
-    sft_texture_dispose(texture)
-    texture = nil
+  func dispose(textureId: Int64) throws {
+    guard let decoding = decoders.removeValue(forKey: textureId) else {
+      return
+    }
+
+    decoding.decoder.invalidate()
+    sft_texture_dispose(decoding.texture)
   }
 
-  func savePicture(path: String) async throws -> Bool {
-    guard let picture = decoder?.picture() else {
+  func savePicture(textureId: Int64, path: String) async throws -> Bool {
+    guard let picture = decoders[textureId]?.decoder.picture() else {
       return false
     }
 

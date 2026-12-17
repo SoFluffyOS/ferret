@@ -4,6 +4,7 @@
 
 ### Added
 
+- 🪟 **Ferret Desktop** (beta): click **Desktop** on an Android phone plugged into your Mac and open its apps, each in a window of its own, at the window's size, with your mouse and keyboard. The phone's screen stays free, and closing the window gives the app back to the phone. Apps that protect their screen, such as some banking apps, show a black window. [How](docs/features/ferret-desktop.md)
 - 📦 **Drop an app on the phone's screen to install it**: over a cable or Wireless debugging, an `.apk` dropped on the phone's screen installs, and any other file goes to its Downloads, with progress and one plain line if it fails. Over Wi-Fi, files go with Drop. No mouse? **••• → Send file…**.
 - 📋 **Copy on the phone, paste on your computer**: while a phone's screen shows over a cable, whatever it copies lands on your computer's clipboard.
 
@@ -15,6 +16,8 @@
 
 ### Fixed
 
+- 🔒 **Turning a feature off for a device stops its answers at once**: an answer that was still being made, or waiting to go out, when you turned that feature off for a device no longer reaches it.
+- 🖱️ **Clicks keep working after a trackpad scroll**: scrolling a phone's screen with a Mac's trackpad, then clicking, no longer leaves every later click ignored, seen on Android 17. The trackpad and the mouse are now one mouse on the phone, as in scrcpy.
 - 🖱️ **The Dock icon brings back what's open**: with a phone's screen open and Ferret's main window closed, clicking Ferret in the Dock brings the screen to the front instead of opening the main window again. The main window opens only when nothing else is.
 - 🔌 **Phones on a cable show before you pair anything**: with **Look for phones on a cable** on, a phone plugged in with USB debugging now shows under **Nearby** on the welcome screen too, with **Show screen**.
 - 📱 **iPhone screens show on Windows and Linux**: mirroring an iPhone over AirPlay no longer fails right away with "This computer couldn't show the picture". Ferret decodes the video with Windows' own decoder, or on Linux with GStreamer (a hardware decoder when there is one) or FFmpeg. A computer without one says which package to install. An Android phone's screen gets the same decoders: H.264 at up to 60 fps instead of JPEG pictures.

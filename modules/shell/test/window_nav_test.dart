@@ -30,6 +30,7 @@ class _TextsUi extends FeatureUi {
   /// What it found near that isn't paired, by name.
   final List<String> near = [];
   final List<String> shown = [];
+  final List<String> desktops = [];
   final ChangeNotifier changes = ChangeNotifier();
 
   @override
@@ -48,6 +49,8 @@ class _TextsUi extends FeatureUi {
         icon: LucideIcons.smartphone,
         actionLabel: 'Show screen',
         onAction: () => shown.add(name),
+        secondLabel: 'Desktop',
+        onSecond: () => desktops.add(name),
       ),
   ];
 
@@ -515,6 +518,11 @@ void main() {
 
       await tester.tap(find.text('Show screen'));
       expect(texts.shown, ['Old tablet']);
+
+      await tester.tap(
+        find.descendant(of: tile, matching: find.text('Desktop')),
+      );
+      expect(texts.desktops, ['Old tablet']);
     });
 
     testWidgets('before anything is paired, the welcome lists it under '

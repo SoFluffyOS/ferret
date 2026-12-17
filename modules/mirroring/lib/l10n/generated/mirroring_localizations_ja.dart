@@ -1872,6 +1872,146 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get displayingBody => 'タップすると、もう一度表示します。バックグラウンドで10分たつと、自動で停止します。';
 
   @override
+  String get desktop => 'デスクトップ';
+
+  @override
+  String desktopSearchHint(String device) {
+    return '$device のアプリを検索';
+  }
+
+  @override
+  String desktopOnPhone(String device) {
+    return '$device で開いているアプリ';
+  }
+
+  @override
+  String get appKeepOnTop => '常に手前に表示';
+
+  @override
+  String appMoveToPhone(String device) {
+    return '$device に戻す';
+  }
+
+  @override
+  String get desktopFavourites => 'お気に入り';
+
+  @override
+  String get desktopRecent => '最近';
+
+  @override
+  String get desktopAllApps => 'すべてのアプリ';
+
+  @override
+  String desktopNoResults(String query) {
+    return '「$query」に一致するアプリはありません';
+  }
+
+  @override
+  String get desktopScale => 'サイズ';
+
+  @override
+  String desktopScalePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get desktopAddFavourite => 'お気に入りに追加';
+
+  @override
+  String get desktopRemoveFavourite => 'お気に入りから削除';
+
+  @override
+  String desktopLoading(String device) {
+    return '$device のアプリを確認しています…';
+  }
+
+  @override
+  String desktopNeedsCableTitle(String device) {
+    return '$device を接続';
+  }
+
+  @override
+  String get desktopNeedsCableBody =>
+      'デスクトップは adb でスマートフォンのアプリを開きます: USB デバッグを有効にした USB ケーブル、または同じ Wi-Fi でのワイヤレスデバッグ。';
+
+  @override
+  String get desktopNeedsAndroidTitle => 'デスクトップには Android 10 以降が必要です';
+
+  @override
+  String desktopNeedsAndroidBody(String device, String version) {
+    return '$device は Android $version です。';
+  }
+
+  @override
+  String get desktopNoAppsTitle => 'アプリが見つかりません';
+
+  @override
+  String desktopNoAppsBody(String device) {
+    return '$device のロックを解除して、もう一度お試しください。';
+  }
+
+  @override
+  String desktopLimitTitle(String device) {
+    return '$device はこれ以上同時にアプリを送れません';
+  }
+
+  @override
+  String desktopLimitBody(String app) {
+    return '$app を開くには、ウィンドウを 1 つ閉じてください。';
+  }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app は $device に戻りました';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。';
+
+  @override
+  String appOpening(String app) {
+    return '$app を開いています…';
+  }
+
+  @override
+  String appMoving(String app, String device) {
+    return '$app を $device から移動しています…';
+  }
+
+  @override
+  String appStayedTitle(String app, String device) {
+    return '$app は $device に残りました';
+  }
+
+  @override
+  String get appStayedBody =>
+      'スマートフォン本体の画面でしか開かないアプリもあります。分割画面中なら、解除してもう一度お試しください。';
+
+  @override
+  String appFailedTitle(String device, String app) {
+    return '$device は $app を送れませんでした';
+  }
+
+  @override
+  String get appFailedBody => 'もう一度試すか、スマートフォンを再起動してください。';
+
+  @override
+  String appDisconnectedTitle(String device) {
+    return '$device は接続されていません';
+  }
+
+  @override
+  String appDisconnectedBody(String app) {
+    return 'もう一度接続してから、$app を開き直してください。';
+  }
+
+  @override
+  String desktopUnreachableTitle(String device) {
+    return '$device のアプリを確認できませんでした';
+  }
+
+  @override
   String dropHoverTitle(String device) {
     return 'ドロップして$deviceに送信';
   }

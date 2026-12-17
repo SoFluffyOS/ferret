@@ -82,6 +82,7 @@ void main() {
     bool canFullScreen = false,
     Size size = phoneWindow,
     List<String> flags = const [MirroringFeature.shareFlag],
+    List<MirrorCodec> codecs = const [.h264, .jpeg],
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -135,7 +136,7 @@ void main() {
     revealed = [];
     feature = MirroringFeature(
       decoder: () => decoder,
-      codecs: const [.h264, .jpeg],
+      codecs: codecs,
       audioSink: () => speaker = FakeAudioSink(),
       audioCodecs: const [.opus, .pcm],
       routes: [cable],
@@ -172,12 +173,16 @@ void main() {
     bool fillsWindow = false,
     VoidCallback? onDragWindow,
     FluffyDensity density = .pointer,
+    DesktopViewModel? desktop,
   }) async {
     viewModel.openStage(deviceId);
     await tester.pumpWidget(
       testApp(
-        ChangeNotifierProvider.value(
-          value: viewModel,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: viewModel),
+            if (desktop != null) ChangeNotifierProvider.value(value: desktop),
+          ],
           child: MirrorStageFrame(
             deviceId: deviceId,
             deviceName: deviceName,
@@ -636,6 +641,62 @@ void main() {
       expect(viewModel.sessionFor('pixel')?.way, MirrorWay.cable);
     });
 
+    testWidgets('steps opened from Desktop never show another phone that '
+        'is alone on the cable', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('pixel', proven: true);
+      await pumpStage(tester);
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([cable.target('Q1', 'Galaxy S24')]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds, isEmpty);
+      expect(viewModel.cableGuideFor, 'pixel', reason: 'still waiting');
+    });
+
+    testWidgets('steps already open turn strict when Desktop asks, and '
+        'never show another phone alone on the cable', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('pixel');
+      viewModel.openCableGuide('pixel', proven: true);
+      // An ordinary ask after never makes them lenient again.
+      viewModel.openCableGuide('pixel');
+      await pumpStage(tester);
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([cable.target('Q1', 'Galaxy S24')]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds, isEmpty);
+      expect(viewModel.cableGuideFor, 'pixel', reason: 'still waiting');
+    });
+
+    testWidgets('steps opened from Desktop for a phone by its serial show '
+        'that phone', (tester) async {
+      await start(tester, connected: false);
+      cable.statusNow = const RouteNeedsSetup(.enableDebugging);
+      viewModel.openCableGuide('Q1', proven: true);
+      await pumpStage(tester, deviceId: 'Q1', deviceName: 'Galaxy S24');
+
+      cable
+        ..statusNow = const RouteReady()
+        ..find([
+          cable.target('R2', 'Pixel 6'),
+          cable.target('Q1', 'Galaxy S24'),
+        ]);
+      await wait(tester, const Duration(seconds: 2));
+      await tester.pump();
+
+      expect(cable.feeds.single.target.id, 'Q1');
+    });
+
     testWidgets('a cable that only charges is doubted after 20 seconds', (
       tester,
     ) async {
@@ -783,6 +844,30 @@ void main() {
 
       expect(control.displayPower, [false, true]);
       expect(viewModel.phoneScreenOff, isFalse);
+    });
+
+    testWidgets('opens Ferret Desktop from More, over a cable', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      final opened = <String>[];
+      final desktop = DesktopViewModel(feature)
+        ..showLauncher = (deviceId, deviceName) => opened.add(deviceName);
+      addTearDown(desktop.dispose);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+        desktop: desktop,
+      );
+
+      await tester.tap(tool(LucideIcons.ellipsis));
+      await tester.pump();
+      await tester.tap(find.text('Desktop (beta)'));
+      await tester.pump();
+
+      expect(opened, ['Old tablet']);
     });
 
     testWidgets('over Wi-Fi the phone\'s screen stays as it is', (
@@ -1961,8 +2046,12 @@ void main() {
     late FeatureContext context;
     late int reveals;
 
-    Future<void> startUi(WidgetTester tester, {bool on = true}) async {
-      await start(tester, lookForCable: true);
+    Future<void> startUi(
+      WidgetTester tester, {
+      bool on = true,
+      List<MirrorCodec> codecs = const [.h264, .jpeg],
+    }) async {
+      await start(tester, lookForCable: true, codecs: codecs);
       await tester.runAsync(
         () => MirroringSettings(host.settings).setReceiverOn('airplay', on),
       );
@@ -2117,12 +2206,37 @@ void main() {
       expect(row.title, 'Old tablet');
       expect(row.detail, 'Cable');
       expect(row.actionLabel, 'Show screen');
+      expect(row.secondLabel, 'Desktop');
 
       row.onAction();
       await tester.pump();
 
       expect(ui.viewerViewModel.current?.target.id, 'R58');
       await ui.viewerViewModel.stop();
+    });
+
+    testWidgets('a computer that can\'t decode H.264 offers no Desktop', (
+      tester,
+    ) async {
+      await startUi(tester, codecs: const [.jpeg]);
+      cable.find([cable.target('R58', 'Old tablet')]);
+      await tester.pump();
+      late List<FeatureNearbyRow> rows;
+      await tester.pumpWidget(
+        testApp(
+          Builder(
+            builder: (buildContext) {
+              rows = ui.nearbyRows(buildContext, context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(rows.single.actionLabel, 'Show screen');
+      expect(rows.single.secondLabel, isNull);
+      expect(rows.single.onSecond, isNull);
+      expect(ui.desktopViewModel.canOpenHere, isFalse);
     });
 
     testWidgets('settings are two switches, each marked Beta, and '
