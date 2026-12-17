@@ -878,6 +878,16 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
   }
 
   @override
+  String get settingsScreenSwapMac => '⌘ thành Ctrl trên PC hoặc máy Linux';
+
+  @override
+  String get settingsScreenSwapPc => 'Ctrl thành ⌘ trên Mac';
+
+  @override
+  String get settingsScreenSwapBody =>
+      'Sao chép và dán hoạt động như nhau trên cả hai. Đã đổi Ctrl và ⌘ trong cài đặt macOS rồi? Hãy tắt mục này.';
+
+  @override
   String settingsScreenNext(String names, String next) {
     return 'Đang bật. $next chuyển sang $names.';
   }

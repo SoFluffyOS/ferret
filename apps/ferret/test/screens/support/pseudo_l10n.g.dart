@@ -4188,6 +4188,12 @@ class PseudoRemoteInputLocalizations extends RemoteInputLocalizationsEn {
   @override
   String get shortcutScreenNext => pseudo(super.shortcutScreenNext);
   @override
+  String get settingsScreenSwapMac => pseudo(super.settingsScreenSwapMac);
+  @override
+  String get settingsScreenSwapPc => pseudo(super.settingsScreenSwapPc);
+  @override
+  String get settingsScreenSwapBody => pseudo(super.settingsScreenSwapBody);
+  @override
   String get settingsScreenNoTarget => pseudo(super.settingsScreenNoTarget);
   @override
   String get settingsScreenAccess => pseudo(super.settingsScreenAccess);

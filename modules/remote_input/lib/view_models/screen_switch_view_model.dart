@@ -30,6 +30,15 @@ class ScreenSwitchViewModel extends ChangeNotifier {
 
   bool get keysTaken => _switch?.keysTaken ?? false;
 
+  /// ⌘ and Ctrl change places between a Mac and the others; from the next
+  /// switch on.
+  bool get swapsModifiers => feature.settings.screenSwap;
+
+  Future<void> setSwapsModifiers(bool value) async {
+    await feature.settings.setScreenSwap(value);
+    notifyListeners();
+  }
+
   /// The connected computers ⌃⌥→ goes to, in order.
   List<String> get targetNames => [
     for (final session in _switch?.targets ?? const <Session>[])

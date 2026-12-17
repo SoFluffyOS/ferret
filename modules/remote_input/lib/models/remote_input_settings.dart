@@ -22,6 +22,10 @@ class RemoteInputSettings {
   /// macOS never shows them again, so the next time opens System Settings.
   static const captureAskedKey = 'remote_input.capture_asked';
 
+  /// Between a Mac and a PC or Linux computer, ⌘ and Ctrl change places,
+  /// so ⌘C on a Mac is Ctrl+C on a PC and the other way round.
+  static const screenSwapKey = 'remote_input.screen_swap';
+
   /// Set once this computer could be controlled, so access that went away
   /// later reads as lost and access never given as not set up.
   static const hadAccessKey = 'remote_input.had_access';
@@ -89,6 +93,10 @@ class RemoteInputSettings {
   bool get screenSwitch => _store.get<bool>(screenSwitchKey) ?? false;
 
   bool get captureAsked => _store.get<bool>(captureAskedKey) ?? false;
+
+  bool get screenSwap => _store.get<bool>(screenSwapKey) ?? true;
+
+  Future<void> setScreenSwap(bool value) => _store.set(screenSwapKey, value);
 
   Future<void> setEnabled(bool value) => _store.set(enabledKey, value);
 

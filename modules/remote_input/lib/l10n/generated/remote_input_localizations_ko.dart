@@ -866,6 +866,16 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
   }
 
   @override
+  String get settingsScreenSwapMac => 'PC나 Linux 컴퓨터에서는 ⌘가 Ctrl이 돼요';
+
+  @override
+  String get settingsScreenSwapPc => 'Mac에서는 Ctrl이 ⌘가 돼요';
+
+  @override
+  String get settingsScreenSwapBody =>
+      '양쪽에서 복사와 붙여넣기가 똑같이 동작해요. macOS 설정에서 Ctrl과 ⌘를 이미 바꿨다면 끄세요.';
+
+  @override
   String settingsScreenNext(String names, String next) {
     return '켜짐. $next 키를 누르면 $names 순서로 이동해요.';
   }

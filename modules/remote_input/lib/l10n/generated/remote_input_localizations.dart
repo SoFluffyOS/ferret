@@ -1059,6 +1059,24 @@ abstract class RemoteInputLocalizations {
   /// **'{next} sends them to the next connected computer, {home} brings them back. Each computer asks the first time.'**
   String settingsScreenSwitchBody(String next, String home);
 
+  /// No description provided for @settingsScreenSwapMac.
+  ///
+  /// In en, this message translates to:
+  /// **'⌘ is Ctrl on a PC or Linux computer'**
+  String get settingsScreenSwapMac;
+
+  /// No description provided for @settingsScreenSwapPc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl is ⌘ on a Mac'**
+  String get settingsScreenSwapPc;
+
+  /// No description provided for @settingsScreenSwapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy and paste work the same on both. Swapped Ctrl and ⌘ in macOS settings already? Turn this off.'**
+  String get settingsScreenSwapBody;
+
   /// names: the connected computers in switch order, joined with ' → '. next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC.
   ///
   /// In en, this message translates to:

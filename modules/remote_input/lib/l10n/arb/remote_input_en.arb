@@ -720,6 +720,9 @@
       }
     }
   },
+  "settingsScreenSwapMac": "⌘ is Ctrl on a PC or Linux computer",
+  "settingsScreenSwapPc": "Ctrl is ⌘ on a Mac",
+  "settingsScreenSwapBody": "Copy and paste work the same on both. Swapped Ctrl and ⌘ in macOS settings already? Turn this off.",
   "settingsScreenNext": "On. {next} goes to {names}.",
   "@settingsScreenNext": {
     "description": "names: the connected computers in switch order, joined with ' → '. next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC.",

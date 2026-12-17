@@ -883,6 +883,16 @@ class RemoteInputLocalizationsNl extends RemoteInputLocalizations {
   }
 
   @override
+  String get settingsScreenSwapMac => '⌘ is Ctrl op een pc of Linux-computer';
+
+  @override
+  String get settingsScreenSwapPc => 'Ctrl is ⌘ op een Mac';
+
+  @override
+  String get settingsScreenSwapBody =>
+      'Kopiëren en plakken werken op beide hetzelfde. Heb je Ctrl en ⌘ al omgewisseld in de macOS-instellingen? Zet dit dan uit.';
+
+  @override
   String settingsScreenNext(String names, String next) {
     return 'Aan. $next gaat naar $names.';
   }
