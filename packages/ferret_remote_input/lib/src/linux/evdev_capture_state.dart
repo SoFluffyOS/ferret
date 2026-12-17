@@ -43,15 +43,23 @@ enum EvdevKind {
   }
 }
 
-/// What a key types in the keyboard layout, told every key so it follows
-/// Shift, AltGr and dead keys itself.
+/// What a key types in the keyboard layout, told the keys so it follows
+/// Shift, AltGr, the locks and dead keys itself. Modifiers and locks are
+/// told always, other keys only while they are held from the desktop.
 abstract interface class KeyText {
-  /// [code] went down or up. Returns what a press types: '' for nothing,
-  /// null when the layout isn't known, so the key goes over as a key.
-  String? key(int code, {required bool pressed});
+  /// [code] went down or up, or [repeat]ed. Returns what a press types: ''
+  /// for nothing, null when the layout isn't known, so the key goes over as
+  /// a key. A repeat changes nothing, as the layout wants it.
+  String? key(int code, {required bool pressed, bool repeat = false});
 
-  /// Forgets held keys and a pending dead key.
-  void reset();
+  /// Forgets keys other than modifiers and locks, and a pending dead key.
+  void resetKeys();
+
+  /// Caps Lock and Num Lock as the keyboard's lights show them.
+  void syncLocks({required bool caps, required bool num});
+
+  /// Whether AltGr (the third level) is on, as opposed to a plain right Alt.
+  bool get levelThree;
 }
 
 /// No layout: every key goes over as a key, by its place on the keyboard.
@@ -59,10 +67,16 @@ class NoKeyText implements KeyText {
   const NoKeyText();
 
   @override
-  String? key(int code, {required bool pressed}) => null;
+  String? key(int code, {required bool pressed, bool repeat = false}) => null;
 
   @override
-  void reset() {}
+  void resetKeys() {}
+
+  @override
+  void syncLocks({required bool caps, required bool num}) {}
+
+  @override
+  bool get levelThree => false;
 }
 
 /// Linux capture's decisions, without a device in sight: which devices to
@@ -76,9 +90,10 @@ class EvdevCaptureState {
   /// Pixels of scrolling per wheel notch, as the injectors use.
   static const scrollPerNotch = 40.0;
 
-  /// A finger down and up this quickly, moving this little, is a tap.
+  /// A finger down and up this quickly, moving fewer pixels than this, is
+  /// a tap.
   static const tapTime = Duration(milliseconds: 180);
-  static const tapSlop = 2.0;
+  static const tapSlop = 12.0;
 
   final KeyText _text;
   final Map<int, _Device> _devices = {};
@@ -102,8 +117,49 @@ class EvdevCaptureState {
   /// The devices to hold now.
   Set<int> get held => {
     for (final MapEntry(:key, :value) in _devices.entries)
-      if (value.grabbed) key,
+      if (value.wanted) key,
   };
+
+  /// The reader holds device [id] now, with [down] the keys down on it
+  /// then. Returns false when something went down meanwhile, which the
+  /// desktop saw: the device is let go of again until it comes up.
+  bool confirmHeld(int id, Set<int> down) {
+    final device = _devices[id];
+    if (device == null || !device.wanted) {
+      return false;
+    }
+
+    if (down.isNotEmpty) {
+      device
+        ..pressed.clear()
+        ..pressed.addAll(down)
+        ..wanted = false;
+      return false;
+    }
+
+    device.held = true;
+    return true;
+  }
+
+  /// The keys down on device [id] as the kernel says, after events were
+  /// dropped or before a capture.
+  void resync(int id, Set<int> down) {
+    final device = _devices[id];
+    if (device == null) {
+      return;
+    }
+
+    device
+      ..pressed.clear()
+      ..pressed.addAll(down)
+      ..touch.reset();
+    if (_capturing && !device.held) {
+      device.wanted = down.isEmpty;
+    }
+  }
+
+  void syncLocks({required bool caps, required bool num}) =>
+      _text.syncLocks(caps: caps, num: num);
 
   /// Device [id] appeared, with [down] the keys and buttons down on it now.
   void addDevice(
@@ -113,15 +169,27 @@ class EvdevCaptureState {
     bool hiResWheel = false,
     double touchScale = 0.1,
   }) {
-    _devices[id] = _Device(
-      kind,
-      hiResWheel: hiResWheel,
-      touchScale: touchScale,
-    )..pressed.addAll(down);
+    _devices[id] = _Device(kind, hiResWheel: hiResWheel, touchScale: touchScale)
+      ..pressed.addAll(down)
+      // Plugged in while capturing: held as soon as the reader can.
+      ..wanted = _capturing && down.isEmpty;
   }
 
+  /// Device [id] went away. What was down on it while held comes up on the
+  /// other computer.
   void removeDevice(int id) {
-    _devices.remove(id);
+    final device = _devices.remove(id);
+    if (device == null || !_capturing || !device.held) {
+      return;
+    }
+
+    for (final code in device.pressed) {
+      if (code < Evdev.firstButton && !_isModifier(code)) {
+        _queue(_keyUp(code));
+      }
+    }
+
+    _queueModifiers();
   }
 
   /// The modifier bits held on every keyboard: 1 shift, 2 control, 4 alt,
@@ -161,15 +229,12 @@ class EvdevCaptureState {
     _moveY = 0;
     _scrollX = 0;
     _scrollY = 0;
-    _text.reset();
+    _text.resetKeys();
     for (final device in _devices.values) {
       device
-        ..grabbed = device.pressed.isEmpty
+        ..wanted = device.pressed.isEmpty
+        ..held = false
         ..touch.reset();
-      // Shift or AltGr already held shape what the first keys type.
-      for (final code in device.pressed.where(_isModifier)) {
-        _text.key(code, pressed: true);
-      }
     }
 
     _sentModifiers = modifiers;
@@ -179,7 +244,9 @@ class EvdevCaptureState {
   void stop() {
     _capturing = false;
     for (final device in _devices.values) {
-      device.grabbed = false;
+      device
+        ..wanted = false
+        ..held = false;
     }
   }
 
@@ -216,13 +283,13 @@ class EvdevCaptureState {
       case Evdev.keyType:
         _key(id, device, code, value, time);
       case Evdev.relType:
-        if (_capturing && device.grabbed) {
+        if (_capturing && device.held) {
           _relative(device, code, value);
         }
       case Evdev.absType:
         device.touch.axis(code, value);
       case Evdev.synType when code == Evdev.synReport:
-        if (_capturing && device.grabbed && device.kind == .touchpad) {
+        if (_capturing && device.held && device.kind == .touchpad) {
           _touchFrame(device, time);
         }
     }
@@ -237,14 +304,15 @@ class EvdevCaptureState {
       device.pressed.add(code);
     }
 
-    if (device.kind == .touchpad && _isTouch(code)) {
-      device.touch.key(code, value, time);
-      if (_capturing &&
-          device.grabbed &&
-          value == 0 &&
-          code == Evdev.btnTouch) {
-        _tap(device, time);
-      }
+    if (device.kind == .touchpad) {
+      _touchKey(device, code, value, time);
+    }
+
+    // Modifiers and locks reach the layout always, so it never holds one
+    // the keyboard let go of.
+    String? lockText;
+    if (_followsAlways(code) && value != 2) {
+      lockText = _text.key(code, pressed: value == 1);
     }
 
     if (!_capturing) {
@@ -255,9 +323,8 @@ class EvdevCaptureState {
       return;
     }
 
-    if (!device.grabbed) {
-      // Its keys reach the desktop until they are all up; then it is held.
-      device.grabbed = device.pressed.isEmpty;
+    if (!device.held) {
+      _keyNotHeld(device, code, value);
       return;
     }
 
@@ -274,7 +341,10 @@ class EvdevCaptureState {
       return;
     }
 
-    final text = _text.key(code, pressed: value != 0);
+    final text = switch (_followsAlways(code)) {
+      true => lockText,
+      false => _text.key(code, pressed: value != 0, repeat: value == 2),
+    };
     if (_isModifier(code)) {
       _queueModifiers();
       return;
@@ -282,8 +352,7 @@ class EvdevCaptureState {
 
     if (value == 1 && _isSwitch(text)) {
       if (code == Evdev.keyEscape) {
-        _ended = .homeKey;
-        stop();
+        _end();
         return;
       }
 
@@ -294,9 +363,14 @@ class EvdevCaptureState {
       }
     }
 
+    if (value == 0) {
+      _queue(_keyUp(code));
+      return;
+    }
+
     var bits = modifiers;
     // AltGr: what it types goes over as text, not as Ctrl+Alt.
-    if (device.pressed.contains(Evdev.keyRightAlt) && _isPrintable(text)) {
+    if (_text.levelThree && _isPrintable(text)) {
       bits &= ~(2 | 4);
     }
 
@@ -306,16 +380,71 @@ class EvdevCaptureState {
         x: 0,
         y: 0,
         code: code,
-        pressed: value != 0,
+        pressed: true,
         modifiers: bits,
         isRepeat: value == 2,
-        text: switch (value) {
-          0 => null,
-          _ => text,
-        },
+        text: text,
       ),
     );
   }
+
+  /// A key of a device not held yet: the desktop has it too. Modifiers
+  /// still go over, so the other computer hears them come up, the switch
+  /// keys still work, and once nothing is down the device is held.
+  void _keyNotHeld(_Device device, int code, int value) {
+    if (_isModifier(code)) {
+      _queueModifiers();
+    }
+
+    if (value == 1 && _isSwitch(null)) {
+      if (code == Evdev.keyEscape) {
+        _end();
+        return;
+      }
+
+      if (code == Evdev.keyRight) {
+        _switchKeys.add(.next);
+      }
+    }
+
+    if (!device.wanted && device.pressed.isEmpty) {
+      device.wanted = true;
+    }
+  }
+
+  void _end() {
+    _ended = .homeKey;
+    stop();
+  }
+
+  void _touchKey(_Device device, int code, int value, Duration time) {
+    if (code == Evdev.btnLeft || code == Evdev.btnRight) {
+      if (value == 1) {
+        device.touch.clicked = true;
+      }
+
+      return;
+    }
+
+    if (!_isTouch(code)) {
+      return;
+    }
+
+    device.touch.key(code, value, time);
+    if (_capturing && device.held && value == 0 && code == Evdev.btnTouch) {
+      _tap(device, time);
+    }
+  }
+
+  NativeCapturedEvent _keyUp(int code) => NativeCapturedEvent(
+    kind: .key,
+    x: 0,
+    y: 0,
+    code: code,
+    pressed: false,
+    modifiers: modifiers,
+    isRepeat: false,
+  );
 
   bool _isSwitch(String? text) {
     final bits = modifiers;
@@ -503,6 +632,12 @@ class EvdevCaptureState {
     _ => false,
   };
 
+  /// Modifiers and locks: the layout follows them whatever is held.
+  static bool _followsAlways(int code) =>
+      _isModifier(code) ||
+      code == Evdev.keyCapsLock ||
+      code == Evdev.keyNumLock;
+
   static bool _isTouch(int code) => switch (code) {
     Evdev.btnTouch ||
     Evdev.btnToolFinger ||
@@ -527,7 +662,12 @@ class _Device {
   final double touchScale;
   final Set<int> pressed = {};
   final _Touch touch = _Touch();
-  bool grabbed = false;
+
+  /// To be held: capturing, and nothing was down on it.
+  bool wanted = false;
+
+  /// Held: the reader said it holds it, with nothing down.
+  bool held = false;
 }
 
 /// A touchpad's fingers, from its single-touch axes and tool buttons.
@@ -542,6 +682,9 @@ class _Touch {
   int _downFingers = 0;
   double _travel = 0;
 
+  /// The pad was pressed during this touch: a click, not a tap.
+  bool clicked = false;
+
   void reset() {
     _x = null;
     _y = null;
@@ -552,6 +695,7 @@ class _Touch {
     _downAt = null;
     _downFingers = 0;
     _travel = 0;
+    clicked = false;
   }
 
   void axis(int code, int value) {
@@ -571,17 +715,30 @@ class _Touch {
         _touching = down;
         if (down) {
           _downAt = time;
-          _downFingers = fingers;
+          // The tools come after the touch: they set the fingers.
+          _downFingers = 0;
           _travel = 0;
           _lastX = null;
           _lastY = null;
+          clicked = false;
         }
-      case Evdev.btnToolFinger when down:
-        _setFingers(1);
-      case Evdev.btnToolDoubleTap when down:
-        _setFingers(2);
-      case Evdev.btnToolTripleTap when down:
-        _setFingers(3);
+      case Evdev.btnToolFinger:
+        _tool(1, down: down);
+      case Evdev.btnToolDoubleTap:
+        _tool(2, down: down);
+      case Evdev.btnToolTripleTap:
+        _tool(3, down: down);
+    }
+  }
+
+  void _tool(int count, {required bool down}) {
+    if (down) {
+      _setFingers(count);
+      return;
+    }
+
+    if (fingers == count) {
+      fingers = 0;
     }
   }
 
@@ -624,7 +781,10 @@ class _Touch {
   int? tapFingers(Duration time, Duration tapTime, double slop) {
     final downAt = _downAt;
     _downAt = null;
-    if (downAt == null || time - downAt > tapTime || _travel > slop) {
+    if (downAt == null ||
+        clicked ||
+        time - downAt > tapTime ||
+        _travel > slop) {
       return null;
     }
 

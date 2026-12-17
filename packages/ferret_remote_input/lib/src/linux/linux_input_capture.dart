@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:ferret_remote_input/src/input_capture.dart';
@@ -37,16 +38,29 @@ class LinuxInputCapture implements InputCapture {
   Future<SendPort>? _reader;
   int _nextRequest = 0;
 
+  /// The reader's open devices: if it dies, closing them here lets the
+  /// kernel give the keyboard and mouse back.
+  List<int> _readerFds = const [];
+  bool _capturing = false;
+
   Future<SendPort> _start() => _reader ??= _spawn();
 
   Future<SendPort> _spawn() async {
     final layout = await KeyboardLayout.detect();
     final replies = ReceivePort();
+    final exits = ReceivePort();
     final commands = Completer<SendPort>();
+    exits.listen((_) {
+      exits.close();
+      replies.close();
+      _readerDied();
+    });
     replies.listen((message) {
       switch (message) {
         case final SendPort port:
           commands.complete(port);
+        case ('fds', final List<int> fds):
+          _readerFds = fds;
         case ('reply', final int id, final Object? value):
           _waiting.remove(id)?.complete(value);
         case ('events', final List<NativeCapturedEvent> events):
@@ -54,15 +68,48 @@ class LinuxInputCapture implements InputCapture {
         case ('switch', final int key):
           _switchKeys.add(NativeSwitchKey.values[key]);
         case ('ended', final int reason):
+          _capturing = false;
           _ends.add(NativeCaptureEnd.values[reason]);
       }
     });
-    await Isolate.spawn(_readerMain, (
-      replies.sendPort,
-      layout,
-      _directory,
-    ), debugName: 'ferret keyboard and mouse');
+    await Isolate.spawn(
+      _readerMain,
+      (replies.sendPort, layout, _directory),
+      debugName: 'ferret keyboard and mouse',
+      onExit: exits.sendPort,
+      onError: exits.sendPort,
+    );
     return commands.future;
+  }
+
+  /// The reader stopped, which it never does on its own: what it held is
+  /// let go of here, and the next ask starts a new one.
+  void _readerDied() {
+    final syscalls = FfiEvdevSyscalls();
+    for (final fd in _readerFds) {
+      // Only if it still is an input device: the reader may have closed it,
+      // and the number gone to something else.
+      try {
+        final target = Link('/proc/self/fd/$fd').targetSync();
+        if (target.startsWith('/dev/input/event')) {
+          syscalls.close(fd);
+        }
+      } on FileSystemException {
+        continue;
+      }
+    }
+
+    _readerFds = const [];
+    _reader = null;
+    for (final waiting in _waiting.values) {
+      waiting.complete(null);
+    }
+
+    _waiting.clear();
+    if (_capturing) {
+      _capturing = false;
+      _ends.add(.tapFailed);
+    }
   }
 
   Future<Object?> _ask(String command, [Object? value]) async {
@@ -111,9 +158,12 @@ class LinuxInputCapture implements InputCapture {
   Future<Set<KeyModifier>?> start() async {
     final bits = await _ask('start');
     if (bits is! int || bits < 0) {
+      // An answer too late would hold the devices with nobody to say so.
+      unawaited(_ask('stop'));
       return null;
     }
 
+    _capturing = true;
     return {
       for (final modifier in KeyModifier.values)
         if (bits & modifier.bit != 0) modifier,
@@ -122,6 +172,7 @@ class LinuxInputCapture implements InputCapture {
 
   @override
   Future<void> stop() async {
+    _capturing = false;
     await _ask('stop');
   }
 
@@ -153,6 +204,17 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
     directory: directory,
   )..scan();
   var lastScan = DateTime.now();
+  var sentFds = <int>[];
+
+  void reportFds() {
+    final fds = reader.fds;
+    if (fds.length != sentFds.length || !fds.every(sentFds.contains)) {
+      sentFds = fds;
+      out.send(('fds', fds));
+    }
+  }
+
+  reportFds();
 
   void flush() {
     final events = state.take();
@@ -179,11 +241,13 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         out.send(('reply', id, true));
       case ('start', final int id, _):
         reader.scan();
+        reportFds();
         if (reader.readable == 0) {
           out.send(('reply', id, -1));
           return;
         }
 
+        reader.prepareStart();
         final bits = state.start();
         reader.applyHolds();
         out.send(('reply', id, bits));
@@ -195,15 +259,28 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
     }
   });
 
-  while (true) {
-    reader.pump(_pumpMs);
-    flush();
-    if (DateTime.now().difference(lastScan) > _scanEvery) {
-      reader.scan();
-      lastScan = DateTime.now();
-    }
+  try {
+    while (true) {
+      // One bad read or device never ends the reader: it holds the
+      // keyboard and mouse.
+      try {
+        reader.pump(_pumpMs);
+        flush();
+        if (DateTime.now().difference(lastScan) > _scanEvery) {
+          reader.scan();
+          reportFds();
+          lastScan = DateTime.now();
+        }
+      } on Object {
+        state.stop();
+        reader.applyHolds();
+        out.send(('ended', NativeCaptureEnd.tapFailed.index));
+      }
 
-    // Lets the commands in.
-    await Future<void>.delayed(Duration.zero);
+      // Lets the commands in.
+      await Future<void>.delayed(Duration.zero);
+    }
+  } finally {
+    reader.closeAll();
   }
 }

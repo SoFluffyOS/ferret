@@ -10,6 +10,7 @@ class _Devices implements EvdevSyscalls {
   final Map<int, _Fake> byFd = {};
   final Set<String> denied = {};
   final List<(int, int)> grabs = [];
+  List<int> leds = const [];
   int _nextFd = 10;
 
   @override
@@ -48,6 +49,7 @@ class _Devices implements EvdevSyscalls {
       _ when request == Evdev.bitsRequest(Evdev.absType, length) =>
         device.absolute,
       _ when request == Evdev.keyStateRequest(length) => device.down,
+      _ when request == Evdev.ledRequest(length) => leds,
       _ => const <int>[],
     };
     for (final bit in bits) {
@@ -129,6 +131,26 @@ _Fake _mouse() => _Fake(
   relative: const [Evdev.relX, Evdev.relY, Evdev.relWheel],
 );
 
+class _Locks implements KeyText {
+  bool caps = false;
+  bool num = false;
+
+  @override
+  String? key(int code, {required bool pressed, bool repeat = false}) => null;
+
+  @override
+  bool get levelThree => false;
+
+  @override
+  void resetKeys() {}
+
+  @override
+  void syncLocks({required bool caps, required bool num}) {
+    this.caps = caps;
+    this.num = num;
+  }
+}
+
 void main() {
   late _Devices devices;
   late EvdevCaptureState state;
@@ -193,17 +215,67 @@ void main() {
     reader.applyHolds();
     expect(devices.grabs, hasLength(1));
 
-    devices.byPath['/dev/input/event0']?.waiting.addAll([
-      (Evdev.keyType, Evdev.keyLeftCtrl, 0),
-      (Evdev.synType, Evdev.synReport, 0),
-    ]);
+    devices.byPath['/dev/input/event0']
+      ?..down = []
+      ..waiting.addAll([
+        (Evdev.keyType, Evdev.keyLeftCtrl, 0),
+        (Evdev.synType, Evdev.synReport, 0),
+      ]);
     reader.pump(0);
     expect(devices.grabs, hasLength(2));
+  });
+
+  test('a device found with a key down once held is let go again', () {
+    reader.scan();
+    state.start();
+    devices.byPath['/dev/input/event0']?.down = [Evdev.keyA];
+    reader.applyHolds();
+
+    // The keyboard held, then let go (the desktop saw that key go down);
+    // the mouse held.
+    expect(devices.grabs.map((grab) => grab.$2), [1, 0, 1]);
+    expect(state.held, isNot(contains(1)));
+  });
+
+  test('dropped events: what is down is asked again', () {
+    reader.scan();
+    devices.byPath['/dev/input/event0']
+      ?..down = [Evdev.keyA]
+      ..waiting.add((Evdev.synType, Evdev.synDropped, 0));
+    reader.pump(0);
+    state.start();
+
+    expect(state.held, isNot(contains(1)));
+  });
+
+  test('a path skipped once is looked at again when a keyboard gets it', () {
+    reader.scan();
+    devices.byPath.remove('/dev/input/event2');
+    reader.scan();
+    devices.byPath['/dev/input/event2'] = _keyboard();
+    reader.scan();
+
+    expect(reader.readable, 3);
+  });
+
+  test('the keyboard lights set the layout\'s locks before a capture', () {
+    final text = _Locks();
+    final locked = EvdevReader(
+      devices,
+      EvdevCaptureState(text: text),
+      list: (_) => devices.byPath.keys.toList(),
+    )..scan();
+    devices.leds = [Evdev.ledCapsLock];
+    locked.prepareStart();
+
+    expect(text.caps, isTrue);
+    expect(text.num, isFalse);
   });
 
   test('reads what a held device sends', () {
     reader.scan();
     state.start();
+    reader.applyHolds();
     devices.byPath['/dev/input/event1']?.waiting.addAll([
       (Evdev.relType, Evdev.relX, 7),
       (Evdev.relType, Evdev.relY, -3),

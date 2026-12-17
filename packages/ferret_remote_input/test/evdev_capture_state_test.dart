@@ -9,18 +9,39 @@ const _touchpad = 3;
 const _keyQ = 16;
 
 /// A layout that types the letter keys it knows, Shift for capitals, and
-/// '@' for AltGr+Q.
+/// '@' for AltGr+Q, and that counts presses as libxkbcommon does: a key
+/// pressed twice needs two releases.
 class _Layout implements KeyText {
-  final Set<int> _down = {};
+  final Map<int, int> _presses = {};
+
+  Set<int> get _down => {
+    for (final MapEntry(:key, :value) in _presses.entries)
+      if (value > 0) key,
+  };
 
   @override
-  String? key(int code, {required bool pressed}) {
+  bool get levelThree => _down.contains(Evdev.keyRightAlt);
+
+  @override
+  void syncLocks({required bool caps, required bool num}) {}
+
+  @override
+  String? key(int code, {required bool pressed, bool repeat = false}) {
+    if (repeat) {
+      return _typed(code);
+    }
+
     if (!pressed) {
-      _down.remove(code);
+      _presses[code] = (_presses[code] ?? 1) - 1;
       return '';
     }
 
-    _down.add(code);
+    final typed = _typed(code);
+    _presses[code] = (_presses[code] ?? 0) + 1;
+    return typed;
+  }
+
+  String _typed(int code) {
     if (code == _keyQ && _down.contains(Evdev.keyRightAlt)) {
       return '@';
     }
@@ -30,6 +51,9 @@ class _Layout implements KeyText {
       _keyQ => 'q',
       _ => '',
     };
+    if (_down.contains(Evdev.keyLeftCtrl) && letter.isNotEmpty) {
+      return String.fromCharCode(letter.codeUnitAt(0) - 0x60);
+    }
     if (_down.contains(Evdev.keyLeftShift)) {
       return letter.toUpperCase();
     }
@@ -38,7 +62,9 @@ class _Layout implements KeyText {
   }
 
   @override
-  void reset() => _down.clear();
+  void resetKeys() => _presses.removeWhere(
+    (code, _) => code != Evdev.keyLeftShift && code != Evdev.keyRightAlt,
+  );
 }
 
 void main() {
@@ -55,6 +81,14 @@ void main() {
 
   void rel(int code, int value) =>
       state.handle(_mouse, Evdev.relType, code, value, now);
+
+  /// Starts, and the reader holds every device it can.
+  void startHeld() {
+    state.start();
+    for (final id in state.held) {
+      state.confirmHeld(id, {});
+    }
+  }
 
   setUp(() {
     now = Duration.zero;
@@ -141,11 +175,13 @@ void main() {
     expect(state.held, {_mouse});
     release(Evdev.keyLeftCtrl);
     expect(state.held, {_mouse, _keyboard});
-    expect(state.take(), isEmpty);
+    // The other computer hears them come up; the translator keeps the
+    // switch's own Ctrl and Alt from it.
+    expect(state.take().map((event) => event.modifiers), [2, 0]);
   });
 
   test('typing goes over with what it types', () {
-    state.start();
+    startHeld();
     press(Evdev.keyLeftShift);
     press(Evdev.keyA);
     release(Evdev.keyA);
@@ -165,7 +201,7 @@ void main() {
   });
 
   test('a repeat goes over as one', () {
-    state.start();
+    startHeld();
     press(Evdev.keyA);
     key(Evdev.keyA, 2);
 
@@ -175,7 +211,7 @@ void main() {
   });
 
   test('AltGr types as text, not as Ctrl+Alt', () {
-    state.start();
+    startHeld();
     press(Evdev.keyRightAlt);
     press(_keyQ);
 
@@ -185,7 +221,7 @@ void main() {
   });
 
   test('Ctrl+Alt+Esc lets everything go right away', () {
-    state.start();
+    startHeld();
     press(Evdev.keyLeftCtrl);
     press(Evdev.keyLeftAlt);
     press(Evdev.keyEscape);
@@ -196,7 +232,7 @@ void main() {
   });
 
   test('Ctrl+Alt+→ while away asks for the next, once while held', () {
-    state.start();
+    startHeld();
     press(Evdev.keyLeftCtrl);
     press(Evdev.keyLeftAlt);
     press(Evdev.keyRight);
@@ -211,7 +247,7 @@ void main() {
   });
 
   test('the Super key with Ctrl+Alt is no switch', () {
-    state.start();
+    startHeld();
     press(Evdev.keyLeftMeta);
     press(Evdev.keyLeftCtrl);
     press(Evdev.keyLeftAlt);
@@ -222,7 +258,7 @@ void main() {
   });
 
   test('mouse moves and wheels add up, as the Mac reports them', () {
-    state.start();
+    startHeld();
     rel(Evdev.relX, 3);
     rel(Evdev.relY, -2);
     rel(Evdev.relX, 1);
@@ -243,8 +279,8 @@ void main() {
   test('a high-resolution wheel counts once', () {
     state
       ..removeDevice(_mouse)
-      ..addDevice(_mouse, .mouse, hiResWheel: true)
-      ..start();
+      ..addDevice(_mouse, .mouse, hiResWheel: true);
+    startHeld();
     rel(Evdev.relWheel, 1);
     rel(Evdev.relWheelHiRes, 120);
 
@@ -263,6 +299,96 @@ void main() {
     expect(state.take(), isEmpty);
   });
 
+  test(
+    'a modifier held when the capture starts comes up in the layout too',
+    () {
+      press(Evdev.keyLeftCtrl);
+      press(Evdev.keyLeftAlt);
+      state.start();
+      release(Evdev.keyLeftCtrl);
+      release(Evdev.keyLeftAlt);
+      for (final id in state.held) {
+        state.confirmHeld(id, {});
+      }
+
+      state.take();
+      press(Evdev.keyA);
+      final typed = state.take().last;
+      expect(typed.text, 'a');
+      expect(typed.modifiers, 0);
+    },
+  );
+
+  test('a modifier held long enough to repeat comes up', () {
+    startHeld();
+    press(Evdev.keyLeftCtrl);
+    key(Evdev.keyLeftCtrl, 2);
+    key(Evdev.keyLeftCtrl, 2);
+    release(Evdev.keyLeftCtrl);
+    state.take();
+
+    press(Evdev.keyA);
+    expect(state.take().last.text, 'a');
+  });
+
+  test('Ctrl+Alt+Esc on a keyboard not held yet still goes home', () {
+    press(Evdev.keyLeftCtrl);
+    press(Evdev.keyLeftAlt);
+    state.start();
+    press(Evdev.keyEscape);
+
+    expect(state.takeEnded(), NativeCaptureEnd.homeKey);
+    expect(state.held, isEmpty);
+  });
+
+  test('letting go of a modifier on a keyboard not held yet goes over', () {
+    press(Evdev.keyLeftShift);
+    state.start();
+    release(Evdev.keyLeftShift);
+
+    final change = state.take().single;
+    expect(change.kind, NativeCaptureKind.modifiers);
+    expect(change.modifiers, 0);
+  });
+
+  test('a keyboard plugged in while capturing is held', () {
+    state
+      ..start()
+      ..addDevice(9, .keyboard);
+
+    expect(state.held, contains(9));
+  });
+
+  test('a held keyboard unplugged lets its keys up on the other computer', () {
+    startHeld();
+    press(Evdev.keyA);
+    state
+      ..take()
+      ..removeDevice(_keyboard);
+
+    final up = state.take().single;
+    expect((up.code, up.pressed), (Evdev.keyA, false));
+  });
+
+  test('a key down when the reader holds a device makes it wait again', () {
+    state.start();
+    expect(state.confirmHeld(_keyboard, {Evdev.keyA}), isFalse);
+    expect(state.held, isNot(contains(_keyboard)));
+
+    release(Evdev.keyA);
+    expect(state.held, contains(_keyboard));
+    expect(state.confirmHeld(_keyboard, {}), isTrue);
+  });
+
+  test('keys dropped by the kernel are asked again', () {
+    press(Evdev.keyA);
+    state
+      ..resync(_keyboard, {})
+      ..start();
+
+    expect(state.held, contains(_keyboard));
+  });
+
   group('a touchpad', () {
     void touch(int code, int value) {
       state.handle(_touchpad, Evdev.keyType, code, value, now);
@@ -277,9 +403,8 @@ void main() {
     }
 
     setUp(() {
-      state
-        ..addDevice(_touchpad, .touchpad, touchScale: 1)
-        ..start();
+      state.addDevice(_touchpad, .touchpad, touchScale: 1);
+      startHeld();
     });
 
     test('one finger moves the pointer', () {
@@ -325,6 +450,35 @@ void main() {
         (1, true),
         (1, false),
       ]);
+    });
+
+    test('a tap after a two-finger scroll is a click', () {
+      touch(Evdev.btnTouch, 1);
+      touch(Evdev.btnToolDoubleTap, 1);
+      at(100, 100);
+      at(100, 200);
+      touch(Evdev.btnTouch, 0);
+      touch(Evdev.btnToolDoubleTap, 0);
+      state.take();
+      now += const Duration(milliseconds: 500);
+
+      touch(Evdev.btnTouch, 1);
+      touch(Evdev.btnToolFinger, 1);
+      at(300, 300);
+      touch(Evdev.btnTouch, 0);
+
+      expect(state.take().first.code, 0);
+    });
+
+    test('pressing the pad is a click, not a click and a tap', () {
+      touch(Evdev.btnTouch, 1);
+      touch(Evdev.btnToolFinger, 1);
+      at(100, 100);
+      state.handle(_touchpad, Evdev.keyType, Evdev.btnLeft, 1, now);
+      state.handle(_touchpad, Evdev.keyType, Evdev.btnLeft, 0, now);
+      touch(Evdev.btnTouch, 0);
+
+      expect(state.take(), hasLength(2));
     });
 
     test('a long touch is no tap', () {

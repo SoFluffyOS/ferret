@@ -45,18 +45,40 @@ class EvdevReader {
 
     denied = 0;
     for (final path in paths) {
-      if (_open.containsKey(path) || _skipped.contains(path)) {
+      if (_open.containsKey(path)) {
         continue;
       }
 
-      _openDevice(path);
+      // The kernel reuses event numbers: a skipped path is looked at again
+      // once its node changed, such as a keyboard where a headset was.
+      final changed = _changedAt(path);
+      if (_skipped[path] case final skippedAt? when skippedAt == changed) {
+        continue;
+      }
+
+      _skipped.remove(path);
+      _openDevice(path, changed);
     }
+
+    _skipped.removeWhere((path, _) => !paths.contains(path));
   }
 
-  /// Devices that aren't keyboards or pointers, not opened again.
-  final Set<String> _skipped = {};
+  /// Devices that aren't keyboards or pointers, by when their node was
+  /// made, not opened again.
+  final Map<String, DateTime?> _skipped = {};
 
-  void _openDevice(String path) {
+  final DateTime? Function(String path) _changedAt = _statChanged;
+
+  static DateTime? _statChanged(String path) {
+    final stat = FileStat.statSync(path);
+    if (stat.type == FileSystemEntityType.notFound) {
+      return null;
+    }
+
+    return stat.changed;
+  }
+
+  void _openDevice(String path, DateTime? changed) {
     final fd = _syscalls.openRead(path);
     if (fd < 0) {
       denied++;
@@ -75,20 +97,16 @@ class EvdevReader {
     };
     if (kind == null) {
       _syscalls.close(fd);
-      _skipped.add(path);
+      _skipped[path] = changed;
       return;
     }
 
     final id = _nextId++;
     final relative = _bits(fd, Evdev.relType, Evdev.relMax ~/ 8 + 1);
-    final keysDown = _bits(fd, -1, Evdev.keyMax ~/ 8 + 1);
     state.addDevice(
       id,
       kind,
-      down: {
-        for (var code = 0; code <= Evdev.keyMax; code++)
-          if (Evdev.hasBit(keysDown, code)) code,
-      },
+      down: _keysDown(fd),
       hiResWheel: Evdev.hasBit(relative, Evdev.relWheelHiRes),
       touchScale: _touchScale(fd),
     );
@@ -109,6 +127,33 @@ class EvdevReader {
     }
 
     return 4 / resolution;
+  }
+
+  Set<int> _keysDown(int fd) {
+    final bits = _bits(fd, -1, Evdev.keyMax ~/ 8 + 1);
+    return {
+      for (var code = 0; code <= Evdev.keyMax; code++)
+        if (Evdev.hasBit(bits, code)) code,
+    };
+  }
+
+  /// Before a capture: what came before it goes in first, as the desktop
+  /// had it, then every device says what is down, and the layout takes the
+  /// keyboard's lock lights.
+  void prepareStart() {
+    pump(0);
+    var caps = false;
+    var num = false;
+    for (final open in _open.values) {
+      state.resync(open.id, _keysDown(open.fd));
+      final leds = _syscalls.ioctlRead(open.fd, Evdev.ledRequest(8), 8);
+      if (leds != null) {
+        caps = caps || Evdev.hasBit(leds, Evdev.ledCapsLock);
+        num = num || Evdev.hasBit(leds, Evdev.ledNumLock);
+      }
+    }
+
+    state.syncLocks(caps: caps, num: num);
   }
 
   /// The capability bits for [type], or the keys down now for -1.
@@ -155,13 +200,18 @@ class EvdevReader {
       }
 
       final bytes = _syscalls.read(open.fd, eventSize * 64);
-      _feed(open.id, bytes, eventSize);
+      // The kernel dropped events: what is down is asked again.
+      if (_feed(open.id, bytes, eventSize)) {
+        state.resync(open.id, _keysDown(open.fd));
+      }
     }
 
     applyHolds();
   }
 
-  void _feed(int id, Uint8List bytes, int eventSize) {
+  /// Feeds [bytes] to the state; true when they say events were dropped.
+  bool _feed(int id, Uint8List bytes, int eventSize) {
+    var dropped = false;
     final data = ByteData.sublistView(bytes);
     final longSize = _syscalls.longSize;
     for (
@@ -178,17 +228,28 @@ class EvdevReader {
         _ => data.getInt32(offset + 4, Endian.host),
       };
       final at = longSize * 2 + offset;
+      final type = data.getUint16(at, Endian.host);
+      final code = data.getUint16(at + 2, Endian.host);
+      if (type == Evdev.synType && code == Evdev.synDropped) {
+        dropped = true;
+        continue;
+      }
+
       state.handle(
         id,
-        data.getUint16(at, Endian.host),
-        data.getUint16(at + 2, Endian.host),
+        type,
+        code,
         data.getInt32(at + 4, Endian.host),
         Duration(seconds: seconds, microseconds: micros),
       );
     }
+
+    return dropped;
   }
 
-  /// Holds what the state wants held, and only that.
+  /// Holds what the state wants held, and only that. A device counts as
+  /// held only once the kernel says nothing is down on it: a key that went
+  /// down before the hold, the desktop saw, so it waits for it again.
   void applyHolds() {
     final wanted = state.held;
     for (final open in _open.values) {
@@ -197,15 +258,37 @@ class EvdevReader {
         continue;
       }
 
-      final value = switch (hold) {
-        true => 1,
-        false => 0,
-      };
-      if (_syscalls.ioctlValue(open.fd, Evdev.grabRequest, value) >= 0) {
-        open.grabbed = hold;
+      if (!hold) {
+        _grab(open, on: false);
+        continue;
+      }
+
+      if (!_grab(open, on: true)) {
+        continue;
+      }
+
+      if (!state.confirmHeld(open.id, _keysDown(open.fd))) {
+        _grab(open, on: false);
       }
     }
   }
+
+  bool _grab(_Open open, {required bool on}) {
+    final value = switch (on) {
+      true => 1,
+      false => 0,
+    };
+    if (_syscalls.ioctlValue(open.fd, Evdev.grabRequest, value) < 0) {
+      return false;
+    }
+
+    open.grabbed = on;
+    return true;
+  }
+
+  /// The open file descriptors, to close from elsewhere if this reader
+  /// dies.
+  List<int> get fds => [for (final open in _open.values) open.fd];
 
   /// Lets go of every device and closes them.
   void closeAll() {

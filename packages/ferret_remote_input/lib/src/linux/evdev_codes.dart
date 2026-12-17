@@ -8,6 +8,12 @@ abstract final class Evdev {
 
   static const synReport = 0;
 
+  /// The kernel's buffer overflowed: what is down must be asked again.
+  static const synDropped = 3;
+
+  static const ledNumLock = 0;
+  static const ledCapsLock = 1;
+
   static const relX = 0x00;
   static const relY = 0x01;
   static const relHWheel = 0x06;
@@ -24,6 +30,7 @@ abstract final class Evdev {
   static const keyRightShift = 54;
   static const keyLeftAlt = 56;
   static const keyCapsLock = 58;
+  static const keyNumLock = 69;
   static const keyRightCtrl = 97;
   static const keyRightAlt = 100;
   static const keyRight = 106;
@@ -55,6 +62,9 @@ abstract final class Evdev {
 
   /// `EVIOCGNAME(length)`: the device's name.
   static int nameRequest(int length) => _ioc(_read, 0x06, length);
+
+  /// `EVIOCGLED(length)`: the keyboard's lights.
+  static int ledRequest(int length) => _ioc(_read, 0x19, length);
 
   /// `EVIOCGKEY(length)`: the keys down on it now.
   static int keyStateRequest(int length) => _ioc(_read, 0x18, length);

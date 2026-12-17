@@ -53,4 +53,16 @@ void main() {
       const KeyboardLayout('es'),
     );
   });
+
+  test('Hyprland: the main keyboard', () {
+    expect(
+      KeyboardLayout.fromHyprland(
+        '{"keyboards": [{"name": "power-button", "layout": "us", '
+        '"main": false}, {"name": "at-keyboard", "layout": "de,us", '
+        '"variant": "nodeadkeys,", "options": "", "main": true}]}',
+      ),
+      const KeyboardLayout('de', variant: 'nodeadkeys'),
+    );
+    expect(KeyboardLayout.fromHyprland(''), isNull);
+  });
 }

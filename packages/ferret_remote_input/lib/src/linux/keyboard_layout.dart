@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 /// An XKB keyboard layout by name, such as `de` with the variant
@@ -57,8 +58,17 @@ class KeyboardLayout {
       }
     }
 
-    if (fromSetxkbmap(await _run('setxkbmap', ['-query'])) case final layout?) {
+    if (fromHyprland(await _run('hyprctl', ['devices', '-j']))
+        case final layout?) {
       return layout;
+    }
+
+    // Under Wayland, setxkbmap only knows Xwayland's own layout.
+    if (Platform.environment['WAYLAND_DISPLAY'] == null) {
+      if (fromSetxkbmap(await _run('setxkbmap', ['-query']))
+          case final layout?) {
+        return layout;
+      }
     }
 
     if (fromLocalectl(await _run('localectl', ['status'])) case final layout?) {
@@ -98,6 +108,33 @@ class KeyboardLayout {
       variant: name.substring(plus + 1),
       options: joined,
     );
+  }
+
+  /// From `hyprctl devices -j`: the main keyboard's layout.
+  static KeyboardLayout? fromHyprland(String text) {
+    try {
+      final devices = jsonDecode(text);
+      if (devices case {'keyboards': final List<Object?> keyboards}) {
+        final main = keyboards.whereType<Map<String, Object?>>().where(
+          (keyboard) => keyboard['main'] == true,
+        );
+        final keyboard =
+            main.firstOrNull ??
+            keyboards.whereType<Map<String, Object?>>().firstOrNull;
+        if (keyboard case {'layout': final String layout}
+            when _first(layout).isNotEmpty) {
+          return KeyboardLayout(
+            _first(layout),
+            variant: _first('${keyboard['variant'] ?? ''}'),
+            options: '${keyboard['options'] ?? ''}',
+          );
+        }
+      }
+    } on FormatException {
+      return null;
+    }
+
+    return null;
   }
 
   /// From KDE's `~/.config/kxkbrc`.

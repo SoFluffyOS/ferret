@@ -159,6 +159,7 @@ void main() {
     expect(bystander, greaterThanOrEqualTo(0));
     countBystander(bystander);
 
+    reader.prepareStart();
     state.start();
     reader.applyHolds();
     keyboard.tap([Evdev.keyA]);
@@ -180,6 +181,36 @@ void main() {
     expect(countBystander(bystander), greaterThan(0), reason: 'let go');
 
     syscalls.close(bystander);
+    reader.closeAll();
+  }, skip: _skip);
+
+  test('started with Ctrl and Alt still down, typing comes out plain once '
+      'they are up', () {
+    final state = EvdevCaptureState(text: XkbKeyText.open(KeyboardLayout.us));
+    final reader = EvdevReader(syscalls, state, list: (_) => [path])..scan();
+
+    keyboard
+      ..key(Evdev.keyLeftCtrl, pressed: true)
+      ..key(Evdev.keyLeftAlt, pressed: true);
+    pumpAll(reader);
+    reader.prepareStart();
+    state.start();
+    reader.applyHolds();
+    expect(state.held, isEmpty, reason: 'keys down: not held yet');
+
+    keyboard
+      ..key(Evdev.keyLeftCtrl, pressed: false)
+      ..key(Evdev.keyLeftAlt, pressed: false);
+    pumpAll(reader);
+    expect(state.held, hasLength(1));
+
+    keyboard.tap([Evdev.keyA]);
+    pumpAll(reader);
+    final typed = state.take().where(
+      (event) => event.kind == NativeCaptureKind.key && event.pressed,
+    );
+    expect(typed.single.text, 'a');
+    expect(typed.single.modifiers, 0);
     reader.closeAll();
   }, skip: _skip);
 

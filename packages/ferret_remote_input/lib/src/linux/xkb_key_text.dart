@@ -43,6 +43,8 @@ typedef _ComposeFeedC = Int32 Function(Pointer<Void>, Uint32);
 typedef _ComposeFeedDart = int Function(Pointer<Void>, int);
 typedef _ComposeStatusC = Int32 Function(Pointer<Void>);
 typedef _ComposeStatusDart = int Function(Pointer<Void>);
+typedef _ModActiveC = Int32 Function(Pointer<Void>, Pointer<Utf8>, Int32);
+typedef _ModActiveDart = int Function(Pointer<Void>, Pointer<Utf8>, int);
 typedef _ComposeUtf8C = Int32 Function(Pointer<Void>, Pointer<Utf8>, Size);
 typedef _ComposeUtf8Dart = int Function(Pointer<Void>, Pointer<Utf8>, int);
 
@@ -120,11 +122,16 @@ class XkbKeyText implements KeyText {
     DynamicLibrary library,
     Pointer<Void> context,
   ) {
+    // An empty one is unset, as POSIX has it.
     final locale =
-        Platform.environment['LC_ALL'] ??
-        Platform.environment['LC_CTYPE'] ??
-        Platform.environment['LANG'] ??
-        'C';
+        [
+          Platform.environment['LC_ALL'],
+          Platform.environment['LC_CTYPE'],
+          Platform.environment['LANG'],
+        ].firstWhere(
+          (value) => value != null && value.isNotEmpty,
+          orElse: () => 'C',
+        )!;
     final table = using(
       (arena) => library.lookupFunction<_ComposeTableC, _ComposeTableDart>(
         'xkb_compose_table_new_from_locale',
@@ -170,12 +177,33 @@ class XkbKeyText implements KeyText {
   late final _UnrefDart _composeReset = _library
       .lookupFunction<_UnrefC, _UnrefDart>('xkb_compose_state_reset');
 
-  /// Keys down, by X key code, to let go of on [reset].
+  late final _ModActiveDart _modActive = _library
+      .lookupFunction<_ModActiveC, _ModActiveDart>(
+        'xkb_state_mod_name_is_active',
+      );
+
+  /// Keys down, by X key code, to let go of on [resetKeys].
   final Set<int> _down = {};
 
+  /// The locks as this layout has them, to match the keyboard's lights.
+  bool _capsOn = false;
+  bool _numOn = false;
+
+  static const _capsLock = 58;
+  static const _numLock = 69;
+
+  /// `XKB_STATE_MODS_EFFECTIVE`.
+  static const _effective = 1 << 3;
+
   @override
-  String? key(int code, {required bool pressed}) {
+  String? key(int code, {required bool pressed, bool repeat = false}) {
     final xCode = code + _xOffset;
+    // A repeat types again, and changes nothing: a modifier repeated into
+    // the state would never come up.
+    if (repeat) {
+      return _utf8((buffer, size) => _getUtf8(_state, xCode, buffer, size));
+    }
+
     if (!pressed) {
       _down.remove(xCode);
       _updateKey(_state, xCode, _keyUp);
@@ -186,8 +214,48 @@ class XkbKeyText implements KeyText {
     final typed = _typed(xCode);
     _down.add(xCode);
     _updateKey(_state, xCode, _keyDown);
+    if (code == _capsLock) {
+      _capsOn = !_capsOn;
+    }
+
+    if (code == _numLock) {
+      _numOn = !_numOn;
+    }
+
     return typed;
   }
+
+  @override
+  void syncLocks({required bool caps, required bool num}) {
+    if (caps != _capsOn) {
+      _toggle(_capsLock);
+      _capsOn = caps;
+    }
+
+    if (num != _numOn) {
+      _toggle(_numLock);
+      _numOn = num;
+    }
+  }
+
+  void _toggle(int code) {
+    final xCode = code + _xOffset;
+    _updateKey(_state, xCode, _keyDown);
+    _updateKey(_state, xCode, _keyUp);
+  }
+
+  /// AltGr is the third level, Mod5 in every xkeyboard-config layout; a
+  /// plain right Alt is Mod1.
+  @override
+  bool get levelThree =>
+      using(
+        (arena) => _modActive(
+          _state,
+          'Mod5'.toNativeUtf8(allocator: arena),
+          _effective,
+        ),
+      ) >
+      0;
 
   String _typed(int xCode) {
     final plain = _utf8(
@@ -231,16 +299,27 @@ class XkbKeyText implements KeyText {
         );
       });
 
+  /// Lets go of keys other than modifiers and locks, which the layout
+  /// follows always.
   @override
-  void reset() {
-    for (final xCode in _down) {
+  void resetKeys() {
+    for (final xCode in [..._down]) {
+      if (_followsAlways(xCode - _xOffset)) {
+        continue;
+      }
+
+      _down.remove(xCode);
       _updateKey(_state, xCode, _keyUp);
     }
 
-    _down.clear();
     final compose = _compose;
     if (compose != null) {
       _composeReset(compose);
     }
   }
 }
+
+bool _followsAlways(int code) => switch (code) {
+  29 || 97 || 42 || 54 || 56 || 100 || 125 || 126 || 58 || 69 => true,
+  _ => false,
+};
