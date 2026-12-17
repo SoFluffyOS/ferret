@@ -206,9 +206,16 @@ class LinuxInputCapture implements InputCapture {
     });
   }
 
-  /// logind's word, over D-Bus (the Flatpak may talk to login1), else from
-  /// `loginctl` on the host.
+  /// Locked, or no longer the session in front, such as when another user
+  /// takes the seat: the keyboard is theirs then. logind's word, over D-Bus
+  /// (the Flatpak may talk to login1), else from `loginctl` on the host.
   static Future<bool> _sessionLocked() async {
+    final locked = await _sessionProperty('LockedHint');
+    final active = await _sessionProperty('Active');
+    return locked == true || active == false;
+  }
+
+  static Future<bool?> _sessionProperty(String name) async {
     final dbus = await _run('gdbus', [
       'call',
       '--system',
@@ -219,7 +226,7 @@ class LinuxInputCapture implements InputCapture {
       '--method',
       'org.freedesktop.DBus.Properties.Get',
       'org.freedesktop.login1.Session',
-      'LockedHint',
+      name,
     ]);
     if (dbus != null) {
       return dbus.contains('true');
@@ -233,10 +240,14 @@ class LinuxInputCapture implements InputCapture {
       'show-session',
       session,
       '-p',
-      'LockedHint',
+      name,
       '--value',
     ]);
-    return loginctl?.trim() == 'yes';
+    return switch (loginctl?.trim()) {
+      'yes' => true,
+      'no' => false,
+      _ => null,
+    };
   }
 
   /// What [command] printed, or null when it isn't there or failed.

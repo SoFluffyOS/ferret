@@ -297,16 +297,28 @@ class XkbKeyText implements KeyText {
       });
 
   /// Lets go of keys other than modifiers and locks, which the layout
-  /// follows always.
+  /// follows always, then lines the modifiers up with [modifiers], held now.
   @override
-  void resetKeys() {
+  void resetKeys({Set<int> modifiers = const {}}) {
     for (final xCode in [..._down]) {
-      if (_followsAlways(xCode - _xOffset)) {
+      final code = xCode - _xOffset;
+      if (_followsAlways(code) && !_isModifierCode(code)) {
+        continue;
+      }
+
+      if (_isModifierCode(code) && modifiers.contains(code)) {
         continue;
       }
 
       _down.remove(xCode);
       _updateKey(_state, xCode, _keyUp);
+    }
+
+    for (final code in modifiers) {
+      final xCode = code + _xOffset;
+      if (_down.add(xCode)) {
+        _updateKey(_state, xCode, _keyDown);
+      }
     }
 
     final compose = _compose;
@@ -315,6 +327,11 @@ class XkbKeyText implements KeyText {
     }
   }
 }
+
+bool _isModifierCode(int code) => switch (code) {
+  29 || 97 || 42 || 54 || 56 || 100 || 125 || 126 => true,
+  _ => false,
+};
 
 bool _followsAlways(int code) => switch (code) {
   29 || 97 || 42 || 54 || 56 || 100 || 125 || 126 || 58 || 69 => true,

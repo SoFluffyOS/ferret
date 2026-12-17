@@ -60,9 +60,24 @@ class _Layout implements KeyText {
   }
 
   @override
-  void resetKeys() => _presses.removeWhere(
-    (code, _) => code != Evdev.keyLeftShift && code != Evdev.keyRightAlt,
-  );
+  void resetKeys({Set<int> modifiers = const {}}) {
+    _presses.removeWhere(
+      (code, _) =>
+          code != Evdev.keyLeftShift &&
+          code != Evdev.keyRightAlt &&
+          code != Evdev.keyLeftCtrl,
+    );
+    for (final code in [
+      Evdev.keyLeftShift,
+      Evdev.keyRightAlt,
+      Evdev.keyLeftCtrl,
+    ]) {
+      _presses[code] = switch (modifiers.contains(code)) {
+        true => 1,
+        false => 0,
+      };
+    }
+  }
 }
 
 void main() {
@@ -316,6 +331,18 @@ void main() {
       expect(typed.modifiers, 0);
     },
   );
+
+  test('a modifier let go of while the devices were closed comes up', () {
+    // Shift down, then its release missed: the devices were closed.
+    press(Evdev.keyLeftShift);
+    state
+      ..resync(_keyboard, {})
+      ..take();
+    startHeld();
+
+    press(Evdev.keyA);
+    expect(state.take().last.text, 'a');
+  });
 
   test('a modifier held long enough to repeat comes up', () {
     startHeld();

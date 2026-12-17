@@ -157,7 +157,7 @@ class _Locks implements KeyText {
   bool get levelThree => false;
 
   @override
-  void resetKeys() {}
+  void resetKeys({Set<int> modifiers = const {}}) {}
 
   @override
   void syncLocks({required bool caps, required bool num}) {
@@ -190,6 +190,8 @@ void main() {
       devices,
       state,
       list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => 'seat0',
     );
   });
 
@@ -269,6 +271,8 @@ void main() {
       devices,
       state,
       list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => 'seat0',
       changedAt: (_) => made,
     )..scan();
     expect(reusing.readable, 2);
@@ -379,6 +383,8 @@ void main() {
       devices,
       EvdevCaptureState(text: text),
       list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => 'seat0',
     )..scan();
     devices.leds = [Evdev.ledCapsLock];
     locked.prepareStart();
