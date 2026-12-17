@@ -182,7 +182,11 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
 
   /// The density the phone took last: an override from Ferret, once one
   /// went. Only a change that went counts, so a failed one is tried again.
+  /// Null after one that failed too, as it may have gone all the same.
   int? _densityApplied;
+
+  /// Whether Ferret has sent a density for the display at all.
+  bool _densityTried = false;
 
   /// Density changes, one after the other, in the order asked.
   Future<void> _densityChanges = Future.value();
@@ -585,7 +589,7 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
         final wanted = _density;
         // Asked for the density it was made with, before any override:
         // nothing to change.
-        final isMade = _densityApplied == null && wanted == _app?.dpi;
+        final isMade = !_densityTried && wanted == _app?.dpi;
         if (id == null || wanted == null || _ended || isMade) {
           return;
         }
@@ -594,6 +598,8 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
           return;
         }
 
+        _densityTried = true;
+        _densityApplied = null;
         try {
           await _adb.shell(target.id, [
             'wm',
@@ -653,7 +659,7 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
     // says. An override names the display by a key a later one never
     // reuses, but none is left behind when the phone answers in time.
     await _densityChanges.timeout(densityTimeout, onTimeout: () {});
-    if ((displayId, _densityApplied) case (final id?, _?)) {
+    if ((displayId, _densityTried) case (final id?, true)) {
       try {
         await _adb.shell(target.id, [
           'wm',

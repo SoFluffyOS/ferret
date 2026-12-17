@@ -479,6 +479,67 @@ void main() {
       await feed.stop();
     });
 
+    test('a density change that may have gone is sent again when asked '
+        'back', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      feed.setDisplayDensity(160);
+      await _until(() => adb.commands.contains('wm density 160 -d 7'));
+
+      // 320 times out every time: the phone may have taken it.
+      adb.failingWm = ScrcpyFeed.densityAttempts;
+      feed.setDisplayDensity(320);
+      await _until(
+        () =>
+            adb.commands
+                .where((line) => line == 'wm density 320 -d 7')
+                .length ==
+            ScrcpyFeed.densityAttempts,
+      );
+
+      feed.setDisplayDensity(160);
+      await _until(
+        () =>
+            adb.commands
+                .where((line) => line == 'wm density 160 -d 7')
+                .length ==
+            2,
+      );
+      await feed.stop();
+
+      expect(
+        adb.commands.where((line) => line.startsWith('wm ')).last,
+        'wm density reset -d 7',
+      );
+    });
+
+    test('a density that may have gone is taken off when the display '
+        'goes', () async {
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      _Recorder(feed);
+
+      await _until(() => adb.connected);
+      adb.display = 7;
+      adb.failingWm = ScrcpyFeed.densityAttempts;
+      feed.setDisplayDensity(160);
+      await _until(
+        () =>
+            adb.commands
+                .where((line) => line == 'wm density 160 -d 7')
+                .length ==
+            ScrcpyFeed.densityAttempts,
+      );
+      await feed.stop();
+
+      expect(
+        adb.commands.where((line) => line.startsWith('wm ')).last,
+        'wm density reset -d 7',
+      );
+    });
+
     test('a phone that never answers about density keeps no window from '
         'closing for long', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
