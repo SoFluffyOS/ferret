@@ -504,6 +504,9 @@ class ScreenSwitch {
 
   Future<void> _apply() async {
     if (!enabled) {
+      // A switch still checking stops for good: turned back on, it doesn't
+      // pick up where it was.
+      _request++;
       await _bringHome();
       if (_capture case final capture?) {
         await _quietly(() => capture.setSwitchKeys(enabled: false));
