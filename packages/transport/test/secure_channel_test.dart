@@ -119,6 +119,28 @@ void main() {
     await responder.done;
   });
 
+  test('a message no longer wanted when its turn comes never leaves', () async {
+    final (client, responder) = await connectPair();
+    final received = responder.messages.take(2).toList();
+    var wanted = true;
+
+    final first = client.send([1]);
+    final withdrawn = client.send([2], stillWanted: () => wanted);
+    final last = client.send([3]);
+    wanted = false;
+
+    await first;
+    await expectLater(withdrawn, throwsA(isA<SendWithdrawnException>()));
+    await last;
+    expect(await received, [
+      [1],
+      [3],
+    ]);
+
+    await client.close();
+    await responder.done;
+  });
+
   test('a message bigger than one Noise frame is split and joined', () async {
     final (client, responder) = await connectPair();
     final big = Uint8List(200 * 1024);

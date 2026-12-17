@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- 🔒 **Turning a feature off for a device stops its answers at once**: an answer that was still being made, or waiting to go out, when you turned that feature off for a device no longer reaches it.
 - 🖱️ **Clicks keep working after a trackpad scroll**: scrolling a phone's screen with a Mac's trackpad, then clicking, no longer leaves every later click ignored, seen on Android 17. The trackpad and the mouse are now one mouse on the phone, as in scrcpy.
 - 🖱️ **The Dock icon brings back what's open**: with a phone's screen open and Ferret's main window closed, clicking Ferret in the Dock brings the screen to the front instead of opening the main window again. The main window opens only when nothing else is.
 - 🔌 **Phones on a cable show before you pair anything**: with **Look for phones on a cable** on, a phone plugged in with USB debugging now shows under **Nearby** on the welcome screen too, with **Show screen**.
