@@ -153,20 +153,39 @@ TEST(CaptureFilter, CtrlAltRightGoesToTheNextComputer) {
   EXPECT_TRUE(filter.Take().empty());
 }
 
-TEST(CaptureFilter, AnotherProgramsKeysNeverSwitch) {
+TEST(CaptureFilter, AnotherProgramsKeysStayHereButItsModifiersGoOver) {
   CaptureFilter filter;
   filter.Start({}, 0, 0);
-  Press(filter, vk::kLeftControl);
-  Press(filter, vk::kLeftMenu);
-  filter.Take();
-
   SwitchAction action;
-  EXPECT_EQ(filter.Key(vk::kEscape, true, false, "", &action, true),
+  // Typing from automation stays on this PC.
+  EXPECT_EQ(filter.Key(kA, true, false, "a", &action, true), Verdict::kPass);
+  EXPECT_EQ(filter.Key(kA, false, false, "", &action, true), Verdict::kPass);
+  EXPECT_FALSE(filter.has_events());
+
+  // A remapper's Ctrl goes over.
+  EXPECT_EQ(filter.Key(vk::kLeftControl, true, false, "", &action, true),
             Verdict::kSwallow);
+  EXPECT_EQ(filter.modifiers(), kControlBit);
+}
+
+TEST(CaptureFilter, AnotherProgramsModifiersNeverMakeASwitch) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftControl, true, false, "", &action, true);
+  Press(filter, vk::kLeftMenu);
+
+  Press(filter, vk::kRight, "", &action);
   EXPECT_EQ(action, SwitchAction::kNone);
-  EXPECT_TRUE(filter.capturing());
-  // It still goes over, as a key.
-  EXPECT_EQ(filter.Take().size(), 1u);
+
+  // Nor block one: a synthetic Windows key with the person's Ctrl+Alt.
+  CaptureFilter other;
+  other.Start({}, 0, 0);
+  other.Key(vk::kLeftWin, true, false, "", &action, true);
+  Press(other, vk::kLeftControl);
+  Press(other, vk::kLeftMenu);
+  Press(other, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
 }
 
 TEST(CaptureFilter, AnotherProgramsEscapeNeverBlocksThePersonsHome) {
@@ -181,19 +200,6 @@ TEST(CaptureFilter, AnotherProgramsEscapeNeverBlocksThePersonsHome) {
   // The person's own Escape still goes home.
   filter.Key(vk::kEscape, true, false, "", &action, false);
   EXPECT_EQ(action, SwitchAction::kHome);
-}
-
-TEST(Utf16Joiner, JoinsCharactersAndSurrogatePairs) {
-  Utf16Joiner joiner;
-  EXPECT_EQ(joiner.Feed(0x61), "a");
-  EXPECT_EQ(joiner.Feed(0x00E9), "\xC3\xA9");
-  // 🦊 U+1F98A is D83E DD8A.
-  EXPECT_EQ(joiner.Feed(0xD83E), "");
-  EXPECT_EQ(joiner.Feed(0xDD8A), "\xF0\x9F\xA6\x8A");
-  // Lone surrogates.
-  EXPECT_EQ(joiner.Feed(0xDD8A), "\xEF\xBF\xBD");
-  EXPECT_EQ(joiner.Feed(0xD83E), "");
-  EXPECT_EQ(joiner.Feed(0x62), "\xEF\xBF\xBD" "b");
 }
 
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {

@@ -65,7 +65,7 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
 
 void CaptureFilter::Stop() {
   capturing_ = false;
-  synthetic_down_.clear();
+  synthetic_modifiers_.clear();
   tracking_ = !held_back_.empty();
   if (!tracking_) {
     switch_keys_.clear();
@@ -74,7 +74,7 @@ void CaptureFilter::Stop() {
 
 void CaptureFilter::Reset() {
   capturing_ = false;
-  synthetic_down_.clear();
+  synthetic_modifiers_.clear();
   tracking_ = false;
   keys_down_.clear();
   held_back_.clear();
@@ -96,6 +96,26 @@ int64_t CaptureFilter::modifiers() const {
     bits |= kAltBit;
   }
   if (keys_down_.count(vk::kLeftWin) || keys_down_.count(vk::kRightWin)) {
+    bits |= kMetaBit;
+  }
+  return bits;
+}
+
+int64_t CaptureFilter::physical_modifiers() const {
+  int64_t bits = 0;
+  const auto own = [this](int key) {
+    return keys_down_.count(key) > 0 && synthetic_modifiers_.count(key) == 0;
+  };
+  if (own(vk::kLeftShift) || own(vk::kRightShift)) {
+    bits |= kShiftBit;
+  }
+  if (own(vk::kLeftControl) || own(vk::kRightControl)) {
+    bits |= kControlBit;
+  }
+  if (own(vk::kLeftMenu) || own(vk::kRightMenu)) {
+    bits |= kAltBit;
+  }
+  if (own(vk::kLeftWin) || own(vk::kRightWin)) {
     bits |= kMetaBit;
   }
   return bits;
@@ -167,14 +187,23 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
     return Track(virtual_key, pressed);
   }
 
-  // Another program's keys, other than modifiers, kept apart from the
-  // person's: never a repeat of a physical key, never a switch.
+  // Another program's keys stay here, as typing from automation should,
+  // except modifiers: a Ctrl that PowerToys, AutoHotkey or Logi Options+
+  // made from another key goes over like the person's own. It never counts
+  // toward a switch key, though.
   if (synthetic && !IsModifier(virtual_key)) {
-    return SyntheticKey(virtual_key, pressed, text);
+    return Verdict::kPass;
+  }
+  if (synthetic && pressed) {
+    synthetic_modifiers_.insert(virtual_key);
+  }
+  if (!synthetic && pressed) {
+    synthetic_modifiers_.erase(virtual_key);
   }
 
   if (!pressed) {
     keys_down_.erase(virtual_key);
+    synthetic_modifiers_.erase(virtual_key);
     const bool was_held_back = held_back_.erase(virtual_key) > 0;
     const bool was_switch = switch_keys_.erase(virtual_key) > 0;
     if (IsModifier(virtual_key)) {
@@ -212,9 +241,11 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   }
 
   int64_t bits = modifiers();
-  const bool is_switch = !is_repeat && !synthetic && (bits & kControlBit) &&
-                         (bits & kAltBit) && !(bits & kMetaBit) &&
-                         !IsPrintable(text);
+  // Only the person's own Ctrl, Alt and Windows key make a switch.
+  const int64_t physical = physical_modifiers();
+  const bool is_switch = !is_repeat && !synthetic &&
+                         (physical & kControlBit) && (physical & kAltBit) &&
+                         !(physical & kMetaBit) && !IsPrintable(text);
   if (is_switch && virtual_key == vk::kEscape) {
     switch_keys_.insert(virtual_key);
     *action = SwitchAction::kHome;
@@ -276,90 +307,6 @@ void CaptureFilter::QueueModifiers() {
   event.kind = CapturedKind::kModifiers;
   event.modifiers = bits;
   Queue(std::move(event));
-}
-
-Verdict CaptureFilter::SyntheticKey(int virtual_key, bool pressed,
-                                    const std::string& text) {
-  if (!pressed) {
-    if (synthetic_down_.erase(virtual_key) == 0) {
-      return Verdict::kPass;
-    }
-    Captured event;
-    event.kind = CapturedKind::kKey;
-    event.code = virtual_key;
-    event.modifiers = modifiers();
-    Queue(std::move(event));
-    return Verdict::kSwallow;
-  }
-
-  const bool is_repeat = synthetic_down_.count(virtual_key) > 0;
-  synthetic_down_.insert(virtual_key);
-  Captured event;
-  event.kind = CapturedKind::kKey;
-  event.code = virtual_key;
-  event.pressed = true;
-  event.modifiers = modifiers();
-  event.is_repeat = is_repeat;
-  event.text = text;
-  Queue(std::move(event));
-  return Verdict::kSwallow;
-}
-
-namespace {
-
-void AppendUtf8(std::string* out, uint32_t code_point) {
-  if (code_point < 0x80) {
-    out->push_back(static_cast<char>(code_point));
-    return;
-  }
-  if (code_point < 0x800) {
-    out->push_back(static_cast<char>(0xC0 | (code_point >> 6)));
-    out->push_back(static_cast<char>(0x80 | (code_point & 0x3F)));
-    return;
-  }
-  if (code_point < 0x10000) {
-    out->push_back(static_cast<char>(0xE0 | (code_point >> 12)));
-    out->push_back(static_cast<char>(0x80 | ((code_point >> 6) & 0x3F)));
-    out->push_back(static_cast<char>(0x80 | (code_point & 0x3F)));
-    return;
-  }
-  out->push_back(static_cast<char>(0xF0 | (code_point >> 18)));
-  out->push_back(static_cast<char>(0x80 | ((code_point >> 12) & 0x3F)));
-  out->push_back(static_cast<char>(0x80 | ((code_point >> 6) & 0x3F)));
-  out->push_back(static_cast<char>(0x80 | (code_point & 0x3F)));
-}
-
-constexpr uint32_t kReplacement = 0xFFFD;
-
-}  // namespace
-
-std::string Utf16Joiner::Feed(uint16_t unit) {
-  std::string out;
-  const bool is_high = unit >= 0xD800 && unit <= 0xDBFF;
-  const bool is_low = unit >= 0xDC00 && unit <= 0xDFFF;
-  if (is_low && high_ != 0) {
-    const uint32_t code_point =
-        0x10000 + ((static_cast<uint32_t>(high_) - 0xD800) << 10) +
-        (static_cast<uint32_t>(unit) - 0xDC00);
-    high_ = 0;
-    AppendUtf8(&out, code_point);
-    return out;
-  }
-  // A high one left waiting, with no low one after it.
-  if (high_ != 0) {
-    AppendUtf8(&out, kReplacement);
-    high_ = 0;
-  }
-  if (is_high) {
-    high_ = unit;
-    return out;
-  }
-  if (is_low) {
-    AppendUtf8(&out, kReplacement);
-    return out;
-  }
-  AppendUtf8(&out, unit);
-  return out;
 }
 
 Verdict CaptureFilter::Move(int x, int y, bool injected) {

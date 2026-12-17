@@ -95,8 +95,6 @@ class WindowsInputCapture : public InputCaptureHostApi {
   UINT_PTR check_timer_ = 0;
   bool switch_keys_on_ = false;
   bool caps_lock_on_ = false;
-  // Characters other programs type, joined across surrogate pairs.
-  Utf16Joiner packets_;
   POINT pin_ = {};
   // Where the pointer was before: it goes back there.
   POINT before_ = {};

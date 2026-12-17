@@ -66,17 +66,6 @@ enum class Verdict {
 
 enum class SwitchAction { kNone, kNext, kHome };
 
-// Characters another program types with KEYEVENTF_UNICODE come as
-// VK_PACKET, one UTF-16 unit each: this joins them into UTF-8, a surrogate
-// pair into one character, and a lone surrogate into U+FFFD.
-class Utf16Joiner {
- public:
-  std::string Feed(uint16_t unit);
-
- private:
-  uint16_t high_ = 0;
-};
-
 // What the low-level hooks decide while this PC's keyboard and mouse are
 // used on another computer: which events Windows never sees, what goes to
 // Dart, and the switch keys Ctrl+Alt+→ and Ctrl+Alt+Esc, caught here so
@@ -108,12 +97,15 @@ class CaptureFilter {
   // The modifier bits held, from the keys this filter saw.
   int64_t modifiers() const;
 
+  // The same, from the person's own keys only.
+  int64_t physical_modifiers() const;
+
   // A key went down or up. [text] is what it types with the modifiers
   // held, as Windows says. [action] tells the caller to switch. [injected]
   // is Ferret's own input, which always passes: another program's counts as
   // the person's.
-  // [synthetic] is another program's input: it goes over like the person's,
-  // but never counts as a switch key.
+  // [synthetic] is another program's input: its modifiers go over like the
+  // person's, its other keys stay here, and none counts toward a switch.
   Verdict Key(int virtual_key, bool pressed, bool injected,
               const std::string& text, SwitchAction* action,
               bool synthetic = false);
@@ -174,7 +166,6 @@ class CaptureFilter {
   static bool StaysHere(int virtual_key);
 
   Verdict Track(int key, bool pressed);
-  Verdict SyntheticKey(int virtual_key, bool pressed, const std::string& text);
   void QueueModifiers();
   void TakeMotion();
   bool HasMotion() const;
@@ -196,8 +187,9 @@ class CaptureFilter {
   std::set<int> held_back_;
   // Switch keys held back on the way down: their release isn't sent.
   std::set<int> switch_keys_;
-  // Another program's keys held back, apart from the person's.
-  std::set<int> synthetic_down_;
+  // Modifiers down that another program made: they go over, but never
+  // count toward a switch key.
+  std::set<int> synthetic_modifiers_;
   // Buttons down past the filter, until Windows sees them come up.
   std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;

@@ -100,10 +100,10 @@ NativeCaptureKind KindOf(CapturedKind kind) {
   return NativeCaptureKind::kMove;
 }
 
-// Only Ferret's own injected input passes: what it types for a computer
-// controlling this one. Another program's, such as a Ctrl that PowerToys,
-// AutoHotkey or Logi Options+ made from another key, is the person's own
-// and goes over with the rest.
+// Ferret's own injected input: what it types for a computer controlling
+// this one, which always stays here. Another program's modifiers, such as
+// a Ctrl that PowerToys, AutoHotkey or Logi Options+ made from another key,
+// go over like the person's; its other keys stay here.
 bool IsOurs(DWORD injected_flag, ULONG_PTR extra_info) {
   return injected_flag != 0 &&
          IsInjectedInput(static_cast<LPARAM>(extra_info));
@@ -804,12 +804,7 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string text;
-    // A character another program typed comes whole, in the scan code.
-    if (pressed && key.vkCode == VK_PACKET) {
-      text = packets_.Feed(static_cast<uint16_t>(key.scanCode));
-    }
-    if (pressed && !injected && filter_.capturing() &&
-        key.vkCode != VK_PACKET) {
+    if (pressed && !injected && !synthetic && filter_.capturing()) {
       text = TextOf(key);
     }
     const bool was_tracking = filter_.tracking();
