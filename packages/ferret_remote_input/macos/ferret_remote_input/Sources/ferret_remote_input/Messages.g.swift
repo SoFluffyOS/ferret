@@ -233,8 +233,13 @@ enum NativeCaptureEnd: Int, CaseIterable {
   /// A password field turned on secure input, which hides keys from
   /// Ferret; they'd be typed on this Mac instead.
   case secureInput = 1
-  /// macOS turned the event tap off and it couldn't come back.
+  /// macOS turned the event tap off and it couldn't come back, or Windows
+  /// dropped a hook.
   case tapFailed = 2
+  /// Windows locked, or showed a screen of its own such as Ctrl+Alt+Del or
+  /// an admin prompt, where nothing typed reaches Ferret. Last, so the
+  /// others keep their numbers.
+  case locked = 3
 }
 
 /// Whether this process may inject input.

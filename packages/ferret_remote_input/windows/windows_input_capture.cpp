@@ -1,5 +1,7 @@
 #include "windows_input_capture.h"
 
+#include <chrono>
+#include <cstring>
 #include <future>
 #include <set>
 #include <utility>
@@ -9,22 +11,35 @@ namespace ferret_remote_input {
 
 namespace {
 
-// Hook thread messages.
+// Hook thread messages. The first three carry a request to answer.
 constexpr UINT kStartMessage = WM_APP + 1;
 constexpr UINT kStopMessage = WM_APP + 2;
 constexpr UINT kSwitchKeysMessage = WM_APP + 3;
+// Ctrl+Alt+Esc ended the capture: let go of what isn't still tracked.
+constexpr UINT kLetGoMessage = WM_APP + 4;
+// The filter stopped tracking: the keyboard hook can go too.
+constexpr UINT kTrackingOverMessage = WM_APP + 5;
 
 // Delivery window messages.
 constexpr UINT kDeliverMessage = WM_APP + 10;
 constexpr UINT kSwitchKeyMessage = WM_APP + 11;
-constexpr UINT kHomeMessage = WM_APP + 12;
+// The capture ended on its own: generation in wparam, reason in lparam.
+constexpr UINT kEndedMessage = WM_APP + 12;
 
-constexpr int kNextHotKey = 1;
-constexpr int kHomeHotKey = 2;
+constexpr WPARAM kNextHotKey = 1;
+constexpr WPARAM kHomeHotKey = 2;
 
 // Half the cover window's side: the pointer can't leave it, as every move
 // is held back.
 constexpr int kCoverHalf = 32;
+
+// How often the hook thread checks the hold: the secure desktop, and a
+// hook Windows dropped for being slow.
+constexpr UINT kCheckEvery = 500;
+
+// A pointer that moved with the mouse hook hearing nothing this many
+// checks in a row: Windows dropped the hook.
+constexpr int kMissesToFail = 2;
 
 // How long Dart waits for the hook thread to answer.
 constexpr auto kAnswerTimeout = std::chrono::seconds(2);
@@ -45,6 +60,8 @@ struct Request {
 };
 
 using SharedRequest = std::shared_ptr<Request>;
+
+int misses = 0;
 
 std::string Utf8Of(const wchar_t* text, int length) {
   if (length <= 0) {
@@ -72,6 +89,36 @@ NativeCaptureKind KindOf(CapturedKind kind) {
       return NativeCaptureKind::kModifiers;
   }
   return NativeCaptureKind::kMove;
+}
+
+// The lock screen, Ctrl+Alt+Del and admin prompts are another desktop,
+// which the hooks never see. Ferret can't open it at all.
+bool OnDefaultDesktop() {
+  HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
+  if (desktop == nullptr) {
+    return false;
+  }
+  wchar_t name[64] = {};
+  DWORD needed = 0;
+  const bool named = GetUserObjectInformationW(desktop, UOI_NAME, name,
+                                               sizeof(name), &needed) != 0;
+  CloseDesktop(desktop);
+  return named && _wcsicmp(name, L"Default") == 0;
+}
+
+// The middle of the screen [point] is on: a pointer pinned at an edge
+// would read every move that way as none.
+POINT MiddleOfScreen(POINT point) {
+  MONITORINFO info = {};
+  info.cbSize = sizeof(info);
+  if (!GetMonitorInfoW(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST),
+                       &info)) {
+    return point;
+  }
+  POINT middle;
+  middle.x = (info.rcMonitor.left + info.rcMonitor.right) / 2;
+  middle.y = (info.rcMonitor.top + info.rcMonitor.bottom) / 2;
+  return middle;
 }
 
 }  // namespace
@@ -124,10 +171,16 @@ std::optional<FlutterError> WindowsInputCapture::OpenCaptureSettings() {
   return std::nullopt;
 }
 
+// macOS's password fields have no Windows twin. The secure desktop is
+// the closest, and the switch keys can't be pressed there.
 ErrorOr<bool> WindowsInputCapture::SecureInputOn() { return false; }
 
 ErrorOr<bool> WindowsInputCapture::SetSwitchKeys(bool enabled) {
-  return AskHookThread(kSwitchKeysMessage, enabled ? 1 : 0);
+  WPARAM on = 0;
+  if (enabled) {
+    on = 1;
+  }
+  return AskHookThread(kSwitchKeysMessage, on);
 }
 
 ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
@@ -136,6 +189,9 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
     if (filter_.capturing()) {
       return filter_.modifiers();
     }
+  }
+  if (!OnDefaultDesktop()) {
+    return static_cast<int64_t>(-1);
   }
 
   std::set<int> down;
@@ -146,25 +202,33 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
   }
   POINT pointer = {};
   GetCursorPos(&pointer);
+  const POINT pin = MiddleOfScreen(pointer);
 
   int64_t held = 0;
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    filter_.Start(down, pointer.x, pointer.y);
+    filter_.Start(down, pin.x, pin.y);
     held = filter_.modifiers();
   }
   generation_++;
+  ended_ = -1;
 
-  if (!AskHookThread(kStartMessage, 0, pointer.x, pointer.y)) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    filter_.Stop();
+  // The hook thread reads where the pointer was from the request, so it
+  // goes back there.
+  before_ = pointer;
+  if (!AskHookThread(kStartMessage, 0, pin.x, pin.y)) {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      filter_.Reset();
+    }
+    PostThreadMessageW(hook_thread_id_, kTrackingOverMessage, 0, 0);
     return static_cast<int64_t>(-1);
   }
   return held;
 }
 
-// Hands everything waiting to Dart, then gives the keyboard and mouse
-// back.
+// Gives the keyboard and mouse back, then hands Dart what was taken
+// before.
 std::optional<FlutterError> WindowsInputCapture::StopCapture() {
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -173,10 +237,9 @@ std::optional<FlutterError> WindowsInputCapture::StopCapture() {
     }
   }
 
-  Deliver();
+  ended_ = -1;
   AskHookThread(kStopMessage, 0);
-  std::lock_guard<std::mutex> lock(mutex_);
-  filter_.Stop();
+  Deliver();
   return std::nullopt;
 }
 
@@ -200,11 +263,14 @@ bool WindowsInputCapture::AskHookThread(UINT message, WPARAM wparam, int x,
 }
 
 void WindowsInputCapture::RunHookThread() {
+  // As Deskflow does: a busy computer must not make the hooks slow.
+  SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+
   const HINSTANCE instance = GetModuleHandle(nullptr);
   BYTE and_mask[128];
   BYTE xor_mask[128];
-  memset(and_mask, 0xFF, sizeof(and_mask));
-  memset(xor_mask, 0x00, sizeof(xor_mask));
+  std::memset(and_mask, 0xFF, sizeof(and_mask));
+  std::memset(xor_mask, 0x00, sizeof(xor_mask));
   blank_cursor_ = CreateCursor(instance, 0, 0, 32, 32, and_mask, xor_mask);
 
   WNDCLASSW cover_class = {};
@@ -238,6 +304,23 @@ void WindowsInputCapture::RunHookThread() {
     }
 
     switch (message.message) {
+      case kLetGoMessage:
+        LetGo();
+        break;
+      case kTrackingOverMessage: {
+        bool idle = false;
+        {
+          std::lock_guard<std::mutex> lock(mutex_);
+          idle = !filter_.capturing() && !filter_.tracking();
+        }
+        if (idle) {
+          RemoveHooks();
+        }
+        break;
+      }
+      case WM_TIMER:
+        CheckHold();
+        break;
       case WM_HOTKEY:
         if (message.wParam == kNextHotKey) {
           PostMessageW(delivery_window_, kSwitchKeyMessage,
@@ -261,8 +344,11 @@ bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
   switch (message) {
     case kStartMessage:
       return InstallHooks(x, y);
-    case kStopMessage:
-      RemoveHooks();
+    case kStopMessage: {
+      std::lock_guard<std::mutex> lock(mutex_);
+      filter_.Stop();
+    }
+      LetGo();
       return true;
     case kSwitchKeysMessage:
       if (wparam != 0) {
@@ -275,13 +361,15 @@ bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
 }
 
 bool WindowsInputCapture::InstallHooks(int x, int y) {
-  if (keyboard_hook_ != nullptr) {
-    return true;
-  }
+  pin_.x = x;
+  pin_.y = y;
+  mouse_events_ = 0;
+  mouse_events_checked_ = 0;
+  misses = 0;
 
   // The cover first: once the hooks hold moves back, Windows wouldn't ask
   // the window under the pointer for its cursor again. Putting the pointer
-  // where it is makes it ask now: the answer is none.
+  // there makes it ask now: the answer is none.
   SetWindowPos(cover_window_, HWND_TOPMOST, x - kCoverHalf, y - kCoverHalf,
                kCoverHalf * 2, kCoverHalf * 2,
                SWP_NOACTIVATE | SWP_SHOWWINDOW);
@@ -289,13 +377,47 @@ bool WindowsInputCapture::InstallHooks(int x, int y) {
   caps_lock_on_ = (GetKeyState(VK_CAPITAL) & 1) != 0;
 
   const HINSTANCE instance = GetModuleHandle(nullptr);
-  keyboard_hook_ = SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProc, instance, 0);
-  mouse_hook_ = SetWindowsHookExW(WH_MOUSE_LL, MouseProc, instance, 0);
+  // The keyboard hook may still be there, tracking keys held back before.
+  if (keyboard_hook_ == nullptr) {
+    keyboard_hook_ =
+        SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProc, instance, 0);
+  }
+  if (mouse_hook_ == nullptr) {
+    mouse_hook_ = SetWindowsHookExW(WH_MOUSE_LL, MouseProc, instance, 0);
+  }
   if (keyboard_hook_ == nullptr || mouse_hook_ == nullptr) {
     RemoveHooks();
+    SetCursorPos(before_.x, before_.y);
     return false;
   }
+  if (check_timer_ == 0) {
+    check_timer_ = SetTimer(nullptr, 0, kCheckEvery, nullptr);
+  }
   return true;
+}
+
+void WindowsInputCapture::LetGo() {
+  bool capturing = false;
+  bool tracking = false;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    capturing = filter_.capturing();
+    tracking = filter_.tracking();
+  }
+  // A new capture started meanwhile: it holds them now.
+  if (capturing) {
+    return;
+  }
+
+  if (mouse_hook_ != nullptr) {
+    UnhookWindowsHookEx(mouse_hook_);
+    mouse_hook_ = nullptr;
+    ShowWindow(cover_window_, SW_HIDE);
+    SetCursorPos(before_.x, before_.y);
+  }
+  if (!tracking) {
+    RemoveHooks();
+  }
 }
 
 void WindowsInputCapture::RemoveHooks() {
@@ -307,9 +429,72 @@ void WindowsInputCapture::RemoveHooks() {
     UnhookWindowsHookEx(mouse_hook_);
     mouse_hook_ = nullptr;
   }
+  if (check_timer_ != 0) {
+    KillTimer(nullptr, check_timer_);
+    check_timer_ = 0;
+  }
   if (cover_window_ != nullptr) {
     ShowWindow(cover_window_, SW_HIDE);
   }
+}
+
+// macOS tells a tap it was turned off; Windows drops a slow hook without a
+// word, and the secure desktop takes the keyboard without one either.
+void WindowsInputCapture::CheckHold() {
+  bool capturing = false;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    capturing = filter_.capturing();
+  }
+  if (!OnDefaultDesktop()) {
+    if (capturing) {
+      EndHere(NativeCaptureEnd::kLocked);
+      return;
+    }
+    // Releases there never reach the hook: forget what was tracked.
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      filter_.Reset();
+    }
+    RemoveHooks();
+    return;
+  }
+  if (!capturing) {
+    return;
+  }
+
+  POINT now = {};
+  GetCursorPos(&now);
+  const bool moved = now.x != pin_.x || now.y != pin_.y;
+  const bool heard = mouse_events_ != mouse_events_checked_;
+  mouse_events_checked_ = mouse_events_;
+  if (!moved) {
+    misses = 0;
+    return;
+  }
+  if (!heard) {
+    misses++;
+  }
+  if (misses >= kMissesToFail) {
+    EndHere(NativeCaptureEnd::kTapFailed);
+    return;
+  }
+  // Something else moved it, such as an app: back to the pin.
+  SetCursorPos(pin_.x, pin_.y);
+}
+
+// Ends the capture from the hook thread, and tells Dart why.
+void WindowsInputCapture::EndHere(NativeCaptureEnd reason) {
+  const int generation = generation_.load();
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    filter_.Reset();
+  }
+  ended_ = generation;
+  RemoveHooks();
+  SetCursorPos(before_.x, before_.y);
+  PostMessageW(delivery_window_, kEndedMessage,
+               static_cast<WPARAM>(generation), static_cast<LPARAM>(reason));
 }
 
 bool WindowsInputCapture::RegisterSwitchKeys() {
@@ -318,11 +503,13 @@ bool WindowsInputCapture::RegisterSwitchKeys() {
   }
 
   const UINT modifiers = MOD_CONTROL | MOD_ALT | MOD_NOREPEAT;
-  const bool next = RegisterHotKey(nullptr, kNextHotKey, modifiers, VK_RIGHT);
-  const bool home = RegisterHotKey(nullptr, kHomeHotKey, modifiers, VK_ESCAPE);
+  const bool next = RegisterHotKey(nullptr, static_cast<int>(kNextHotKey),
+                                   modifiers, VK_RIGHT) != 0;
+  const bool home = RegisterHotKey(nullptr, static_cast<int>(kHomeHotKey),
+                                   modifiers, VK_ESCAPE) != 0;
   if (!next || !home) {
-    UnregisterHotKey(nullptr, kNextHotKey);
-    UnregisterHotKey(nullptr, kHomeHotKey);
+    UnregisterHotKey(nullptr, static_cast<int>(kNextHotKey));
+    UnregisterHotKey(nullptr, static_cast<int>(kHomeHotKey));
     return false;
   }
   switch_keys_on_ = true;
@@ -333,31 +520,30 @@ void WindowsInputCapture::UnregisterSwitchKeys() {
   if (!switch_keys_on_) {
     return;
   }
-  UnregisterHotKey(nullptr, kNextHotKey);
-  UnregisterHotKey(nullptr, kHomeHotKey);
+  UnregisterHotKey(nullptr, static_cast<int>(kNextHotKey));
+  UnregisterHotKey(nullptr, static_cast<int>(kHomeHotKey));
   switch_keys_on_ = false;
 }
 
 // What [key] types with the modifiers held, in the keyboard layout of the
 // app in front. Its keys never reach that app while captured, so the
 // dead-key state ToUnicodeEx keeps is this thread's alone: an accent then
-// a letter come out as one character, as they would have there.
+// a letter come out as one character, as they would have there. AltGr is
+// the right Alt with a left Ctrl Windows adds, both already held here.
 std::string WindowsInputCapture::TextOf(const KBDLLHOOKSTRUCT& key) {
   BYTE state[256] = {};
-  const auto hold = [&state](int virtual_key) { state[virtual_key] = 0x80; };
-  if (filter_.is_down(VK_LSHIFT) || filter_.is_down(VK_RSHIFT)) {
-    hold(VK_SHIFT);
-  }
-  if (filter_.is_down(VK_LCONTROL) || filter_.is_down(VK_RCONTROL)) {
-    hold(VK_CONTROL);
-  }
-  if (filter_.is_down(VK_LMENU) || filter_.is_down(VK_RMENU)) {
-    hold(VK_MENU);
-  }
-  if (filter_.right_alt_down()) {
-    hold(VK_RMENU);
-    hold(VK_CONTROL);
-  }
+  const auto hold = [this, &state](int side, int either) {
+    if (filter_.is_down(side)) {
+      state[side] = 0x80;
+      state[either] = 0x80;
+    }
+  };
+  hold(VK_LSHIFT, VK_SHIFT);
+  hold(VK_RSHIFT, VK_SHIFT);
+  hold(VK_LCONTROL, VK_CONTROL);
+  hold(VK_RCONTROL, VK_CONTROL);
+  hold(VK_LMENU, VK_MENU);
+  hold(VK_RMENU, VK_MENU);
   if (caps_lock_on_) {
     state[VK_CAPITAL] = 0x01;
   }
@@ -401,14 +587,26 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
 
   Verdict verdict = Verdict::kPass;
   SwitchAction action = SwitchAction::kNone;
+  bool tracking_over = false;
   {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string text;
     if (pressed && !injected && filter_.capturing()) {
       text = TextOf(key);
     }
+    const bool was_tracking = filter_.tracking();
     verdict = filter_.Key(static_cast<int>(key.vkCode), pressed, injected,
                           text, &action);
+    tracking_over = was_tracking && !filter_.tracking();
+    // Home right here: the next event already reaches this PC, whatever
+    // Dart is doing.
+    if (action == SwitchAction::kHome) {
+      filter_.Stop();
+      ended_ = generation_.load();
+    }
+  }
+  if (tracking_over) {
+    PostThreadMessageW(GetCurrentThreadId(), kTrackingOverMessage, 0, 0);
   }
   AfterHook(action);
   if (verdict == Verdict::kSwallow) {
@@ -422,12 +620,19 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
     return CallNextHookEx(nullptr, code, message, data);
   }
 
+  mouse_events_++;
   const auto& mouse = *reinterpret_cast<const MSLLHOOKSTRUCT*>(data);
   const bool injected = (mouse.flags & LLMHF_INJECTED) != 0;
   const int wheel = static_cast<short>(HIWORD(mouse.mouseData));
+  int side_button = 3;
+  if (HIWORD(mouse.mouseData) == XBUTTON2) {
+    side_button = 4;
+  }
   Verdict verdict = Verdict::kPass;
+  bool tracking_over = false;
   {
     std::lock_guard<std::mutex> lock(mutex_);
+    const bool was_tracking = filter_.tracking();
     switch (message) {
       case WM_MOUSEMOVE:
         verdict = filter_.Move(mouse.pt.x, mouse.pt.y, injected);
@@ -446,7 +651,8 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
         break;
       case WM_XBUTTONDOWN:
       case WM_XBUTTONUP:
-        verdict = filter_.Button(3, message == WM_XBUTTONDOWN, injected);
+        verdict =
+            filter_.Button(side_button, message == WM_XBUTTONDOWN, injected);
         break;
       case WM_MOUSEWHEEL:
         verdict = filter_.Wheel(wheel, false, injected);
@@ -455,6 +661,10 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
         verdict = filter_.Wheel(wheel, true, injected);
         break;
     }
+    tracking_over = was_tracking && !filter_.tracking();
+  }
+  if (tracking_over) {
+    PostThreadMessageW(GetCurrentThreadId(), kTrackingOverMessage, 0, 0);
   }
   AfterHook(SwitchAction::kNone);
   if (verdict == Verdict::kSwallow) {
@@ -480,8 +690,10 @@ void WindowsInputCapture::AfterHook(SwitchAction action) {
                  static_cast<WPARAM>(NativeSwitchKey::kNext), 0);
   }
   if (action == SwitchAction::kHome) {
-    PostMessageW(delivery_window_, kHomeMessage,
-                 static_cast<WPARAM>(generation_.load()), 0);
+    PostThreadMessageW(GetCurrentThreadId(), kLetGoMessage, 0, 0);
+    PostMessageW(delivery_window_, kEndedMessage,
+                 static_cast<WPARAM>(generation_.load()),
+                 static_cast<LPARAM>(NativeCaptureEnd::kHomeKey));
   }
 }
 
@@ -501,8 +713,9 @@ LRESULT CALLBACK WindowsInputCapture::DeliveryProc(HWND window, UINT message,
           static_cast<NativeSwitchKey>(wparam), [] {},
           [](const FlutterError&) {});
       return 0;
-    case kHomeMessage:
-      g_capture->EndFromHook(static_cast<int>(wparam));
+    case kEndedMessage:
+      g_capture->Ended(static_cast<int>(wparam),
+                       static_cast<NativeCaptureEnd>(lparam));
       return 0;
   }
   return DefWindowProcW(window, message, wparam, lparam);
@@ -533,20 +746,16 @@ void WindowsInputCapture::Deliver() {
   flutter_api_->OnCaptured(events, [] {}, [](const FlutterError&) {});
 }
 
-void WindowsInputCapture::EndFromHook(int generation) {
-  if (generation != generation_.load()) {
+// The capture ended on its own: what was taken before, then why. Once,
+// and only for the capture still current.
+void WindowsInputCapture::Ended(int generation, NativeCaptureEnd reason) {
+  int expected = generation;
+  if (!ended_.compare_exchange_strong(expected, -1)) {
     return;
   }
-  {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (!filter_.capturing()) {
-      return;
-    }
-  }
 
-  StopCapture();
-  flutter_api_->OnCaptureEnded(NativeCaptureEnd::kHomeKey, [] {},
-                               [](const FlutterError&) {});
+  Deliver();
+  flutter_api_->OnCaptureEnded(reason, [] {}, [](const FlutterError&) {});
 }
 
 }  // namespace ferret_remote_input

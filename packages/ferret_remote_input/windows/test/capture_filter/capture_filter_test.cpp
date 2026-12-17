@@ -207,12 +207,99 @@ TEST(CaptureFilter, OtherButtonsAreHeldBackButNotSent) {
   EXPECT_EQ(events[0].code, 1);
 }
 
-TEST(CaptureFilter, AfterStopReleasesOfHeldBackKeysPass) {
+TEST(CaptureFilter, AfterStopAHeldBackKeyStaysHeldBackUntilItComesUp) {
   CaptureFilter filter;
   filter.Start({}, 0, 0);
   Press(filter, kA, "a");
   filter.Stop();
-  EXPECT_EQ(Release(filter, kA), Verdict::kPass);
+  EXPECT_TRUE(filter.tracking());
+
+  // Windows never saw it go down.
+  EXPECT_EQ(Release(filter, kA), Verdict::kSwallow);
+  EXPECT_FALSE(filter.tracking());
+  EXPECT_EQ(Press(filter, kA, "a"), Verdict::kPass);
+}
+
+TEST(CaptureFilter, EitherSideCodesFromTheScanAreLeftOut) {
+  // GetAsyncKeyState reports VK_CONTROL and VK_MENU too; the hooks only
+  // ever report left and right.
+  CaptureFilter filter;
+  filter.Start({vk::kControl, vk::kLeftControl, vk::kMenu, vk::kLeftMenu,
+                0x01},
+               0, 0);
+  Release(filter, vk::kLeftControl);
+  Release(filter, vk::kLeftMenu);
+  EXPECT_EQ(filter.modifiers(), 0);
+
+  SwitchAction action;
+  Press(filter, vk::kEscape, "\x1b", &action);
+  EXPECT_EQ(action, SwitchAction::kNone);
+  Press(filter, kA, "a");
+  const std::vector<Captured> events = filter.Take();
+  ASSERT_FALSE(events.empty());
+  EXPECT_EQ(events.back().modifiers, 0);
+}
+
+TEST(CaptureFilter, AKeyDownBeforeRepeatsIntoNothingAndComesUpOnWindows) {
+  CaptureFilter filter;
+  filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kRight}, 0, 0);
+
+  SwitchAction action;
+  EXPECT_EQ(Press(filter, vk::kRight, "", &action), Verdict::kSwallow);
+  EXPECT_EQ(action, SwitchAction::kNone);
+  EXPECT_EQ(Release(filter, vk::kRight), Verdict::kPass);
+  EXPECT_TRUE(filter.Take().empty());
+}
+
+TEST(CaptureFilter, ASwitchKeyHeldDownSwitchesOnce) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+
+  SwitchAction action;
+  Press(filter, vk::kRight, "", &action);
+  EXPECT_EQ(action, SwitchAction::kNext);
+  EXPECT_EQ(Press(filter, vk::kRight, "", &action), Verdict::kSwallow);
+  EXPECT_EQ(action, SwitchAction::kNone);
+  EXPECT_EQ(Release(filter, vk::kRight), Verdict::kSwallow);
+}
+
+TEST(CaptureFilter, CtrlAltHeldFromOneComputerToTheNext) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+  SwitchAction action;
+  Press(filter, vk::kRight, "", &action);
+  Release(filter, vk::kRight);
+  filter.Stop();
+
+  // Windows never saw Ctrl and Alt go down, so its scan doesn't have them.
+  filter.Start({}, 0, 0);
+  EXPECT_EQ(filter.modifiers(), kControlBit | kAltBit);
+  Press(filter, vk::kRight, "", &action);
+  EXPECT_EQ(action, SwitchAction::kNext);
+  EXPECT_EQ(Release(filter, vk::kLeftControl), Verdict::kSwallow);
+}
+
+TEST(CaptureFilter, ResetForgetsEveryKey) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kLeftWin);
+  filter.Reset();
+  EXPECT_FALSE(filter.tracking());
+  filter.Start({}, 0, 0);
+  EXPECT_EQ(filter.modifiers(), 0);
+}
+
+TEST(CaptureFilter, SideButtonsAreHeldBackOneByOne) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  filter.Button(3, true, false);
+  filter.Button(4, true, false);
+  EXPECT_EQ(filter.Button(3, false, false), Verdict::kSwallow);
+  EXPECT_EQ(filter.Button(4, false, false), Verdict::kSwallow);
 }
 
 }  // namespace

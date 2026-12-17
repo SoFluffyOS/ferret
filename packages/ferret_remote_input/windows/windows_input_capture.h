@@ -7,6 +7,7 @@
 #include <flutter/binary_messenger.h>
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -21,10 +22,11 @@ namespace ferret_remote_input {
 // Takes this PC's own keyboard and mouse away from it while they are used
 // on another computer, as Deskflow and lan-mouse do: low-level hooks on a
 // thread of their own hold every event back, and the pointer stays pinned
-// under a window with no cursor while its moves still arrive. The hooks
-// only hand events over and return, as Windows drops a slow hook.
-// Ctrl+Alt+Esc is caught in the hook, so it brings everything back even
-// when Dart is busy. Windows asks no permission for any of it.
+// in the middle of its screen, under a window with no cursor, while its
+// moves still arrive. The hooks only hand events over and return, as
+// Windows drops a slow hook. Ctrl+Alt+Esc is acted on in the hook itself,
+// so it brings everything back even when Dart is busy. Windows asks no
+// permission for any of it.
 class WindowsInputCapture : public InputCaptureHostApi {
  public:
   explicit WindowsInputCapture(flutter::BinaryMessenger* messenger);
@@ -46,7 +48,12 @@ class WindowsInputCapture : public InputCaptureHostApi {
   void RunHookThread();
   bool Answer(UINT message, WPARAM wparam, int x, int y);
   bool InstallHooks(int x, int y);
+  // Gives the pointer back, and the keyboard too unless the filter still
+  // tracks keys it held back.
+  void LetGo();
   void RemoveHooks();
+  void CheckHold();
+  void EndHere(NativeCaptureEnd reason);
   bool RegisterSwitchKeys();
   void UnregisterSwitchKeys();
   std::string TextOf(const KBDLLHOOKSTRUCT& key);
@@ -61,7 +68,7 @@ class WindowsInputCapture : public InputCaptureHostApi {
   static LRESULT CALLBACK DeliveryProc(HWND window, UINT message, WPARAM wparam,
                                        LPARAM lparam);
   void Deliver();
-  void EndFromHook(int generation);
+  void Ended(int generation, NativeCaptureEnd reason);
 
   // Asks the hook thread to do [message] and waits for its answer.
   bool AskHookThread(UINT message, WPARAM wparam, int x = 0, int y = 0);
@@ -76,13 +83,20 @@ class WindowsInputCapture : public InputCaptureHostApi {
   DWORD hook_thread_id_ = 0;
 
   // The hook thread's own: a window under the pinned pointer whose cursor
-  // shows nothing, and the hooks.
+  // shows nothing, the hooks, and a timer that checks they still hold.
   HWND cover_window_ = nullptr;
   HCURSOR blank_cursor_ = nullptr;
   HHOOK keyboard_hook_ = nullptr;
   HHOOK mouse_hook_ = nullptr;
+  UINT_PTR check_timer_ = 0;
   bool switch_keys_on_ = false;
   bool caps_lock_on_ = false;
+  POINT pin_ = {};
+  // Where the pointer was before: it goes back there.
+  POINT before_ = {};
+  // Mouse events the hook saw, to tell a dropped hook from a moved one.
+  uint64_t mouse_events_ = 0;
+  uint64_t mouse_events_checked_ = 0;
 
   std::mutex mutex_;
   CaptureFilter filter_;
@@ -90,6 +104,8 @@ class WindowsInputCapture : public InputCaptureHostApi {
 
   // Counts captures, so a late end meant for one never ends the next.
   std::atomic<int> generation_{0};
+  // The capture that ended on its own, until Dart heard; -1 for none.
+  std::atomic<int> ended_{-1};
 };
 
 }  // namespace ferret_remote_input

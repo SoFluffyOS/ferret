@@ -104,8 +104,13 @@ enum class NativeCaptureEnd {
   // A password field turned on secure input, which hides keys from
   // Ferret; they'd be typed on this Mac instead.
   kSecureInput = 1,
-  // macOS turned the event tap off and it couldn't come back.
-  kTapFailed = 2
+  // macOS turned the event tap off and it couldn't come back, or Windows
+  // dropped a hook.
+  kTapFailed = 2,
+  // Windows locked, or showed a screen of its own such as Ctrl+Alt+Del or
+  // an admin prompt, where nothing typed reaches Ferret. Last, so the
+  // others keep their numbers.
+  kLocked = 3
 };
 
 

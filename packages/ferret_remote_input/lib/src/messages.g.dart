@@ -168,8 +168,14 @@ enum NativeCaptureEnd {
   /// Ferret; they'd be typed on this Mac instead.
   secureInput,
 
-  /// macOS turned the event tap off and it couldn't come back.
+  /// macOS turned the event tap off and it couldn't come back, or Windows
+  /// dropped a hook.
   tapFailed,
+
+  /// Windows locked, or showed a screen of its own such as Ctrl+Alt+Del or
+  /// an admin prompt, where nothing typed reaches Ferret. Last, so the
+  /// others keep their numbers.
+  locked,
 }
 
 /// Whether this process may inject input.

@@ -74,13 +74,25 @@ enum class SwitchAction { kNone, kNext, kHome };
 class CaptureFilter {
  public:
   // Starts capturing with the pointer pinned at (x, y). [down] are the keys
-  // and buttons held down right now: their releases still reach Windows,
-  // or it would think them held for good.
+  // held down right now, as Windows knows them: their releases still reach
+  // it, or it would think them held for good. Keys held back by the capture
+  // before, still down, stay known: Windows never heard of them.
   void Start(const std::set<int>& down, int x, int y);
 
+  // Stops capturing. While keys whose press was held back are still down,
+  // the filter goes on tracking them (see tracking), so their release stays
+  // held back and the next capture knows they are held, such as Ctrl and
+  // Alt between two Ctrl+Alt+→.
   void Stop();
 
+  // Forgets every key, as after the PC locked: releases it may have missed.
+  void Reset();
+
   bool capturing() const { return capturing_; }
+
+  // Not capturing, but keys whose press was held back are still down: the
+  // keyboard hook stays, letting everything else through.
+  bool tracking() const { return tracking_; }
 
   // The modifier bits held, from the keys this filter saw.
   int64_t modifiers() const;
@@ -94,8 +106,8 @@ class CaptureFilter {
   // move, and the pointer stays put.
   Verdict Move(int x, int y, bool injected);
 
-  // [button] is 0 left, 1 right, 2 middle, anything else another button,
-  // held back and not sent.
+  // [button] is 0 left, 1 right, 2 middle, 3 and 4 the side buttons, held
+  // back and not sent.
   Verdict Button(int button, bool pressed, bool injected);
 
   // A wheel turned by [delta] (120 a notch, positive away from you or to
@@ -119,13 +131,17 @@ class CaptureFilter {
 
  private:
   static bool IsModifier(int virtual_key);
+  static bool IsKeyboardKey(int virtual_key);
   static bool StaysHere(int virtual_key);
 
+  Verdict Track(int key, bool pressed);
+  void QueueModifiers();
   void TakeMotion();
   bool HasMotion() const;
   void Queue(Captured event);
 
   bool capturing_ = false;
+  bool tracking_ = false;
   int pin_x_ = 0;
   int pin_y_ = 0;
   double move_x_ = 0;

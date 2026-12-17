@@ -15,6 +15,8 @@ int ButtonKey(int button) {
       return 0x02;  // VK_RBUTTON
     case 2:
       return 0x04;  // VK_MBUTTON
+    case 4:
+      return 0x06;  // VK_XBUTTON2
   }
   return 0x05;  // VK_XBUTTON1, for every other button
 }
@@ -34,45 +36,79 @@ bool IsPrintable(const std::string& text) {
 }  // namespace
 
 void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
+  if (!tracking_) {
+    keys_down_.clear();
+    held_back_.clear();
+    switch_keys_.clear();
+  }
   capturing_ = true;
+  tracking_ = false;
   pin_x_ = x;
   pin_y_ = y;
   move_x_ = 0;
   move_y_ = 0;
   scroll_x_ = 0;
   scroll_y_ = 0;
-  keys_down_ = down;
-  held_back_.clear();
-  switch_keys_.clear();
   queued_.clear();
+  for (const int key : down) {
+    if (IsKeyboardKey(key)) {
+      keys_down_.insert(key);
+    }
+  }
   sent_modifiers_ = modifiers();
 }
 
 void CaptureFilter::Stop() {
   capturing_ = false;
+  tracking_ = !held_back_.empty();
+  if (!tracking_) {
+    switch_keys_.clear();
+  }
+}
+
+void CaptureFilter::Reset() {
+  capturing_ = false;
+  tracking_ = false;
+  keys_down_.clear();
   held_back_.clear();
   switch_keys_.clear();
 }
 
+// Left and right only: the hooks never report the either-side codes, so
+// one of those from GetAsyncKeyState would never come up again.
 int64_t CaptureFilter::modifiers() const {
   int64_t bits = 0;
-  if (keys_down_.count(vk::kLeftShift) || keys_down_.count(vk::kRightShift) ||
-      keys_down_.count(vk::kShift)) {
+  if (keys_down_.count(vk::kLeftShift) || keys_down_.count(vk::kRightShift)) {
     bits |= kShiftBit;
   }
   if (keys_down_.count(vk::kLeftControl) ||
-      keys_down_.count(vk::kRightControl) ||
-      keys_down_.count(vk::kControl)) {
+      keys_down_.count(vk::kRightControl)) {
     bits |= kControlBit;
   }
-  if (keys_down_.count(vk::kLeftMenu) || keys_down_.count(vk::kRightMenu) ||
-      keys_down_.count(vk::kMenu)) {
+  if (keys_down_.count(vk::kLeftMenu) || keys_down_.count(vk::kRightMenu)) {
     bits |= kAltBit;
   }
   if (keys_down_.count(vk::kLeftWin) || keys_down_.count(vk::kRightWin)) {
     bits |= kMetaBit;
   }
   return bits;
+}
+
+// Not a mouse button, nor a modifier's either-side code, which the hooks
+// never report.
+bool CaptureFilter::IsKeyboardKey(int virtual_key) {
+  switch (virtual_key) {
+    case 0x01:  // VK_LBUTTON
+    case 0x02:  // VK_RBUTTON
+    case 0x04:  // VK_MBUTTON
+    case 0x05:  // VK_XBUTTON1
+    case 0x06:  // VK_XBUTTON2
+    case vk::kShift:
+    case vk::kControl:
+    case vk::kMenu:
+      return false;
+  }
+  return true;
 }
 
 bool CaptureFilter::right_alt_down() const {
@@ -110,8 +146,12 @@ bool CaptureFilter::StaysHere(int virtual_key) {
 Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
                            const std::string& text, SwitchAction* action) {
   *action = SwitchAction::kNone;
-  if (!capturing_ || injected || StaysHere(virtual_key)) {
+  if (injected || StaysHere(virtual_key)) {
     return Verdict::kPass;
+  }
+
+  if (!capturing_) {
+    return Track(virtual_key, pressed);
   }
 
   if (!pressed) {
@@ -119,14 +159,7 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
     const bool was_held_back = held_back_.erase(virtual_key) > 0;
     const bool was_switch = switch_keys_.erase(virtual_key) > 0;
     if (IsModifier(virtual_key)) {
-      const int64_t bits = modifiers();
-      if (bits != sent_modifiers_) {
-        sent_modifiers_ = bits;
-        Captured event;
-        event.kind = CapturedKind::kModifiers;
-        event.modifiers = bits;
-        Queue(std::move(event));
-      }
+      QueueModifiers();
     }
     if (!was_held_back) {
       return Verdict::kPass;
@@ -141,24 +174,28 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
     return Verdict::kSwallow;
   }
 
+  // Down since before the capture, and repeating: Windows saw its press,
+  // so its release goes there, and nothing of it goes over.
+  if (keys_down_.count(virtual_key) && !held_back_.count(virtual_key)) {
+    return Verdict::kSwallow;
+  }
+
   const bool is_repeat = held_back_.count(virtual_key) > 0;
   keys_down_.insert(virtual_key);
   held_back_.insert(virtual_key);
   if (IsModifier(virtual_key)) {
-    const int64_t bits = modifiers();
-    if (bits != sent_modifiers_) {
-      sent_modifiers_ = bits;
-      Captured event;
-      event.kind = CapturedKind::kModifiers;
-      event.modifiers = bits;
-      Queue(std::move(event));
-    }
+    QueueModifiers();
+    return Verdict::kSwallow;
+  }
+  // A switch key held down switches once.
+  if (switch_keys_.count(virtual_key)) {
     return Verdict::kSwallow;
   }
 
   int64_t bits = modifiers();
-  const bool is_switch = (bits & kControlBit) && (bits & kAltBit) &&
-                         !(bits & kMetaBit) && !IsPrintable(text);
+  const bool is_switch = !is_repeat && (bits & kControlBit) &&
+                         (bits & kAltBit) && !(bits & kMetaBit) &&
+                         !IsPrintable(text);
   if (is_switch && virtual_key == vk::kEscape) {
     switch_keys_.insert(virtual_key);
     *action = SwitchAction::kHome;
@@ -167,9 +204,6 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   if (is_switch && virtual_key == vk::kRight) {
     switch_keys_.insert(virtual_key);
     *action = SwitchAction::kNext;
-    return Verdict::kSwallow;
-  }
-  if (switch_keys_.count(virtual_key)) {
     return Verdict::kSwallow;
   }
 
@@ -190,6 +224,41 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   return Verdict::kSwallow;
 }
 
+// Between captures: keys held back stay known until they come up, and
+// their release stays held back, as Windows never saw them go down.
+Verdict CaptureFilter::Track(int key, bool pressed) {
+  if (!tracking_) {
+    return Verdict::kPass;
+  }
+  if (pressed) {
+    keys_down_.insert(key);
+    return Verdict::kPass;
+  }
+
+  keys_down_.erase(key);
+  switch_keys_.erase(key);
+  const bool was_held_back = held_back_.erase(key) > 0;
+  if (held_back_.empty()) {
+    tracking_ = false;
+  }
+  if (was_held_back) {
+    return Verdict::kSwallow;
+  }
+  return Verdict::kPass;
+}
+
+void CaptureFilter::QueueModifiers() {
+  const int64_t bits = modifiers();
+  if (bits == sent_modifiers_) {
+    return;
+  }
+  sent_modifiers_ = bits;
+  Captured event;
+  event.kind = CapturedKind::kModifiers;
+  event.modifiers = bits;
+  Queue(std::move(event));
+}
+
 Verdict CaptureFilter::Move(int x, int y, bool injected) {
   if (!capturing_ || injected) {
     return Verdict::kPass;
@@ -201,11 +270,14 @@ Verdict CaptureFilter::Move(int x, int y, bool injected) {
 }
 
 Verdict CaptureFilter::Button(int button, bool pressed, bool injected) {
-  if (!capturing_ || injected) {
+  if (injected) {
     return Verdict::kPass;
   }
 
   const int key = ButtonKey(button);
+  if (!capturing_) {
+    return Track(key, pressed);
+  }
   if (!pressed && held_back_.erase(key) == 0) {
     return Verdict::kPass;
   }
