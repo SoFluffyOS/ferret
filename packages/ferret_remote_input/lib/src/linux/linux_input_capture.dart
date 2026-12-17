@@ -279,10 +279,13 @@ class LinuxInputCapture implements InputCapture {
   /// Locked, or no longer the session in front, such as when another user
   /// takes the seat: the keyboard is theirs then. logind's word, over D-Bus
   /// (the Flatpak may talk to login1), else from `loginctl` on the host.
+  ///
+  /// Unknown counts as locked: only a session logind says is unlocked and
+  /// in front lends its keyboard.
   static Future<bool> _sessionLocked() async {
     final locked = await _sessionProperty('LockedHint');
     final active = await _sessionProperty('Active');
-    return locked == true || active == false;
+    return locked != false || active != true;
   }
 
   static Future<bool?> _sessionProperty(String name) async {
@@ -347,6 +350,10 @@ class LinuxInputCapture implements InputCapture {
 /// How long the reader waits for input before it looks at its commands.
 const _pumpMs = 20;
 
+/// How long a start waits for every device to be held: the keys of the
+/// switch come up well within it.
+const _holdWithin = Duration(milliseconds: 1500);
+
 /// How long it waits between looks at its commands with nothing open.
 const _idle = Duration(milliseconds: 100);
 
@@ -366,6 +373,7 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
   )..scan();
   var lastScan = DateTime.now();
   var sentFds = <int>[];
+  ({int id, int bits, DateTime until})? starting;
 
   void reportFds() {
     final fds = reader.fds;
@@ -436,10 +444,17 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
           return;
         }
 
-        out.send(('reply', id, bits));
+        // The answer waits until every device is held, so nothing typed
+        // lands here while the person is told it went.
+        starting = (id: id, bits: bits, until: DateTime.now().add(_holdWithin));
       case ('modifiers', final int id, _):
         out.send(('reply', id, state.modifiers));
       case ('stop', final int id, _):
+        if (starting case final start?) {
+          out.send(('reply', start.id, -1));
+          starting = null;
+        }
+
         state.stop();
         reader.applyHolds();
         flush();
@@ -462,6 +477,29 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
 
         reader.pump(_pumpMs);
         flush();
+        if (starting case final start?) {
+          final answer = switch ((
+            state.capturing,
+            reader.allHeld,
+            DateTime.now().isAfter(start.until),
+          )) {
+            (false, _, _) => -1,
+            (true, true, _) => start.bits,
+            // Keys kept down past it: it would only take part of them.
+            (true, false, true) => -1,
+            (true, false, false) => null,
+          };
+          if (answer != null) {
+            if (answer < 0) {
+              state.stop();
+              reader.applyHolds();
+            }
+
+            out.send(('reply', start.id, answer));
+            starting = null;
+          }
+        }
+
         // The last keyboard, or a pointer, went to another program.
         if (state.capturing && !reader.taken) {
           state.stop();

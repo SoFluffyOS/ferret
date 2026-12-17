@@ -143,6 +143,9 @@ class EvdevCaptureState {
     return true;
   }
 
+  /// Device [id] is held, the kernel having said nothing was down on it.
+  bool isHeld(int id) => _devices[id]?.held ?? false;
+
   /// Device [id] is held, or waits for keys held before the capture to
   /// come up: either way the capture has it.
   bool heldOrWaiting(int id) {

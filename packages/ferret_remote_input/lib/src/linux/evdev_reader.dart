@@ -363,6 +363,9 @@ class EvdevReader {
       _open.values.any((open) => open.kind == EvdevKind.keyboard) &&
       _open.values.every(_has);
 
+  /// Every device held, none still waiting.
+  bool get allHeld => _open.values.every((open) => state.isHeld(open.id));
+
   bool _has(_Open open) => !open.grabFailed && state.heldOrWaiting(open.id);
 
   bool _grab(_Open open, {required bool on}) {
