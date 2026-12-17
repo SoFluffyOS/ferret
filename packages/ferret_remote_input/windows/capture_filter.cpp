@@ -42,6 +42,7 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     switch_keys_.clear();
     own_modifiers_.clear();
     others_modifiers_.clear();
+    scanned_modifiers_.clear();
   }
   capturing_ = true;
   tracking_ = false;
@@ -57,9 +58,11 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     // Keys that stay here come up past the filter: never counted as held.
     if (IsKeyboardKey(key) && !StaysHere(key)) {
       keys_down_.insert(key);
-      // Down before, and not known as another program's: the person's.
-      if (IsModifier(key) && others_modifiers_.count(key) == 0) {
-        own_modifiers_.insert(key);
+      // Down before, by whoever: either one's release brings it up. Most
+      // often the Ctrl and Alt of the switch, counted as the person's.
+      if (IsModifier(key) && others_modifiers_.count(key) == 0 &&
+          own_modifiers_.count(key) == 0) {
+        scanned_modifiers_.insert(key);
       }
     }
     if (IsButtonKey(key)) {
@@ -81,6 +84,7 @@ void CaptureFilter::Reset() {
   capturing_ = false;
   own_modifiers_.clear();
   others_modifiers_.clear();
+  scanned_modifiers_.clear();
   tracking_ = false;
   keys_down_.clear();
   held_back_.clear();
@@ -115,7 +119,9 @@ bool CaptureFilter::StillHeldByOther(int virtual_key) const {
 
 int64_t CaptureFilter::physical_modifiers() const {
   int64_t bits = 0;
-  const auto own = [this](int key) { return own_modifiers_.count(key) > 0; };
+  const auto own = [this](int key) {
+    return own_modifiers_.count(key) > 0 || scanned_modifiers_.count(key) > 0;
+  };
   if (own(vk::kLeftShift) || own(vk::kRightShift)) {
     bits |= kShiftBit;
   }
@@ -202,6 +208,7 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
     }
     if (!pressed) {
       holds.erase(virtual_key);
+      scanned_modifiers_.erase(virtual_key);
     }
   }
 

@@ -192,6 +192,9 @@ class CaptureFilter {
   // both go over, only the person's count toward a switch key.
   std::set<int> own_modifiers_;
   std::set<int> others_modifiers_;
+  // Modifiers found down at the start, by whoever: the first release of
+  // either kind brings them up.
+  std::set<int> scanned_modifiers_;
   // Buttons down past the filter, until Windows sees them come up.
   std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;

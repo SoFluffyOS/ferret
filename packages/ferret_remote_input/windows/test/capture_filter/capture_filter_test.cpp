@@ -234,6 +234,18 @@ TEST(CaptureFilter, AnotherProgramsKeyStaysItsAcrossASwitch) {
   EXPECT_EQ(action, SwitchAction::kHome);
 }
 
+TEST(CaptureFilter, AModifierDownAtTheStartComesUpWithAnotherProgramsRelease) {
+  // A remapper's Ctrl, held when the capture starts.
+  CaptureFilter filter;
+  filter.Start({vk::kLeftControl}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftControl, false, false, "", &action, true);
+  EXPECT_EQ(filter.modifiers(), 0);
+
+  Press(filter, kA, "a");
+  EXPECT_EQ(filter.Take().back().modifiers, 0);
+}
+
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {
   CaptureFilter filter;
   filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kLeftWin}, 0, 0);
