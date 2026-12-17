@@ -4,6 +4,7 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:remote_input/l10n/l10n.dart';
+import 'package:remote_input/models/models.dart';
 import 'package:remote_input/ui/widgets/widgets.dart';
 import 'package:remote_input/view_models/view_models.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
@@ -77,6 +78,18 @@ class _Status extends StatelessWidget {
     );
     final viewModel = context.read<ScreenSwitchViewModel>();
     final l10n = context.remoteInputL10n;
+
+    // Linux has no prompt: the person joins the input group, then Ferret
+    // looks again.
+    if (needsAccess && HostKind.here == .linux) {
+      return NoticeBlock(
+        title: l10n.settingsScreenAccessLinux,
+        body: l10n.settingsScreenAccessLinuxBody,
+        actionLabel: l10n.checkAgain,
+        onAction: () => unawaited(viewModel.checkAgain()),
+        isProblem: false,
+      );
+    }
 
     if (needsAccess) {
       return NoticeBlock(

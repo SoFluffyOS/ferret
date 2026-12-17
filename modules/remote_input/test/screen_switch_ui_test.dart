@@ -159,6 +159,28 @@ void main() {
     expect(find.textContaining('⌃⌥'), findsNothing);
   });
 
+  testWidgets('on Linux, missing access says how to join the input group', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      settings: {RemoteInputSettings.screenSwitchKey: true},
+      access: const CaptureAccess(inputMonitoring: false, accessibility: true),
+    );
+    await tester.runAsync(() async {
+      await ui.feature.screenSwitch?.checkAccess();
+    });
+    await showSettings(tester, platform: TargetPlatform.linux);
+
+    expect(find.text('Needs to read the keyboard and mouse'), findsOneWidget);
+    expect(find.textContaining('sudo usermod -aG input'), findsOneWidget);
+    expect(find.text('Input Monitoring'), findsNothing);
+
+    await tester.tap(find.text('Check again'));
+    await pumpAll(tester);
+    expect(capture.settingsOpened, 0);
+  });
+
   testWidgets('a password manager holding secure input is named', (
     tester,
   ) async {

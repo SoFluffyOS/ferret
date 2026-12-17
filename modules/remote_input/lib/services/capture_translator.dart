@@ -1,5 +1,6 @@
 import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:protocol/remote_input.dart';
+import 'package:remote_input/models/host_kind.dart';
 import 'package:remote_input/services/input_codec.dart';
 
 /// Where translated input goes: the control of another computer.
@@ -15,7 +16,9 @@ abstract interface class InputSink {
 /// another computer: moves, buttons and scrolls as they are, typed
 /// characters as text (so the other keyboard layout doesn't matter),
 /// shortcuts and keys that type nothing as keys, and modifier keys on their
-/// own. [keys] reads the sender's key codes: [macKeys] or [windowsKeys].
+/// own. [keys] reads the sender's key codes: [macKeys], [windowsKeys] or
+/// [linuxKeys]. A key whose text the sender doesn't know (a Linux computer
+/// without its layout) goes over as a key.
 ///
 /// With [swapCommandAndControl], between a Mac and a PC or Linux computer
 /// either way round, ⌘ is Ctrl on the other side and ⌃ the Windows or
@@ -26,15 +29,16 @@ class CaptureTranslator {
     Map<int, InputKey>? keys,
   }) : keys = keys ?? macKeys;
 
-  /// For a sender, a Mac or not, and the computer it sends to.
+  /// For a sender, of kind [from], and the computer it sends to.
   factory CaptureTranslator.between({
-    required bool fromMac,
+    required HostKind from,
     required bool toMac,
   }) => CaptureTranslator(
-    swapCommandAndControl: fromMac != toMac,
-    keys: switch (fromMac) {
-      true => macKeys,
-      false => windowsKeys,
+    swapCommandAndControl: (from == .mac) != toMac,
+    keys: switch (from) {
+      .mac => macKeys,
+      .windows => windowsKeys,
+      .linux => linuxKeys,
     },
   );
 
@@ -49,6 +53,12 @@ class CaptureTranslator {
     for (final MapEntry(:key, :value) in MacKeyCodes.keys.entries)
       if (!value.isMedia) value.code: key,
     0x4C: InputKey.enter,
+  };
+
+  /// Linux input event codes to keys. A held keyboard can't keep its media
+  /// keys, so they go over too.
+  static final Map<int, InputKey> linuxKeys = {
+    for (final MapEntry(:key, :value) in LinuxKeyCodes.keys.entries) value: key,
   };
 
   /// Windows virtual-key codes to keys. Media keys stay on the PC, as
@@ -129,7 +139,7 @@ class CaptureTranslator {
     final held = _heldOf(event.modifiers);
     final isShortcut = held.any((modifier) => modifier != .shift);
     final key = keys[code];
-    if (key != null && (isShortcut || !_typesText(key))) {
+    if (key != null && (isShortcut || !_typesText(key) || event.text == null)) {
       _keysDown[code] = (key, held);
       sink.add(InputCodec.key(key, pressed: true, modifiers: held));
       return;

@@ -962,6 +962,21 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
       '「システム設定」→「プライバシーとセキュリティ」で、入力監視とアクセシビリティを許可してから、もう一度 ⌃⌥→ を押してください。スイッチがグレーの場合、会社の Mac では IT 管理者が設定を決めています。';
 
   @override
+  String get settingsScreenAccessLinux => 'キーボードとマウスの読み取りが必要です';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret は /dev/input から読み取るため、input グループが必要です。ターミナルで sudo usermod -aG input \$USER を実行し、ログアウトして再ログインしてください。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret がキーボードとマウスを読み取れません';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'ターミナルで sudo usermod -aG input \$USER を実行し、ログアウトして再ログインしてから、もう一度 $next を押してください。';
+  }
+
+  @override
   String get screenSecureInput => 'パスワード欄が開いています';
 
   @override

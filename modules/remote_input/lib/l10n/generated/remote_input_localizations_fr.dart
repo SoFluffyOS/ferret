@@ -984,6 +984,23 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
       'Autorisez Surveillance de l’entrée et Accessibilité dans Réglages Système → Confidentialité et sécurité, puis appuyez à nouveau sur ⌃⌥→. Interrupteur grisé ? Sur un Mac professionnel, c’est votre service informatique qui décide.';
 
   @override
+  String get settingsScreenAccessLinux =>
+      'Doit pouvoir lire le clavier et la souris';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret les lit dans /dev/input, ce qui demande le groupe input. Lance sudo usermod -aG input \$USER dans un terminal, puis déconnecte-toi et reconnecte-toi.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret ne peut pas lire le clavier et la souris';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Lance sudo usermod -aG input \$USER dans un terminal, déconnecte-toi et reconnecte-toi, puis appuie de nouveau sur $next.';
+  }
+
+  @override
   String get screenSecureInput => 'Un champ de mot de passe est ouvert';
 
   @override

@@ -976,6 +976,22 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
       'Cho phép Giám sát đầu vào và Trợ năng trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật, rồi nhấn lại ⌃⌥→. Công tắc bị mờ? Trên máy Mac công ty, bộ phận IT quyết định việc này.';
 
   @override
+  String get settingsScreenAccessLinux => 'Cần đọc được bàn phím và chuột';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret đọc chúng từ /dev/input, việc này cần nhóm input. Chạy sudo usermod -aG input \$USER trong terminal, rồi đăng xuất và đăng nhập lại.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret không đọc được bàn phím và chuột';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Chạy sudo usermod -aG input \$USER trong terminal, đăng xuất và đăng nhập lại, rồi nhấn $next lần nữa.';
+  }
+
+  @override
   String get screenSecureInput => 'Một ô mật khẩu đang mở';
 
   @override

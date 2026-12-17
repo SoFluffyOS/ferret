@@ -979,6 +979,21 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
       'อนุญาตการตรวจสอบอินพุตและการช่วยการเข้าถึงในการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย แล้วกด ⌃⌥→ อีกครั้ง สวิตช์เป็นสีเทา? บน Mac ที่ทำงาน ฝ่าย IT เป็นผู้กำหนด';
 
   @override
+  String get settingsScreenAccessLinux => 'ต้องอ่านคีย์บอร์ดและเมาส์ได้';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret อ่านจาก /dev/input ซึ่งต้องอยู่ในกลุ่ม input เรียก sudo usermod -aG input \$USER ในเทอร์มินัล แล้วออกจากระบบและเข้าใหม่';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret อ่านคีย์บอร์ดและเมาส์ไม่ได้';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'เรียก sudo usermod -aG input \$USER ในเทอร์มินัล ออกจากระบบและเข้าใหม่ แล้วกด $next อีกครั้ง';
+  }
+
+  @override
   String get screenSecureInput => 'ช่องรหัสผ่านเปิดอยู่';
 
   @override

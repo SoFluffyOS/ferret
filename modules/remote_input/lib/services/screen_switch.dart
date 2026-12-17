@@ -11,7 +11,7 @@ import 'package:remote_input/services/control_client.dart';
 import 'package:remote_input/services/input_codec.dart';
 import 'package:remote_input/services/secure_input_holder.dart';
 
-/// One keyboard and mouse for several computers, from this Mac or PC: ⌃⌥→
+/// One keyboard and mouse for several computers, from this computer: ⌃⌥→
 /// (Ctrl+Alt+→) sends them to the next connected computer that takes them,
 /// ⌃⌥⎋ (Ctrl+Alt+Esc) brings them back, and so does losing that computer.
 /// While they are away, this computer's own pointer and keys are held
@@ -25,9 +25,9 @@ class ScreenSwitch {
     required InputCapture Function() capture,
     Future<String?> Function()? secureInputHolder,
     DateTime Function()? clock,
-    bool? isMac,
+    HostKind? here,
   }) : _host = host,
-       _isMac = isMac ?? io.Platform.isMacOS,
+       _here = here ?? _running,
        _featureId = featureId,
        _client = client,
        _settings = settings,
@@ -47,9 +47,23 @@ class ScreenSwitch {
   final Future<String?> Function() _secureInputHolder;
   final DateTime Function() _clock;
 
-  /// Whether this computer is a Mac, which reads keys by macOS codes and
-  /// has ⌘ where a PC has Ctrl.
-  final bool _isMac;
+  /// This computer's kind, whose key codes it reads, and which has ⌘ where
+  /// the others have Ctrl on a Mac.
+  final HostKind _here;
+
+  /// The system this runs on, whatever a test says the UI looks like.
+  static HostKind get _running {
+    if (io.Platform.isMacOS) {
+      return .mac;
+    }
+
+    if (io.Platform.isWindows) {
+      return .windows;
+    }
+
+    return .linux;
+  }
+
   final StreamController<void> _changes = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
@@ -353,7 +367,7 @@ class ScreenSwitch {
 
     final platform = _host.sessionFor(deviceId)?.remoteDevice?.platform;
     _translator = CaptureTranslator.between(
-      fromMac: _isMac,
+      from: _here,
       toMac: platform == Platform.PLATFORM_MACOS,
     );
     _client.add(InputCodec.enter(_translator.enter(held)));

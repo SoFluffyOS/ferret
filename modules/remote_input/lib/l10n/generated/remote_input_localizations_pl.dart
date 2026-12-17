@@ -985,6 +985,22 @@ class RemoteInputLocalizationsPl extends RemoteInputLocalizations {
       'Zezwól na Monitorowanie danych wejściowych i Dostępność w Ustawienia systemowe → Prywatność i ochrona, a potem naciśnij ⌃⌥→ ponownie. Przełącznik jest wyszarzony? Na Macu służbowym decyduje dział IT.';
 
   @override
+  String get settingsScreenAccessLinux => 'Musi móc czytać klawiaturę i mysz';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret czyta je z /dev/input, co wymaga grupy input. Uruchom sudo usermod -aG input \$USER w terminalu, a potem wyloguj się i zaloguj ponownie.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret nie może czytać klawiatury i myszy';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Uruchom sudo usermod -aG input \$USER w terminalu, wyloguj się i zaloguj ponownie, a potem naciśnij $next jeszcze raz.';
+  }
+
+  @override
   String get screenSecureInput => 'Otwarte jest pole hasła';
 
   @override

@@ -47,6 +47,7 @@ extension RemoteInputLabels on RemoteInputLocalizations {
     final name = state.deviceName;
     return switch (state.problem) {
       .noComputer => screenNoComputer,
+      .needsAccess when HostKind.here == .linux => screenNeedsAccessLinux,
       .needsAccess => screenNeedsAccess,
       .secureInput => switch (state.secureInputHolder) {
         final app? => screenSecureInputApp(app),
@@ -65,6 +66,9 @@ extension RemoteInputLabels on RemoteInputLocalizations {
     final name = state.deviceName;
     return switch (state.problem) {
       .noComputer => screenNoComputerBody,
+      .needsAccess when HostKind.here == .linux => screenNeedsAccessLinuxBody(
+        HostKind.here.nextKeys,
+      ),
       .needsAccess => screenNeedsAccessBody,
       .secureInput => switch (state.secureInputHolder) {
         final app? => screenSecureInputAppBody(app),

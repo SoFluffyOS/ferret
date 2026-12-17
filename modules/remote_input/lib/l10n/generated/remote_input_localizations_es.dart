@@ -982,6 +982,22 @@ class RemoteInputLocalizationsEs extends RemoteInputLocalizations {
       'Permite Monitorización de entradas y Accesibilidad en Ajustes del Sistema → Privacidad y seguridad y vuelve a usar ⌃⌥→. ¿El interruptor está atenuado? En un Mac de trabajo, lo decide tu equipo de TI.';
 
   @override
+  String get settingsScreenAccessLinux => 'Necesita leer el teclado y el ratón';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret los lee de /dev/input, lo que requiere el grupo input. Ejecuta sudo usermod -aG input \$USER en una terminal y luego cierra sesión y vuelve a entrar.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret no puede leer el teclado y el ratón';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Ejecuta sudo usermod -aG input \$USER en una terminal, cierra sesión y vuelve a entrar, y pulsa $next otra vez.';
+  }
+
+  @override
   String get screenSecureInput => 'Hay un campo de contraseña abierto';
 
   @override

@@ -982,6 +982,23 @@ class RemoteInputLocalizationsNl extends RemoteInputLocalizations {
       'Sta Invoercontrole en Toegankelijkheid toe in Systeeminstellingen → Privacy en beveiliging en druk daarna opnieuw op ⌃⌥→. Staat de schakelaar grijs? Op een Mac van het werk bepaalt je IT-afdeling dat.';
 
   @override
+  String get settingsScreenAccessLinux =>
+      'Moet het toetsenbord en de muis kunnen lezen';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret leest ze uit /dev/input, en daarvoor is de groep input nodig. Voer sudo usermod -aG input \$USER uit in een terminal en meld je daarna af en weer aan.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret kan het toetsenbord en de muis niet lezen';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Voer sudo usermod -aG input \$USER uit in een terminal, meld je af en weer aan en druk dan opnieuw op $next.';
+  }
+
+  @override
   String get screenSecureInput => 'Een wachtwoordveld is open';
 
   @override

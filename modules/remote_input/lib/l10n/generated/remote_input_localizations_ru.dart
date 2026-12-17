@@ -983,6 +983,22 @@ class RemoteInputLocalizationsRu extends RemoteInputLocalizations {
       'Разрешите «Мониторинг ввода» и «Универсальный доступ» в «Системные настройки» → «Конфиденциальность и безопасность», затем снова нажмите ⌃⌥→. Переключатель неактивен? На рабочем Mac это решает ваш IT-отдел.';
 
   @override
+  String get settingsScreenAccessLinux => 'Нужен доступ к клавиатуре и мыши';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret читает их из /dev/input, для этого нужна группа input. Выполните sudo usermod -aG input \$USER в терминале, затем выйдите из системы и войдите снова.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret не может читать клавиатуру и мышь';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Выполните sudo usermod -aG input \$USER в терминале, выйдите из системы и войдите снова, затем снова нажмите $next.';
+  }
+
+  @override
   String get screenSecureInput => 'Открыто поле для пароля';
 
   @override

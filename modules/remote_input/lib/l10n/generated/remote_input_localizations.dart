@@ -1160,6 +1160,30 @@ abstract class RemoteInputLocalizations {
   /// **'Allow Input Monitoring and Accessibility in System Settings → Privacy & Security, then press ⌃⌥→ again. Switch greyed out? On a work Mac, your IT team decides.'**
   String get screenNeedsAccessBody;
 
+  /// No description provided for @settingsScreenAccessLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs to read the keyboard and mouse'**
+  String get settingsScreenAccessLinux;
+
+  /// No description provided for @settingsScreenAccessLinuxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret reads them from /dev/input, which takes the input group. Run sudo usermod -aG input \$USER in a terminal, then sign out and back in.'**
+  String get settingsScreenAccessLinuxBody;
+
+  /// No description provided for @screenNeedsAccessLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret can\'t read the keyboard and mouse'**
+  String get screenNeedsAccessLinux;
+
+  /// next: the keys that switch to the next computer, Ctrl+Alt+→.
+  ///
+  /// In en, this message translates to:
+  /// **'Run sudo usermod -aG input \$USER in a terminal, sign out and back in, then press {next} again.'**
+  String screenNeedsAccessLinuxBody(String next);
+
   /// No description provided for @screenSecureInput.
   ///
   /// In en, this message translates to:

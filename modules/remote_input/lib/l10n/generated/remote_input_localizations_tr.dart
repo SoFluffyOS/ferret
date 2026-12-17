@@ -977,6 +977,22 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
       'Sistem Ayarları → Gizlilik ve Güvenlik bölümünde Girdi İzleme ve Erişilebilirlik’e izin ver, sonra ⌃⌥→ tuşlarına tekrar bas. Anahtar gri mi? İş Mac’inde bunu BT ekibin belirler.';
 
   @override
+  String get settingsScreenAccessLinux =>
+      'Klavyeyi ve fareyi okuyabilmesi gerekiyor';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret bunları /dev/input üzerinden okur ve bunun için input grubu gerekir. Bir terminalde sudo usermod -aG input \$USER komutunu çalıştırın, sonra oturumu kapatıp yeniden açın.';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret klavyeyi ve fareyi okuyamıyor';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Bir terminalde sudo usermod -aG input \$USER komutunu çalıştırın, oturumu kapatıp yeniden açın, sonra $next tuşlarına yeniden basın.';
+  }
+
+  @override
   String get screenSecureInput => 'Bir parola alanı açık';
 
   @override

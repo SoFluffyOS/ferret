@@ -977,6 +977,22 @@ class RemoteInputLocalizationsId extends RemoteInputLocalizations {
       'Izinkan Pemantauan Input dan Aksesibilitas di Pengaturan Sistem → Privasi & Keamanan, lalu tekan ⌃⌥→ lagi. Sakelar berwarna abu-abu? Di Mac kantor, tim IT Anda yang menentukan.';
 
   @override
+  String get settingsScreenAccessLinux => 'Perlu membaca keyboard dan mouse';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret membacanya dari /dev/input, yang memerlukan grup input. Jalankan sudo usermod -aG input \$USER di terminal, lalu keluar dan masuk lagi.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret tidak bisa membaca keyboard dan mouse';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Jalankan sudo usermod -aG input \$USER di terminal, keluar dan masuk lagi, lalu tekan $next lagi.';
+  }
+
+  @override
   String get screenSecureInput => 'Kolom kata sandi sedang terbuka';
 
   @override

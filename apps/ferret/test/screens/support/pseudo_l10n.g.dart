@@ -4202,6 +4202,12 @@ class PseudoRemoteInputLocalizations extends RemoteInputLocalizationsEn {
   @override
   String get screenNeedsAccessBody => pseudo(super.screenNeedsAccessBody);
   @override
+  String get settingsScreenAccessLinux => pseudo(super.settingsScreenAccessLinux);
+  @override
+  String get settingsScreenAccessLinuxBody => pseudo(super.settingsScreenAccessLinuxBody);
+  @override
+  String get screenNeedsAccessLinux => pseudo(super.screenNeedsAccessLinux);
+  @override
   String get screenSecureInput => pseudo(super.screenSecureInput);
   @override
   String get beta => pseudo(super.beta);
@@ -4438,6 +4444,9 @@ class PseudoRemoteInputLocalizations extends RemoteInputLocalizationsEn {
   @override
   String activityScreenAsking(String device) =>
       pseudo(super.activityScreenAsking(device));
+  @override
+  String screenNeedsAccessLinuxBody(String next) =>
+      pseudo(super.screenNeedsAccessLinuxBody(next));
   @override
   String screenSecureInputBody(String here) =>
       pseudo(super.screenSecureInputBody(here));

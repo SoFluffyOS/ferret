@@ -983,6 +983,22 @@ class RemoteInputLocalizationsDe extends RemoteInputLocalizations {
       'Erlaube „Eingabeüberwachung“ und „Bedienungshilfen“ unter Systemeinstellungen → Datenschutz & Sicherheit und drücke dann erneut ⌃⌥→. Der Schalter ist ausgegraut? Auf einem Arbeits-Mac entscheidet deine IT-Abteilung.';
 
   @override
+  String get settingsScreenAccessLinux => 'Muss Tastatur und Maus lesen können';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret liest sie aus /dev/input, dafür braucht es die Gruppe input. Führe sudo usermod -aG input \$USER in einem Terminal aus, melde dich dann ab und wieder an.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret kann Tastatur und Maus nicht lesen';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Führe sudo usermod -aG input \$USER in einem Terminal aus, melde dich ab und wieder an und drücke dann erneut $next.';
+  }
+
+  @override
   String get screenSecureInput => 'Ein Passwortfeld ist geöffnet';
 
   @override

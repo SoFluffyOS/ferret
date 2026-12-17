@@ -963,6 +963,21 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
       '시스템 설정 → 개인정보 보호 및 보안에서 입력 모니터링과 손쉬운 사용을 허용한 다음, ⌃⌥→ 키를 다시 누르세요. 스위치가 흐리게 보이나요? 회사 Mac이라면 IT 팀에서 정해요.';
 
   @override
+  String get settingsScreenAccessLinux => '키보드와 마우스를 읽을 수 있어야 해요';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret은 /dev/input에서 읽기 때문에 input 그룹이 필요해요. 터미널에서 sudo usermod -aG input \$USER를 실행한 뒤 로그아웃했다가 다시 로그인하세요.';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret이 키보드와 마우스를 읽을 수 없어요';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '터미널에서 sudo usermod -aG input \$USER를 실행하고 로그아웃했다가 다시 로그인한 뒤 $next를 다시 누르세요.';
+  }
+
+  @override
   String get screenSecureInput => '암호 입력란이 열려 있어요';
 
   @override

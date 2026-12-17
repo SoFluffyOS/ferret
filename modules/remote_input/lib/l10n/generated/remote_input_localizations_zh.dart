@@ -956,6 +956,21 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
       '请在“系统设置”→“隐私和安全”中允许“输入监控”和“无障碍”，然后再按一次 ⌃⌥→。开关是灰色的？如果是工作用的 Mac，需要由你的 IT 团队决定。';
 
   @override
+  String get settingsScreenAccessLinux => '需要读取键盘和鼠标';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret 从 /dev/input 读取它们，这需要 input 组。在终端中运行 sudo usermod -aG input \$USER，然后注销并重新登录。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret 无法读取键盘和鼠标';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '在终端中运行 sudo usermod -aG input \$USER，注销并重新登录，然后再次按 $next。';
+  }
+
+  @override
   String get screenSecureInput => '有密码输入框处于打开状态';
 
   @override
@@ -1988,6 +2003,21 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   @override
   String get screenNeedsAccessBody =>
       '請在「系統設定」→「隱私權和安全性」中允許「輸入監控」和「輔助使用」，然後再按一次 ⌃⌥→。開關是灰色的？如果是公司的 Mac，由你的 IT 團隊決定。';
+
+  @override
+  String get settingsScreenAccessLinux => '需要讀取鍵盤和滑鼠';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret 從 /dev/input 讀取它們，這需要 input 群組。在終端機中執行 sudo usermod -aG input \$USER，然後登出並重新登入。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret 無法讀取鍵盤和滑鼠';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '在終端機中執行 sudo usermod -aG input \$USER，登出並重新登入，然後再按一次 $next。';
+  }
 
   @override
   String get screenSecureInput => '密碼欄位已開啟';
