@@ -211,23 +211,24 @@ enum NativeCaptureKind: Int, CaseIterable {
   /// Scroll by `x`, `y` points, as macOS reports it: positive `y` moves
   /// the content down (toward the top of the page).
   case scroll = 2
-  /// `code` is the macOS virtual key code; `text` what it types.
+  /// `code` is the platform's virtual key code (macOS or Windows); `text`
+  /// what it types.
   case key = 3
   /// The modifier keys changed; `modifiers` holds the ones down now.
   case modifiers = 4
 }
 
-/// A switch combination pressed anywhere on the Mac.
+/// A switch combination pressed anywhere on this computer.
 enum NativeSwitchKey: Int, CaseIterable {
-  /// ⌃⌥→: to the next computer.
+  /// ⌃⌥→ (Ctrl+Alt+→ on a PC): to the next computer.
   case next = 0
-  /// ⌃⌥⎋: back to this Mac.
+  /// ⌃⌥⎋ (Ctrl+Alt+Esc on a PC): back to this computer.
   case home = 1
 }
 
 /// Why taking the keyboard and mouse stopped on its own.
 enum NativeCaptureEnd: Int, CaseIterable {
-  /// ⌃⌥⎋ was pressed.
+  /// ⌃⌥⎋ (Ctrl+Alt+Esc) was pressed.
   case homeKey = 0
   /// A password field turned on secure input, which hides keys from
   /// Ferret; they'd be typed on this Mac instead.
@@ -348,7 +349,8 @@ struct NativeInputEvent: Hashable, CustomStringConvertible {
   }
 }
 
-/// What this Mac lets Ferret do to take its own keyboard and mouse.
+/// What this computer lets Ferret do to take its own keyboard and mouse.
+/// Windows asks for nothing: both are always true there.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeCaptureAccess: Hashable, CustomStringConvertible {
@@ -392,7 +394,7 @@ struct NativeCaptureAccess: Hashable, CustomStringConvertible {
   }
 }
 
-/// One event taken from this Mac's own keyboard or mouse.
+/// One event taken from this computer's own keyboard or mouse.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeCapturedEvent: Hashable, CustomStringConvertible {
@@ -401,7 +403,8 @@ struct NativeCapturedEvent: Hashable, CustomStringConvertible {
   var y: Double
   var code: Int64
   var pressed: Bool
-  /// Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command).
+  /// Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command, or the
+  /// Windows key).
   var modifiers: Int64
   /// A key held down long enough to repeat.
   var isRepeat: Bool
@@ -647,8 +650,8 @@ class RemoteInputHostApiSetup {
     }
   }
 }
-/// Takes this Mac's own keyboard and mouse away from it, to send them to
-/// another computer. macOS only.
+/// Takes this computer's own keyboard and mouse away from it, to send them
+/// to another computer. macOS and Windows.
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol InputCaptureHostApi {
@@ -661,14 +664,14 @@ protocol InputCaptureHostApi {
   func openCaptureSettings() throws
   /// Whether a password field holds secure input right now.
   func secureInputOn() throws -> Bool
-  /// Listens for ⌃⌥→ and ⌃⌥⎋ anywhere on the Mac, or stops. False when
-  /// the Mac refused a combination, such as when another app has it.
+  /// Listens for the switch keys anywhere on this computer, or stops. False
+  /// when it refused a combination, such as when another app has it.
   func setSwitchKeys(enabled: Bool) throws -> Bool
   /// Starts holding back every key and mouse event and sending them here,
   /// with the pointer frozen and hidden. Returns the modifier bits held
   /// right now, or -1 when it couldn't start.
   func startCapture() throws -> Int64
-  /// Gives the keyboard and mouse back to this Mac.
+  /// Gives the keyboard and mouse back to this computer.
   func stopCapture() throws
 }
 
@@ -735,8 +738,8 @@ class InputCaptureHostApiSetup {
     } else {
       secureInputOnChannel.setMessageHandler(nil)
     }
-    /// Listens for ⌃⌥→ and ⌃⌥⎋ anywhere on the Mac, or stops. False when
-    /// the Mac refused a combination, such as when another app has it.
+    /// Listens for the switch keys anywhere on this computer, or stops. False
+    /// when it refused a combination, such as when another app has it.
     let setSwitchKeysChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_remote_input.InputCaptureHostApi.setSwitchKeys\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setSwitchKeysChannel.setMessageHandler { message, reply in
@@ -768,7 +771,7 @@ class InputCaptureHostApiSetup {
     } else {
       startCaptureChannel.setMessageHandler(nil)
     }
-    /// Gives the keyboard and mouse back to this Mac.
+    /// Gives the keyboard and mouse back to this computer.
     let stopCaptureChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_remote_input.InputCaptureHostApi.stopCapture\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       stopCaptureChannel.setMessageHandler { _, reply in

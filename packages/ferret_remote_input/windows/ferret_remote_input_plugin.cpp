@@ -16,6 +16,9 @@ void FerretRemoteInputPlugin::RegisterWithRegistrar(
     flutter::PluginRegistrarWindows* registrar) {
   auto plugin = std::make_unique<FerretRemoteInputPlugin>();
   RemoteInputHostApi::SetUp(registrar->messenger(), plugin.get());
+  plugin->capture_ =
+      std::make_unique<WindowsInputCapture>(registrar->messenger());
+  InputCaptureHostApi::SetUp(registrar->messenger(), plugin->capture_.get());
   registrar->AddPlugin(std::move(plugin));
 }
 

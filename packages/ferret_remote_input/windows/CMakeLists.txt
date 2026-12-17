@@ -24,6 +24,10 @@ list(APPEND PLUGIN_SOURCES
   "ferret_remote_input_plugin.h"
   "input_builder.cpp"
   "input_builder.h"
+  "capture_filter.cpp"
+  "capture_filter.h"
+  "windows_input_capture.cpp"
+  "windows_input_capture.h"
 )
 
 # Define the plugin library target. Its name must not be changed (see comment

@@ -8,12 +8,15 @@
 
 #include "input_builder.h"
 #include "messages.g.h"
+#include "windows_input_capture.h"
 
 namespace ferret_remote_input {
 
 // Injects pointer and keyboard input for a remote controller with
 // SendInput. Windows needs no permission, but blocks input into apps
-// running as administrator unless Ferret runs elevated too.
+// running as administrator unless Ferret runs elevated too. Also lends
+// this PC's own keyboard and mouse to another computer
+// (WindowsInputCapture).
 class FerretRemoteInputPlugin : public flutter::Plugin, public RemoteInputHostApi {
  public:
   static void RegisterWithRegistrar(flutter::PluginRegistrarWindows* registrar);
@@ -35,6 +38,7 @@ class FerretRemoteInputPlugin : public flutter::Plugin, public RemoteInputHostAp
   std::optional<FlutterError> Send(std::vector<INPUT>& inputs);
 
   InputBuilder builder_;
+  std::unique_ptr<WindowsInputCapture> capture_;
 };
 
 }  // namespace ferret_remote_input
