@@ -1,5 +1,7 @@
 #include "windows_input_capture.h"
 
+#include "include/ferret_remote_input/injected_input.h"
+
 #include <chrono>
 #include <cstring>
 #include <future>
@@ -96,6 +98,15 @@ NativeCaptureKind KindOf(CapturedKind kind) {
       return NativeCaptureKind::kModifiers;
   }
   return NativeCaptureKind::kMove;
+}
+
+// Only Ferret's own injected input passes: what it types for a computer
+// controlling this one. Another program's, such as a Ctrl that PowerToys,
+// AutoHotkey or Logi Options+ made from another key, is the person's own
+// and goes over with the rest.
+bool IsOurs(DWORD injected_flag, ULONG_PTR extra_info) {
+  return injected_flag != 0 &&
+         IsInjectedInput(static_cast<LPARAM>(extra_info));
 }
 
 // The lock screen, Ctrl+Alt+Del and admin prompts are another desktop,
@@ -751,7 +762,7 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   keyboard_events_++;
   const auto& key = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
   const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
-  const bool injected = (key.flags & LLKHF_INJECTED) != 0;
+  const bool injected = IsOurs(key.flags & LLKHF_INJECTED, key.dwExtraInfo);
   if (pressed && key.vkCode == VK_CAPITAL && !injected) {
     caps_lock_on_ = !caps_lock_on_;
   }
@@ -793,7 +804,8 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
 
   mouse_events_++;
   const auto& mouse = *reinterpret_cast<const MSLLHOOKSTRUCT*>(data);
-  const bool injected = (mouse.flags & LLMHF_INJECTED) != 0;
+  const bool injected =
+      IsOurs(mouse.flags & LLMHF_INJECTED, mouse.dwExtraInfo);
   const int wheel = static_cast<short>(HIWORD(mouse.mouseData));
   int side_button = 3;
   if (HIWORD(mouse.mouseData) == XBUTTON2) {

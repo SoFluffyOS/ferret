@@ -98,7 +98,9 @@ class CaptureFilter {
   int64_t modifiers() const;
 
   // A key went down or up. [text] is what it types with the modifiers
-  // held, as Windows says. [action] tells the caller to switch.
+  // held, as Windows says. [action] tells the caller to switch. [injected]
+  // is Ferret's own input, which always passes: another program's counts as
+  // the person's.
   Verdict Key(int virtual_key, bool pressed, bool injected,
               const std::string& text, SwitchAction* action);
 
