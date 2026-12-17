@@ -84,7 +84,21 @@ That's it. Type on the PC with your Mac keyboard: **⌘C** is Ctrl+C there, so c
 - 🪟 On a PC, the sign-in screen and **Yes/No** admin prompts ignore it. That's a Windows rule. Use the PC's own keyboard for those.
 - ♿ VoiceOver uses ⌃⌥ too. While this is on, ⌃⌥→ and ⌃⌥⎋ belong to Ferret.
 
-For now a Mac sends, and a Mac, a PC or a Linux computer receives. Pushing the pointer off the edge of the screen comes next.
+### 🪟 From a PC
+
+It works the other way round too. On the PC, turn on **Use this PC's keyboard and mouse on my other computers** in **Settings → Control**. Then:
+
+- **Ctrl+Alt+→** sends the PC's keyboard and mouse to the next connected computer.
+- **Ctrl+Alt+Esc** brings them back. ALWAYS.
+
+On a Mac, the PC's **Ctrl+C** is **⌘C**, and the Windows key is ⌃. To another PC, Ctrl stays Ctrl.
+
+- ✅ Windows asks for no permission. Nothing to allow.
+- 🙈 While they're away, the PC's pointer stays put and hides, and nothing you type lands on the PC.
+- 🔊 Volume and media keys, and Caps Lock, stay on the PC.
+- 🔐 The sign-in screen, **Yes/No** admin prompts and apps running as administrator don't see Ferret's keyboard hold. That's a Windows rule too. Your keys go to them, on the PC.
+
+For now a Mac or a PC sends, and a Mac, a PC or a Linux computer receives. Linux sending, and pushing the pointer off the edge of the screen, come next ([#49](https://github.com/SoFluffyOS/ferret/issues/49)).
 
 ## 🔐 You stay in charge
 
