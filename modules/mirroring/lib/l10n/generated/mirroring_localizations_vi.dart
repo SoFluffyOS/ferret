@@ -1988,6 +1988,15 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app đã về lại $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.';
+
+  @override
   String appOpening(String app) {
     return 'Đang mở $app…';
   }

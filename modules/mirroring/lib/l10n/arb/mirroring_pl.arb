@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Odblokuj {device} i spróbuj ponownie.",
   "desktopLimitTitle": "{device} nie może wysyłać więcej aplikacji naraz",
   "desktopLimitBody": "Zamknij jedno z jego okien, aby otworzyć {app}.",
+  "desktopLeftBehindTitle": "{app} wróciła na {device}",
+  "desktopLeftBehindBody": "Ferret nie mógł przenieść jej na pierwszy plan. Otwórz ją z ostatnich aplikacji telefonu.",
   "appOpening": "Otwieranie {app}…",
   "appMoving": "Przenoszenie {app} z {device}…",
   "appStayedTitle": "{app} została na {device}",

@@ -2002,6 +2002,15 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app ha vuelto a $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret no pudo traerla al frente. Ábrela desde las apps recientes del teléfono.';
+
+  @override
   String appOpening(String app) {
     return 'Abriendo $app…';
   }

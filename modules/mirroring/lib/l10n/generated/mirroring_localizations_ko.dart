@@ -1955,6 +1955,15 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app이(가) $device(으)로 돌아갔어요';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret이 앱을 앞으로 가져오지 못했어요. 휴대전화의 최근 앱에서 여세요.';
+
+  @override
   String appOpening(String app) {
     return '$app 여는 중…';
   }

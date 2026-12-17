@@ -37,7 +37,7 @@ Without a search, the launcher shows:
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
 - **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
 - **Screenshot**: the camera in the window's bar, or `⇧⌘S`, saves just that app to **Downloads › Ferret**, named after the phone and the app.
-- **Close the window** and the app goes **back to the phone**, still open, behind what the phone shows. **•••** › **Move to Pixel 9** puts it **in front** on the phone's screen, as if you'd tapped its icon.
+- **Close the window** and the app goes **back to the phone**, still open, behind what the phone shows. **•••** › **Move to Pixel 9** puts it **in front** on the phone's screen, as if you'd tapped its icon. If the phone won't bring it forward, Desktop says so: open it from the phone's recent apps.
 - **•••** in the window's bar:
   - 📌 **Keep on top**: the window stays above your other apps, handy for a chat.
   - 🌙 **Phone screen off**: the phone's own screen goes dark while its apps go on here. It's one screen, so it goes for every window of that phone, and comes back on when the last one closes.

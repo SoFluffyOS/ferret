@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Sblocca {device} e riprova.",
   "desktopLimitTitle": "{device} non può inviare altre app insieme",
   "desktopLimitBody": "Chiudi una delle sue finestre per aprire {app}.",
+  "desktopLeftBehindTitle": "{app} è tornata su {device}",
+  "desktopLeftBehindBody": "Ferret non è riuscito a portarla in primo piano. Aprila dalle app recenti del telefono.",
   "appOpening": "Apertura di {app}…",
   "appMoving": "Spostamento di {app} da {device}…",
   "appStayedTitle": "{app} è rimasta su {device}",

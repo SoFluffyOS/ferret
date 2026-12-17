@@ -1994,6 +1994,15 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app, $device cihazına geri döndü';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret uygulamayı öne getiremedi. Telefonun son uygulamalarından açın.';
+
+  @override
   String appOpening(String app) {
     return '$app açılıyor…';
   }

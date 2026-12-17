@@ -1951,6 +1951,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app 已回到 $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody => 'Ferret 无法将其切换到前台。请从手机的最近应用中打开它。';
+
+  @override
   String appOpening(String app) {
     return '正在打开 $app…';
   }
@@ -4146,6 +4154,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String desktopLimitBody(String app) {
     return '關閉它的一個視窗即可開啟 $app。';
   }
+
+  @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app 已回到 $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody => 'Ferret 無法將其切換到前景。請從手機的最近使用的應用程式中開啟它。';
 
   @override
   String appOpening(String app) {

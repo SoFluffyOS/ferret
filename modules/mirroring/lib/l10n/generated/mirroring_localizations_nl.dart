@@ -2000,6 +2000,15 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app staat weer op $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret kon de app niet naar voren halen. Open hem via de recente apps van de telefoon.';
+
+  @override
   String appOpening(String app) {
     return '$app openen…';
   }

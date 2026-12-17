@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Desbloqueie {device} e tente de novo.",
   "desktopLimitTitle": "{device} não consegue enviar mais apps ao mesmo tempo",
   "desktopLimitBody": "Feche uma das janelas para abrir {app}.",
+  "desktopLeftBehindTitle": "{app} voltou para {device}",
+  "desktopLeftBehindBody": "O Ferret não conseguiu trazê-lo para a frente. Abra-o nos apps recentes do telefone.",
   "appOpening": "A abrir {app}…",
   "appMoving": "A trazer {app} de {device}…",
   "appStayedTitle": "{app} ficou em {device}",

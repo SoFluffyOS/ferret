@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Déverrouillez {device} et réessayez.",
   "desktopLimitTitle": "{device} ne peut pas envoyer plus d’apps à la fois",
   "desktopLimitBody": "Fermez une de ses fenêtres pour ouvrir {app}.",
+  "desktopLeftBehindTitle": "{app} est de retour sur {device}",
+  "desktopLeftBehindBody": "Ferret n'a pas pu l'afficher au premier plan. Ouvre-la depuis les apps récentes du téléphone.",
   "appOpening": "Ouverture de {app}…",
   "appMoving": "Déplacement de {app} depuis {device}…",
   "appStayedTitle": "{app} est restée sur {device}",

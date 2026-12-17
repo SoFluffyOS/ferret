@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Розблокуйте {device} і спробуйте ще раз.",
   "desktopLimitTitle": "{device} не може надсилати більше застосунків одночасно",
   "desktopLimitBody": "Закрийте одне з його вікон, щоб відкрити {app}.",
+  "desktopLeftBehindTitle": "{app} знову на {device}",
+  "desktopLeftBehindBody": "Ferret не вдалося вивести застосунок на передній план. Відкрийте його з нещодавніх застосунків телефона.",
   "appOpening": "Відкриваємо {app}…",
   "appMoving": "Переносимо {app} з {device}…",
   "appStayedTitle": "{app} залишився на {device}",

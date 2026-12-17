@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "{device} kilidini açıp yeniden deneyin.",
   "desktopLimitTitle": "{device} aynı anda daha fazla uygulama gönderemiyor",
   "desktopLimitBody": "{app} uygulamasını açmak için pencerelerinden birini kapatın.",
+  "desktopLeftBehindTitle": "{app}, {device} cihazına geri döndü",
+  "desktopLeftBehindBody": "Ferret uygulamayı öne getiremedi. Telefonun son uygulamalarından açın.",
   "appOpening": "{app} açılıyor…",
   "appMoving": "{app}, {device} cihazından taşınıyor…",
   "appStayedTitle": "{app}, {device} üzerinde kaldı",

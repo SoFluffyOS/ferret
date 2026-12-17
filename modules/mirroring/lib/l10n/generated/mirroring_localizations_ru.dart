@@ -2002,6 +2002,15 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app снова на $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret не смог вывести приложение на передний план. Откройте его из недавних приложений телефона.';
+
+  @override
   String appOpening(String app) {
     return 'Открываем $app…';
   }

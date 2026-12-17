@@ -37,6 +37,11 @@ class DesktopLauncher extends ChangeNotifier {
 
   void dismissLimit() => _desktop.dismissTurnedAway(deviceId);
 
+  /// The app moved back to this phone that didn't come to its front.
+  String? get leftBehind => _desktop.leftBehindOn(deviceId);
+
+  void dismissLeftBehind() => _desktop.dismissLeftBehind(deviceId);
+
   bool isOpen(PhoneApp app) => _desktop.isOpen(deviceId, app);
 
   /// How many app windows are open, of every phone.

@@ -375,7 +375,10 @@ class CableRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
 
   @override
   Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
-      true;
+      showsOnPhone;
+
+  /// Whether the phone brings an app to its front when asked.
+  bool showsOnPhone = true;
 
   @override
   Future<MirrorFeed> openApp(

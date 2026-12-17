@@ -1996,6 +1996,15 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app kembali di $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.';
+
+  @override
   String appOpening(String app) {
     return 'Membuka $app…';
   }

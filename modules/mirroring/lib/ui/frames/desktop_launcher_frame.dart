@@ -118,6 +118,9 @@ class _Apps extends StatelessWidget {
     final limitReachedFor = context.select<DesktopLauncher, String?>(
       (viewModel) => viewModel.limitReachedFor,
     );
+    final leftBehind = context.select<DesktopLauncher, String?>(
+      (viewModel) => viewModel.leftBehind,
+    );
     // Rebuilds the dots under the apps whose windows open and close.
     context.select<DesktopLauncher, int>(
       (viewModel) => viewModel.openWindows,
@@ -216,6 +219,15 @@ class _Apps extends StatelessWidget {
             body: l10n.desktopLimitBody(app),
             dismissLabel: l10n.close,
             onDismiss: viewModel.dismissLimit,
+          ),
+        ],
+        if (leftBehind case final app?) ...[
+          Spacing.v12,
+          DesktopNotice(
+            title: l10n.desktopLeftBehindTitle(app, deviceName),
+            body: l10n.desktopLeftBehindBody,
+            dismissLabel: l10n.close,
+            onDismiss: viewModel.dismissLeftBehind,
           ),
         ],
         Spacing.v16,

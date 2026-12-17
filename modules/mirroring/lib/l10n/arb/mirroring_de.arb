@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Entsperre {device} und versuche es noch einmal.",
   "desktopLimitTitle": "{device} kann nicht mehr Apps gleichzeitig senden",
   "desktopLimitBody": "Schließe eines seiner Fenster, um {app} zu öffnen.",
+  "desktopLeftBehindTitle": "{app} ist zurück auf {device}",
+  "desktopLeftBehindBody": "Ferret konnte die App nicht in den Vordergrund holen. Öffne sie über die letzten Apps des Telefons.",
   "appOpening": "{app} wird geöffnet…",
   "appMoving": "{app} wird von {device} geholt…",
   "appStayedTitle": "{app} ist auf {device} geblieben",

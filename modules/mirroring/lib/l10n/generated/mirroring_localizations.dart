@@ -2510,6 +2510,18 @@ abstract class MirroringLocalizations {
   /// **'Close one of its windows to open {app}.'**
   String desktopLimitBody(String app);
 
+  /// Launcher notice after Move to phone: the window closed and the app went back, but Ferret could not bring it to the front of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is back on {device}'**
+  String desktopLeftBehindTitle(String app, String device);
+
+  /// No description provided for @desktopLeftBehindBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret couldn\'t bring it to the front. Open it from the phone\'s recent apps.'**
+  String get desktopLeftBehindBody;
+
   /// No description provided for @appOpening.
   ///
   /// In en, this message translates to:

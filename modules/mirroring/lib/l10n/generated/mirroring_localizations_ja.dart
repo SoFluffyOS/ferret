@@ -1961,6 +1961,15 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app は $device に戻りました';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。';
+
+  @override
   String appOpening(String app) {
     return '$app を開いています…';
   }

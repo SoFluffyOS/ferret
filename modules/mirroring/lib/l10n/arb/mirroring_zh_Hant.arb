@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "請解鎖 {device} 後再試一次。",
   "desktopLimitTitle": "{device} 無法同時傳送更多應用程式",
   "desktopLimitBody": "關閉它的一個視窗即可開啟 {app}。",
+  "desktopLeftBehindTitle": "{app} 已回到 {device}",
+  "desktopLeftBehindBody": "Ferret 無法將其切換到前景。請從手機的最近使用的應用程式中開啟它。",
   "appOpening": "正在開啟 {app}…",
   "appMoving": "正在從 {device} 移動 {app}…",
   "appStayedTitle": "{app} 留在了 {device} 上",

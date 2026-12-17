@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "{device} のロックを解除して、もう一度お試しください。",
   "desktopLimitTitle": "{device} はこれ以上同時にアプリを送れません",
   "desktopLimitBody": "{app} を開くには、ウィンドウを 1 つ閉じてください。",
+  "desktopLeftBehindTitle": "{app} は {device} に戻りました",
+  "desktopLeftBehindBody": "Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。",
   "appOpening": "{app} を開いています…",
   "appMoving": "{app} を {device} から移動しています…",
   "appStayedTitle": "{app} は {device} に残りました",

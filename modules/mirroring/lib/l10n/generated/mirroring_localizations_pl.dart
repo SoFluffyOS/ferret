@@ -1986,6 +1986,15 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app wróciła na $device';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret nie mógł przenieść jej na pierwszy plan. Otwórz ją z ostatnich aplikacji telefonu.';
+
+  @override
   String appOpening(String app) {
     return 'Otwieranie $app…';
   }

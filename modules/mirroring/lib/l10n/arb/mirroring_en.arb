@@ -1967,6 +1967,19 @@
       }
     }
   },
+  "desktopLeftBehindTitle": "{app} is back on {device}",
+  "@desktopLeftBehindTitle": {
+    "description": "Launcher notice after Move to phone: the window closed and the app went back, but Ferret could not bring it to the front of the phone",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopLeftBehindBody": "Ferret couldn't bring it to the front. Open it from the phone's recent apps.",
   "appOpening": "Opening {app}…",
   "@appOpening": {
     "placeholders": {

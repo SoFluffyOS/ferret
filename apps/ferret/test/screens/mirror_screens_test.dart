@@ -752,6 +752,25 @@ final _screens = <_Screen>[
     },
   ),
   _Screen(
+    'desktop_16_left_behind',
+    windows: _computerWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => DesktopLauncherPage(
+      deviceId: 'pixel',
+      deviceName: 'Pixel 9',
+      onHowCable: () {},
+    ),
+    after: (tester, rig) async {
+      final launcher = await rig.launcher();
+      await launcher.open(_gmail);
+      rig.cable.showsOnPhone = false;
+      await rig.desktop.moveToPhone(
+        DesktopViewModel.windowId('pixel', _gmail.packageName),
+      );
+      await tester.pump();
+    },
+  ),
+  _Screen(
     'desktop_11_unreachable',
     windows: _computerWindows,
     before: (rig) async {

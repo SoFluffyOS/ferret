@@ -51,10 +51,13 @@ class _AppRoute extends FakeRoute implements AppDisplayRoute, DeviceFilesRoute {
   /// display had been asked to stop by then.
   final List<(String, int)> shownOnPhone = [];
 
+  /// Whether the phone brings an app to its front when asked.
+  bool showsOnPhone = true;
+
   @override
   Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
     shownOnPhone.add((packageName, appFeeds.last.stops));
-    return true;
+    return showsOnPhone;
   }
 
   @override
@@ -528,6 +531,35 @@ void main() {
     await moving;
     expect(cable.shownOnPhone, [('com.android.chrome', 1)]);
     expect(viewModel.sessionFor(id), isNull);
+  });
+
+  test('an app the phone could not bring to its front is told in its '
+      'launcher, until a move that works', () async {
+    final launcher = await launch('ABC123', 'Pixel 9');
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.showsOnPhone = false;
+
+    await viewModel.moveToPhone(
+      DesktopViewModel.windowId('ABC123', 'com.android.chrome'),
+    );
+    expect(launcher.leftBehind, 'Chrome');
+
+    await _openSession(
+      viewModel,
+      cable,
+      () => launcher.open(_chrome),
+      'com.android.chrome',
+    );
+    cable.showsOnPhone = true;
+    await viewModel.moveToPhone(
+      DesktopViewModel.windowId('ABC123', 'com.android.chrome'),
+    );
+    expect(launcher.leftBehind, isNull);
   });
 
   test('an app closed on the phone frees its room too', () async {

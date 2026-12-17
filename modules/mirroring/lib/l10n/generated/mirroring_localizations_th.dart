@@ -1984,6 +1984,15 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String desktopLeftBehindTitle(String app, String device) {
+    return '$app กลับไปที่ $device แล้ว';
+  }
+
+  @override
+  String get desktopLeftBehindBody =>
+      'Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์';
+
+  @override
   String appOpening(String app) {
     return 'กำลังเปิด $app…';
   }

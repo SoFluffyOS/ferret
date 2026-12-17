@@ -84,6 +84,10 @@ class DesktopViewModel extends ChangeNotifier {
   /// The app each phone had no room for, to say so.
   final Map<String, String> _turnedAway = {};
 
+  /// The app each phone got back from a window but couldn't bring to the
+  /// front, to say so. By device id.
+  final Map<String, String> _leftBehind = {};
+
   /// Tells the launcher when a phone's limit runs out, so its notice
   /// goes without another try. By device id.
   final Map<String, Timer> _limitEnds = {};
@@ -269,10 +273,33 @@ class DesktopViewModel extends ChangeNotifier {
       return;
     }
 
+    final deviceId = _phoneOf[windowId];
     await closeWindow?.call(windowId);
     // Waits for the close under way, whoever started it.
     await windowClosed(windowId);
-    await session.showOnPhone();
+    final shown = await session.showOnPhone().catchError((Object _) => false);
+    if (deviceId == null || _disposed) {
+      return;
+    }
+
+    // The window is gone already: the launcher says where the app went.
+    if (!shown) {
+      _leftBehind[deviceId] = session.app.label;
+    }
+    if (shown) {
+      _leftBehind.remove(deviceId);
+    }
+    _notify();
+  }
+
+  /// The app [deviceId] got back from a window and couldn't bring to the
+  /// front of its own screen: it is there, behind what the phone shows.
+  String? leftBehindOn(String deviceId) => _leftBehind[deviceId];
+
+  void dismissLeftBehind(String deviceId) {
+    if (_leftBehind.remove(deviceId) != null) {
+      _notify();
+    }
   }
 
   /// Whether the window [windowId] stays above other apps' windows.

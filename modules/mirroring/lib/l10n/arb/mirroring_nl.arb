@@ -393,6 +393,8 @@
   "desktopNoAppsBody": "Ontgrendel {device} en probeer het opnieuw.",
   "desktopLimitTitle": "{device} kan niet meer apps tegelijk sturen",
   "desktopLimitBody": "Sluit een van zijn vensters om {app} te openen.",
+  "desktopLeftBehindTitle": "{app} staat weer op {device}",
+  "desktopLeftBehindBody": "Ferret kon de app niet naar voren halen. Open hem via de recente apps van de telefoon.",
   "appOpening": "{app} openen…",
   "appMoving": "{app} van {device} halen…",
   "appStayedTitle": "{app} is op {device} gebleven",

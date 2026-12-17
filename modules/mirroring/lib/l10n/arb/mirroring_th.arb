@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "ปลดล็อก {device} แล้วลองอีกครั้ง",
   "desktopLimitTitle": "{device} ส่งแอปพร้อมกันมากกว่านี้ไม่ได้",
   "desktopLimitBody": "ปิดหน้าต่างของมันหนึ่งหน้าต่างเพื่อเปิด {app}",
+  "desktopLeftBehindTitle": "{app} กลับไปที่ {device} แล้ว",
+  "desktopLeftBehindBody": "Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์",
   "appOpening": "กำลังเปิด {app}…",
   "appMoving": "กำลังย้าย {app} จาก {device}…",
   "appStayedTitle": "{app} ยังอยู่บน {device}",

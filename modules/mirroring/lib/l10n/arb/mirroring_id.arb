@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Buka kunci {device} lalu coba lagi.",
   "desktopLimitTitle": "{device} tidak bisa mengirim lebih banyak aplikasi sekaligus",
   "desktopLimitBody": "Tutup salah satu jendelanya untuk membuka {app}.",
+  "desktopLeftBehindTitle": "{app} kembali di {device}",
+  "desktopLeftBehindBody": "Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.",
   "appOpening": "Membuka {app}…",
   "appMoving": "Memindahkan {app} dari {device}…",
   "appStayedTitle": "{app} tetap di {device}",

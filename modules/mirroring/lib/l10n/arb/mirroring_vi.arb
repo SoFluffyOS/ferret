@@ -397,6 +397,8 @@
   "desktopNoAppsBody": "Mở khóa {device} rồi thử lại.",
   "desktopLimitTitle": "{device} không thể gửi thêm ứng dụng cùng lúc",
   "desktopLimitBody": "Đóng một cửa sổ của nó để mở {app}.",
+  "desktopLeftBehindTitle": "{app} đã về lại {device}",
+  "desktopLeftBehindBody": "Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.",
   "appOpening": "Đang mở {app}…",
   "appMoving": "Đang chuyển {app} từ {device}…",
   "appStayedTitle": "{app} vẫn ở trên {device}",
