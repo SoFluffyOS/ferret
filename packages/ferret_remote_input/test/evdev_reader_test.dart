@@ -356,6 +356,16 @@ void main() {
     expect(reader.taken, isFalse);
   });
 
+  test('a second keyboard another program holds is no capture', () {
+    devices.byPath['/dev/input/event5'] = _keyboard();
+    devices.heldElsewhere.add('/dev/input/event5');
+    reader.scan();
+    state.start();
+    reader.applyHolds();
+
+    expect(reader.taken, isFalse);
+  });
+
   test('a hold another program had last time is tried again', () {
     devices.heldElsewhere.add('/dev/input/event0');
     reader.scan();

@@ -43,6 +43,10 @@ class LinuxInputCapture implements InputCapture {
   /// Counts captures, so a lock check of one never ends the next.
   int _generation = 0;
 
+  /// Goes up whenever the switch moves: a start, a stop, an end. Switch
+  /// keys heard before act on nothing.
+  int _epoch = 0;
+
   /// How often a capture checks the session isn't locked.
   static const lockCheckEvery = Duration(seconds: 2);
 
@@ -69,12 +73,15 @@ class LinuxInputCapture implements InputCapture {
         case ('events', final List<NativeCapturedEvent> events):
           _events.add(events);
         case ('switch', final int key):
-          // Heard now, however long it waits behind the keys before it.
+          // Heard now, however long it waits behind the keys before it,
+          // and for the switch as it stands now.
           final heardAt = DateTime.now();
+          final epoch = _epoch;
           _switchQueue = _switchQueue.then(
-            (_) => _switchKey(NativeSwitchKey.values[key], heardAt),
+            (_) => _switchKey(NativeSwitchKey.values[key], heardAt, epoch),
           );
         case ('ended', final int reason):
+          _epoch++;
           _capturing = false;
           _lockWatch?.cancel();
           _ends.add(NativeCaptureEnd.values[reason]);
@@ -173,12 +180,19 @@ class LinuxInputCapture implements InputCapture {
 
   /// A switch key heard in a session in the background or locked is
   /// another person's keyboard: it starts nothing.
-  Future<void> _switchKey(NativeSwitchKey key, DateTime heardAt) async {
+  Future<void> _switchKey(
+    NativeSwitchKey key,
+    DateTime heardAt,
+    int epoch,
+  ) async {
     if (await _sessionLocked()) {
       return;
     }
 
-    if (DateTime.now().difference(heardAt) > switchKeyFresh) {
+    // The switch moved on meanwhile, such as home with Ctrl+Alt+Esc: a key
+    // pressed for where it was acts on nothing.
+    if (epoch != _epoch ||
+        DateTime.now().difference(heardAt) > switchKeyFresh) {
       return;
     }
 
@@ -201,6 +215,7 @@ class LinuxInputCapture implements InputCapture {
 
     _capturing = true;
     _generation++;
+    _epoch++;
     _watchLock(_generation);
     return {
       for (final modifier in KeyModifier.values)
@@ -210,6 +225,7 @@ class LinuxInputCapture implements InputCapture {
 
   @override
   Future<void> stop() async {
+    _epoch++;
     _capturing = false;
     _lockWatch?.cancel();
     await _ask('stop');
