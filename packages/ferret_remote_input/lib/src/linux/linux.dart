@@ -1,6 +1,13 @@
 export 'package:ferret_remote_input/src/linux/command_injector.dart';
+export 'package:ferret_remote_input/src/linux/evdev_capture_state.dart';
+export 'package:ferret_remote_input/src/linux/evdev_codes.dart';
+export 'package:ferret_remote_input/src/linux/evdev_reader.dart';
+export 'package:ferret_remote_input/src/linux/evdev_syscalls.dart';
+export 'package:ferret_remote_input/src/linux/keyboard_layout.dart';
 export 'package:ferret_remote_input/src/linux/linux_injector.dart';
+export 'package:ferret_remote_input/src/linux/linux_input_capture.dart';
 export 'package:ferret_remote_input/src/linux/uinput_codec.dart';
 export 'package:ferret_remote_input/src/linux/uinput_device.dart';
 export 'package:ferret_remote_input/src/linux/uinput_syscalls.dart';
 export 'package:ferret_remote_input/src/linux/us_layout.dart';
+export 'package:ferret_remote_input/src/linux/xkb_key_text.dart';

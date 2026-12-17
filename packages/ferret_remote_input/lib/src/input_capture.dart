@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ferret_remote_input/src/keys/keys.dart';
+import 'package:ferret_remote_input/src/linux/linux_input_capture.dart';
 import 'package:ferret_remote_input/src/messages.g.dart';
 
 /// What this computer lets Ferret do to take its own keyboard and mouse.
@@ -34,9 +35,13 @@ class CaptureAccess {
 
 /// Takes this computer's own keyboard and mouse away from it, to use them
 /// on another one, and listens for the keys that switch: ⌃⌥→ and ⌃⌥⎋ on a
-/// Mac, Ctrl+Alt+→ and Ctrl+Alt+Esc on a PC. macOS and Windows for now.
+/// Mac, Ctrl+Alt+→ and Ctrl+Alt+Esc on a PC or a Linux computer.
 abstract interface class InputCapture {
   factory InputCapture.current() {
+    if (Platform.isLinux) {
+      return LinuxInputCapture();
+    }
+
     if (isSupportedPlatform) {
       return NativeInputCapture();
     }
@@ -44,7 +49,8 @@ abstract interface class InputCapture {
     return UnsupportedInputCapture();
   }
 
-  static bool get isSupportedPlatform => Platform.isMacOS || Platform.isWindows;
+  static bool get isSupportedPlatform =>
+      Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
   Future<CaptureAccess> access();
 
