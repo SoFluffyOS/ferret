@@ -117,11 +117,15 @@ class CaptureFilter {
   // Whether the right Alt key is down, which is AltGr on many layouts.
   bool right_alt_down() const;
 
-  // Whether keys (not buttons) are held back: their release is still to
-  // come through the hook.
-  bool holds_keys() const {
+  // Whether keys are down, held back or down since before the capture:
+  // the other computer may hold them too, so their release must still come
+  // through the hook.
+  bool holds_keys() const { return !keys_down_.empty(); }
+
+  // Whether mouse buttons are held back.
+  bool holds_buttons() const {
     for (const int key : held_back_) {
-      if (key > 0x06) {
+      if (key <= 0x06) {
         return true;
       }
     }

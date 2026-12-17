@@ -53,7 +53,7 @@ class WindowsInputCapture : public InputCaptureHostApi {
   void LetGo();
   void RemoveHooks();
   void CheckHold();
-  bool Rehook();
+  bool Rehook(bool keyboard, bool mouse);
   void EndHere(NativeCaptureEnd reason);
   void PostEnd(int generation, NativeCaptureEnd reason);
   void RetryEnd();

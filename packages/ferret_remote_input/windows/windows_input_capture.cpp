@@ -527,9 +527,11 @@ void WindowsInputCapture::CheckHold() {
   // keeps hearing them. Held keys and nothing heard for a whole check: the
   // hook is gone, or missed their release. Either way the capture ends.
   bool keys_held = false;
+  bool buttons_held = false;
   {
     std::lock_guard<std::mutex> lock(mutex_);
     keys_held = filter_.holds_keys();
+    buttons_held = filter_.holds_buttons();
   }
   // The first repeat may come up to a second after a press: silence
   // counts only over checks that outlast it.
@@ -545,7 +547,9 @@ void WindowsInputCapture::CheckHold() {
     EndHere(NativeCaptureEnd::kTapFailed);
     return;
   }
-  const bool rehooked = keys_held || Rehook();
+  // Buttons don't repeat: with one held, the mouse hook stays as it is,
+  // and a dead one shows as the pointer moving with nothing heard.
+  const bool rehooked = Rehook(!keys_held, !buttons_held);
   if (!capturing) {
     return;
   }
@@ -574,10 +578,10 @@ void WindowsInputCapture::CheckHold() {
   SetCursorPos(pin_.x, pin_.y);
 }
 
-bool WindowsInputCapture::Rehook() {
+bool WindowsInputCapture::Rehook(bool keyboard, bool mouse) {
   const HINSTANCE instance = GetModuleHandle(nullptr);
   bool all = true;
-  if (keyboard_hook_ != nullptr) {
+  if (keyboard && keyboard_hook_ != nullptr) {
     // The new one first, then the old: no moment without one.
     HHOOK fresh = SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProc, instance, 0);
     if (fresh == nullptr) {
@@ -588,7 +592,7 @@ bool WindowsInputCapture::Rehook() {
       keyboard_hook_ = fresh;
     }
   }
-  if (mouse_hook_ != nullptr) {
+  if (mouse && mouse_hook_ != nullptr) {
     HHOOK fresh = SetWindowsHookExW(WH_MOUSE_LL, MouseProc, instance, 0);
     if (fresh == nullptr) {
       all = false;
