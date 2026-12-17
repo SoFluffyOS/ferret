@@ -220,8 +220,18 @@ class LinuxInputCapture implements InputCapture {
     }
 
     // The session may have changed while the reader took the devices: asked
-    // again before anything goes over, it lets them go if so.
-    if (await _sessionLocked()) {
+    // again before anything goes over, it lets them go if so. A reader that
+    // died meanwhile voids the start too.
+    final reader = _reader;
+    if (await _sessionLocked() || reader == null || reader != _reader) {
+      await _ask('stop');
+      return null;
+    }
+
+    // What is held now, not when the devices were taken: a Shift let go of
+    // during the check would go over as held.
+    final now = await _ask('modifiers');
+    if (now is! int) {
       await _ask('stop');
       return null;
     }
@@ -232,7 +242,7 @@ class LinuxInputCapture implements InputCapture {
     _watchLock(_generation);
     return {
       for (final modifier in KeyModifier.values)
-        if (bits & modifier.bit != 0) modifier,
+        if (now & modifier.bit != 0) modifier,
     };
   }
 
@@ -427,6 +437,8 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         }
 
         out.send(('reply', id, bits));
+      case ('modifiers', final int id, _):
+        out.send(('reply', id, state.modifiers));
       case ('stop', final int id, _):
         state.stop();
         reader.applyHolds();
