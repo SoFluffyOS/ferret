@@ -24,7 +24,7 @@ void main() {
     ScrcpyServerBundle? serverBundle,
     bool Function(String deviceId)? isPairedHere,
   }) {
-    return ScrcpyRoute(
+    final scrcpy = ScrcpyRoute(
       operatingSystem: system,
       isPairedHere: isPairedHere,
       serverBundle: serverBundle,
@@ -34,6 +34,10 @@ void main() {
         false => null,
       },
     );
+    // Even when a test fails first: a route left polling would ask the
+    // next test's adb.
+    addTearDown(scrcpy.dispose);
+    return scrcpy;
   }
 
   setUp(() => adb = _FakeAdb());
