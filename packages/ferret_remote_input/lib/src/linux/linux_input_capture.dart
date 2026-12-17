@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -39,6 +40,7 @@ class LinuxInputCapture implements InputCapture {
   List<int> _readerFds = const [];
   bool _capturing = false;
   Timer? _lockWatch;
+  Process? _sessionSignals;
 
   /// Counts captures, so a lock check of one never ends the next.
   int _generation = 0;
@@ -96,6 +98,8 @@ class LinuxInputCapture implements InputCapture {
           _epoch++;
           _capturing = false;
           _lockWatch?.cancel();
+          _sessionSignals?.kill();
+          _sessionSignals = null;
           _ends.add(NativeCaptureEnd.values[reason]);
       }
     });
@@ -134,6 +138,8 @@ class LinuxInputCapture implements InputCapture {
     }
 
     _waiting.clear();
+    _sessionSignals?.kill();
+    _sessionSignals = null;
     if (_capturing) {
       _capturing = false;
       _lockWatch?.cancel();
@@ -273,6 +279,8 @@ class LinuxInputCapture implements InputCapture {
     _epoch++;
     _capturing = false;
     _lockWatch?.cancel();
+    _sessionSignals?.kill();
+    _sessionSignals = null;
     await _ask('stop');
   }
 
@@ -281,6 +289,7 @@ class LinuxInputCapture implements InputCapture {
   void _watchLock(int generation) {
     _lockWatch?.cancel();
     bool current() => _capturing && _generation == generation;
+    unawaited(_followSession(generation, current));
     _lockWatch = Timer.periodic(lockCheckEvery, (timer) async {
       if (!current() || !await _sessionLocked()) {
         return;
@@ -297,6 +306,78 @@ class LinuxInputCapture implements InputCapture {
       _ends.add(.locked);
     });
   }
+
+  /// logind's signals for this session, as they come: a lock or another
+  /// user in front ends the capture at once, not at the next poll, which
+  /// stays for when the signals can't be heard.
+  Future<void> _followSession(int generation, bool Function() current) async {
+    _sessionSignals?.kill();
+    _sessionSignals = null;
+    final path = await _run('gdbus', [
+      'call',
+      '--system',
+      '--dest',
+      'org.freedesktop.login1',
+      '--object-path',
+      '/org/freedesktop/login1',
+      '--method',
+      'org.freedesktop.login1.Manager.GetSession',
+      'auto',
+    ]);
+    final objectPath = RegExp(r"'(/org/freedesktop/login1/session/[^']+)'")
+        .firstMatch(path ?? '')
+        ?.group(1);
+    if (objectPath == null || !current()) {
+      return;
+    }
+
+    try {
+      final monitor = await Process.start('gdbus', [
+        'monitor',
+        '--system',
+        '--dest',
+        'org.freedesktop.login1',
+        '--object-path',
+        objectPath,
+      ]);
+      if (!current()) {
+        monitor.kill();
+        return;
+      }
+
+      _sessionSignals = monitor;
+      unawaited(monitor.stderr.drain<void>());
+      await for (final line
+          in monitor.stdout
+              .transform(utf8.decoder)
+              .transform(
+                const LineSplitter(),
+              )) {
+        if (!current()) {
+          break;
+        }
+
+        if (sessionSignalRevokes(line)) {
+          _capturing = false;
+          _lockWatch?.cancel();
+          await _ask('stop');
+          _ends.add(.locked);
+          break;
+        }
+      }
+
+      monitor.kill();
+    } on Object {
+      return;
+    }
+  }
+
+  /// Whether a line of `gdbus monitor` on the session says it is locked
+  /// now, or no longer in front.
+  static bool sessionSignalRevokes(String line) =>
+      line.contains('org.freedesktop.login1.Session.Lock ') ||
+      line.contains("'LockedHint': <true>") ||
+      line.contains("'Active': <false>");
 
   /// Locked, or no longer the session in front, such as when another user
   /// takes the seat: the keyboard is theirs then. logind's word, over D-Bus
