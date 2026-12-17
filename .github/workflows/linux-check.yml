@@ -1,0 +1,73 @@
+# On pull requests that touch Linux code: reads, holds and lets go of a
+# virtual keyboard on a real kernel, as keyboard and mouse capture does,
+# and builds the app for Linux. Nobody here has a Linux desktop to try it.
+name: Linux check
+
+on:
+  pull_request:
+    paths:
+      - 'packages/ferret_remote_input/**'
+      - 'apps/ferret/linux/**'
+      - 'packages/*/linux/**'
+      - '.github/workflows/linux-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  devices:
+    name: Keyboard capture on a real kernel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: uinput, readable input devices, and keyboard layouts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon0 xkb-data libx11-data
+          sudo modprobe uinput
+          echo 'KERNEL=="uinput", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ferret-check.rules
+          echo 'SUBSYSTEM=="input", KERNEL=="event*", MODE="0666"' | sudo tee -a /etc/udev/rules.d/99-ferret-check.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger
+          sudo chmod 666 /dev/uinput
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Test
+        working-directory: packages/ferret_remote_input
+        env:
+          FERRET_EVDEV_TEST: '1'
+          LANG: en_US.UTF-8
+        run: flutter test test/linux_device_test.dart
+
+  build:
+    name: Build the app
+    # 24.04: the QR scanner's zxing-cpp needs C++20 ranges.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libsecret-1-dev libjsoncpp-dev \
+            libegl-dev libgles-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build
+        working-directory: apps/ferret
+        run: flutter build linux --debug
