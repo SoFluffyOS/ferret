@@ -79,6 +79,8 @@ void main() {
       canSwitchScreens: true,
       capture: () => capture,
       secureInputHolder: () async => null,
+      // The fake capture sends a Mac's key codes, whatever runs the test.
+      screenSwitchHost: .mac,
     );
     pcFeature = RemoteInputFeature(
       injector: () => injector,
@@ -216,6 +218,22 @@ void main() {
     expect(pcFeature.controlHost?.pending, isNull);
     expect(capture.startsAsked, 0);
     expect(screenSwitch.state.phase, ScreenSwitchPhase.home);
+  });
+
+  test('home while a switch checks access cancels it', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture.accessGate = gate;
+    final switching = screenSwitch.next();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    await screenSwitch.home();
+    gate.complete();
+    await switching;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(pcFeature.controlHost?.pending, isNull);
+    expect(capture.startsAsked, 0);
   });
 
   test('losing the other computer brings everything back at once', () async {

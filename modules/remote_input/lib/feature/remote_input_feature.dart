@@ -20,6 +20,7 @@ class RemoteInputFeature extends Feature {
     bool? canBeControlled,
     bool? canControl,
     bool? canSwitchScreens,
+    HostKind? screenSwitchHost,
     InputCapture Function()? capture,
     Future<String?> Function()? secureInputHolder,
     DateTime Function()? clock,
@@ -35,6 +36,7 @@ class RemoteInputFeature extends Feature {
            (InputCapture.isSupportedPlatform &&
                (canBeControlled ?? InputInjector.isSupportedPlatform)),
        _createCapture = capture ?? InputCapture.current,
+       _screenSwitchHost = screenSwitchHost,
        _secureInputHolder = secureInputHolder ?? SecureInputHolder.find,
        _clock = clock ?? DateTime.now;
 
@@ -78,6 +80,10 @@ class RemoteInputFeature extends Feature {
 
   final InputInjector Function() _createInjector;
   final InputCapture Function() _createCapture;
+
+  /// The kind of computer this is for lending its keyboard, if not the one
+  /// it runs on: tests send a Mac's codes from any computer.
+  final HostKind? _screenSwitchHost;
   final Future<String?> Function() _secureInputHolder;
   final ScreenLocker _locker;
   final Map<String, OutgoingLock> _locks = {};
@@ -182,6 +188,7 @@ class RemoteInputFeature extends Feature {
         capture: _createCapture,
         secureInputHolder: _secureInputHolder,
         clock: _clock,
+        here: _screenSwitchHost,
       );
       _screenClient = screenClient;
       _screenSwitch = screenSwitch;

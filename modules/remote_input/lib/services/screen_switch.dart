@@ -211,7 +211,11 @@ class ScreenSwitch {
   }
 
   /// ⌃⌥⎋: the keyboard and mouse come back to this Mac.
-  Future<void> home() => _bringHome();
+  Future<void> home() {
+    // A switch still checking stops too: it was asked to come home.
+    _request++;
+    return _bringHome();
+  }
 
   Future<void> dispose() async {
     await _bringHome();
@@ -228,14 +232,16 @@ class ScreenSwitch {
   }
 
   Future<void> _goTo(String deviceId) async {
+    final request = _request;
+    // Turned off, or sent home, while it checked: the switch stops.
+    bool stillWanted() => enabled && request == _request;
     if (!await _ensureAccess()) {
       _problem(.needsAccess);
       return;
     }
 
-    // Turned off while access was checked: the switch it started stops.
     final capture = _capture;
-    if (capture == null || !enabled) {
+    if (capture == null || !stillWanted()) {
       return;
     }
 
@@ -248,7 +254,7 @@ class ScreenSwitch {
       return;
     }
 
-    if (!enabled) {
+    if (!stillWanted()) {
       return;
     }
 
@@ -260,7 +266,7 @@ class ScreenSwitch {
       await _leave();
     }
 
-    if (!enabled) {
+    if (!stillWanted()) {
       return;
     }
 
@@ -367,6 +373,11 @@ class ScreenSwitch {
 
     if (held == null) {
       final secure = await _quietly(capture.secureInputOn) ?? false;
+      // Replaced while that was asked: the newer request isn't this one's.
+      if (request != _request) {
+        return;
+      }
+
       await _client.stop();
       _problem(
         switch (secure) {
