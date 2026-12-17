@@ -480,23 +480,30 @@ void WindowsInputCapture::RemoveHooks() {
 // macOS tells a tap it was turned off; Windows drops a slow hook without a
 // word, and the secure desktop takes the keyboard without one either.
 void WindowsInputCapture::CheckHold() {
-  bool capturing = false;
-  {
-    std::lock_guard<std::mutex> lock(mutex_);
-    capturing = filter_.capturing();
-  }
   if (!OnDefaultDesktop()) {
+    // Decided and done under one lock: a capture that started meanwhile is
+    // ended as one, never reset as if idle.
+    bool capturing = false;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      capturing = filter_.capturing();
+      if (!capturing) {
+        // Releases there never reach the hook: forget what was tracked.
+        filter_.Reset();
+      }
+    }
     if (capturing) {
       EndHere(NativeCaptureEnd::kLocked);
       return;
     }
-    // Releases there never reach the hook: forget what was tracked.
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
-      filter_.Reset();
-    }
     RemoveHooks();
     return;
+  }
+
+  bool capturing = false;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    capturing = filter_.capturing();
   }
   // Windows drops a hook that was slow without a word, and nothing tells
   // a dropped keyboard hook from an idle keyboard: putting fresh ones in
