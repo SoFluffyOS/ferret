@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_remote_input/ferret_remote_input.dart';
@@ -170,6 +172,27 @@ void main() {
     await until(() => screenSwitch.state.isAway);
     expect(pcFeature.controlHost?.pending, isNull);
     expect(capture.starts, 2);
+  });
+
+  test('a slow start that fails leaves a newer request alone', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture
+      ..startGate = gate
+      ..failStart = true;
+    await switchOver(screenSwitch, .allowOnce);
+    await until(() => capture.startsAsked == 1);
+
+    // Changed mind while the start is slow, then asked again.
+    await screenSwitch.home();
+    capture.startGate = null;
+    await screenSwitch.next();
+    await until(() => pcFeature.controlHost?.pending != null);
+
+    gate.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(screenSwitch.state.phase, ScreenSwitchPhase.asking);
+    expect(screenSwitch.state.problem, isNull);
   });
 
   test('losing the other computer brings everything back at once', () async {

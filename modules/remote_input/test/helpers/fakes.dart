@@ -324,8 +324,16 @@ class FakeCapture implements InputCapture {
     return !enabled || keysRegistered;
   }
 
+  /// Holds a start until it completes, as a slow system can.
+  Completer<void>? startGate;
+
+  /// Starts asked for, whether they went or not.
+  int startsAsked = 0;
+
   @override
   Future<Set<KeyModifier>?> start() async {
+    startsAsked++;
+    await startGate?.future;
     if (failStart) {
       return null;
     }

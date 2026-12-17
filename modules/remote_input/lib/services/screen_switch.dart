@@ -75,6 +75,9 @@ class ScreenSwitch {
   bool _switching = false;
   bool _entering = false;
 
+  /// Counts requests for control, so a slow start answers only for its own.
+  int _request = 0;
+
   ScreenSwitchState get state => _state;
 
   bool get enabled => _settings.screenSwitch;
@@ -260,6 +263,7 @@ class ScreenSwitch {
         at: _clock(),
       ),
     );
+    _request++;
     await _client.start(deviceId);
     await _onClient();
   }
@@ -337,7 +341,14 @@ class ScreenSwitch {
       return;
     }
 
+    final request = _request;
     final held = await _quietly(capture.start);
+    // A start that took a while may answer for a request already replaced,
+    // even by one to another computer: that one isn't this one's to stop.
+    if (held == null && request != _request) {
+      return;
+    }
+
     if (held == null) {
       final secure = await _quietly(capture.secureInputOn) ?? false;
       await _client.stop();
