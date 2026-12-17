@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ferret_remote_input/src/keys/keys.dart';
-import 'package:ferret_remote_input/src/linux/linux_input_capture.dart';
+import 'package:ferret_remote_input/src/linux/linux.dart';
 import 'package:ferret_remote_input/src/messages.g.dart';
 
 /// What this computer lets Ferret do to take its own keyboard and mouse.

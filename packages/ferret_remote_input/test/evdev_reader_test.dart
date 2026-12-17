@@ -11,6 +11,12 @@ class _Devices implements EvdevSyscalls {
   final Set<String> denied = {};
   final List<(int, int)> grabs = [];
   List<int> leds = const [];
+
+  /// Devices another program holds: grabbing them fails.
+  final Set<String> heldElsewhere = {};
+
+  /// The kernel won't say what is down.
+  bool keyStateFails = false;
   int _nextFd = 10;
 
   @override
@@ -36,6 +42,10 @@ class _Devices implements EvdevSyscalls {
     }
 
     final bytes = Uint8List(length);
+    if (keyStateFails && request == Evdev.keyStateRequest(length)) {
+      return null;
+    }
+
     if (request == Evdev.nameRequest(length)) {
       bytes.setAll(0, device.name.codeUnits);
       return bytes;
@@ -61,6 +71,11 @@ class _Devices implements EvdevSyscalls {
 
   @override
   int ioctlValue(int fd, int request, int value) {
+    final device = byFd[fd];
+    if (value == 1 && heldElsewhere.any((path) => byPath[path] == device)) {
+      return -1;
+    }
+
     grabs.add((fd, value));
     return 0;
   }
@@ -249,13 +264,54 @@ void main() {
   });
 
   test('a path skipped once is looked at again when a keyboard gets it', () {
-    reader.scan();
-    devices.byPath.remove('/dev/input/event2');
-    reader.scan();
+    var made = DateTime(2026);
+    final reusing = EvdevReader(
+      devices,
+      state,
+      list: (_) => devices.byPath.keys.toList(),
+      changedAt: (_) => made,
+    )..scan();
+    expect(reusing.readable, 2);
+
+    // Same node: still the power button, not opened again.
     devices.byPath['/dev/input/event2'] = _keyboard();
+    reusing.scan();
+    expect(reusing.readable, 2);
+
+    // A new node behind the same path: looked at again.
+    made = DateTime(2027);
+    reusing.scan();
+    expect(reusing.readable, 3);
+  });
+
+  test("leaves out ydotool's virtual device", () {
+    devices.byPath['/dev/input/event4'] = _Fake(
+      'ydotoold virtual device',
+      types: const [Evdev.keyType],
+      keys: const [Evdev.keyA, Evdev.keyEnter],
+    );
     reader.scan();
 
-    expect(reader.readable, 3);
+    expect(reader.readable, 2);
+  });
+
+  test('a keyboard another program holds is no keyboard taken', () {
+    devices.heldElsewhere.add('/dev/input/event0');
+    reader.scan();
+    state.start();
+    reader.applyHolds();
+
+    expect(reader.keyboardTaken, isFalse);
+  });
+
+  test('a hold is let go when the kernel won\'t say what is down', () {
+    reader.scan();
+    devices.keyStateFails = true;
+    state.start();
+    reader.applyHolds();
+
+    expect(devices.grabs.map((grab) => grab.$2), [1, 0, 1, 0]);
+    expect(reader.keyboardTaken, isTrue);
   });
 
   test('the keyboard lights set the layout\'s locks before a capture', () {

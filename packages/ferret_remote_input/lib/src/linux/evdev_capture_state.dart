@@ -1,5 +1,4 @@
-import 'package:ferret_remote_input/src/linux/evdev_codes.dart';
-import 'package:ferret_remote_input/src/messages.g.dart';
+import 'package:ferret_remote_input/ferret_remote_input.dart';
 
 /// What an input device is, from the codes it says it has.
 enum EvdevKind {
@@ -149,6 +148,12 @@ class EvdevCaptureState {
       return;
     }
 
+    // Held, what went over and is up now comes up on the other computer
+    // too: the kernel dropped its release.
+    if (_capturing && device.held) {
+      _releaseGone(device, device.pressed.difference(down));
+    }
+
     device
       ..pressed.clear()
       ..pressed.addAll(down)
@@ -156,6 +161,23 @@ class EvdevCaptureState {
     if (_capturing && !device.held) {
       device.wanted = down.isEmpty;
     }
+  }
+
+  /// [codes] of [device] went up without a word: what of them went over
+  /// comes up there.
+  void _releaseGone(_Device device, Set<int> codes) {
+    for (final code in codes) {
+      if (device.buttons.remove(code) case final button?) {
+        _queue(_buttonEvent(button, pressed: false));
+        continue;
+      }
+
+      if (code < Evdev.firstButton && !_isModifier(code)) {
+        _queue(_keyUp(code));
+      }
+    }
+
+    _queueModifiers();
   }
 
   void syncLocks({required bool caps, required bool num}) =>
@@ -183,13 +205,7 @@ class EvdevCaptureState {
       return;
     }
 
-    for (final code in device.pressed) {
-      if (code < Evdev.firstButton && !_isModifier(code)) {
-        _queue(_keyUp(code));
-      }
-    }
-
-    _queueModifiers();
+    _releaseGone(device, {...device.pressed, ...device.buttons.keys});
   }
 
   /// The modifier bits held on every keyboard: 1 shift, 2 control, 4 alt,
@@ -234,6 +250,7 @@ class EvdevCaptureState {
       device
         ..wanted = device.pressed.isEmpty
         ..held = false
+        ..buttons.clear()
         ..touch.reset();
     }
 
@@ -473,6 +490,16 @@ class EvdevCaptureState {
       return;
     }
 
+    // A release is of the button its press chose, such as a right click
+    // from a clickpad pressed with two fingers that one finger left.
+    if (value == 0) {
+      if (device.buttons.remove(code) case final button?) {
+        _queue(_buttonEvent(button, pressed: false));
+      }
+
+      return;
+    }
+
     var button = switch (code) {
       Evdev.btnLeft => 0,
       Evdev.btnRight => 1,
@@ -488,7 +515,8 @@ class EvdevCaptureState {
       return;
     }
 
-    _queue(_buttonEvent(button, pressed: value == 1));
+    device.buttons[code] = button;
+    _queue(_buttonEvent(button, pressed: true));
   }
 
   NativeCapturedEvent _buttonEvent(int button, {required bool pressed}) =>
@@ -662,6 +690,9 @@ class _Device {
   final double touchScale;
   final Set<int> pressed = {};
   final _Touch touch = _Touch();
+
+  /// Buttons down that went over, by code, with the button they were.
+  final Map<int, int> buttons = {};
 
   /// To be held: capturing, and nothing was down on it.
   bool wanted = false;

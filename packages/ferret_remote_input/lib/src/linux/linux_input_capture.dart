@@ -4,11 +4,7 @@ import 'dart:isolate';
 
 import 'package:ferret_remote_input/src/input_capture.dart';
 import 'package:ferret_remote_input/src/keys/key_modifier.dart';
-import 'package:ferret_remote_input/src/linux/evdev_capture_state.dart';
-import 'package:ferret_remote_input/src/linux/evdev_reader.dart';
-import 'package:ferret_remote_input/src/linux/evdev_syscalls.dart';
-import 'package:ferret_remote_input/src/linux/keyboard_layout.dart';
-import 'package:ferret_remote_input/src/linux/xkb_key_text.dart';
+import 'package:ferret_remote_input/src/linux/linux.dart';
 import 'package:ferret_remote_input/src/messages.g.dart';
 
 /// Takes a Linux computer's own keyboard and mouse, on X11 and every
@@ -42,6 +38,10 @@ class LinuxInputCapture implements InputCapture {
   /// kernel give the keyboard and mouse back.
   List<int> _readerFds = const [];
   bool _capturing = false;
+  Timer? _lockWatch;
+
+  /// How often a capture checks the session isn't locked.
+  static const lockCheckEvery = Duration(seconds: 2);
 
   Future<SendPort> _start() => _reader ??= _spawn();
 
@@ -69,6 +69,7 @@ class LinuxInputCapture implements InputCapture {
           _switchKeys.add(NativeSwitchKey.values[key]);
         case ('ended', final int reason):
           _capturing = false;
+          _lockWatch?.cancel();
           _ends.add(NativeCaptureEnd.values[reason]);
       }
     });
@@ -108,6 +109,7 @@ class LinuxInputCapture implements InputCapture {
     _waiting.clear();
     if (_capturing) {
       _capturing = false;
+      _lockWatch?.cancel();
       _ends.add(.tapFailed);
     }
   }
@@ -164,6 +166,7 @@ class LinuxInputCapture implements InputCapture {
     }
 
     _capturing = true;
+    _watchLock();
     return {
       for (final modifier in KeyModifier.values)
         if (bits & modifier.bit != 0) modifier,
@@ -173,7 +176,43 @@ class LinuxInputCapture implements InputCapture {
   @override
   Future<void> stop() async {
     _capturing = false;
+    _lockWatch?.cancel();
     await _ask('stop');
+  }
+
+  /// A lock screen takes input below the desktop, which a hold would keep
+  /// from it: a locked session brings everything home, as on Windows.
+  void _watchLock() {
+    _lockWatch?.cancel();
+    _lockWatch = Timer.periodic(lockCheckEvery, (_) async {
+      if (!_capturing || !await _sessionLocked()) {
+        return;
+      }
+
+      _lockWatch?.cancel();
+      _capturing = false;
+      await _ask('stop');
+      _ends.add(.locked);
+    });
+  }
+
+  static Future<bool> _sessionLocked() async {
+    final session = switch (Platform.environment['XDG_SESSION_ID']) {
+      final id? when id.isNotEmpty => id,
+      _ => 'auto',
+    };
+    try {
+      final result = await Process.run('loginctl', [
+        'show-session',
+        session,
+        '-p',
+        'LockedHint',
+        '--value',
+      ]);
+      return '${result.stdout}'.trim() == 'yes';
+    } on Object {
+      return false;
+    }
   }
 
   @override
@@ -235,6 +274,7 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
     switch (message) {
       case ('access', final int id, _):
         reader.scan();
+        reportFds();
         out.send(('reply', id, reader.readable > 0));
       case ('switchKeys', final int id, final bool on):
         state.switchKeysOn = on;
@@ -248,8 +288,19 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         }
 
         reader.prepareStart();
+        reportFds();
         final bits = state.start();
         reader.applyHolds();
+        reportFds();
+        // Without a keyboard to take, such as one another program holds,
+        // it would look away while typing stays here.
+        if (reader.readable == 0 || !reader.keyboardTaken) {
+          state.stop();
+          reader.applyHolds();
+          out.send(('reply', id, -1));
+          return;
+        }
+
         out.send(('reply', id, bits));
       case ('stop', final int id, _):
         state.stop();

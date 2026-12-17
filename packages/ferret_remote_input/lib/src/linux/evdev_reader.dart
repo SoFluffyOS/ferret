@@ -1,10 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ferret_remote_input/src/linux/evdev_capture_state.dart';
-import 'package:ferret_remote_input/src/linux/evdev_codes.dart';
-import 'package:ferret_remote_input/src/linux/evdev_syscalls.dart';
-import 'package:ferret_remote_input/src/linux/uinput_device.dart';
+import 'package:ferret_remote_input/src/linux/linux.dart';
 
 /// The keyboards and pointers in `/dev/input`, read and, while capturing,
 /// held: `EVIOCGRAB` makes this the only reader of a device, so the
@@ -17,7 +14,9 @@ class EvdevReader {
     this.state, {
     this.directory = '/dev/input',
     List<String> Function(String directory)? list,
-  }) : _list = list ?? _eventFiles;
+    DateTime? Function(String path)? changedAt,
+  }) : _list = list ?? _eventFiles,
+       _changedAt = changedAt ?? _statChanged;
 
   final EvdevSyscalls _syscalls;
   final EvdevCaptureState state;
@@ -67,7 +66,7 @@ class EvdevReader {
   /// made, not opened again.
   final Map<String, DateTime?> _skipped = {};
 
-  final DateTime? Function(String path) _changedAt = _statChanged;
+  final DateTime? Function(String path) _changedAt;
 
   static DateTime? _statChanged(String path) {
     final stat = FileStat.statSync(path);
@@ -87,7 +86,10 @@ class EvdevReader {
 
     final name = _string(_syscalls.ioctlRead(fd, Evdev.nameRequest(256), 256));
     final kind = switch (name) {
+      // Input another computer sends here, through Ferret's own device or
+      // ydotool's: it never goes on to a third.
       UinputDevice.deviceName => null,
+      _ when name.startsWith('ydotoold') => null,
       _ => EvdevKind.of(
         types: _bits(fd, 0, 4),
         keys: _bits(fd, Evdev.keyType, Evdev.keyMax ~/ 8 + 1),
@@ -106,11 +108,11 @@ class EvdevReader {
     state.addDevice(
       id,
       kind,
-      down: _keysDown(fd),
+      down: _keysDown(fd) ?? const {},
       hiResWheel: Evdev.hasBit(relative, Evdev.relWheelHiRes),
       touchScale: _touchScale(fd),
     );
-    _open[path] = _Open(id, fd);
+    _open[path] = _Open(id, fd, kind);
   }
 
   /// Touchpad units to pixels: about 4 pixels per millimetre, like a
@@ -129,8 +131,19 @@ class EvdevReader {
     return 4 / resolution;
   }
 
-  Set<int> _keysDown(int fd) {
-    final bits = _bits(fd, -1, Evdev.keyMax ~/ 8 + 1);
+  /// The keys down on [fd] now, or null when the kernel didn't say: not
+  /// the same as none.
+  Set<int>? _keysDown(int fd) {
+    const length = Evdev.keyMax ~/ 8 + 1;
+    final bits = _syscalls.ioctlRead(
+      fd,
+      Evdev.keyStateRequest(length),
+      length,
+    );
+    if (bits == null) {
+      return null;
+    }
+
     return {
       for (var code = 0; code <= Evdev.keyMax; code++)
         if (Evdev.hasBit(bits, code)) code,
@@ -145,7 +158,10 @@ class EvdevReader {
     var caps = false;
     var num = false;
     for (final open in _open.values) {
-      state.resync(open.id, _keysDown(open.fd));
+      if (_keysDown(open.fd) case final down?) {
+        state.resync(open.id, down);
+      }
+
       final leds = _syscalls.ioctlRead(open.fd, Evdev.ledRequest(8), 8);
       if (leds != null) {
         caps = caps || Evdev.hasBit(leds, Evdev.ledCapsLock);
@@ -156,14 +172,10 @@ class EvdevReader {
     state.syncLocks(caps: caps, num: num);
   }
 
-  /// The capability bits for [type], or the keys down now for -1.
-  List<int> _bits(int fd, int type, int length) {
-    final request = switch (type) {
-      -1 => Evdev.keyStateRequest(length),
-      _ => Evdev.bitsRequest(type, length),
-    };
-    return _syscalls.ioctlRead(fd, request, length) ?? Uint8List(length);
-  }
+  /// The capability bits for [type].
+  List<int> _bits(int fd, int type, int length) =>
+      _syscalls.ioctlRead(fd, Evdev.bitsRequest(type, length), length) ??
+      Uint8List(length);
 
   void _forget(String path) {
     final open = _open.remove(path);
@@ -202,7 +214,9 @@ class EvdevReader {
       final bytes = _syscalls.read(open.fd, eventSize * 64);
       // The kernel dropped events: what is down is asked again.
       if (_feed(open.id, bytes, eventSize)) {
-        state.resync(open.id, _keysDown(open.fd));
+        if (_keysDown(open.fd) case final down?) {
+          state.resync(open.id, down);
+        }
       }
     }
 
@@ -264,14 +278,25 @@ class EvdevReader {
       }
 
       if (!_grab(open, on: true)) {
+        open.grabFailed = true;
         continue;
       }
 
-      if (!state.confirmHeld(open.id, _keysDown(open.fd))) {
+      open.grabFailed = false;
+      // Unknown is not "nothing down": let go and try again next time.
+      final down = _keysDown(open.fd);
+      if (down == null || !state.confirmHeld(open.id, down)) {
         _grab(open, on: false);
       }
     }
   }
+
+  /// Whether a keyboard is held, or waits for its keys to come up: one
+  /// another program holds can't be, and a capture without any keyboard
+  /// would only take the pointer.
+  bool get keyboardTaken => _open.values.any(
+    (open) => open.kind == EvdevKind.keyboard && !open.grabFailed,
+  );
 
   bool _grab(_Open open, {required bool on}) {
     final value = switch (on) {
@@ -324,9 +349,13 @@ class EvdevReader {
 }
 
 class _Open {
-  _Open(this.id, this.fd);
+  _Open(this.id, this.fd, this.kind);
 
   final int id;
   final int fd;
+  final EvdevKind kind;
   bool grabbed = false;
+
+  /// The last hold failed: another program holds it.
+  bool grabFailed = false;
 }

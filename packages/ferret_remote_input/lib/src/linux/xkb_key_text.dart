@@ -2,8 +2,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
-import 'package:ferret_remote_input/src/linux/evdev_capture_state.dart';
-import 'package:ferret_remote_input/src/linux/keyboard_layout.dart';
+import 'package:ferret_remote_input/src/linux/linux.dart';
 import 'package:ffi/ffi.dart';
 
 typedef _ContextNewC = Pointer<Void> Function(Int32);
@@ -128,10 +127,8 @@ class XkbKeyText implements KeyText {
           Platform.environment['LC_ALL'],
           Platform.environment['LC_CTYPE'],
           Platform.environment['LANG'],
-        ].firstWhere(
-          (value) => value != null && value.isNotEmpty,
-          orElse: () => 'C',
-        )!;
+        ].nonNulls.where((value) => value.isNotEmpty).firstOrNull ??
+        'C';
     final table = using(
       (arena) => library.lookupFunction<_ComposeTableC, _ComposeTableDart>(
         'xkb_compose_table_new_from_locale',

@@ -1,6 +1,4 @@
-import 'package:ferret_remote_input/src/linux/evdev_capture_state.dart';
-import 'package:ferret_remote_input/src/linux/evdev_codes.dart';
-import 'package:ferret_remote_input/src/messages.g.dart';
+import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _keyboard = 1;
@@ -389,6 +387,35 @@ void main() {
     expect(state.held, contains(_keyboard));
   });
 
+  test('a key the kernel dropped the release of comes up there too', () {
+    startHeld();
+    press(Evdev.keyA);
+    state
+      ..take()
+      ..resync(_keyboard, {});
+
+    final up = state.take().single;
+    expect((up.code, up.pressed), (Evdev.keyA, false));
+  });
+
+  test('a mouse unplugged mid-drag lets its button up there', () {
+    startHeld();
+    key(Evdev.btnLeft, 1, device: _mouse);
+    state
+      ..take()
+      ..removeDevice(_mouse);
+
+    final up = state.take().single;
+    expect(
+      (up.kind, up.code, up.pressed),
+      (
+        NativeCaptureKind.button,
+        0,
+        false,
+      ),
+    );
+  });
+
   group('a touchpad', () {
     void touch(int code, int value) {
       state.handle(_touchpad, Evdev.keyType, code, value, now);
@@ -479,6 +506,21 @@ void main() {
       touch(Evdev.btnTouch, 0);
 
       expect(state.take(), hasLength(2));
+    });
+
+    test('a two-finger press lets up the right button, fingers or not', () {
+      touch(Evdev.btnTouch, 1);
+      touch(Evdev.btnToolDoubleTap, 1);
+      at(100, 100);
+      state.handle(_touchpad, Evdev.keyType, Evdev.btnLeft, 1, now);
+      touch(Evdev.btnToolDoubleTap, 0);
+      touch(Evdev.btnToolFinger, 1);
+      state.handle(_touchpad, Evdev.keyType, Evdev.btnLeft, 0, now);
+
+      expect(state.take().map((event) => (event.code, event.pressed)), [
+        (1, true),
+        (1, false),
+      ]);
     });
 
     test('a long touch is no tap', () {

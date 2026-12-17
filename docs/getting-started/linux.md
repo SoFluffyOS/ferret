@@ -41,7 +41,7 @@ flatpak install --user ferret-0.5.0-x86_64.flatpak
 flatpak run io.sofluffy.ferret
 ```
 
-The sandbox only lets Ferret reach the network, `Downloads/Ferret` for the files you receive, the tray, notifications and media players. Pick another folder for received files and the file chooser asks your desktop for it.
+The sandbox only lets Ferret reach the network, `Downloads/Ferret` for the files you receive, the tray, notifications, media players, and your keyboards and mice (to lend them to your other computers; Flatpak 1.15.6 or later). Pick another folder for received files and the file chooser asks your desktop for it.
 
 - Ferret's folder is `~/.var/app/io.sofluffy.ferret/.sofluffy/ferret`, not `~/.sofluffy/ferret`.
 - The command line is inside too: `flatpak run --command=ferret-cli io.sofluffy.ferret devices`.
