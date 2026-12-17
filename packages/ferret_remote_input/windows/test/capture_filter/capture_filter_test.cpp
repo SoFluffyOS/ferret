@@ -306,6 +306,22 @@ TEST(CaptureFilter, KnowsWhenKeysAndButtonsAreHeld) {
   EXPECT_FALSE(filter.holds_keys());
 }
 
+TEST(CaptureFilter, AKeyThatStaysHereIsNeverCountedAsHeld) {
+  CaptureFilter filter;
+  filter.Start({vk::kVolumeUp, vk::kCapital}, 0, 0);
+  EXPECT_FALSE(filter.holds_keys());
+}
+
+TEST(CaptureFilter, ButtonsDownBeforeAreKnownUntilTheyComeUp) {
+  CaptureFilter filter;
+  filter.Start({0x01}, 0, 0);
+  EXPECT_TRUE(filter.button_down_before(0x01));
+  EXPECT_FALSE(filter.button_down_before(0x02));
+
+  EXPECT_EQ(filter.Button(0, false, false), Verdict::kPass);
+  EXPECT_FALSE(filter.button_down_before(0x01));
+}
+
 TEST(CaptureFilter, AModifierDownSinceBeforeCountsAsHeld) {
   // Sent to the other computer when entering: its release must come too.
   CaptureFilter filter;

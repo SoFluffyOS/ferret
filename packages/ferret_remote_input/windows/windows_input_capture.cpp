@@ -206,38 +206,39 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
     return static_cast<int64_t>(-1);
   }
 
-  std::set<int> down;
-  for (int key = 1; key < 0xFF; key++) {
-    if (GetAsyncKeyState(key) & 0x8000) {
-      down.insert(key);
-    }
-  }
   POINT pointer = {};
   GetCursorPos(&pointer);
   const POINT pin = MiddleOfScreen(pointer);
 
-  int64_t held = 0;
-  // The new generation with the new filter, under one lock: a late stop
-  // of the last capture can't fall between them.
-  {
-    std::lock_guard<std::mutex> lock(mutex_);
-    filter_.Start(down, pin.x, pin.y);
-    held = filter_.modifiers();
-    generation_++;
-  }
-  ended_ = -1;
-
+  // The hooks first, letting everything through while the filter is idle.
   // The hook thread reads where the pointer was from the request, so it
   // goes back there.
   before_ = pointer;
   if (!AskHookThread(kStartMessage, 0, pin.x, pin.y)) {
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
-      filter_.Reset();
-    }
     PostThreadMessageW(hook_thread_id_, kTrackingOverMessage, 0, 0);
     return static_cast<int64_t>(-1);
   }
+
+  // Then what is down, read and taken in under the lock the hooks take: a
+  // key let go of from now on is heard by the filter, one let go of before
+  // isn't read as down. The new generation goes with it, so a late stop of
+  // the last capture can't fall between them.
+  int64_t held = 0;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::set<int> down;
+    for (int key = 1; key < 0xFF; key++) {
+      if (GetAsyncKeyState(key) & 0x8000) {
+        down.insert(key);
+      }
+    }
+    filter_.Start(down, pin.x, pin.y);
+    held = filter_.modifiers();
+    generation_++;
+    // Moves let through meanwhile may have taken the pointer off the pin.
+    SetCursorPos(pin.x, pin.y);
+  }
+  ended_ = -1;
   return held;
 }
 
@@ -533,6 +534,25 @@ void WindowsInputCapture::CheckHold() {
     keys_held = filter_.holds_keys();
     buttons_held = filter_.holds_buttons();
   }
+  // A button the hook swallows never shows as down to Windows: one that
+  // does, and wasn't down before, got past a hook that is gone.
+  if (capturing) {
+    bool missed = false;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      for (const int button : {VK_LBUTTON, VK_RBUTTON, VK_MBUTTON}) {
+        if ((GetAsyncKeyState(button) & 0x8000) &&
+            !filter_.button_down_before(button)) {
+          missed = true;
+        }
+      }
+    }
+    if (missed) {
+      EndHere(NativeCaptureEnd::kTapFailed);
+      return;
+    }
+  }
+
   // The first repeat may come up to a second after a press: silence
   // counts only over checks that outlast it.
   const bool heard_keys = keyboard_events_ != keyboard_events_checked_;

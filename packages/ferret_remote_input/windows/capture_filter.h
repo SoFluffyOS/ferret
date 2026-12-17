@@ -122,6 +122,12 @@ class CaptureFilter {
   // through the hook.
   bool holds_keys() const { return !keys_down_.empty(); }
 
+  // Whether the button [virtual_key] (VK_LBUTTON…) was down before the
+  // capture and Windows hasn't seen it come up: it may still show as down.
+  bool button_down_before(int virtual_key) const {
+    return buttons_before_.count(virtual_key) > 0;
+  }
+
   // Whether mouse buttons are held back.
   bool holds_buttons() const {
     for (const int key : held_back_) {
@@ -147,6 +153,7 @@ class CaptureFilter {
  private:
   static bool IsModifier(int virtual_key);
   static bool IsKeyboardKey(int virtual_key);
+  static bool IsButtonKey(int virtual_key);
   static bool StaysHere(int virtual_key);
 
   Verdict Track(int key, bool pressed);
@@ -171,6 +178,8 @@ class CaptureFilter {
   std::set<int> held_back_;
   // Switch keys held back on the way down: their release isn't sent.
   std::set<int> switch_keys_;
+  // Buttons down before the capture, until Windows sees them come up.
+  std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;
   std::vector<Captured> queued_;
 };

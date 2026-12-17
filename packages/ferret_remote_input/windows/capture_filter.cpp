@@ -43,6 +43,7 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
   }
   capturing_ = true;
   tracking_ = false;
+  buttons_before_.clear();
   pin_x_ = x;
   pin_y_ = y;
   move_x_ = 0;
@@ -51,8 +52,12 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
   scroll_y_ = 0;
   queued_.clear();
   for (const int key : down) {
-    if (IsKeyboardKey(key)) {
+    // Keys that stay here come up past the filter: never counted as held.
+    if (IsKeyboardKey(key) && !StaysHere(key)) {
       keys_down_.insert(key);
+    }
+    if (IsButtonKey(key)) {
+      buttons_before_.insert(key);
     }
   }
   sent_modifiers_ = modifiers();
@@ -92,6 +97,11 @@ int64_t CaptureFilter::modifiers() const {
     bits |= kMetaBit;
   }
   return bits;
+}
+
+bool CaptureFilter::IsButtonKey(int virtual_key) {
+  return virtual_key == 0x01 || virtual_key == 0x02 ||
+         (virtual_key >= 0x04 && virtual_key <= 0x06);
 }
 
 // Not a mouse button, nor a modifier's either-side code, which the hooks
@@ -279,6 +289,7 @@ Verdict CaptureFilter::Button(int button, bool pressed, bool injected) {
     return Track(key, pressed);
   }
   if (!pressed && held_back_.erase(key) == 0) {
+    buttons_before_.erase(key);
     return Verdict::kPass;
   }
   if (pressed) {
