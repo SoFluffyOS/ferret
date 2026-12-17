@@ -214,6 +214,28 @@ void main() {
     reader.closeAll();
   }, skip: _skip);
 
+  test('Shift held on two keyboards comes up once both let go', () {
+    final text = XkbKeyText.open(KeyboardLayout.us);
+    expect(text, isNotNull, reason: 'libxkbcommon');
+    text
+      ?..key(Evdev.keyLeftShift, pressed: true)
+      ..key(Evdev.keyLeftShift, pressed: true)
+      ..key(Evdev.keyLeftShift, pressed: false)
+      // A start while the second keyboard still holds it.
+      ..resetKeys(modifiers: {Evdev.keyLeftShift});
+    expect(text?.key(Evdev.keyA, pressed: true), 'A');
+    text
+      ?..key(Evdev.keyA, pressed: false)
+      ..key(Evdev.keyLeftShift, pressed: false);
+    expect(text?.key(Evdev.keyA, pressed: true), 'a');
+
+    // Let go of while the devices were closed: a start brings it up.
+    text
+      ?..key(Evdev.keyLeftShift, pressed: true)
+      ..resetKeys();
+    expect(text?.key(Evdev.keyA, pressed: true), 'a');
+  }, skip: _skip);
+
   test('the layout types Shift, AltGr and dead keys', () {
     final us = XkbKeyText.open(KeyboardLayout.us);
     expect(us, isNotNull, reason: 'libxkbcommon');

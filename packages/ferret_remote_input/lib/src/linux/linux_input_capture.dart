@@ -69,7 +69,7 @@ class LinuxInputCapture implements InputCapture {
         case ('events', final List<NativeCapturedEvent> events):
           _events.add(events);
         case ('switch', final int key):
-          _switchKeys.add(NativeSwitchKey.values[key]);
+          unawaited(_switchKey(NativeSwitchKey.values[key]));
         case ('ended', final int reason):
           _capturing = false;
           _lockWatch?.cancel();
@@ -159,8 +159,23 @@ class LinuxInputCapture implements InputCapture {
     return true;
   }
 
+  /// A switch key heard in a session in the background or locked is
+  /// another person's keyboard: it starts nothing.
+  Future<void> _switchKey(NativeSwitchKey key) async {
+    if (await _sessionLocked()) {
+      return;
+    }
+
+    _switchKeys.add(key);
+  }
+
   @override
   Future<Set<KeyModifier>?> start() async {
+    // Only the session in front, unlocked, lends its keyboard.
+    if (await _sessionLocked()) {
+      return null;
+    }
+
     final bits = await _ask('start');
     if (bits is! int || bits < 0) {
       // An answer too late would hold the devices with nobody to say so.
@@ -357,9 +372,9 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         final bits = state.start();
         reader.applyHolds();
         reportFds();
-        // Without a keyboard to take, such as one another program holds,
-        // it would look away while typing stays here.
-        if (reader.readable == 0 || !reader.keyboardTaken) {
+        // Without a keyboard to take, or with a pointer another program
+        // holds, it would look away while input stays here.
+        if (reader.readable == 0 || !reader.taken) {
           state.stop();
           reader.applyHolds();
           out.send(('reply', id, -1));
@@ -390,8 +405,8 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
 
         reader.pump(_pumpMs);
         flush();
-        // The last keyboard went to another program: typing would stay.
-        if (state.capturing && !reader.keyboardTaken) {
+        // The last keyboard, or a pointer, went to another program.
+        if (state.capturing && !reader.taken) {
           state.stop();
           reader.applyHolds();
           flush();

@@ -179,8 +179,25 @@ class XkbKeyText implements KeyText {
         'xkb_state_mod_name_is_active',
       );
 
-  /// Keys down, by X key code, to let go of on [resetKeys].
-  final Set<int> _down = {};
+  /// How many presses of each key, by X key code, this layout has: xkb
+  /// counts them, so two keyboards holding Shift need two releases.
+  final Map<int, int> _presses = {};
+
+  void _press(int xCode) {
+    _presses[xCode] = (_presses[xCode] ?? 0) + 1;
+    _updateKey(_state, xCode, _keyDown);
+  }
+
+  /// One release, and only of a press the layout has.
+  void _release(int xCode) {
+    final count = _presses[xCode] ?? 0;
+    if (count == 0) {
+      return;
+    }
+
+    _presses[xCode] = count - 1;
+    _updateKey(_state, xCode, _keyUp);
+  }
 
   /// The locks as this layout has them, to match the keyboard's lights.
   bool _capsOn = false;
@@ -202,15 +219,13 @@ class XkbKeyText implements KeyText {
     }
 
     if (!pressed) {
-      _down.remove(xCode);
-      _updateKey(_state, xCode, _keyUp);
+      _release(xCode);
       return '';
     }
 
     // What it types with the modifiers held before it, then it is down.
     final typed = _typed(xCode);
-    _down.add(xCode);
-    _updateKey(_state, xCode, _keyDown);
+    _press(xCode);
     if (code == _capsLock) {
       _capsOn = !_capsOn;
     }
@@ -300,24 +315,27 @@ class XkbKeyText implements KeyText {
   /// follows always, then lines the modifiers up with [modifiers], held now.
   @override
   void resetKeys({Set<int> modifiers = const {}}) {
-    for (final xCode in [..._down]) {
+    for (final MapEntry(key: xCode, value: count) in [..._presses.entries]) {
       final code = xCode - _xOffset;
-      if (_followsAlways(code) && !_isModifierCode(code)) {
+      if (count == 0 || (_followsAlways(code) && !_isModifierCode(code))) {
         continue;
       }
 
+      // Still held: its presses stay, one per keyboard holding it.
       if (_isModifierCode(code) && modifiers.contains(code)) {
         continue;
       }
 
-      _down.remove(xCode);
-      _updateKey(_state, xCode, _keyUp);
+      for (var release = 0; release < count; release++) {
+        _release(xCode);
+      }
     }
 
+    // Held now but not here: pressed while the devices were closed.
     for (final code in modifiers) {
       final xCode = code + _xOffset;
-      if (_down.add(xCode)) {
-        _updateKey(_state, xCode, _keyDown);
+      if ((_presses[xCode] ?? 0) == 0) {
+        _press(xCode);
       }
     }
 

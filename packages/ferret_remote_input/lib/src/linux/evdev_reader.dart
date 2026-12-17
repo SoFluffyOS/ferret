@@ -351,12 +351,17 @@ class EvdevReader {
     }
   }
 
-  /// Whether a keyboard is held, or waits for its keys to come up: one
-  /// another program holds can't be, and a capture without any keyboard
-  /// would only take the pointer.
-  bool get keyboardTaken => _open.values.any(
-    (open) => open.kind == EvdevKind.keyboard && !open.grabFailed,
-  );
+  /// Whether a keyboard is held, or waits for its keys to come up, and no
+  /// pointer is held by another program: a capture without the keyboard
+  /// would only take the pointer, and one with a pointer left here would
+  /// click here while typing goes away.
+  bool get taken =>
+      _open.values.any(
+        (open) => open.kind == EvdevKind.keyboard && !open.grabFailed,
+      ) &&
+      !_open.values.any(
+        (open) => open.kind != EvdevKind.keyboard && open.grabFailed,
+      );
 
   bool _grab(_Open open, {required bool on}) {
     final value = switch (on) {

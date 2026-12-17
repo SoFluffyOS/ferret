@@ -305,7 +305,7 @@ void main() {
     state.start();
     reader.applyHolds();
 
-    expect(reader.keyboardTaken, isFalse);
+    expect(reader.taken, isFalse);
   });
 
   test('a hold is let go when the kernel won\'t say what is down', () {
@@ -315,7 +315,7 @@ void main() {
     reader.applyHolds();
 
     expect(devices.grabs.map((grab) => grab.$2), [1, 0, 1, 0]);
-    expect(reader.keyboardTaken, isTrue);
+    expect(reader.taken, isTrue);
   });
 
   test('a failed query after dropped events is tried again', () {
@@ -346,12 +346,21 @@ void main() {
     expect((up.code, up.pressed), (Evdev.keyA, false));
   });
 
+  test('a mouse another program holds is no capture', () {
+    devices.heldElsewhere.add('/dev/input/event1');
+    reader.scan();
+    state.start();
+    reader.applyHolds();
+
+    expect(reader.taken, isFalse);
+  });
+
   test('a hold another program had last time is tried again', () {
     devices.heldElsewhere.add('/dev/input/event0');
     reader.scan();
     state.start();
     reader.applyHolds();
-    expect(reader.keyboardTaken, isFalse);
+    expect(reader.taken, isFalse);
     state.stop();
     reader.applyHolds();
 
@@ -359,7 +368,7 @@ void main() {
     reader.prepareStart();
     state.start();
     reader.applyHolds();
-    expect(reader.keyboardTaken, isTrue);
+    expect(reader.taken, isTrue);
   });
 
   test("another seat's keyboard is left alone", () {
