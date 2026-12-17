@@ -71,6 +71,12 @@ class LinuxInputCapture implements InputCapture {
         case ('reply', final int id, final Object? value):
           _waiting.remove(id)?.complete(value);
         case ('events', final List<NativeCapturedEvent> events):
+          // Taken while a start is still settling: kept for when it has.
+          if (_held case final held?) {
+            held.addAll(events);
+            return;
+          }
+
           _events.add(events);
         // Home is always safe: at once, past the queue and its checks, and
         // whatever Next still waits there acts on nothing.
@@ -122,6 +128,7 @@ class LinuxInputCapture implements InputCapture {
 
     _readerFds = const [];
     _reader = null;
+    _held = null;
     for (final waiting in _waiting.values) {
       waiting.complete(null);
     }
@@ -212,8 +219,14 @@ class LinuxInputCapture implements InputCapture {
       return null;
     }
 
+    // Everything taken from the start on is kept until it has settled,
+    // then goes over in order after the modifiers held at the start: a
+    // click while a keyboard waits, or a Shift let go of during the checks,
+    // is neither lost nor out of step.
+    _held = [];
     final bits = await _ask('start');
     if (bits is! int || bits < 0) {
+      _held = null;
       // An answer too late would hold the devices with nobody to say so.
       unawaited(_ask('stop'));
       return null;
@@ -224,14 +237,7 @@ class LinuxInputCapture implements InputCapture {
     // died meanwhile voids the start too.
     final reader = _reader;
     if (await _sessionLocked() || reader == null || reader != _reader) {
-      await _ask('stop');
-      return null;
-    }
-
-    // What is held now, not when the devices were taken: a Shift let go of
-    // during the check would go over as held.
-    final now = await _ask('modifiers');
-    if (now is! int) {
+      _held = null;
       await _ask('stop');
       return null;
     }
@@ -240,11 +246,23 @@ class LinuxInputCapture implements InputCapture {
     _generation++;
     _epoch++;
     _watchLock(_generation);
+    final held = _held ?? const [];
+    _held = null;
+    // After the caller has taken the start in, not before: it drops what
+    // comes while it still asks.
+    Timer.run(() {
+      if (held.isNotEmpty && _capturing) {
+        _events.add(held);
+      }
+    });
     return {
       for (final modifier in KeyModifier.values)
-        if (now & modifier.bit != 0) modifier,
+        if (bits & modifier.bit != 0) modifier,
     };
   }
+
+  /// What the reader took while a start settles; null outside one.
+  List<NativeCapturedEvent>? _held;
 
   @override
   Future<void> stop() async {
@@ -374,6 +392,7 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
   var lastScan = DateTime.now();
   var sentFds = <int>[];
   ({int id, int bits, DateTime until})? starting;
+  DateTime? waitingSince;
 
   void reportFds() {
     final fds = reader.fds;
@@ -447,8 +466,6 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
         // The answer waits until every device is held, so nothing typed
         // lands here while the person is told it went.
         starting = (id: id, bits: bits, until: DateTime.now().add(_holdWithin));
-      case ('modifiers', final int id, _):
-        out.send(('reply', id, state.modifiers));
       case ('stop', final int id, _):
         if (starting case final start?) {
           out.send(('reply', start.id, -1));
@@ -484,7 +501,9 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
             DateTime.now().isAfter(start.until),
           )) {
             (false, _, _) => -1,
-            (true, true, _) => start.bits,
+            // A keyboard gone meanwhile leaves "every device" empty.
+            (true, true, _) when reader.taken => start.bits,
+            (true, true, _) => -1,
             // Keys kept down past it: it would only take part of them.
             (true, false, true) => -1,
             (true, false, false) => null,
@@ -500,8 +519,24 @@ Future<void> _readerMain((SendPort, KeyboardLayout, String) start) async {
           }
         }
 
+        // A device plugged in while away with keys down would type here
+        // while the switch says it went: past the start's wait, it ends.
+        if (state.capturing && starting == null && !reader.allHeld) {
+          waitingSince ??= DateTime.now();
+        }
+
+        if (!state.capturing || starting != null || reader.allHeld) {
+          waitingSince = null;
+        }
+
+        final waitedTooLong = switch (waitingSince) {
+          final since? => DateTime.now().difference(since) > _holdWithin,
+          null => false,
+        };
+
         // The last keyboard, or a pointer, went to another program.
-        if (state.capturing && !reader.taken) {
+        if (state.capturing && (!reader.taken || waitedTooLong)) {
+          waitingSince = null;
           state.stop();
           reader.applyHolds();
           flush();
