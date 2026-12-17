@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ferret_remote_input/src/keys/keys.dart';
+import 'package:ferret_remote_input/src/linux/linux.dart';
 import 'package:ferret_remote_input/src/messages.g.dart';
 
 /// What this computer lets Ferret do to take its own keyboard and mouse.
@@ -33,18 +34,23 @@ class CaptureAccess {
 }
 
 /// Takes this computer's own keyboard and mouse away from it, to use them
-/// on another one, and listens for the keys that switch: ⌃⌥→ and ⌃⌥⎋.
-/// macOS only for now.
+/// on another one, and listens for the keys that switch: ⌃⌥→ and ⌃⌥⎋ on a
+/// Mac, Ctrl+Alt+→ and Ctrl+Alt+Esc on a PC or a Linux computer.
 abstract interface class InputCapture {
   factory InputCapture.current() {
-    if (Platform.isMacOS) {
-      return MacInputCapture();
+    if (Platform.isLinux) {
+      return LinuxInputCapture();
+    }
+
+    if (isSupportedPlatform) {
+      return NativeInputCapture();
     }
 
     return UnsupportedInputCapture();
   }
 
-  static bool get isSupportedPlatform => Platform.isMacOS;
+  static bool get isSupportedPlatform =>
+      Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
   Future<CaptureAccess> access();
 
@@ -77,17 +83,18 @@ abstract interface class InputCapture {
   Stream<NativeCaptureEnd> get ends;
 }
 
-/// The macOS event tap, through the plugin.
-class MacInputCapture implements InputCapture, InputCaptureFlutterApi {
-  factory MacInputCapture({InputCaptureHostApi? api}) =>
-      _instance ??= MacInputCapture._(api ?? InputCaptureHostApi());
+/// The plugin's capture: an event tap on macOS, low-level hooks on
+/// Windows, which asks no permission (its access is always granted).
+class NativeInputCapture implements InputCapture, InputCaptureFlutterApi {
+  factory NativeInputCapture({InputCaptureHostApi? api}) =>
+      _instance ??= NativeInputCapture._(api ?? InputCaptureHostApi());
 
-  MacInputCapture._(this._api) {
+  NativeInputCapture._(this._api) {
     InputCaptureFlutterApi.setUp(this);
   }
 
   /// One per app: the plugin talks to one listener.
-  static MacInputCapture? _instance;
+  static NativeInputCapture? _instance;
 
   final InputCaptureHostApi _api;
   final StreamController<List<NativeCapturedEvent>> _events = .broadcast(

@@ -881,12 +881,13 @@ class RemoteInputLocalizationsUk extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ надсилає їх на наступний підключений компʼютер, ⌃⌥⎋ повертає назад. Кожен компʼютер питає вас уперше.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next надсилає їх на наступний підключений компʼютер, $home повертає назад. Кожен компʼютер питає вас уперше.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'Увімкнено. ⌃⌥→ переходить на $names.';
+  String settingsScreenNext(String names, String next) {
+    return 'Увімкнено. $next переходить на $names.';
   }
 
   @override
@@ -911,14 +912,22 @@ class RemoteInputLocalizationsUk extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'Інша програма використовує ⌃⌥→ або ⌃⌥⎋, тому ці комбінації не доходять до Ferret.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'Інша програма використовує $next або $home, тому ці комбінації не доходять до Ferret.';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ на наступний компʼютер, ⌃⌥⎋ назад сюди';
+  String healthScreenKeys(String next, String home) {
+    return '$next на наступний компʼютер, $home назад сюди';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -927,7 +936,7 @@ class RemoteInputLocalizationsUk extends RemoteInputLocalizations {
         'other': 'цьому компʼютері',
       },
     );
-    return '⌃⌥→ на $_temp0 надсилає клавіатуру й мишу на наступний підключений компʼютер за порядком назв. Натискайте знову, доки не дійдете до $device. ⌃⌥⎋ повертає їх назад. $device питає вас уперше.';
+    return '$next на $_temp0 надсилає клавіатуру й мишу на наступний підключений компʼютер за порядком назв. Натискайте знову, доки не дійдете до $device. $home повертає їх назад. $device питає вас уперше.';
   }
 
   @override
@@ -949,7 +958,9 @@ class RemoteInputLocalizationsUk extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ повертає їх назад';
+  String activityScreenAwayDetail(String home) {
+    return '$home повертає їх назад';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -972,6 +983,23 @@ class RemoteInputLocalizationsUk extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       'Дозвольте «Моніторинг введення» та «Доступність» у Системних параметрах → Приватність і безпека, потім натисніть ⌃⌥→ ще раз. Перемикач неактивний? На робочому Mac це вирішує ваш ІТ-відділ.';
+
+  @override
+  String get settingsScreenAccessLinux =>
+      'Потрібен доступ до клавіатури й миші';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret читає їх із /dev/input, для цього потрібна група input. Виконайте sudo usermod -aG input \$USER у терміналі, потім вийдіть із системи й увійдіть знову.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret не може читати клавіатуру й мишу';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Виконайте sudo usermod -aG input \$USER у терміналі, вийдіть із системи й увійдіть знову, а потім знову натисніть $next.';
+  }
 
   @override
   String get screenSecureInput => 'Відкрито поле пароля';

@@ -16,12 +16,20 @@ void FerretRemoteInputPlugin::RegisterWithRegistrar(
     flutter::PluginRegistrarWindows* registrar) {
   auto plugin = std::make_unique<FerretRemoteInputPlugin>();
   RemoteInputHostApi::SetUp(registrar->messenger(), plugin.get());
+  plugin->messenger_ = registrar->messenger();
+  plugin->capture_ =
+      std::make_unique<WindowsInputCapture>(registrar->messenger());
+  InputCaptureHostApi::SetUp(registrar->messenger(), plugin->capture_.get());
   registrar->AddPlugin(std::move(plugin));
 }
 
 FerretRemoteInputPlugin::FerretRemoteInputPlugin() {}
 
 FerretRemoteInputPlugin::~FerretRemoteInputPlugin() {
+  // No message reaches the capture once it is gone.
+  if (messenger_ != nullptr) {
+    InputCaptureHostApi::SetUp(messenger_, nullptr);
+  }
   std::vector<INPUT> releases = builder_.ReleaseAll();
   Send(releases);
 }

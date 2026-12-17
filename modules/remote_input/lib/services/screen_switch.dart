@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' as io;
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -10,10 +11,11 @@ import 'package:remote_input/services/control_client.dart';
 import 'package:remote_input/services/input_codec.dart';
 import 'package:remote_input/services/secure_input_holder.dart';
 
-/// One keyboard and mouse for several computers, from this Mac: ⌃⌥→ sends
-/// them to the next connected computer that takes them, ⌃⌥⎋ brings them
-/// back, and so does losing that computer. While they are away, this Mac's
-/// own pointer and keys are held back, so nothing types here.
+/// One keyboard and mouse for several computers, from this computer: ⌃⌥→
+/// (Ctrl+Alt+→) sends them to the next connected computer that takes them,
+/// ⌃⌥⎋ (Ctrl+Alt+Esc) brings them back, and so does losing that computer.
+/// While they are away, this computer's own pointer and keys are held
+/// back, so nothing types here.
 class ScreenSwitch {
   ScreenSwitch({
     required FeatureHost host,
@@ -23,7 +25,9 @@ class ScreenSwitch {
     required InputCapture Function() capture,
     Future<String?> Function()? secureInputHolder,
     DateTime Function()? clock,
+    HostKind? here,
   }) : _host = host,
+       _here = here ?? _running,
        _featureId = featureId,
        _client = client,
        _settings = settings,
@@ -42,6 +46,24 @@ class ScreenSwitch {
   final InputCapture Function() _createCapture;
   final Future<String?> Function() _secureInputHolder;
   final DateTime Function() _clock;
+
+  /// This computer's kind, whose key codes it reads, and which has ⌘ where
+  /// the others have Ctrl on a Mac.
+  final HostKind _here;
+
+  /// The system this runs on, whatever a test says the UI looks like.
+  static HostKind get _running {
+    if (io.Platform.isMacOS) {
+      return .mac;
+    }
+
+    if (io.Platform.isWindows) {
+      return .windows;
+    }
+
+    return .linux;
+  }
+
   final StreamController<void> _changes = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
@@ -52,6 +74,9 @@ class ScreenSwitch {
   bool _keysTaken = false;
   bool _switching = false;
   bool _entering = false;
+
+  /// Counts requests for control, so a slow start answers only for its own.
+  int _request = 0;
 
   ScreenSwitchState get state => _state;
 
@@ -186,7 +211,11 @@ class ScreenSwitch {
   }
 
   /// ⌃⌥⎋: the keyboard and mouse come back to this Mac.
-  Future<void> home() => _bringHome();
+  Future<void> home() {
+    // A switch still checking stops too: it was asked to come home.
+    _request++;
+    return _bringHome();
+  }
 
   Future<void> dispose() async {
     await _bringHome();
@@ -203,13 +232,16 @@ class ScreenSwitch {
   }
 
   Future<void> _goTo(String deviceId) async {
+    final request = _request;
+    // Turned off, or sent home, while it checked: the switch stops.
+    bool stillWanted() => enabled && request == _request;
     if (!await _ensureAccess()) {
       _problem(.needsAccess);
       return;
     }
 
     final capture = _capture;
-    if (capture == null) {
+    if (capture == null || !stillWanted()) {
       return;
     }
 
@@ -222,12 +254,20 @@ class ScreenSwitch {
       return;
     }
 
+    if (!stillWanted()) {
+      return;
+    }
+
     if (_state.isAway) {
       if (_state.deviceId == deviceId) {
         return;
       }
 
       await _leave();
+    }
+
+    if (!stillWanted()) {
+      return;
     }
 
     _set(
@@ -238,6 +278,7 @@ class ScreenSwitch {
         at: _clock(),
       ),
     );
+    _request++;
     await _client.start(deviceId);
     await _onClient();
   }
@@ -275,10 +316,17 @@ class ScreenSwitch {
           }
 
           _entering = true;
+          final request = _request;
           try {
             await _enter(deviceId);
           } finally {
             _entering = false;
+          }
+
+          // A newer request may have been granted while this one entered,
+          // and found it busy: its turn now.
+          if (request != _request) {
+            await _onClient();
           }
         case .requesting || .waitingForConsent:
           return;
@@ -315,9 +363,21 @@ class ScreenSwitch {
       return;
     }
 
+    final request = _request;
     final held = await _quietly(capture.start);
+    // A start that took a while may answer for a request already replaced,
+    // even by one to another computer: that one isn't this one's to stop.
+    if (held == null && request != _request) {
+      return;
+    }
+
     if (held == null) {
       final secure = await _quietly(capture.secureInputOn) ?? false;
+      // Replaced while that was asked: the newer request isn't this one's.
+      if (request != _request) {
+        return;
+      }
+
       await _client.stop();
       _problem(
         switch (secure) {
@@ -333,7 +393,21 @@ class ScreenSwitch {
       return;
     }
 
+    // Taken for a request already replaced, even by one to the same
+    // computer: that one starts its own.
+    if (request != _request) {
+      await _quietly(capture.stop);
+      return;
+    }
+
     final current = _client.current;
+    // Turned off while the capture started: it gives everything back.
+    if (!enabled) {
+      await _quietly(capture.stop);
+      await _bringHome();
+      return;
+    }
+
     if (_state.phase != .asking ||
         _state.deviceId != deviceId ||
         current == null ||
@@ -344,8 +418,9 @@ class ScreenSwitch {
     }
 
     final platform = _host.sessionFor(deviceId)?.remoteDevice?.platform;
-    _translator = CaptureTranslator(
-      swapCommandAndControl: platform != Platform.PLATFORM_MACOS,
+    _translator = CaptureTranslator.between(
+      from: _here,
+      toMac: platform == Platform.PLATFORM_MACOS,
     );
     _client.add(InputCodec.enter(_translator.enter(held)));
     _set(
@@ -429,6 +504,9 @@ class ScreenSwitch {
 
   Future<void> _apply() async {
     if (!enabled) {
+      // A switch still checking stops for good: turned back on, it doesn't
+      // pick up where it was.
+      _request++;
       await _bringHome();
       if (_capture case final capture?) {
         await _quietly(() => capture.setSwitchKeys(enabled: false));
@@ -470,9 +548,17 @@ class ScreenSwitch {
     .home => home(),
   };
 
-  Future<void> _onEnded(NativeCaptureEnd end) => _bringHome(
+  /// The capture ended on its own, such as Ctrl+Alt+Esc in the reader: a
+  /// switch still checking stops with it, as for [home].
+  Future<void> _onEnded(NativeCaptureEnd end) {
+    _request++;
+    return _endedHome(end);
+  }
+
+  Future<void> _endedHome(NativeCaptureEnd end) => _bringHome(
     problem: switch (end) {
-      .homeKey => null,
+      // Locking the PC brings them home on purpose: nothing to say.
+      .homeKey || .locked => null,
       .secureInput => .secureInput,
       .tapFailed => .captureFailed,
     },

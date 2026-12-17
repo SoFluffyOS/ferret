@@ -1,0 +1,56 @@
+# Builds Ferret for Windows on pull requests that touch Windows code, and
+# runs the C++ tests that need no Flutter. Nobody here has a PC to build
+# on, so this is where a Windows mistake shows up before a release does.
+name: Windows check
+
+on:
+  pull_request:
+    paths:
+      - 'apps/ferret/windows/**'
+      - 'packages/*/windows/**'
+      - '.github/workflows/windows-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture-filter:
+    name: Keyboard and mouse capture tests
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run
+        shell: pwsh
+        run: |
+          $source = 'packages/ferret_remote_input/windows/test/capture_filter'
+          cmake -S $source -B build/capture_filter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/capture_filter --config Debug
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build/capture_filter -C Debug --output-on-failure
+          exit $LASTEXITCODE
+
+  build:
+    name: Build the app
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build
+        shell: pwsh
+        working-directory: apps/ferret
+        run: |
+          flutter build windows --debug
+          exit $LASTEXITCODE

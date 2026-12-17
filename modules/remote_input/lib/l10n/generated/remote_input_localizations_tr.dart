@@ -874,12 +874,13 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ onları bağlı olan sonraki bilgisayara gönderir, ⌃⌥⎋ geri getirir. Her bilgisayar ilk seferde sorar.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next onları bağlı olan sonraki bilgisayara gönderir, $home geri getirir. Her bilgisayar ilk seferde sorar.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'Açık. ⌃⌥→ şuraya geçer: $names.';
+  String settingsScreenNext(String names, String next) {
+    return 'Açık. $next şuraya geçer: $names.';
   }
 
   @override
@@ -903,14 +904,22 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'Başka bir uygulama ⌃⌥→ veya ⌃⌥⎋ tuşlarını kullanıyor, bu yüzden Ferret’e ulaşmıyorlar.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'Başka bir uygulama $next veya $home tuşlarını kullanıyor, bu yüzden Ferret’e ulaşmıyorlar.';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ sonraki bilgisayara, ⌃⌥⎋ geri buraya';
+  String healthScreenKeys(String next, String home) {
+    return '$next sonraki bilgisayara, $home geri buraya';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -919,7 +928,7 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
         'other': 'Bu bilgisayarda',
       },
     );
-    return '$_temp0 ⌃⌥→, klavyeyi ve fareyi isim sırasına göre bağlı sonraki bilgisayara gönderir. $device cihazına gelene kadar tekrar bas. ⌃⌥⎋ onları geri getirir. $device ilk seferde sorar.';
+    return '$_temp0 $next, klavyeyi ve fareyi isim sırasına göre bağlı sonraki bilgisayara gönderir. $device cihazına gelene kadar tekrar bas. $home onları geri getirir. $device ilk seferde sorar.';
   }
 
   @override
@@ -941,7 +950,9 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ geri getirir';
+  String activityScreenAwayDetail(String home) {
+    return '$home geri getirir';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -964,6 +975,22 @@ class RemoteInputLocalizationsTr extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       'Sistem Ayarları → Gizlilik ve Güvenlik bölümünde Girdi İzleme ve Erişilebilirlik’e izin ver, sonra ⌃⌥→ tuşlarına tekrar bas. Anahtar gri mi? İş Mac’inde bunu BT ekibin belirler.';
+
+  @override
+  String get settingsScreenAccessLinux =>
+      'Klavyeyi ve fareyi okuyabilmesi gerekiyor';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret bunları /dev/input üzerinden okur ve bunun için input grubu gerekir. Bir terminalde sudo usermod -aG input \$USER komutunu çalıştırın, sonra oturumu kapatıp yeniden açın.';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret klavyeyi ve fareyi okuyamıyor';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Bir terminalde sudo usermod -aG input \$USER komutunu çalıştırın, oturumu kapatıp yeniden açın, sonra $next tuşlarına yeniden basın.';
+  }
 
   @override
   String get screenSecureInput => 'Bir parola alanı açık';

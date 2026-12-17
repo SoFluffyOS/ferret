@@ -174,8 +174,8 @@ class RemoteInputFeatureUi extends FeatureUi {
     if (takesKeyboard && screenViewModel.enabled) {
       return FeatureHealth(
         .ok,
-        reason: l10n.healthScreenKeys,
-        help: l10n.healthScreenKeysHelp(ThisComputer.here, device.device.name),
+        reason: l10n.screenKeysHealth,
+        help: l10n.screenKeysHealthHelp(device.device.name),
       );
     }
 
@@ -262,9 +262,12 @@ class RemoteInputFeatureUi extends FeatureUi {
     final l10n = context.remoteInputL10n;
 
     return [
-      FeatureShortcut(keys: '⌃⌥→', label: l10n.shortcutScreenNext),
       FeatureShortcut(
-        keys: '⌃⌥⎋',
+        keys: HostKind.here.nextKeys,
+        label: l10n.shortcutScreenNext,
+      ),
+      FeatureShortcut(
+        keys: HostKind.here.homeKeys,
         label: l10n.shortcutScreenHome(ThisComputer.here),
       ),
     ];

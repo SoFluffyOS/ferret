@@ -85,7 +85,8 @@ abstract class RemoteInputHostApi {
   void releaseAll();
 }
 
-/// What this Mac lets Ferret do to take its own keyboard and mouse.
+/// What this computer lets Ferret do to take its own keyboard and mouse.
+/// Windows asks for nothing: both are always true there.
 class NativeCaptureAccess {
   NativeCaptureAccess({
     required this.inputMonitoring,
@@ -110,14 +111,15 @@ enum NativeCaptureKind {
   /// the content down (toward the top of the page).
   scroll,
 
-  /// `code` is the macOS virtual key code; `text` what it types.
+  /// `code` is the platform's virtual key code (macOS or Windows); `text`
+  /// what it types.
   key,
 
   /// The modifier keys changed; `modifiers` holds the ones down now.
   modifiers,
 }
 
-/// One event taken from this Mac's own keyboard or mouse.
+/// One event taken from this computer's own keyboard or mouse.
 class NativeCapturedEvent {
   NativeCapturedEvent({
     required this.kind,
@@ -136,7 +138,8 @@ class NativeCapturedEvent {
   int code;
   bool pressed;
 
-  /// Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command).
+  /// Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command, or the
+  /// Windows key).
   int modifiers;
 
   /// A key held down long enough to repeat.
@@ -144,30 +147,36 @@ class NativeCapturedEvent {
   String? text;
 }
 
-/// A switch combination pressed anywhere on the Mac.
+/// A switch combination pressed anywhere on this computer.
 enum NativeSwitchKey {
-  /// ⌃⌥→: to the next computer.
+  /// ⌃⌥→ (Ctrl+Alt+→ on a PC): to the next computer.
   next,
 
-  /// ⌃⌥⎋: back to this Mac.
+  /// ⌃⌥⎋ (Ctrl+Alt+Esc on a PC): back to this computer.
   home,
 }
 
 /// Why taking the keyboard and mouse stopped on its own.
 enum NativeCaptureEnd {
-  /// ⌃⌥⎋ was pressed.
+  /// ⌃⌥⎋ (Ctrl+Alt+Esc) was pressed.
   homeKey,
 
   /// A password field turned on secure input, which hides keys from
   /// Ferret; they'd be typed on this Mac instead.
   secureInput,
 
-  /// macOS turned the event tap off and it couldn't come back.
+  /// macOS turned the event tap off and it couldn't come back, or Windows
+  /// dropped a hook.
   tapFailed,
+
+  /// Windows locked, or showed a screen of its own such as Ctrl+Alt+Del or
+  /// an admin prompt, where nothing typed reaches Ferret. Last, so the
+  /// others keep their numbers.
+  locked,
 }
 
-/// Takes this Mac's own keyboard and mouse away from it, to send them to
-/// another computer. macOS only.
+/// Takes this computer's own keyboard and mouse away from it, to send them
+/// to another computer. macOS and Windows.
 @HostApi()
 abstract class InputCaptureHostApi {
   NativeCaptureAccess captureAccess();
@@ -183,8 +192,8 @@ abstract class InputCaptureHostApi {
   /// Whether a password field holds secure input right now.
   bool secureInputOn();
 
-  /// Listens for ⌃⌥→ and ⌃⌥⎋ anywhere on the Mac, or stops. False when
-  /// the Mac refused a combination, such as when another app has it.
+  /// Listens for the switch keys anywhere on this computer, or stops. False
+  /// when it refused a combination, such as when another app has it.
   bool setSwitchKeys(bool enabled);
 
   /// Starts holding back every key and mouse event and sending them here,
@@ -192,7 +201,7 @@ abstract class InputCaptureHostApi {
   /// right now, or -1 when it couldn't start.
   int startCapture();
 
-  /// Gives the keyboard and mouse back to this Mac.
+  /// Gives the keyboard and mouse back to this computer.
   void stopCapture();
 }
 

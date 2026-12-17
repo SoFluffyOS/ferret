@@ -1053,17 +1053,17 @@ abstract class RemoteInputLocalizations {
   /// **'Use {here, select, macOS{this Mac\'s} windows{this PC\'s} other{this computer\'s}} keyboard and mouse on my other computers'**
   String settingsScreenSwitch(String here);
 
-  /// No description provided for @settingsScreenSwitchBody.
+  /// next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.
   ///
   /// In en, this message translates to:
-  /// **'⌃⌥→ sends them to the next connected computer, ⌃⌥⎋ brings them back. Each computer asks the first time.'**
-  String get settingsScreenSwitchBody;
+  /// **'{next} sends them to the next connected computer, {home} brings them back. Each computer asks the first time.'**
+  String settingsScreenSwitchBody(String next, String home);
 
-  /// names: the connected computers in switch order, joined with ' → '.
+  /// names: the connected computers in switch order, joined with ' → '. next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC.
   ///
   /// In en, this message translates to:
-  /// **'On. ⌃⌥→ goes to {names}.'**
-  String settingsScreenNext(String names);
+  /// **'On. {next} goes to {names}.'**
+  String settingsScreenNext(String names, String next);
 
   /// No description provided for @settingsScreenNoTarget.
   ///
@@ -1083,23 +1083,28 @@ abstract class RemoteInputLocalizations {
   /// **'So Ferret can hold {here, select, macOS{this Mac\'s} windows{this PC\'s} other{this computer\'s}} keys and pointer while they\'re on another computer. If this stays after you allow both, quit and reopen Ferret.'**
   String settingsScreenAccessBody(String here);
 
-  /// No description provided for @settingsScreenKeysTaken.
+  /// next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.
   ///
   /// In en, this message translates to:
-  /// **'Another app uses ⌃⌥→ or ⌃⌥⎋, so they don\'t reach Ferret.'**
-  String get settingsScreenKeysTaken;
+  /// **'Another app uses {next} or {home}, so they don\'t reach Ferret.'**
+  String settingsScreenKeysTaken(String next, String home);
 
-  /// No description provided for @healthScreenKeys.
+  /// next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.
   ///
   /// In en, this message translates to:
-  /// **'⌃⌥→ to the next computer, ⌃⌥⎋ back here'**
-  String get healthScreenKeys;
+  /// **'{next} to the next computer, {home} back here'**
+  String healthScreenKeys(String next, String home);
 
-  /// No description provided for @healthScreenKeysHelp.
+  /// next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.
   ///
   /// In en, this message translates to:
-  /// **'⌃⌥→ on {here, select, macOS{this Mac} windows{this PC} other{this computer}} sends its keyboard and mouse to the next connected computer, in order of name. Press it again until you reach {device}. ⌃⌥⎋ brings them back. {device} asks the first time.'**
-  String healthScreenKeysHelp(String here, String device);
+  /// **'{next} on {here, select, macOS{this Mac} windows{this PC} other{this computer}} sends its keyboard and mouse to the next connected computer, in order of name. Press it again until you reach {device}. {home} brings them back. {device} asks the first time.'**
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  );
 
   /// No description provided for @healthScreenOffHelp.
   ///
@@ -1113,11 +1118,11 @@ abstract class RemoteInputLocalizations {
   /// **'Keyboard and mouse on {device}'**
   String activityScreenAway(String device);
 
-  /// No description provided for @activityScreenAwayDetail.
+  /// home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.
   ///
   /// In en, this message translates to:
-  /// **'⌃⌥⎋ brings them back'**
-  String get activityScreenAwayDetail;
+  /// **'{home} brings them back'**
+  String activityScreenAwayDetail(String home);
 
   /// No description provided for @activityScreenAsking.
   ///
@@ -1154,6 +1159,30 @@ abstract class RemoteInputLocalizations {
   /// In en, this message translates to:
   /// **'Allow Input Monitoring and Accessibility in System Settings → Privacy & Security, then press ⌃⌥→ again. Switch greyed out? On a work Mac, your IT team decides.'**
   String get screenNeedsAccessBody;
+
+  /// No description provided for @settingsScreenAccessLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs to read the keyboard and mouse'**
+  String get settingsScreenAccessLinux;
+
+  /// No description provided for @settingsScreenAccessLinuxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret reads them from /dev/input, which takes the input group. Run sudo usermod -aG input \$USER in a terminal, then sign out and back in.'**
+  String get settingsScreenAccessLinuxBody;
+
+  /// No description provided for @screenNeedsAccessLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferret can\'t read the keyboard and mouse'**
+  String get screenNeedsAccessLinux;
+
+  /// next: the keys that switch to the next computer, Ctrl+Alt+→.
+  ///
+  /// In en, this message translates to:
+  /// **'Run sudo usermod -aG input \$USER in a terminal, sign out and back in, then press {next} again.'**
+  String screenNeedsAccessLinuxBody(String next);
 
   /// No description provided for @screenSecureInput.
   ///

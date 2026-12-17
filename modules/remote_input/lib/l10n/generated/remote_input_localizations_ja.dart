@@ -860,12 +860,13 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ で次の接続中のパソコンに移り、⌃⌥⎋ で戻ります。各パソコンで、初回に確認が表示されます。';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next で次の接続中のパソコンに移り、$home で戻ります。各パソコンで、初回に確認が表示されます。';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'オンです。⌃⌥→ で$namesに移ります。';
+  String settingsScreenNext(String names, String next) {
+    return 'オンです。$next で$namesに移ります。';
   }
 
   @override
@@ -889,14 +890,22 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      '別のアプリが ⌃⌥→ または ⌃⌥⎋ を使っているため、Ferret に届きません。';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '別のアプリが $next または $home を使っているため、Ferret に届きません。';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ で次のパソコンへ、⌃⌥⎋ でここに戻る';
+  String healthScreenKeys(String next, String home) {
+    return '$next で次のパソコンへ、$home でここに戻る';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -905,7 +914,7 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
         'other': 'このパソコン',
       },
     );
-    return '$_temp0で ⌃⌥→ を押すと、キーボードとマウスが、名前順で次の接続中のパソコンに移ります。$deviceに着くまで繰り返し押してください。⌃⌥⎋ で戻ります。$deviceでは初回に確認が表示されます。';
+    return '$_temp0で $next を押すと、キーボードとマウスが、名前順で次の接続中のパソコンに移ります。$deviceに着くまで繰り返し押してください。$home で戻ります。$deviceでは初回に確認が表示されます。';
   }
 
   @override
@@ -927,7 +936,9 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ で戻ります';
+  String activityScreenAwayDetail(String home) {
+    return '$home で戻ります';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -949,6 +960,21 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       '「システム設定」→「プライバシーとセキュリティ」で、入力監視とアクセシビリティを許可してから、もう一度 ⌃⌥→ を押してください。スイッチがグレーの場合、会社の Mac では IT 管理者が設定を決めています。';
+
+  @override
+  String get settingsScreenAccessLinux => 'キーボードとマウスの読み取りが必要です';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret は /dev/input から読み取るため、input グループが必要です。ターミナルで sudo usermod -aG input \$USER を実行し、ログアウトして再ログインしてください。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret がキーボードとマウスを読み取れません';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'ターミナルで sudo usermod -aG input \$USER を実行し、ログアウトして再ログインしてから、もう一度 $next を押してください。';
+  }
 
   @override
   String get screenSecureInput => 'パスワード欄が開いています';

@@ -302,8 +302,14 @@ class FakeCapture implements InputCapture {
     _ends.add(reason);
   }
 
+  /// Holds an access check until it completes, as a slow system can.
+  Completer<void>? accessGate;
+
   @override
-  Future<CaptureAccess> access() async => accessNow;
+  Future<CaptureAccess> access() async {
+    await accessGate?.future;
+    return accessNow;
+  }
 
   @override
   Future<CaptureAccess> requestAccess() async {
@@ -324,9 +330,19 @@ class FakeCapture implements InputCapture {
     return !enabled || keysRegistered;
   }
 
+  /// Holds a start until it completes, as a slow system can.
+  Completer<void>? startGate;
+
+  /// Starts asked for, whether they went or not.
+  int startsAsked = 0;
+
   @override
   Future<Set<KeyModifier>?> start() async {
-    if (failStart) {
+    startsAsked++;
+    // Whether it fails is decided when asked, however long it then takes.
+    final fails = failStart;
+    await startGate?.future;
+    if (fails) {
       return null;
     }
 

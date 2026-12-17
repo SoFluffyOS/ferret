@@ -880,12 +880,13 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ les envoie vers l’ordinateur connecté suivant, ⌃⌥⎋ les ramène. Chaque ordinateur demande la première fois.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next les envoie vers l’ordinateur connecté suivant, $home les ramène. Chaque ordinateur demande la première fois.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'Activé. ⌃⌥→ va vers $names.';
+  String settingsScreenNext(String names, String next) {
+    return 'Activé. $next va vers $names.';
   }
 
   @override
@@ -910,15 +911,22 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'Une autre appli utilise ⌃⌥→ ou ⌃⌥⎋, donc ils n’arrivent pas jusqu’à Ferret.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'Une autre appli utilise $next ou $home, donc ils n’arrivent pas jusqu’à Ferret.';
+  }
 
   @override
-  String get healthScreenKeys =>
-      '⌃⌥→ vers l’ordinateur suivant, ⌃⌥⎋ pour revenir ici';
+  String healthScreenKeys(String next, String home) {
+    return '$next vers l’ordinateur suivant, $home pour revenir ici';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -927,7 +935,7 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
         'other': 'cet ordinateur',
       },
     );
-    return '⌃⌥→ sur $_temp0 envoie son clavier et sa souris vers l’ordinateur connecté suivant, par ordre de nom. Appuyez à nouveau jusqu’à atteindre $device. ⌃⌥⎋ les ramène. $device demande la première fois.';
+    return '$next sur $_temp0 envoie son clavier et sa souris vers l’ordinateur connecté suivant, par ordre de nom. Appuyez à nouveau jusqu’à atteindre $device. $home les ramène. $device demande la première fois.';
   }
 
   @override
@@ -949,7 +957,9 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ les ramène';
+  String activityScreenAwayDetail(String home) {
+    return '$home les ramène';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -972,6 +982,23 @@ class RemoteInputLocalizationsFr extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       'Autorisez Surveillance de l’entrée et Accessibilité dans Réglages Système → Confidentialité et sécurité, puis appuyez à nouveau sur ⌃⌥→. Interrupteur grisé ? Sur un Mac professionnel, c’est votre service informatique qui décide.';
+
+  @override
+  String get settingsScreenAccessLinux =>
+      'Doit pouvoir lire le clavier et la souris';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret les lit dans /dev/input, ce qui demande le groupe input. Lance sudo usermod -aG input \$USER dans un terminal, puis déconnecte-toi et reconnecte-toi.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret ne peut pas lire le clavier et la souris';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Lance sudo usermod -aG input \$USER dans un terminal, déconnecte-toi et reconnecte-toi, puis appuie de nouveau sur $next.';
+  }
 
   @override
   String get screenSecureInput => 'Un champ de mot de passe est ouvert';

@@ -192,10 +192,154 @@ void main() {
     ]);
   });
 
+  test('letting go of the switch keys one by one sends nothing', () {
+    final sink = _Sink();
+    final translator = CaptureTranslator()..enter({.control, .alt});
+    translator
+      ..translate(captured(.modifiers, modifiers: _option), sink)
+      ..translate(captured(.modifiers, modifiers: 0), sink)
+      ..translate(captured(.modifiers, modifiers: _option), sink);
+
+    // Ctrl first, then Alt: no Alt tap. Alt pressed again later is real.
+    expect(sink.actions, const [
+      ModifiersAction({.alt}),
+    ]);
+  });
+
+  test('AltGr text lets go of the Ctrl and Alt that went over first', () {
+    final sink = _Sink();
+    CaptureTranslator.between(from: .windows, toMac: false)
+      ..translate(captured(.modifiers, modifiers: _control | _option), sink)
+      ..translate(
+        captured(.key, code: 0x51, pressed: true, text: '@'),
+        sink,
+      );
+
+    expect(sink.actions, const [
+      ModifiersAction({.control, .alt}),
+      ModifiersAction({}),
+      TextAction('@'),
+    ]);
+  });
+
   test('a key up with no key down sends nothing', () {
     final sink = _Sink();
     CaptureTranslator().translate(captured(.key, code: _keyC), sink);
 
     expect(sink.got, isEmpty);
+  });
+
+  group('from a PC', () {
+    const windowsC = 0x43;
+    const windowsRight = 0x27;
+    const windowsKey = _command;
+
+    test('Ctrl+C is ⌘C on a Mac, and the Windows key is ⌃', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .windows, toMac: true)
+        ..translate(captured(.modifiers, modifiers: _control), sink)
+        ..translate(
+          captured(.key, code: windowsC, pressed: true, modifiers: _control),
+          sink,
+        )
+        ..translate(captured(.key, code: windowsC, modifiers: _control), sink)
+        ..translate(captured(.modifiers, modifiers: windowsKey), sink);
+
+      expect(sink.actions, const [
+        ModifiersAction({.meta}),
+        KeyAction(.c, pressed: true, modifiers: {.meta}),
+        KeyAction(.c, pressed: false, modifiers: {.meta}),
+        ModifiersAction({.control}),
+      ]);
+    });
+
+    test('Ctrl+C stays Ctrl+C on another PC', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .windows, toMac: false).translate(
+        captured(.key, code: windowsC, pressed: true, modifiers: _control),
+        sink,
+      );
+
+      expect(sink.actions, const [
+        KeyAction(.c, pressed: true, modifiers: {.control}),
+      ]);
+    });
+
+    test('reads Windows key codes: arrows as keys, letters as text', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .windows, toMac: false)
+        ..translate(
+          captured(.key, code: windowsRight, pressed: true, text: ''),
+          sink,
+        )
+        ..translate(
+          captured(.key, code: windowsC, pressed: true, text: 'c'),
+          sink,
+        );
+
+      expect(sink.actions, const [
+        KeyAction(.arrowRight, pressed: true),
+        TextAction('c'),
+      ]);
+    });
+
+    test('a Mac to a PC still swaps, a Mac to a Mac does not', () {
+      expect(
+        CaptureTranslator.between(
+          from: .mac,
+          toMac: false,
+        ).swapCommandAndControl,
+        isTrue,
+      );
+      expect(
+        CaptureTranslator.between(
+          from: .mac,
+          toMac: true,
+        ).swapCommandAndControl,
+        isFalse,
+      );
+    });
+  });
+
+  group('from a Linux computer', () {
+    const linuxA = 30;
+    const linuxC = 46;
+
+    test('Ctrl+C is ⌘C on a Mac', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .linux, toMac: true).translate(
+        captured(.key, code: linuxC, pressed: true, modifiers: _control),
+        sink,
+      );
+
+      expect(sink.actions, const [
+        KeyAction(.c, pressed: true, modifiers: {.meta}),
+      ]);
+    });
+
+    test('typing goes as text when the layout is known', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .linux, toMac: false).translate(
+        captured(.key, code: linuxA, pressed: true, text: 'ä'),
+        sink,
+      );
+
+      expect(sink.actions, const [TextAction('ä')]);
+    });
+
+    test('without a layout, letters go as keys, Shift and all', () {
+      final sink = _Sink();
+      CaptureTranslator.between(from: .linux, toMac: false)
+        ..translate(
+          captured(.key, code: linuxA, pressed: true, modifiers: _shift),
+          sink,
+        )
+        ..translate(captured(.key, code: linuxA, modifiers: _shift), sink);
+
+      expect(sink.actions, const [
+        KeyAction(.a, pressed: true, modifiers: {.shift}),
+        KeyAction(.a, pressed: false, modifiers: {.shift}),
+      ]);
+    });
   });
 }

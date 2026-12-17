@@ -875,12 +875,13 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ ส่งไปยังคอมพิวเตอร์เครื่องถัดไปที่เชื่อมต่ออยู่ ⌃⌥⎋ เรียกกลับมา แต่ละเครื่องจะถามในครั้งแรก';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next ส่งไปยังคอมพิวเตอร์เครื่องถัดไปที่เชื่อมต่ออยู่ $home เรียกกลับมา แต่ละเครื่องจะถามในครั้งแรก';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'เปิดอยู่ ⌃⌥→ ไปที่ $names';
+  String settingsScreenNext(String names, String next) {
+    return 'เปิดอยู่ $next ไปที่ $names';
   }
 
   @override
@@ -905,15 +906,22 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'แอปอื่นใช้ ⌃⌥→ หรือ ⌃⌥⎋ อยู่ จึงไม่ถึง Ferret';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'แอปอื่นใช้ $next หรือ $home อยู่ จึงไม่ถึง Ferret';
+  }
 
   @override
-  String get healthScreenKeys =>
-      '⌃⌥→ ไปยังคอมพิวเตอร์เครื่องถัดไป ⌃⌥⎋ กลับมาที่นี่';
+  String healthScreenKeys(String next, String home) {
+    return '$next ไปยังคอมพิวเตอร์เครื่องถัดไป $home กลับมาที่นี่';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -922,7 +930,7 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
         'other': 'คอมพิวเตอร์เครื่องนี้',
       },
     );
-    return '⌃⌥→ บน$_temp0จะส่งแป้นพิมพ์และเมาส์ไปยังคอมพิวเตอร์เครื่องถัดไปที่เชื่อมต่ออยู่ ตามลำดับชื่อ กดซ้ำจนถึง $device ⌃⌥⎋ เรียกกลับมา $device จะถามในครั้งแรก';
+    return '$next บน$_temp0จะส่งแป้นพิมพ์และเมาส์ไปยังคอมพิวเตอร์เครื่องถัดไปที่เชื่อมต่ออยู่ ตามลำดับชื่อ กดซ้ำจนถึง $device $home เรียกกลับมา $device จะถามในครั้งแรก';
   }
 
   @override
@@ -944,7 +952,9 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ เรียกกลับมา';
+  String activityScreenAwayDetail(String home) {
+    return '$home เรียกกลับมา';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -967,6 +977,21 @@ class RemoteInputLocalizationsTh extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       'อนุญาตการตรวจสอบอินพุตและการช่วยการเข้าถึงในการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย แล้วกด ⌃⌥→ อีกครั้ง สวิตช์เป็นสีเทา? บน Mac ที่ทำงาน ฝ่าย IT เป็นผู้กำหนด';
+
+  @override
+  String get settingsScreenAccessLinux => 'ต้องอ่านคีย์บอร์ดและเมาส์ได้';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret อ่านจาก /dev/input ซึ่งต้องอยู่ในกลุ่ม input เรียก sudo usermod -aG input \$USER ในเทอร์มินัล แล้วออกจากระบบและเข้าใหม่';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret อ่านคีย์บอร์ดและเมาส์ไม่ได้';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'เรียก sudo usermod -aG input \$USER ในเทอร์มินัล ออกจากระบบและเข้าใหม่ แล้วกด $next อีกครั้ง';
+  }
 
   @override
   String get screenSecureInput => 'ช่องรหัสผ่านเปิดอยู่';

@@ -84,7 +84,36 @@ That's it. Type on the PC with your Mac keyboard: **⌘C** is Ctrl+C there, so c
 - 🪟 On a PC, the sign-in screen and **Yes/No** admin prompts ignore it. That's a Windows rule. Use the PC's own keyboard for those.
 - ♿ VoiceOver uses ⌃⌥ too. While this is on, ⌃⌥→ and ⌃⌥⎋ belong to Ferret.
 
-For now a Mac sends, and a Mac, a PC or a Linux computer receives. Pushing the pointer off the edge of the screen comes next.
+### 🪟 🐧 From a PC or a Linux computer
+
+It works the other way round too. On the PC or the Linux computer, turn on **Use this PC's keyboard and mouse on my other computers** (or this computer's) in **Settings → Control**. Then:
+
+- **Ctrl+Alt+→** sends the PC's keyboard and mouse to the next connected computer.
+- **Ctrl+Alt+Esc** brings them back. ALWAYS.
+
+On a Mac, **Ctrl+C** is **⌘C**, and the Windows or Super key is ⌃. To another PC or Linux computer, Ctrl stays Ctrl.
+
+- ✅ Windows asks for no permission. Nothing to allow.
+- 🙈 While they're away, the PC's pointer stays put and hides, and nothing you type lands on the PC.
+- 🔊 Volume and media keys, and Caps Lock, stay on the PC.
+- 🔒 Lock the PC, or press Ctrl+Alt+Del, while they're away and they come home.
+- 🔐 The sign-in screen, **Yes/No** admin prompts and apps running as administrator don't see Ferret's keyboard hold. That's a Windows rule too. Your keys go to them, on the PC.
+
+On Linux:
+
+- 🔑 Ferret reads the keyboard and mouse from `/dev/input`, on X11 and every Wayland desktop alike. That takes the `input` group, once:
+
+  ```bash
+  sudo usermod -aG input $USER
+  ```
+
+  Then sign out and back in. Settings says so if it's missing.
+- ⌨️ What you type goes over in your keyboard layout, AltGr and accents included. Ferret asks GNOME, KDE or X11 which layout you use. With several, it takes the one in use on GNOME, the first one elsewhere.
+- 🖐️ A touchpad moves, clicks with a tap or a press, right-clicks with two fingers, and scrolls with two.
+- 🔊 While they're away, the whole keyboard goes over, volume keys too.
+- 🪟 GNOME also uses Ctrl+Alt+→ to change workspace, so the first press does both. Don't want that? `gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-right "['<Super>Page_Down']"`.
+
+Every computer can send and receive now. Pushing the pointer off the edge of the screen comes next ([#49](https://github.com/SoFluffyOS/ferret/issues/49)).
 
 ## 🔐 You stay in charge
 

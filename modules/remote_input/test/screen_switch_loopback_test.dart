@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_remote_input/ferret_remote_input.dart';
@@ -77,6 +79,8 @@ void main() {
       canSwitchScreens: true,
       capture: () => capture,
       secureInputHolder: () async => null,
+      // The fake capture sends a Mac's key codes, whatever runs the test.
+      screenSwitchHost: .mac,
     );
     pcFeature = RemoteInputFeature(
       injector: () => injector,
@@ -170,6 +174,108 @@ void main() {
     await until(() => screenSwitch.state.isAway);
     expect(pcFeature.controlHost?.pending, isNull);
     expect(capture.starts, 2);
+  });
+
+  test('a slow start that fails leaves a newer request alone', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture
+      ..startGate = gate
+      ..failStart = true;
+    await switchOver(screenSwitch, .allowOnce);
+    await until(() => capture.startsAsked == 1);
+
+    // Changed mind while the start is slow, then asked again, and this
+    // time the PC said yes before the first start gave up.
+    await screenSwitch.home();
+    capture
+      ..startGate = null
+      ..failStart = false;
+    await screenSwitch.next();
+    await until(() => pcFeature.controlHost?.pending != null);
+    await pcFeature.controlHost?.answer(.allowOnce);
+    await until(() => pcFeature.controlHost?.active != null);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    gate.complete();
+    await until(() => screenSwitch.state.isAway);
+    expect(screenSwitch.state.problem, isNull);
+    expect(capture.capturing, isTrue);
+  });
+
+  test('turned off while a switch checks access, it asks nobody', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture.accessGate = gate;
+    final switching = screenSwitch.next();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    await screenSwitch.setEnabled(false);
+    gate.complete();
+    await switching;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(pcFeature.controlHost?.pending, isNull);
+    expect(capture.startsAsked, 0);
+    expect(screenSwitch.state.phase, ScreenSwitchPhase.home);
+  });
+
+  test('home while a switch checks access cancels it', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture.accessGate = gate;
+    final switching = screenSwitch.next();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    await screenSwitch.home();
+    gate.complete();
+    await switching;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(pcFeature.controlHost?.pending, isNull);
+    expect(capture.startsAsked, 0);
+  });
+
+  test(
+    'Ctrl+Alt+Esc ending the capture cancels a switch still checking',
+    () async {
+      final screenSwitch = await pairMacWithPc();
+      await switchOver(screenSwitch, .allowOnce);
+      await until(() => screenSwitch.state.isAway);
+      final pcId = screenSwitch.state.deviceId ?? fail('away somewhere');
+
+      final gate = Completer<void>();
+      capture.accessGate = gate;
+      final switching = screenSwitch.goTo(pcId);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      capture.end(.homeKey);
+      await until(() => screenSwitch.state.phase == .home);
+
+      gate.complete();
+      await switching;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(capture.startsAsked, 1);
+      expect(screenSwitch.state.phase, ScreenSwitchPhase.home);
+    },
+  );
+
+  test('turned off and on again while a switch checks access, it asks '
+      'nobody', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture.accessGate = gate;
+    final switching = screenSwitch.next();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    await screenSwitch.setEnabled(false);
+    capture.accessGate = null;
+    await screenSwitch.setEnabled(true);
+    gate.complete();
+    await switching;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(pcFeature.controlHost?.pending, isNull);
+    expect(capture.startsAsked, 0);
   });
 
   test('losing the other computer brings everything back at once', () async {

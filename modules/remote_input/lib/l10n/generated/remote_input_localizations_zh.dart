@@ -855,12 +855,13 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ 会把它们送到下一台已连接的电脑，⌃⌥⎋ 会把它们带回来。每台电脑第一次都会询问。';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next 会把它们送到下一台已连接的电脑，$home 会把它们带回来。每台电脑第一次都会询问。';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return '已打开。⌃⌥→ 会切到 $names。';
+  String settingsScreenNext(String names, String next) {
+    return '已打开。$next 会切到 $names。';
   }
 
   @override
@@ -883,13 +884,22 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken => '有其他应用占用了 ⌃⌥→ 或 ⌃⌥⎋，Ferret 收不到这两个按键。';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '有其他应用占用了 $next 或 $home，Ferret 收不到这两个按键。';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ 切到下一台电脑，⌃⌥⎋ 切回这里';
+  String healthScreenKeys(String next, String home) {
+    return '$next 切到下一台电脑，$home 切回这里';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -898,7 +908,7 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
         'other': '这台电脑',
       },
     );
-    return '在$_temp0上按 ⌃⌥→，会把它的键盘和鼠标送到下一台已连接的电脑，顺序按名称排列。继续按，直到切到 $device。⌃⌥⎋ 会把它们带回来。$device 第一次会询问。';
+    return '在$_temp0上按 $next，会把它的键盘和鼠标送到下一台已连接的电脑，顺序按名称排列。继续按，直到切到 $device。$home 会把它们带回来。$device 第一次会询问。';
   }
 
   @override
@@ -920,7 +930,9 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ 可以带回来';
+  String activityScreenAwayDetail(String home) {
+    return '$home 可以带回来';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -942,6 +954,21 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       '请在“系统设置”→“隐私和安全”中允许“输入监控”和“无障碍”，然后再按一次 ⌃⌥→。开关是灰色的？如果是工作用的 Mac，需要由你的 IT 团队决定。';
+
+  @override
+  String get settingsScreenAccessLinux => '需要读取键盘和鼠标';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret 从 /dev/input 读取它们，这需要 input 组。在终端中运行 sudo usermod -aG input \$USER，然后注销并重新登录。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret 无法读取键盘和鼠标';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '在终端中运行 sudo usermod -aG input \$USER，注销并重新登录，然后再次按 $next。';
+  }
 
   @override
   String get screenSecureInput => '有密码输入框处于打开状态';
@@ -1877,12 +1904,13 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '按 ⌃⌥→ 會把它們送到下一台已連線的電腦，按 ⌃⌥⎋ 會帶回來。每台電腦第一次都會詢問。';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '按 $next 會把它們送到下一台已連線的電腦，按 $home 會帶回來。每台電腦第一次都會詢問。';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return '已開啟。按 ⌃⌥→ 會切換到 $names。';
+  String settingsScreenNext(String names, String next) {
+    return '已開啟。按 $next 會切換到 $names。';
   }
 
   @override
@@ -1905,13 +1933,22 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get settingsScreenKeysTaken => '另一個 App 正在使用 ⌃⌥→ 或 ⌃⌥⎋，所以 Ferret 收不到。';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '另一個 App 正在使用 $next 或 $home，所以 Ferret 收不到。';
+  }
 
   @override
-  String get healthScreenKeys => '按 ⌃⌥→ 切到下一台電腦，按 ⌃⌥⎋ 切回這裡';
+  String healthScreenKeys(String next, String home) {
+    return '按 $next 切到下一台電腦，按 $home 切回這裡';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -1920,7 +1957,7 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
         'other': '這台電腦',
       },
     );
-    return '在$_temp0上按 ⌃⌥→，會依名稱順序，把鍵盤和滑鼠送到下一台已連線的電腦。一直按到切換至 $device 為止。按 ⌃⌥⎋ 會帶回來。$device 第一次會詢問。';
+    return '在$_temp0上按 $next，會依名稱順序，把鍵盤和滑鼠送到下一台已連線的電腦。一直按到切換至 $device 為止。按 $home 會帶回來。$device 第一次會詢問。';
   }
 
   @override
@@ -1942,7 +1979,9 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get activityScreenAwayDetail => '按 ⌃⌥⎋ 帶回來';
+  String activityScreenAwayDetail(String home) {
+    return '按 $home 帶回來';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -1964,6 +2003,21 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   @override
   String get screenNeedsAccessBody =>
       '請在「系統設定」→「隱私權和安全性」中允許「輸入監控」和「輔助使用」，然後再按一次 ⌃⌥→。開關是灰色的？如果是公司的 Mac，由你的 IT 團隊決定。';
+
+  @override
+  String get settingsScreenAccessLinux => '需要讀取鍵盤和滑鼠';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret 從 /dev/input 讀取它們，這需要 input 群組。在終端機中執行 sudo usermod -aG input \$USER，然後登出並重新登入。';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret 無法讀取鍵盤和滑鼠';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '在終端機中執行 sudo usermod -aG input \$USER，登出並重新登入，然後再按一次 $next。';
+  }
 
   @override
   String get screenSecureInput => '密碼欄位已開啟';

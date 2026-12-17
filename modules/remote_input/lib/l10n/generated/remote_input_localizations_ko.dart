@@ -861,12 +861,13 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ 키는 연결된 다음 컴퓨터로 보내고, ⌃⌥⎋ 키는 다시 가져와요. 컴퓨터마다 처음에 한 번 물어봐요.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next 키는 연결된 다음 컴퓨터로 보내고, $home 키는 다시 가져와요. 컴퓨터마다 처음에 한 번 물어봐요.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return '켜짐. ⌃⌥→ 키를 누르면 $names 순서로 이동해요.';
+  String settingsScreenNext(String names, String next) {
+    return '켜짐. $next 키를 누르면 $names 순서로 이동해요.';
   }
 
   @override
@@ -890,14 +891,22 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      '다른 앱이 ⌃⌥→ 또는 ⌃⌥⎋ 키를 사용하고 있어서 Ferret에 전달되지 않아요.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '다른 앱이 $next 또는 $home 키를 사용하고 있어서 Ferret에 전달되지 않아요.';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ 다음 컴퓨터로, ⌃⌥⎋ 여기로 되돌리기';
+  String healthScreenKeys(String next, String home) {
+    return '$next 다음 컴퓨터로, $home 여기로 되돌리기';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -906,7 +915,7 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
         'other': '이 컴퓨터',
       },
     );
-    return '$_temp0에서 ⌃⌥→ 키를 누르면 이름순으로 연결된 다음 컴퓨터에 키보드와 마우스를 보내요. $device에 도착할 때까지 계속 누르세요. ⌃⌥⎋ 키는 다시 가져와요. $device에서 처음에 한 번 물어봐요.';
+    return '$_temp0에서 $next 키를 누르면 이름순으로 연결된 다음 컴퓨터에 키보드와 마우스를 보내요. $device에 도착할 때까지 계속 누르세요. $home 키는 다시 가져와요. $device에서 처음에 한 번 물어봐요.';
   }
 
   @override
@@ -928,7 +937,9 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ 키로 다시 가져와요';
+  String activityScreenAwayDetail(String home) {
+    return '$home 키로 다시 가져와요';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -950,6 +961,21 @@ class RemoteInputLocalizationsKo extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       '시스템 설정 → 개인정보 보호 및 보안에서 입력 모니터링과 손쉬운 사용을 허용한 다음, ⌃⌥→ 키를 다시 누르세요. 스위치가 흐리게 보이나요? 회사 Mac이라면 IT 팀에서 정해요.';
+
+  @override
+  String get settingsScreenAccessLinux => '키보드와 마우스를 읽을 수 있어야 해요';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret은 /dev/input에서 읽기 때문에 input 그룹이 필요해요. 터미널에서 sudo usermod -aG input \$USER를 실행한 뒤 로그아웃했다가 다시 로그인하세요.';
+
+  @override
+  String get screenNeedsAccessLinux => 'Ferret이 키보드와 마우스를 읽을 수 없어요';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return '터미널에서 sudo usermod -aG input \$USER를 실행하고 로그아웃했다가 다시 로그인한 뒤 $next를 다시 누르세요.';
+  }
 
   @override
   String get screenSecureInput => '암호 입력란이 열려 있어요';

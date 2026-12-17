@@ -6,6 +6,29 @@ import 'package:remote_input/models/models.dart';
 
 /// Words for where remote input stands, on either side.
 extension RemoteInputLabels on RemoteInputLocalizations {
+  /// The switch keys of this computer, in [settingsScreenSwitchBody].
+  String get screenSwitchBody =>
+      settingsScreenSwitchBody(HostKind.here.nextKeys, HostKind.here.homeKeys);
+
+  String screenSwitchNext(String names) =>
+      settingsScreenNext(names, HostKind.here.nextKeys);
+
+  String get screenKeysTaken =>
+      settingsScreenKeysTaken(HostKind.here.nextKeys, HostKind.here.homeKeys);
+
+  String get screenKeysHealth =>
+      healthScreenKeys(HostKind.here.nextKeys, HostKind.here.homeKeys);
+
+  String screenKeysHealthHelp(String device) => healthScreenKeysHelp(
+    ThisComputer.here,
+    device,
+    HostKind.here.nextKeys,
+    HostKind.here.homeKeys,
+  );
+
+  String get screenAwayDetail =>
+      activityScreenAwayDetail(HostKind.here.homeKeys);
+
   /// Why an attempt to control a device didn't work, or null while it is
   /// still going.
   String? outcome(OutgoingControl control) {
@@ -24,6 +47,7 @@ extension RemoteInputLabels on RemoteInputLocalizations {
     final name = state.deviceName;
     return switch (state.problem) {
       .noComputer => screenNoComputer,
+      .needsAccess when HostKind.here == .linux => screenNeedsAccessLinux,
       .needsAccess => screenNeedsAccess,
       .secureInput => switch (state.secureInputHolder) {
         final app? => screenSecureInputApp(app),
@@ -42,6 +66,9 @@ extension RemoteInputLabels on RemoteInputLocalizations {
     final name = state.deviceName;
     return switch (state.problem) {
       .noComputer => screenNoComputerBody,
+      .needsAccess when HostKind.here == .linux => screenNeedsAccessLinuxBody(
+        HostKind.here.nextKeys,
+      ),
       .needsAccess => screenNeedsAccessBody,
       .secureInput => switch (state.secureInputHolder) {
         final app? => screenSecureInputAppBody(app),

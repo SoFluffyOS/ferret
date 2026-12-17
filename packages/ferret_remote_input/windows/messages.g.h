@@ -82,29 +82,35 @@ enum class NativeCaptureKind {
   // Scroll by `x`, `y` points, as macOS reports it: positive `y` moves
   // the content down (toward the top of the page).
   kScroll = 2,
-  // `code` is the macOS virtual key code; `text` what it types.
+  // `code` is the platform's virtual key code (macOS or Windows); `text`
+  // what it types.
   kKey = 3,
   // The modifier keys changed; `modifiers` holds the ones down now.
   kModifiers = 4
 };
 
-// A switch combination pressed anywhere on the Mac.
+// A switch combination pressed anywhere on this computer.
 enum class NativeSwitchKey {
-  // ⌃⌥→: to the next computer.
+  // ⌃⌥→ (Ctrl+Alt+→ on a PC): to the next computer.
   kNext = 0,
-  // ⌃⌥⎋: back to this Mac.
+  // ⌃⌥⎋ (Ctrl+Alt+Esc on a PC): back to this computer.
   kHome = 1
 };
 
 // Why taking the keyboard and mouse stopped on its own.
 enum class NativeCaptureEnd {
-  // ⌃⌥⎋ was pressed.
+  // ⌃⌥⎋ (Ctrl+Alt+Esc) was pressed.
   kHomeKey = 0,
   // A password field turned on secure input, which hides keys from
   // Ferret; they'd be typed on this Mac instead.
   kSecureInput = 1,
-  // macOS turned the event tap off and it couldn't come back.
-  kTapFailed = 2
+  // macOS turned the event tap off and it couldn't come back, or Windows
+  // dropped a hook.
+  kTapFailed = 2,
+  // Windows locked, or showed a screen of its own such as Ctrl+Alt+Del or
+  // an admin prompt, where nothing typed reaches Ferret. Last, so the
+  // others keep their numbers.
+  kLocked = 3
 };
 
 
@@ -214,7 +220,8 @@ class NativeInputEvent {
 };
 
 
-// What this Mac lets Ferret do to take its own keyboard and mouse.
+// What this computer lets Ferret do to take its own keyboard and mouse.
+// Windows asks for nothing: both are always true there.
 //
 // Generated class from Pigeon that represents data sent in messages.
 class NativeCaptureAccess {
@@ -250,7 +257,7 @@ class NativeCaptureAccess {
 };
 
 
-// One event taken from this Mac's own keyboard or mouse.
+// One event taken from this computer's own keyboard or mouse.
 //
 // Generated class from Pigeon that represents data sent in messages.
 class NativeCapturedEvent {
@@ -291,7 +298,8 @@ class NativeCapturedEvent {
   bool pressed() const;
   void set_pressed(bool value_arg);
 
-  // Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command).
+  // Bits: 1 shift, 2 control, 4 alt (Option), 8 meta (Command, or the
+  // Windows key).
   int64_t modifiers() const;
   void set_modifiers(int64_t value_arg);
 
@@ -376,8 +384,8 @@ class RemoteInputHostApi {
  protected:
   RemoteInputHostApi() = default;
 };
-// Takes this Mac's own keyboard and mouse away from it, to send them to
-// another computer. macOS only.
+// Takes this computer's own keyboard and mouse away from it, to send them
+// to another computer. macOS and Windows.
 //
 // Generated interface from Pigeon that represents a handler of messages from Flutter.
 class InputCaptureHostApi {
@@ -394,14 +402,14 @@ class InputCaptureHostApi {
   virtual std::optional<FlutterError> OpenCaptureSettings() = 0;
   // Whether a password field holds secure input right now.
   virtual ErrorOr<bool> SecureInputOn() = 0;
-  // Listens for ⌃⌥→ and ⌃⌥⎋ anywhere on the Mac, or stops. False when
-  // the Mac refused a combination, such as when another app has it.
+  // Listens for the switch keys anywhere on this computer, or stops. False
+  // when it refused a combination, such as when another app has it.
   virtual ErrorOr<bool> SetSwitchKeys(bool enabled) = 0;
   // Starts holding back every key and mouse event and sending them here,
   // with the pointer frozen and hidden. Returns the modifier bits held
   // right now, or -1 when it couldn't start.
   virtual ErrorOr<int64_t> StartCapture() = 0;
-  // Gives the keyboard and mouse back to this Mac.
+  // Gives the keyboard and mouse back to this computer.
   virtual std::optional<FlutterError> StopCapture() = 0;
 
   // The codec used by InputCaptureHostApi.

@@ -706,13 +706,30 @@
       }
     }
   },
-  "settingsScreenSwitchBody": "⌃⌥→ sends them to the next connected computer, ⌃⌥⎋ brings them back. Each computer asks the first time.",
-  "settingsScreenNext": "On. ⌃⌥→ goes to {names}.",
+  "settingsScreenSwitchBody": "{next} sends them to the next connected computer, {home} brings them back. Each computer asks the first time.",
+  "@settingsScreenSwitchBody": {
+    "description": "next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.",
+    "placeholders": {
+      "next": {
+        "type": "String",
+        "example": "⌃⌥→"
+      },
+      "home": {
+        "type": "String",
+        "example": "⌃⌥⎋"
+      }
+    }
+  },
+  "settingsScreenNext": "On. {next} goes to {names}.",
   "@settingsScreenNext": {
-    "description": "names: the connected computers in switch order, joined with ' → '.",
+    "description": "names: the connected computers in switch order, joined with ' → '. next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC.",
     "placeholders": {
       "names": {
         "type": "String"
+      },
+      "next": {
+        "type": "String",
+        "example": "⌃⌥→"
       }
     }
   },
@@ -726,16 +743,51 @@
       }
     }
   },
-  "settingsScreenKeysTaken": "Another app uses ⌃⌥→ or ⌃⌥⎋, so they don't reach Ferret.",
-  "healthScreenKeys": "⌃⌥→ to the next computer, ⌃⌥⎋ back here",
-  "healthScreenKeysHelp": "⌃⌥→ on {here, select, macOS{this Mac} windows{this PC} other{this computer}} sends its keyboard and mouse to the next connected computer, in order of name. Press it again until you reach {device}. ⌃⌥⎋ brings them back. {device} asks the first time.",
+  "settingsScreenKeysTaken": "Another app uses {next} or {home}, so they don't reach Ferret.",
+  "@settingsScreenKeysTaken": {
+    "description": "next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.",
+    "placeholders": {
+      "next": {
+        "type": "String",
+        "example": "⌃⌥→"
+      },
+      "home": {
+        "type": "String",
+        "example": "⌃⌥⎋"
+      }
+    }
+  },
+  "healthScreenKeys": "{next} to the next computer, {home} back here",
+  "@healthScreenKeys": {
+    "description": "next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.",
+    "placeholders": {
+      "next": {
+        "type": "String",
+        "example": "⌃⌥→"
+      },
+      "home": {
+        "type": "String",
+        "example": "⌃⌥⎋"
+      }
+    }
+  },
+  "healthScreenKeysHelp": "{next} on {here, select, macOS{this Mac} windows{this PC} other{this computer}} sends its keyboard and mouse to the next connected computer, in order of name. Press it again until you reach {device}. {home} brings them back. {device} asks the first time.",
   "@healthScreenKeysHelp": {
+    "description": "next: the keys that switch to the next computer, ⌃⌥→ on a Mac, Ctrl+Alt+→ on a PC. home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.",
     "placeholders": {
       "here": {
         "type": "String"
       },
       "device": {
         "type": "String"
+      },
+      "next": {
+        "type": "String",
+        "example": "⌃⌥→"
+      },
+      "home": {
+        "type": "String",
+        "example": "⌃⌥⎋"
       }
     }
   },
@@ -755,7 +807,16 @@
       }
     }
   },
-  "activityScreenAwayDetail": "⌃⌥⎋ brings them back",
+  "activityScreenAwayDetail": "{home} brings them back",
+  "@activityScreenAwayDetail": {
+    "description": "home: the keys that bring them back, ⌃⌥⎋ on a Mac, Ctrl+Alt+Esc on a PC.",
+    "placeholders": {
+      "home": {
+        "type": "String",
+        "example": "⌃⌥⎋"
+      }
+    }
+  },
   "activityScreenAsking": "Waiting for {device} to allow your keyboard and mouse",
   "@activityScreenAsking": {
     "placeholders": {
@@ -769,6 +830,19 @@
   "screenNoComputerBody": "Connect a Mac, PC or Linux computer with Ferret first.",
   "screenNeedsAccess": "Ferret needs two permissions",
   "screenNeedsAccessBody": "Allow Input Monitoring and Accessibility in System Settings → Privacy & Security, then press ⌃⌥→ again. Switch greyed out? On a work Mac, your IT team decides.",
+  "settingsScreenAccessLinux": "Needs to read the keyboard and mouse",
+  "settingsScreenAccessLinuxBody": "Ferret reads them from /dev/input, which takes the input group. Run sudo usermod -aG input $USER in a terminal, then sign out and back in.",
+  "screenNeedsAccessLinux": "Ferret can't read the keyboard and mouse",
+  "screenNeedsAccessLinuxBody": "Run sudo usermod -aG input $USER in a terminal, sign out and back in, then press {next} again.",
+  "@screenNeedsAccessLinuxBody": {
+    "description": "next: the keys that switch to the next computer, Ctrl+Alt+→.",
+    "placeholders": {
+      "next": {
+        "type": "String",
+        "example": "Ctrl+Alt+→"
+      }
+    }
+  },
   "screenSecureInput": "A password field is open",
   "screenSecureInputBody": "Finish or close it, then press ⌃⌥→ again. While it's open, macOS hides your typing from Ferret, so your keys stay on {here, select, macOS{this Mac} windows{this PC} other{this computer}}.",
   "@screenSecureInputBody": {

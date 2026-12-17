@@ -873,12 +873,13 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ chuyển chúng sang máy tính kế tiếp đang kết nối, ⌃⌥⎋ đưa chúng về lại. Mỗi máy tính sẽ hỏi ở lần đầu.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next chuyển chúng sang máy tính kế tiếp đang kết nối, $home đưa chúng về lại. Mỗi máy tính sẽ hỏi ở lần đầu.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'Đang bật. ⌃⌥→ chuyển sang $names.';
+  String settingsScreenNext(String names, String next) {
+    return 'Đang bật. $next chuyển sang $names.';
   }
 
   @override
@@ -902,14 +903,22 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'Một ứng dụng khác đang dùng ⌃⌥→ hoặc ⌃⌥⎋, nên Ferret không nhận được.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'Một ứng dụng khác đang dùng $next hoặc $home, nên Ferret không nhận được.';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ sang máy tính kế tiếp, ⌃⌥⎋ về lại đây';
+  String healthScreenKeys(String next, String home) {
+    return '$next sang máy tính kế tiếp, $home về lại đây';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -918,7 +927,7 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
         'other': 'máy tính này',
       },
     );
-    return '⌃⌥→ trên $_temp0 chuyển bàn phím và chuột của nó sang máy tính kế tiếp đang kết nối, theo thứ tự tên. Nhấn tiếp cho đến khi tới $device. ⌃⌥⎋ đưa chúng về. $device sẽ hỏi ở lần đầu.';
+    return '$next trên $_temp0 chuyển bàn phím và chuột của nó sang máy tính kế tiếp đang kết nối, theo thứ tự tên. Nhấn tiếp cho đến khi tới $device. $home đưa chúng về. $device sẽ hỏi ở lần đầu.';
   }
 
   @override
@@ -940,7 +949,9 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ để đưa về';
+  String activityScreenAwayDetail(String home) {
+    return '$home để đưa về';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -963,6 +974,22 @@ class RemoteInputLocalizationsVi extends RemoteInputLocalizations {
   @override
   String get screenNeedsAccessBody =>
       'Cho phép Giám sát đầu vào và Trợ năng trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật, rồi nhấn lại ⌃⌥→. Công tắc bị mờ? Trên máy Mac công ty, bộ phận IT quyết định việc này.';
+
+  @override
+  String get settingsScreenAccessLinux => 'Cần đọc được bàn phím và chuột';
+
+  @override
+  String get settingsScreenAccessLinuxBody =>
+      'Ferret đọc chúng từ /dev/input, việc này cần nhóm input. Chạy sudo usermod -aG input \$USER trong terminal, rồi đăng xuất và đăng nhập lại.';
+
+  @override
+  String get screenNeedsAccessLinux =>
+      'Ferret không đọc được bàn phím và chuột';
+
+  @override
+  String screenNeedsAccessLinuxBody(String next) {
+    return 'Chạy sudo usermod -aG input \$USER trong terminal, đăng xuất và đăng nhập lại, rồi nhấn $next lần nữa.';
+  }
 
   @override
   String get screenSecureInput => 'Một ô mật khẩu đang mở';
