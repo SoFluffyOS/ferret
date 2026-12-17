@@ -507,9 +507,15 @@ void WindowsInputCapture::CheckHold() {
   }
   // Windows drops a hook that was slow without a word, and nothing tells
   // a dropped keyboard hook from an idle keyboard: putting fresh ones in
-  // every check brings a dropped one back.
-  Rehook();
+  // every check brings a dropped one back. One that can't be put in may be
+  // gone already: the keyboard would type here while the switch says it
+  // went, so the capture ends.
+  const bool rehooked = Rehook();
   if (!capturing) {
+    return;
+  }
+  if (!rehooked) {
+    EndHere(NativeCaptureEnd::kTapFailed);
     return;
   }
 
@@ -533,11 +539,15 @@ void WindowsInputCapture::CheckHold() {
   SetCursorPos(pin_.x, pin_.y);
 }
 
-void WindowsInputCapture::Rehook() {
+bool WindowsInputCapture::Rehook() {
   const HINSTANCE instance = GetModuleHandle(nullptr);
+  bool all = true;
   if (keyboard_hook_ != nullptr) {
     // The new one first, then the old: no moment without one.
     HHOOK fresh = SetWindowsHookExW(WH_KEYBOARD_LL, KeyboardProc, instance, 0);
+    if (fresh == nullptr) {
+      all = false;
+    }
     if (fresh != nullptr) {
       UnhookWindowsHookEx(keyboard_hook_);
       keyboard_hook_ = fresh;
@@ -545,11 +555,15 @@ void WindowsInputCapture::Rehook() {
   }
   if (mouse_hook_ != nullptr) {
     HHOOK fresh = SetWindowsHookExW(WH_MOUSE_LL, MouseProc, instance, 0);
+    if (fresh == nullptr) {
+      all = false;
+    }
     if (fresh != nullptr) {
       UnhookWindowsHookEx(mouse_hook_);
       mouse_hook_ = fresh;
     }
   }
+  return all;
 }
 
 // Ends the capture from the hook thread, and tells Dart why.
