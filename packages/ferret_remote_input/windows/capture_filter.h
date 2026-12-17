@@ -166,6 +166,7 @@ class CaptureFilter {
   static bool StaysHere(int virtual_key);
 
   Verdict Track(int key, bool pressed);
+  bool StillHeldByOther(int virtual_key) const;
   void QueueModifiers();
   void TakeMotion();
   bool HasMotion() const;
@@ -187,9 +188,10 @@ class CaptureFilter {
   std::set<int> held_back_;
   // Switch keys held back on the way down: their release isn't sent.
   std::set<int> switch_keys_;
-  // Modifiers down that another program made: they go over, but never
-  // count toward a switch key.
-  std::set<int> synthetic_modifiers_;
+  // Modifiers the person holds, and modifiers another program holds, apart:
+  // both go over, only the person's count toward a switch key.
+  std::set<int> own_modifiers_;
+  std::set<int> others_modifiers_;
   // Buttons down past the filter, until Windows sees them come up.
   std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;

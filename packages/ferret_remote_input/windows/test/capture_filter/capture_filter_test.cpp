@@ -202,6 +202,38 @@ TEST(CaptureFilter, AnotherProgramsEscapeNeverBlocksThePersonsHome) {
   EXPECT_EQ(action, SwitchAction::kHome);
 }
 
+TEST(CaptureFilter, AnotherProgramsCtrlOnTopOfTheOwnLeavesItHeld) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  Press(filter, vk::kLeftControl);
+  // Another program presses and lets go of the same Ctrl.
+  filter.Key(vk::kLeftControl, true, false, "", &action, true);
+  filter.Key(vk::kLeftControl, false, false, "", &action, true);
+  EXPECT_EQ(filter.modifiers(), kControlBit);
+
+  Press(filter, vk::kLeftMenu);
+  Press(filter, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(CaptureFilter, AnotherProgramsKeyStaysItsAcrossASwitch) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftWin, true, false, "", &action, true);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+  Press(filter, vk::kRight, "", &action);
+  Release(filter, vk::kRight);
+  filter.Stop();
+
+  // On the next computer, still another program's: no veto on Home.
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {
   CaptureFilter filter;
   filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kLeftWin}, 0, 0);

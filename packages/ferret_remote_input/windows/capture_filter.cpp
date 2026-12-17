@@ -40,6 +40,8 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     keys_down_.clear();
     held_back_.clear();
     switch_keys_.clear();
+    own_modifiers_.clear();
+    others_modifiers_.clear();
   }
   capturing_ = true;
   tracking_ = false;
@@ -55,6 +57,10 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     // Keys that stay here come up past the filter: never counted as held.
     if (IsKeyboardKey(key) && !StaysHere(key)) {
       keys_down_.insert(key);
+      // Down before, and not known as another program's: the person's.
+      if (IsModifier(key) && others_modifiers_.count(key) == 0) {
+        own_modifiers_.insert(key);
+      }
     }
     if (IsButtonKey(key)) {
       buttons_before_.insert(key);
@@ -65,7 +71,6 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
 
 void CaptureFilter::Stop() {
   capturing_ = false;
-  synthetic_modifiers_.clear();
   tracking_ = !held_back_.empty();
   if (!tracking_) {
     switch_keys_.clear();
@@ -74,7 +79,8 @@ void CaptureFilter::Stop() {
 
 void CaptureFilter::Reset() {
   capturing_ = false;
-  synthetic_modifiers_.clear();
+  own_modifiers_.clear();
+  others_modifiers_.clear();
   tracking_ = false;
   keys_down_.clear();
   held_back_.clear();
@@ -101,11 +107,15 @@ int64_t CaptureFilter::modifiers() const {
   return bits;
 }
 
+bool CaptureFilter::StillHeldByOther(int virtual_key) const {
+  return IsModifier(virtual_key) &&
+         (own_modifiers_.count(virtual_key) > 0 ||
+          others_modifiers_.count(virtual_key) > 0);
+}
+
 int64_t CaptureFilter::physical_modifiers() const {
   int64_t bits = 0;
-  const auto own = [this](int key) {
-    return keys_down_.count(key) > 0 && synthetic_modifiers_.count(key) == 0;
-  };
+  const auto own = [this](int key) { return own_modifiers_.count(key) > 0; };
   if (own(vk::kLeftShift) || own(vk::kRightShift)) {
     bits |= kShiftBit;
   }
@@ -183,7 +193,22 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
     return Verdict::kPass;
   }
 
+  // Who holds each modifier, the person or another program, apart: only
+  // the person's count toward a switch, and it comes up when both let go.
+  if (IsModifier(virtual_key)) {
+    std::set<int>& holds = synthetic ? others_modifiers_ : own_modifiers_;
+    if (pressed) {
+      holds.insert(virtual_key);
+    }
+    if (!pressed) {
+      holds.erase(virtual_key);
+    }
+  }
+
   if (!capturing_) {
+    if (!pressed && StillHeldByOther(virtual_key)) {
+      return Verdict::kPass;
+    }
     return Track(virtual_key, pressed);
   }
 
@@ -194,16 +219,15 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   if (synthetic && !IsModifier(virtual_key)) {
     return Verdict::kPass;
   }
-  if (synthetic && pressed) {
-    synthetic_modifiers_.insert(virtual_key);
-  }
-  if (!synthetic && pressed) {
-    synthetic_modifiers_.erase(virtual_key);
+
+  // Still held by the other (the person, or another program): it stays
+  // down, and this release goes nowhere.
+  if (!pressed && StillHeldByOther(virtual_key)) {
+    return Verdict::kSwallow;
   }
 
   if (!pressed) {
     keys_down_.erase(virtual_key);
-    synthetic_modifiers_.erase(virtual_key);
     const bool was_held_back = held_back_.erase(virtual_key) > 0;
     const bool was_switch = switch_keys_.erase(virtual_key) > 0;
     if (IsModifier(virtual_key)) {
