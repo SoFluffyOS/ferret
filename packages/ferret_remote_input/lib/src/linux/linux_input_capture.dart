@@ -246,11 +246,15 @@ class LinuxInputCapture implements InputCapture {
     _generation++;
     _epoch++;
     _watchLock(_generation);
-    final held = _held ?? const [];
-    _held = null;
+    final held = _held ?? <NativeCapturedEvent>[];
     // After the caller has taken the start in, not before: it drops what
-    // comes while it still asks.
+    // comes while it still asks. Until then, what the reader sends joins
+    // the kept events, so a release never overtakes its press.
     Timer.run(() {
+      if (identical(_held, held)) {
+        _held = null;
+      }
+
       if (held.isNotEmpty && _capturing) {
         _events.add(held);
       }

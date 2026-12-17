@@ -17,10 +17,50 @@ class EvdevReader {
     DateTime? Function(String path)? changedAt,
     String Function(String path)? seatOf,
     String? seat,
+    EvdevKind? Function(String path)? sysfsKind,
   }) : _list = list ?? _eventFiles,
+       _sysfsKind = sysfsKind ?? sysfsKindOf,
        _changedAt = changedAt ?? _statChanged,
        _seatOf = seatOf ?? udevSeat,
        seat = seat ?? _sessionSeat;
+
+  final EvdevKind? Function(String path) _sysfsKind;
+
+  /// What the device at [path] is, from the capability bitmaps sysfs shows
+  /// anyone: hex words, most significant first, each a C `long`.
+  static EvdevKind? sysfsKindOf(String path) {
+    final name = path.split('/').last;
+    final base = '/sys/class/input/$name/device';
+    try {
+      final deviceName = File('$base/name').readAsStringSync().trim();
+      if (deviceName == UinputDevice.deviceName ||
+          deviceName.startsWith('ydotoold')) {
+        return null;
+      }
+
+      List<int> bits(String file) =>
+          bitsFromSysfs(File('$base/capabilities/$file').readAsStringSync());
+      return EvdevKind.of(
+        types: bits('ev'),
+        keys: bits('key'),
+        relative: bits('rel'),
+        absolute: bits('abs'),
+      );
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// A sysfs capability bitmap as bytes, least significant first, as the
+  /// ioctls give them.
+  static List<int> bitsFromSysfs(String text, {int wordBytes = 8}) {
+    final words = text.trim().split(RegExp(r'\s+')).reversed;
+    return [
+      for (final word in words)
+        for (var byte = 0; byte < wordBytes; byte++)
+          (BigInt.parse(word, radix: 16) >> (byte * 8)).toInt() & 0xff,
+    ];
+  }
 
   /// The seat of this session, whose devices are its own.
   final String seat;
@@ -61,6 +101,10 @@ class EvdevReader {
   /// `input` group yet.
   int denied = 0;
 
+  /// Keyboards and pointers of this seat it may not read: a capture would
+  /// leave them here.
+  int deniedInputs = 0;
+
   /// Keyboards and pointers it reads.
   int get readable => _open.length;
 
@@ -74,6 +118,7 @@ class EvdevReader {
     }
 
     denied = 0;
+    deniedInputs = 0;
     for (final path in paths) {
       if (_open.containsKey(path)) {
         continue;
@@ -112,6 +157,12 @@ class EvdevReader {
     final fd = _syscalls.openRead(path);
     if (fd < 0) {
       denied++;
+      // Unreadable, it may still be a keyboard of this seat that would go
+      // on typing here: sysfs says what it is without opening it.
+      if (_seatOf(path) == seat && _sysfsKind(path) != null) {
+        deniedInputs++;
+      }
+
       return;
     }
 
@@ -360,6 +411,7 @@ class EvdevReader {
   /// And every keyboard, not one of several: the others would keep
   /// typing here while the person is told the keyboard went.
   bool get taken =>
+      deniedInputs == 0 &&
       _open.values.any((open) => open.kind == EvdevKind.keyboard) &&
       _open.values.every(_has);
 

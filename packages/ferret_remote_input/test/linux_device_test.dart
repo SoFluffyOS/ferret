@@ -150,6 +150,8 @@ void main() {
       list: (_) => [path],
     )..scan();
     expect(reader.readable, 1);
+    // What it is, read from sysfs without opening it.
+    expect(EvdevReader.sysfsKindOf(path), EvdevKind.keyboard);
 
     keyboard.tap([Evdev.keyLeftCtrl, Evdev.keyLeftAlt, Evdev.keyRight]);
     pumpAll(reader);

@@ -366,6 +366,37 @@ void main() {
     expect(reader.taken, isFalse);
   });
 
+  test('a keyboard of this seat it may not read is no capture', () {
+    devices.byPath['/dev/input/event6'] = _keyboard();
+    devices.denied.add('/dev/input/event6');
+    final watched = EvdevReader(
+      devices,
+      state,
+      list: (_) => devices.byPath.keys.toList(),
+      seat: 'seat0',
+      seatOf: (_) => 'seat0',
+      sysfsKind: (path) => switch (path) {
+        '/dev/input/event6' => EvdevKind.keyboard,
+        _ => null,
+      },
+    )..scan();
+    state.start();
+    watched.applyHolds();
+
+    expect(watched.deniedInputs, 1);
+    expect(watched.taken, isFalse);
+  });
+
+  test('reads sysfs capability bitmaps as the ioctls lay them out', () {
+    // KEY_A (30) and KEY_ENTER (28) in the low word, BTN_LEFT (0x110, bit
+    // 16 of the fifth word) above it.
+    final bits = EvdevReader.bitsFromSysfs('10000 0 0 0 50000000');
+    expect(Evdev.hasBit(bits, Evdev.keyA), isTrue);
+    expect(Evdev.hasBit(bits, Evdev.keyEnter), isTrue);
+    expect(Evdev.hasBit(bits, Evdev.btnLeft), isTrue);
+    expect(Evdev.hasBit(bits, Evdev.keyEscape), isFalse);
+  });
+
   test('a hold another program had last time is tried again', () {
     devices.heldElsewhere.add('/dev/input/event0');
     reader.scan();
