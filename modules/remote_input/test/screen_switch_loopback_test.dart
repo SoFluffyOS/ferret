@@ -201,6 +201,23 @@ void main() {
     expect(capture.capturing, isTrue);
   });
 
+  test('turned off while a switch checks access, it asks nobody', () async {
+    final screenSwitch = await pairMacWithPc();
+    final gate = Completer<void>();
+    capture.accessGate = gate;
+    final switching = screenSwitch.next();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    await screenSwitch.setEnabled(false);
+    gate.complete();
+    await switching;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(pcFeature.controlHost?.pending, isNull);
+    expect(capture.startsAsked, 0);
+    expect(screenSwitch.state.phase, ScreenSwitchPhase.home);
+  });
+
   test('losing the other computer brings everything back at once', () async {
     final screenSwitch = await pairMacWithPc();
     await switchOver(screenSwitch, .always);

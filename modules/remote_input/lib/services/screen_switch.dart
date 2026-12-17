@@ -233,8 +233,9 @@ class ScreenSwitch {
       return;
     }
 
+    // Turned off while access was checked: the switch it started stops.
     final capture = _capture;
-    if (capture == null) {
+    if (capture == null || !enabled) {
       return;
     }
 
@@ -247,12 +248,20 @@ class ScreenSwitch {
       return;
     }
 
+    if (!enabled) {
+      return;
+    }
+
     if (_state.isAway) {
       if (_state.deviceId == deviceId) {
         return;
       }
 
       await _leave();
+    }
+
+    if (!enabled) {
+      return;
     }
 
     _set(
@@ -374,6 +383,13 @@ class ScreenSwitch {
     }
 
     final current = _client.current;
+    // Turned off while the capture started: it gives everything back.
+    if (!enabled) {
+      await _quietly(capture.stop);
+      await _bringHome();
+      return;
+    }
+
     if (_state.phase != .asking ||
         _state.deviceId != deviceId ||
         current == null ||

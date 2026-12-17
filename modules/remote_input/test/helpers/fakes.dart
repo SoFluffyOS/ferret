@@ -302,8 +302,14 @@ class FakeCapture implements InputCapture {
     _ends.add(reason);
   }
 
+  /// Holds an access check until it completes, as a slow system can.
+  Completer<void>? accessGate;
+
   @override
-  Future<CaptureAccess> access() async => accessNow;
+  Future<CaptureAccess> access() async {
+    await accessGate?.future;
+    return accessNow;
+  }
 
   @override
   Future<CaptureAccess> requestAccess() async {
