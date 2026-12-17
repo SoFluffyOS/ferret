@@ -68,7 +68,8 @@ class RemoteInputFeature extends Feature {
   /// This device offers itself as a touchpad: phones and tablets.
   final bool canControl;
 
-  /// This computer lends its own keyboard and mouse with ⌃⌥→: macOS.
+  /// This computer lends its own keyboard and mouse with ⌃⌥→ (Ctrl+Alt+→):
+  /// macOS and Windows.
   final bool canSwitchScreens;
 
   final Duration consentTimeout;

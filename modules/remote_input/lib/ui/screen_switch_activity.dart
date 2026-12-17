@@ -24,7 +24,7 @@ List<ActivityItem> screenSwitchActivity(
           id: 'remote_input.screen',
           icon: LucideIcons.keyboard,
           title: l10n.activityScreenAway(name),
-          detail: l10n.activityScreenAwayDetail,
+          detail: l10n.screenAwayDetail,
           at: state.at,
           deviceId: state.deviceId,
           pinned: true,

@@ -855,12 +855,13 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ 会把它们送到下一台已连接的电脑，⌃⌥⎋ 会把它们带回来。每台电脑第一次都会询问。';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next 会把它们送到下一台已连接的电脑，$home 会把它们带回来。每台电脑第一次都会询问。';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return '已打开。⌃⌥→ 会切到 $names。';
+  String settingsScreenNext(String names, String next) {
+    return '已打开。$next 会切到 $names。';
   }
 
   @override
@@ -883,13 +884,22 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken => '有其他应用占用了 ⌃⌥→ 或 ⌃⌥⎋，Ferret 收不到这两个按键。';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '有其他应用占用了 $next 或 $home，Ferret 收不到这两个按键。';
+  }
 
   @override
-  String get healthScreenKeys => '⌃⌥→ 切到下一台电脑，⌃⌥⎋ 切回这里';
+  String healthScreenKeys(String next, String home) {
+    return '$next 切到下一台电脑，$home 切回这里';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -898,7 +908,7 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
         'other': '这台电脑',
       },
     );
-    return '在$_temp0上按 ⌃⌥→，会把它的键盘和鼠标送到下一台已连接的电脑，顺序按名称排列。继续按，直到切到 $device。⌃⌥⎋ 会把它们带回来。$device 第一次会询问。';
+    return '在$_temp0上按 $next，会把它的键盘和鼠标送到下一台已连接的电脑，顺序按名称排列。继续按，直到切到 $device。$home 会把它们带回来。$device 第一次会询问。';
   }
 
   @override
@@ -920,7 +930,9 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ 可以带回来';
+  String activityScreenAwayDetail(String home) {
+    return '$home 可以带回来';
+  }
 
   @override
   String activityScreenAsking(String device) {
@@ -1877,12 +1889,13 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '按 ⌃⌥→ 會把它們送到下一台已連線的電腦，按 ⌃⌥⎋ 會帶回來。每台電腦第一次都會詢問。';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '按 $next 會把它們送到下一台已連線的電腦，按 $home 會帶回來。每台電腦第一次都會詢問。';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return '已開啟。按 ⌃⌥→ 會切換到 $names。';
+  String settingsScreenNext(String names, String next) {
+    return '已開啟。按 $next 會切換到 $names。';
   }
 
   @override
@@ -1905,13 +1918,22 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get settingsScreenKeysTaken => '另一個 App 正在使用 ⌃⌥→ 或 ⌃⌥⎋，所以 Ferret 收不到。';
+  String settingsScreenKeysTaken(String next, String home) {
+    return '另一個 App 正在使用 $next 或 $home，所以 Ferret 收不到。';
+  }
 
   @override
-  String get healthScreenKeys => '按 ⌃⌥→ 切到下一台電腦，按 ⌃⌥⎋ 切回這裡';
+  String healthScreenKeys(String next, String home) {
+    return '按 $next 切到下一台電腦，按 $home 切回這裡';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -1920,7 +1942,7 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
         'other': '這台電腦',
       },
     );
-    return '在$_temp0上按 ⌃⌥→，會依名稱順序，把鍵盤和滑鼠送到下一台已連線的電腦。一直按到切換至 $device 為止。按 ⌃⌥⎋ 會帶回來。$device 第一次會詢問。';
+    return '在$_temp0上按 $next，會依名稱順序，把鍵盤和滑鼠送到下一台已連線的電腦。一直按到切換至 $device 為止。按 $home 會帶回來。$device 第一次會詢問。';
   }
 
   @override
@@ -1942,7 +1964,9 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   }
 
   @override
-  String get activityScreenAwayDetail => '按 ⌃⌥⎋ 帶回來';
+  String activityScreenAwayDetail(String home) {
+    return '按 $home 帶回來';
+  }
 
   @override
   String activityScreenAsking(String device) {

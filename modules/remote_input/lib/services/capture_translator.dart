@@ -11,17 +11,35 @@ abstract interface class InputSink {
   void add(InputEvent event);
 }
 
-/// Turns what this Mac's own keyboard and mouse did into input for another
-/// computer: moves, buttons and scrolls as they are, typed characters as
-/// text (so the other keyboard layout doesn't matter), shortcuts and keys
-/// that type nothing as keys, and modifier keys on their own.
+/// Turns what this computer's own keyboard and mouse did into input for
+/// another computer: moves, buttons and scrolls as they are, typed
+/// characters as text (so the other keyboard layout doesn't matter),
+/// shortcuts and keys that type nothing as keys, and modifier keys on their
+/// own. [keys] reads the sender's key codes: [macKeys] or [windowsKeys].
 ///
-/// With [swapCommandAndControl], for a PC or Linux computer, ⌘ is Ctrl
-/// there and ⌃ the Windows or Super key, so ⌘C copies on both.
+/// With [swapCommandAndControl], between a Mac and a PC or Linux computer
+/// either way round, ⌘ is Ctrl on the other side and ⌃ the Windows or
+/// Super key, so ⌘C copies on both, and so does Ctrl+C.
 class CaptureTranslator {
-  CaptureTranslator({this.swapCommandAndControl = false});
+  CaptureTranslator({
+    this.swapCommandAndControl = false,
+    Map<int, InputKey>? keys,
+  }) : keys = keys ?? macKeys;
+
+  /// For a sender, a Mac or not, and the computer it sends to.
+  factory CaptureTranslator.between({
+    required bool fromMac,
+    required bool toMac,
+  }) => CaptureTranslator(
+    swapCommandAndControl: fromMac != toMac,
+    keys: switch (fromMac) {
+      true => macKeys,
+      false => windowsKeys,
+    },
+  );
 
   final bool swapCommandAndControl;
+  final Map<int, InputKey> keys;
 
   /// The switch keys' own modifiers, never sent on entering.
   static const switchModifiers = {KeyModifier.control, KeyModifier.alt};
@@ -33,11 +51,18 @@ class CaptureTranslator {
     0x4C: InputKey.enter,
   };
 
+  /// Windows virtual-key codes to keys. Media keys stay on the PC, as
+  /// they do on a Mac.
+  static final Map<int, InputKey> windowsKeys = {
+    for (final MapEntry(:key, :value) in WindowsKeyCodes.keys.entries)
+      if (!key.isMedia) value: key,
+  };
+
   Set<KeyModifier> _sent = const {};
   final Map<int, (InputKey, Set<KeyModifier>)> _keysDown = {};
 
-  /// The modifiers to send on entering, for [held] down on this Mac right
-  /// now, less ⌃⌥ that were pressed for the switch.
+  /// The modifiers to send on entering, for [held] down here right now,
+  /// less ⌃⌥ (Ctrl+Alt) that were pressed for the switch.
   Set<KeyModifier> enter(Set<KeyModifier> held) {
     _keysDown.clear();
     _sent = _mapped(held.difference(switchModifiers));
@@ -89,7 +114,7 @@ class CaptureTranslator {
 
     final held = _mapped(_modifiersOf(event.modifiers));
     final isShortcut = held.any((modifier) => modifier != .shift);
-    final key = macKeys[code];
+    final key = keys[code];
     if (key != null && (isShortcut || !_typesText(key))) {
       _keysDown[code] = (key, held);
       sink.add(InputCodec.key(key, pressed: true, modifiers: held));

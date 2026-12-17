@@ -878,12 +878,13 @@ class RemoteInputLocalizationsPt extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenSwitchBody =>
-      '⌃⌥→ envia os dois para o próximo computador conectado, ⌃⌥⎋ traz de volta. Cada computador pergunta na primeira vez.';
+  String settingsScreenSwitchBody(String next, String home) {
+    return '$next envia os dois para o próximo computador conectado, $home traz de volta. Cada computador pergunta na primeira vez.';
+  }
 
   @override
-  String settingsScreenNext(String names) {
-    return 'Ativado. ⌃⌥→ vai para $names.';
+  String settingsScreenNext(String names, String next) {
+    return 'Ativado. $next vai para $names.';
   }
 
   @override
@@ -908,15 +909,22 @@ class RemoteInputLocalizationsPt extends RemoteInputLocalizations {
   }
 
   @override
-  String get settingsScreenKeysTaken =>
-      'Outro app usa ⌃⌥→ ou ⌃⌥⎋, então eles não chegam ao Ferret.';
+  String settingsScreenKeysTaken(String next, String home) {
+    return 'Outro app usa $next ou $home, então eles não chegam ao Ferret.';
+  }
 
   @override
-  String get healthScreenKeys =>
-      '⌃⌥→ para o próximo computador, ⌃⌥⎋ para voltar aqui';
+  String healthScreenKeys(String next, String home) {
+    return '$next para o próximo computador, $home para voltar aqui';
+  }
 
   @override
-  String healthScreenKeysHelp(String here, String device) {
+  String healthScreenKeysHelp(
+    String here,
+    String device,
+    String next,
+    String home,
+  ) {
     String _temp0 = intl.Intl.selectLogic(
       here,
       {
@@ -925,7 +933,7 @@ class RemoteInputLocalizationsPt extends RemoteInputLocalizations {
         'other': 'neste computador',
       },
     );
-    return '⌃⌥→ $_temp0 envia o teclado e o mouse dele para o próximo computador conectado, em ordem de nome. Pressione de novo até chegar a $device. ⌃⌥⎋ traz de volta. $device pergunta na primeira vez.';
+    return '$next $_temp0 envia o teclado e o mouse dele para o próximo computador conectado, em ordem de nome. Pressione de novo até chegar a $device. $home traz de volta. $device pergunta na primeira vez.';
   }
 
   @override
@@ -947,7 +955,9 @@ class RemoteInputLocalizationsPt extends RemoteInputLocalizations {
   }
 
   @override
-  String get activityScreenAwayDetail => '⌃⌥⎋ traz de volta';
+  String activityScreenAwayDetail(String home) {
+    return '$home traz de volta';
+  }
 
   @override
   String activityScreenAsking(String device) {

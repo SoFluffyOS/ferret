@@ -46,8 +46,11 @@ void main() {
     addTearDown(() => tester.runAsync(ui.feature.stop));
   }
 
-  Future<void> showSettings(WidgetTester tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+  Future<void> showSettings(
+    WidgetTester tester, {
+    TargetPlatform platform = TargetPlatform.macOS,
+  }) async {
+    debugDefaultTargetPlatformOverride = platform;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await tester.pumpWidget(
       testApp(
@@ -134,6 +137,28 @@ void main() {
     expect(find.text('On. ⌃⌥→ goes to Apple iMac → Desk PC.'), findsOneWidget);
   });
 
+  testWidgets('on a PC, the keys are Ctrl+Alt+→ and Ctrl+Alt+Esc', (
+    tester,
+  ) async {
+    await start(tester, settings: {RemoteInputSettings.screenSwitchKey: true});
+    host.sessions = [pc()];
+    await showSettings(tester, platform: TargetPlatform.windows);
+
+    expect(
+      find.text("Use this PC's keyboard and mouse on my other computers"),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'Ctrl+Alt+→ sends them to the next connected computer, '
+        'Ctrl+Alt+Esc brings them back.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('On. Ctrl+Alt+→ goes to Desk PC.'), findsOneWidget);
+    expect(find.textContaining('⌃⌥'), findsNothing);
+  });
+
   testWidgets('a password manager holding secure input is named', (
     tester,
   ) async {
@@ -213,6 +238,8 @@ void main() {
   testWidgets('the switch keys are listed only while it is on', (
     tester,
   ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await start(tester);
     Future<List<FeatureShortcut>> listed() async {
       var shortcuts = <FeatureShortcut>[];
@@ -244,6 +271,8 @@ void main() {
 
   testWidgets('a computer that takes the keyboard shows the keys on its '
       'page', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await start(tester, settings: {RemoteInputSettings.screenSwitchKey: true});
 
     final health = ui.healthFor(_context, statusOf(pc()));

@@ -14,7 +14,8 @@ class RemoteInputSettings {
   static const touchpadSpeedKey = 'remote_input.touchpad_speed';
   static const naturalScrollKey = 'remote_input.natural_scroll';
 
-  /// This Mac's keyboard and mouse switch to other computers with ⌃⌥→.
+  /// This computer's keyboard and mouse switch to other computers with ⌃⌥→
+  /// (Ctrl+Alt+→ on a PC).
   static const screenSwitchKey = 'remote_input.screen_switch';
 
   /// The system prompts for taking the keyboard and mouse were shown once;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' as io;
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -10,10 +11,11 @@ import 'package:remote_input/services/control_client.dart';
 import 'package:remote_input/services/input_codec.dart';
 import 'package:remote_input/services/secure_input_holder.dart';
 
-/// One keyboard and mouse for several computers, from this Mac: ⌃⌥→ sends
-/// them to the next connected computer that takes them, ⌃⌥⎋ brings them
-/// back, and so does losing that computer. While they are away, this Mac's
-/// own pointer and keys are held back, so nothing types here.
+/// One keyboard and mouse for several computers, from this Mac or PC: ⌃⌥→
+/// (Ctrl+Alt+→) sends them to the next connected computer that takes them,
+/// ⌃⌥⎋ (Ctrl+Alt+Esc) brings them back, and so does losing that computer.
+/// While they are away, this computer's own pointer and keys are held
+/// back, so nothing types here.
 class ScreenSwitch {
   ScreenSwitch({
     required FeatureHost host,
@@ -23,7 +25,9 @@ class ScreenSwitch {
     required InputCapture Function() capture,
     Future<String?> Function()? secureInputHolder,
     DateTime Function()? clock,
+    bool? isMac,
   }) : _host = host,
+       _isMac = isMac ?? io.Platform.isMacOS,
        _featureId = featureId,
        _client = client,
        _settings = settings,
@@ -42,6 +46,10 @@ class ScreenSwitch {
   final InputCapture Function() _createCapture;
   final Future<String?> Function() _secureInputHolder;
   final DateTime Function() _clock;
+
+  /// Whether this computer is a Mac, which reads keys by macOS codes and
+  /// has ⌘ where a PC has Ctrl.
+  final bool _isMac;
   final StreamController<void> _changes = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
@@ -344,8 +352,9 @@ class ScreenSwitch {
     }
 
     final platform = _host.sessionFor(deviceId)?.remoteDevice?.platform;
-    _translator = CaptureTranslator(
-      swapCommandAndControl: platform != Platform.PLATFORM_MACOS,
+    _translator = CaptureTranslator.between(
+      fromMac: _isMac,
+      toMac: platform == Platform.PLATFORM_MACOS,
     );
     _client.add(InputCodec.enter(_translator.enter(held)));
     _set(

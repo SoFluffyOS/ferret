@@ -198,4 +198,76 @@ void main() {
 
     expect(sink.got, isEmpty);
   });
+
+  group('from a PC', () {
+    const windowsC = 0x43;
+    const windowsRight = 0x27;
+    const windowsKey = _command;
+
+    test('Ctrl+C is ⌘C on a Mac, and the Windows key is ⌃', () {
+      final sink = _Sink();
+      CaptureTranslator.between(fromMac: false, toMac: true)
+        ..translate(captured(.modifiers, modifiers: _control), sink)
+        ..translate(
+          captured(.key, code: windowsC, pressed: true, modifiers: _control),
+          sink,
+        )
+        ..translate(captured(.key, code: windowsC, modifiers: _control), sink)
+        ..translate(captured(.modifiers, modifiers: windowsKey), sink);
+
+      expect(sink.actions, const [
+        ModifiersAction({.meta}),
+        KeyAction(.c, pressed: true, modifiers: {.meta}),
+        KeyAction(.c, pressed: false, modifiers: {.meta}),
+        ModifiersAction({.control}),
+      ]);
+    });
+
+    test('Ctrl+C stays Ctrl+C on another PC', () {
+      final sink = _Sink();
+      CaptureTranslator.between(fromMac: false, toMac: false).translate(
+        captured(.key, code: windowsC, pressed: true, modifiers: _control),
+        sink,
+      );
+
+      expect(sink.actions, const [
+        KeyAction(.c, pressed: true, modifiers: {.control}),
+      ]);
+    });
+
+    test('reads Windows key codes: arrows as keys, letters as text', () {
+      final sink = _Sink();
+      CaptureTranslator.between(fromMac: false, toMac: false)
+        ..translate(
+          captured(.key, code: windowsRight, pressed: true, text: ''),
+          sink,
+        )
+        ..translate(
+          captured(.key, code: windowsC, pressed: true, text: 'c'),
+          sink,
+        );
+
+      expect(sink.actions, const [
+        KeyAction(.arrowRight, pressed: true),
+        TextAction('c'),
+      ]);
+    });
+
+    test('a Mac to a PC still swaps, a Mac to a Mac does not', () {
+      expect(
+        CaptureTranslator.between(
+          fromMac: true,
+          toMac: false,
+        ).swapCommandAndControl,
+        isTrue,
+      );
+      expect(
+        CaptureTranslator.between(
+          fromMac: true,
+          toMac: true,
+        ).swapCommandAndControl,
+        isFalse,
+      );
+    });
+  });
 }

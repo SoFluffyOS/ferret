@@ -14,6 +14,19 @@ enum HostKind {
     _ => linux,
   };
 
+  /// The keys that send this computer's keyboard and mouse to the next
+  /// one.
+  String get nextKeys => switch (this) {
+    mac => '⌃⌥→',
+    windows || linux => 'Ctrl+Alt+→',
+  };
+
+  /// The keys that bring them back.
+  String get homeKeys => switch (this) {
+    mac => '⌃⌥⎋',
+    windows || linux => 'Ctrl+Alt+Esc',
+  };
+
   /// The kind of computer [platform] is, or null when it isn't one Ferret
   /// controls, such as a phone or a device that never said.
   static HostKind? of(Platform? platform) => switch (platform) {

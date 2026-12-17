@@ -8,7 +8,7 @@ import 'package:remote_input/ui/widgets/widgets.dart';
 import 'package:remote_input/view_models/view_models.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// Settings → Control → Keyboard and mouse: one switch for ⌃⌥→ and ⌃⌥⎋,
+/// Settings → Control → Keyboard and mouse: one switch for the switch keys,
 /// and what macOS still has to allow. Access is checked again when the app
 /// comes back from System Settings.
 class ScreenSwitchSettingsFrame extends StatefulWidget {
@@ -54,7 +54,7 @@ class _ScreenSwitchSettingsFrameState extends State<ScreenSwitchSettingsFrame> {
             label: l10n.beta,
             tooltip: l10n.betaTooltip,
           ),
-          body: l10n.settingsScreenSwitchBody,
+          body: l10n.screenSwitchBody,
           value: enabled,
           onChanged: (value) => unawaited(viewModel.setEnabled(value)),
         ),
@@ -89,7 +89,7 @@ class _Status extends StatelessWidget {
     }
 
     if (keysTaken) {
-      return NoticeBlock(title: l10n.settingsScreenKeysTaken);
+      return NoticeBlock(title: l10n.screenKeysTaken);
     }
 
     final names = context.select<ScreenSwitchViewModel, String>(
@@ -104,7 +104,7 @@ class _Status extends StatelessWidget {
     }
 
     return Text(
-      l10n.settingsScreenNext(names),
+      l10n.screenSwitchNext(names),
       style: style.copyWith(color: context.palette.success),
     );
   }
