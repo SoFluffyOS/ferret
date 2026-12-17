@@ -101,8 +101,11 @@ class CaptureFilter {
   // held, as Windows says. [action] tells the caller to switch. [injected]
   // is Ferret's own input, which always passes: another program's counts as
   // the person's.
+  // [synthetic] is another program's input: it goes over like the person's,
+  // but never counts as a switch key.
   Verdict Key(int virtual_key, bool pressed, bool injected,
-              const std::string& text, SwitchAction* action);
+              const std::string& text, SwitchAction* action,
+              bool synthetic = false);
 
   // The pointer would move to (x, y): its distance from the pin is the
   // move, and the pointer stays put.

@@ -227,7 +227,20 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
   // was from the request, so it goes back there.
   before_ = pointer;
   ended_ = -1;
-  if (!AskHookThread(kStartMessage, 0, pin.x, pin.y)) {
+  // This start's token: one that answers after Dart gave up on it finds
+  // it cancelled, and starts nothing.
+  const int token = ++start_token_;
+  if (!AskHookThread(kStartMessage, static_cast<WPARAM>(token), pin.x,
+                     pin.y)) {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      start_token_++;
+      // It started just before the cancel: rolled back, as Dart hears -1.
+      if (started_token_ == token && filter_.capturing()) {
+        filter_.Stop();
+      }
+    }
+    PostThreadMessageW(hook_thread_id_, kLetGoMessage, 0, 0);
     PostThreadMessageW(hook_thread_id_, kTrackingOverMessage, 0, 0);
     return static_cast<int64_t>(-1);
   }
@@ -238,17 +251,23 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
 // generation under the lock the hooks take. Hook calls wait for this
 // thread, so no key event comes between: a key let go of before is no
 // longer down here, one let go of after reaches the started filter.
-bool WindowsInputCapture::StartHere(int x, int y) {
+bool WindowsInputCapture::StartHere(int x, int y, int token) {
   if (!InstallHooks(x, y)) {
-    // The keyboard hook went with them: what it tracked can't be followed.
+    // Only if the keyboard hook went with them: what it tracked can't be
+    // followed. One that survived keeps tracking.
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!filter_.capturing()) {
+    if (!filter_.capturing() && keyboard_hook_ == nullptr) {
       filter_.Reset();
     }
     return false;
   }
 
   std::lock_guard<std::mutex> lock(mutex_);
+  // Dart gave up on this start: nothing starts, and the hooks go once idle.
+  if (token != start_token_.load()) {
+    return false;
+  }
+  started_token_ = token;
   std::set<int> down;
   for (int key = 1; key < 0xFF; key++) {
     if (GetAsyncKeyState(key) & 0x8000) {
@@ -394,7 +413,7 @@ void WindowsInputCapture::RunHookThread() {
 bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
   switch (message) {
     case kStartMessage:
-      return StartHere(x, y);
+      return StartHere(x, y, static_cast<int>(wparam));
     case kStopMessage: {
       std::lock_guard<std::mutex> lock(mutex_);
       if (wparam == static_cast<WPARAM>(generation_.load())) {
@@ -773,6 +792,8 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   const auto& key = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
   const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
   const bool injected = IsOurs(key.flags & LLKHF_INJECTED, key.dwExtraInfo);
+  // Another program's: goes over, but never switches.
+  const bool synthetic = (key.flags & LLKHF_INJECTED) != 0 && !injected;
   if (pressed && key.vkCode == VK_CAPITAL && !injected) {
     caps_lock_on_ = !caps_lock_on_;
   }
@@ -788,7 +809,7 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
     }
     const bool was_tracking = filter_.tracking();
     verdict = filter_.Key(static_cast<int>(key.vkCode), pressed, injected,
-                          text, &action);
+                          text, &action, synthetic);
     tracking_over = was_tracking && !filter_.tracking();
     // Home right here: the next event already reaches this PC, whatever
     // Dart is doing.

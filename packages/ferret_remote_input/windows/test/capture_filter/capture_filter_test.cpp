@@ -153,6 +153,22 @@ TEST(CaptureFilter, CtrlAltRightGoesToTheNextComputer) {
   EXPECT_TRUE(filter.Take().empty());
 }
 
+TEST(CaptureFilter, AnotherProgramsKeysNeverSwitch) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+  filter.Take();
+
+  SwitchAction action;
+  EXPECT_EQ(filter.Key(vk::kEscape, true, false, "", &action, true),
+            Verdict::kSwallow);
+  EXPECT_EQ(action, SwitchAction::kNone);
+  EXPECT_TRUE(filter.capturing());
+  // It still goes over, as a key.
+  EXPECT_EQ(filter.Take().size(), 1u);
+}
+
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {
   CaptureFilter filter;
   filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kLeftWin}, 0, 0);

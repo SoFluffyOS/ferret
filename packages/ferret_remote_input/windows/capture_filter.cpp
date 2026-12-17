@@ -154,7 +154,8 @@ bool CaptureFilter::StaysHere(int virtual_key) {
 }
 
 Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
-                           const std::string& text, SwitchAction* action) {
+                           const std::string& text, SwitchAction* action,
+                           bool synthetic) {
   *action = SwitchAction::kNone;
   if (injected || StaysHere(virtual_key)) {
     return Verdict::kPass;
@@ -203,7 +204,7 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   }
 
   int64_t bits = modifiers();
-  const bool is_switch = !is_repeat && (bits & kControlBit) &&
+  const bool is_switch = !is_repeat && !synthetic && (bits & kControlBit) &&
                          (bits & kAltBit) && !(bits & kMetaBit) &&
                          !IsPrintable(text);
   if (is_switch && virtual_key == vk::kEscape) {

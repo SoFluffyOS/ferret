@@ -47,7 +47,7 @@ class WindowsInputCapture : public InputCaptureHostApi {
   // Runs on the hook thread.
   void RunHookThread();
   bool Answer(UINT message, WPARAM wparam, int x, int y);
-  bool StartHere(int x, int y);
+  bool StartHere(int x, int y, int token);
   bool InstallHooks(int x, int y);
   // Gives the pointer back, and the keyboard too unless the filter still
   // tracks keys it held back.
@@ -120,6 +120,11 @@ class WindowsInputCapture : public InputCaptureHostApi {
   // The modifiers held when the last capture started, from the hook
   // thread.
   std::atomic<int64_t> started_with_{0};
+
+  // The start Dart waits for, and the last one that started: a start that
+  // answers too late is cancelled, or rolled back.
+  std::atomic<int> start_token_{0};
+  int started_token_ = 0;
 
   // Counts captures, so a late end meant for one never ends the next.
   std::atomic<int> generation_{0};
