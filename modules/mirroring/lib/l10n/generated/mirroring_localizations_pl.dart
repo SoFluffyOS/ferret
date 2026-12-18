@@ -1966,6 +1966,9 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
       'Aplikacje otwierane od teraz mają nowy rozmiar.';
 
   @override
+  String get desktopPictures => 'Obrazy';
+
+  @override
   String get desktopAddFavourite => 'Dodaj do ulubionych';
 
   @override

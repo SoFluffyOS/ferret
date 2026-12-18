@@ -1949,6 +1949,10 @@
   "@desktopAppSizeNote": {
     "description": "Under App size: a new size applies to the apps opened after it changes, not to those already open."
   },
+  "desktopPictures": "Pictures",
+  "@desktopPictures": {
+    "description": "In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows."
+  },
   "desktopAddFavourite": "Add to favourites",
   "desktopRemoveFavourite": "Remove from favourites",
   "desktopLoading": "Looking at {device}'s apps…",

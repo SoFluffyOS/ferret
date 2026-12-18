@@ -2486,6 +2486,12 @@ abstract class MirroringLocalizations {
   /// **'Apps you open from now on take the new size.'**
   String get desktopAppSizeNote;
 
+  /// In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get desktopPictures;
+
   /// No description provided for @desktopAddFavourite.
   ///
   /// In en, this message translates to:

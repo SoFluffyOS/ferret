@@ -393,6 +393,7 @@
   "desktopAppSize": "앱 크기",
   "desktopAppSizeKeywords": "배율 확대 축소 크게 작게 글자",
   "desktopAppSizeNote": "지금부터 여는 앱에 새 크기가 적용됩니다.",
+  "desktopPictures": "사진",
   "desktopAddFavourite": "즐겨찾기에 추가",
   "desktopRemoveFavourite": "즐겨찾기에서 제거",
   "desktopLoading": "{device}의 앱을 확인하는 중…",

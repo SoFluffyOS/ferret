@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart'
+    show WallpaperStore, MemoryWallpaperStore;
 import 'package:flutter/foundation.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
@@ -25,7 +27,9 @@ class DesktopViewModel extends ChangeNotifier {
     this.taskPoll = defaultTaskPoll,
     this.limitLasts = defaultLimitLasts,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    WallpaperStore? wallpaper,
+  }) : _clock = clock ?? DateTime.now,
+       wallpaper = wallpaper ?? MemoryWallpaperStore();
 
   static const defaultTaskPoll = Duration(seconds: 3);
 
@@ -34,6 +38,9 @@ class DesktopViewModel extends ChangeNotifier {
 
   final MirroringFeature _feature;
   final DateTime Function() _clock;
+
+  /// The picture every phone's desktop may take as its wallpaper.
+  final WallpaperStore wallpaper;
 
   /// How often a launcher looks at what is open on its phone.
   final Duration taskPoll;

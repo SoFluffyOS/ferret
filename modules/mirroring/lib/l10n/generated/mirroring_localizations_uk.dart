@@ -1985,6 +1985,9 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
       'Застосунки, які ви відкриєте відтепер, матимуть новий розмір.';
 
   @override
+  String get desktopPictures => 'Зображення';
+
+  @override
   String get desktopAddFavourite => 'Додати до вибраного';
 
   @override

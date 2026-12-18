@@ -1982,6 +1982,9 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
       'Приложения, которые вы откроете теперь, получат новый размер.';
 
   @override
+  String get desktopPictures => 'Изображения';
+
+  @override
   String get desktopAddFavourite => 'Добавить в избранное';
 
   @override

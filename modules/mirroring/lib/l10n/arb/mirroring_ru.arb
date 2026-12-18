@@ -393,6 +393,7 @@
   "desktopAppSize": "Размер приложений",
   "desktopAppSizeKeywords": "масштаб увеличить уменьшить крупнее мельче текст",
   "desktopAppSizeNote": "Приложения, которые вы откроете теперь, получат новый размер.",
+  "desktopPictures": "Изображения",
   "desktopAddFavourite": "Добавить в избранное",
   "desktopRemoveFavourite": "Убрать из избранного",
   "desktopLoading": "Смотрим приложения на {device}…",

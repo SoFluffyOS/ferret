@@ -506,6 +506,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(DesktopSettings), findsOne);
+    // A picture of your own: kept with the others, chosen from a file.
+    final pictures = WallpaperScope.maybeOf(
+      tester.element(find.byType(DesktopSettings)),
+    );
+    expect(pictures?.store, same(viewModel.wallpaper));
+    expect(pictures?.choose, isNotNull);
 
     await tester.tap(find.text('Phone apps').first);
     await tester.pump();

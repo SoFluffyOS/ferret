@@ -1979,6 +1979,9 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
       'Apps die je vanaf nu opent, krijgen de nieuwe grootte.';
 
   @override
+  String get desktopPictures => 'Afbeeldingen';
+
+  @override
   String get desktopAddFavourite => 'Aan favorieten toevoegen';
 
   @override

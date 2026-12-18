@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
@@ -14,6 +15,7 @@ import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/pages/pages.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/view_models.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -91,7 +93,17 @@ class MirroringFeatureUi extends FeatureUi {
     viewerViewModel,
   );
   late final ShareViewModel shareViewModel = ShareViewModel(feature);
-  late final DesktopViewModel desktopViewModel = DesktopViewModel(feature);
+  late final DesktopViewModel desktopViewModel = DesktopViewModel(
+    feature,
+    wallpaper: WallpaperFile(
+      () async => File(
+        p.join(
+          (await AppPaths.get()).feature(MirroringFeature.featureId),
+          'desktop_wallpaper',
+        ),
+      ),
+    ),
+  );
 
   /// Ferret Desktop's apps shown in Ferret's own window, where no window
   /// of their own can open, by window id.

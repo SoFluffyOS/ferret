@@ -1940,6 +1940,9 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get desktopAppSizeNote => 'これから開くアプリに新しいサイズが使われます。';
 
   @override
+  String get desktopPictures => '画像';
+
+  @override
   String get desktopAddFavourite => 'お気に入りに追加';
 
   @override

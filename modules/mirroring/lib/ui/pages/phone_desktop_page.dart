@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
+import 'package:mirroring/services/services.dart';
 import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/view_models.dart';
@@ -333,6 +334,9 @@ class _Content extends StatelessWidget {
       // The computer shows the time already.
       showClock: false,
       settingsId: PhoneDesktop.settingsId,
+      wallpaperStore: context.read<DesktopViewModel>().wallpaper,
+      chooseWallpaper: () =>
+          pickPicture(label: context.mirroringL10n.desktopPictures),
       iconBuilder: (id, size) => switch ((id, desktop.appOf(id))) {
         (PhoneDesktop.settingsId, _) => DesktopSettingsIcon(size: size),
         (_, final app?) => AppIcon(app: app, size: size),

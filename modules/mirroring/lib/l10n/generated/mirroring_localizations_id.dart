@@ -1976,6 +1976,9 @@ class MirroringLocalizationsId extends MirroringLocalizations {
       'Aplikasi yang Anda buka mulai sekarang memakai ukuran baru.';
 
   @override
+  String get desktopPictures => 'Gambar';
+
+  @override
   String get desktopAddFavourite => 'Tambahkan ke favorit';
 
   @override

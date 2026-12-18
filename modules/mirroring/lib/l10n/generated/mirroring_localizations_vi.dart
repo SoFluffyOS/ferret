@@ -1968,6 +1968,9 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       'Ứng dụng bạn mở từ giờ sẽ có kích thước mới.';
 
   @override
+  String get desktopPictures => 'Hình ảnh';
+
+  @override
   String get desktopAddFavourite => 'Thêm vào yêu thích';
 
   @override

@@ -393,6 +393,7 @@
   "desktopAppSize": "Uygulama boyutu",
   "desktopAppSizeKeywords": "ölçek yakınlaştır büyük küçük metin",
   "desktopAppSizeNote": "Bundan sonra açtığınız uygulamalar yeni boyutu alır.",
+  "desktopPictures": "Resimler",
   "desktopAddFavourite": "Favorilere ekle",
   "desktopRemoveFavourite": "Favorilerden kaldır",
   "desktopLoading": "{device} uygulamalarına bakılıyor…",

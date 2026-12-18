@@ -393,6 +393,7 @@
   "desktopAppSize": "Rozmiar aplikacji",
   "desktopAppSizeKeywords": "skala powiększenie większy mniejszy tekst",
   "desktopAppSizeNote": "Aplikacje otwierane od teraz mają nowy rozmiar.",
+  "desktopPictures": "Obrazy",
   "desktopAddFavourite": "Dodaj do ulubionych",
   "desktopRemoveFavourite": "Usuń z ulubionych",
   "desktopLoading": "Sprawdzanie aplikacji na {device}…",

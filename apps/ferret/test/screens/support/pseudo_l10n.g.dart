@@ -2676,6 +2676,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get desktopAppSizeNote => pseudo(super.desktopAppSizeNote);
   @override
+  String get desktopPictures => pseudo(super.desktopPictures);
+  @override
   String get desktopAddFavourite => pseudo(super.desktopAddFavourite);
   @override
   String get desktopRemoveFavourite => pseudo(super.desktopRemoveFavourite);

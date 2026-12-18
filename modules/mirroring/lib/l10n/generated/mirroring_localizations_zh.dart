@@ -1930,6 +1930,9 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktopAppSizeNote => '从现在起打开的应用将使用新的大小。';
 
   @override
+  String get desktopPictures => '图片';
+
+  @override
   String get desktopAddFavourite => '添加到收藏';
 
   @override
@@ -4158,6 +4161,9 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get desktopAppSizeNote => '從現在起開啟的 App 會使用新的大小。';
+
+  @override
+  String get desktopPictures => '圖片';
 
   @override
   String get desktopAddFavourite => '加入我的最愛';

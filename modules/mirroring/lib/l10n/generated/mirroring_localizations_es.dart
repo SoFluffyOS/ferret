@@ -1982,6 +1982,9 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
       'Las apps que abras a partir de ahora tendrán el nuevo tamaño.';
 
   @override
+  String get desktopPictures => 'Imágenes';
+
+  @override
   String get desktopAddFavourite => 'Añadir a favoritas';
 
   @override

@@ -393,6 +393,7 @@
   "desktopAppSize": "アプリのサイズ",
   "desktopAppSizeKeywords": "拡大 縮小 ズーム 大きく 小さく 文字",
   "desktopAppSizeNote": "これから開くアプリに新しいサイズが使われます。",
+  "desktopPictures": "画像",
   "desktopAddFavourite": "お気に入りに追加",
   "desktopRemoveFavourite": "お気に入りから削除",
   "desktopLoading": "{device} のアプリを確認しています…",

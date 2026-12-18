@@ -393,6 +393,7 @@
   "desktopAppSize": "Kích thước ứng dụng",
   "desktopAppSizeKeywords": "tỉ lệ thu phóng to hơn nhỏ hơn chữ",
   "desktopAppSizeNote": "Ứng dụng bạn mở từ giờ sẽ có kích thước mới.",
+  "desktopPictures": "Hình ảnh",
   "desktopAddFavourite": "Thêm vào yêu thích",
   "desktopRemoveFavourite": "Xóa khỏi yêu thích",
   "desktopLoading": "Đang xem ứng dụng của {device}…",

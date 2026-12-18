@@ -1963,6 +1963,9 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get desktopAppSizeNote => 'แอปที่คุณเปิดต่อจากนี้จะใช้ขนาดใหม่';
 
   @override
+  String get desktopPictures => 'รูปภาพ';
+
+  @override
   String get desktopAddFavourite => 'เพิ่มในรายการโปรด';
 
   @override

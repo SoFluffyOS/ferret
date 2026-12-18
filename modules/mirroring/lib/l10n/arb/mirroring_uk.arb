@@ -393,6 +393,7 @@
   "desktopAppSize": "Розмір застосунків",
   "desktopAppSizeKeywords": "масштаб збільшити зменшити більше менше текст",
   "desktopAppSizeNote": "Застосунки, які ви відкриєте відтепер, матимуть новий розмір.",
+  "desktopPictures": "Зображення",
   "desktopAddFavourite": "Додати до вибраного",
   "desktopRemoveFavourite": "Прибрати з вибраного",
   "desktopLoading": "Дивимося застосунки на {device}…",

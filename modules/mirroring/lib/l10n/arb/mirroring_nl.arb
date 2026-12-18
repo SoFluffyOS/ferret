@@ -389,6 +389,7 @@
   "desktopAppSize": "App-grootte",
   "desktopAppSizeKeywords": "schaal zoom groter kleiner tekst",
   "desktopAppSizeNote": "Apps die je vanaf nu opent, krijgen de nieuwe grootte.",
+  "desktopPictures": "Afbeeldingen",
   "desktopAddFavourite": "Aan favorieten toevoegen",
   "desktopRemoveFavourite": "Uit favorieten verwijderen",
   "desktopLoading": "Apps van {device} bekijken…",

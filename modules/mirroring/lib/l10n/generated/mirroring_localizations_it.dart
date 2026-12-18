@@ -1985,6 +1985,9 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
       'Le app che apri da ora in poi hanno la nuova dimensione.';
 
   @override
+  String get desktopPictures => 'Immagini';
+
+  @override
   String get desktopAddFavourite => 'Aggiungi alle preferite';
 
   @override

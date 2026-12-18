@@ -1973,6 +1973,9 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       'Bundan sonra açtığınız uygulamalar yeni boyutu alır.';
 
   @override
+  String get desktopPictures => 'Resimler';
+
+  @override
   String get desktopAddFavourite => 'Favorilere ekle';
 
   @override

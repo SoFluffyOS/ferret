@@ -1934,6 +1934,9 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktopAppSizeNote => '지금부터 여는 앱에 새 크기가 적용됩니다.';
 
   @override
+  String get desktopPictures => '사진';
+
+  @override
   String get desktopAddFavourite => '즐겨찾기에 추가';
 
   @override

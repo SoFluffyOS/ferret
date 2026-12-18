@@ -393,6 +393,7 @@
   "desktopAppSize": "ขนาดแอป",
   "desktopAppSizeKeywords": "สเกล ซูม ใหญ่ขึ้น เล็กลง ข้อความ",
   "desktopAppSizeNote": "แอปที่คุณเปิดต่อจากนี้จะใช้ขนาดใหม่",
+  "desktopPictures": "รูปภาพ",
   "desktopAddFavourite": "เพิ่มในรายการโปรด",
   "desktopRemoveFavourite": "นำออกจากรายการโปรด",
   "desktopLoading": "กำลังดูแอปของ {device}…",

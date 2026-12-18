@@ -393,6 +393,7 @@
   "desktopAppSize": "App 大小",
   "desktopAppSizeKeywords": "縮放 放大 縮小 更大 更小 文字",
   "desktopAppSizeNote": "從現在起開啟的 App 會使用新的大小。",
+  "desktopPictures": "圖片",
   "desktopAddFavourite": "加入我的最愛",
   "desktopRemoveFavourite": "從我的最愛移除",
   "desktopLoading": "正在查看 {device} 的應用程式…",

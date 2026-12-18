@@ -393,6 +393,7 @@
   "desktopAppSize": "Tamanho dos apps",
   "desktopAppSizeKeywords": "escala zoom maior menor texto",
   "desktopAppSizeNote": "Os apps que você abrir daqui em diante terão o novo tamanho.",
+  "desktopPictures": "Imagens",
   "desktopAddFavourite": "Adicionar às favoritas",
   "desktopRemoveFavourite": "Remover das favoritas",
   "desktopLoading": "A ver as apps de {device}…",
