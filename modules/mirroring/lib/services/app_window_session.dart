@@ -98,6 +98,23 @@ class AppWindowSession extends ChangeNotifier {
 
   bool _locked = false;
 
+  /// While the window can't be seen, such as minimized on Desktop, nothing
+  /// is decoded and the window keeps its last picture. Seen again, the
+  /// picture starts from a fresh keyframe. Input still reaches the phone.
+  bool get hidden => _hidden;
+
+  set hidden(bool hidden) {
+    if (_hidden == hidden) {
+      return;
+    }
+
+    _hidden = hidden;
+    _applyLock();
+    notifyListeners();
+  }
+
+  bool _hidden = false;
+
   AppWindowPhase get phase => _phase;
 
   /// What to draw, or null before the first picture.
@@ -192,7 +209,7 @@ class AppWindowSession extends ChangeNotifier {
       return;
     }
 
-    if (_locked) {
+    if (_locked || _hidden) {
       _firstPicture?.cancel();
       player.pause();
       return;
