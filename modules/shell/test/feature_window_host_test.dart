@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show FlutterView;
 
+import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 // The pigeon API is what a fake of the Mac side implements.
@@ -118,12 +119,25 @@ class _FakeMenubarApi implements MenubarHostApi {
 
 /// A window Flutter opened, on Windows or Linux.
 class _FakeEngineWindow implements EngineWindow {
-  _FakeEngineWindow(this.view, this.title, this.size, this.onClosed);
+  _FakeEngineWindow(
+    this.view,
+    this.title,
+    this.size,
+    this.onClosed,
+    this.onClosing,
+  );
 
   @override
   final FlutterView view;
   final String title;
   final VoidCallback onClosed;
+  final VoidCallback? onClosing;
+
+  /// The person closes the window with its title bar's close button.
+  void closeByHand() {
+    onClosing?.call();
+    close();
+  }
 
   @override
   Size size;
@@ -135,9 +149,27 @@ class _FakeEngineWindow implements EngineWindow {
   bool isFullScreen = false;
 
   int activated = 0;
+  double? ratio;
+  double? barHeight;
+  bool onTop = false;
+
+  @override
+  Offset? position = const Offset(100, 50);
 
   @override
   void setSize(Size size) => this.size = size;
+
+  @override
+  void keepShape(double ratio, {required double barHeight}) {
+    this.ratio = ratio;
+    this.barHeight = barHeight;
+  }
+
+  @override
+  void setOnTop(bool onTop) => this.onTop = onTop;
+
+  @override
+  void moveTo(Offset position) => this.position = position;
 
   @override
   void setFullScreen(bool fullScreen) => isFullScreen = fullScreen;
@@ -168,8 +200,9 @@ class _FakeEngineWindows extends EngineWindows {
     required Size size,
     required Size minimumSize,
     required VoidCallback onClosed,
+    VoidCallback? onClosing,
   }) {
-    final window = _FakeEngineWindow(view, title, size, onClosed);
+    final window = _FakeEngineWindow(view, title, size, onClosed, onClosing);
     opened.add(window);
     return window;
   }
@@ -386,14 +419,72 @@ void main() {
   group('on Windows and Linux, Flutter opens the window', () {
     late _FakeEngineWindows engine;
 
+    late MemorySettingsStore settings;
+
     void startEngine(WidgetTester tester) {
       engine = _FakeEngineWindows(tester.view);
+      settings = MemorySettingsStore();
       host = FeatureWindowHost(
         menubar: FerretMenubar(api: _FakeMenubarApi(tester.view.viewId)),
         engineWindows: engine,
+        settings: settings,
       );
       addTearDown(host.dispose);
     }
+
+    testWidgets('the window keeps the phone\'s shape as it is resized, '
+        'and turns its shape with the phone', (tester) async {
+      startEngine(tester);
+
+      await host.open(_screenOf('pixel', 'Pixel 9'));
+      final window = engine.opened.single;
+      expect(window.ratio, closeTo(1080 / 2400, 0.001));
+      expect(window.barHeight, 32);
+
+      await host.setContentSize(const Size(2400, 1080));
+      expect(window.ratio, closeTo(2400 / 1080, 0.001));
+    });
+
+    testWidgets('each phone\'s window opens where it was closed, as big '
+        'as it was', (tester) async {
+      startEngine(tester);
+      await host.open(_screenOf('pixel', 'Pixel 9'));
+      engine.opened.single
+        ..size = const Size(207, 492)
+        ..position = const Offset(640, 120)
+        ..closeByHand();
+      expect(host.openId, isNull);
+
+      await host.open(_screenOf('pixel', 'Pixel 9'));
+
+      final again = engine.opened.last;
+      expect(again.size, const Size(207, 492));
+      expect(again.position, const Offset(640, 120));
+
+      // Another phone opens at its own first size, not this one's.
+      await host.open(_screenOf('galaxy', 'Galaxy'));
+      expect(engine.opened.last.size, isNot(const Size(207, 492)));
+    });
+
+    testWidgets('an app\'s window stays above other apps\' windows, and '
+        'goes back among them', (tester) async {
+      startEngine(tester);
+      await host.openAlongside(
+        FeatureWindow(
+          id: 'chrome',
+          title: 'Chrome',
+          contentSize: const Size(800, 600),
+          builder: (_) => const SizedBox.shrink(),
+        ),
+      );
+      final window = engine.opened.single;
+
+      await host.setAlongsideOnTop('chrome', onTop: true);
+      expect(window.onTop, isTrue);
+
+      await host.setAlongsideOnTop('chrome', onTop: false);
+      expect(window.onTop, isFalse);
+    });
 
     testWidgets('a phone\'s screen opens in its shape with its bar, and is '
         'drawn with the windows alongside', (tester) async {

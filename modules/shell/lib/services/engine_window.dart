@@ -21,6 +21,21 @@ abstract interface class EngineWindow {
   /// Brings the window to the front, restored when it was minimized.
   void activate();
 
+  /// Keeps the content's shape, [ratio] width over height, below a bar
+  /// [barHeight] points tall, as the person resizes the window.
+  void keepShape(double ratio, {required double barHeight});
+
+  /// Keeps the window above other apps' windows, or lets it go back
+  /// among them.
+  void setOnTop(bool onTop);
+
+  /// Where the window is, in the system's own units; null where it can't
+  /// be known.
+  Offset? get position;
+
+  /// Puts the window back at a [position] it had.
+  void moveTo(Offset position);
+
   /// Closes the window: its owner hears it as when the person closed it.
   void close();
 }

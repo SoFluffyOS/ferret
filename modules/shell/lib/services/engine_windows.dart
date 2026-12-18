@@ -40,13 +40,15 @@ class EngineWindows {
   }
 
   /// Opens a window titled [title] of [size], never smaller than
-  /// [minimumSize]. [onClosed] comes once when it closes, however it
+  /// [minimumSize]. [onClosing] comes when the person closes it, while it
+  /// is still there; [onClosed] comes once when it closes, however it
   /// does. Null when it couldn't open.
   EngineWindow? open({
     required String title,
     required Size size,
     required Size minimumSize,
     required VoidCallback onClosed,
+    VoidCallback? onClosing,
   }) {
     try {
       final controller = WindowController(
@@ -56,9 +58,9 @@ class EngineWindows {
           minHeight: minimumSize.height,
         ),
         title: title,
-        delegate: _Closing(onClosed),
+        delegate: _Closing(onClosed, onClosing),
       );
-      return FlutterEngineWindow(controller);
+      return FlutterEngineWindow(controller, minimumSize: minimumSize);
     } on Object catch (error) {
       printWarning('Opening a window failed', error);
       return null;
@@ -67,9 +69,16 @@ class EngineWindows {
 }
 
 class _Closing with WindowControllerDelegate {
-  _Closing(this._onClosed);
+  _Closing(this._onClosed, this._onClosing);
 
   final VoidCallback _onClosed;
+  final VoidCallback? _onClosing;
+
+  @override
+  void onWindowCloseRequested(WindowController controller) {
+    _onClosing?.call();
+    super.onWindowCloseRequested(controller);
+  }
 
   @override
   void onWindowDestroyed() {

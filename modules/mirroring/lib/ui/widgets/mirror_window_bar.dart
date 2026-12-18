@@ -33,6 +33,12 @@ class MirrorWindowBar extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
 
+  /// Whether the bar says [title]. In a window of its own, one the bar
+  /// moves, Windows' and Linux's title bar above says it already; a Mac's
+  /// window has only this bar.
+  bool get _named =>
+      onDragStart == null || defaultTargetPlatform == TargetPlatform.macOS;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -55,7 +61,10 @@ class MirrorWindowBar extends StatelessWidget {
                 if (leading case final leading?) ...[leading, Spacing.h6],
                 Expanded(
                   child: Text(
-                    title,
+                    switch (_named) {
+                      true => title,
+                      false => '',
+                    },
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: context.fluffyTheme.typography.caption1.copyWith(

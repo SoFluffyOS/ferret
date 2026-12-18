@@ -51,7 +51,7 @@ So on a Mac the phone gets its OWN window. Click **Show screen** anywhere, the m
 - **Turn the phone** and the window turns with it.
 - **Each phone gets its size and place back** next time.
 
-On Windows and Linux the phone gets its own window too, in its shape and as big as fits your screen, and it turns with the phone. Resize it freely: the picture keeps its shape inside, with room beside it when the window's shape differs. Its size and place aren't kept yet.
+On Windows and Linux the phone gets its own window too, in its shape and as big as fits your screen. It keeps that shape as you resize it, turns with the phone, and opens next time where you left it, at that size. The system's title bar names it, so Ferret's bar below holds only the controls. On Linux the shape and the place need X11: most Wayland desktops resize the window freely, with room beside the picture, and choose where it opens.
 - The title says whose screen it is: "Pixel — Screen".
 
 Three sizes on the usual keys:
@@ -298,8 +298,8 @@ A Mac decodes it with its own hardware decoder. Windows decodes it with its own 
 | Computer | Shows the phone | Picture | Its own window |
 |---|---|---|---|
 | macOS | Yes | H.264, up to 60 fps | Yes |
-| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Yes, without keeping its shape as you resize it |
-| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Yes, without keeping its shape as you resize it |
+| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Yes |
+| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Yes; on Wayland it may not keep its shape or place |
 
 - **Sound** needs Android 10 or later over Wi-Fi, Android 11 or later over a cable. Some apps (a few video and call apps) don't let their sound be captured: they stay silent on the computer.
 - **Protected screens stay black.** Banking apps, password fields and DRM video can tell Android to hide them from any capture. Ferret can't see them, and shouldn't.

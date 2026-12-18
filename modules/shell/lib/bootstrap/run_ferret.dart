@@ -228,6 +228,7 @@ Future<FerretApp> _startApp({
   final featureWindows = FeatureWindowHost(
     menubar: ferretMenubar,
     engineWindows: EngineWindows.start(),
+    settings: settings,
   );
   featureContext
     ..windows = featureWindows

@@ -1464,7 +1464,12 @@ void main() {
       await pumpStage(tester, fillsWindow: true, onDragWindow: () => drags++);
       expect(find.byType(MirrorWindowBar), findsOneWidget);
 
-      await tester.drag(find.text('Pixel').first, const Offset(40, 40));
+      // Past the room for the title bar's buttons, where the name goes.
+      final bar = tester.getTopLeft(find.byType(MirrorWindowBar));
+      await tester.dragFrom(
+        bar + Offset(MirrorWindowBar.buttonsWidth + 40, 16),
+        const Offset(40, 40),
+      );
       await tester.pump();
 
       expect(drags, 1);
