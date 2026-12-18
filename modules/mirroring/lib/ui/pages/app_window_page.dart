@@ -27,6 +27,7 @@ class AppWindowPage extends StatefulWidget {
     this.onGone,
     this.onDragWindow,
     this.hasBar = true,
+    this.passesKey,
     this.drops,
     this.windowId = '',
     this.desktop,
@@ -59,6 +60,10 @@ class AppWindowPage extends StatefulWidget {
   /// False where the app shows inside Ferret's own window, which has its
   /// own title bar.
   final bool hasBar;
+
+  /// Key presses the window around keeps, such as a desktop's shortcuts:
+  /// they never reach the app.
+  final bool Function(KeyEvent event)? passesKey;
 
   @override
   State<AppWindowPage> createState() => _AppWindowPageState();
@@ -143,6 +148,7 @@ class _AppWindowPageState extends State<AppWindowPage> {
                   final picture = _AppPicture(
                     onClose: widget.onClose,
                     leaving: _leaving,
+                    passesKey: widget.passesKey,
                   );
                   final drops = widget.drops;
                   if (drops == null) {
@@ -219,10 +225,15 @@ class _AppWindowPageState extends State<AppWindowPage> {
 }
 
 class _AppPicture extends StatelessWidget {
-  const _AppPicture({required this.onClose, required this.leaving});
+  const _AppPicture({
+    required this.onClose,
+    required this.leaving,
+    this.passesKey,
+  });
 
   final VoidCallback onClose;
   final Listenable leaving;
+  final bool Function(KeyEvent event)? passesKey;
 
   @override
   Widget build(BuildContext context) {
@@ -292,6 +303,7 @@ class _AppPicture extends StatelessWidget {
               },
               desktopMouse: true,
               composesText: true,
+              passesKey: passesKey,
               leaving: leaving,
               locked: context.select<AppWindowSession, bool>(
                 (session) => session.locked,

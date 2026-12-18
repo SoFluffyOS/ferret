@@ -32,6 +32,7 @@ class MirrorInput extends StatefulWidget {
     this.composesText = false,
     this.locked = false,
     this.leaving,
+    this.passesKey,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
@@ -78,6 +79,10 @@ class MirrorInput extends StatefulWidget {
   /// Backspace, the arrows and shortcuts still go as keys.
   final bool composesText;
 
+  /// Key presses the window around it keeps, such as a desktop's own
+  /// shortcuts: they, and their release, never reach the device.
+  final bool Function(KeyEvent event)? passesKey;
+
   @override
   State<MirrorInput> createState() => _MirrorInputState();
 }
@@ -89,6 +94,10 @@ class _MirrorInputState extends State<MirrorInput> {
 
   /// Keys whose press went as text: their release has nothing to send.
   final Set<PhysicalKeyboardKey> _typedKeys = {};
+
+  /// Keys whose press [MirrorInput.passesKey] kept: their repeats and
+  /// release go the same way.
+  final Set<PhysicalKeyboardKey> _passedKeys = {};
 
   /// Keys whose press went down on the device, and as what: their release
   /// lets that same key go, whatever was pressed meanwhile, so none stays
@@ -252,6 +261,27 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   /// With [MirrorInput.composesText], what the input method takes: every
+  /// Whether [event] is for the window around, by
+  /// [MirrorInput.passesKey].
+  bool _passes(KeyEvent event) {
+    final key = event.physicalKey;
+    if (event is KeyUpEvent) {
+      return _passedKeys.remove(key);
+    }
+
+    if (event is KeyRepeatEvent) {
+      return _passedKeys.contains(key);
+    }
+
+    final passesKey = widget.passesKey;
+    if (passesKey == null || !passesKey(event)) {
+      return false;
+    }
+
+    _passedKeys.add(key);
+    return true;
+  }
+
   /// key while it composes, and keys that type a character without a
   /// shortcut modifier. Their release is its own too.
   bool _goesToComposer(KeyEvent event) {
@@ -529,6 +559,10 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (_passes(event)) {
+      return .ignored;
+    }
+
     if (_goesToComposer(event)) {
       return .ignored;
     }

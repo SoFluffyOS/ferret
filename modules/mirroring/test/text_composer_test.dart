@@ -480,4 +480,61 @@ void main() {
     ];
     expect(keys, [0x50, 0x4C]);
   });
+
+  testWidgets('a key the window around keeps, such as a desktop\'s '
+      'shortcut, never reaches the app, nor its release; others do', (
+    tester,
+  ) async {
+    final actions = <InputAction>[];
+    final around = <KeyEvent>[];
+    await tester.pumpWidget(
+      testApp(
+        Focus(
+          onKeyEvent: (node, event) {
+            around.add(event);
+            return KeyEventResult.handled;
+          },
+          child: SizedBox(
+            width: 400,
+            height: 300,
+            child: MirrorInput(
+              abilities: abilities,
+              desktopMouse: true,
+              composesText: true,
+              onAction: actions.add,
+              passesKey: (event) => event.logicalKey == LogicalKeyboardKey.keyL,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+    FocusScope.of(tester.element(find.byType(MirrorInput))).requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyL);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyL);
+    final sentForL = actions.where(
+      (action) => action is SendKey && action.key.usage == 0x0F,
+    );
+    expect(sentForL, isEmpty);
+    Iterable<Type> aroundFor(LogicalKeyboardKey key) => [
+      for (final event in around)
+        if (event.logicalKey == key) event.runtimeType,
+    ];
+    expect(aroundFor(LogicalKeyboardKey.keyL), [KeyDownEvent, KeyUpEvent]);
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    final before = actions.length;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+    expect(aroundFor(LogicalKeyboardKey.enter), isEmpty);
+    expect(actions.skip(before).whereType<SendKey>(), isNotEmpty);
+  });
 }
