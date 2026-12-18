@@ -262,7 +262,16 @@ class _AppPicture extends StatelessWidget {
           MessageAction(label: l10n.close, primary: true, onPressed: onClose),
         ],
       ),
-      .busy || .failed => MirrorMessage(
+      .busy => MirrorMessage(
+        icon: LucideIcons.layers,
+        tone: .warning,
+        title: l10n.desktopLimitTitle(device),
+        body: l10n.desktopLimitBody(app),
+        actions: [
+          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
+        ],
+      ),
+      .failed => MirrorMessage(
         icon: LucideIcons.triangleAlert,
         tone: .warning,
         title: l10n.appFailedTitle(device, app),

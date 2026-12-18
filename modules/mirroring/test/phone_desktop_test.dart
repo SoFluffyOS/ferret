@@ -255,6 +255,31 @@ void main() {
     other.dispose();
   });
 
+  test('an app the phone has no room for gets a window that says why, '
+      'and tries again from there', () async {
+    cable.phoneApps = const [_maps, _chrome, _gmail];
+    await desktop.launcher.refresh();
+    final chrome = await openFromDock(_chrome);
+    await shown[chromeId]?.start(width: 2400, height: 1600, dpi: 320);
+    cable.appFeeds.single.emit(const FeedAppChanged(.shown));
+    await openFromDock(_maps);
+    final mapsId = DesktopViewModel.windowId('ABC123', 'com.google.maps');
+    await shown[mapsId]?.start(width: 2400, height: 1600, dpi: 320);
+    cable.appFeeds.last.emit(const FeedEnded(.busy));
+    await settle();
+
+    final gmail = await openFromDock(_gmail);
+
+    expect(gmail.failure, isA<PhoneFull>());
+    final full = gmail.failure;
+    if (full is! PhoneFull) {
+      fail('Gmail should be turned away');
+    }
+    expect(full.title, 'Pixel 9 can\'t send more apps at once');
+    expect(full.detail, 'Close one of its windows to open Gmail.');
+    expect(chrome.failure, isNull);
+  });
+
   test('Settings is the desktop\'s own app, listed but not in the dock, '
       'and opens what the page builds for it', () async {
     final settings = desktop.applications.singleWhere(

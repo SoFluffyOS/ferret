@@ -515,7 +515,8 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     if (session.phase == .busy) {
-      // Turned away: its close frees nothing.
+      // Turned away: its close frees nothing. Its window stays to say
+      // why, until it is closed.
       _sent.remove(id);
       final sending = _sendingOn(deviceId);
       if (sending > 0) {
@@ -526,7 +527,6 @@ class DesktopViewModel extends ChangeNotifier {
           _limitEnds.remove(deviceId);
           _notify();
         });
-        unawaited(_close(id));
       }
     }
 

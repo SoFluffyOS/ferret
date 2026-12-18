@@ -10,6 +10,7 @@ import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
+import 'package:mirroring/view_models/phone_full.dart';
 
 /// What the desktop window for [session] shows, with Ferret's window id
 /// [id]; [close] closes that window.
@@ -32,7 +33,7 @@ class PhoneDesktop extends ChangeNotifier
   PhoneDesktop(
     this._desktop, {
     required this.deviceId,
-    required String deviceName,
+    required this.deviceName,
     required this.buildWindow,
     required this.buildSettings,
     this.saveDelay = defaultSaveDelay,
@@ -56,6 +57,7 @@ class PhoneDesktop extends ChangeNotifier
 
   final DesktopViewModel _desktop;
   final String deviceId;
+  final String deviceName;
 
   /// What each app's window shows.
   final PhoneWindowBuilder buildWindow;
@@ -148,6 +150,11 @@ class PhoneDesktop extends ChangeNotifier
     }
     final session = _arrived.remove(windowId);
     if (session == null) {
+      // The window says so, with Retry for once one of the others closed.
+      if (_desktop.turnedAwayOn(deviceId) == app.label) {
+        throw PhoneFull(deviceName: deviceName, appName: app.label);
+      }
+
       throw StateError('The phone sent no display for ${app.packageName}');
     }
 

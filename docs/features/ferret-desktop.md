@@ -66,7 +66,7 @@ The window gives the app its room. **100 %** makes one point on your screen one 
 | Connect Pixel 9 | Connect the phone with a cable or Wireless debugging, and allow debugging. Click **How** for the steps. Already connected? Update Ferret on the phone, so it can say which phone it is |
 | Couldn't look at Pixel 9's apps | Ferret lost adb on the way. Click **Try again**; if it keeps happening, unplug the phone and plug it in again |
 | Desktop needs Android 10 or later | The phone can't make a display for an app. Use [Show screen](mirroring-with-a-cable.md) instead |
-| Pixel 9 can't send more apps at once | The phone's video encoder is full. Close one of its windows, then open the app again |
+| Pixel 9 can't send more apps at once | The phone's video encoder is full. The app's window says so: close one of the phone's other windows, then click **Retry** in it |
 | Gmail stayed on Pixel 9 | Some apps only open on the phone's own screen: use Show screen for those. An app in split screen stays too: leave split screen and try again |
 | Pixel 9 couldn't send Gmail | Try again. If it keeps happening, restart the phone |
 | Pixel 9 isn't connected anymore | The cable was pulled, or Wireless debugging went off. Connect it again, then open the app again. If it had opened, it's back on the phone |

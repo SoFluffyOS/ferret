@@ -225,8 +225,9 @@ void main() {
     expect(launcher.favourites, isEmpty);
   });
 
-  test('a phone whose encoder says no learns its limit, and the next app '
-      'past it is turned away before it starts', () async {
+  test('a phone whose encoder says no learns its limit, the app\'s window '
+      'stays to say so, and the next app past it is turned away before it '
+      'starts', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(
       viewModel,
@@ -245,9 +246,10 @@ void main() {
     cable.appFeeds.last.emit(const FeedEnded(.busy));
     await settle();
 
+    // Its window stays, to say why, until it is closed.
     final mapsId = DesktopViewModel.windowId('ABC123', 'com.google.maps');
-    expect(closed, [mapsId]);
-    expect(launcher.isOpen(_maps), isFalse);
+    expect(closed, isEmpty);
+    expect(viewModel.sessionFor(mapsId)?.phase, AppWindowPhase.busy);
     expect(launcher.limitReachedFor, 'Maps');
 
     await launcher.open(_gmail);

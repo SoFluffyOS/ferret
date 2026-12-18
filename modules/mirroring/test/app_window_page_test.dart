@@ -139,6 +139,49 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
+  testWidgets('a phone that can\'t send one more app says so in the app\'s '
+      'window', (tester) async {
+    final route = _OneApp();
+    final session = AppWindowSession(
+      app: const PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+      show: const OpenApp('com.android.chrome'),
+      target: const MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9'),
+      route: route,
+      createDecoder: FakeDecoder.new,
+      codecs: const [.h264],
+      writeClipboard: (_) async {},
+      readClipboard: () async => null,
+      screenshots: ScreenshotStore(
+        downloads: '/Users/me/Downloads',
+        run: (_, _) async {},
+      ),
+    );
+    addTearDown(session.dispose);
+    await tester.pumpWidget(
+      testApp(
+        SizedBox(
+          width: 600,
+          height: 400,
+          child: AppWindowPage(
+            session: session,
+            scale: DesktopScale.normal,
+            hasBar: false,
+            onClose: () {},
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+    await tester.pump();
+
+    route.feed.emit(const FeedEnded(.busy));
+    await tester.pump();
+
+    expect(find.text('Pixel 9 can\'t send more apps at once'), findsOne);
+    expect(find.text('Close one of its windows to open Chrome.'), findsOne);
+    await tester.pump(const Duration(seconds: 11));
+  });
+
   testWidgets('an app comes back a few pixels smaller than its window and '
       'is drawn one pixel for one, not stretched', (tester) async {
     final route = _OneApp();
