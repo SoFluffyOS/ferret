@@ -20,6 +20,8 @@ list(APPEND PLUGIN_SOURCES
   "${NATIVE}/annex_b.cc"
   "${NATIVE}/decoder_session.cc"
   "${NATIVE}/picture_store.cc"
+  "${NATIVE}/linux/dmabuf_picture_output.cc"
+  "${NATIVE}/linux/gbm_buffers.cc"
   "${NATIVE}/linux/gstreamer_backend.cc"
   "${NATIVE}/linux/libavcodec_backend.cc"
   "${NATIVE}/linux/linux_backends.cc"
@@ -39,7 +41,7 @@ target_include_directories(${PLUGIN_NAME} INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}/include")
 find_package(Threads REQUIRED)
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter PkgConfig::GTK
-  Threads::Threads ${CMAKE_DL_LIBS})
+  Threads::Threads ${CMAKE_DL_LIBS} sofluffy_texture_plugin)
 
 set(ferret_mirroring_bundled_libraries
   ""

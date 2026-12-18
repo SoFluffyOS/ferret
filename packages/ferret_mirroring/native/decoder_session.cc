@@ -69,7 +69,7 @@ std::vector<BackendFactory> OrderBackends(std::vector<BackendFactory> factories,
 }
 
 DecoderSession::DecoderSession(std::vector<BackendFactory> factories,
-                               PictureStore* store, Callbacks callbacks)
+                               PictureOutput* store, Callbacks callbacks)
     : factories_(std::move(factories)),
       store_(store),
       callbacks_(std::move(callbacks)) {

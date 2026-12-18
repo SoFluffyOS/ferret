@@ -26,6 +26,10 @@ list(APPEND PLUGIN_SOURCES
   "${NATIVE}/annex_b.cc"
   "${NATIVE}/decoder_session.cc"
   "${NATIVE}/picture_store.cc"
+  "${NATIVE}/windows/d3d_device.cc"
+  "${NATIVE}/windows/d3d_device.h"
+  "${NATIVE}/windows/d3d_picture_output.cc"
+  "${NATIVE}/windows/d3d_picture_output.h"
   "${NATIVE}/windows/media_foundation_backend.cc"
   "${NATIVE}/windows/windows_backends.cc"
 )
@@ -47,7 +51,7 @@ target_include_directories(${PLUGIN_NAME} INTERFACE
 # mfplat.dll is loaded while Ferret runs (Windows N editions lack it);
 # mfuuid only holds Media Foundation's GUIDs.
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter flutter_wrapper_plugin
-  ole32 mfuuid windowscodecs)
+  ole32 mfuuid windowscodecs d3d11 dxgi sofluffy_texture_plugin)
 
 set(ferret_mirroring_bundled_libraries
   ""

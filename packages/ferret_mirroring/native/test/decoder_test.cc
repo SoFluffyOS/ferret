@@ -40,6 +40,15 @@
 
 #ifdef _WIN32
 #include "../../windows/main_thread.h"
+#include "../windows/d3d_device.h"
+#include "../windows/d3d_picture_output.h"
+#include "../windows/windows_backends.h"
+#endif
+
+#ifdef __linux__
+#include "../linux/dmabuf_picture_output.h"
+#include "../linux/gbm_buffers.h"
+#include "../linux/linux_backends.h"
 #endif
 
 using namespace ferret_mirroring;
@@ -1299,7 +1308,7 @@ bool Play(DecoderSession& session, const Stream& stream,
   return last_pts == wanted;
 }
 
-void ExpectQuadrants(PictureStore& store, int width, int height) {
+void ExpectQuadrants(PictureOutput& store, int width, int height) {
   std::vector<uint8_t> rgba;
   int shown_width = 0;
   int shown_height = 0;
@@ -1533,6 +1542,179 @@ void TestRealDecoders(const std::string& fixtures) {
   }
 }
 
+#ifdef _WIN32
+// Shows each texture the way Flutter does: the one before goes back once
+// the next is on screen.
+class FlutterLikePresenter : public D3dPresenter {
+ public:
+  D3dPictureOutput* output = nullptr;
+  int sets = 0;
+  int presented = 0;
+
+  bool SetTextures(uint32_t generation, ID3D11Texture2D* const* textures,
+                   size_t count) override {
+    (void)textures;
+    EXPECT(count == D3dPictureOutput::kBuffers);
+    generation_ = generation;
+    shown_ = -1;
+    sets++;
+    return true;
+  }
+
+  void Present(uint32_t generation, int32_t index) override {
+    EXPECT(generation == generation_);
+    EXPECT(index != shown_);
+    if (shown_ >= 0) {
+      output->Released(generation, shown_);
+    }
+    shown_ = index;
+    presented++;
+  }
+
+ private:
+  uint32_t generation_ = 0;
+  int32_t shown_ = -1;
+};
+
+// The pictures stay on the GPU: decoded there by Media Foundation, or
+// decoded on the CPU and converted there. Either way their colours and
+// sizes are the CPU's.
+void TestGpuPictures(const std::string& fixtures) {
+  const auto landscape = ReadStream(fixtures + "/quad_320x180.h264");
+  const auto portrait = ReadStream(fixtures + "/quad_180x320.h264");
+  std::string error;
+  std::shared_ptr<D3dDevice> device = D3dDevice::Create(nullptr, &error);
+  if (!device || !landscape || !portrait) {
+    std::printf("gpu pictures: no device here (%s), skipped\n",
+                error.c_str());
+    return;
+  }
+
+  for (const bool gpu_decodes : {true, false}) {
+    std::printf("gpu pictures, decoded on the %s\n",
+                gpu_decodes ? "GPU" : "CPU");
+    FlutterLikePresenter presenter;
+    D3dPictureOutput output(device, &presenter);
+    presenter.output = &output;
+    std::atomic<int64_t> last_pts{-1};
+    std::atomic<int> errors{0};
+    DecoderSession::Callbacks callbacks;
+    callbacks.on_picture = [&](int64_t pts, int, int) { last_pts = pts; };
+    callbacks.on_error = [&](int) { errors++; };
+    DecoderSession session(WindowsBackends(gpu_decodes ? device : nullptr),
+                           &output, callbacks);
+    int64_t pts_us = 0;
+
+    const auto started = std::chrono::steady_clock::now();
+    EXPECT(Play(session, *landscape, last_pts, &pts_us));
+    std::printf("  30 frames of 320x180 in %lld ms\n",
+                static_cast<long long>(
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - started)
+                        .count()));
+    ExpectQuadrants(output, 320, 180);
+
+    EXPECT(Play(session, *portrait, last_pts, &pts_us));
+    ExpectQuadrants(output, 180, 320);
+
+    const auto burst = std::chrono::steady_clock::now();
+    EXPECT(Play(session, *landscape, last_pts, &pts_us, 40));
+    std::printf("  a burst of 1200 frames in %lld ms\n",
+                static_cast<long long>(
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - burst)
+                        .count()));
+    ExpectQuadrants(output, 320, 180);
+    EXPECT(errors == 0);
+    // A set for each size the stream had.
+    EXPECT(presenter.sets == 3);
+    EXPECT(presenter.presented > 0);
+  }
+}
+#endif
+
+#ifdef __linux__
+// Shows each buffer the way sofluffy_texture does: the one before goes
+// back once the next is on screen.
+class FlutterLikeDmabufs : public DmabufPresenter {
+ public:
+  DmabufPictureOutput* output = nullptr;
+  int sets = 0;
+  int presented = 0;
+
+  bool SetBuffers(uint32_t generation, uint32_t width, uint32_t height,
+                  uint32_t fourcc, uint64_t modifier, const DmabufPlane* planes,
+                  size_t count) override {
+    (void)width;
+    (void)height;
+    (void)modifier;
+    EXPECT(fourcc == kDrmAbgr8888 || fourcc == kDrmArgb8888);
+    for (size_t index = 0; index < count; index++) {
+      EXPECT(planes[index].fd >= 0 && planes[index].stride > 0);
+    }
+    generation_ = generation;
+    sets++;
+    return true;
+  }
+
+  void Present(uint32_t generation, int32_t index) override {
+    EXPECT(generation == generation_);
+    if (shown_index_ >= 0) {
+      output->Released(shown_generation_, shown_index_);
+    }
+    shown_generation_ = generation;
+    shown_index_ = index;
+    presented++;
+  }
+
+ private:
+  uint32_t generation_ = 0;
+  uint32_t shown_generation_ = 0;
+  int32_t shown_index_ = -1;
+};
+
+// Pictures decoded on the CPU go straight into GPU buffers that Flutter
+// imports, with the CPU's colours and sizes.
+void TestDmabufPictures(const std::string& fixtures) {
+  const auto landscape = ReadStream(fixtures + "/quad_320x180.h264");
+  const auto portrait = ReadStream(fixtures + "/quad_180x320.h264");
+  std::unique_ptr<GbmBuffers> buffers = GbmBuffers::Open();
+  if (!buffers || !landscape || !portrait) {
+    std::printf("dmabuf pictures: no render node here, skipped\n");
+    return;
+  }
+
+  std::printf("dmabuf pictures, va-api %s\n",
+              GStreamerVaWorks() ? "works" : "doesn't start here");
+  FlutterLikeDmabufs presenter;
+  DmabufPictureOutput output(std::move(buffers), &presenter);
+  presenter.output = &output;
+  std::atomic<int64_t> last_pts{-1};
+  std::atomic<int> errors{0};
+  DecoderSession::Callbacks callbacks;
+  callbacks.on_picture = [&](int64_t pts, int, int) { last_pts = pts; };
+  callbacks.on_error = [&](int) { errors++; };
+  DecoderSession session(LinuxBackends(true), &output, callbacks);
+  int64_t pts_us = 0;
+
+  EXPECT(Play(session, *landscape, last_pts, &pts_us));
+  ExpectQuadrants(output, 320, 180);
+  EXPECT(Play(session, *portrait, last_pts, &pts_us));
+  ExpectQuadrants(output, 180, 320);
+  const auto burst = std::chrono::steady_clock::now();
+  EXPECT(Play(session, *landscape, last_pts, &pts_us, 40));
+  std::printf("  a burst of 1200 frames in %lld ms, with %s\n",
+              static_cast<long long>(
+                  std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - burst)
+                      .count()),
+              session.backend().c_str());
+  ExpectQuadrants(output, 320, 180);
+  EXPECT(errors == 0);
+  EXPECT(presenter.presented > 0);
+}
+#endif
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -1559,6 +1741,12 @@ int main(int argc, char** argv) {
   TestReplayLossWaitsForKeyframe();
   if (argc > 1) {
     TestRealDecoders(argv[1]);
+#ifdef _WIN32
+    TestGpuPictures(argv[1]);
+#endif
+#ifdef __linux__
+    TestDmabufPictures(argv[1]);
+#endif
   }
 
   if (failures > 0) {

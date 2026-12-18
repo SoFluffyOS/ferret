@@ -5,6 +5,8 @@
 ### Changed
 
 - 🖥️ **Ferret Desktop is a desktop**: **Desktop** now opens a desktop for the phone, with its apps in a dock and a launcher, and each app in a window you move, resize and snap. Back, Screenshot, Phone screen off and Move to the phone sit in each window's title bar. A window you minimize decodes nothing until you look at it again. It works on Windows and Linux too, in a full-screen window of its own: F11 leaves full screen. [How](docs/features/ferret-desktop.md)
+- ⚡️ **Phone screens play on the graphics card on Windows and Linux**: the video is decoded there and goes to the screen without a copy, as on a Mac, so several Desktop windows stay smooth. A computer whose graphics card can't keeps the way it was. Picture wrong? `FERRET_H264_GPU=0` turns it off.
+- 🔍 **Sharp Desktop windows**: an app's picture is drawn pixel for pixel instead of stretched by a few pixels.
 
 ## [0.6.0] - 2026-12-18
 

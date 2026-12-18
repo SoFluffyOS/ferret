@@ -80,7 +80,7 @@ class DecoderSession : private PictureSink {
   // new frame comes.
   static constexpr std::chrono::milliseconds kStallCheckEvery{250};
 
-  DecoderSession(std::vector<BackendFactory> factories, PictureStore* store,
+  DecoderSession(std::vector<BackendFactory> factories, PictureOutput* store,
                  Callbacks callbacks);
   ~DecoderSession() override;
 
@@ -137,7 +137,7 @@ class DecoderSession : private PictureSink {
   void OnImage(const DecodedImage& image) override;
 
   std::vector<BackendFactory> factories_;
-  PictureStore* store_;
+  PictureOutput* store_;
   Callbacks callbacks_;
 
   std::mutex mutex_;

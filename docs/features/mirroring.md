@@ -284,7 +284,7 @@ The phone encodes its screen as H.264 video with its hardware encoder: up to 108
 
 It travels inside the same encrypted connection as everything else in Ferret. No server, no cloud.
 
-A Mac decodes it with its own hardware decoder. Windows decodes it with its own H.264 decoder. Linux uses the one GStreamer or FFmpeg already has on your computer, a hardware one when there is one. A computer without any gets a JPEG picture about 10 times per second instead: slower, but it works with nothing to install. See [Show an iPhone's screen](mirroring-from-iphone.md#-this-computer-cant-play-the-video-yet) for what to install.
+A Mac decodes it with its own hardware decoder. Windows decodes it with its own H.264 decoder, on the graphics card. Linux uses VA-API on the graphics card when it has it, else the decoder GStreamer or FFmpeg already has on your computer. Either way, the picture goes to the screen without being copied around. A computer without any gets a JPEG picture about 10 times per second instead: slower, but it works with nothing to install. See [Show an iPhone's screen](mirroring-from-iphone.md#-this-computer-cant-play-the-video-yet) for what to install.
 
 ## 🧭 Limits per platform
 
