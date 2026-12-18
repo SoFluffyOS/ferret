@@ -382,6 +382,8 @@
   "desktopOnPhone": "Terbuka di {device}",
   "appKeepOnTop": "Tetap di atas",
   "appMoveToPhone": "Pindahkan ke {device}",
+  "appOpenOwnWindow": "Buka di jendelanya sendiri",
+  "appMoveToDesktop": "Pindahkan ke Desktop",
   "desktopFavourites": "Favorit",
   "desktopRecent": "Terbaru",
   "desktopAllApps": "Semua aplikasi",

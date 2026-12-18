@@ -1903,6 +1903,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '別のウインドウで開く';
+
+  @override
+  String get appMoveToDesktop => 'デスクトップに移す';
+
+  @override
   String get desktopFavourites => 'お気に入り';
 
   @override

@@ -382,6 +382,8 @@
   "desktopOnPhone": "在 {device} 上打开的应用",
   "appKeepOnTop": "保持置顶",
   "appMoveToPhone": "移回 {device}",
+  "appOpenOwnWindow": "在单独的窗口中打开",
+  "appMoveToDesktop": "移到桌面",
   "desktopFavourites": "收藏",
   "desktopRecent": "最近",
   "desktopAllApps": "所有应用",

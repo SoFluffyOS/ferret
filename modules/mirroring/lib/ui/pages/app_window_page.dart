@@ -442,6 +442,13 @@ class _MoreMenu extends StatelessWidget {
         ),
     ];
     final leaving = [
+      if (desktop != null && desktop.canMoveToDesktop(windowId))
+        MenuEntry(
+          label: l10n.appMoveToDesktop,
+          icon: LucideIcons.layoutDashboard,
+          onSelected: () =>
+              unawaited(desktop.moveWindow(windowId, toDesktop: true)),
+        ),
       MenuEntry(
         label: l10n.appMoveToPhone(session.deviceName),
         icon: LucideIcons.smartphone,

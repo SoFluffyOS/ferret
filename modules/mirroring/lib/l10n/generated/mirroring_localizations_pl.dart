@@ -1927,6 +1927,12 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Otwórz w osobnym oknie';
+
+  @override
+  String get appMoveToDesktop => 'Przenieś na Pulpit';
+
+  @override
   String get desktopFavourites => 'Ulubione';
 
   @override

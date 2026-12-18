@@ -1926,6 +1926,12 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'เปิดในหน้าต่างของตัวเอง';
+
+  @override
+  String get appMoveToDesktop => 'ย้ายไปที่เดสก์ท็อป';
+
+  @override
   String get desktopFavourites => 'รายการโปรด';
 
   @override

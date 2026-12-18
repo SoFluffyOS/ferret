@@ -1909,6 +1909,14 @@
       }
     }
   },
+  "appOpenOwnWindow": "Open in its own window",
+  "@appOpenOwnWindow": {
+    "description": "In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it."
+  },
+  "appMoveToDesktop": "Move to Desktop",
+  "@appMoveToDesktop": {
+    "description": "In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button."
+  },
   "desktopFavourites": "Favourites",
   "desktopRecent": "Recent",
   "desktopAllApps": "All apps",

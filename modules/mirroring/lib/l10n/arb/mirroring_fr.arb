@@ -382,6 +382,8 @@
   "desktopOnPhone": "Ouvertes sur {device}",
   "appKeepOnTop": "Garder au premier plan",
   "appMoveToPhone": "Renvoyer sur {device}",
+  "appOpenOwnWindow": "Ouvrir dans sa propre fenêtre",
+  "appMoveToDesktop": "Placer sur le Bureau",
   "desktopFavourites": "Favoris",
   "desktopRecent": "Récentes",
   "desktopAllApps": "Toutes les apps",

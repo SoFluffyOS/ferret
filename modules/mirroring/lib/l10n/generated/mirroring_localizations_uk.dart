@@ -1946,6 +1946,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Відкрити в окремому вікні';
+
+  @override
+  String get appMoveToDesktop => 'Перенести на Робочий стіл';
+
+  @override
   String get desktopFavourites => 'Вибране';
 
   @override

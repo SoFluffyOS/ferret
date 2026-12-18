@@ -382,6 +382,8 @@
   "desktopOnPhone": "{device} で開いているアプリ",
   "appKeepOnTop": "常に手前に表示",
   "appMoveToPhone": "{device} に戻す",
+  "appOpenOwnWindow": "別のウインドウで開く",
+  "appMoveToDesktop": "デスクトップに移す",
   "desktopFavourites": "お気に入り",
   "desktopRecent": "最近",
   "desktopAllApps": "すべてのアプリ",

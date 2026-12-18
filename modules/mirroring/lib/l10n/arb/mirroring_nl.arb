@@ -378,6 +378,8 @@
   "desktopOnPhone": "Open op {device}",
   "appKeepOnTop": "Altijd bovenop",
   "appMoveToPhone": "Naar {device} verplaatsen",
+  "appOpenOwnWindow": "In eigen venster openen",
+  "appMoveToDesktop": "Naar Bureaublad verplaatsen",
   "desktopFavourites": "Favorieten",
   "desktopRecent": "Recent",
   "desktopAllApps": "Alle apps",

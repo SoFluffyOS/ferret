@@ -12,8 +12,9 @@ import 'package:mirroring/ui/pages/pages.dart';
 import 'package:mirroring/view_models/view_models.dart';
 
 /// One phone app in a window of Ferret Desktop: the app fills the window,
-/// and Back, Screenshot, Phone screen off and Move to the phone sit in the
-/// desktop's title bar, before the window's own buttons.
+/// and Back, Screenshot, Phone screen off, Open in its own window and Move
+/// to the phone sit in the desktop's title bar, before the window's own
+/// buttons.
 class PhoneWindowFrame extends StatefulWidget {
   const PhoneWindowFrame({
     super.key,
@@ -87,6 +88,7 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
     final back = l10n.back;
     final screenOff = l10n.phoneScreenOff;
     final moveToPhone = l10n.appMoveToPhone(session.deviceName);
+    final ownWindow = l10n.appOpenOwnWindow;
     final isScreenOff = desktop.isPhoneScreenOff(windowId);
     final screenshot = l10n.tooltipWithKey(
       l10n.buttonScreenshot,
@@ -114,6 +116,13 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
           onPressed: () =>
               desktop.setPhoneScreenOff(windowId, off: !isScreenOff),
         ),
+      if (desktop.canOpenOwnWindow(windowId))
+        CaptionButton(
+          icon: LucideIcons.squareArrowOutUpRight,
+          label: () => ownWindow,
+          onPressed: () =>
+              unawaited(desktop.moveWindow(windowId, toDesktop: false)),
+        ),
       CaptionButton(
         icon: LucideIcons.smartphone,
         label: () => moveToPhone,
@@ -134,8 +143,8 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
   }
 
   /// The desktop's own shortcuts, such as its launcher's, and its full
-  /// screen key work over the app. Not Notifications, which this desktop doesn't show: its key is
-  /// Send file's on Windows and Linux.
+  /// screen key work over the app. Not Notifications': over an app its key
+  /// is Send file's on Windows and Linux, and the dock's bell opens them.
   bool _isDesktops(KeyEvent event) {
     if (event.logicalKey == PhoneDesktopPage.fullScreenKey) {
       return true;

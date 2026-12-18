@@ -1949,6 +1949,12 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'In eigenem Fenster öffnen';
+
+  @override
+  String get appMoveToDesktop => 'Auf den Desktop verschieben';
+
+  @override
   String get desktopFavourites => 'Favoriten';
 
   @override

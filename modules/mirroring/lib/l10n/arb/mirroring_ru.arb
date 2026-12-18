@@ -382,6 +382,8 @@
   "desktopOnPhone": "Открыто на {device}",
   "appKeepOnTop": "Поверх других окон",
   "appMoveToPhone": "Перенести на {device}",
+  "appOpenOwnWindow": "Открыть в отдельном окне",
+  "appMoveToDesktop": "Перенести на Рабочий стол",
   "desktopFavourites": "Избранное",
   "desktopRecent": "Недавние",
   "desktopAllApps": "Все приложения",

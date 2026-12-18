@@ -2658,6 +2658,10 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get appKeepOnTop => pseudo(super.appKeepOnTop);
   @override
+  String get appOpenOwnWindow => pseudo(super.appOpenOwnWindow);
+  @override
+  String get appMoveToDesktop => pseudo(super.appMoveToDesktop);
+  @override
   String get desktopFavourites => pseudo(super.desktopFavourites);
   @override
   String get desktopRecent => pseudo(super.desktopRecent);

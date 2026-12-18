@@ -1897,6 +1897,12 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '별도 창에서 열기';
+
+  @override
+  String get appMoveToDesktop => '데스크톱으로 옮기기';
+
+  @override
   String get desktopFavourites => '즐겨찾기';
 
   @override

@@ -382,6 +382,8 @@
   "desktopOnPhone": "{device}에서 열린 앱",
   "appKeepOnTop": "항상 위에 표시",
   "appMoveToPhone": "{device}(으)로 옮기기",
+  "appOpenOwnWindow": "별도 창에서 열기",
+  "appMoveToDesktop": "데스크톱으로 옮기기",
   "desktopFavourites": "즐겨찾기",
   "desktopRecent": "최근",
   "desktopAllApps": "모든 앱",

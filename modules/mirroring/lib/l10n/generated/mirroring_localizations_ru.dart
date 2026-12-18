@@ -1943,6 +1943,12 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Открыть в отдельном окне';
+
+  @override
+  String get appMoveToDesktop => 'Перенести на Рабочий стол';
+
+  @override
   String get desktopFavourites => 'Избранное';
 
   @override

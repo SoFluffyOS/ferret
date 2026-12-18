@@ -295,6 +295,46 @@ void main() {
     saveDelay: Duration.zero,
   );
 
+  test('an app moves out of the desktop into a window of its own and back, '
+      'without starting again', () async {
+    viewModel.closeWindow = (id) async {
+      ownWindows.remove(id);
+      await viewModel.windowClosed(id);
+    };
+    await openFromDock(_chrome);
+    final session = shown[chromeId];
+    await session?.start(width: 2400, height: 1600, dpi: 320);
+    expect(viewModel.isInDesktop(chromeId), isTrue);
+    expect(viewModel.canOpenOwnWindow(chromeId), isTrue);
+    expect(viewModel.canMoveToDesktop(chromeId), isFalse);
+
+    expect(await viewModel.moveWindow(chromeId, toDesktop: false), isTrue);
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+    expect(ownWindows, [chromeId]);
+    expect(desktop.controller.windows, isEmpty);
+    expect(viewModel.sessionFor(chromeId), same(session));
+    expect(viewModel.canMoveToDesktop(chromeId), isTrue);
+
+    expect(await viewModel.moveWindow(chromeId, toDesktop: true), isTrue);
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+    expect(ownWindows, isEmpty);
+    expect(desktop.controller.windows, hasLength(1));
+    expect(viewModel.sessionFor(chromeId), same(session));
+    expect(viewModel.isInDesktop(chromeId), isTrue);
+    expect(cable.appFeeds.single.stops, 0);
+
+    // A real close still lets the app go.
+    desktop.controller.close(desktop.controller.windows.single.id);
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+    expect(viewModel.sessionFor(chromeId), isNull);
+  });
+
   test('the windows open where they were when the desktop closed, '
       'minimized ones still minimized', () async {
     final chrome = await openFromDock(_chrome);
@@ -529,60 +569,64 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('an app\'s window puts Back, Screenshot and Move to the phone '
-      'in its title bar, and takes them down when it goes', (tester) async {
-    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
-    await tester.runAsync(() async {
-      await launcher.refresh();
-      await launcher.open(_chrome);
-    });
-    final session = viewModel.sessionFor(chromeId);
-    if (session == null) {
-      fail('Chrome has no session');
-    }
+  testWidgets(
+    'an app\'s window puts Back, Screenshot, Open in its own '
+    'window and Move to the phone in its title bar, and takes them down when it goes',
+    (tester) async {
+      final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+      await tester.runAsync(() async {
+        await launcher.refresh();
+        await launcher.open(_chrome);
+      });
+      final session = viewModel.sessionFor(chromeId);
+      if (session == null) {
+        fail('Chrome has no session');
+      }
 
-    final surface = WindowSurface(const SizedBox.shrink());
-    await tester.pumpWidget(
-      testApp(
-        // The title bar listens to the buttons, beside the window.
-        Column(
-          children: [
-            ValueListenableBuilder(
-              valueListenable: surface.captionButtons,
-              builder: (context, buttons, _) =>
-                  SizedBox(height: 20, child: Text('${buttons.length}')),
-            ),
-            Expanded(
-              child: WindowSurfaceScope(
-                surface: surface,
-                child: PhoneWindowFrame(
-                  desktop: viewModel,
-                  windowId: chromeId,
-                  session: session,
-                  onClose: () {},
+      final surface = WindowSurface(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testApp(
+          // The title bar listens to the buttons, beside the window.
+          Column(
+            children: [
+              ValueListenableBuilder(
+                valueListenable: surface.captionButtons,
+                builder: (context, buttons, _) =>
+                    SizedBox(height: 20, child: Text('${buttons.length}')),
+              ),
+              Expanded(
+                child: WindowSurfaceScope(
+                  surface: surface,
+                  child: PhoneWindowFrame(
+                    desktop: viewModel,
+                    windowId: chromeId,
+                    session: session,
+                    onClose: () {},
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+          scroll: false,
         ),
-        scroll: false,
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(surface.captionButtons.value.map((button) => button.label()), [
-      'Back',
-      'Screenshot (Ctrl+Shift+S)',
-      'Move to Pixel 9',
-    ]);
+      expect(surface.captionButtons.value.map((button) => button.label()), [
+        'Back',
+        'Screenshot (Ctrl+Shift+S)',
+        'Open in its own window',
+        'Move to Pixel 9',
+      ]);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(surface.captionButtons.value, isEmpty);
-    await tester.runAsync(() => viewModel.windowClosed(chromeId));
-    await tester.pump(const Duration(minutes: 1));
-    launcher.dispose();
-    surface.dispose();
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(surface.captionButtons.value, isEmpty);
+      await tester.runAsync(() => viewModel.windowClosed(chromeId));
+      await tester.pump(const Duration(minutes: 1));
+      launcher.dispose();
+      surface.dispose();
+    },
+  );
 
   /// A button of the bar, or of the dock, by its tooltip.
   Finder button(String tooltip) => find.byWidgetPredicate(

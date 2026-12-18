@@ -2420,6 +2420,18 @@ abstract class MirroringLocalizations {
   /// **'Move to {device}'**
   String appMoveToPhone(String device);
 
+  /// In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in its own window'**
+  String get appOpenOwnWindow;
+
+  /// In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Desktop'**
+  String get appMoveToDesktop;
+
   /// No description provided for @desktopFavourites.
   ///
   /// In en, this message translates to:

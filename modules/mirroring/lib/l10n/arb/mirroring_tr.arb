@@ -382,6 +382,8 @@
   "desktopOnPhone": "{device} üzerinde açık",
   "appKeepOnTop": "Her zaman üstte",
   "appMoveToPhone": "{device} cihazına taşı",
+  "appOpenOwnWindow": "Kendi penceresinde aç",
+  "appMoveToDesktop": "Masaüstüne taşı",
   "desktopFavourites": "Favoriler",
   "desktopRecent": "Son kullanılanlar",
   "desktopAllApps": "Tüm uygulamalar",

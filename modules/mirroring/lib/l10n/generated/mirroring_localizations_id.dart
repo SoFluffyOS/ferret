@@ -1937,6 +1937,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Buka di jendelanya sendiri';
+
+  @override
+  String get appMoveToDesktop => 'Pindahkan ke Desktop';
+
+  @override
   String get desktopFavourites => 'Favorit';
 
   @override

@@ -1893,6 +1893,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '在单独的窗口中打开';
+
+  @override
+  String get appMoveToDesktop => '移到桌面';
+
+  @override
   String get desktopFavourites => '收藏';
 
   @override
@@ -4124,6 +4130,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String appMoveToPhone(String device) {
     return '移回 $device';
   }
+
+  @override
+  String get appOpenOwnWindow => '在獨立視窗中開啟';
+
+  @override
+  String get appMoveToDesktop => '移到桌面';
 
   @override
   String get desktopFavourites => '我的最愛';

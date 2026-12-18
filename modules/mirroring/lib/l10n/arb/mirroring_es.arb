@@ -382,6 +382,8 @@
   "desktopOnPhone": "Abiertas en {device}",
   "appKeepOnTop": "Mantener encima",
   "appMoveToPhone": "Pasar a {device}",
+  "appOpenOwnWindow": "Abrir en su propia ventana",
+  "appMoveToDesktop": "Pasar al Escritorio",
   "desktopFavourites": "Favoritas",
   "desktopRecent": "Recientes",
   "desktopAllApps": "Todas las apps",

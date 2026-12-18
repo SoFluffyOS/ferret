@@ -1941,6 +1941,12 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'In eigen venster openen';
+
+  @override
+  String get appMoveToDesktop => 'Naar Bureaublad verplaatsen';
+
+  @override
   String get desktopFavourites => 'Favorieten';
 
   @override

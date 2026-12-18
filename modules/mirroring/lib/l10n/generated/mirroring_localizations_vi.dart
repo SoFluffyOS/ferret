@@ -1930,6 +1930,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Mở trong cửa sổ riêng';
+
+  @override
+  String get appMoveToDesktop => 'Chuyển vào Màn hình nền';
+
+  @override
   String get desktopFavourites => 'Yêu thích';
 
   @override

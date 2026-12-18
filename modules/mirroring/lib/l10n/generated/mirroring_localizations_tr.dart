@@ -1935,6 +1935,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Kendi penceresinde aç';
+
+  @override
+  String get appMoveToDesktop => 'Masaüstüne taşı';
+
+  @override
   String get desktopFavourites => 'Favoriler';
 
   @override

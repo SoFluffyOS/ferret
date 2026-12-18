@@ -1942,6 +1942,12 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Abrir na sua própria janela';
+
+  @override
+  String get appMoveToDesktop => 'Mover para o Desktop';
+
+  @override
   String get desktopFavourites => 'Favoritas';
 
   @override
