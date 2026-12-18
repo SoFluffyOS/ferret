@@ -1902,6 +1902,11 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String get desktop => 'Màn hình nền';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Màn hình nền';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Tìm ứng dụng của $device';
   }

@@ -376,6 +376,7 @@
   "displayingTitle": "{here, select, tablet{这台平板} other{这部手机}}是 {device} 的显示器",
   "displayingBody": "点按即可再次查看。放在后台 10 分钟后会自动停止。",
   "desktop": "桌面",
+  "desktopWindowTitle": "{device} — 桌面",
   "desktopSearchHint": "搜索 {device} 的应用",
   "desktopOnPhone": "在 {device} 上打开的应用",
   "appKeepOnTop": "保持置顶",

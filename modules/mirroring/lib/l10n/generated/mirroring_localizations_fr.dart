@@ -1918,6 +1918,11 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
   String get desktop => 'Bureau';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Bureau';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Rechercher dans les apps de $device';
   }

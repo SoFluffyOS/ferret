@@ -1915,6 +1915,11 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   String get desktop => 'Рабочий стол';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Рабочий стол';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Поиск приложений на $device';
   }

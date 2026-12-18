@@ -122,6 +122,16 @@ class DesktopLauncher extends ChangeNotifier {
   }
 
   Future<void> _look(int load) async {
+    final decodes = await _desktop.feature.decodesH264();
+    if (!_isCurrent(load)) {
+      return;
+    }
+
+    if (!decodes) {
+      _set(load, DesktopNeedsDecoder(package: DecoderMissing.here().package));
+      return;
+    }
+
     final reach = _reach();
     if (reach == null) {
       _set(load, const DesktopNeedsCable());

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 🖥️ **Ferret Desktop is a desktop**: **Desktop** now opens a desktop for the phone, with its apps in a dock and a launcher, and each app in a window you move, resize and snap. Back, Screenshot, Phone screen off and Move to the phone sit in each window's title bar. A window you minimize decodes nothing until you look at it again. It works on Windows and Linux too, in Ferret's window. [How](docs/features/ferret-desktop.md)
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

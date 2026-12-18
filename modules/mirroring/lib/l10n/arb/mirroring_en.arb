@@ -1862,6 +1862,15 @@
   },
   "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
   "desktop": "Desktop",
+  "desktopWindowTitle": "{device} — Desktop",
+  "@desktopWindowTitle": {
+    "description": "The title of the window that shows a phone's whole desktop, such as \"Pixel 9 — Desktop\".",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "desktopSearchHint": "Search {device}'s apps",
   "@desktopSearchHint": {
     "placeholders": {

@@ -1,0 +1,292 @@
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mirroring/mirroring.dart';
+import 'package:provider/provider.dart';
+
+import 'helpers/fake_app_route.dart';
+import 'helpers/fakes.dart';
+import 'helpers/test_app.dart';
+
+const _chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
+const _maps = PhoneApp(packageName: 'com.google.maps', label: 'Maps');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeAppRoute cable;
+  late MirroringFeature feature;
+  late DesktopViewModel viewModel;
+  late List<String> ownWindows;
+  late Map<String, AppWindowSession> shown;
+  late PhoneDesktop desktop;
+  var disposed = false;
+
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  setUp(() async {
+    cable = FakeAppRoute()..phoneApps = const [_maps, _chrome];
+    feature = MirroringFeature(
+      decoder: FakeDecoder.new,
+      codecs: const [.h264],
+      canShare: false,
+      canView: true,
+      routes: [cable],
+    );
+    await feature.start(
+      await FakeHost.create(
+        settings: {MirroringSettings.lookForCableKey: true},
+      ),
+    );
+    cable.find([cable.target('ABC123', 'Pixel 9')]);
+    await settle();
+    ownWindows = [];
+    shown = {};
+    viewModel = DesktopViewModel(feature, taskPoll: const Duration(hours: 1))
+      ..openWindow = (id, session) async {
+        ownWindows.add(id);
+        return true;
+      };
+    desktop = PhoneDesktop(
+      viewModel,
+      deviceId: 'ABC123',
+      deviceName: 'Pixel 9',
+      buildWindow: (id, session, close) {
+        shown[id] = session;
+        return SizedBox(key: ValueKey(id));
+      },
+    );
+    disposed = false;
+    await desktop.start();
+  });
+
+  tearDown(() async {
+    if (!disposed) {
+      desktop.dispose();
+    }
+
+    viewModel.dispose();
+    await feature.stop();
+  });
+
+  void close() {
+    desktop.dispose();
+    disposed = true;
+  }
+
+  final chromeId = DesktopViewModel.windowId('ABC123', 'com.android.chrome');
+
+  /// Opens [app] from the desktop's dock or launcher, and waits for its
+  /// window.
+  Future<DesktopWindow> openFromDock(PhoneApp app) async {
+    final id = desktop.controller.open(PhoneDesktop.appIdOf(app));
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+
+    final window = switch (id) {
+      final id? => desktop.controller.getWindow(id),
+      null => null,
+    };
+    if (window == null) {
+      fail('${app.label} got no window');
+    }
+
+    return window;
+  }
+
+  test('the dock and the launcher list the phone\'s apps, its favourites '
+      'pinned', () async {
+    await desktop.launcher.setFavourite(_maps, favourite: true);
+
+    expect(desktop.applications.map((app) => app.title), ['Chrome', 'Maps']);
+    expect(
+      desktop.applications.map((app) => app.pinnedByDefault),
+      [false, true],
+    );
+    expect(desktop.appOf(PhoneDesktop.appIdOf(_maps)), _maps);
+  });
+
+  test('an app opens in a window of the desktop, never one of its own, and '
+      'is recent', () async {
+    final window = await openFromDock(_chrome);
+
+    expect(window.surface, isNotNull);
+    expect(window.failure, isNull);
+    expect(ownWindows, isEmpty);
+    expect(shown.keys, [chromeId]);
+    expect(desktop.launcher.isOpen(_chrome), isTrue);
+    expect(desktop.launcher.recent, [_chrome]);
+  });
+
+  test('an app opened again brings its one window forward', () async {
+    final first = await openFromDock(_chrome);
+    await openFromDock(_maps);
+    expect(desktop.controller.active?.app.id, PhoneDesktop.appIdOf(_maps));
+
+    await desktop.launcher.open(_chrome);
+    await settle();
+
+    expect(desktop.controller.windows, hasLength(2));
+    expect(desktop.controller.active?.id, first.id);
+    expect(shown, hasLength(2));
+  });
+
+  test('an app opened from elsewhere, such as Ferret\'s own launcher, gets '
+      'a window of the desktop', () async {
+    await desktop.launcher.open(_maps);
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+
+    final window = desktop.controller.windows.single;
+    expect(window.app.id, PhoneDesktop.appIdOf(_maps));
+    expect(window.surface, isNotNull);
+    expect(ownWindows, isEmpty);
+  });
+
+  test('a window that can\'t be seen decodes nothing, and decodes again '
+      'when seen', () async {
+    final window = await openFromDock(_chrome);
+    final session = shown[chromeId];
+    expect(session?.hidden, isFalse);
+
+    desktop.controller.minimize(window.id);
+    expect(session?.hidden, isTrue);
+
+    desktop.controller.activate(window.id);
+    expect(session?.hidden, isFalse);
+
+    desktop.controller.setSurfaceActivity(visible: false, focused: false);
+    expect(session?.hidden, isTrue, reason: 'the whole desktop is hidden');
+  });
+
+  test('closing a window gives its app back to the phone', () async {
+    final window = await openFromDock(_chrome);
+
+    desktop.controller.close(window.id);
+    await settle();
+
+    expect(desktop.launcher.isOpen(_chrome), isFalse);
+    expect(viewModel.sessionFor(chromeId), isNull);
+  });
+
+  test('when the desktop closes, every app goes back to the phone, and apps '
+      'open in windows of their own again', () async {
+    await openFromDock(_chrome);
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    await launcher.refresh();
+
+    close();
+    await settle();
+
+    expect(viewModel.isOpen('ABC123', _chrome), isFalse);
+    expect(viewModel.sessionFor(chromeId), isNull);
+
+    await launcher.open(_maps);
+    expect(ownWindows, [
+      DesktopViewModel.windowId('ABC123', 'com.google.maps'),
+    ]);
+    launcher.dispose();
+  });
+
+  test('another phone\'s apps never open on this desktop', () async {
+    cable.find([
+      cable.target('ABC123', 'Pixel 9'),
+      cable.target('XYZ789', 'Pixel 7'),
+    ]);
+    await settle();
+    final other = viewModel.launcherFor('XYZ789', 'Pixel 7');
+    await other.refresh();
+
+    await other.open(_chrome);
+
+    expect(desktop.controller.windows, isEmpty);
+    expect(ownWindows, [
+      DesktopViewModel.windowId('XYZ789', 'com.android.chrome'),
+    ]);
+    other.dispose();
+  });
+
+  Widget page(String deviceId, String deviceName) => testApp(
+    ChangeNotifierProvider.value(
+      value: viewModel,
+      child: PhoneDesktopPage(
+        deviceId: deviceId,
+        deviceName: deviceName,
+        onHowCable: () {},
+      ),
+    ),
+    scroll: false,
+  );
+
+  testWidgets('a phone no cable reaches says so, as the launcher does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(page('R58', 'Old tablet'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Connect Old tablet'), findsOne);
+    expect(find.byType(FluffyDesktop), findsNothing);
+    expect(find.text('Old tablet — Desktop'), findsOne);
+  });
+
+  testWidgets('a phone whose apps came shows its desktop', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(FluffyDesktop), findsOne);
+    expect(find.text('Pixel 9 — Desktop'), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('an app\'s window puts Back, Screenshot and Move to the phone '
+      'in its title bar, and takes them down when it goes', (tester) async {
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    await tester.runAsync(() async {
+      await launcher.refresh();
+      await launcher.open(_chrome);
+    });
+    final session = viewModel.sessionFor(chromeId);
+    if (session == null) {
+      fail('Chrome has no session');
+    }
+
+    final surface = WindowSurface(const SizedBox.shrink());
+    await tester.pumpWidget(
+      testApp(
+        WindowSurfaceScope(
+          surface: surface,
+          child: PhoneWindowFrame(
+            desktop: viewModel,
+            windowId: chromeId,
+            session: session,
+            onClose: () {},
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+
+    expect(surface.captionButtons.value.map((button) => button.label()), [
+      'Back',
+      'Screenshot (Ctrl+Shift+S)',
+      'Move to Pixel 9',
+    ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(surface.captionButtons.value, isEmpty);
+    await tester.runAsync(() => viewModel.windowClosed(chromeId));
+    await tester.pump(const Duration(minutes: 1));
+    launcher.dispose();
+    surface.dispose();
+  });
+}

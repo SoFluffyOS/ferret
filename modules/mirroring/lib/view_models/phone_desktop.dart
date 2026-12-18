@@ -1,0 +1,194 @@
+import 'dart:async';
+
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mirroring/models/models.dart';
+import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/desktop_host.dart';
+import 'package:mirroring/view_models/desktop_launcher.dart';
+import 'package:mirroring/view_models/desktop_view_model.dart';
+
+/// What the desktop window for [session] shows, with Ferret's window id
+/// [id]; [close] closes that window.
+typedef PhoneWindowBuilder = Widget Function(
+  String id,
+  AppWindowSession session,
+  VoidCallback close,
+);
+
+/// One phone's Ferret Desktop: its launcher apps fill the dock and the
+/// launcher, and each app it sends is a window of the desktop, on a
+/// display of its own.
+///
+/// Opening an app goes through [DesktopViewModel], as a window of its own
+/// would: it keeps count of what the phone can send at once and of recent
+/// apps, and hands the app's session back here. A window that can't be
+/// seen, minimized or with the whole desktop hidden, decodes nothing.
+class PhoneDesktop extends ChangeNotifier
+    implements ApplicationProvider, DesktopHost {
+  PhoneDesktop(
+    this._desktop, {
+    required this.deviceId,
+    required String deviceName,
+    required this.buildWindow,
+  }) : launcher = _desktop.launcherFor(deviceId, deviceName) {
+    controller = DesktopController(this);
+    launcher.addListener(_launcherChanged);
+    _desktop.attachHost(deviceId, this);
+  }
+
+  final DesktopViewModel _desktop;
+  final String deviceId;
+
+  /// What each app's window shows.
+  final PhoneWindowBuilder buildWindow;
+
+  /// The phone's apps, and opening them.
+  final DesktopLauncher launcher;
+
+  /// The desktop's windows.
+  late final DesktopController controller;
+
+  /// The look, the dock and the shortcuts.
+  final DesktopPreferences preferences = DesktopPreferences();
+
+  /// Sessions [DesktopViewModel] handed over, until their window takes
+  /// them, by Ferret's window id.
+  final Map<String, AppWindowSession> _arrived = {};
+
+  /// Apps this desktop asked for, while they open, by Ferret's window id.
+  final Set<String> _launching = {};
+
+  /// Each app's desktop window, by Ferret's window id.
+  final Map<String, WindowId> _windows = {};
+
+  Map<AppId, PhoneApp> _apps = const {};
+  bool _disposed = false;
+
+  /// The app with [id] on the phone, if it has one.
+  PhoneApp? appOf(AppId id) => _apps[id];
+
+  /// The desktop's app id for [app].
+  static AppId appIdOf(PhoneApp app) => AppId(app.packageName);
+
+  /// Asks the phone for its apps.
+  Future<void> start() => launcher.start();
+
+  @override
+  Iterable<Application> get applications => [
+    for (final app in _apps.values)
+      Application(
+        appIdOf(app),
+        app.label,
+        pinnedByDefault: launcher.isFavourite(app),
+      ),
+  ];
+
+  @override
+  Future<WindowSurface> launch(AppId id, WindowId window) async {
+    final app = _apps[id];
+    if (app == null) {
+      throw StateError('The phone has no app ${id.value}');
+    }
+
+    final windowId = DesktopViewModel.windowId(deviceId, app.packageName);
+    if (_arrived.remove(windowId) case final session?) {
+      return _surface(windowId, window, session);
+    }
+
+    _launching.add(windowId);
+    try {
+      await launcher.open(app);
+    } finally {
+      _launching.remove(windowId);
+    }
+    final session = _arrived.remove(windowId);
+    if (session == null) {
+      throw StateError('The phone sent no display for ${app.packageName}');
+    }
+
+    return _surface(windowId, window, session);
+  }
+
+  @override
+  Future<bool> openWindow(String id, AppWindowSession session) async {
+    if (_disposed) {
+      return false;
+    }
+
+    _arrived[id] = session;
+    if (_launching.contains(id)) {
+      return true;
+    }
+
+    // Opened from elsewhere, such as a notification: a window of the
+    // desktop opens for it and takes the session.
+    final opened = controller.open(appIdOf(session.app));
+    if (opened == null) {
+      _arrived.remove(id);
+      return false;
+    }
+
+    return true;
+  }
+
+  @override
+  Future<void> bringToFront(String id) async {
+    if (_windows[id] case final window?) {
+      controller.activate(window);
+    }
+  }
+
+  @override
+  Future<void> close(String id) async {
+    if (_windows[id] case final window?) {
+      controller.close(window);
+    }
+  }
+
+  WindowSurface _surface(
+    String id,
+    WindowId window,
+    AppWindowSession session,
+  ) {
+    _windows[id] = window;
+
+    return WindowSurface(
+      buildWindow(id, session, () => controller.close(window)),
+      onVisibility: (visible) => session.hidden = !visible,
+      onDispose: () {
+        if (_windows[id] == window) {
+          _windows.remove(id);
+        }
+        unawaited(_desktop.windowClosed(id));
+      },
+    );
+  }
+
+  void _launcherChanged() {
+    final apps = switch (launcher.state) {
+      DesktopReady(:final apps) => {for (final app in apps) appIdOf(app): app},
+      _ => const <AppId, PhoneApp>{},
+    };
+    _apps = apps;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _desktop.detachHost(deviceId, this);
+    launcher
+      ..removeListener(_launcherChanged)
+      ..dispose();
+    // Closing the windows gives every app back to the phone.
+    controller.dispose();
+    preferences.dispose();
+    for (final id in _arrived.keys) {
+      unawaited(_desktop.windowClosed(id));
+    }
+    _arrived.clear();
+    super.dispose();
+  }
+}

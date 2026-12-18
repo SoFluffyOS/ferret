@@ -1869,6 +1869,11 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktop => '데스크톱';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 데스크톱';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device의 앱 검색';
   }

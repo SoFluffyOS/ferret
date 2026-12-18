@@ -228,6 +228,39 @@ class MirroringFeature extends Feature {
 
   List<MirrorCodec> get codecs => _codecs ?? MirrorDecoder.platformCodecs;
 
+  /// Whether this computer may decode H.264: it does, or, on Windows and
+  /// Linux, it looks for a decoder the system has when one is needed.
+  bool get mayDecodeH264 => switch (_codecs) {
+    final known? => known.contains(MirrorCodec.h264),
+    null =>
+      codecs.contains(MirrorCodec.h264) ||
+          io.Platform.isWindows ||
+          io.Platform.isLinux,
+  };
+
+  /// Whether this computer decodes H.264, looking for a decoder on
+  /// Windows and Linux. A decoder found is kept; with none, the next ask
+  /// looks again, after the person installed one.
+  Future<bool> decodesH264() async {
+    if (codecs.contains(MirrorCodec.h264)) {
+      return true;
+    }
+
+    if (_codecs != null) {
+      return false;
+    }
+
+    final found = _foundCodecs ??= _codecsHere();
+    final decodes = (await found).contains(MirrorCodec.h264);
+    if (!decodes) {
+      _foundCodecs = null;
+    }
+
+    return decodes;
+  }
+
+  Future<List<MirrorCodec>>? _foundCodecs;
+
   /// What a phone's app copied lands on this computer's clipboard the
   /// same way as what a shown phone copies: held while Ferret is locked.
   Future<void> putCopied(String text) async {

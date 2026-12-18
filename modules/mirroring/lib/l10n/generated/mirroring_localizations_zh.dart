@@ -1865,6 +1865,11 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktop => '桌面';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 桌面';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '搜索 $device 的应用';
   }
@@ -4068,6 +4073,11 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get desktop => '桌面';
+
+  @override
+  String desktopWindowTitle(String device) {
+    return '$device — 桌面';
+  }
 
   @override
   String desktopSearchHint(String device) {

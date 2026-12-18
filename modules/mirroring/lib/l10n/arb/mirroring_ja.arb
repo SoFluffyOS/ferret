@@ -376,6 +376,7 @@
   "displayingTitle": "この{here, select, tablet{タブレット} other{スマートフォン}}は{device}のディスプレイです",
   "displayingBody": "タップすると、もう一度表示します。バックグラウンドで10分たつと、自動で停止します。",
   "desktop": "デスクトップ",
+  "desktopWindowTitle": "{device} — デスクトップ",
   "desktopSearchHint": "{device} のアプリを検索",
   "desktopOnPhone": "{device} で開いているアプリ",
   "appKeepOnTop": "常に手前に表示",

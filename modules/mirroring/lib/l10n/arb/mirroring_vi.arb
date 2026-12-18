@@ -376,6 +376,7 @@
   "displayingTitle": "{here, select, tablet{Máy tính bảng này} other{Điện thoại này}} đang là màn hình phụ của {device}",
   "displayingBody": "Nhấn để xem lại. Sẽ tự dừng sau 10 phút chạy nền.",
   "desktop": "Màn hình nền",
+  "desktopWindowTitle": "{device} — Màn hình nền",
   "desktopSearchHint": "Tìm ứng dụng của {device}",
   "desktopOnPhone": "Đang mở trên {device}",
   "appKeepOnTop": "Luôn ở trên cùng",

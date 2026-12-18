@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/stage_drops_view_model.dart';
 
@@ -53,6 +54,11 @@ class DesktopViewModel extends ChangeNotifier {
   /// window [id] above other apps' windows, or lets it go back among
   /// them.
   Future<void> Function(String id, bool onTop)? keepWindowOnTop;
+
+  /// The phones whose apps open on a desktop of their own, while it shows,
+  /// by device id: their windows open there instead of through
+  /// [openWindow].
+  final Map<String, DesktopHost> _hosts = {};
 
   /// The windows kept above other apps' windows.
   final Set<String> _onTop = {};
@@ -105,17 +111,30 @@ class DesktopViewModel extends ChangeNotifier {
 
   MirroringFeature get feature => _feature;
 
-  /// Whether this computer can show an app's own display: it comes as
-  /// H.264, which only a Mac is known to decode before a screen starts
-  /// (Windows and Linux look for a decoder then). Desktop isn't offered
-  /// elsewhere.
-  bool get canOpenHere => _feature.codecs.contains(MirrorCodec.h264);
+  /// Whether this computer may show an app's own display: it comes as
+  /// H.264, which a Mac decodes, and Windows and Linux with a decoder the
+  /// system has. Desktop looks for one when it opens.
+  bool get canOpenHere => _feature.mayDecodeH264;
 
   DesktopScale get scale => _feature.settings.desktopScale;
 
   Future<void> setScale(DesktopScale scale) async {
     await _feature.settings.setDesktopScale(scale);
     _notify();
+  }
+
+  /// Opens the windows of the phone [deviceId] on [host] until
+  /// [detachHost].
+  void attachHost(String deviceId, DesktopHost host) {
+    _hosts[deviceId] = host;
+  }
+
+  void detachHost(String deviceId, DesktopHost host) {
+    if (_hosts[deviceId] != host) {
+      return;
+    }
+
+    _hosts.remove(deviceId);
   }
 
   /// A launcher for the phone [deviceId], for one page. Dispose it with
@@ -177,7 +196,10 @@ class DesktopViewModel extends ChangeNotifier {
     required AppDisplayRoute route,
     required MirrorTarget target,
   }) async {
-    final opener = openWindow;
+    final opener = switch (_hosts[deviceId]) {
+      final host? => host.openWindow,
+      null => openWindow,
+    };
     if (opener == null || _disposed) {
       return;
     }
@@ -191,7 +213,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     if (_sessions.containsKey(id)) {
-      await bringWindowToFront?.call(id);
+      await _bringToFront(id);
       return;
     }
 
@@ -204,7 +226,7 @@ class DesktopViewModel extends ChangeNotifier {
 
       // Another open waited on the same close and won.
       if (_sessions.containsKey(id)) {
-        await bringWindowToFront?.call(id);
+        await _bringToFront(id);
         return;
       }
     }
@@ -274,7 +296,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     final deviceId = _phoneOf[windowId];
-    await closeWindow?.call(windowId);
+    await _close(windowId);
     // Waits for the close under way, whoever started it.
     await windowClosed(windowId);
     final shown = await session.showOnPhone().catchError((Object _) => false);
@@ -290,6 +312,30 @@ class DesktopViewModel extends ChangeNotifier {
       _leftBehind.remove(deviceId);
     }
     _notify();
+  }
+
+  /// The host of [windowId]'s phone, while its desktop shows.
+  DesktopHost? _hostOf(String windowId) => switch (_phoneOf[windowId]) {
+    final deviceId? => _hosts[deviceId],
+    null => null,
+  };
+
+  Future<void> _bringToFront(String windowId) async {
+    if (_hostOf(windowId) case final host?) {
+      await host.bringToFront(windowId);
+      return;
+    }
+
+    await bringWindowToFront?.call(windowId);
+  }
+
+  Future<void> _close(String windowId) async {
+    if (_hostOf(windowId) case final host?) {
+      await host.close(windowId);
+      return;
+    }
+
+    await closeWindow?.call(windowId);
   }
 
   /// The app [deviceId] got back from a window and couldn't bring to the
@@ -473,12 +519,12 @@ class DesktopViewModel extends ChangeNotifier {
           _limitEnds.remove(deviceId);
           _notify();
         });
-        unawaited(closeWindow?.call(id));
+        unawaited(_close(id));
       }
     }
 
     if (session.phase == .closedOnPhone) {
-      unawaited(closeWindow?.call(id));
+      unawaited(_close(id));
     }
 
     // Failed while sending, its window stays to say so, but its encoder

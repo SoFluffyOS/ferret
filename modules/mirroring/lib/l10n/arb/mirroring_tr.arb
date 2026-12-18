@@ -376,6 +376,7 @@
   "displayingTitle": "{here, select, tablet{Bu tablet} other{Bu telefon}}, {device} cihazının ekranı",
   "displayingBody": "Tekrar görmek için dokun. Arka planda 10 dakika sonra kendiliğinden durur.",
   "desktop": "Masaüstü",
+  "desktopWindowTitle": "{device} — Masaüstü",
   "desktopSearchHint": "{device} uygulamalarında ara",
   "desktopOnPhone": "{device} üzerinde açık",
   "appKeepOnTop": "Her zaman üstte",

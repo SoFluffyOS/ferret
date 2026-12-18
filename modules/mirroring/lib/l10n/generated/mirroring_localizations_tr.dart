@@ -1907,6 +1907,11 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   String get desktop => 'Masaüstü';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Masaüstü';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device uygulamalarında ara';
   }

@@ -1915,6 +1915,11 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   String get desktop => 'Escritorio';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Escritorio';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Buscar apps de $device';
   }

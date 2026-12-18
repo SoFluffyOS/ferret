@@ -2384,6 +2384,12 @@ abstract class MirroringLocalizations {
   /// **'Desktop'**
   String get desktop;
 
+  /// The title of the window that shows a phone's whole desktop, such as "Pixel 9 — Desktop".
+  ///
+  /// In en, this message translates to:
+  /// **'{device} — Desktop'**
+  String desktopWindowTitle(String device);
+
   /// No description provided for @desktopSearchHint.
   ///
   /// In en, this message translates to:

@@ -1899,6 +1899,11 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   String get desktop => 'Pulpit';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Pulpit';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Szukaj w aplikacjach na $device';
   }

@@ -372,6 +372,7 @@
   "displayingTitle": "{here, select, tablet{Deze tablet} other{Deze telefoon}} is het beeldscherm van {device}",
   "displayingBody": "Tik om het weer te zien. Het stopt vanzelf na 10 minuten op de achtergrond.",
   "desktop": "Bureaublad",
+  "desktopWindowTitle": "{device} — Bureaublad",
   "desktopSearchHint": "Zoek in de apps van {device}",
   "desktopOnPhone": "Open op {device}",
   "appKeepOnTop": "Altijd bovenop",
