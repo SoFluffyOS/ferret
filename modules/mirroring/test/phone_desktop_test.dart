@@ -141,7 +141,7 @@ void main() {
       'Chrome': true,
       'Gmail': false,
       'Maps': true,
-      'Settings': false,
+      'Desktop settings': false,
     });
 
     cable.openTasks = const [
@@ -152,7 +152,7 @@ void main() {
       'Chrome': true,
       'Gmail': false,
       'Maps': true,
-      'Settings': false,
+      'Desktop settings': false,
     });
     second.dispose();
   });
@@ -385,7 +385,7 @@ void main() {
     final settings = desktop.applications.singleWhere(
       (app) => app.id == PhoneDesktop.settingsId,
     );
-    expect(settings.title, 'Settings');
+    expect(settings.title, 'Desktop settings');
     expect(settings.pinnedByDefault, isFalse);
     expect(desktop.appOf(PhoneDesktop.settingsId), isNull);
 
@@ -550,6 +550,35 @@ void main() {
       fail('Maps should move');
     }
     expect(move.rootTaskId, 12);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('an app the phone didn\'t bring forward when it moved there '
+      'is named on the desktop until closed', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    addTearDown(launcher.dispose);
+    await tester.runAsync(() async {
+      await launcher.start();
+      await launcher.open(_chrome);
+      cable.showsOnPhone = false;
+      await viewModel.moveToPhone(chromeId);
+    });
+    await tester.pump();
+
+    // ignore: avoid_print
+    expect(find.text('Chrome is back on Pixel 9'), findsOne);
+    await tester.tap(find.byIcon(LucideIcons.x));
+    await tester.pump();
+    expect(find.text('Chrome is back on Pixel 9'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 11));

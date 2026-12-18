@@ -2456,12 +2456,6 @@ abstract class MirroringLocalizations {
   /// **'No app matches “{query}”'**
   String desktopNoResults(String query);
 
-  /// No description provided for @desktopScale.
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get desktopScale;
-
   /// No description provided for @desktopScalePercent.
   ///
   /// In en, this message translates to:
@@ -2473,6 +2467,12 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get desktopSettings;
+
+  /// The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop settings'**
+  String get desktopSettingsApp;
 
   /// A page of Ferret Desktop's Settings: how the phone's apps show in their windows.
   ///

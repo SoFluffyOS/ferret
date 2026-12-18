@@ -340,7 +340,11 @@ class _Content extends StatelessWidget {
       );
     }
 
-    return FluffyDesktop(
+    final l10n = context.mirroringL10n;
+    final leftBehind = context.select<PhoneDesktop, String?>(
+      (desktop) => desktop.launcher.leftBehind,
+    );
+    final desktopView = FluffyDesktop(
       controller: desktop.controller,
       preferences: desktop.preferences,
       // The computer shows the time already.
@@ -373,6 +377,40 @@ class _Content extends StatelessWidget {
           fullScreenKey: fullScreenKey,
         ),
       ),
+    );
+
+    return Stack(
+      fit: .expand,
+      children: [
+        desktopView,
+        // An app moved to the phone that the phone didn't bring forward:
+        // it is there, behind what it shows.
+        if (leftBehind case final app?)
+          Positioned(
+            top: Spacing.d12,
+            left: Spacing.d12,
+            right: Spacing.d12,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.palette.background,
+                    shape: const RoundedSuperellipseBorder(
+                      borderRadius: Spacing.r12,
+                    ),
+                  ),
+                  child: DesktopNotice(
+                    title: l10n.desktopLeftBehindTitle(app, desktop.deviceName),
+                    body: l10n.desktopLeftBehindBody,
+                    dismissLabel: l10n.close,
+                    onDismiss: desktop.launcher.dismissLeftBehind,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

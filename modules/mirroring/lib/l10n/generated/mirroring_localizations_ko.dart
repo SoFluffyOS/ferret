@@ -1917,15 +1917,15 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => '크기';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
 
   @override
   String get desktopSettings => '설정';
+
+  @override
+  String get desktopSettingsApp => '데스크톱 설정';
 
   @override
   String get desktopPhoneApps => '휴대전화 앱';

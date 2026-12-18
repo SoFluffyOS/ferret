@@ -2668,9 +2668,9 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get desktopAllApps => pseudo(super.desktopAllApps);
   @override
-  String get desktopScale => pseudo(super.desktopScale);
-  @override
   String get desktopSettings => pseudo(super.desktopSettings);
+  @override
+  String get desktopSettingsApp => pseudo(super.desktopSettingsApp);
   @override
   String get desktopPhoneApps => pseudo(super.desktopPhoneApps);
   @override

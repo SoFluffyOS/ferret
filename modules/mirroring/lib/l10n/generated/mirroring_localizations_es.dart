@@ -1963,15 +1963,15 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Tamaño';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
 
   @override
   String get desktopSettings => 'Ajustes';
+
+  @override
+  String get desktopSettingsApp => 'Ajustes del Escritorio';
 
   @override
   String get desktopPhoneApps => 'Apps del teléfono';

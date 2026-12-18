@@ -1928,7 +1928,6 @@
       }
     }
   },
-  "desktopScale": "Size",
   "desktopScalePercent": "{percent} %",
   "@desktopScalePercent": {
     "placeholders": {
@@ -1940,6 +1939,10 @@
   "desktopSettings": "Settings",
   "@desktopSettings": {
     "description": "The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock."
+  },
+  "desktopSettingsApp": "Desktop settings",
+  "@desktopSettingsApp": {
+    "description": "The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app."
   },
   "desktopPhoneApps": "Phone apps",
   "@desktopPhoneApps": {

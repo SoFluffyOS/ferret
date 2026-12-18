@@ -1950,15 +1950,15 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Kích thước';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
 
   @override
   String get desktopSettings => 'Cài đặt';
+
+  @override
+  String get desktopSettingsApp => 'Cài đặt Màn hình nền';
 
   @override
   String get desktopPhoneApps => 'Ứng dụng điện thoại';

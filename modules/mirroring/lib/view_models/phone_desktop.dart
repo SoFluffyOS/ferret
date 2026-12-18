@@ -148,7 +148,7 @@ class PhoneDesktop extends ChangeNotifier
       // The dock's tray opens it.
       pinnedByDefault: false,
       restorable: false,
-      titleOf: () => platformMirroringL10n().desktopSettings,
+      titleOf: () => platformMirroringL10n().desktopSettingsApp,
     ),
   ];
 

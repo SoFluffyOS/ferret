@@ -1913,15 +1913,15 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => '大小';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent%';
   }
 
   @override
   String get desktopSettings => '设置';
+
+  @override
+  String get desktopSettingsApp => '桌面设置';
 
   @override
   String get desktopPhoneApps => '手机应用';
@@ -4152,15 +4152,15 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
-  String get desktopScale => '大小';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent%';
   }
 
   @override
   String get desktopSettings => '設定';
+
+  @override
+  String get desktopSettingsApp => '桌面設定';
 
   @override
   String get desktopPhoneApps => '手機 App';

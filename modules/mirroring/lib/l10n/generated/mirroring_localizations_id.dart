@@ -1957,15 +1957,15 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Ukuran';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
 
   @override
   String get desktopSettings => 'Pengaturan';
+
+  @override
+  String get desktopSettingsApp => 'Pengaturan Desktop';
 
   @override
   String get desktopPhoneApps => 'Aplikasi ponsel';
