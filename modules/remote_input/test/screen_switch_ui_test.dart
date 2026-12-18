@@ -157,6 +157,13 @@ void main() {
     );
     expect(find.text('On. Ctrl+Alt+→ goes to Desk PC.'), findsOneWidget);
     expect(find.textContaining('⌃⌥'), findsNothing);
+
+    // Ctrl is ⌘ on a Mac, unless swapped in macOS already.
+    expect(find.text('Ctrl is ⌘ on a Mac'), findsOneWidget);
+    expect(ui.feature.settings.screenSwap, isTrue);
+    await tester.tap(find.byType(SwitchToggle).last);
+    await pumpAll(tester);
+    expect(ui.feature.settings.screenSwap, isFalse);
   });
 
   testWidgets('on Linux, missing access says how to join the input group', (

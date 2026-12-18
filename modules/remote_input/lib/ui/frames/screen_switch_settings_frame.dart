@@ -60,7 +60,33 @@ class _ScreenSwitchSettingsFrameState extends State<ScreenSwitchSettingsFrame> {
           onChanged: (value) => unawaited(viewModel.setEnabled(value)),
         ),
         if (enabled) const GroupedCell(child: _Status()),
+        if (enabled) const _Swap(),
       ],
+    );
+  }
+}
+
+/// ⌘ and Ctrl changing places between a Mac and the others, on unless
+/// someone swapped them in macOS already.
+class _Swap extends StatelessWidget {
+  const _Swap();
+
+  @override
+  Widget build(BuildContext context) {
+    final swaps = context.select<ScreenSwitchViewModel, bool>(
+      (viewModel) => viewModel.swapsModifiers,
+    );
+    final viewModel = context.read<ScreenSwitchViewModel>();
+    final l10n = context.remoteInputL10n;
+
+    return SettingSwitchRow(
+      title: switch (HostKind.here) {
+        .mac => l10n.settingsScreenSwapMac,
+        .windows || .linux => l10n.settingsScreenSwapPc,
+      },
+      body: l10n.settingsScreenSwapBody,
+      value: swaps,
+      onChanged: (value) => unawaited(viewModel.setSwapsModifiers(value)),
     );
   }
 }

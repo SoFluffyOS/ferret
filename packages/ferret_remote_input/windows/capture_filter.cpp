@@ -40,6 +40,9 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     keys_down_.clear();
     held_back_.clear();
     switch_keys_.clear();
+    own_modifiers_.clear();
+    others_modifiers_.clear();
+    scanned_modifiers_.clear();
   }
   capturing_ = true;
   tracking_ = false;
@@ -55,6 +58,12 @@ void CaptureFilter::Start(const std::set<int>& down, int x, int y) {
     // Keys that stay here come up past the filter: never counted as held.
     if (IsKeyboardKey(key) && !StaysHere(key)) {
       keys_down_.insert(key);
+      // Down before, by whoever: either one's release brings it up. Most
+      // often the Ctrl and Alt of the switch, counted as the person's.
+      if (IsModifier(key) && others_modifiers_.count(key) == 0 &&
+          own_modifiers_.count(key) == 0) {
+        scanned_modifiers_.insert(key);
+      }
     }
     if (IsButtonKey(key)) {
       buttons_before_.insert(key);
@@ -73,6 +82,9 @@ void CaptureFilter::Stop() {
 
 void CaptureFilter::Reset() {
   capturing_ = false;
+  own_modifiers_.clear();
+  others_modifiers_.clear();
+  scanned_modifiers_.clear();
   tracking_ = false;
   keys_down_.clear();
   held_back_.clear();
@@ -94,6 +106,32 @@ int64_t CaptureFilter::modifiers() const {
     bits |= kAltBit;
   }
   if (keys_down_.count(vk::kLeftWin) || keys_down_.count(vk::kRightWin)) {
+    bits |= kMetaBit;
+  }
+  return bits;
+}
+
+bool CaptureFilter::StillHeldByOther(int virtual_key) const {
+  return IsModifier(virtual_key) &&
+         (own_modifiers_.count(virtual_key) > 0 ||
+          others_modifiers_.count(virtual_key) > 0);
+}
+
+int64_t CaptureFilter::physical_modifiers() const {
+  int64_t bits = 0;
+  const auto own = [this](int key) {
+    return own_modifiers_.count(key) > 0 || scanned_modifiers_.count(key) > 0;
+  };
+  if (own(vk::kLeftShift) || own(vk::kRightShift)) {
+    bits |= kShiftBit;
+  }
+  if (own(vk::kLeftControl) || own(vk::kRightControl)) {
+    bits |= kControlBit;
+  }
+  if (own(vk::kLeftMenu) || own(vk::kRightMenu)) {
+    bits |= kAltBit;
+  }
+  if (own(vk::kLeftWin) || own(vk::kRightWin)) {
     bits |= kMetaBit;
   }
   return bits;
@@ -154,14 +192,45 @@ bool CaptureFilter::StaysHere(int virtual_key) {
 }
 
 Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
-                           const std::string& text, SwitchAction* action) {
+                           const std::string& text, SwitchAction* action,
+                           bool synthetic) {
   *action = SwitchAction::kNone;
   if (injected || StaysHere(virtual_key)) {
     return Verdict::kPass;
   }
 
+  // Who holds each modifier, the person or another program, apart: only
+  // the person's count toward a switch, and it comes up when both let go.
+  if (IsModifier(virtual_key)) {
+    std::set<int>& holds = synthetic ? others_modifiers_ : own_modifiers_;
+    if (pressed) {
+      holds.insert(virtual_key);
+    }
+    if (!pressed) {
+      holds.erase(virtual_key);
+      scanned_modifiers_.erase(virtual_key);
+    }
+  }
+
   if (!capturing_) {
+    if (!pressed && StillHeldByOther(virtual_key)) {
+      return Verdict::kPass;
+    }
     return Track(virtual_key, pressed);
+  }
+
+  // Another program's keys stay here, as typing from automation should,
+  // except modifiers: a Ctrl that PowerToys, AutoHotkey or Logi Options+
+  // made from another key goes over like the person's own. It never counts
+  // toward a switch key, though.
+  if (synthetic && !IsModifier(virtual_key)) {
+    return Verdict::kPass;
+  }
+
+  // Still held by the other (the person, or another program): it stays
+  // down, and this release goes nowhere.
+  if (!pressed && StillHeldByOther(virtual_key)) {
+    return Verdict::kSwallow;
   }
 
   if (!pressed) {
@@ -203,9 +272,11 @@ Verdict CaptureFilter::Key(int virtual_key, bool pressed, bool injected,
   }
 
   int64_t bits = modifiers();
-  const bool is_switch = !is_repeat && (bits & kControlBit) &&
-                         (bits & kAltBit) && !(bits & kMetaBit) &&
-                         !IsPrintable(text);
+  // Only the person's own Ctrl, Alt and Windows key make a switch.
+  const int64_t physical = physical_modifiers();
+  const bool is_switch = !is_repeat && !synthetic &&
+                         (physical & kControlBit) && (physical & kAltBit) &&
+                         !(physical & kMetaBit) && !IsPrintable(text);
   if (is_switch && virtual_key == vk::kEscape) {
     switch_keys_.insert(virtual_key);
     *action = SwitchAction::kHome;
@@ -280,11 +351,19 @@ Verdict CaptureFilter::Move(int x, int y, bool injected) {
 }
 
 Verdict CaptureFilter::Button(int button, bool pressed, bool injected) {
+  const int key = ButtonKey(button);
+  // Ferret's own, for a computer controlling this one: it passes, and
+  // Windows shows it down, as it should.
   if (injected) {
+    if (pressed) {
+      buttons_before_.insert(key);
+    }
+    if (!pressed) {
+      buttons_before_.erase(key);
+    }
     return Verdict::kPass;
   }
 
-  const int key = ButtonKey(button);
   if (!capturing_) {
     return Track(key, pressed);
   }

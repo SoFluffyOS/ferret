@@ -421,6 +421,7 @@ class ScreenSwitch {
     _translator = CaptureTranslator.between(
       from: _here,
       toMac: platform == Platform.PLATFORM_MACOS,
+      swap: _settings.screenSwap,
     );
     _client.add(InputCodec.enter(_translator.enter(held)));
     _set(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:ferret_remote_input/ferret_remote_input.dart';
 import 'package:flutter/foundation.dart';
@@ -29,6 +30,27 @@ class ScreenSwitchViewModel extends ChangeNotifier {
   CaptureAccess? get access => _switch?.access;
 
   bool get keysTaken => _switch?.keysTaken ?? false;
+
+  /// ⌘ and Ctrl change places between a Mac and the others; from the next
+  /// switch on.
+  bool get swapsModifiers => feature.settings.screenSwap;
+
+  /// One that can't be saved goes back to what is saved, so the switch
+  /// never shows what a restart would lose.
+  Future<void> setSwapsModifiers(bool value) async {
+    try {
+      await feature.settings.setScreenSwap(value);
+    } on Object catch (error) {
+      printWarning('Could not save the Ctrl and ⌘ setting', error);
+      try {
+        await feature.settings.setScreenSwap(!value);
+      } on Object {
+        // Still unsaved: the next start reads it from the file again.
+      }
+    }
+
+    notifyListeners();
+  }
 
   /// The connected computers ⌃⌥→ goes to, in order.
   List<String> get targetNames => [

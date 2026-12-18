@@ -1,5 +1,7 @@
 #include "windows_input_capture.h"
 
+#include "include/ferret_remote_input/injected_input.h"
+
 #include <chrono>
 #include <cstring>
 #include <future>
@@ -96,6 +98,15 @@ NativeCaptureKind KindOf(CapturedKind kind) {
       return NativeCaptureKind::kModifiers;
   }
   return NativeCaptureKind::kMove;
+}
+
+// Ferret's own injected input: what it types for a computer controlling
+// this one, which always stays here. Another program's modifiers, such as
+// a Ctrl that PowerToys, AutoHotkey or Logi Options+ made from another key,
+// go over like the person's; its other keys stay here.
+bool IsOurs(DWORD injected_flag, ULONG_PTR extra_info) {
+  return injected_flag != 0 &&
+         IsInjectedInput(static_cast<LPARAM>(extra_info));
 }
 
 // The lock screen, Ctrl+Alt+Del and admin prompts are another desktop,
@@ -210,36 +221,65 @@ ErrorOr<int64_t> WindowsInputCapture::StartCapture() {
   GetCursorPos(&pointer);
   const POINT pin = MiddleOfScreen(pointer);
 
-  // The hooks first, letting everything through while the filter is idle.
-  // The hook thread reads where the pointer was from the request, so it
-  // goes back there.
+  // All of the start happens on the hook thread, in one go (StartHere):
+  // the check that may remove the hooks runs there too, so it can't fall
+  // between them and the filter. The hook thread reads where the pointer
+  // was from the request, so it goes back there.
   before_ = pointer;
-  if (!AskHookThread(kStartMessage, 0, pin.x, pin.y)) {
+  ended_ = -1;
+  // This start's token: one that answers after Dart gave up on it finds
+  // it cancelled, and starts nothing.
+  const int token = ++start_token_;
+  if (!AskHookThread(kStartMessage, static_cast<WPARAM>(token), pin.x,
+                     pin.y)) {
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      start_token_++;
+      // It started just before the cancel: rolled back, as Dart hears -1.
+      if (started_token_ == token && filter_.capturing()) {
+        filter_.Stop();
+      }
+    }
+    PostThreadMessageW(hook_thread_id_, kLetGoMessage, 0, 0);
     PostThreadMessageW(hook_thread_id_, kTrackingOverMessage, 0, 0);
     return static_cast<int64_t>(-1);
   }
+  return started_with_.load();
+}
 
-  // Then what is down, read and taken in under the lock the hooks take: a
-  // key let go of from now on is heard by the filter, one let go of before
-  // isn't read as down. The new generation goes with it, so a late stop of
-  // the last capture can't fall between them.
-  int64_t held = 0;
-  {
+// On the hook thread: the hooks, then what is down, taken in with the new
+// generation under the lock the hooks take. Hook calls wait for this
+// thread, so no key event comes between: a key let go of before is no
+// longer down here, one let go of after reaches the started filter.
+bool WindowsInputCapture::StartHere(int x, int y, int token) {
+  if (!InstallHooks(x, y)) {
+    // Only if the keyboard hook went with them: what it tracked can't be
+    // followed. One that survived keeps tracking.
     std::lock_guard<std::mutex> lock(mutex_);
-    std::set<int> down;
-    for (int key = 1; key < 0xFF; key++) {
-      if (GetAsyncKeyState(key) & 0x8000) {
-        down.insert(key);
-      }
+    if (!filter_.capturing() && keyboard_hook_ == nullptr) {
+      filter_.Reset();
     }
-    filter_.Start(down, pin.x, pin.y);
-    held = filter_.modifiers();
-    generation_++;
-    // Moves let through meanwhile may have taken the pointer off the pin.
-    SetCursorPos(pin.x, pin.y);
+    return false;
   }
-  ended_ = -1;
-  return held;
+
+  std::lock_guard<std::mutex> lock(mutex_);
+  // Dart gave up on this start: nothing starts, and the hooks go once idle.
+  if (token != start_token_.load()) {
+    return false;
+  }
+  started_token_ = token;
+  std::set<int> down;
+  for (int key = 1; key < 0xFF; key++) {
+    if (GetAsyncKeyState(key) & 0x8000) {
+      down.insert(key);
+    }
+  }
+  filter_.Start(down, x, y);
+  started_with_ = filter_.modifiers();
+  generation_++;
+  // Moves let through meanwhile may have taken the pointer off the pin.
+  SetCursorPos(x, y);
+  return true;
 }
 
 // Gives the keyboard and mouse back, then hands Dart what was taken
@@ -373,7 +413,7 @@ void WindowsInputCapture::RunHookThread() {
 bool WindowsInputCapture::Answer(UINT message, WPARAM wparam, int x, int y) {
   switch (message) {
     case kStartMessage:
-      return InstallHooks(x, y);
+      return StartHere(x, y, static_cast<int>(wparam));
     case kStopMessage: {
       std::lock_guard<std::mutex> lock(mutex_);
       if (wparam == static_cast<WPARAM>(generation_.load())) {
@@ -751,7 +791,9 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   keyboard_events_++;
   const auto& key = *reinterpret_cast<const KBDLLHOOKSTRUCT*>(data);
   const bool pressed = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
-  const bool injected = (key.flags & LLKHF_INJECTED) != 0;
+  const bool injected = IsOurs(key.flags & LLKHF_INJECTED, key.dwExtraInfo);
+  // Another program's: goes over, but never switches.
+  const bool synthetic = (key.flags & LLKHF_INJECTED) != 0 && !injected;
   if (pressed && key.vkCode == VK_CAPITAL && !injected) {
     caps_lock_on_ = !caps_lock_on_;
   }
@@ -762,12 +804,12 @@ LRESULT WindowsInputCapture::OnKey(int code, WPARAM message, LPARAM data) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string text;
-    if (pressed && !injected && filter_.capturing()) {
+    if (pressed && !injected && !synthetic && filter_.capturing()) {
       text = TextOf(key);
     }
     const bool was_tracking = filter_.tracking();
     verdict = filter_.Key(static_cast<int>(key.vkCode), pressed, injected,
-                          text, &action);
+                          text, &action, synthetic);
     tracking_over = was_tracking && !filter_.tracking();
     // Home right here: the next event already reaches this PC, whatever
     // Dart is doing.
@@ -793,6 +835,8 @@ LRESULT WindowsInputCapture::OnMouse(int code, WPARAM message, LPARAM data) {
 
   mouse_events_++;
   const auto& mouse = *reinterpret_cast<const MSLLHOOKSTRUCT*>(data);
+  // Any program's mouse input stays here: what it clicks is this PC's, and
+  // the button check expects it down. Only keys from remappers go over.
   const bool injected = (mouse.flags & LLMHF_INJECTED) != 0;
   const int wheel = static_cast<short>(HIWORD(mouse.mouseData));
   int side_button = 3;

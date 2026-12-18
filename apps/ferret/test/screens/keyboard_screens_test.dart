@@ -22,6 +22,7 @@ import 'package:protocol/protocol.dart' show Platform;
 import 'package:provider/provider.dart';
 import 'package:remote_input/remote_input.dart';
 import 'package:shell/shell.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart';
 
 import 'screens_test.dart' show appFeatures;
 import 'support/screen_fonts.dart';
@@ -234,6 +235,24 @@ final _screens = <String, _Script>{
     });
     await _openKeyboardSettings(tester, rig);
     await _pairOther(tester, rig, macs);
+    await rig.settle(tester);
+  },
+  // Swapped Ctrl and ⌘ in macOS already: the swap turned off.
+  'settings_swap_off': (tester, rig, macs) async {
+    await tester.runAsync(() async {
+      await macs.here.screenSwitch?.setEnabled(true);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await _openKeyboardSettings(tester, rig);
+    await _pairOther(tester, rig, macs);
+    await rig.settle(tester);
+    final swap = find.text('⌘ is Ctrl on a PC or Linux computer');
+    await tester.scrollUntilVisible(
+      swap,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(SwitchToggle).last);
     await rig.settle(tester);
   },
   'settings_access': (tester, rig, macs) async {

@@ -865,6 +865,16 @@ class RemoteInputLocalizationsJa extends RemoteInputLocalizations {
   }
 
   @override
+  String get settingsScreenSwapMac => 'PC や Linux では ⌘ を Ctrl として送る';
+
+  @override
+  String get settingsScreenSwapPc => 'Mac では Ctrl を ⌘ として送る';
+
+  @override
+  String get settingsScreenSwapBody =>
+      'どちらでもコピーとペーストが同じように使えます。macOS の設定で Ctrl と ⌘ を入れ替えている場合はオフにしてください。';
+
+  @override
   String settingsScreenNext(String names, String next) {
     return 'オンです。$next で$namesに移ります。';
   }

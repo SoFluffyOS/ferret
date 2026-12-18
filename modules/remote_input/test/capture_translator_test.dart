@@ -222,6 +222,45 @@ void main() {
     ]);
   });
 
+  test('Ctrl kept down after the switch is meant for the next key', () {
+    final sink = _Sink();
+    CaptureTranslator.between(from: .windows, toMac: true)
+      ..enter({.control, .alt})
+      // Alt and → let go of; Ctrl kept down, then A.
+      ..translate(captured(.modifiers, modifiers: _control), sink)
+      ..translate(
+        captured(
+          .key,
+          code: 0x41,
+          pressed: true,
+          modifiers: _control,
+          text: '\x01',
+        ),
+        sink,
+      );
+
+    expect(sink.actions, const [
+      ModifiersAction({.meta}),
+      KeyAction(.a, pressed: true, modifiers: {.meta}),
+    ]);
+  });
+
+  test('with the swap off, Ctrl stays Ctrl on a Mac', () {
+    final sink = _Sink();
+    CaptureTranslator.between(
+      from: .windows,
+      toMac: true,
+      swap: false,
+    ).translate(
+      captured(.key, code: 0x41, pressed: true, modifiers: _control),
+      sink,
+    );
+
+    expect(sink.actions, const [
+      KeyAction(.a, pressed: true, modifiers: {.control}),
+    ]);
+  });
+
   test('a key up with no key down sends nothing', () {
     final sink = _Sink();
     CaptureTranslator().translate(captured(.key, code: _keyC), sink);

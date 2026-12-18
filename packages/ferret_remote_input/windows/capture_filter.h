@@ -97,10 +97,18 @@ class CaptureFilter {
   // The modifier bits held, from the keys this filter saw.
   int64_t modifiers() const;
 
+  // The same, from the person's own keys only.
+  int64_t physical_modifiers() const;
+
   // A key went down or up. [text] is what it types with the modifiers
-  // held, as Windows says. [action] tells the caller to switch.
+  // held, as Windows says. [action] tells the caller to switch. [injected]
+  // is Ferret's own input, which always passes: another program's counts as
+  // the person's.
+  // [synthetic] is another program's input: its modifiers go over like the
+  // person's, its other keys stay here, and none counts toward a switch.
   Verdict Key(int virtual_key, bool pressed, bool injected,
-              const std::string& text, SwitchAction* action);
+              const std::string& text, SwitchAction* action,
+              bool synthetic = false);
 
   // The pointer would move to (x, y): its distance from the pin is the
   // move, and the pointer stays put.
@@ -122,8 +130,9 @@ class CaptureFilter {
   // through the hook.
   bool holds_keys() const { return !keys_down_.empty(); }
 
-  // Whether the button [virtual_key] (VK_LBUTTON…) was down before the
-  // capture and Windows hasn't seen it come up: it may still show as down.
+  // Whether the button [virtual_key] (VK_LBUTTON…) went down past the
+  // filter, before the capture or as Ferret's own input, and Windows hasn't
+  // seen it come up: it may show as down.
   bool button_down_before(int virtual_key) const {
     return buttons_before_.count(virtual_key) > 0;
   }
@@ -157,6 +166,7 @@ class CaptureFilter {
   static bool StaysHere(int virtual_key);
 
   Verdict Track(int key, bool pressed);
+  bool StillHeldByOther(int virtual_key) const;
   void QueueModifiers();
   void TakeMotion();
   bool HasMotion() const;
@@ -178,7 +188,14 @@ class CaptureFilter {
   std::set<int> held_back_;
   // Switch keys held back on the way down: their release isn't sent.
   std::set<int> switch_keys_;
-  // Buttons down before the capture, until Windows sees them come up.
+  // Modifiers the person holds, and modifiers another program holds, apart:
+  // both go over, only the person's count toward a switch key.
+  std::set<int> own_modifiers_;
+  std::set<int> others_modifiers_;
+  // Modifiers found down at the start, by whoever: the first release of
+  // either kind brings them up.
+  std::set<int> scanned_modifiers_;
+  // Buttons down past the filter, until Windows sees them come up.
   std::set<int> buttons_before_;
   int64_t sent_modifiers_ = 0;
   std::vector<Captured> queued_;

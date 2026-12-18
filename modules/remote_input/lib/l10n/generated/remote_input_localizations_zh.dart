@@ -860,6 +860,16 @@ class RemoteInputLocalizationsZh extends RemoteInputLocalizations {
   }
 
   @override
+  String get settingsScreenSwapMac => '在 PC 或 Linux 电脑上 ⌘ 当作 Ctrl';
+
+  @override
+  String get settingsScreenSwapPc => '在 Mac 上 Ctrl 当作 ⌘';
+
+  @override
+  String get settingsScreenSwapBody =>
+      '两边的复制和粘贴用法一样。如果已在 macOS 设置中互换了 Ctrl 和 ⌘，请关闭此项。';
+
+  @override
   String settingsScreenNext(String names, String next) {
     return '已打开。$next 会切到 $names。';
   }
@@ -1907,6 +1917,16 @@ class RemoteInputLocalizationsZhHant extends RemoteInputLocalizationsZh {
   String settingsScreenSwitchBody(String next, String home) {
     return '按 $next 會把它們送到下一台已連線的電腦，按 $home 會帶回來。每台電腦第一次都會詢問。';
   }
+
+  @override
+  String get settingsScreenSwapMac => '在 PC 或 Linux 電腦上 ⌘ 當作 Ctrl';
+
+  @override
+  String get settingsScreenSwapPc => '在 Mac 上 Ctrl 當作 ⌘';
+
+  @override
+  String get settingsScreenSwapBody =>
+      '兩邊的拷貝和貼上用法一樣。如果已在 macOS 設定中互換了 Ctrl 和 ⌘，請關閉此項。';
 
   @override
   String settingsScreenNext(String names, String next) {

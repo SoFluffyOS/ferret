@@ -153,6 +153,99 @@ TEST(CaptureFilter, CtrlAltRightGoesToTheNextComputer) {
   EXPECT_TRUE(filter.Take().empty());
 }
 
+TEST(CaptureFilter, AnotherProgramsKeysStayHereButItsModifiersGoOver) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  // Typing from automation stays on this PC.
+  EXPECT_EQ(filter.Key(kA, true, false, "a", &action, true), Verdict::kPass);
+  EXPECT_EQ(filter.Key(kA, false, false, "", &action, true), Verdict::kPass);
+  EXPECT_FALSE(filter.has_events());
+
+  // A remapper's Ctrl goes over.
+  EXPECT_EQ(filter.Key(vk::kLeftControl, true, false, "", &action, true),
+            Verdict::kSwallow);
+  EXPECT_EQ(filter.modifiers(), kControlBit);
+}
+
+TEST(CaptureFilter, AnotherProgramsModifiersNeverMakeASwitch) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftControl, true, false, "", &action, true);
+  Press(filter, vk::kLeftMenu);
+
+  Press(filter, vk::kRight, "", &action);
+  EXPECT_EQ(action, SwitchAction::kNone);
+
+  // Nor block one: a synthetic Windows key with the person's Ctrl+Alt.
+  CaptureFilter other;
+  other.Start({}, 0, 0);
+  other.Key(vk::kLeftWin, true, false, "", &action, true);
+  Press(other, vk::kLeftControl);
+  Press(other, vk::kLeftMenu);
+  Press(other, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(CaptureFilter, AnotherProgramsEscapeNeverBlocksThePersonsHome) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  // A remapper's Escape, still held.
+  filter.Key(vk::kEscape, true, false, "", &action, true);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+
+  // The person's own Escape still goes home.
+  filter.Key(vk::kEscape, true, false, "", &action, false);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(CaptureFilter, AnotherProgramsCtrlOnTopOfTheOwnLeavesItHeld) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  Press(filter, vk::kLeftControl);
+  // Another program presses and lets go of the same Ctrl.
+  filter.Key(vk::kLeftControl, true, false, "", &action, true);
+  filter.Key(vk::kLeftControl, false, false, "", &action, true);
+  EXPECT_EQ(filter.modifiers(), kControlBit);
+
+  Press(filter, vk::kLeftMenu);
+  Press(filter, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(CaptureFilter, AnotherProgramsKeyStaysItsAcrossASwitch) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftWin, true, false, "", &action, true);
+  Press(filter, vk::kLeftControl);
+  Press(filter, vk::kLeftMenu);
+  Press(filter, vk::kRight, "", &action);
+  Release(filter, vk::kRight);
+  filter.Stop();
+
+  // On the next computer, still another program's: no veto on Home.
+  filter.Start({}, 0, 0);
+  Press(filter, vk::kEscape, "", &action);
+  EXPECT_EQ(action, SwitchAction::kHome);
+}
+
+TEST(CaptureFilter, AModifierDownAtTheStartComesUpWithAnotherProgramsRelease) {
+  // A remapper's Ctrl, held when the capture starts.
+  CaptureFilter filter;
+  filter.Start({vk::kLeftControl}, 0, 0);
+  SwitchAction action;
+  filter.Key(vk::kLeftControl, false, false, "", &action, true);
+  EXPECT_EQ(filter.modifiers(), 0);
+
+  Press(filter, kA, "a");
+  EXPECT_EQ(filter.Take().back().modifiers, 0);
+}
+
 TEST(CaptureFilter, WindowsKeyWithCtrlAltIsNoSwitch) {
   CaptureFilter filter;
   filter.Start({vk::kLeftControl, vk::kLeftMenu, vk::kLeftWin}, 0, 0);
@@ -319,6 +412,15 @@ TEST(CaptureFilter, ButtonsDownBeforeAreKnownUntilTheyComeUp) {
   EXPECT_FALSE(filter.button_down_before(0x02));
 
   EXPECT_EQ(filter.Button(0, false, false), Verdict::kPass);
+  EXPECT_FALSE(filter.button_down_before(0x01));
+}
+
+TEST(CaptureFilter, FerretsOwnButtonPressIsExpectedDown) {
+  CaptureFilter filter;
+  filter.Start({}, 0, 0);
+  EXPECT_EQ(filter.Button(0, true, true), Verdict::kPass);
+  EXPECT_TRUE(filter.button_down_before(0x01));
+  EXPECT_EQ(filter.Button(0, false, true), Verdict::kPass);
   EXPECT_FALSE(filter.button_down_before(0x01));
 }
 
