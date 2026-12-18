@@ -2456,6 +2456,36 @@ abstract class MirroringLocalizations {
   /// **'{percent} %'**
   String desktopScalePercent(String percent);
 
+  /// The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get desktopSettings;
+
+  /// A page of Ferret Desktop's Settings: how the phone's apps show in their windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone apps'**
+  String get desktopPhoneApps;
+
+  /// A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %.
+  ///
+  /// In en, this message translates to:
+  /// **'App size'**
+  String get desktopAppSize;
+
+  /// Words, separated by spaces, that find App size when searched in Settings. Not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'scale zoom bigger smaller larger text'**
+  String get desktopAppSizeKeywords;
+
+  /// Under App size: a new size applies to the apps opened after it changes, not to those already open.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps you open from now on take the new size.'**
+  String get desktopAppSizeNote;
+
   /// No description provided for @desktopAddFavourite.
   ///
   /// In en, this message translates to:

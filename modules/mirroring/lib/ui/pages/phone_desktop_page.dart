@@ -18,7 +18,9 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// phone's apps arrive, it says where it stands, as the launcher does.
 ///
 /// In a window of its own that can fill the screen, the bar has Full
-/// screen, F11 does the same, and a hint says how to leave it.
+/// screen and F11 does the same. In full screen the bar goes: the dock is
+/// the one bar left, with the way out beside Settings, and a hint says F11
+/// leaves too.
 class PhoneDesktopPage extends StatefulWidget {
   const PhoneDesktopPage({
     super.key,
@@ -87,6 +89,15 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
         windowId: id,
         session: session,
         onClose: close,
+      ),
+      buildSettings: () => DesktopSettings(
+        controller: _desktop.controller,
+        preferences: _desktop.preferences,
+        // As on the desktop: the computer shows the time, and Ferret
+        // speaks the language of its own Settings.
+        showClock: false,
+        allowLanguage: false,
+        sections: [phoneAppsSettings(_viewModel)],
       ),
     );
     // Not while the page is being built: starting it notifies.
@@ -188,50 +199,47 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
               Column(
                 crossAxisAlignment: .stretch,
                 children: [
-                  MirrorWindowBar(
-                    title: l10n.desktopWindowTitle(widget.deviceName),
-                    onDragStart: widget.onDragWindow,
-                    leading: switch (leave) {
-                      final leave? => HeaderIconButton(
-                        icon: LucideIcons.arrowLeft,
-                        tooltip: l10n.back,
-                        mirrors: true,
-                        onTap: leave,
-                      ),
-                      null => null,
-                    },
-                    trailing: Row(
-                      mainAxisSize: .min,
-                      children: [
-                        const _ScaleMenu(),
-                        if (fullScreen != null) ...[
-                          Spacing.h4,
-                          HeaderIconButton(
-                            icon: switch (fullScreen) {
-                              true => LucideIcons.minimize2,
-                              false => LucideIcons.maximize2,
-                            },
-                            tooltip: l10n.tooltipWithKey(switch (fullScreen) {
-                              true => l10n.exitFullScreen,
-                              false => l10n.fullScreen,
-                            }, key),
-                            onTap: _toggleFullScreen,
-                          ),
-                        ],
-                      ],
+                  if (fullScreen != true)
+                    MirrorWindowBar(
+                      title: l10n.desktopWindowTitle(widget.deviceName),
+                      onDragStart: widget.onDragWindow,
+                      leading: switch (leave) {
+                        final leave? => HeaderIconButton(
+                          icon: LucideIcons.arrowLeft,
+                          tooltip: l10n.back,
+                          mirrors: true,
+                          onTap: leave,
+                        ),
+                        null => null,
+                      },
+                      trailing: switch (fullScreen) {
+                        false => HeaderIconButton(
+                          icon: LucideIcons.maximize2,
+                          tooltip: l10n.tooltipWithKey(l10n.fullScreen, key),
+                          onTap: _toggleFullScreen,
+                        ),
+                        _ => null,
+                      },
                     ),
-                  ),
                   Expanded(
                     child: _Content(
                       search: _search,
                       onHowCable: widget.onHowCable,
+                      onExitFullScreen: switch (fullScreen) {
+                        true => _toggleFullScreen,
+                        _ => null,
+                      },
+                      fullScreenKey: key,
                     ),
                   ),
                 ],
               ),
               if (fullScreen != null)
                 Positioned(
-                  top: MirrorWindowBar.height + Spacing.d12,
+                  top: switch (fullScreen) {
+                    true => Spacing.d12,
+                    false => MirrorWindowBar.height + Spacing.d12,
+                  },
                   left: 0,
                   right: 0,
                   child: IgnorePointer(
@@ -284,10 +292,19 @@ class _Hint extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.search, required this.onHowCable});
+  const _Content({
+    required this.search,
+    required this.onHowCable,
+    required this.onExitFullScreen,
+    required this.fullScreenKey,
+  });
 
   final FocusNode search;
   final VoidCallback onHowCable;
+
+  /// Leaves full screen, from the dock; null out of it.
+  final VoidCallback? onExitFullScreen;
+  final String fullScreenKey;
 
   @override
   Widget build(BuildContext context) {
@@ -315,41 +332,18 @@ class _Content extends StatelessWidget {
       preferences: desktop.preferences,
       // The computer shows the time already.
       showClock: false,
-      iconBuilder: (id, size) => switch (desktop.appOf(id)) {
-        final app? => AppIcon(app: app, size: size),
-        null => SizedBox.square(dimension: size),
+      settingsId: PhoneDesktop.settingsId,
+      iconBuilder: (id, size) => switch ((id, desktop.appOf(id))) {
+        (PhoneDesktop.settingsId, _) => DesktopSettingsIcon(size: size),
+        (_, final app?) => AppIcon(app: app, size: size),
+        _ => SizedBox.square(dimension: size),
       },
-    );
-  }
-}
-
-/// How big the apps are: set once and left, so the menu ticks the size in
-/// use. It applies to the next window that opens.
-class _ScaleMenu extends StatelessWidget {
-  const _ScaleMenu();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.mirroringL10n;
-    final viewModel = context.read<DesktopViewModel>();
-    final scale = context.select<DesktopViewModel, DesktopScale>(
-      (viewModel) => viewModel.scale,
-    );
-
-    return MenuButton(
-      icon: LucideIcons.scaling,
-      tooltip: l10n.desktopScale,
-      entries: [
-        for (final option in DesktopScale.values)
-          MenuEntry(
-            label: l10n.desktopScalePercent('${option.percent}'),
-            icon: switch (option == scale) {
-              true => LucideIcons.check,
-              false => null,
-            },
-            onSelected: () => unawaited(viewModel.setScale(option)),
-          ),
-      ],
+      systemTrayBuilder: (context) => PhoneDesktopTray(
+        keymap: desktop.preferences.keymap,
+        onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
+        onExitFullScreen: onExitFullScreen,
+        fullScreenKey: fullScreenKey,
+      ),
     );
   }
 }

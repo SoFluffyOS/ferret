@@ -25,6 +25,7 @@ class MirroringSettings {
   static const desktopScaleKey = 'mirroring.desktop_scale';
   static const desktopFavouritesKey = 'mirroring.desktop_favourites';
   static const desktopRecentKey = 'mirroring.desktop_recent';
+  static const desktopLookKey = 'mirroring.desktop_look';
 
   /// How many apps Ferret Desktop's Recent keeps for each phone.
   static const desktopRecentLength = 8;
@@ -218,6 +219,13 @@ class MirroringSettings {
 
   Future<void> setDesktopScale(DesktopScale scale) =>
       _store.set(desktopScaleKey, scale.name);
+
+  /// How Ferret Desktop looks and behaves, as `DesktopPreferences.encode`
+  /// wrote it: the theme, the wallpaper, the dock, windows and shortcuts.
+  /// One for every phone.
+  String? get desktopLook => _store.get<String>(desktopLookKey);
+
+  Future<void> setDesktopLook(String look) => _store.set(desktopLookKey, look);
 
   /// The apps of the phone [deviceId] its owner keeps at hand in Ferret
   /// Desktop, by package name.

@@ -2666,6 +2666,16 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get desktopScale => pseudo(super.desktopScale);
   @override
+  String get desktopSettings => pseudo(super.desktopSettings);
+  @override
+  String get desktopPhoneApps => pseudo(super.desktopPhoneApps);
+  @override
+  String get desktopAppSize => pseudo(super.desktopAppSize);
+  @override
+  String get desktopAppSizeKeywords => pseudo(super.desktopAppSizeKeywords);
+  @override
+  String get desktopAppSizeNote => pseudo(super.desktopAppSizeNote);
+  @override
   String get desktopAddFavourite => pseudo(super.desktopAddFavourite);
   @override
   String get desktopRemoveFavourite => pseudo(super.desktopRemoveFavourite);
@@ -3231,6 +3241,12 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String displayingTitle(String here, String device) =>
       pseudo(super.displayingTitle(here, device));
+  @override
+  String desktopWindowTitle(String device) =>
+      pseudo(super.desktopWindowTitle(device));
+  @override
+  String desktopFullScreenHint(String key) =>
+      pseudo(super.desktopFullScreenHint(key));
   @override
   String desktopSearchHint(String device) =>
       pseudo(super.desktopSearchHint(device));

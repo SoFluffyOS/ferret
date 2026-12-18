@@ -1929,6 +1929,26 @@
       }
     }
   },
+  "desktopSettings": "Settings",
+  "@desktopSettings": {
+    "description": "The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock."
+  },
+  "desktopPhoneApps": "Phone apps",
+  "@desktopPhoneApps": {
+    "description": "A page of Ferret Desktop's Settings: how the phone's apps show in their windows."
+  },
+  "desktopAppSize": "App size",
+  "@desktopAppSize": {
+    "description": "A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %."
+  },
+  "desktopAppSizeKeywords": "scale zoom bigger smaller larger text",
+  "@desktopAppSizeKeywords": {
+    "description": "Words, separated by spaces, that find App size when searched in Settings. Not shown."
+  },
+  "desktopAppSizeNote": "Apps you open from now on take the new size.",
+  "@desktopAppSizeNote": {
+    "description": "Under App size: a new size applies to the apps opened after it changes, not to those already open."
+  },
   "desktopAddFavourite": "Add to favourites",
   "desktopRemoveFavourite": "Remove from favourites",
   "desktopLoading": "Looking at {device}'s apps…",

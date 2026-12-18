@@ -1948,6 +1948,21 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'การตั้งค่า';
+
+  @override
+  String get desktopPhoneApps => 'แอปในโทรศัพท์';
+
+  @override
+  String get desktopAppSize => 'ขนาดแอป';
+
+  @override
+  String get desktopAppSizeKeywords => 'สเกล ซูม ใหญ่ขึ้น เล็กลง ข้อความ';
+
+  @override
+  String get desktopAppSizeNote => 'แอปที่คุณเปิดต่อจากนี้จะใช้ขนาดใหม่';
+
+  @override
   String get desktopAddFavourite => 'เพิ่มในรายการโปรด';
 
   @override

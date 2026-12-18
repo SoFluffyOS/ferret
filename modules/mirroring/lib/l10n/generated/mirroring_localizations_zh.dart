@@ -1915,6 +1915,21 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => '设置';
+
+  @override
+  String get desktopPhoneApps => '手机应用';
+
+  @override
+  String get desktopAppSize => '应用大小';
+
+  @override
+  String get desktopAppSizeKeywords => '缩放 放大 缩小 更大 更小 文字';
+
+  @override
+  String get desktopAppSizeNote => '从现在起打开的应用将使用新的大小。';
+
+  @override
   String get desktopAddFavourite => '添加到收藏';
 
   @override
@@ -4128,6 +4143,21 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String desktopScalePercent(String percent) {
     return '$percent%';
   }
+
+  @override
+  String get desktopSettings => '設定';
+
+  @override
+  String get desktopPhoneApps => '手機 App';
+
+  @override
+  String get desktopAppSize => 'App 大小';
+
+  @override
+  String get desktopAppSizeKeywords => '縮放 放大 縮小 更大 更小 文字';
+
+  @override
+  String get desktopAppSizeNote => '從現在起開啟的 App 會使用新的大小。';
 
   @override
   String get desktopAddFavourite => '加入我的最愛';

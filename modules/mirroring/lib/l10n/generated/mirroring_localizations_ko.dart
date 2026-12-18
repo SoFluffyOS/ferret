@@ -1919,6 +1919,21 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => '설정';
+
+  @override
+  String get desktopPhoneApps => '휴대전화 앱';
+
+  @override
+  String get desktopAppSize => '앱 크기';
+
+  @override
+  String get desktopAppSizeKeywords => '배율 확대 축소 크게 작게 글자';
+
+  @override
+  String get desktopAppSizeNote => '지금부터 여는 앱에 새 크기가 적용됩니다.';
+
+  @override
   String get desktopAddFavourite => '즐겨찾기에 추가';
 
   @override

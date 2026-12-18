@@ -1968,6 +1968,23 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Налаштування';
+
+  @override
+  String get desktopPhoneApps => 'Застосунки телефона';
+
+  @override
+  String get desktopAppSize => 'Розмір застосунків';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'масштаб збільшити зменшити більше менше текст';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Застосунки, які ви відкриєте відтепер, матимуть новий розмір.';
+
+  @override
   String get desktopAddFavourite => 'Додати до вибраного';
 
   @override

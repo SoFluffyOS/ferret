@@ -1968,6 +1968,23 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Impostazioni';
+
+  @override
+  String get desktopPhoneApps => 'App del telefono';
+
+  @override
+  String get desktopAppSize => 'Dimensione delle app';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'scala zoom più grande più piccolo testo';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Le app che apri da ora in poi hanno la nuova dimensione.';
+
+  @override
   String get desktopAddFavourite => 'Aggiungi alle preferite';
 
   @override

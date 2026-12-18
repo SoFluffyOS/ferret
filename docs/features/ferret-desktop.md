@@ -15,7 +15,7 @@ Ferret Desktop gives the phone a **desktop of its own** on your computer: a dock
 ## 🚀 Open an app
 
 1. Open your phone in Ferret. In its **Screen** section, click **Desktop**.
-2. The phone's desktop opens in a window of its own, titled **Pixel 9 — Desktop**. On Windows and Linux it fills the screen: **F11**, or the button at the end of its bar, leaves full screen and comes back. A hint says so each time it fills the screen.
+2. The phone's desktop opens in a window of its own, titled **Pixel 9 — Desktop**. On Windows and Linux it fills the screen, with the dock as its only bar. **F11**, or the ⤡ button in the dock beside ⚙, leaves full screen. Out of full screen, the button at the end of the window's bar, or F11 again, puts it back. A hint says so each time it fills the screen.
 3. Click an app in the **dock**, or open the **launcher** at the start of the dock, type a few letters of the app's name and press **Enter**.
 
 Already showing the phone's screen over adb? **•••** → **Desktop** opens the same desktop. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
@@ -44,7 +44,11 @@ A window you minimize, or a desktop you can't see, **stops showing its app's pic
 
 ## 📏 Size
 
-The window gives the app its room. **100 %** (the size button, at the end of the desktop's bar) makes one point on your screen one point in the app, the size things have on a tablet. Pick **125 %** or **150 %** if the text is too small for you. It applies to the next window you open.
+The window gives the app its room. **100 %** makes one point on your screen one point in the app, the size things have on a tablet. Pick **125 %** or **150 %** in **Settings → Phone apps → App size** if the text is too small for you. It applies to the next window you open.
+
+## ⚙️ Settings
+
+**⚙** in the dock opens the desktop's Settings, as does **Settings** in the menu of a right-click on the desktop, or its shortcut. Choose the theme, the wallpaper, the dock (its place, size and when it hides), how windows look and snap, and the shortcuts. **Phone apps** has the size of the phone's apps. Ferret keeps your choices for the desktop of every phone; the apps in each phone's dock are that phone's favourites.
 
 ## 🔌 What you need
 

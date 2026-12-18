@@ -1965,6 +1965,23 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Настройки';
+
+  @override
+  String get desktopPhoneApps => 'Приложения телефона';
+
+  @override
+  String get desktopAppSize => 'Размер приложений';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'масштаб увеличить уменьшить крупнее мельче текст';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Приложения, которые вы откроете теперь, получат новый размер.';
+
+  @override
   String get desktopAddFavourite => 'Добавить в избранное';
 
   @override

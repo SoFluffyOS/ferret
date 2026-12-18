@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
 import 'package:provider/provider.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart' show MenuButton;
 
 import 'helpers/fake_app_route.dart';
 import 'helpers/fakes.dart';
@@ -59,6 +60,8 @@ void main() {
         shown[id] = session;
         return SizedBox(key: ValueKey(id));
       },
+      buildSettings: () => const SizedBox(key: ValueKey('settings')),
+      saveDelay: Duration.zero,
     );
     disposed = false;
     await desktop.start();
@@ -103,11 +106,11 @@ void main() {
       'pinned', () async {
     await desktop.launcher.setFavourite(_maps, favourite: true);
 
-    expect(desktop.applications.map((app) => app.title), ['Chrome', 'Maps']);
-    expect(
-      desktop.applications.map((app) => app.pinnedByDefault),
-      [false, true],
+    final apps = desktop.applications.where(
+      (app) => app.id != PhoneDesktop.settingsId,
     );
+    expect(apps.map((app) => app.title), ['Chrome', 'Maps']);
+    expect(apps.map((app) => app.pinnedByDefault), [false, true]);
     expect(desktop.appOf(PhoneDesktop.appIdOf(_maps)), _maps);
   });
 
@@ -124,19 +127,30 @@ void main() {
       deviceId: 'ABC123',
       deviceName: 'Pixel 9',
       buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
     );
     await second.start();
 
     Map<String, bool> pins() => {
       for (final app in second.applications) app.title: app.pinnedByDefault,
     };
-    expect(pins(), {'Chrome': true, 'Gmail': false, 'Maps': true});
+    expect(pins(), {
+      'Chrome': true,
+      'Gmail': false,
+      'Maps': true,
+      'Settings': false,
+    });
 
     cable.openTasks = const [
       PhoneTask(taskId: 40, packageName: 'com.google.gmail', displayId: 0),
     ];
     await second.launcher.refresh();
-    expect(pins(), {'Chrome': true, 'Gmail': false, 'Maps': true});
+    expect(pins(), {
+      'Chrome': true,
+      'Gmail': false,
+      'Maps': true,
+      'Settings': false,
+    });
     second.dispose();
   });
 
@@ -241,6 +255,72 @@ void main() {
     other.dispose();
   });
 
+  test('Settings is the desktop\'s own app, listed but not in the dock, '
+      'and opens what the page builds for it', () async {
+    final settings = desktop.applications.singleWhere(
+      (app) => app.id == PhoneDesktop.settingsId,
+    );
+    expect(settings.title, 'Settings');
+    expect(settings.pinnedByDefault, isFalse);
+    expect(desktop.appOf(PhoneDesktop.settingsId), isNull);
+
+    final surface = await desktop.launch(
+      PhoneDesktop.settingsId,
+      const WindowId(1),
+    );
+
+    expect(surface.content.key, const ValueKey('settings'));
+    expect(ownWindows, isEmpty);
+    surface.dispose();
+  });
+
+  test('the look is kept for the next desktop, of any phone, and the '
+      'dock\'s apps are not', () async {
+    desktop.preferences
+      ..dark = false
+      ..dockSize = 40
+      ..pin(PhoneDesktop.appIdOf(_maps), pinned: true);
+    await settle();
+
+    final saved = feature.settings.desktopLook;
+    if (saved == null) {
+      fail('Nothing was kept');
+    }
+    expect(saved, isNot(contains('pinned')));
+
+    final next = PhoneDesktop(
+      viewModel,
+      deviceId: 'XYZ789',
+      deviceName: 'Pixel 7',
+      buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
+    );
+    expect(next.preferences.dark, isFalse);
+    expect(next.preferences.dockSize, 40);
+    expect(
+      next.preferences.isPinned(PhoneDesktop.appIdOf(_maps), byDefault: false),
+      isFalse,
+    );
+    next.dispose();
+  });
+
+  test('a change still waiting when the desktop closes is kept', () async {
+    final slow = PhoneDesktop(
+      viewModel,
+      deviceId: 'XYZ789',
+      deviceName: 'Pixel 7',
+      buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
+      saveDelay: const Duration(hours: 1),
+    );
+    slow.preferences.reduceMotion = true;
+
+    slow.dispose();
+    await settle();
+
+    expect(feature.settings.desktopLook, contains('"reduce_motion":true'));
+  });
+
   Widget page(
     String deviceId,
     String deviceName, {
@@ -341,8 +421,17 @@ void main() {
     surface.dispose();
   });
 
-  testWidgets('a desktop opened in full screen says how to leave it, a '
-      'moment, and F11 or the bar\'s button leave and come back', (
+  /// A button of the bar, or of the dock, by its tooltip.
+  Finder button(String tooltip) => find.byWidgetPredicate(
+    (widget) => switch (widget) {
+      HeaderIconButton(tooltip: final tip) => tip == tooltip,
+      DesktopButton(tooltip: final tip) => tip == tooltip,
+      _ => false,
+    },
+  );
+
+  testWidgets('in full screen the bar goes and a moment\'s hint says how '
+      'to leave; the dock\'s button and F11 leave and come back', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -354,10 +443,8 @@ void main() {
 
     await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: windows));
     await tester.pump();
+    await tester.pump();
 
-    Finder button(String tooltip) => find.byWidgetPredicate(
-      (widget) => widget is HeaderIconButton && widget.tooltip == tooltip,
-    );
     double hintOpacity() => tester
         .widget<AnimatedOpacity>(
           find.ancestor(
@@ -367,20 +454,70 @@ void main() {
         )
         .opacity;
     expect(hintOpacity(), 1);
+    expect(find.byType(MirrorWindowBar), findsNothing);
     expect(button('Exit full screen (F11)'), findsOne);
 
     await tester.pump(const Duration(seconds: 4));
     expect(hintOpacity(), 0);
 
+    await tester.tap(button('Exit full screen (F11)'));
+    await tester.pump();
+    expect(windows.fullScreenAlongside, isEmpty);
+    expect(find.byType(MirrorWindowBar), findsOne);
+    expect(button('Exit full screen (F11)'), findsNothing);
+    expect(button('Full screen (F11)'), findsOne);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pump();
+    expect(windows.fullScreenAlongside, {'desktop.ABC123'});
+    expect(find.byType(MirrorWindowBar), findsNothing);
+    expect(hintOpacity(), 1);
+
     await tester.sendKeyEvent(LogicalKeyboardKey.f11);
     await tester.pump();
     expect(windows.fullScreenAlongside, isEmpty);
-    expect(button('Full screen (F11)'), findsOne);
 
-    await tester.tap(button('Full screen (F11)'));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('the bar holds the title and Full screen, and the size of '
+      'the phone\'s apps is in Settings, which the dock opens', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final windows = FakeWindows()..canFullScreen = true;
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: windows));
     await tester.pump();
-    expect(windows.fullScreenAlongside, {'desktop.ABC123'});
-    expect(hintOpacity(), 1);
+    await tester.pump();
+
+    expect(find.byType(MenuButton), findsNothing);
+    expect(button('Full screen (F11)'), findsOne);
+    final settings = find.byWidgetPredicate(
+      (widget) => widget is DesktopButton && widget.semanticLabel == 'Settings',
+    );
+    expect(settings, findsOne);
+
+    await tester.tap(settings);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(DesktopSettings), findsOne);
+
+    await tester.tap(find.text('Phone apps').first);
+    await tester.pump();
+    expect(find.text('App size'), findsWidgets);
+    expect(
+      find.text('Apps you open from now on take the new size.'),
+      findsOne,
+    );
+
+    await tester.tap(find.text('125 %'));
+    await tester.pump();
+    expect(viewModel.scale, DesktopScale.larger);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
@@ -393,9 +530,6 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: FakeWindows()));
-    Finder button(String tooltip) => find.byWidgetPredicate(
-      (widget) => widget is HeaderIconButton && widget.tooltip == tooltip,
-    );
     await tester.pump();
 
     expect(button('Full screen (F11)'), findsNothing);

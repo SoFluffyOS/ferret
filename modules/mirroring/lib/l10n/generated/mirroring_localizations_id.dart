@@ -1959,6 +1959,23 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Pengaturan';
+
+  @override
+  String get desktopPhoneApps => 'Aplikasi ponsel';
+
+  @override
+  String get desktopAppSize => 'Ukuran aplikasi';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'skala zoom lebih besar lebih kecil teks';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Aplikasi yang Anda buka mulai sekarang memakai ukuran baru.';
+
+  @override
   String get desktopAddFavourite => 'Tambahkan ke favorit';
 
   @override

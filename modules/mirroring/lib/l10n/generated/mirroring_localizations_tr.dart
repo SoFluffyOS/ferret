@@ -1957,6 +1957,22 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Ayarlar';
+
+  @override
+  String get desktopPhoneApps => 'Telefon uygulamaları';
+
+  @override
+  String get desktopAppSize => 'Uygulama boyutu';
+
+  @override
+  String get desktopAppSizeKeywords => 'ölçek yakınlaştır büyük küçük metin';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Bundan sonra açtığınız uygulamalar yeni boyutu alır.';
+
+  @override
   String get desktopAddFavourite => 'Favorilere ekle';
 
   @override

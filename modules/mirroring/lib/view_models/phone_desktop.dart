@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/widgets.dart';
+import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
@@ -32,11 +34,25 @@ class PhoneDesktop extends ChangeNotifier
     required this.deviceId,
     required String deviceName,
     required this.buildWindow,
-  }) : launcher = _desktop.launcherFor(deviceId, deviceName) {
+    required this.buildSettings,
+    this.saveDelay = defaultSaveDelay,
+  }) : launcher = _desktop.launcherFor(deviceId, deviceName),
+       preferences = DesktopPreferences(
+         snapshot: _desktop.feature.settings.desktopLook,
+       ) {
     controller = DesktopController(this);
     launcher.addListener(_launcherChanged);
+    preferences.addListener(_lookChanged);
     _desktop.attachHost(deviceId, this);
   }
+
+  /// The desktop's own Settings, beside the phone's apps. Package names
+  /// have no colon, so no app of the phone takes it.
+  static const settingsId = AppId('ferret:settings');
+
+  /// How long the look waits after a change before it is saved, so a
+  /// slider dragged across saves once.
+  static const defaultSaveDelay = Duration(milliseconds: 400);
 
   final DesktopViewModel _desktop;
   final String deviceId;
@@ -44,14 +60,22 @@ class PhoneDesktop extends ChangeNotifier
   /// What each app's window shows.
   final PhoneWindowBuilder buildWindow;
 
+  /// What the Settings window shows.
+  final Widget Function() buildSettings;
+
+  final Duration saveDelay;
+
   /// The phone's apps, and opening them.
   final DesktopLauncher launcher;
 
   /// The desktop's windows.
   late final DesktopController controller;
 
-  /// The look, the dock and the shortcuts.
-  final DesktopPreferences preferences = DesktopPreferences();
+  /// The look, the dock and the shortcuts, as Settings left them last,
+  /// on any phone's desktop. The dock's apps aren't kept: they are each
+  /// phone's favourites.
+  final DesktopPreferences preferences;
+  Timer? _save;
 
   /// Sessions [DesktopViewModel] handed over, until their window takes
   /// them, by Ferret's window id.
@@ -90,10 +114,22 @@ class PhoneDesktop extends ChangeNotifier
             launcher.isFavourite(app) ||
             (_inDock?.contains(app.packageName) ?? false),
       ),
+    Application(
+      settingsId,
+      'Settings',
+      // The dock's tray opens it.
+      pinnedByDefault: false,
+      restorable: false,
+      titleOf: () => platformMirroringL10n().desktopSettings,
+    ),
   ];
 
   @override
   Future<WindowSurface> launch(AppId id, WindowId window) async {
+    if (id == settingsId) {
+      return WindowSurface(buildSettings(), islands: true);
+    }
+
     final app = _apps[id];
     if (app == null) {
       throw StateError('The phone has no app ${id.value}');
@@ -173,6 +209,36 @@ class PhoneDesktop extends ChangeNotifier
     );
   }
 
+  void _lookChanged() {
+    _save?.cancel();
+    _save = Timer(saveDelay, _saveLook);
+  }
+
+  void _saveLook() {
+    _save = null;
+    final look = lookOf(preferences);
+    final settings = _desktop.feature.settings;
+    if (look == settings.desktopLook) {
+      return;
+    }
+
+    unawaited(settings.setDesktopLook(look));
+  }
+
+  /// [preferences] as they are kept: without the dock's apps.
+  @visibleForTesting
+  static String lookOf(DesktopPreferences preferences) {
+    final json = switch (jsonDecode(preferences.encode())) {
+      final Map<String, Object?> json => json,
+      _ => <String, Object?>{},
+    };
+    json
+      ..remove('pinned')
+      ..remove('unpinned');
+
+    return jsonEncode(json);
+  }
+
   void _launcherChanged() {
     final state = launcher.state;
     _apps = switch (state) {
@@ -198,7 +264,14 @@ class PhoneDesktop extends ChangeNotifier
       ..dispose();
     // Closing the windows gives every app back to the phone.
     controller.dispose();
-    preferences.dispose();
+    // A change still waiting is kept.
+    if (_save case final save?) {
+      save.cancel();
+      _saveLook();
+    }
+    preferences
+      ..removeListener(_lookChanged)
+      ..dispose();
     for (final id in _arrived.keys) {
       unawaited(_desktop.windowClosed(id));
     }

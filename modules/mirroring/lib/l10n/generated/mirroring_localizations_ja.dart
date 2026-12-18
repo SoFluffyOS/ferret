@@ -1925,6 +1925,21 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => '設定';
+
+  @override
+  String get desktopPhoneApps => 'スマートフォンのアプリ';
+
+  @override
+  String get desktopAppSize => 'アプリのサイズ';
+
+  @override
+  String get desktopAppSizeKeywords => '拡大 縮小 ズーム 大きく 小さく 文字';
+
+  @override
+  String get desktopAppSizeNote => 'これから開くアプリに新しいサイズが使われます。';
+
+  @override
   String get desktopAddFavourite => 'お気に入りに追加';
 
   @override

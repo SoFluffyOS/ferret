@@ -1952,6 +1952,22 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get desktopSettings => 'Cài đặt';
+
+  @override
+  String get desktopPhoneApps => 'Ứng dụng điện thoại';
+
+  @override
+  String get desktopAppSize => 'Kích thước ứng dụng';
+
+  @override
+  String get desktopAppSizeKeywords => 'tỉ lệ thu phóng to hơn nhỏ hơn chữ';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Ứng dụng bạn mở từ giờ sẽ có kích thước mới.';
+
+  @override
   String get desktopAddFavourite => 'Thêm vào yêu thích';
 
   @override
