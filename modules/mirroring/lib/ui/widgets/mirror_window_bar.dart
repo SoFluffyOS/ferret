@@ -1,4 +1,5 @@
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -18,8 +19,12 @@ class MirrorWindowBar extends StatelessWidget {
   /// As tall as the Mac's title bar, so its buttons sit centred in it.
   static double get height => Spacing.d32;
 
-  /// The room the title bar's close, minimize and zoom buttons take.
-  static double get buttonsWidth => Spacing.d80;
+  /// The room the title bar's close, minimize and zoom buttons take. On
+  /// Windows and Linux they sit in the system's own title bar, above.
+  static double get buttonsWidth => switch (defaultTargetPlatform) {
+    .macOS => Spacing.d80,
+    _ => Spacing.d12,
+  };
 
   final String title;
   final VoidCallback? onDragStart;

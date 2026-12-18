@@ -50,6 +50,8 @@ So on a Mac the phone gets its OWN window. Click **Show screen** anywhere, the m
 - **A slim bar on top** holds the phone's name and its controls, next to the window's own buttons. The picture sits whole under it. Drag the bar to move the window.
 - **Turn the phone** and the window turns with it.
 - **Each phone gets its size and place back** next time.
+
+On Windows and Linux the phone gets its own window too, in its shape and as big as fits your screen, and it turns with the phone. Resize it freely: the picture keeps its shape inside, with room beside it when the window's shape differs. Its size and place aren't kept yet.
 - The title says whose screen it is: "Pixel — Screen".
 
 Three sizes on the usual keys:
@@ -296,8 +298,8 @@ A Mac decodes it with its own hardware decoder. Windows decodes it with its own 
 | Computer | Shows the phone | Picture | Its own window |
 |---|---|---|---|
 | macOS | Yes | H.264, up to 60 fps | Yes |
-| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Not yet: in Ferret's window |
-| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Not yet: in Ferret's window |
+| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Yes, without keeping its shape as you resize it |
+| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Yes, without keeping its shape as you resize it |
 
 - **Sound** needs Android 10 or later over Wi-Fi, Android 11 or later over a cable. Some apps (a few video and call apps) don't let their sound be captured: they stay silent on the computer.
 - **Protected screens stay black.** Banking apps, password fields and DRM video can tell Android to hide them from any capture. Ferret can't see them, and shouldn't.

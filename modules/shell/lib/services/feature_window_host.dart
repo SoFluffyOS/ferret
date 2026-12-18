@@ -13,8 +13,9 @@ import 'package:shell/services/engine_windows.dart';
 /// showing the same running app. This says which view it is and what the
 /// feature wants drawn in it.
 ///
-/// On Windows and Linux, windows opened alongside come from Flutter itself
-/// through [EngineWindows], where the Mac has its menubar plugin's.
+/// On Windows and Linux, windows come from Flutter itself through
+/// [EngineWindows], where the Mac has its menubar plugin's: the feature's
+/// one window, such as a phone's screen, and those opened alongside.
 class FeatureWindowHost extends ChangeNotifier
     with WidgetsBindingObserver
     implements FeatureWindows {
@@ -31,6 +32,9 @@ class FeatureWindowHost extends ChangeNotifier
 
   /// The windows Flutter opened alongside, by id, on Windows and Linux.
   final Map<String, ({FeatureWindow window, EngineWindow engine})> _engine = {};
+
+  /// The feature's one window, where Flutter opened it.
+  ({FeatureWindow window, EngineWindow engine})? _picture;
   final PlatformDispatcher _dispatcher;
   StreamSubscription<int>? _closed;
   StreamSubscription<({String id, int viewId})>? _alongsideClosed;
@@ -47,13 +51,13 @@ class FeatureWindowHost extends ChangeNotifier
   FlutterView? _view;
 
   @override
-  bool get canOpen => _canOpen;
+  bool get canOpen => _canOpen || _engineWindows != null;
 
   @override
   bool get canOpenAlongside => _canOpen || _engineWindows != null;
 
   @override
-  String? get openId => _window?.id;
+  String? get openId => _window?.id ?? _picture?.window.id;
 
   /// What the feature wants drawn in [view].
   FeatureWindow? get window => _window;
@@ -68,6 +72,8 @@ class FeatureWindowHost extends ChangeNotifier
       if (open.view case final view?) (window: open.window, view: view),
     for (final open in _engine.values)
       if (open.engine.isOpen) (window: open.window, view: open.engine.view),
+    if (_picture case final open? when open.engine.isOpen)
+      (window: open.window, view: open.engine.view),
   ];
 
   Future<void> start() async {
@@ -106,6 +112,8 @@ class FeatureWindowHost extends ChangeNotifier
       open.engine.close();
     }
 
+    _picture?.engine.close();
+
     if (_started) {
       unawaited(_menubar.closeAllAlongsideWindows());
     }
@@ -116,7 +124,7 @@ class FeatureWindowHost extends ChangeNotifier
   @override
   Future<bool> open(FeatureWindow window) async {
     if (!_canOpen) {
-      return false;
+      return _openPicture(window);
     }
 
     if (_window?.id == window.id) {
@@ -153,6 +161,19 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<void> setContentSize(Size contentSize) async {
+    if (_picture case final open?) {
+      final bar = open.window.barHeight;
+      final now = open.engine.size;
+      open.engine.setSize(
+        turnedSize(
+              Size(now.width, now.height - bar),
+              contentSize,
+            ) +
+            Offset(0, bar),
+      );
+      return;
+    }
+
     if (_window == null) {
       return;
     }
@@ -161,7 +182,14 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   @override
-  Future<void> bringToFront() => _menubar.focusPictureWindow();
+  Future<void> bringToFront() async {
+    if (_picture case final open?) {
+      open.engine.activate();
+      return;
+    }
+
+    await _menubar.focusPictureWindow();
+  }
 
   @override
   Future<List<String>?> pickFiles() async {
@@ -183,6 +211,11 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<void> close() async {
+    if (_picture case final open?) {
+      open.engine.close();
+      return;
+    }
+
     if (_window == null) {
       return;
     }
@@ -192,6 +225,12 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<void> setFullScreen(bool fullScreen) async {
+    if (_picture case final open?) {
+      open.engine.setFullScreen(fullScreen);
+      notifyListeners();
+      return;
+    }
+
     if (_window == null) {
       return;
     }
@@ -201,6 +240,10 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<bool> isFullScreen() async {
+    if (_picture case final open?) {
+      return open.engine.isFullScreen;
+    }
+
     if (_window == null) {
       return false;
     }
@@ -322,6 +365,125 @@ class FeatureWindowHost extends ChangeNotifier
 
     open.engine.setFullScreen(fullScreen);
     notifyListeners();
+  }
+
+  /// The feature's one window, [window], where Flutter opens it: in place
+  /// of the one open, in its picture's shape with its bar above, and as
+  /// big as fits the screen without going past the picture's own size.
+  /// Opened already, it comes to the front.
+  bool _openPicture(FeatureWindow window) {
+    final engineWindows = _engineWindows;
+    if (engineWindows == null || _disposed) {
+      return false;
+    }
+
+    final open = _picture;
+    if (open != null && open.window.id == window.id && open.engine.isOpen) {
+      open.engine.activate();
+      return true;
+    }
+
+    // What the window showed goes before the window does.
+    if (open != null) {
+      _picture = null;
+      open.engine.close();
+      open.window.onClosed?.call();
+    }
+
+    final size =
+        firstPictureSize(
+          window.contentSize,
+          screen: _screen(),
+        ) +
+        Offset(0, window.barHeight);
+    late final EngineWindow? engine;
+    engine = engineWindows.open(
+      title: window.title,
+      size: size,
+      minimumSize: minimumPictureSize,
+      onClosed: () => _forgetPicture(engine),
+    );
+    if (engine == null) {
+      notifyListeners();
+      return false;
+    }
+
+    _picture = (window: window, engine: engine);
+    if (window.fullScreen) {
+      engine.setFullScreen(true);
+    }
+
+    notifyListeners();
+    return true;
+  }
+
+  /// The smallest a picture's window gets, in points.
+  static const minimumPictureSize = Size(240, 240);
+
+  /// The share of the screen a picture's window takes at most when it
+  /// opens.
+  static const _screenShare = 0.85;
+
+  /// How big [content], in its own pixels, first shows on [screen], in
+  /// points: whole, at most a share of the screen, never bigger than it
+  /// is.
+  @visibleForTesting
+  static Size firstPictureSize(Size content, {required Size screen}) {
+    if (content.isEmpty) {
+      return minimumPictureSize;
+    }
+
+    final scale = [
+      1.0,
+      screen.width * _screenShare / content.width,
+      screen.height * _screenShare / content.height,
+    ].reduce((smaller, next) => smaller < next ? smaller : next);
+
+    return Size(
+      (content.width * scale).roundToDouble(),
+      (content.height * scale).roundToDouble(),
+    );
+  }
+
+  /// [picture], a window's picture in points, after it turned into the
+  /// shape of [content]: the long side stays.
+  @visibleForTesting
+  static Size turnedSize(Size picture, Size content) {
+    if (content.isEmpty || picture.isEmpty) {
+      return picture;
+    }
+
+    final long = picture.longestSide;
+    final scale = long / content.longestSide;
+
+    return Size(
+      (content.width * scale).roundToDouble(),
+      (content.height * scale).roundToDouble(),
+    );
+  }
+
+  /// The screen Ferret is on, in points.
+  Size _screen() {
+    for (final display in _dispatcher.displays) {
+      return display.size / display.devicePixelRatio;
+    }
+
+    return const Size(1280, 800);
+  }
+
+  /// The feature's window Flutter opened is gone: its feature hears it
+  /// once.
+  void _forgetPicture(EngineWindow? engine) {
+    final open = _picture;
+    if (open == null || !identical(open.engine, engine)) {
+      return;
+    }
+
+    _picture = null;
+    open.window.onClosed?.call();
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   /// [window] in a window Flutter opens: in full screen when it asks for

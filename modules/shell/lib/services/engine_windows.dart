@@ -1,6 +1,6 @@
 // Flutter's own windows are still experimental: this file and
-// engine_window.dart are the only ones that touch them, so a change in a
-// Flutter update stays here.
+// flutter_engine_window.dart are the only ones that touch them, so a
+// change in a Flutter update stays here.
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
 import 'dart:io';
@@ -10,11 +10,16 @@ import 'package:flutter/src/foundation/_features.dart';
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/engine_window.dart';
+import 'package:shell/services/flutter_engine_window.dart';
 
 /// More windows on Windows and Linux, opened by Flutter itself, where the
 /// Mac has its menubar plugin's.
 class EngineWindows {
   EngineWindows._();
+
+  /// For a test's own windows, which override [open].
+  @visibleForTesting
+  EngineWindows.test();
 
   /// Turns Flutter's own windows on, after the binding started. Null on
   /// other platforms, or where this engine can't open them.
@@ -53,7 +58,7 @@ class EngineWindows {
         title: title,
         delegate: _Closing(onClosed),
       );
-      return EngineWindow(controller);
+      return FlutterEngineWindow(controller);
     } on Object catch (error) {
       printWarning('Opening a window failed', error);
       return null;
