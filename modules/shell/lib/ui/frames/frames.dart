@@ -1,6 +1,7 @@
 export 'package:shell/ui/frames/activity_frame.dart';
 export 'package:shell/ui/frames/activity_pane_frame.dart';
 export 'package:shell/ui/frames/activity_settings.dart';
+export 'package:shell/ui/frames/alongside_views_frame.dart';
 export 'package:shell/ui/frames/app_lock_frame.dart';
 export 'package:shell/ui/frames/app_lock_settings.dart';
 export 'package:shell/ui/frames/app_views_frame.dart';
