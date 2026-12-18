@@ -428,6 +428,50 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('what is open on the phone\'s own screen moves into a window '
+      'from the dock', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    cable.openTasks = const [
+      PhoneTask(taskId: 12, packageName: 'com.google.maps', displayId: 0),
+    ];
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maps').last);
+    await tester.pump();
+    await tester.pump();
+
+    expect(cable.opened.single.app, isA<MoveTask>());
+    final move = cable.opened.single.app;
+    if (move is! MoveTask) {
+      fail('Maps should move');
+    }
+    expect(move.rootTaskId, 12);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('with nothing open on the phone, the dock has no button for '
+      'it', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('Open on Pixel 9'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('an app\'s window puts Back, Screenshot and Move to the phone '
       'in its title bar, and takes them down when it goes', (tester) async {
     final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');

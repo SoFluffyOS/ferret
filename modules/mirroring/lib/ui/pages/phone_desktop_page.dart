@@ -356,11 +356,22 @@ class _Content extends StatelessWidget {
         (_, final app?) => AppIcon(app: app, size: size),
         _ => SizedBox.square(dimension: size),
       },
-      systemTrayBuilder: (context) => PhoneDesktopTray(
-        keymap: desktop.preferences.keymap,
-        onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
-        onExitFullScreen: onExitFullScreen,
-        fullScreenKey: fullScreenKey,
+      // What is open on the phone changes as the launcher looks.
+      systemTrayBuilder: (context) => ListenableBuilder(
+        listenable: desktop.launcher,
+        builder: (context, _) => PhoneDesktopTray(
+          keymap: desktop.preferences.keymap,
+          onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
+          deviceName: desktop.deviceName,
+          onPhone: switch (desktop.launcher.state) {
+            DesktopReady(:final onPhone) => onPhone,
+            _ => const [],
+          },
+          onMoveFromPhone: (app, task) =>
+              unawaited(desktop.launcher.moveFromPhone(app, task)),
+          onExitFullScreen: onExitFullScreen,
+          fullScreenKey: fullScreenKey,
+        ),
       ),
     );
   }

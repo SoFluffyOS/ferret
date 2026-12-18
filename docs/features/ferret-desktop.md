@@ -20,6 +20,8 @@ Ferret Desktop gives the phone a **desktop of its own** on your computer: a dock
 
 Already showing the phone's screen over adb? **•••** → **Desktop** opens the same desktop. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
 
+Already using an app on the phone itself? While one is open there, 📱 in the dock lists it: pick it and it moves into a window, where you left it.
+
 Your **favourites** are pinned in the dock. Open another app and you get another window. Open one that is already open and its window comes to the front.
 
 ## 🖥️ The desktop
