@@ -11,6 +11,7 @@
 - 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. [How](docs/features/ferret-desktop.md)
 - 📱 **Bring an app from the phone to Ferret Desktop**: 📱 in the dock lists the apps open on the phone itself, and moves the one you pick into a window. [How](docs/features/ferret-desktop.md)
 - 💬 **A phone that can't send one more app says so in that app's window** on Ferret Desktop, with Retry once another window is closed.
+- 🪟 **Ferret Desktop opens as you left it**: the apps you had open come back in their windows, where they were. [How](docs/features/ferret-desktop.md)
 - ⌨️ **Mac keys for Ferret Desktop**: ⌥ Space opens the launcher, ⌥ Tab switches windows and ⌃ ⌥ N opens notifications.
 - 🔍 **Sharp Desktop windows**: an app's picture is drawn pixel for pixel instead of stretched by a few pixels.
 

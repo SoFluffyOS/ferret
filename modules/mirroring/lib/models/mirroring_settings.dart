@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:mirroring/models/desktop_scale.dart';
@@ -26,6 +29,10 @@ class MirroringSettings {
   static const desktopFavouritesKey = 'mirroring.desktop_favourites';
   static const desktopRecentKey = 'mirroring.desktop_recent';
   static const desktopLookKey = 'mirroring.desktop_look';
+  static const desktopLayoutsKey = 'mirroring.desktop_layouts';
+
+  /// How many phones' window layouts Ferret Desktop keeps.
+  static const desktopLayoutsKept = 10;
 
   /// How many apps Ferret Desktop's Recent keeps for each phone.
   static const desktopRecentLength = 8;
@@ -200,10 +207,11 @@ class MirroringSettings {
   ]);
 
   /// Forgets past times of mirroring, and the apps Ferret Desktop opened
-  /// last.
+  /// last and had open when it closed.
   Future<void> clearHistory() async {
     await _store.set(historyKey, const <Object?>[]);
     await _store.set(desktopRecentKey, const <Object?>[]);
+    await _store.set(desktopLayoutsKey, null);
   }
 
   bool get _hadMoreWays => _store.get<bool>(moreWaysKey) ?? false;
@@ -226,6 +234,29 @@ class MirroringSettings {
   String? get desktopLook => _store.get<String>(desktopLookKey);
 
   Future<void> setDesktopLook(String look) => _store.set(desktopLookKey, look);
+
+  /// Where the windows of the phone [deviceId]'s desktop were when it last
+  /// closed, as Fluffy Desktop writes it; null for a phone without one.
+  String? desktopLayout(String deviceId) => _layouts()[deviceId];
+
+  /// Keeps [layout] for [deviceId], and the layouts of the phones used
+  /// most recently, up to [desktopLayoutsKept].
+  Future<void> setDesktopLayout(String deviceId, String layout) {
+    final others = [
+      for (final entry in _layouts().entries)
+        if (entry.key != deviceId) entry,
+    ];
+    final kept = others.skip(
+      math.max(0, others.length - (desktopLayoutsKept - 1)),
+    );
+    return _store.set(
+      desktopLayoutsKey,
+      jsonEncode({
+        for (final entry in kept) entry.key: entry.value,
+        deviceId: layout,
+      }),
+    );
+  }
 
   /// The apps of the phone [deviceId] its owner keeps at hand in Ferret
   /// Desktop, by package name.
@@ -264,6 +295,25 @@ class MirroringSettings {
         if (!other.startsWith('$deviceId/')) other,
     ];
     return _store.set(desktopRecentKey, [entry, ...kept, ...otherPhones]);
+  }
+
+  Map<String, String> _layouts() {
+    final text = _store.get<String>(desktopLayoutsKey);
+    if (text == null) {
+      return const {};
+    }
+
+    try {
+      return switch (jsonDecode(text)) {
+        final Map<String, Object?> json => {
+          for (final MapEntry(:key, :value) in json.entries)
+            if (value case final String layout) key: layout,
+        },
+        _ => const {},
+      };
+    } on FormatException {
+      return const {};
+    }
   }
 
   List<String> _entries(String key) => [

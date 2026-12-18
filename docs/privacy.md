@@ -129,6 +129,7 @@ On a Mac, the key sits in your login keychain as `io.sofluffy.ferret`. On phones
 |---|---|
 | Clipboard history | In memory only, the last 20. Gone when Ferret quits. Passwords you chose to sync: 2 minutes |
 | Notifications from a phone | In memory only. **Clear all** empties the list |
+| Ferret Desktop's recent apps and open windows | In `settings`: the last 8 apps you opened from each phone, and which apps were open where for the last 10 phones. **Forget all devices and start over** forgets them |
 | A phone's texts, on a computer | Saved in `features/messages` so they show offline. **Forget saved texts** in Settings deletes them, and unpairing the phone does too |
 | What you continued between devices | The last 50, never older than 30 days, listed in Activity. **Clear** in Settings → Continue & media |
 | Times a phone controlled this computer | The last few, with **Clear history** in Settings → Control |

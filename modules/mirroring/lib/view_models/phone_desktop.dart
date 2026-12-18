@@ -10,6 +10,7 @@ import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
+import 'package:mirroring/view_models/desktop_layout_store.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
 import 'package:mirroring/view_models/phone_battery.dart';
 import 'package:mirroring/view_models/phone_dock_notifications.dart';
@@ -54,7 +55,10 @@ class PhoneDesktop extends ChangeNotifier
        preferences = DesktopPreferences(
          snapshot: _desktop.feature.settings.desktopLook,
        ) {
-    controller = DesktopController(this);
+    controller = DesktopController(
+      this,
+      store: DesktopLayoutStore(_desktop.feature.settings, deviceId),
+    );
     launcher.addListener(_launcherChanged);
     preferences.addListener(_lookChanged);
     _desktop.attachHost(deviceId, this);
@@ -109,6 +113,8 @@ class PhoneDesktop extends ChangeNotifier
   /// Each app's desktop window, by Ferret's window id.
   final Map<String, WindowId> _windows = {};
 
+  /// Whether the last layout came back; until then none is saved.
+  bool _restored = false;
   Map<AppId, PhoneApp> _apps = const {};
 
   /// What the dock holds besides the favourites: the apps opened here
@@ -280,6 +286,13 @@ class PhoneDesktop extends ChangeNotifier
     }
 
     notifyListeners();
+    // Once the phone's apps are known, the windows open where they were
+    // when the desktop last closed: minimized ones stay so, and decode
+    // nothing until they are looked at.
+    if (state is DesktopReady && !_restored) {
+      _restored = true;
+      controller.restoreLayout();
+    }
   }
 
   @override
@@ -289,6 +302,11 @@ class PhoneDesktop extends ChangeNotifier
     launcher
       ..removeListener(_launcherChanged)
       ..dispose();
+    // Kept for next time; a desktop that never got its apps keeps the
+    // layout it had.
+    if (_restored) {
+      controller.saveLayout();
+    }
     // Closing the windows gives every app back to the phone.
     controller.dispose();
     // A change still waiting is kept.

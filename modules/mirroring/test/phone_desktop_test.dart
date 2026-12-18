@@ -283,6 +283,63 @@ void main() {
     expect(chrome.failure, isNull);
   });
 
+  PhoneDesktop reopen() => PhoneDesktop(
+    viewModel,
+    deviceId: 'ABC123',
+    deviceName: 'Pixel 9',
+    buildWindow: (id, session, close) {
+      shown[id] = session;
+      return SizedBox(key: ValueKey(id));
+    },
+    buildSettings: () => const SizedBox(key: ValueKey('settings')),
+    saveDelay: Duration.zero,
+  );
+
+  test('the windows open where they were when the desktop closed, '
+      'minimized ones still minimized', () async {
+    final chrome = await openFromDock(_chrome);
+    final maps = await openFromDock(_maps);
+    desktop.controller
+      ..move(chrome.id, const Offset(120, 40))
+      ..minimize(maps.id);
+    final chromeRecord = chrome.record;
+    close();
+
+    desktop = reopen();
+    disposed = false;
+    await desktop.start();
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+
+    final windows = desktop.controller.windows;
+    final chromeAgain = windows.singleWhere(
+      (window) => window.app.id == PhoneDesktop.appIdOf(_chrome),
+    );
+    final mapsAgain = windows.singleWhere(
+      (window) => window.app.id == PhoneDesktop.appIdOf(_maps),
+    );
+    expect(chromeAgain.record.bounds, chromeRecord.bounds);
+    expect(chromeAgain.minimized, isFalse);
+    expect(mapsAgain.minimized, isTrue);
+  });
+
+  test('a desktop that never got the phone\'s apps keeps the layout it '
+      'had', () async {
+    await openFromDock(_chrome);
+    close();
+    final kept = feature.settings.desktopLayout('ABC123');
+    expect(kept, contains('com.android.chrome'));
+
+    cable.phoneApps = const [];
+    desktop = reopen();
+    disposed = false;
+    await desktop.start();
+    close();
+
+    expect(feature.settings.desktopLayout('ABC123'), kept);
+  });
+
   test('Settings is the desktop\'s own app, listed but not in the dock, '
       'and opens what the page builds for it', () async {
     final settings = desktop.applications.singleWhere(

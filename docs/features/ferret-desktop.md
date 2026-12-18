@@ -32,6 +32,8 @@ The dock shows the phone's battery, and 🔔 its notifications when [Notificatio
 
 Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L** for the launcher. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app.
 
+Close the desktop and open it again, and the apps you had open come back in their windows, where they were. A minimized one stays minimized. Ferret keeps this, in its settings, for the last ten phones you used it with.
+
 A window you minimize, or a desktop you can't see, **stops showing its app's picture**: your computer decodes nothing for it. It picks up again, from a fresh picture, when you look at it.
 
 ## 🪟 Use it like a desktop app

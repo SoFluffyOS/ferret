@@ -1,5 +1,6 @@
 export 'package:mirroring/view_models/desktop_host.dart';
 export 'package:mirroring/view_models/desktop_launcher.dart';
+export 'package:mirroring/view_models/desktop_layout_store.dart';
 export 'package:mirroring/view_models/desktop_view_model.dart';
 export 'package:mirroring/view_models/phone_battery.dart';
 export 'package:mirroring/view_models/phone_desktop.dart';
