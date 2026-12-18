@@ -377,6 +377,7 @@
   "displayingBody": "Tocca per vederlo di nuovo. Si interrompe da solo dopo 10 minuti in background.",
   "desktop": "Desktop",
   "desktopWindowTitle": "{device} — Desktop",
+  "desktopFullScreenHint": "{key} esce da schermo intero",
   "desktopSearchHint": "Cerca nelle app di {device}",
   "desktopOnPhone": "Aperte su {device}",
   "appKeepOnTop": "Mantieni in primo piano",

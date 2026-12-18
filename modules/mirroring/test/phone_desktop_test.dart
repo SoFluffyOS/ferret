@@ -1,5 +1,7 @@
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
@@ -239,13 +241,19 @@ void main() {
     other.dispose();
   });
 
-  Widget page(String deviceId, String deviceName) => testApp(
+  Widget page(
+    String deviceId,
+    String deviceName, {
+    FeatureWindows? windows,
+  }) => testApp(
     ChangeNotifierProvider.value(
       value: viewModel,
       child: PhoneDesktopPage(
         deviceId: deviceId,
         deviceName: deviceName,
         onHowCable: () {},
+        windows: windows,
+        windowId: 'desktop.$deviceId',
       ),
     ),
     scroll: false,
@@ -331,5 +339,67 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     launcher.dispose();
     surface.dispose();
+  });
+
+  testWidgets('a desktop opened in full screen says how to leave it, a '
+      'moment, and F11 or the bar\'s button leave and come back', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final windows = FakeWindows()
+      ..canFullScreen = true
+      ..fullScreenAlongside.add('desktop.ABC123');
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: windows));
+    await tester.pump();
+
+    Finder button(String tooltip) => find.byWidgetPredicate(
+      (widget) => widget is HeaderIconButton && widget.tooltip == tooltip,
+    );
+    double hintOpacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('F11 leaves full screen'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(hintOpacity(), 1);
+    expect(button('Exit full screen (F11)'), findsOne);
+
+    await tester.pump(const Duration(seconds: 4));
+    expect(hintOpacity(), 0);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pump();
+    expect(windows.fullScreenAlongside, isEmpty);
+    expect(button('Full screen (F11)'), findsOne);
+
+    await tester.tap(button('Full screen (F11)'));
+    await tester.pump();
+    expect(windows.fullScreenAlongside, {'desktop.ABC123'});
+    expect(hintOpacity(), 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('a desktop whose window can\'t fill the screen has no full '
+      'screen button', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: FakeWindows()));
+    Finder button(String tooltip) => find.byWidgetPredicate(
+      (widget) => widget is HeaderIconButton && widget.tooltip == tooltip,
+    );
+    await tester.pump();
+
+    expect(button('Full screen (F11)'), findsNothing);
+    expect(find.text('F11 leaves full screen'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

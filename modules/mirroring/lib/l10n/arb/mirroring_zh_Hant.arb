@@ -377,6 +377,7 @@
   "displayingBody": "輕觸即可再次查看。在背景執行 10 分鐘後，會自動停止。",
   "desktop": "桌面",
   "desktopWindowTitle": "{device} — 桌面",
+  "desktopFullScreenHint": "按 {key} 結束全螢幕",
   "desktopSearchHint": "搜尋 {device} 的應用程式",
   "desktopOnPhone": "在 {device} 上開啟的應用程式",
   "appKeepOnTop": "保持置頂",

@@ -1926,6 +1926,11 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key beendet den Vollbildmodus';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Apps auf $device suchen';
   }

@@ -377,6 +377,7 @@
   "displayingBody": "Нажмите, чтобы увидеть снова. Показ остановится сам через 10 минут в фоне.",
   "desktop": "Рабочий стол",
   "desktopWindowTitle": "{device} — Рабочий стол",
+  "desktopFullScreenHint": "{key} — выход из полноэкранного режима",
   "desktopSearchHint": "Поиск приложений на {device}",
   "desktopOnPhone": "Открыто на {device}",
   "appKeepOnTop": "Поверх других окон",

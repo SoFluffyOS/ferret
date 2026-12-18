@@ -377,6 +377,7 @@
   "displayingBody": "Toca para volver a verla. Se detiene sola tras 10 minutos en segundo plano.",
   "desktop": "Escritorio",
   "desktopWindowTitle": "{device} — Escritorio",
+  "desktopFullScreenHint": "{key} sale de pantalla completa",
   "desktopSearchHint": "Buscar apps de {device}",
   "desktopOnPhone": "Abiertas en {device}",
   "appKeepOnTop": "Mantener encima",

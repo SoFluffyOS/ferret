@@ -377,6 +377,7 @@
   "displayingBody": "Tekrar görmek için dokun. Arka planda 10 dakika sonra kendiliğinden durur.",
   "desktop": "Masaüstü",
   "desktopWindowTitle": "{device} — Masaüstü",
+  "desktopFullScreenHint": "{key} tam ekrandan çıkar",
   "desktopSearchHint": "{device} uygulamalarında ara",
   "desktopOnPhone": "{device} üzerinde açık",
   "appKeepOnTop": "Her zaman üstte",

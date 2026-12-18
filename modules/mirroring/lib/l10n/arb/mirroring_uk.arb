@@ -377,6 +377,7 @@
   "displayingBody": "Торкніться, щоб побачити його знову. Він зупиняється сам через 10 хвилин у фоні.",
   "desktop": "Робочий стіл",
   "desktopWindowTitle": "{device} — Робочий стіл",
+  "desktopFullScreenHint": "{key} виходить із повноекранного режиму",
   "desktopSearchHint": "Пошук застосунків на {device}",
   "desktopOnPhone": "Відкриті на {device}",
   "appKeepOnTop": "Поверх інших вікон",

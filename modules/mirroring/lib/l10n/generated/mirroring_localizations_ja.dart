@@ -1880,6 +1880,11 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key キーで全画面表示を終了';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device のアプリを検索';
   }

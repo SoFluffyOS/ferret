@@ -1912,6 +1912,11 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key tam ekrandan çıkar';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device uygulamalarında ara';
   }

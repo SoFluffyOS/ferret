@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart' hide DesktopPaletteContext;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
@@ -15,6 +16,9 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// Ferret Desktop for one phone: a desktop of its own, with the phone's
 /// apps in the dock and the launcher, each open app in a window. Until the
 /// phone's apps arrive, it says where it stands, as the launcher does.
+///
+/// In a window of its own that can fill the screen, the bar has Full
+/// screen, F11 does the same, and a hint says how to leave it.
 class PhoneDesktopPage extends StatefulWidget {
   const PhoneDesktopPage({
     super.key,
@@ -23,7 +27,12 @@ class PhoneDesktopPage extends StatefulWidget {
     required this.onHowCable,
     this.onLeave,
     this.onDragWindow,
+    this.windows,
+    this.windowId,
   });
+
+  /// F11 puts the desktop's own window in full screen, or takes it out.
+  static const fullScreenKey = LogicalKeyboardKey.f11;
 
   final String deviceId;
   final String deviceName;
@@ -39,6 +48,10 @@ class PhoneDesktopPage extends StatefulWidget {
   /// desktop has a window of its own.
   final VoidCallback? onDragWindow;
 
+  /// The windows the desktop's own window, [windowId], is one of.
+  final FeatureWindows? windows;
+  final String? windowId;
+
   @override
   State<PhoneDesktopPage> createState() => _PhoneDesktopPageState();
 }
@@ -48,9 +61,22 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
   late final DesktopViewModel _viewModel;
   late final PhoneDesktop _desktop;
 
+  /// The hint on how to leave full screen shows a moment after it starts.
+  static const _hintTime = Duration(seconds: 3);
+  bool _wasFullScreen = false;
+  bool _hint = false;
+  Timer? _hideHint;
+
   @override
   void initState() {
     super.initState();
+    widget.windows?.addListener(_windowsChanged);
+    // Opened in full screen: the hint shows from the start.
+    _wasFullScreen = _fullScreen ?? false;
+    _hint = _wasFullScreen;
+    if (_hint) {
+      _hideHint = Timer(_hintTime, () => _showHint(false));
+    }
     _viewModel = context.read<DesktopViewModel>();
     _desktop = PhoneDesktop(
       _viewModel,
@@ -75,9 +101,70 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
 
   @override
   void dispose() {
+    widget.windows?.removeListener(_windowsChanged);
+    _hideHint?.cancel();
     _desktop.dispose();
     _search.dispose();
     super.dispose();
+  }
+
+  /// Whether the desktop's window fills the screen; null where that can't
+  /// change.
+  bool? get _fullScreen => switch ((widget.windows, widget.windowId)) {
+    (final windows?, final id?) => windows.isAlongsideFullScreen(id),
+    _ => null,
+  };
+
+  void _windowsChanged() {
+    final fullScreen = _fullScreen ?? false;
+    if (fullScreen == _wasFullScreen) {
+      return;
+    }
+
+    _wasFullScreen = fullScreen;
+    _hideHint?.cancel();
+    if (fullScreen) {
+      _hideHint = Timer(_hintTime, () => _showHint(false));
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    // The bar's button changes with it, hint or not.
+    setState(() => _hint = fullScreen);
+  }
+
+  void _showHint(bool shown) {
+    if (!mounted || _hint == shown) {
+      return;
+    }
+
+    setState(() => _hint = shown);
+  }
+
+  void _toggleFullScreen() {
+    final windows = widget.windows;
+    final id = widget.windowId;
+    final fullScreen = _fullScreen;
+    if (windows == null || id == null || fullScreen == null) {
+      return;
+    }
+
+    unawaited(windows.setAlongsideFullScreen(id, fullScreen: !fullScreen));
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event.logicalKey != PhoneDesktopPage.fullScreenKey ||
+        _fullScreen == null) {
+      return .ignored;
+    }
+
+    if (event is KeyDownEvent) {
+      _toggleFullScreen();
+    }
+
+    return .handled;
   }
 
   @override
@@ -85,32 +172,111 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
     final l10n = context.mirroringL10n;
     final palette = context.palette;
     final leave = widget.onLeave;
+    final fullScreen = _fullScreen;
+    final key = PhoneDesktopPage.fullScreenKey.keyLabel;
 
     return ChangeNotifierProvider.value(
       value: _desktop,
-      child: ColoredBox(
-        color: palette.background,
-        child: Column(
-          crossAxisAlignment: .stretch,
-          children: [
-            MirrorWindowBar(
-              title: l10n.desktopWindowTitle(widget.deviceName),
-              onDragStart: widget.onDragWindow,
-              leading: switch (leave) {
-                final leave? => HeaderIconButton(
-                  icon: LucideIcons.arrowLeft,
-                  tooltip: l10n.back,
-                  mirrors: true,
-                  onTap: leave,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _onKey,
+        child: ColoredBox(
+          color: palette.background,
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  MirrorWindowBar(
+                    title: l10n.desktopWindowTitle(widget.deviceName),
+                    onDragStart: widget.onDragWindow,
+                    leading: switch (leave) {
+                      final leave? => HeaderIconButton(
+                        icon: LucideIcons.arrowLeft,
+                        tooltip: l10n.back,
+                        mirrors: true,
+                        onTap: leave,
+                      ),
+                      null => null,
+                    },
+                    trailing: Row(
+                      mainAxisSize: .min,
+                      children: [
+                        const _ScaleMenu(),
+                        if (fullScreen != null) ...[
+                          Spacing.h4,
+                          HeaderIconButton(
+                            icon: switch (fullScreen) {
+                              true => LucideIcons.minimize2,
+                              false => LucideIcons.maximize2,
+                            },
+                            tooltip: l10n.tooltipWithKey(switch (fullScreen) {
+                              true => l10n.exitFullScreen,
+                              false => l10n.fullScreen,
+                            }, key),
+                            onTap: _toggleFullScreen,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: _Content(
+                      search: _search,
+                      onHowCable: widget.onHowCable,
+                    ),
+                  ),
+                ],
+              ),
+              if (fullScreen != null)
+                Positioned(
+                  top: MirrorWindowBar.height + Spacing.d12,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: AnimatedOpacity(
+                        opacity: switch (_hint) {
+                          true => 1,
+                          false => 0,
+                        },
+                        duration: const Duration(milliseconds: 200),
+                        child: _Hint(l10n.desktopFullScreenHint(key)),
+                      ),
+                    ),
+                  ),
                 ),
-                null => null,
-              },
-              trailing: const _ScaleMenu(),
-            ),
-            Expanded(
-              child: _Content(search: _search, onHowCable: widget.onHowCable),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A word on the desktop, such as how to leave full screen.
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: palette.text.withValues(alpha: 0.85),
+        shape: const RoundedSuperellipseBorder(borderRadius: Spacing.r12),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(Spacing.d12),
+        child: Text(
+          text,
+          style: context.fluffyTheme.typography.caption1.copyWith(
+            color: palette.background,
+          ),
         ),
       ),
     );

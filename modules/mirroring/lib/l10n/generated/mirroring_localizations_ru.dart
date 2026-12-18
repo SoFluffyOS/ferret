@@ -1920,6 +1920,11 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key — выход из полноэкранного режима';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Поиск приложений на $device';
   }

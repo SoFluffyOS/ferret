@@ -377,6 +377,7 @@
   "displayingBody": "Tippe, um ihn wieder zu sehen. Im Hintergrund endet er nach 10 Minuten von selbst.",
   "desktop": "Desktop",
   "desktopWindowTitle": "{device} — Desktop",
+  "desktopFullScreenHint": "{key} beendet den Vollbildmodus",
   "desktopSearchHint": "Apps auf {device} suchen",
   "desktopOnPhone": "Offen auf {device}",
   "appKeepOnTop": "Immer im Vordergrund",

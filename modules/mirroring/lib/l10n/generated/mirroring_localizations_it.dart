@@ -1923,6 +1923,11 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key esce da schermo intero';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Cerca nelle app di $device';
   }

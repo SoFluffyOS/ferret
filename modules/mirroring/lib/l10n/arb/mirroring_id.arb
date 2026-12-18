@@ -377,6 +377,7 @@
   "displayingBody": "Ketuk untuk melihatnya lagi. Berhenti sendiri setelah 10 menit di latar belakang.",
   "desktop": "Desktop",
   "desktopWindowTitle": "{device} — Desktop",
+  "desktopFullScreenHint": "{key} keluar dari layar penuh",
   "desktopSearchHint": "Cari aplikasi {device}",
   "desktopOnPhone": "Terbuka di {device}",
   "appKeepOnTop": "Tetap di atas",

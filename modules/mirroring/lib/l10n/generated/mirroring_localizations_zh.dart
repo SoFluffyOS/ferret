@@ -1870,6 +1870,11 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '按 $key 退出全屏';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '搜索 $device 的应用';
   }
@@ -4077,6 +4082,11 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   @override
   String desktopWindowTitle(String device) {
     return '$device — 桌面';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '按 $key 結束全螢幕';
   }
 
   @override

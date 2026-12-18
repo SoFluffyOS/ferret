@@ -377,6 +377,7 @@
   "displayingBody": "Appuyez pour le revoir. Il s’arrête tout seul après 10 minutes en arrière-plan.",
   "desktop": "Bureau",
   "desktopWindowTitle": "{device} — Bureau",
+  "desktopFullScreenHint": "{key} quitte le plein écran",
   "desktopSearchHint": "Rechercher dans les apps de {device}",
   "desktopOnPhone": "Ouvertes sur {device}",
   "appKeepOnTop": "Garder au premier plan",

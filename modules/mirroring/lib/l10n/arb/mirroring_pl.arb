@@ -377,6 +377,7 @@
   "displayingBody": "Stuknij, aby zobaczyć go ponownie. Zatrzymuje się sam po 10 minutach w tle.",
   "desktop": "Pulpit",
   "desktopWindowTitle": "{device} — Pulpit",
+  "desktopFullScreenHint": "{key} kończy pełny ekran",
   "desktopSearchHint": "Szukaj w aplikacjach na {device}",
   "desktopOnPhone": "Otwarte na {device}",
   "appKeepOnTop": "Zawsze na wierzchu",

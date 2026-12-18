@@ -1923,6 +1923,11 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key виходить із повноекранного режиму';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Пошук застосунків на $device';
   }

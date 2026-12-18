@@ -377,6 +377,7 @@
   "displayingBody": "Toque para ver de novo. Ele para sozinho após 10 minutos em segundo plano.",
   "desktop": "Desktop",
   "desktopWindowTitle": "{device} — Desktop",
+  "desktopFullScreenHint": "{key} sai da tela cheia",
   "desktopSearchHint": "Pesquisar apps de {device}",
   "desktopOnPhone": "Abertas em {device}",
   "appKeepOnTop": "Manter no topo",

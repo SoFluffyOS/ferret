@@ -1874,6 +1874,11 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key로 전체 화면 종료';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device의 앱 검색';
   }

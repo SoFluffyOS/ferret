@@ -133,10 +133,14 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
     surface.captionButtons.value = const [];
   }
 
-  /// The desktop's own shortcuts, such as its launcher's, work over the
-  /// app. Not Notifications, which this desktop doesn't show: its key is
+  /// The desktop's own shortcuts, such as its launcher's, and its full
+  /// screen key work over the app. Not Notifications, which this desktop doesn't show: its key is
   /// Send file's on Windows and Linux.
   bool _isDesktops(KeyEvent event) {
+    if (event.logicalKey == PhoneDesktopPage.fullScreenKey) {
+      return true;
+    }
+
     final command = KeymapScope.maybeOf(
       context,
     )?.lookup(DesktopKeymap.chord(event));

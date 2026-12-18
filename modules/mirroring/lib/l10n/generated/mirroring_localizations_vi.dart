@@ -1907,6 +1907,11 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key để thoát toàn màn hình';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Tìm ứng dụng của $device';
   }

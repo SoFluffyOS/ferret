@@ -1871,6 +1871,15 @@
       }
     }
   },
+  "desktopFullScreenHint": "{key} leaves full screen",
+  "@desktopFullScreenHint": {
+    "description": "Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "desktopSearchHint": "Search {device}'s apps",
   "@desktopSearchHint": {
     "placeholders": {

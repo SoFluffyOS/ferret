@@ -377,6 +377,7 @@
   "displayingBody": "탭하면 다시 볼 수 있어요. 백그라운드에서 10분이 지나면 자동으로 중지돼요.",
   "desktop": "데스크톱",
   "desktopWindowTitle": "{device} — 데스크톱",
+  "desktopFullScreenHint": "{key}로 전체 화면 종료",
   "desktopSearchHint": "{device}의 앱 검색",
   "desktopOnPhone": "{device}에서 열린 앱",
   "appKeepOnTop": "항상 위에 표시",

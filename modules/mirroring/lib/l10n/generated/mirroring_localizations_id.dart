@@ -1914,6 +1914,11 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key keluar dari layar penuh';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Cari aplikasi $device';
   }

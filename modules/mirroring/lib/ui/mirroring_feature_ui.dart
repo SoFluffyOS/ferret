@@ -901,7 +901,7 @@ class MirroringFeatureUi extends FeatureUi {
     }
 
     final windows = context.windows;
-    if (windows != null && windows.canOpen) {
+    if (windows != null && windows.canOpenAlongside) {
       final id = 'desktop.$deviceId';
       final opened = await windows.openAlongside(
         FeatureWindow(
@@ -910,6 +910,7 @@ class MirroringFeatureUi extends FeatureUi {
           contentSize: _desktopWindowSize,
           minimumSize: _desktopMinimumSize,
           barHeight: MirrorWindowBar.height,
+          fullScreen: true,
           builder: (_) => _withViewModels(
             PhoneDesktopPage(
               deviceId: deviceId,
@@ -919,6 +920,8 @@ class MirroringFeatureUi extends FeatureUi {
                 howCable();
               },
               onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
+              windows: windows,
+              windowId: id,
             ),
           ),
         ),

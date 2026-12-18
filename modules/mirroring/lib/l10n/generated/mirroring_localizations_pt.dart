@@ -1919,6 +1919,11 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return '$key sai da tela cheia';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Pesquisar apps de $device';
   }

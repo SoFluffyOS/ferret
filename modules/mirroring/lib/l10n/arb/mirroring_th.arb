@@ -377,6 +377,7 @@
   "displayingBody": "แตะเพื่อดูอีกครั้ง จะหยุดเองหลังอยู่เบื้องหลัง 10 นาที",
   "desktop": "เดสก์ท็อป",
   "desktopWindowTitle": "{device} — เดสก์ท็อป",
+  "desktopFullScreenHint": "กด {key} เพื่อออกจากโหมดเต็มหน้าจอ",
   "desktopSearchHint": "ค้นหาแอปของ {device}",
   "desktopOnPhone": "เปิดอยู่บน {device}",
   "appKeepOnTop": "แสดงไว้บนสุดเสมอ",

@@ -1903,6 +1903,11 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String desktopFullScreenHint(String key) {
+    return 'กด $key เพื่อออกจากโหมดเต็มหน้าจอ';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'ค้นหาแอปของ $device';
   }

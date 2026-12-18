@@ -377,6 +377,7 @@
   "displayingBody": "タップすると、もう一度表示します。バックグラウンドで10分たつと、自動で停止します。",
   "desktop": "デスクトップ",
   "desktopWindowTitle": "{device} — デスクトップ",
+  "desktopFullScreenHint": "{key} キーで全画面表示を終了",
   "desktopSearchHint": "{device} のアプリを検索",
   "desktopOnPhone": "{device} で開いているアプリ",
   "appKeepOnTop": "常に手前に表示",

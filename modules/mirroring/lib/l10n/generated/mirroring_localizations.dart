@@ -2390,6 +2390,12 @@ abstract class MirroringLocalizations {
   /// **'{device} — Desktop'**
   String desktopWindowTitle(String device);
 
+  /// Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} leaves full screen'**
+  String desktopFullScreenHint(String key);
+
   /// No description provided for @desktopSearchHint.
   ///
   /// In en, this message translates to:

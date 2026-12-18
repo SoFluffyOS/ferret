@@ -373,6 +373,7 @@
   "displayingBody": "Tik om het weer te zien. Het stopt vanzelf na 10 minuten op de achtergrond.",
   "desktop": "Bureaublad",
   "desktopWindowTitle": "{device} — Bureaublad",
+  "desktopFullScreenHint": "{key} verlaat volledig scherm",
   "desktopSearchHint": "Zoek in de apps van {device}",
   "desktopOnPhone": "Open op {device}",
   "appKeepOnTop": "Altijd bovenop",
