@@ -32,6 +32,8 @@ class PhoneDesktopPage extends StatefulWidget {
     this.onDragWindow,
     this.windows,
     this.windowId,
+    this.notifications,
+    this.battery,
   });
 
   /// F11 puts the desktop's own window in full screen, or takes it out.
@@ -54,6 +56,14 @@ class PhoneDesktopPage extends StatefulWidget {
   /// The windows the desktop's own window, [windowId], is one of.
   final FeatureWindows? windows;
   final String? windowId;
+
+  /// The phones' notifications, for the dock; null where they don't come
+  /// to this computer.
+  final PhoneNotifications? notifications;
+
+  /// Makes what tells the dock the phone's battery; the desktop lets go of
+  /// it.
+  final PhoneBattery Function()? battery;
 
   @override
   State<PhoneDesktopPage> createState() => _PhoneDesktopPageState();
@@ -85,6 +95,8 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
       _viewModel,
       deviceId: widget.deviceId,
       deviceName: widget.deviceName,
+      notifications: widget.notifications,
+      battery: widget.battery?.call(),
       buildWindow: (id, session, close) => PhoneWindowFrame(
         desktop: _viewModel,
         windowId: id,
@@ -335,6 +347,8 @@ class _Content extends StatelessWidget {
       showClock: false,
       settingsId: PhoneDesktop.settingsId,
       wallpaperStore: context.read<DesktopViewModel>().wallpaper,
+      notifications: desktop.notifications,
+      system: desktop.battery,
       chooseWallpaper: () =>
           pickPicture(label: context.mirroringL10n.desktopPictures),
       iconBuilder: (id, size) => switch ((id, desktop.appOf(id))) {

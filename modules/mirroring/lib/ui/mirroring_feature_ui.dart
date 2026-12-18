@@ -934,6 +934,8 @@ class MirroringFeatureUi extends FeatureUi {
               onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
               windows: windows,
               windowId: id,
+              notifications: context.phoneNotifications,
+              battery: () => _batteryOf(context, deviceId),
             ),
           ),
         ),
@@ -956,6 +958,8 @@ class MirroringFeatureUi extends FeatureUi {
               deviceId: deviceId,
               deviceName: deviceName,
               onLeave: () => Navigator.of(pageContext).pop(),
+              notifications: context.phoneNotifications,
+              battery: () => _batteryOf(context, deviceId),
               onHowCable: () {
                 Navigator.of(pageContext).pop();
                 howCable();
@@ -966,6 +970,16 @@ class MirroringFeatureUi extends FeatureUi {
       ),
     );
   }
+
+  PhoneBattery _batteryOf(FeatureContext context, String deviceId) =>
+      PhoneBattery(
+        changes: context.engine.deviceChanges,
+        presence: () => context.engine.devices
+            .where((status) => status.device.id == deviceId)
+            .firstOrNull
+            ?.session
+            ?.remotePresence,
+      );
 
   void _attachDesktop(FeatureContext context) {
     desktopViewModel.showLauncher = (deviceId, deviceName) {

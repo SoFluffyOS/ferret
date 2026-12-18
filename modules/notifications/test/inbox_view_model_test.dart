@@ -56,6 +56,28 @@ void main() {
     expect(inbox.byDevice['phone']?.single.text, startsWith('Code hidden'));
   });
 
+  test('other features see each phone\'s notifications, answer and '
+      'dismiss them', () async {
+    final shared = InboxNotifications(inbox);
+    var changes = 0;
+    shared.addListener(() => changes++);
+    control.emit(MirrorPosted('phone', mirrored()));
+
+    final notice = shared.from('phone').single;
+    expect(changes, 1);
+    expect((notice.key, notice.title, notice.canReply), ('k1', 'Alex', true));
+    expect(shared.from('tablet'), isEmpty);
+    expect(shared.replyHint, 'Reply');
+
+    expect(await shared.reply(notice, 'On my way'), isTrue);
+    expect(control.invoked.single.$4, 'On my way');
+
+    await shared.dismiss(notice);
+    expect(control.dismissed, [('phone', 'k1')]);
+    expect(shared.from('phone'), isEmpty);
+    expect(await shared.reply(notice, 'Too late'), isFalse);
+  });
+
   test('a notification without reply only offers Dismiss', () {
     control.emit(MirrorPosted('phone', mirrored(replyable: false)));
 

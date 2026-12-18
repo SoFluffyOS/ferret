@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,8 @@ import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
+import 'package:mirroring/view_models/phone_battery.dart';
+import 'package:mirroring/view_models/phone_dock_notifications.dart';
 import 'package:mirroring/view_models/phone_full.dart';
 
 /// What the desktop window for [session] shows, with Ferret's window id
@@ -37,7 +40,17 @@ class PhoneDesktop extends ChangeNotifier
     required this.buildWindow,
     required this.buildSettings,
     this.saveDelay = defaultSaveDelay,
-  }) : launcher = _desktop.launcherFor(deviceId, deviceName),
+    PhoneNotifications? notifications,
+    this.battery,
+  }) : notifications = switch (notifications) {
+         final phone? => PhoneDockNotifications(
+           phone,
+           deviceId: deviceId,
+           deviceName: deviceName,
+         ),
+         null => null,
+       },
+       launcher = _desktop.launcherFor(deviceId, deviceName),
        preferences = DesktopPreferences(
          snapshot: _desktop.feature.settings.desktopLook,
        ) {
@@ -66,6 +79,13 @@ class PhoneDesktop extends ChangeNotifier
   final Widget Function() buildSettings;
 
   final Duration saveDelay;
+
+  /// The phone's notifications, in the dock; null where they don't come
+  /// to this computer.
+  final PhoneDockNotifications? notifications;
+
+  /// The phone's battery, in the dock. The desktop lets go of it.
+  final PhoneBattery? battery;
 
   /// The phone's apps, and opening them.
   final DesktopLauncher launcher;
@@ -283,6 +303,8 @@ class PhoneDesktop extends ChangeNotifier
       unawaited(_desktop.windowClosed(id));
     }
     _arrived.clear();
+    notifications?.dispose();
+    battery?.dispose();
     super.dispose();
   }
 }

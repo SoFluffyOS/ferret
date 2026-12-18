@@ -7,6 +7,7 @@ import 'package:feature_kit/feature_ui/feature_window.dart';
 import 'package:feature_kit/feature_ui/files_send_progress.dart';
 import 'package:feature_kit/feature_ui/link_opener.dart';
 import 'package:feature_kit/feature_ui/local_network_gate.dart';
+import 'package:feature_kit/feature_ui/phone_notifications.dart';
 import 'package:feature_kit/feature_ui/system_drags.dart';
 import 'package:feature_kit/navigation/navigation.dart';
 import 'package:feature_kit/services/services.dart';
@@ -119,6 +120,10 @@ class FeatureContext {
   /// Where things dropped on the menubar icon stay when they aren't sent,
   /// such as the shelf. Set by the feature that keeps them.
   DropReceiver? dropKeeper;
+
+  /// The phones' notifications, for a feature that shows them too. Set by
+  /// the feature that mirrors them; null where none does.
+  PhoneNotifications? phoneNotifications;
 
   /// Opens a shared link on another device. Set by the feature that
   /// continues links there; null where none does.

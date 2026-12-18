@@ -26,6 +26,8 @@ Your **favourites** are pinned in the dock. Open another app and you get another
 
 The windows, the dock and the launcher work as in [Fluffy Desktop](https://github.com/SoFluffyOS/fluffy_desktop/blob/main/docs/using.md): drag a title bar to move a window, drag it to an edge to snap it, double-click the title to maximize it, and click the active app in the dock to minimize it. Right-click the wallpaper, a title bar or a dock icon for more.
 
+The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. **Clear all** clears them on the phone too.
+
 Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L** for the launcher. Other keys go to the app.
 
 A window you minimize, or a desktop you can't see, **stops showing its app's picture**: your computer decodes nothing for it. It picks up again, from a fresh picture, when you look at it.

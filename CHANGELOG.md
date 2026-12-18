@@ -8,6 +8,8 @@
 - ⚡️ **Phone screens play on the graphics card on Windows and Linux**: the video is decoded there and goes to the screen without a copy, as on a Mac, so several Desktop windows stay smooth. A computer whose graphics card can't keeps the way it was. Picture wrong? `FERRET_H264_GPU=0` turns it off.
 - ⚙️ **Settings for Ferret Desktop**: ⚙ in the dock opens the desktop's Settings, with its theme, wallpaper (a picture of your own too), dock, windows and shortcuts, kept for every phone. The size of the phone's apps moved there, under **Phone apps**, and in full screen the dock is the only bar, with the way out of full screen beside ⚙. [How](docs/features/ferret-desktop.md)
 - 🪟 **The phone's screen in its own window on Windows and Linux**: **Show screen** opens it in a window in the phone's shape, as on a Mac: it keeps that shape as you resize it, turns with the phone, and opens where you left it. App windows can stay on top there too. [How](docs/features/mirroring.md)
+- 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. [How](docs/features/ferret-desktop.md)
+- 💬 **A phone that can't send one more app says so in that app's window** on Ferret Desktop, with Retry once another window is closed.
 - 🔍 **Sharp Desktop windows**: an app's picture is drawn pixel for pixel instead of stretched by a few pixels.
 
 ## [0.6.0] - 2026-12-18

@@ -4,11 +4,14 @@ import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/mirroring.dart';
+import 'package:protocol/protocol.dart';
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart' show MenuButton;
 
 import 'helpers/fake_app_route.dart';
+import 'helpers/fake_phone_notifications.dart';
 import 'helpers/fakes.dart';
 import 'helpers/test_app.dart';
 
@@ -350,6 +353,8 @@ void main() {
     String deviceId,
     String deviceName, {
     FeatureWindows? windows,
+    PhoneNotifications? notifications,
+    PhoneBattery Function()? battery,
   }) => testApp(
     ChangeNotifierProvider.value(
       value: viewModel,
@@ -359,6 +364,8 @@ void main() {
         onHowCable: () {},
         windows: windows,
         windowId: 'desktop.$deviceId',
+        notifications: notifications,
+        battery: battery,
       ),
     ),
     scroll: false,
@@ -387,6 +394,36 @@ void main() {
 
     expect(find.byType(FluffyDesktop), findsOne);
     expect(find.text('Pixel 9 — Desktop'), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the dock rings with the phone\'s notifications and shows its '
+      'battery', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final phone = FakePhoneNotifications()..post(notice('a'));
+    addTearDown(phone.dispose);
+
+    await tester.pumpWidget(
+      page(
+        'ABC123',
+        'Pixel 9',
+        notifications: phone,
+        battery: () => PhoneBattery(
+          changes: const Stream.empty(),
+          presence: () => Presence(batteryPercent: 64),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.bySemanticsLabel(RegExp('64')), findsOne);
+    await tester.tap(find.byIcon(LucideIcons.bell));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch?'), findsOne);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
