@@ -1496,6 +1496,18 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
   Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {}
 
   @override
+  bool get canOpenAlongside => canOpen;
+
+  @override
+  bool? isAlongsideFullScreen(String id) => null;
+
+  @override
+  Future<void> setAlongsideFullScreen(
+    String id, {
+    required bool fullScreen,
+  }) async {}
+
+  @override
   Future<void> closeAlongside(String id) async {
     _alongside.remove(id);
     notifyListeners();

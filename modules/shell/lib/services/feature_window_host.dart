@@ -5,21 +5,32 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:shell/services/engine_window.dart';
+import 'package:shell/services/engine_windows.dart';
 
 /// The window a feature opened for itself, such as a phone's screen on a
 /// Mac: one more Flutter view next to the popover and the desktop window,
 /// showing the same running app. This says which view it is and what the
 /// feature wants drawn in it.
+///
+/// On Windows and Linux, windows opened alongside come from Flutter itself
+/// through [EngineWindows], where the Mac has its menubar plugin's.
 class FeatureWindowHost extends ChangeNotifier
     with WidgetsBindingObserver
     implements FeatureWindows {
   FeatureWindowHost({
     required FerretMenubar menubar,
     PlatformDispatcher? dispatcher,
+    EngineWindows? engineWindows,
   }) : _menubar = menubar,
-       _dispatcher = dispatcher ?? PlatformDispatcher.instance;
+       _dispatcher = dispatcher ?? PlatformDispatcher.instance,
+       _engineWindows = engineWindows;
 
   final FerretMenubar _menubar;
+  final EngineWindows? _engineWindows;
+
+  /// The windows Flutter opened alongside, by id, on Windows and Linux.
+  final Map<String, ({FeatureWindow window, EngineWindow engine})> _engine = {};
   final PlatformDispatcher _dispatcher;
   StreamSubscription<int>? _closed;
   StreamSubscription<({String id, int viewId})>? _alongsideClosed;
@@ -39,6 +50,9 @@ class FeatureWindowHost extends ChangeNotifier
   bool get canOpen => _canOpen;
 
   @override
+  bool get canOpenAlongside => _canOpen || _engineWindows != null;
+
+  @override
   String? get openId => _window?.id;
 
   /// What the feature wants drawn in [view].
@@ -52,6 +66,8 @@ class FeatureWindowHost extends ChangeNotifier
   List<({FeatureWindow window, FlutterView view})> get alongside => [
     for (final open in _alongside.values)
       if (open.view case final view?) (window: open.window, view: view),
+    for (final open in _engine.values)
+      if (open.engine.isOpen) (window: open.window, view: open.engine.view),
   ];
 
   Future<void> start() async {
@@ -84,6 +100,10 @@ class FeatureWindowHost extends ChangeNotifier
     unawaited(_alongsideClosed?.cancel());
     for (final id in _alongside.keys.toList()) {
       _forgetAlongside(id);
+    }
+
+    for (final open in _engine.values.toList()) {
+      open.engine.close();
     }
 
     if (_started) {
@@ -190,8 +210,12 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<bool> openAlongside(FeatureWindow window) async {
-    if (!_canOpen || _disposed) {
+    if (_disposed) {
       return false;
+    }
+
+    if (!_canOpen) {
+      return _openEngine(window);
     }
 
     if (_alongside.containsKey(window.id)) {
@@ -231,10 +255,16 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   @override
-  bool isOpenAlongside(String id) => _alongside.containsKey(id);
+  bool isOpenAlongside(String id) =>
+      _alongside.containsKey(id) || _engine.containsKey(id);
 
   @override
   Future<void> bringAlongsideToFront(String id) async {
+    if (_engine[id] case final open?) {
+      open.engine.activate();
+      return;
+    }
+
     if (!_alongside.containsKey(id)) {
       return;
     }
@@ -262,11 +292,83 @@ class FeatureWindowHost extends ChangeNotifier
 
   @override
   Future<void> closeAlongside(String id) async {
+    if (_engine[id] case final open?) {
+      open.engine.close();
+      return;
+    }
+
     if (!_alongside.containsKey(id)) {
       return;
     }
 
     await _menubar.closeAlongsideWindow(id);
+  }
+
+  @override
+  bool? isAlongsideFullScreen(String id) => switch (_engine[id]) {
+    final open? => open.engine.isFullScreen,
+    null => null,
+  };
+
+  @override
+  Future<void> setAlongsideFullScreen(
+    String id, {
+    required bool fullScreen,
+  }) async {
+    final open = _engine[id];
+    if (open == null) {
+      return;
+    }
+
+    open.engine.setFullScreen(fullScreen);
+    notifyListeners();
+  }
+
+  /// [window] in a window Flutter opens: in full screen when it asks for
+  /// it. Opened already, it comes to the front.
+  bool _openEngine(FeatureWindow window) {
+    final engineWindows = _engineWindows;
+    if (engineWindows == null) {
+      return false;
+    }
+
+    if (_engine[window.id] case final open?) {
+      open.engine.activate();
+      return true;
+    }
+
+    late final EngineWindow? engine;
+    engine = engineWindows.open(
+      title: window.title,
+      size: window.contentSize,
+      minimumSize: window.minimumSize,
+      onClosed: () => _forgetEngine(window.id, engine),
+    );
+    if (engine == null) {
+      return false;
+    }
+
+    _engine[window.id] = (window: window, engine: engine);
+    if (window.fullScreen) {
+      engine.setFullScreen(true);
+    }
+
+    notifyListeners();
+    return true;
+  }
+
+  /// The window [id] Flutter opened is gone: its feature hears it once.
+  void _forgetEngine(String id, EngineWindow? engine) {
+    final open = _engine[id];
+    if (open == null || !identical(open.engine, engine)) {
+      return;
+    }
+
+    _engine.remove(id);
+    open.window.onClosed?.call();
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   /// Views come and go through the engine, a moment apart from the

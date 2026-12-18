@@ -360,6 +360,39 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   /// Says it can open windows, then fails to open the next one.
   bool refusesAlongside = false;
+
+  /// The windows opened alongside that fill their screen, where that
+  /// can change.
+  final Set<String> fullScreenAlongside = {};
+
+  /// Whether full screen can change, as on Windows and Linux.
+  bool canFullScreen = false;
+
+  @override
+  bool get canOpenAlongside => canOpen;
+
+  @override
+  bool? isAlongsideFullScreen(String id) => switch (canFullScreen) {
+    true => fullScreenAlongside.contains(id),
+    false => null,
+  };
+
+  @override
+  Future<void> setAlongsideFullScreen(
+    String id, {
+    required bool fullScreen,
+  }) async {
+    if (fullScreen) {
+      fullScreenAlongside.add(id);
+    }
+
+    if (!fullScreen) {
+      fullScreenAlongside.remove(id);
+    }
+
+    notifyListeners();
+  }
+
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;
