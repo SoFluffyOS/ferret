@@ -11,6 +11,7 @@ import 'helpers/test_app.dart';
 
 const _chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
 const _maps = PhoneApp(packageName: 'com.google.maps', label: 'Maps');
+const _gmail = PhoneApp(packageName: 'com.google.gmail', label: 'Gmail');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -106,6 +107,35 @@ void main() {
       [false, true],
     );
     expect(desktop.appOf(PhoneDesktop.appIdOf(_maps)), _maps);
+  });
+
+  test('the dock also holds the apps opened here lately and those open on '
+      'the phone, as they were when the desktop opened', () async {
+    await openFromDock(_chrome);
+    cable
+      ..phoneApps = const [_maps, _chrome, _gmail]
+      ..openTasks = const [
+        PhoneTask(taskId: 12, packageName: 'com.google.maps', displayId: 0),
+      ];
+    final second = PhoneDesktop(
+      viewModel,
+      deviceId: 'ABC123',
+      deviceName: 'Pixel 9',
+      buildWindow: (id, session, close) => const SizedBox.shrink(),
+    );
+    await second.start();
+
+    Map<String, bool> pins() => {
+      for (final app in second.applications) app.title: app.pinnedByDefault,
+    };
+    expect(pins(), {'Chrome': true, 'Gmail': false, 'Maps': true});
+
+    cable.openTasks = const [
+      PhoneTask(taskId: 40, packageName: 'com.google.gmail', displayId: 0),
+    ];
+    await second.launcher.refresh();
+    expect(pins(), {'Chrome': true, 'Gmail': false, 'Maps': true});
+    second.dispose();
   });
 
   test('an app opens in a window of the desktop, never one of its own, and '
@@ -263,18 +293,31 @@ void main() {
     final surface = WindowSurface(const SizedBox.shrink());
     await tester.pumpWidget(
       testApp(
-        WindowSurfaceScope(
-          surface: surface,
-          child: PhoneWindowFrame(
-            desktop: viewModel,
-            windowId: chromeId,
-            session: session,
-            onClose: () {},
-          ),
+        // The title bar listens to the buttons, beside the window.
+        Column(
+          children: [
+            ValueListenableBuilder(
+              valueListenable: surface.captionButtons,
+              builder: (context, buttons, _) =>
+                  SizedBox(height: 20, child: Text('${buttons.length}')),
+            ),
+            Expanded(
+              child: WindowSurfaceScope(
+                surface: surface,
+                child: PhoneWindowFrame(
+                  desktop: viewModel,
+                  windowId: chromeId,
+                  session: session,
+                  onClose: () {},
+                ),
+              ),
+            ),
+          ],
         ),
         scroll: false,
       ),
     );
+    await tester.pump();
 
     expect(surface.captionButtons.value.map((button) => button.label()), [
       'Back',

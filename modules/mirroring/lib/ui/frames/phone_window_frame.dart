@@ -61,7 +61,8 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
       _unpublish();
       _surface = surface;
     }
-    _publish();
+    // Not while the window is being built: its title bar listens.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _publish());
   }
 
   @override

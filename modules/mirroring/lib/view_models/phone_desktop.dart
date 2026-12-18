@@ -64,6 +64,11 @@ class PhoneDesktop extends ChangeNotifier
   final Map<String, WindowId> _windows = {};
 
   Map<AppId, PhoneApp> _apps = const {};
+
+  /// What the dock holds besides the favourites: the apps opened here
+  /// lately and those open on the phone, as they were when its apps came.
+  /// Taken once, so the dock doesn't shift as the phone changes.
+  Set<String>? _inDock;
   bool _disposed = false;
 
   /// The app with [id] on the phone, if it has one.
@@ -81,7 +86,9 @@ class PhoneDesktop extends ChangeNotifier
       Application(
         appIdOf(app),
         app.label,
-        pinnedByDefault: launcher.isFavourite(app),
+        pinnedByDefault:
+            launcher.isFavourite(app) ||
+            (_inDock?.contains(app.packageName) ?? false),
       ),
   ];
 
@@ -167,11 +174,18 @@ class PhoneDesktop extends ChangeNotifier
   }
 
   void _launcherChanged() {
-    final apps = switch (launcher.state) {
+    final state = launcher.state;
+    _apps = switch (state) {
       DesktopReady(:final apps) => {for (final app in apps) appIdOf(app): app},
       _ => const <AppId, PhoneApp>{},
     };
-    _apps = apps;
+    if (state case DesktopReady(:final onPhone) when _inDock == null) {
+      _inDock = {
+        for (final app in launcher.recent) app.packageName,
+        for (final open in onPhone) open.app.packageName,
+      };
+    }
+
     notifyListeners();
   }
 
