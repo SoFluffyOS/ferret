@@ -30,7 +30,7 @@ The windows, the dock and the launcher work as in [Fluffy Desktop](https://githu
 
 The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. **Clear all** clears them on the phone too.
 
-Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L** for the launcher. Other keys go to the app.
+Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L** for the launcher. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app.
 
 A window you minimize, or a desktop you can't see, **stops showing its app's picture**: your computer decodes nothing for it. It picks up again, from a fresh picture, when you look at it.
 
