@@ -292,29 +292,32 @@ class _AppPicture extends StatelessWidget {
               return const SizedBox.shrink();
             }
 
-            return MirrorInput(
-              abilities: const {
-                .pointer,
-                .keys,
-                .text,
-                .buttons,
-                .clipboard,
-                .rawKeys,
-              },
-              desktopMouse: true,
-              composesText: true,
-              passesKey: passesKey,
-              leaving: leaving,
-              locked: context.select<AppWindowSession, bool>(
-                (session) => session.locked,
-              ),
-              onAction: (action) => switch (action) {
-                PickFiles() => unawaited(
-                  context.read<StageDropsViewModel?>()?.pickAndSend(),
+            return NativeSizePicture(
+              picture: picture,
+              child: MirrorInput(
+                abilities: const {
+                  .pointer,
+                  .keys,
+                  .text,
+                  .buttons,
+                  .clipboard,
+                  .rawKeys,
+                },
+                desktopMouse: true,
+                composesText: true,
+                passesKey: passesKey,
+                leaving: leaving,
+                locked: context.select<AppWindowSession, bool>(
+                  (session) => session.locked,
                 ),
-                _ => session.perform(action),
-              },
-              child: MirrorSurface(picture: picture),
+                onAction: (action) => switch (action) {
+                  PickFiles() => unawaited(
+                    context.read<StageDropsViewModel?>()?.pickAndSend(),
+                  ),
+                  _ => session.perform(action),
+                },
+                child: MirrorSurface(picture: picture),
+              ),
             );
           },
         ),
