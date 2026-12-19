@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart' hide DesktopPaletteContext;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -36,8 +37,23 @@ class PhoneDesktopPage extends StatefulWidget {
     this.battery,
   });
 
-  /// F11 puts the desktop's own window in full screen, or takes it out.
-  static const fullScreenKey = LogicalKeyboardKey.f11;
+  /// Whether [event] is the key that puts the desktop's own window in
+  /// full screen, or takes it out: ⌃⌘F on a Mac, as its View menu has it,
+  /// F11 elsewhere.
+  static bool isFullScreenKey(KeyEvent event) =>
+      switch (defaultTargetPlatform) {
+        .macOS =>
+          event.logicalKey == LogicalKeyboardKey.keyF &&
+              HardwareKeyboard.instance.isControlPressed &&
+              HardwareKeyboard.instance.isMetaPressed,
+        _ => event.logicalKey == LogicalKeyboardKey.f11,
+      };
+
+  /// The full screen key, as tooltips and the hint show it.
+  static String get fullScreenKeyLabel => switch (defaultTargetPlatform) {
+    .macOS => '⌃⌘F',
+    _ => 'F11',
+  };
 
   final String deviceId;
   final String deviceName;
@@ -180,8 +196,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event.logicalKey != PhoneDesktopPage.fullScreenKey ||
-        _fullScreen == null) {
+    if (!PhoneDesktopPage.isFullScreenKey(event) || _fullScreen == null) {
       return .ignored;
     }
 
@@ -198,7 +213,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
     final palette = context.palette;
     final leave = widget.onLeave;
     final fullScreen = _fullScreen;
-    final key = PhoneDesktopPage.fullScreenKey.keyLabel;
+    final key = PhoneDesktopPage.fullScreenKeyLabel;
 
     return ChangeNotifierProvider.value(
       value: _desktop,

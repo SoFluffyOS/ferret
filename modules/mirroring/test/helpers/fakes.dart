@@ -393,6 +393,13 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
     notifyListeners();
   }
 
+  /// The window [id] leaves full screen on its own, as from a Mac's green
+  /// button.
+  void leaveFullScreen(String id) {
+    fullScreenAlongside.remove(id);
+    notifyListeners();
+  }
+
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;

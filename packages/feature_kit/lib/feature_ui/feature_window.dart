@@ -114,9 +114,9 @@ abstract interface class FeatureWindows implements Listenable {
   /// closed it.
   Future<void> closeAlongside(String id);
 
-  /// Whether the window [id] fills its screen. Null where that can't be
-  /// changed from here, such as a Mac's window for now. Listeners hear it
-  /// change.
+  /// Whether the window [id] fills its screen, however it got there: on a
+  /// Mac also from its green button or the View menu. Null for a window
+  /// that isn't open. Listeners hear it change.
   bool? isAlongsideFullScreen(String id);
 
   /// Puts the window [id] in full screen, or takes it out.

@@ -154,7 +154,7 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
   /// screen key work over the app. Not Notifications': over an app its key
   /// is Send file's on Windows and Linux, and the dock's bell opens them.
   bool _isDesktops(KeyEvent event) {
-    if (event.logicalKey == PhoneDesktopPage.fullScreenKey) {
+    if (PhoneDesktopPage.isFullScreenKey(event)) {
       return true;
     }
 

@@ -798,6 +798,9 @@ protocol MenubarHostApi {
   /// Keeps the window [id] above other apps' windows, or lets it go back
   /// among them.
   func setAlongsideOnTop(id: String, onTop: Bool) throws
+  /// Puts the window [id] in full screen, or takes it out. Either way,
+  /// [MenubarFlutterApi.onAlongsideFullScreenChanged] says when it has.
+  func setAlongsideFullScreen(id: String, fullScreen: Bool) throws
   /// Closes the window [id] and removes its Flutter view.
   func closeAlongsideWindow(id: String) throws
   /// Closes every window opened next to the others, such as those left
@@ -1281,6 +1284,24 @@ class MenubarHostApiSetup {
     } else {
       setAlongsideOnTopChannel.setMessageHandler(nil)
     }
+    /// Puts the window [id] in full screen, or takes it out. Either way,
+    /// [MenubarFlutterApi.onAlongsideFullScreenChanged] says when it has.
+    let setAlongsideFullScreenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setAlongsideFullScreen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setAlongsideFullScreenChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let fullScreenArg = args[1] as! Bool
+        do {
+          try api.setAlongsideFullScreen(id: idArg, fullScreen: fullScreenArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setAlongsideFullScreenChannel.setMessageHandler(nil)
+    }
     /// Closes the window [id] and removes its Flutter view.
     let closeAlongsideWindowChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -1707,6 +1728,9 @@ protocol MenubarFlutterApiProtocol {
   /// The window [id] opened next to the others closed, and its Flutter
   /// view [viewId] is gone.
   @MainActor func onAlongsideWindowClosed(id idArg: String, viewId viewIdArg: Int64) async throws
+  /// The window [id] opened next to the others went into full screen, or
+  /// came out: from Ferret, its green button or the View menu.
+  @MainActor func onAlongsideFullScreenChanged(id idArg: String, fullScreen fullScreenArg: Bool) async throws
   /// A drag started in another app. Ferret's own drags never show here.
   @MainActor func onSystemDragStarted(drag dragArg: MenubarSystemDrag) async throws
   @MainActor func onSystemDragMoved(point pointArg: MenubarDragPoint) async throws
@@ -2032,6 +2056,28 @@ class MenubarFlutterApi: MenubarFlutterApiProtocol {
       let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onAlongsideWindowClosed\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
       channel.sendMessage([idArg, viewIdArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  /// The window [id] opened next to the others went into full screen, or
+  /// came out: from Ferret, its green button or the View menu.
+  @MainActor func onAlongsideFullScreenChanged(id idArg: String, fullScreen fullScreenArg: Bool) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onAlongsideFullScreenChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([idArg, fullScreenArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return

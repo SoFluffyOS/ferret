@@ -56,6 +56,10 @@ class FeatureWindowHost extends ChangeNotifier
   final PlatformDispatcher _dispatcher;
   StreamSubscription<int>? _closed;
   StreamSubscription<({String id, int viewId})>? _alongsideClosed;
+  StreamSubscription<({String id, bool fullScreen})>? _alongsideFullScreen;
+
+  /// The windows open next to the others that fill their screen.
+  final Set<String> _fullScreen = {};
 
   /// The windows open next to the others, by id, and their views once
   /// Flutter has them.
@@ -112,6 +116,9 @@ class FeatureWindowHost extends ChangeNotifier
     _alongsideClosed = _menubar.alongsideWindowClosed.listen(
       (closed) => _forgetAlongside(closed.id, viewId: closed.viewId),
     );
+    _alongsideFullScreen = _menubar.alongsideFullScreen.listen(
+      _alongsideFullScreenChanged,
+    );
     _canOpen = await _menubar.isWindowSupported();
     // After a hot restart the windows are still there, with nobody drawing
     // them.
@@ -129,6 +136,7 @@ class FeatureWindowHost extends ChangeNotifier
 
     unawaited(_closed?.cancel());
     unawaited(_alongsideClosed?.cancel());
+    unawaited(_alongsideFullScreen?.cancel());
     for (final id in _alongside.keys.toList()) {
       _forgetAlongside(id);
     }
@@ -381,23 +389,51 @@ class FeatureWindowHost extends ChangeNotifier
   }
 
   @override
-  bool? isAlongsideFullScreen(String id) => switch (_engine[id]) {
-    final open? => open.engine.isFullScreen,
-    null => null,
-  };
+  bool? isAlongsideFullScreen(String id) {
+    if (_engine[id] case final open?) {
+      return open.engine.isFullScreen;
+    }
+
+    if (!_alongside.containsKey(id)) {
+      return null;
+    }
+
+    return _fullScreen.contains(id);
+  }
 
   @override
   Future<void> setAlongsideFullScreen(
     String id, {
     required bool fullScreen,
   }) async {
-    final open = _engine[id];
-    if (open == null) {
+    if (_engine[id] case final open?) {
+      open.engine.setFullScreen(fullScreen);
+      notifyListeners();
       return;
     }
 
-    open.engine.setFullScreen(fullScreen);
-    notifyListeners();
+    if (!_alongside.containsKey(id)) {
+      return;
+    }
+
+    // The Mac says when it is done, through [_alongsideFullScreenChanged].
+    await _menubar.setAlongsideFullScreen(id, fullScreen: fullScreen);
+  }
+
+  /// A Mac's window went into full screen or came out, however it was
+  /// asked: from Ferret, its green button or the View menu.
+  void _alongsideFullScreenChanged(({String id, bool fullScreen}) change) {
+    if (_disposed || !_alongside.containsKey(change.id)) {
+      return;
+    }
+
+    final changed = switch (change.fullScreen) {
+      true => _fullScreen.add(change.id),
+      false => _fullScreen.remove(change.id),
+    };
+    if (changed) {
+      notifyListeners();
+    }
   }
 
   /// The feature's one window, [window], where Flutter opens it: in place
@@ -667,6 +703,7 @@ class FeatureWindowHost extends ChangeNotifier
     }
 
     _alongside.remove(id);
+    _fullScreen.remove(id);
     open.window.onClosed?.call();
     if (!_disposed) {
       notifyListeners();

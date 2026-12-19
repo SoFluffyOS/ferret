@@ -1,6 +1,7 @@
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -939,6 +940,46 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('on a Mac the window\'s full screen key is ⌃⌘F, as in its '
+      'View menu, and its green button takes the bar away too', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final windows = FakeWindows()..canFullScreen = true;
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9', windows: windows));
+    await tester.pump();
+    await tester.pump();
+    expect(button('Full screen (⌃⌘F)'), findsOne);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pump();
+    expect(windows.fullScreenAlongside, isEmpty);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(windows.fullScreenAlongside, {'desktop.ABC123'});
+    expect(find.byType(MirrorWindowBar), findsNothing);
+    expect(find.text('⌃⌘F leaves full screen'), findsOne);
+
+    // The green button: the Mac says so, and the bar comes back.
+    windows.leaveFullScreen('desktop.ABC123');
+    await tester.pump();
+    expect(find.byType(MirrorWindowBar), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('the bar holds the title and Full screen, and the size of '

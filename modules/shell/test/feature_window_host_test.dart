@@ -108,6 +108,12 @@ class _FakeMenubarApi implements MenubarHostApi {
   @override
   Future<void> closeAlongsideWindow(String id) async => alongsideClosed.add(id);
 
+  final List<String> fullScreenAsked = [];
+
+  @override
+  Future<void> setAlongsideFullScreen(String id, bool fullScreen) async =>
+      fullScreenAsked.add('$id: $fullScreen');
+
   int closedAll = 0;
 
   @override
@@ -406,6 +412,48 @@ void main() {
     await tester.pump();
     expect(closed, 1);
     expect(host.isOpenAlongside('gmail'), isFalse);
+  }, skip: !Platform.isMacOS);
+
+  testWidgets('a Mac\'s window says when it fills its screen, from Ferret '
+      'or from the Mac itself, and forgets it once closed', (tester) async {
+    await start(tester);
+    await host.openAlongside(
+      FeatureWindow(
+        id: 'desktop',
+        title: 'Pixel 9 — Desktop',
+        contentSize: const Size(1200, 800),
+        barHeight: 32,
+        builder: (_) => const Text('Desktop'),
+      ),
+    );
+    var heard = 0;
+    host.addListener(() => heard++);
+    expect(host.isAlongsideFullScreen('desktop'), isFalse);
+    expect(host.isAlongsideFullScreen('maps'), isNull);
+
+    await host.setAlongsideFullScreen('desktop', fullScreen: true);
+    expect(api.fullScreenAsked, ['desktop: true']);
+    expect(
+      host.isAlongsideFullScreen('desktop'),
+      isFalse,
+      reason: 'not until the Mac is done',
+    );
+
+    menubar.onAlongsideFullScreenChanged('desktop', true);
+    await tester.pump();
+    expect(host.isAlongsideFullScreen('desktop'), isTrue);
+    expect(heard, 1);
+
+    // The green button, without Ferret asking.
+    menubar.onAlongsideFullScreenChanged('desktop', false);
+    await tester.pump();
+    expect(host.isAlongsideFullScreen('desktop'), isFalse);
+    expect(heard, 2);
+
+    menubar.onAlongsideFullScreenChanged('desktop', true);
+    menubar.onAlongsideWindowClosed('desktop', tester.view.viewId);
+    await tester.pump();
+    expect(host.isAlongsideFullScreen('desktop'), isNull);
   }, skip: !Platform.isMacOS);
 
   testWidgets('files are asked for on the window, and only while it is '

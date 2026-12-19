@@ -22,6 +22,9 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
     /// A window closed: its id and the id of its Flutter view, now gone.
     var onClosed: ((String, Int64) -> Void)?
 
+    /// A window went into full screen, or came out, however it was asked.
+    var onFullScreenChanged: ((String, Bool) -> Void)?
+
     /// Files and text dragged onto a window, by its Flutter view's id.
     var onDragEntered: ((Int64, NSPoint, Int, MenubarDragKind, Bool) -> Void)?
     var onDragUpdated: ((Int64, NSPoint) -> Void)?
@@ -113,6 +116,14 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
         windows[id]?.level = onTop ? .floating : .normal
     }
 
+    func setFullScreen(id: String, fullScreen: Bool) {
+        guard let window = windows[id],
+            window.styleMask.contains(.fullScreen) != fullScreen
+        else { return }
+
+        window.toggleFullScreen(nil)
+    }
+
     func drag(id: String) {
         guard let window = windows[id],
             let event = window.currentEvent ?? NSApp.currentEvent,
@@ -162,6 +173,22 @@ final class AlongsideWindowController: NSObject, NSWindowDelegate {
     }
 
     // MARK: - NSWindowDelegate
+
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        fullScreenChanged(notification, true)
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        fullScreenChanged(notification, false)
+    }
+
+    private func fullScreenChanged(_ notification: Notification, _ fullScreen: Bool) {
+        guard let window = notification.object as? PictureWindow,
+            let id = window.identifier?.rawValue
+        else { return }
+
+        onFullScreenChanged?(id, fullScreen)
+    }
 
     /// Letting go of the view controller is what removes its view from the
     /// engine, and Dart hears that through `PlatformDispatcher`.

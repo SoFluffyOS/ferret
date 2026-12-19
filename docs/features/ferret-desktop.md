@@ -15,7 +15,7 @@ Ferret Desktop gives the phone a **desktop of its own** on your computer: a dock
 ## 🚀 Open an app
 
 1. Open your phone in Ferret. In its **Screen** section, click **Desktop**.
-2. The phone's desktop opens in a window of its own, titled **Pixel 9 — Desktop**. On Windows and Linux it fills the screen, with the dock as its only bar. **F11**, or the ⤡ button in the dock beside ⚙, leaves full screen. Out of full screen, the button at the end of the window's bar, or F11 again, puts it back. A hint says so each time it fills the screen. On a Mac, the window's green button or **⌃⌘F** fills the screen, as with any Mac window.
+2. The phone's desktop opens in a window of its own, titled **Pixel 9 — Desktop**. On Windows and Linux it fills the screen, with the dock as its only bar. **F11**, or the ⤡ button in the dock beside ⚙, leaves full screen. Out of full screen, the button at the end of the window's bar, or F11 again, puts it back. A hint says so each time it fills the screen. On a Mac, **⌃⌘F**, the window's green button or the button at the end of its bar fills the screen, and the bar steps aside there too; ⌃⌘F again, or the ⤡ button in the dock, leaves.
 3. Click an app in the **dock**, or open the **launcher** at the start of the dock, type a few letters of the app's name and press **Enter**.
 
 Already showing the phone's screen over adb? **•••** → **Desktop** opens the same desktop. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
