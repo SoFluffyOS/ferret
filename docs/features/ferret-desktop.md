@@ -30,7 +30,7 @@ The first time, a card says where the phone's apps are: in the dock, and in the 
 
 The windows, the dock and the launcher work as in [Fluffy Desktop](https://github.com/SoFluffyOS/fluffy_desktop/blob/main/docs/using.md): drag a title bar to move a window, drag it to an edge to snap it, double-click the title to maximize it, and click the active app in the dock to minimize it. Right-click the wallpaper, a title bar or a dock icon for more.
 
-The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. **Clear all** clears them on the phone too.
+The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. Several from one app stack behind the newest: **more from** under it shows them all. **Clear all** clears them on the phone too.
 
 Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all and changes them.
 
@@ -94,7 +94,7 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 - **How many apps at once** depends on the phone: most can send 2 to 4. Ferret tells you when it's full.
 - **Sound** stays on the phone.
 - The app's own **on-screen keyboard** doesn't show in the window. Your computer's keyboard types instead.
-- Not in the desktop yet: moving what is **open on the phone** into a window, **Keep on top**, and the phone's **notifications** and battery.
+- Not in the desktop yet: **Keep on top**, which an app has once it opens in a window of its own.
 
 ## 🔐 Privacy
 

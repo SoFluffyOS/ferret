@@ -12,7 +12,7 @@
 - 🔁 **An app that lost its phone opens again in its window**: after a pulled cable, or when the phone couldn't send it, **Try again** opens it where it was.
 - 👯 **Two phones' desktops open at once look the same**: change the accent, wallpaper or dock in one, and the other follows, keeping its own dock's apps.
 - ⚡️ **A minimized Ferret Desktop decodes nothing**: minimize its window, and its apps' pictures stop until you bring it back.
-- 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. [How](docs/features/ferret-desktop.md)
+- 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. Several from one app stack behind the newest. [How](docs/features/ferret-desktop.md)
 - 📱 **Bring an app from the phone to Ferret Desktop**: 📱 in the dock lists the apps open on the phone itself, and moves the one you pick into a window. [How](docs/features/ferret-desktop.md)
 - 💬 **A phone that can't send one more app says so in that app's window** on Ferret Desktop, with Retry once another window is closed.
 - 🪟 **Ferret Desktop opens as you left it**: the apps you had open come back in their windows, where they were. [How](docs/features/ferret-desktop.md)
