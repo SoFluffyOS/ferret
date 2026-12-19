@@ -63,6 +63,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FLTEnableFlutterGPU</key>
+	<true/>
+	<key>FLTEnableImpeller</key>
+	<true/>
 	<key>FerretShareGroup</key>
 	<string>$(FERRET_SHARE_GROUP)</string>
 	<key>FlutterDeepLinkingEnabled</key>

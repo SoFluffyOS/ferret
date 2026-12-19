@@ -24,9 +24,11 @@ class AppWindowPage extends StatefulWidget {
     required this.session,
     required this.scale,
     required this.onClose,
+    this.onOpenAgain,
     this.onGone,
     this.onDragWindow,
     this.hasBar = true,
+    this.passesKey,
     this.drops,
     this.windowId = '',
     this.desktop,
@@ -35,6 +37,10 @@ class AppWindowPage extends StatefulWidget {
   /// Keeps this window on top and turns its phone's screen off, from
   /// More. Null where the app shows inside Ferret's own window.
   final DesktopViewModel? desktop;
+
+  /// Opens the app again after it failed or its phone went away; null
+  /// where the window can't.
+  final VoidCallback? onOpenAgain;
 
   final AppWindowSession session;
 
@@ -59,6 +65,10 @@ class AppWindowPage extends StatefulWidget {
   /// False where the app shows inside Ferret's own window, which has its
   /// own title bar.
   final bool hasBar;
+
+  /// Key presses the window around keeps, such as a desktop's shortcuts:
+  /// they never reach the app.
+  final bool Function(KeyEvent event)? passesKey;
 
   @override
   State<AppWindowPage> createState() => _AppWindowPageState();
@@ -100,7 +110,7 @@ class _AppWindowPageState extends State<AppWindowPage> {
                   children: [
                     HeaderIconButton(
                       icon: LucideIcons.arrowLeft,
-                      tooltip: l10n.back,
+                      tooltip: l10n.tooltipWithKey(l10n.back, 'Esc'),
                       mirrors: true,
                       onTap: () {
                         _leaving.fire();
@@ -142,7 +152,9 @@ class _AppWindowPageState extends State<AppWindowPage> {
                   _follow(context, constraints.biggest);
                   final picture = _AppPicture(
                     onClose: widget.onClose,
+                    onOpenAgain: widget.onOpenAgain,
                     leaving: _leaving,
+                    passesKey: widget.passesKey,
                   );
                   final drops = widget.drops;
                   if (drops == null) {
@@ -219,10 +231,17 @@ class _AppWindowPageState extends State<AppWindowPage> {
 }
 
 class _AppPicture extends StatelessWidget {
-  const _AppPicture({required this.onClose, required this.leaving});
+  const _AppPicture({
+    required this.onClose,
+    required this.leaving,
+    this.onOpenAgain,
+    this.passesKey,
+  });
 
   final VoidCallback onClose;
+  final VoidCallback? onOpenAgain;
   final Listenable leaving;
+  final bool Function(KeyEvent event)? passesKey;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +253,20 @@ class _AppPicture extends StatelessWidget {
     final app = session.app.label;
     final device = session.deviceName;
     final isMoving = session.show is MoveTask;
+    // An app that ended can open again in its window, where it can.
+    final again = [
+      if (onOpenAgain case final openAgain?)
+        MessageAction(
+          label: l10n.tryAgain,
+          primary: true,
+          onPressed: openAgain,
+        ),
+      MessageAction(
+        label: l10n.close,
+        primary: onOpenAgain == null,
+        onPressed: onClose,
+      ),
+    ];
 
     final message = switch (phase) {
       .starting || .opening => MirrorMessage(
@@ -251,22 +284,25 @@ class _AppPicture extends StatelessWidget {
           MessageAction(label: l10n.close, primary: true, onPressed: onClose),
         ],
       ),
-      .busy || .failed => MirrorMessage(
+      .busy => MirrorMessage(
+        icon: LucideIcons.layers,
+        tone: .warning,
+        title: l10n.desktopLimitTitle(device),
+        body: l10n.desktopLimitBody(app),
+        actions: again,
+      ),
+      .failed => MirrorMessage(
         icon: LucideIcons.triangleAlert,
         tone: .warning,
         title: l10n.appFailedTitle(device, app),
         body: l10n.appFailedBody,
-        actions: [
-          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
-        ],
+        actions: again,
       ),
       .disconnected || .closedOnPhone => MirrorMessage(
         icon: LucideIcons.unplug,
         title: l10n.appDisconnectedTitle(device),
         body: l10n.appDisconnectedBody(app),
-        actions: [
-          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
-        ],
+        actions: again,
       ),
       .shown => null,
     };
@@ -281,28 +317,32 @@ class _AppPicture extends StatelessWidget {
               return const SizedBox.shrink();
             }
 
-            return MirrorInput(
-              abilities: const {
-                .pointer,
-                .keys,
-                .text,
-                .buttons,
-                .clipboard,
-                .rawKeys,
-              },
-              desktopMouse: true,
-              composesText: true,
-              leaving: leaving,
-              locked: context.select<AppWindowSession, bool>(
-                (session) => session.locked,
-              ),
-              onAction: (action) => switch (action) {
-                PickFiles() => unawaited(
-                  context.read<StageDropsViewModel?>()?.pickAndSend(),
+            return NativeSizePicture(
+              picture: picture,
+              child: MirrorInput(
+                abilities: const {
+                  .pointer,
+                  .keys,
+                  .text,
+                  .buttons,
+                  .clipboard,
+                  .rawKeys,
+                },
+                desktopMouse: true,
+                composesText: true,
+                passesKey: passesKey,
+                leaving: leaving,
+                locked: context.select<AppWindowSession, bool>(
+                  (session) => session.locked,
                 ),
-                _ => session.perform(action),
-              },
-              child: MirrorSurface(picture: picture),
+                onAction: (action) => switch (action) {
+                  PickFiles() => unawaited(
+                    context.read<StageDropsViewModel?>()?.pickAndSend(),
+                  ),
+                  _ => session.perform(action),
+                },
+                child: MirrorSurface(picture: picture),
+              ),
             );
           },
         ),
@@ -418,6 +458,13 @@ class _MoreMenu extends StatelessWidget {
         ),
     ];
     final leaving = [
+      if (desktop != null && desktop.canMoveToDesktop(windowId))
+        MenuEntry(
+          label: l10n.appMoveToDesktop,
+          icon: LucideIcons.layoutDashboard,
+          onSelected: () =>
+              unawaited(desktop.moveWindow(windowId, toDesktop: true)),
+        ),
       MenuEntry(
         label: l10n.appMoveToPhone(session.deviceName),
         icon: LucideIcons.smartphone,

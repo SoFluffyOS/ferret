@@ -1902,6 +1902,16 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String get desktop => 'Màn hình nền';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Màn hình nền';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key để thoát toàn màn hình';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Tìm ứng dụng của $device';
   }
@@ -1920,6 +1930,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Mở trong cửa sổ riêng';
+
+  @override
+  String get appMoveToDesktop => 'Chuyển vào Màn hình nền';
+
+  @override
   String get desktopFavourites => 'Yêu thích';
 
   @override
@@ -1934,12 +1950,31 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Kích thước';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Cài đặt';
+
+  @override
+  String get desktopSettingsApp => 'Cài đặt Màn hình nền';
+
+  @override
+  String get desktopPhoneApps => 'Ứng dụng điện thoại';
+
+  @override
+  String get desktopAppSize => 'Kích thước ứng dụng';
+
+  @override
+  String get desktopAppSizeKeywords => 'tỉ lệ thu phóng to hơn nhỏ hơn chữ';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Ứng dụng bạn mở từ giờ sẽ có kích thước mới.';
+
+  @override
+  String get desktopPictures => 'Hình ảnh';
 
   @override
   String get desktopAddFavourite => 'Thêm vào yêu thích';
@@ -1995,6 +2030,20 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return 'Ứng dụng của $device nằm ở dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc nhấn $keys để tìm tất cả.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc tìm tất cả bằng kính lúp.';
 
   @override
   String appOpening(String app) {

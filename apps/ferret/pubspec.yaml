@@ -83,6 +83,7 @@ dev_dependencies:
     path: ../../packages/ferret_actions
   ferret_remote_input:
     path: ../../packages/ferret_remote_input
+  ffi: ^2.2.0
   fixnum: ^1.1.1
   flutter_localizations:
     sdk: flutter

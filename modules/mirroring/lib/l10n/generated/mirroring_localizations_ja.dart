@@ -1875,6 +1875,16 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get desktop => 'デスクトップ';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — デスクトップ';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key キーで全画面表示を終了';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device のアプリを検索';
   }
@@ -1893,6 +1903,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '別のウインドウで開く';
+
+  @override
+  String get appMoveToDesktop => 'デスクトップに移す';
+
+  @override
   String get desktopFavourites => 'お気に入り';
 
   @override
@@ -1907,12 +1923,30 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'サイズ';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => '設定';
+
+  @override
+  String get desktopSettingsApp => 'デスクトップの設定';
+
+  @override
+  String get desktopPhoneApps => 'スマートフォンのアプリ';
+
+  @override
+  String get desktopAppSize => 'アプリのサイズ';
+
+  @override
+  String get desktopAppSizeKeywords => '拡大 縮小 ズーム 大きく 小さく 文字';
+
+  @override
+  String get desktopAppSizeNote => 'これから開くアプリに新しいサイズが使われます。';
+
+  @override
+  String get desktopPictures => '画像';
 
   @override
   String get desktopAddFavourite => 'お気に入りに追加';
@@ -1968,6 +2002,20 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return '$device のアプリは Dock にあります';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'クリックするとウインドウで開きます。$keys ですべてのアプリを検索できます。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'クリックするとウインドウで開きます。虫めがねですべてのアプリを検索できます。';
 
   @override
   String appOpening(String app) {

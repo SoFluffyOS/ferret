@@ -2384,6 +2384,18 @@ abstract class MirroringLocalizations {
   /// **'Desktop'**
   String get desktop;
 
+  /// The title of the window that shows a phone's whole desktop, such as "Pixel 9 — Desktop".
+  ///
+  /// In en, this message translates to:
+  /// **'{device} — Desktop'**
+  String desktopWindowTitle(String device);
+
+  /// Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} leaves full screen'**
+  String desktopFullScreenHint(String key);
+
   /// No description provided for @desktopSearchHint.
   ///
   /// In en, this message translates to:
@@ -2407,6 +2419,18 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Move to {device}'**
   String appMoveToPhone(String device);
+
+  /// In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in its own window'**
+  String get appOpenOwnWindow;
+
+  /// In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Desktop'**
+  String get appMoveToDesktop;
 
   /// No description provided for @desktopFavourites.
   ///
@@ -2432,17 +2456,53 @@ abstract class MirroringLocalizations {
   /// **'No app matches “{query}”'**
   String desktopNoResults(String query);
 
-  /// No description provided for @desktopScale.
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get desktopScale;
-
   /// No description provided for @desktopScalePercent.
   ///
   /// In en, this message translates to:
   /// **'{percent} %'**
   String desktopScalePercent(String percent);
+
+  /// The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get desktopSettings;
+
+  /// The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop settings'**
+  String get desktopSettingsApp;
+
+  /// A page of Ferret Desktop's Settings: how the phone's apps show in their windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone apps'**
+  String get desktopPhoneApps;
+
+  /// A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %.
+  ///
+  /// In en, this message translates to:
+  /// **'App size'**
+  String get desktopAppSize;
+
+  /// Words, separated by spaces, that find App size when searched in Settings. Not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'scale zoom bigger smaller larger text'**
+  String get desktopAppSizeKeywords;
+
+  /// Under App size: a new size applies to the apps opened after it changes, not to those already open.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps you open from now on take the new size.'**
+  String get desktopAppSizeNote;
+
+  /// In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get desktopPictures;
 
   /// No description provided for @desktopAddFavourite.
   ///
@@ -2521,6 +2581,24 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Ferret couldn\'t bring it to the front. Open it from the phone\'s recent apps.'**
   String get desktopLeftBehindBody;
+
+  /// Ferret Desktop's first-time card: where the phone's apps are.
+  ///
+  /// In en, this message translates to:
+  /// **'{device}\'s apps are in the dock'**
+  String desktopWelcomeTitle(String device);
+
+  /// Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or press {keys} to search them all.'**
+  String desktopWelcomeBody(String keys);
+
+  /// desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or search them all with the magnifier.'**
+  String get desktopWelcomeBodyNoKeys;
 
   /// No description provided for @appOpening.
   ///

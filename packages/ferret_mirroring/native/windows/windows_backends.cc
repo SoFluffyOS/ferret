@@ -5,6 +5,10 @@
 namespace ferret_mirroring {
 
 std::vector<BackendFactory> PlatformBackends() {
+  return WindowsBackends(nullptr);
+}
+
+std::vector<BackendFactory> WindowsBackends(std::shared_ptr<D3dDevice> device) {
   char* choice = nullptr;
   size_t length = 0;
   std::string wanted;
@@ -13,7 +17,7 @@ std::vector<BackendFactory> PlatformBackends() {
     wanted = choice;
   }
   std::free(choice);
-  return OrderBackends({MediaFoundationFactory()}, wanted);
+  return OrderBackends({MediaFoundationFactory(std::move(device))}, wanted);
 }
 
 }  // namespace ferret_mirroring

@@ -1918,6 +1918,16 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Desktop';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key esce da schermo intero';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Cerca nelle app di $device';
   }
@@ -1936,6 +1946,12 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Apri in una finestra a sé';
+
+  @override
+  String get appMoveToDesktop => 'Sposta sul Desktop';
+
+  @override
   String get desktopFavourites => 'Preferite';
 
   @override
@@ -1950,12 +1966,32 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Dimensione';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Impostazioni';
+
+  @override
+  String get desktopSettingsApp => 'Impostazioni del Desktop';
+
+  @override
+  String get desktopPhoneApps => 'App del telefono';
+
+  @override
+  String get desktopAppSize => 'Dimensione delle app';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'scala zoom più grande più piccolo testo';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Le app che apri da ora in poi hanno la nuova dimensione.';
+
+  @override
+  String get desktopPictures => 'Immagini';
 
   @override
   String get desktopAddFavourite => 'Aggiungi alle preferite';
@@ -2012,6 +2048,20 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret non è riuscito a portarla in primo piano. Aprila dalle app recenti del telefono.';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return 'Le app di $device sono nel Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Fai clic su una per aprirla in una finestra, o premi $keys per cercarle tutte.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Fai clic su una per aprirla in una finestra, o cercale tutte con la lente.';
 
   @override
   String appOpening(String app) {

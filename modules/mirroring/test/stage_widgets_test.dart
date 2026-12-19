@@ -988,6 +988,68 @@ void main() {
       expect(scroll.x, closeTo(0.5, 0.01));
     });
 
+    testWidgets('a pinch on a trackpad zooms on the phone as two fingers '
+        'that spread around the pointer and lift where they are', (
+      tester,
+    ) async {
+      await start(tester, lookForCable: true);
+      final target = await streamOverCable(tester);
+      await pumpStage(
+        tester,
+        deviceId: ViewSession.deviceIdOf(target),
+        deviceName: 'Old tablet',
+      );
+      final center = tester.getCenter(find.byType(Texture));
+      final width = tester.getSize(find.byType(Texture)).width;
+
+      final trackpad = TestPointer(2, .trackpad);
+      await tester.sendEventToBinding(trackpad.panZoomStart(center));
+      await tester.sendEventToBinding(
+        trackpad.panZoomUpdate(center, scale: 1.5),
+      );
+      await tester.sendEventToBinding(trackpad.panZoomUpdate(center, scale: 2));
+      await tester.sendEventToBinding(trackpad.panZoomEnd());
+
+      final pointers = control.pointers;
+      expect(pointers.where((p) => p.phase == .scroll), isEmpty);
+      expect(
+        [for (final p in pointers) p.phase],
+        [
+          PointerPhase.down,
+          PointerPhase.down,
+          PointerPhase.move,
+          PointerPhase.move,
+          PointerPhase.up,
+          PointerPhase.up,
+        ],
+      );
+      final (first, second) = MirrorInput.pinchFingers;
+      expect(
+        [for (final p in pointers) p.pointerId],
+        [
+          first,
+          second,
+          first,
+          second,
+          first,
+          second,
+        ],
+      );
+      // Each finger from the middle: 1.5, then 2 times its reach.
+      expect(
+        pointers[2].x - pointers[0].x,
+        closeTo(-0.5 * MirrorInput.pinchReach / width, 0.01),
+        reason: 'the first finger moves out',
+      );
+      expect(
+        pointers[4].x,
+        closeTo(pointers[2].x, 0.001),
+        reason: 'lifts there',
+      );
+      expect(pointers[5].x, closeTo(pointers[3].x, 0.001));
+      expect(pointers[3].x, greaterThan(0.5));
+    });
+
     testWidgets('a letter held when the shortcut key goes down is still let '
         'go on the phone', (tester) async {
       await start(tester, lookForCable: true);
@@ -1464,7 +1526,12 @@ void main() {
       await pumpStage(tester, fillsWindow: true, onDragWindow: () => drags++);
       expect(find.byType(MirrorWindowBar), findsOneWidget);
 
-      await tester.drag(find.text('Pixel').first, const Offset(40, 40));
+      // Past the room for the title bar's buttons, where the name goes.
+      final bar = tester.getTopLeft(find.byType(MirrorWindowBar));
+      await tester.dragFrom(
+        bar + Offset(MirrorWindowBar.buttonsWidth + 40, 16),
+        const Offset(40, 40),
+      );
       await tester.pump();
 
       expect(drags, 1);

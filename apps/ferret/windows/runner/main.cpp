@@ -83,6 +83,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   flutter::DartProject project(L"data");
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
+  // Flutter GPU stays off here, and with it the desktop's real liquid
+  // glass: with it on (Flutter 3.50.3, Impeller on OpenGL ES over ANGLE,
+  // Impeller being Windows' default), Ferret quits as soon as a phone's
+  // video starts on its shared D3D texture. The glass falls back to a
+  // frosted panel.
 
   FlutterWindow window(project, started_hidden);
   Win32Window::Point origin(10, 10);

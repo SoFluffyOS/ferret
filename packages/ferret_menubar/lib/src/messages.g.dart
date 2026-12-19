@@ -1183,6 +1183,25 @@ class MenubarHostApi {
     ;
   }
 
+  /// Puts the window [id] in full screen, or takes it out. Either way,
+  /// [MenubarFlutterApi.onAlongsideFullScreenChanged] says when it has.
+  Future<void> setAlongsideFullScreen(String id, bool fullScreen) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.setAlongsideFullScreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, fullScreen]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Closes the window [id] and removes its Flutter view.
   Future<void> closeAlongsideWindow(String id) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_menubar.MenubarHostApi.closeAlongsideWindow$pigeonVar_messageChannelSuffix';
@@ -1677,6 +1696,10 @@ abstract class MenubarFlutterApi {
   /// view [viewId] is gone.
   void onAlongsideWindowClosed(String id, int viewId);
 
+  /// The window [id] opened next to the others went into full screen, or
+  /// came out: from Ferret, its green button or the View menu.
+  void onAlongsideFullScreenChanged(String id, bool fullScreen);
+
   /// A drag started in another app. Ferret's own drags never show here.
   void onSystemDragStarted(MenubarSystemDrag drag);
 
@@ -2019,6 +2042,28 @@ abstract class MenubarFlutterApi {
           final int arg_viewId = args[1]! as int;
           try {
             api.onAlongsideWindowClosed(arg_id, arg_viewId);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.ferret_menubar.MenubarFlutterApi.onAlongsideFullScreenChanged$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_id = args[0]! as String;
+          final bool arg_fullScreen = args[1]! as bool;
+          try {
+            api.onAlongsideFullScreenChanged(arg_id, arg_fullScreen);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

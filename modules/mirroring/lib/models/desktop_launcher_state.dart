@@ -53,6 +53,14 @@ class DesktopNeedsAndroid10 extends DesktopLauncherState {
   };
 }
 
+/// This computer has no H.264 decoder for the apps' pictures. On Linux,
+/// [package] brings one; on Windows, the Media Feature Pack.
+class DesktopNeedsDecoder extends DesktopLauncherState {
+  const DesktopNeedsDecoder({this.package});
+
+  final String? package;
+}
+
 /// Looking at the phone failed, such as adb going away midway. The
 /// launcher can try again.
 class DesktopUnreachable extends DesktopLauncherState {

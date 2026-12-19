@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
@@ -13,6 +16,26 @@ void main() {
     await settings.setDesktopScale(.larger);
 
     expect(settings.desktopScale, DesktopScale.larger);
+  });
+
+  test('the desktop\'s own wallpaper is kept in one file, replaced whole, '
+      'and goes', () async {
+    final folder = await Directory.systemTemp.createTemp('ferret_wallpaper');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = WallpaperFile(
+      () async => File('${folder.path}/mirroring/desktop_wallpaper'),
+    );
+
+    expect(await file.read(), isNull);
+
+    await file.write(Uint8List.fromList([1, 2, 3]));
+    await file.write(Uint8List.fromList([4, 5]));
+    expect(await file.read(), [4, 5]);
+    expect(folder.listSync(recursive: true).whereType<File>(), hasLength(1));
+
+    await file.delete();
+    await file.delete();
+    expect(await file.read(), isNull);
   });
 
   test('a size of 100 % makes one dp one point of this screen', () {

@@ -226,7 +226,46 @@ class MirroringFeature extends Feature {
   /// What can decode an app's pictures here, and what it decodes.
   MirrorDecoder createDecoder() => _createDecoder();
 
-  List<MirrorCodec> get codecs => _codecs ?? MirrorDecoder.platformCodecs;
+  /// What this computer decodes: on Windows and Linux, what
+  /// [decodesH264] found once it looked.
+  List<MirrorCodec> get codecs =>
+      _codecs ?? _codecsFound ?? MirrorDecoder.platformCodecs;
+
+  /// Whether this computer may decode H.264: it does, or, on Windows and
+  /// Linux, it looks for a decoder the system has when one is needed.
+  bool get mayDecodeH264 => switch (_codecs) {
+    final known? => known.contains(MirrorCodec.h264),
+    null =>
+      codecs.contains(MirrorCodec.h264) ||
+          io.Platform.isWindows ||
+          io.Platform.isLinux,
+  };
+
+  /// Whether this computer decodes H.264, looking for a decoder on
+  /// Windows and Linux. A decoder found is kept; with none, the next ask
+  /// looks again, after the person installed one.
+  Future<bool> decodesH264() async {
+    if (codecs.contains(MirrorCodec.h264)) {
+      return true;
+    }
+
+    if (_codecs != null) {
+      return false;
+    }
+
+    final found = await (_looking ??= _codecsHere());
+    _looking = null;
+    final decodes = found.contains(MirrorCodec.h264);
+    if (decodes) {
+      _codecsFound = found;
+    }
+
+    return decodes;
+  }
+
+  /// A look for a decoder under way, so two asks share it.
+  Future<List<MirrorCodec>>? _looking;
+  List<MirrorCodec>? _codecsFound;
 
   /// What a phone's app copied lands on this computer's clipboard the
   /// same way as what a shown phone copies: held while Ferret is locked.

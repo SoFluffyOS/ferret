@@ -1862,6 +1862,24 @@
   },
   "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
   "desktop": "Desktop",
+  "desktopWindowTitle": "{device} — Desktop",
+  "@desktopWindowTitle": {
+    "description": "The title of the window that shows a phone's whole desktop, such as \"Pixel 9 — Desktop\".",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopFullScreenHint": "{key} leaves full screen",
+  "@desktopFullScreenHint": {
+    "description": "Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "desktopSearchHint": "Search {device}'s apps",
   "@desktopSearchHint": {
     "placeholders": {
@@ -1891,6 +1909,14 @@
       }
     }
   },
+  "appOpenOwnWindow": "Open in its own window",
+  "@appOpenOwnWindow": {
+    "description": "In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it."
+  },
+  "appMoveToDesktop": "Move to Desktop",
+  "@appMoveToDesktop": {
+    "description": "In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button."
+  },
   "desktopFavourites": "Favourites",
   "desktopRecent": "Recent",
   "desktopAllApps": "All apps",
@@ -1902,7 +1928,6 @@
       }
     }
   },
-  "desktopScale": "Size",
   "desktopScalePercent": "{percent} %",
   "@desktopScalePercent": {
     "placeholders": {
@@ -1910,6 +1935,34 @@
         "type": "String"
       }
     }
+  },
+  "desktopSettings": "Settings",
+  "@desktopSettings": {
+    "description": "The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock."
+  },
+  "desktopSettingsApp": "Desktop settings",
+  "@desktopSettingsApp": {
+    "description": "The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app."
+  },
+  "desktopPhoneApps": "Phone apps",
+  "@desktopPhoneApps": {
+    "description": "A page of Ferret Desktop's Settings: how the phone's apps show in their windows."
+  },
+  "desktopAppSize": "App size",
+  "@desktopAppSize": {
+    "description": "A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %."
+  },
+  "desktopAppSizeKeywords": "scale zoom bigger smaller larger text",
+  "@desktopAppSizeKeywords": {
+    "description": "Words, separated by spaces, that find App size when searched in Settings. Not shown."
+  },
+  "desktopAppSizeNote": "Apps you open from now on take the new size.",
+  "@desktopAppSizeNote": {
+    "description": "Under App size: a new size applies to the apps opened after it changes, not to those already open."
+  },
+  "desktopPictures": "Pictures",
+  "@desktopPictures": {
+    "description": "In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows."
   },
   "desktopAddFavourite": "Add to favourites",
   "desktopRemoveFavourite": "Remove from favourites",
@@ -1980,6 +2033,30 @@
     }
   },
   "desktopLeftBehindBody": "Ferret couldn't bring it to the front. Open it from the phone's recent apps.",
+  "desktopWelcomeTitle": "{device}'s apps are in the dock",
+  "@desktopWelcomeTitle": {
+    "description": "Ferret Desktop's first-time card: where the phone's apps are.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "desktopWelcomeBody": "Click one to open it in a window, or press {keys} to search them all.",
+  "@desktopWelcomeBody": {
+    "description": "Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+Shift+L"
+      }
+    }
+  },
+  "desktopWelcomeBodyNoKeys": "Click one to open it in a window, or search them all with the magnifier.",
+  "@desktopWelcomeBodyNoKeys": {
+    "description": "desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button."
+  },
   "appOpening": "Opening {app}…",
   "@appOpening": {
     "placeholders": {

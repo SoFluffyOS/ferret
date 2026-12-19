@@ -34,6 +34,8 @@ class FerretMenubar implements MenubarFlutterApi {
   final StreamController<int> _pictureWindowClosed = .broadcast();
   final StreamController<({String id, int viewId})> _alongsideWindowClosed =
       .broadcast();
+  final StreamController<({String id, bool fullScreen})> _alongsideFullScreen =
+      .broadcast();
   final StreamController<int> _viewFocused = .broadcast();
   final StreamController<MenubarSystemDragEvent> _systemDrags = .broadcast();
   final StreamController<(String, bool)> _iconTextDrops = .broadcast();
@@ -80,6 +82,12 @@ class FerretMenubar implements MenubarFlutterApi {
   /// the Flutter view that is gone.
   Stream<({String id, int viewId})> get alongsideWindowClosed =>
       _alongsideWindowClosed.stream;
+
+  /// A window opened next to the others going into full screen or coming
+  /// out, however it was asked: from Ferret, its green button or the View
+  /// menu.
+  Stream<({String id, bool fullScreen})> get alongsideFullScreen =>
+      _alongsideFullScreen.stream;
 
   /// The id of the Flutter view whose window just took the keyboard.
   Stream<int> get viewFocused => _viewFocused.stream;
@@ -262,6 +270,11 @@ class FerretMenubar implements MenubarFlutterApi {
   /// among them.
   Future<void> setAlongsideOnTop(String id, {required bool onTop}) =>
       _call(() => _api.setAlongsideOnTop(id, onTop));
+
+  /// Puts the window [id] in full screen, or takes it out.
+  /// [alongsideFullScreen] says when it has.
+  Future<void> setAlongsideFullScreen(String id, {required bool fullScreen}) =>
+      _call(() => _api.setAlongsideFullScreen(id, fullScreen));
 
   Future<void> closeAlongsideWindow(String id) =>
       _call(() => _api.closeAlongsideWindow(id));
@@ -545,6 +558,10 @@ class FerretMenubar implements MenubarFlutterApi {
   @override
   void onAlongsideWindowClosed(String id, int viewId) =>
       _alongsideWindowClosed.add((id: id, viewId: viewId));
+
+  @override
+  void onAlongsideFullScreenChanged(String id, bool fullScreen) =>
+      _alongsideFullScreen.add((id: id, fullScreen: fullScreen));
 
   @override
   void onSystemDragStarted(MenubarSystemDrag drag) =>

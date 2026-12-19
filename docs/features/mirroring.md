@@ -50,6 +50,8 @@ So on a Mac the phone gets its OWN window. Click **Show screen** anywhere, the m
 - **A slim bar on top** holds the phone's name and its controls, next to the window's own buttons. The picture sits whole under it. Drag the bar to move the window.
 - **Turn the phone** and the window turns with it.
 - **Each phone gets its size and place back** next time.
+
+On Windows and Linux the phone gets its own window too, in its shape and as big as fits your screen. It keeps that shape as you resize it, turns with the phone, and opens next time where you left it, at that size. The system's title bar names it, so Ferret's bar below holds only the controls. On Linux the shape and the place need X11: most Wayland desktops resize the window freely, with room beside the picture, and choose where it opens.
 - The title says whose screen it is: "Pixel — Screen".
 
 Three sizes on the usual keys:
@@ -173,7 +175,7 @@ This is for a phone on a cable, or one that let you control it over Wi-Fi:
 
 - **Click** is a touch. **Drag** is a swipe. Click and hold is a long press.
 - **Right-click** is Back. **Middle-click** is Home.
-- The **wheel** scrolls. So do **two fingers on a trackpad**.
+- The **wheel** scrolls. So do **two fingers on a trackpad**, and a **pinch** zooms.
 - **Typing types.** Over a cable, letters and space are real key presses, in your keyboard's layout. Hold `W` in a game and it stays held. An app's one-key shortcuts work too. Over Wi-Fi they're typed as text.
 - Symbols, accents and emoji go as the character they make. Accents and emoji go through the phone's clipboard. You don't have to think about it.
 - `⌘V` pastes your computer's clipboard on the phone. `⌘C`, `⌘X`, `⌘A` and `⌘Z` do on the phone what they do here.
@@ -284,7 +286,7 @@ The phone encodes its screen as H.264 video with its hardware encoder: up to 108
 
 It travels inside the same encrypted connection as everything else in Ferret. No server, no cloud.
 
-A Mac decodes it with its own hardware decoder. Windows decodes it with its own H.264 decoder. Linux uses the one GStreamer or FFmpeg already has on your computer, a hardware one when there is one. A computer without any gets a JPEG picture about 10 times per second instead: slower, but it works with nothing to install. See [Show an iPhone's screen](mirroring-from-iphone.md#-this-computer-cant-play-the-video-yet) for what to install.
+A Mac decodes it with its own hardware decoder. Windows decodes it with its own H.264 decoder, on the graphics card. Linux uses VA-API on the graphics card when it has it, else the decoder GStreamer or FFmpeg already has on your computer. Either way, the picture goes to the screen without being copied around. A computer without any gets a JPEG picture about 10 times per second instead: slower, but it works with nothing to install. See [Show an iPhone's screen](mirroring-from-iphone.md#-this-computer-cant-play-the-video-yet) for what to install.
 
 ## 🧭 Limits per platform
 
@@ -296,8 +298,8 @@ A Mac decodes it with its own hardware decoder. Windows decodes it with its own 
 | Computer | Shows the phone | Picture | Its own window |
 |---|---|---|---|
 | macOS | Yes | H.264, up to 60 fps | Yes |
-| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Not yet: in Ferret's window |
-| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Not yet: in Ferret's window |
+| Windows | Yes | H.264, up to 60 fps (JPEG on Windows N without the Media Feature Pack) | Yes |
+| Linux | Yes | H.264, up to 60 fps, with GStreamer's or FFmpeg's decoder (JPEG without one) | Yes; on Wayland it may not keep its shape or place |
 
 - **Sound** needs Android 10 or later over Wi-Fi, Android 11 or later over a cable. Some apps (a few video and call apps) don't let their sound be captured: they stay silent on the computer.
 - **Protected screens stay black.** Banking apps, password fields and DRM video can tell Android to hide them from any capture. Ferret can't see them, and shouldn't.

@@ -1,0 +1,391 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mirroring/l10n/l10n.dart';
+import 'package:mirroring/models/models.dart';
+import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/desktop_host.dart';
+import 'package:mirroring/view_models/desktop_launcher.dart';
+import 'package:mirroring/view_models/desktop_layout_store.dart';
+import 'package:mirroring/view_models/desktop_view_model.dart';
+import 'package:mirroring/view_models/phone_battery.dart';
+import 'package:mirroring/view_models/phone_dock_notifications.dart';
+import 'package:mirroring/view_models/phone_full.dart';
+
+/// What the desktop window for [session] shows, with Ferret's window id
+/// [id]; [close] closes that window, and [openAgain] opens the app in it
+/// again, after it ended.
+typedef PhoneWindowBuilder = Widget Function(
+  String id,
+  AppWindowSession session,
+  VoidCallback close,
+  VoidCallback openAgain,
+);
+
+/// One phone's Ferret Desktop: its launcher apps fill the dock and the
+/// launcher, and each app it sends is a window of the desktop, on a
+/// display of its own.
+///
+/// Opening an app goes through [DesktopViewModel], as a window of its own
+/// would: it keeps count of what the phone can send at once and of recent
+/// apps, and hands the app's session back here. A window that can't be
+/// seen, minimized or with the whole desktop hidden, decodes nothing.
+class PhoneDesktop extends ChangeNotifier
+    implements ApplicationProvider, DesktopHost {
+  PhoneDesktop(
+    this._desktop, {
+    required this.deviceId,
+    required this.deviceName,
+    required this.buildWindow,
+    required this.buildSettings,
+    this.saveDelay = defaultSaveDelay,
+    PhoneNotifications? notifications,
+    this.battery,
+  }) : notifications = switch (notifications) {
+         final phone? => PhoneDockNotifications(
+           phone,
+           deviceId: deviceId,
+           deviceName: deviceName,
+         ),
+         null => null,
+       },
+       launcher = _desktop.launcherFor(deviceId, deviceName),
+       preferences = DesktopPreferences(
+         // Light or dark as Ferret is, until the person picks one.
+         theme: .automatic,
+         snapshot: _desktop.feature.settings.desktopLook,
+       ) {
+    controller = DesktopController(
+      this,
+      store: DesktopLayoutStore(_desktop.feature.settings, deviceId),
+    );
+    launcher.addListener(_launcherChanged);
+    preferences.addListener(_lookChanged);
+    // Another phone's desktop, open beside this one, changed the look.
+    _otherLook = _desktop.feature.settings.desktopLookChanges.listen(
+      _lookSaved,
+    );
+    _desktop.attachHost(deviceId, this);
+  }
+
+  /// The desktop's own Settings, beside the phone's apps. Package names
+  /// have no colon, so no app of the phone takes it.
+  static const settingsId = AppId('ferret:settings');
+
+  /// How long the look waits after a change before it is saved, so a
+  /// slider dragged across saves once.
+  static const defaultSaveDelay = Duration(milliseconds: 400);
+
+  final DesktopViewModel _desktop;
+  final String deviceId;
+  final String deviceName;
+
+  /// What each app's window shows.
+  final PhoneWindowBuilder buildWindow;
+
+  /// What the Settings window shows.
+  final Widget Function() buildSettings;
+
+  final Duration saveDelay;
+
+  /// The phone's notifications, in the dock; null where they don't come
+  /// to this computer.
+  final PhoneDockNotifications? notifications;
+
+  /// The phone's battery, in the dock. The desktop lets go of it.
+  final PhoneBattery? battery;
+
+  /// The phone's apps, and opening them.
+  final DesktopLauncher launcher;
+
+  /// The desktop's windows.
+  late final DesktopController controller;
+
+  /// The look, the dock and the shortcuts, as Settings left them last,
+  /// on any phone's desktop. The dock's apps aren't kept: they are each
+  /// phone's favourites.
+  final DesktopPreferences preferences;
+  Timer? _save;
+  StreamSubscription<String?>? _otherLook;
+
+  /// Taking the look another desktop saved, which is no change to save.
+  bool _taking = false;
+
+  /// Sessions [DesktopViewModel] handed over, until their window takes
+  /// them, by Ferret's window id.
+  final Map<String, AppWindowSession> _arrived = {};
+
+  /// Apps this desktop asked for, while they open, by Ferret's window id.
+  final Set<String> _launching = {};
+
+  /// Each app's desktop window, by Ferret's window id.
+  final Map<String, WindowId> _windows = {};
+
+  /// Whether the last layout came back; until then none is saved.
+  bool _restored = false;
+  Map<AppId, PhoneApp> _apps = const {};
+
+  /// What the dock holds besides the favourites: the apps opened here
+  /// lately and those open on the phone, as they were when its apps came.
+  /// Taken once, so the dock doesn't shift as the phone changes.
+  Set<String>? _inDock;
+  bool _disposed = false;
+
+  /// The app with [id] on the phone, if it has one.
+  PhoneApp? appOf(AppId id) => _apps[id];
+
+  /// The desktop's app id for [app].
+  static AppId appIdOf(PhoneApp app) => AppId(app.packageName);
+
+  /// Asks the phone for its apps.
+  Future<void> start() => launcher.start();
+
+  /// Whether to say where the phone's apps are: until the person closes
+  /// that, or opens one, on any phone's desktop.
+  bool get welcome => !_desktop.feature.settings.desktopWelcomed;
+
+  /// Says no more where the apps are, on any phone's desktop.
+  Future<void> dismissWelcome() async {
+    if (!welcome) {
+      return;
+    }
+
+    await _desktop.feature.settings.setDesktopWelcomed();
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  Iterable<Application> get applications => [
+    for (final app in _apps.values)
+      Application(
+        appIdOf(app),
+        app.label,
+        pinnedByDefault:
+            launcher.isFavourite(app) ||
+            (_inDock?.contains(app.packageName) ?? false),
+      ),
+    Application(
+      settingsId,
+      'Settings',
+      // The dock's tray opens it, and marks it open: it has no icon of its
+      // own there.
+      pinnedByDefault: false,
+      docked: false,
+      restorable: false,
+      titleOf: () => platformMirroringL10n().desktopSettingsApp,
+    ),
+  ];
+
+  @override
+  Future<WindowSurface> launch(AppId id, WindowId window) async {
+    if (id == settingsId) {
+      return WindowSurface(buildSettings(), islands: true);
+    }
+
+    final app = _apps[id];
+    if (app == null) {
+      throw StateError('The phone has no app ${id.value}');
+    }
+
+    // The person found the apps.
+    unawaited(dismissWelcome());
+
+    final windowId = DesktopViewModel.windowId(deviceId, app.packageName);
+    if (_arrived.remove(windowId) case final session?) {
+      return _surface(windowId, window, session);
+    }
+
+    _launching.add(windowId);
+    try {
+      await launcher.open(app);
+    } finally {
+      _launching.remove(windowId);
+    }
+    final session = _arrived.remove(windowId);
+    if (session == null) {
+      // The window says so, with Retry for once one of the others closed.
+      if (_desktop.turnedAwayOn(deviceId) == app.label) {
+        throw PhoneFull(deviceName: deviceName, appName: app.label);
+      }
+
+      throw StateError('The phone sent no display for ${app.packageName}');
+    }
+
+    return _surface(windowId, window, session);
+  }
+
+  @override
+  Future<bool> openWindow(String id, AppWindowSession session) async {
+    if (_disposed) {
+      return false;
+    }
+
+    _arrived[id] = session;
+    if (_launching.contains(id)) {
+      return true;
+    }
+
+    // Opened from elsewhere, such as a notification: a window of the
+    // desktop opens for it and takes the session.
+    final opened = controller.open(appIdOf(session.app));
+    if (opened == null) {
+      _arrived.remove(id);
+      return false;
+    }
+
+    return true;
+  }
+
+  @override
+  Future<void> bringToFront(String id) async {
+    if (_windows[id] case final window?) {
+      controller.activate(window);
+    }
+  }
+
+  @override
+  Future<void> close(String id) async {
+    if (_windows[id] case final window?) {
+      controller.close(window);
+    }
+  }
+
+  WindowSurface _surface(
+    String id,
+    WindowId window,
+    AppWindowSession session,
+  ) {
+    _windows[id] = window;
+
+    return WindowSurface(
+      buildWindow(
+        id,
+        session,
+        () => controller.close(window),
+        () => controller.relaunch(window),
+      ),
+      onVisibility: (visible) => session.hidden = !visible,
+      onDispose: () {
+        if (_windows[id] == window) {
+          _windows.remove(id);
+        }
+        unawaited(_desktop.windowClosed(id));
+      },
+    );
+  }
+
+  void _lookChanged() {
+    if (_taking) {
+      return;
+    }
+
+    _save?.cancel();
+    _save = Timer(saveDelay, _saveLook);
+  }
+
+  /// The look kept for every phone changed. This desktop takes it, and
+  /// keeps its own dock's apps, unless it has a change of its own still to
+  /// save: the latest change wins, and the others take it once saved.
+  void _lookSaved(String? look) {
+    if (_disposed || _save != null || look == null) {
+      return;
+    }
+
+    if (look == lookOf(preferences)) {
+      return;
+    }
+
+    _taking = true;
+    try {
+      preferences.apply(look);
+    } finally {
+      _taking = false;
+    }
+  }
+
+  void _saveLook() {
+    _save = null;
+    final look = lookOf(preferences);
+    final settings = _desktop.feature.settings;
+    if (look == settings.desktopLook) {
+      return;
+    }
+
+    unawaited(settings.setDesktopLook(look));
+  }
+
+  /// [preferences] as they are kept: without the dock's apps.
+  @visibleForTesting
+  static String lookOf(DesktopPreferences preferences) {
+    final json = switch (jsonDecode(preferences.encode())) {
+      final Map<String, Object?> json => json,
+      _ => <String, Object?>{},
+    };
+    json
+      ..remove('pinned')
+      ..remove('unpinned');
+
+    return jsonEncode(json);
+  }
+
+  void _launcherChanged() {
+    final state = launcher.state;
+    _apps = switch (state) {
+      DesktopReady(:final apps) => {for (final app in apps) appIdOf(app): app},
+      _ => const <AppId, PhoneApp>{},
+    };
+    if (state case DesktopReady(:final onPhone) when _inDock == null) {
+      _inDock = {
+        for (final app in launcher.recent) app.packageName,
+        for (final open in onPhone) open.app.packageName,
+      };
+    }
+
+    notifyListeners();
+    // Once the phone's apps are known, the windows open where they were
+    // when the desktop last closed: minimized ones stay so, and decode
+    // nothing until they are looked at.
+    if (state is DesktopReady && !_restored) {
+      _restored = true;
+      controller.restoreLayout();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _desktop.detachHost(deviceId, this);
+    unawaited(_otherLook?.cancel());
+    launcher
+      ..removeListener(_launcherChanged)
+      ..dispose();
+    // Kept for next time; a desktop that never got its apps keeps the
+    // layout it had.
+    if (_restored) {
+      controller.saveLayout();
+    }
+    // Closing the windows gives every app back to the phone.
+    controller.dispose();
+    // A change still waiting is kept.
+    if (_save case final save?) {
+      save.cancel();
+      _saveLook();
+    }
+    preferences
+      ..removeListener(_lookChanged)
+      ..dispose();
+    for (final id in _arrived.keys) {
+      unawaited(_desktop.windowClosed(id));
+    }
+    _arrived.clear();
+    notifications?.dispose();
+    battery?.dispose();
+    super.dispose();
+  }
+}

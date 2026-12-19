@@ -10,6 +10,7 @@ analyzer:
     - '**/*.pbserver.dart'
     - '**/generated/**'
     - packages/sofluffy_ui/**
+    - packages/fluffy_desktop/**
     - android/**
     - ios/**
     - macos/**

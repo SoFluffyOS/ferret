@@ -86,9 +86,11 @@ class FerretApp extends StatelessWidget {
         features: features,
         featureContext: featureContext,
         child: switch (views) {
-          null => AppView(
-            navigatorKey: featureContext.navigatorKey,
-            menubar: menubar,
+          null => AlongsideViewsFrame(
+            child: AppView(
+              navigatorKey: featureContext.navigatorKey,
+              menubar: menubar,
+            ),
           ),
           final views => AppViewsFrame(
             views: views,

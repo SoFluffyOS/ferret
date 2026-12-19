@@ -2658,13 +2658,29 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get appKeepOnTop => pseudo(super.appKeepOnTop);
   @override
+  String get appOpenOwnWindow => pseudo(super.appOpenOwnWindow);
+  @override
+  String get appMoveToDesktop => pseudo(super.appMoveToDesktop);
+  @override
   String get desktopFavourites => pseudo(super.desktopFavourites);
   @override
   String get desktopRecent => pseudo(super.desktopRecent);
   @override
   String get desktopAllApps => pseudo(super.desktopAllApps);
   @override
-  String get desktopScale => pseudo(super.desktopScale);
+  String get desktopSettings => pseudo(super.desktopSettings);
+  @override
+  String get desktopSettingsApp => pseudo(super.desktopSettingsApp);
+  @override
+  String get desktopPhoneApps => pseudo(super.desktopPhoneApps);
+  @override
+  String get desktopAppSize => pseudo(super.desktopAppSize);
+  @override
+  String get desktopAppSizeKeywords => pseudo(super.desktopAppSizeKeywords);
+  @override
+  String get desktopAppSizeNote => pseudo(super.desktopAppSizeNote);
+  @override
+  String get desktopPictures => pseudo(super.desktopPictures);
   @override
   String get desktopAddFavourite => pseudo(super.desktopAddFavourite);
   @override
@@ -2677,6 +2693,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   String get desktopNoAppsTitle => pseudo(super.desktopNoAppsTitle);
   @override
   String get desktopLeftBehindBody => pseudo(super.desktopLeftBehindBody);
+  @override
+  String get desktopWelcomeBodyNoKeys => pseudo(super.desktopWelcomeBodyNoKeys);
   @override
   String get appStayedBody => pseudo(super.appStayedBody);
   @override
@@ -3232,6 +3250,12 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   String displayingTitle(String here, String device) =>
       pseudo(super.displayingTitle(here, device));
   @override
+  String desktopWindowTitle(String device) =>
+      pseudo(super.desktopWindowTitle(device));
+  @override
+  String desktopFullScreenHint(String key) =>
+      pseudo(super.desktopFullScreenHint(key));
+  @override
   String desktopSearchHint(String device) =>
       pseudo(super.desktopSearchHint(device));
   @override
@@ -3267,6 +3291,12 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String desktopLeftBehindTitle(String app, String device) =>
       pseudo(super.desktopLeftBehindTitle(app, device));
+  @override
+  String desktopWelcomeTitle(String device) =>
+      pseudo(super.desktopWelcomeTitle(device));
+  @override
+  String desktopWelcomeBody(String keys) =>
+      pseudo(super.desktopWelcomeBody(keys));
   @override
   String appOpening(String app) =>
       pseudo(super.appOpening(app));

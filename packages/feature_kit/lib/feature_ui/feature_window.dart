@@ -88,6 +88,10 @@ abstract interface class FeatureWindows implements Listenable {
 
   Future<bool> isFullScreen();
 
+  /// Whether [openAlongside] can open a window here: a Mac, Windows or
+  /// Linux.
+  bool get canOpenAlongside;
+
   /// Opens [window] next to the others, one per [FeatureWindow.id], such
   /// as one app of a phone each, or brings it to the front when it is
   /// open. It resizes freely; what it shows follows its size. False when
@@ -109,4 +113,12 @@ abstract interface class FeatureWindows implements Listenable {
   /// Closes the window [id]. Its content is disposed like after the person
   /// closed it.
   Future<void> closeAlongside(String id);
+
+  /// Whether the window [id] fills its screen, however it got there: on a
+  /// Mac also from its green button or the View menu. Null for a window
+  /// that isn't open. Listeners hear it change.
+  bool? isAlongsideFullScreen(String id);
+
+  /// Puts the window [id] in full screen, or takes it out.
+  Future<void> setAlongsideFullScreen(String id, {required bool fullScreen});
 }

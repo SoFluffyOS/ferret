@@ -6,78 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
 
+import 'helpers/fake_app_route.dart';
 import 'helpers/fakes.dart';
-
-/// A cable that can open a phone's apps on displays of their own, and
-/// put files and apps on it.
-class _AppRoute extends FakeRoute implements AppDisplayRoute, DeviceFilesRoute {
-  _AppRoute() : super('adb');
-
-  final files = FakeDeviceFiles();
-
-  @override
-  DeviceFiles? filesFor(MirrorTarget target) => files;
-
-  AppDisplaySupport support = const AppDisplaySupported();
-  List<PhoneApp> phoneApps = const [];
-  List<PhoneTask> openTasks = const [];
-  final List<AppDisplayOptions> opened = [];
-  final List<FakeFeed> appFeeds = [];
-
-  /// Throws from [apps] once, as adb failing midway does.
-  Object? failApps;
-
-  /// What [tasks] waits for, for a phone slow to answer.
-  Future<void>? tasksGate;
-
-  @override
-  Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async =>
-      support;
-
-  @override
-  Future<List<PhoneApp>> apps(MirrorTarget target) async {
-    if (failApps case final error?) {
-      failApps = null;
-      throw error;
-    }
-
-    return phoneApps;
-  }
-
-  /// How many times [tasks] was asked.
-  int tasksAsked = 0;
-
-  /// The apps brought to the phone's front, with how many times their
-  /// display had been asked to stop by then.
-  final List<(String, int)> shownOnPhone = [];
-
-  /// Whether the phone brings an app to its front when asked.
-  bool showsOnPhone = true;
-
-  @override
-  Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
-    shownOnPhone.add((packageName, appFeeds.last.stops));
-    return showsOnPhone;
-  }
-
-  @override
-  Future<List<PhoneTask>> tasks(MirrorTarget target) async {
-    tasksAsked++;
-    await tasksGate;
-    return openTasks;
-  }
-
-  @override
-  Future<MirrorFeed> openApp(
-    MirrorTarget target,
-    AppDisplayOptions options,
-  ) async {
-    opened.add(options);
-    final feed = FakeFeed(target, control: FakeControl());
-    appFeeds.add(feed);
-    return feed;
-  }
-}
 
 const _chrome = PhoneApp(packageName: 'com.android.chrome', label: 'Chrome');
 const _maps = PhoneApp(packageName: 'com.google.maps', label: 'Maps');
@@ -90,7 +20,7 @@ const _calendar = PhoneApp(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late _AppRoute cable;
+  late FakeAppRoute cable;
   late MirroringFeature feature;
   late DesktopViewModel viewModel;
   late List<String> windows;
@@ -100,7 +30,8 @@ void main() {
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   setUp(() async {
-    cable = _AppRoute()..phoneApps = const [_maps, _chrome, _gmail, _calendar];
+    cable = FakeAppRoute()
+      ..phoneApps = const [_maps, _chrome, _gmail, _calendar];
     feature = MirroringFeature(
       decoder: FakeDecoder.new,
       codecs: const [.h264],
@@ -294,8 +225,9 @@ void main() {
     expect(launcher.favourites, isEmpty);
   });
 
-  test('a phone whose encoder says no learns its limit, and the next app '
-      'past it is turned away before it starts', () async {
+  test('a phone whose encoder says no learns its limit, the app\'s window '
+      'stays to say so, and the next app past it is turned away before it '
+      'starts', () async {
     final launcher = await launch('ABC123', 'Pixel 9');
     await _openSession(
       viewModel,
@@ -314,9 +246,10 @@ void main() {
     cable.appFeeds.last.emit(const FeedEnded(.busy));
     await settle();
 
+    // Its window stays, to say why, until it is closed.
     final mapsId = DesktopViewModel.windowId('ABC123', 'com.google.maps');
-    expect(closed, [mapsId]);
-    expect(launcher.isOpen(_maps), isFalse);
+    expect(closed, isEmpty);
+    expect(viewModel.sessionFor(mapsId)?.phase, AppWindowPhase.busy);
     expect(launcher.limitReachedFor, 'Maps');
 
     await launcher.open(_gmail);
@@ -914,7 +847,7 @@ void main() {
 /// it knows its size.
 Future<AppWindowSession> _openSession(
   DesktopViewModel viewModel,
-  _AppRoute cable,
+  FakeAppRoute cable,
   Future<void> Function() open,
   String packageName,
 ) async {

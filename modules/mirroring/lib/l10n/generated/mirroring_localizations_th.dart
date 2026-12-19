@@ -1898,6 +1898,16 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get desktop => 'เดสก์ท็อป';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — เดสก์ท็อป';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return 'กด $key เพื่อออกจากโหมดเต็มหน้าจอ';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'ค้นหาแอปของ $device';
   }
@@ -1916,6 +1926,12 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'เปิดในหน้าต่างของตัวเอง';
+
+  @override
+  String get appMoveToDesktop => 'ย้ายไปที่เดสก์ท็อป';
+
+  @override
   String get desktopFavourites => 'รายการโปรด';
 
   @override
@@ -1930,12 +1946,30 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'ขนาด';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'การตั้งค่า';
+
+  @override
+  String get desktopSettingsApp => 'การตั้งค่าเดสก์ท็อป';
+
+  @override
+  String get desktopPhoneApps => 'แอปในโทรศัพท์';
+
+  @override
+  String get desktopAppSize => 'ขนาดแอป';
+
+  @override
+  String get desktopAppSizeKeywords => 'สเกล ซูม ใหญ่ขึ้น เล็กลง ข้อความ';
+
+  @override
+  String get desktopAppSizeNote => 'แอปที่คุณเปิดต่อจากนี้จะใช้ขนาดใหม่';
+
+  @override
+  String get desktopPictures => 'รูปภาพ';
 
   @override
   String get desktopAddFavourite => 'เพิ่มในรายการโปรด';
@@ -1991,6 +2025,20 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return 'แอปของ $device อยู่ใน Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'คลิกแอปเพื่อเปิดในหน้าต่าง หรือกด $keys เพื่อค้นหาแอปทั้งหมด';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'คลิกแอปเพื่อเปิดในหน้าต่าง หรือค้นหาแอปทั้งหมดด้วยแว่นขยาย';
 
   @override
   String appOpening(String app) {

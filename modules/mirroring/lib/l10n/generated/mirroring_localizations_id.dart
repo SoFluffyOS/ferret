@@ -1909,6 +1909,16 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Desktop';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key keluar dari layar penuh';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Cari aplikasi $device';
   }
@@ -1927,6 +1937,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Buka di jendelanya sendiri';
+
+  @override
+  String get appMoveToDesktop => 'Pindahkan ke Desktop';
+
+  @override
   String get desktopFavourites => 'Favorit';
 
   @override
@@ -1941,12 +1957,32 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Ukuran';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Pengaturan';
+
+  @override
+  String get desktopSettingsApp => 'Pengaturan Desktop';
+
+  @override
+  String get desktopPhoneApps => 'Aplikasi ponsel';
+
+  @override
+  String get desktopAppSize => 'Ukuran aplikasi';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'skala zoom lebih besar lebih kecil teks';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Aplikasi yang Anda buka mulai sekarang memakai ukuran baru.';
+
+  @override
+  String get desktopPictures => 'Gambar';
 
   @override
   String get desktopAddFavourite => 'Tambahkan ke favorit';
@@ -2003,6 +2039,20 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return 'Aplikasi $device ada di Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Klik salah satu untuk membukanya di jendela, atau tekan $keys untuk mencari semuanya.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Klik salah satu untuk membukanya di jendela, atau cari semuanya dengan kaca pembesar.';
 
   @override
   String appOpening(String app) {

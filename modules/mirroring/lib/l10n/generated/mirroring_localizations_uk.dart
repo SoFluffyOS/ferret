@@ -1918,6 +1918,16 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get desktop => 'Робочий стіл';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Робочий стіл';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key виходить із повноекранного режиму';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Пошук застосунків на $device';
   }
@@ -1936,6 +1946,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Відкрити в окремому вікні';
+
+  @override
+  String get appMoveToDesktop => 'Перенести на Робочий стіл';
+
+  @override
   String get desktopFavourites => 'Вибране';
 
   @override
@@ -1950,12 +1966,32 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Розмір';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Налаштування';
+
+  @override
+  String get desktopSettingsApp => 'Налаштування Робочого столу';
+
+  @override
+  String get desktopPhoneApps => 'Застосунки телефона';
+
+  @override
+  String get desktopAppSize => 'Розмір застосунків';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'масштаб збільшити зменшити більше менше текст';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Застосунки, які ви відкриєте відтепер, матимуть новий розмір.';
+
+  @override
+  String get desktopPictures => 'Зображення';
 
   @override
   String get desktopAddFavourite => 'Додати до вибраного';
@@ -2012,6 +2048,20 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret не вдалося вивести застосунок на передній план. Відкрийте його з нещодавніх застосунків телефона.';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return 'Застосунки $device — у Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Натисніть застосунок, щоб відкрити його у вікні, або натисніть $keys, щоб знайти будь-який.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Натисніть застосунок, щоб відкрити його у вікні, або знайдіть будь-який за допомогою лупи.';
 
   @override
   String appOpening(String app) {

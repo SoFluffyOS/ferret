@@ -1869,6 +1869,16 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktop => '데스크톱';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 데스크톱';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key로 전체 화면 종료';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device의 앱 검색';
   }
@@ -1887,6 +1897,12 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '별도 창에서 열기';
+
+  @override
+  String get appMoveToDesktop => '데스크톱으로 옮기기';
+
+  @override
   String get desktopFavourites => '즐겨찾기';
 
   @override
@@ -1901,12 +1917,30 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => '크기';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => '설정';
+
+  @override
+  String get desktopSettingsApp => '데스크톱 설정';
+
+  @override
+  String get desktopPhoneApps => '휴대전화 앱';
+
+  @override
+  String get desktopAppSize => '앱 크기';
+
+  @override
+  String get desktopAppSizeKeywords => '배율 확대 축소 크게 작게 글자';
+
+  @override
+  String get desktopAppSizeNote => '지금부터 여는 앱에 새 크기가 적용됩니다.';
+
+  @override
+  String get desktopPictures => '사진';
 
   @override
   String get desktopAddFavourite => '즐겨찾기에 추가';
@@ -1962,6 +1996,20 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   @override
   String get desktopLeftBehindBody =>
       'Ferret이 앱을 앞으로 가져오지 못했어요. 휴대전화의 최근 앱에서 여세요.';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return '$device의 앱은 Dock에 있습니다';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '앱을 클릭하면 창에서 열립니다. $keys를 누르면 모든 앱을 검색할 수 있습니다.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      '앱을 클릭하면 창에서 열립니다. 돋보기로 모든 앱을 검색할 수 있습니다.';
 
   @override
   String appOpening(String app) {

@@ -225,7 +225,11 @@ Future<FerretApp> _startApp({
       ).start(),
     );
   }
-  final featureWindows = FeatureWindowHost(menubar: ferretMenubar);
+  final featureWindows = FeatureWindowHost(
+    menubar: ferretMenubar,
+    engineWindows: EngineWindows.start(),
+    settings: settings,
+  );
   featureContext
     ..windows = featureWindows
     ..localNetwork = localNetwork

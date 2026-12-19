@@ -5,6 +5,15 @@
 
 namespace ferret_mirroring {
 
+ColorMatrix MatrixFor(const DecodedImage& image) {
+  if (image.matrix != ColorMatrix::kUnknown) {
+    return image.matrix;
+  }
+
+  const int long_side = std::max(image.width, image.height);
+  return long_side >= 1280 ? ColorMatrix::kBt709 : ColorMatrix::kBt601;
+}
+
 namespace {
 
 // YUV to RGB in 2.14 fixed point.
@@ -23,13 +32,7 @@ constexpr Coefficients kBt601Full = {0, 16384, 22970, -5638, -11700, 29032};
 constexpr Coefficients kBt709Full = {0, 16384, 25802, -3069, -7670, 30402};
 
 const Coefficients& CoefficientsFor(const DecodedImage& image) {
-  ColorMatrix matrix = image.matrix;
-  if (matrix == ColorMatrix::kUnknown) {
-    const int long_side = std::max(image.width, image.height);
-    matrix = long_side >= 1280 ? ColorMatrix::kBt709 : ColorMatrix::kBt601;
-  }
-
-  if (matrix == ColorMatrix::kBt709) {
+  if (MatrixFor(image) == ColorMatrix::kBt709) {
     return image.full_range ? kBt709Full : kBt709Limited;
   }
 

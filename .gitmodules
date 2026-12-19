@@ -5,3 +5,6 @@
 [submodule "packages/sofluffy_texture"]
 	path = packages/sofluffy_texture
 	url = https://github.com/SoFluffyOS/sofluffy_texture.git
+[submodule "packages/fluffy_desktop"]
+	path = packages/fluffy_desktop
+	url = https://github.com/SoFluffyOS/fluffy_desktop.git

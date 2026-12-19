@@ -336,6 +336,48 @@ void main() {
     expect(decoder.frames, hasLength(decodedBefore + 1));
   });
 
+  test('nothing is decoded while the window can\'t be seen, and the '
+      'picture comes back from a keyframe', () async {
+    final (session, decoder) = await shown();
+    final decodedBefore = decoder.frames.length;
+    final keyframesBefore = route.feed.keyframeRequests;
+
+    session.hidden = true;
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 1, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore));
+    expect(session.picture.value, isNotNull, reason: 'the last one stays');
+
+    session.hidden = false;
+    expect(route.feed.keyframeRequests, keyframesBefore + 1);
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 2, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore + 1));
+  });
+
+  test('a window hidden while Ferret is locked stays paused until both '
+      'let go', () async {
+    final (session, decoder) = await shown();
+    final decodedBefore = decoder.frames.length;
+
+    session
+      ..locked = true
+      ..hidden = true
+      ..locked = false;
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 1, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore));
+
+    session.hidden = false;
+    route.feed.emit(
+      FeedFrame(MirrorFrame(data: Uint8List(1), ptsUs: 2, keyframe: true)),
+    );
+    expect(decoder.frames, hasLength(decodedBefore + 1));
+  });
+
   test('a window that starts while Ferret is locked decodes nothing', () async {
     late FakeDecoder decoder;
     final session = sessionOf(decoder: () => decoder = FakeDecoder())

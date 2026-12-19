@@ -284,6 +284,10 @@ abstract class MenubarHostApi {
   /// among them.
   void setAlongsideOnTop(String id, bool onTop);
 
+  /// Puts the window [id] in full screen, or takes it out. Either way,
+  /// [MenubarFlutterApi.onAlongsideFullScreenChanged] says when it has.
+  void setAlongsideFullScreen(String id, bool fullScreen);
+
   /// Closes the window [id] and removes its Flutter view.
   void closeAlongsideWindow(String id);
 
@@ -438,6 +442,10 @@ abstract class MenubarFlutterApi {
   /// The window [id] opened next to the others closed, and its Flutter
   /// view [viewId] is gone.
   void onAlongsideWindowClosed(String id, int viewId);
+
+  /// The window [id] opened next to the others went into full screen, or
+  /// came out: from Ferret, its green button or the View menu.
+  void onAlongsideFullScreenChanged(String id, bool fullScreen);
 
   /// A drag started in another app. Ferret's own drags never show here.
   void onSystemDragStarted(MenubarSystemDrag drag);

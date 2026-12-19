@@ -11,6 +11,7 @@ export 'package:mirroring/ui/frames/mirror_stage_frame.dart';
 export 'package:mirroring/ui/frames/mirror_text_field_frame.dart';
 export 'package:mirroring/ui/frames/mirror_toolbar_frame.dart';
 export 'package:mirroring/ui/frames/mirror_waiting_frame.dart';
+export 'package:mirroring/ui/frames/phone_window_frame.dart';
 export 'package:mirroring/ui/frames/quality_panel_frame.dart';
 export 'package:mirroring/ui/frames/screen_launcher_frame.dart';
 export 'package:mirroring/ui/frames/screen_status_frame.dart';

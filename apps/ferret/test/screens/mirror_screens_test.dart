@@ -339,6 +339,35 @@ const _computerWindows = [
   _Window('window', 1000, 700),
 ];
 
+/// Ferret Desktop's own window, once the phone's apps are there.
+const _desktopWindows = [_Window('desktop', 1280, 800)];
+
+/// Pixel 9's Ferret Desktop: what the launcher says until the phone's
+/// apps came, then the desktop.
+Widget _desktopPage() => const PhoneDesktopPage(
+  deviceId: 'pixel',
+  deviceName: 'Pixel 9',
+  onHowCable: _nothing,
+);
+
+void _nothing() {}
+
+/// Runs [action] for real and lets what it set off settle.
+Future<void> _settle(
+  WidgetTester tester,
+  Future<void> Function() action,
+) async {
+  await tester.runAsync(() async {
+    await action();
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  });
+  for (var frame = 0; frame < 3; frame++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 /// The window an app opens in.
 const _appWindows = [_Window('app', 1000, 640)];
 
@@ -702,72 +731,82 @@ final _screens = <_Screen>[
     ),
   ),
   _Screen(
-    'desktop_01_launcher',
-    windows: _computerWindows,
+    'desktop_01_desktop',
+    windows: _desktopWindows,
     before: (rig) => rig.plugInWithApps(),
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
   ),
   _Screen(
     'desktop_02_search',
-    windows: _computerWindows,
+    windows: _desktopWindows,
     before: (rig) => rig.plugInWithApps(),
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
     after: (tester, rig) async {
-      await tester.enterText(find.byType(EditableText), 'g');
-      await tester.pump();
+      await tester.tap(find.byIcon(LucideIcons.search).last);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(EditableText).last, 'g');
+      await tester.pump(const Duration(milliseconds: 300));
+    },
+  ),
+  _Screen(
+    'desktop_17_settings',
+    windows: _desktopWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => _desktopPage(),
+    after: (tester, rig) async {
+      await tester.tap(find.byIcon(LucideIcons.settings).last);
+      await tester.pump(const Duration(milliseconds: 300));
+    },
+  ),
+  _Screen(
+    'desktop_18_open_on_phone',
+    windows: _desktopWindows,
+    before: (rig) => rig.plugInWithApps(),
+    body: (rig) => _desktopPage(),
+    after: (tester, rig) async {
+      await tester.tap(find.byIcon(LucideIcons.smartphone).last);
+      await tester.pump(const Duration(milliseconds: 300));
     },
   ),
   _Screen(
     'desktop_03_limit',
-    windows: _computerWindows,
+    windows: _desktopWindows,
     before: (rig) => rig.plugInWithApps(),
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
     after: (tester, rig) async {
-      final launcher = await rig.launcher();
-      await launcher.open(_gmail);
-      await launcher.open(_phoneApps[5]);
-      for (final app in [_gmail, _phoneApps[5]]) {
-        await rig.desktop
-            .sessionFor(DesktopViewModel.windowId('pixel', app.packageName))
-            ?.start(width: 2000, height: 1280, dpi: 320);
-      }
-      // Gmail is on its way; Maps finds the encoder full.
+      await _settle(tester, () async {
+        final launcher = await rig.launcher();
+        await launcher.open(_gmail);
+        await launcher.open(_phoneApps[5]);
+      });
+      await _settle(tester, () async {
+        for (final app in [_gmail, _phoneApps[5]]) {
+          await rig.desktop
+              .sessionFor(DesktopViewModel.windowId('pixel', app.packageName))
+              ?.start(width: 2000, height: 1280, dpi: 320);
+        }
+      });
+      // Gmail is on its way; Maps finds the encoder full, and its window
+      // says so.
       rig.cable.appFeeds.first.emit(const FeedAppChanged(.opening));
       rig.cable.appFeeds.last.emit(const FeedEnded(.busy));
-      await tester.pump();
-      await launcher.open(_phoneApps[2]);
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
     },
   ),
   _Screen(
     'desktop_16_left_behind',
-    windows: _computerWindows,
+    windows: _desktopWindows,
     before: (rig) => rig.plugInWithApps(),
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
     after: (tester, rig) async {
-      final launcher = await rig.launcher();
-      await launcher.open(_gmail);
-      rig.cable.showsOnPhone = false;
-      await rig.desktop.moveToPhone(
-        DesktopViewModel.windowId('pixel', _gmail.packageName),
-      );
-      await tester.pump();
+      await _settle(tester, () async {
+        final launcher = await rig.launcher();
+        await launcher.open(_gmail);
+        rig.cable.showsOnPhone = false;
+        await rig.desktop.moveToPhone(
+          DesktopViewModel.windowId('pixel', _gmail.packageName),
+        );
+      });
     },
   ),
   _Screen(
@@ -777,20 +816,12 @@ final _screens = <_Screen>[
       await rig.plugInWithApps();
       rig.cable.failApps = const FileSystemException('server file');
     },
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
   ),
   _Screen(
     'desktop_04_needs_cable',
     windows: _computerWindows,
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
   ),
   _Screen(
     'desktop_05_needs_android_10',
@@ -799,11 +830,7 @@ final _screens = <_Screen>[
       await rig.plugInWithApps();
       rig.cable.support = const AppDisplayNeedsAndroid10(28);
     },
-    body: (rig) => DesktopLauncherPage(
-      deviceId: 'pixel',
-      deviceName: 'Pixel 9',
-      onHowCable: () {},
-    ),
+    body: (rig) => _desktopPage(),
   ),
   for (final (name, play) in <(String, void Function(CableFeed feed))>[
     (
@@ -1496,6 +1523,18 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
   Future<void> setAlongsideOnTop(String id, {required bool onTop}) async {}
 
   @override
+  bool get canOpenAlongside => canOpen;
+
+  @override
+  bool? isAlongsideFullScreen(String id) => null;
+
+  @override
+  Future<void> setAlongsideFullScreen(
+    String id, {
+    required bool fullScreen,
+  }) async {}
+
+  @override
   Future<void> closeAlongside(String id) async {
     _alongside.remove(id);
     notifyListeners();
@@ -1961,6 +2000,8 @@ class _AppWindow extends StatelessWidget {
       session: session,
       scale: DesktopScale.normal,
       onClose: () {},
+      // As in Ferret Desktop, where an app that ended can open again.
+      onOpenAgain: () {},
       drops: rig.desktop.dropsFor(id),
       windowId: id,
       desktop: rig.desktop,
