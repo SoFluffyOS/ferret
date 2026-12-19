@@ -175,7 +175,7 @@ This is for a phone on a cable, or one that let you control it over Wi-Fi:
 
 - **Click** is a touch. **Drag** is a swipe. Click and hold is a long press.
 - **Right-click** is Back. **Middle-click** is Home.
-- The **wheel** scrolls. So do **two fingers on a trackpad**.
+- The **wheel** scrolls. So do **two fingers on a trackpad**, and a **pinch** zooms.
 - **Typing types.** Over a cable, letters and space are real key presses, in your keyboard's layout. Hold `W` in a game and it stays held. An app's one-key shortcuts work too. Over Wi-Fi they're typed as text.
 - Symbols, accents and emoji go as the character they make. Accents and emoji go through the phone's clipboard. You don't have to think about it.
 - `⌘V` pastes your computer's clipboard on the phone. `⌘C`, `⌘X`, `⌘A` and `⌘Z` do on the phone what they do here.

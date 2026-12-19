@@ -38,6 +38,13 @@ class MirrorInput extends StatefulWidget {
   /// One mouse wheel notch, in the pixels Flutter reports for it.
   static const pixelsPerNotch = 50.0;
 
+  /// The two fingers a trackpad's pinch plays on the device: ids no real
+  /// finger has.
+  static const pinchFingers = (0x7F000001, 0x7F000002);
+
+  /// How far each pinch finger starts from the pointer, in points.
+  static const pinchReach = 60.0;
+
   final Widget child;
 
   /// What the device being shown takes. Empty is view only.
@@ -223,6 +230,7 @@ class _MirrorInputState extends State<MirrorInput> {
             onPointerHover: (event) => _onHover(event, size),
             onPointerSignal: (event) => _onSignal(event, size),
             onPointerPanZoomUpdate: (event) => _onPan(event, size),
+            onPointerPanZoomEnd: (_) => _endPinch(size),
             child: widget.child,
           );
           if (!_isMouse) {
@@ -535,6 +543,12 @@ class _MirrorInputState extends State<MirrorInput> {
   /// Two fingers on a trackpad arrive as a pan, not as a wheel: the
   /// content follows the fingers, so the scroll goes the other way.
   void _onPan(PointerPanZoomUpdateEvent event, Size size) {
+    final pinching = _pinchNow != null || (event.scale - 1).abs() > 0.02;
+    if (pinching) {
+      _pinch(event, size);
+      return;
+    }
+
     final delta = event.localPanDelta;
     if (delta == Offset.zero) {
       return;
@@ -542,6 +556,50 @@ class _MirrorInputState extends State<MirrorInput> {
 
     _scroll(event, -delta, size);
   }
+
+  /// A trackpad's pinch under way: where it is centred, and how far each
+  /// finger is from there now.
+  ({Offset at, Offset reach})? _pinchNow;
+
+  /// The phone has no trackpad: a pinch goes as two fingers that spread or
+  /// close around the pointer, for maps and photos to zoom.
+  void _pinch(PointerPanZoomUpdateEvent event, Size size) {
+    final before = _pinchNow;
+    final at = before?.at ?? event.localPosition;
+    final reach = Offset(MirrorInput.pinchReach * event.scale, 0);
+    final phase = switch (before) {
+      null => PointerPhase.down,
+      _ => PointerPhase.move,
+    };
+
+    _pinchNow = (at: at, reach: reach);
+    _sendFinger(phase, MirrorInput.pinchFingers.$1, at - reach, size);
+    _sendFinger(phase, MirrorInput.pinchFingers.$2, at + reach, size);
+  }
+
+  /// The fingers lift where they are: lifted together at the centre, an
+  /// app would see the pinch close at the last moment.
+  void _endPinch(Size size) {
+    final pinch = _pinchNow;
+    if (pinch == null) {
+      return;
+    }
+
+    _pinchNow = null;
+    _sendFinger(.up, MirrorInput.pinchFingers.$1, pinch.at - pinch.reach, size);
+    _sendFinger(.up, MirrorInput.pinchFingers.$2, pinch.at + pinch.reach, size);
+  }
+
+  void _sendFinger(PointerPhase phase, int id, Offset at, Size size) => _send(
+    SendPointer(
+      MirrorPointer(
+        phase: phase,
+        x: _fraction(at.dx, size.width),
+        y: _fraction(at.dy, size.height),
+        pointerId: id,
+      ),
+    ),
+  );
 
   void _scroll(PointerEvent event, Offset pixels, Size size) {
     final notches = pixels / MirrorInput.pixelsPerNotch;

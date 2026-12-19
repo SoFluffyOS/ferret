@@ -18,6 +18,7 @@
 - 🪟 **Ferret Desktop opens as you left it**: the apps you had open come back in their windows, where they were. [How](docs/features/ferret-desktop.md)
 - ↗️ **Take an app off Ferret Desktop**: **Open in its own window** in an app's ••• menu opens it in a window of its own on your computer, and **Move to Desktop** puts it back, without the app starting again. [How](docs/features/ferret-desktop.md)
 - ⌨️ **Mac keys for Ferret Desktop**: ⌥ Space opens the launcher, ⌥ Tab switches windows and ⌃ ⌥ N opens notifications.
+- 🤏 **Pinch to zoom from a trackpad**: a pinch on your computer's trackpad zooms a map or photo in a phone's app, on its screen or in Ferret Desktop.
 - ⌨️ **Input method choices by the text field**: Pinyin's or Japanese's list of choices opens where you last clicked in a phone's app, not in the corner of its window.
 - 🔍 **Sharp Desktop windows**: an app's picture is drawn pixel for pixel instead of stretched by a few pixels.
 
