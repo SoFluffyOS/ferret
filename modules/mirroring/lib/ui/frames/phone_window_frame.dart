@@ -85,7 +85,8 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
     final session = widget.session;
     final desktop = widget.desktop;
     final windowId = widget.windowId;
-    final back = l10n.back;
+    // Esc is Back too, while the app has the keyboard.
+    final back = l10n.tooltipWithKey(l10n.back, 'Esc');
     final screenOff = l10n.phoneScreenOff;
     final moveToPhone = l10n.appMoveToPhone(session.deviceName);
     final ownWindow = l10n.appOpenOwnWindow;

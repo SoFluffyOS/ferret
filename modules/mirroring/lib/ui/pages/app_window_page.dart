@@ -105,7 +105,7 @@ class _AppWindowPageState extends State<AppWindowPage> {
                   children: [
                     HeaderIconButton(
                       icon: LucideIcons.arrowLeft,
-                      tooltip: l10n.back,
+                      tooltip: l10n.tooltipWithKey(l10n.back, 'Esc'),
                       mirrors: true,
                       onTap: () {
                         _leaving.fire();

@@ -702,7 +702,7 @@ void main() {
           (button) => (button.label(), button.placement),
         ),
         [
-          ('Back', CaptionPlacement.leading),
+          ('Back (Esc)', CaptionPlacement.leading),
           ('Screenshot (Ctrl+Shift+S)', CaptionPlacement.trailing),
           ('Open in its own window', CaptionPlacement.menu),
           ('Move to Pixel 9', CaptionPlacement.menu),
