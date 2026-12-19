@@ -931,6 +931,7 @@ class MirroringFeatureUi extends FeatureUi {
                 unawaited(windows.closeAlongside(id));
                 howCable();
               },
+              onClose: () => unawaited(windows.closeAlongside(id)),
               onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
               windows: windows,
               windowId: id,

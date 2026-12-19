@@ -22,7 +22,8 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 /// In a window of its own that can fill the screen, the bar has Full
 /// screen and F11 does the same. In full screen the bar goes: the dock is
 /// the one bar left, with the way out beside Settings, and a hint says F11
-/// leaves too.
+/// leaves too. Until the dock comes, as while the phone can't be reached,
+/// the bar stays in full screen with Close and Exit full screen.
 class PhoneDesktopPage extends StatefulWidget {
   const PhoneDesktopPage({
     super.key,
@@ -30,6 +31,7 @@ class PhoneDesktopPage extends StatefulWidget {
     required this.deviceName,
     required this.onHowCable,
     this.onLeave,
+    this.onClose,
     this.onDragWindow,
     this.windows,
     this.windowId,
@@ -64,6 +66,10 @@ class PhoneDesktopPage extends StatefulWidget {
   /// Leaves the desktop, where it fills Ferret's own window: the bar
   /// shows Back for it.
   final VoidCallback? onLeave;
+
+  /// Closes the desktop's own window: in full screen, its title bar's close
+  /// is gone, so the bar shows Close until the dock comes.
+  final VoidCallback? onClose;
 
   /// Moves the window with the pointer, from a press on the bar, where the
   /// desktop has a window of its own.
@@ -209,83 +215,107 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider.value(
+      value: _desktop,
+      child: Builder(builder: _buildDesktop),
+    );
+  }
+
+  Widget _buildDesktop(BuildContext context) {
     final l10n = context.mirroringL10n;
     final palette = context.palette;
     final leave = widget.onLeave;
+    final close = widget.onClose;
     final fullScreen = _fullScreen;
     final key = PhoneDesktopPage.fullScreenKeyLabel;
+    final ready = context.select<PhoneDesktop, bool>(
+      (desktop) => desktop.launcher.state is DesktopReady,
+    );
+    // Without the dock, the bar is the only way out of full screen.
+    final waitingInFullScreen = fullScreen == true && !ready;
+    final barShown = fullScreen != true || waitingInFullScreen;
 
-    return ChangeNotifierProvider.value(
-      value: _desktop,
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: _onKey,
-        child: ColoredBox(
-          color: palette.background,
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: .stretch,
-                children: [
-                  if (fullScreen != true)
-                    MirrorWindowBar(
-                      title: l10n.desktopWindowTitle(widget.deviceName),
-                      onDragStart: widget.onDragWindow,
-                      leading: switch (leave) {
-                        final leave? => HeaderIconButton(
-                          icon: LucideIcons.arrowLeft,
-                          tooltip: l10n.back,
-                          mirrors: true,
-                          onTap: leave,
-                        ),
-                        null => null,
-                      },
-                      trailing: switch (fullScreen) {
-                        false => HeaderIconButton(
-                          icon: LucideIcons.maximize2,
-                          tooltip: l10n.tooltipWithKey(l10n.fullScreen, key),
-                          onTap: _toggleFullScreen,
-                        ),
-                        _ => null,
-                      },
-                    ),
-                  Expanded(
-                    child: _Content(
-                      search: _search,
-                      onHowCable: widget.onHowCable,
-                      onExitFullScreen: switch (fullScreen) {
-                        true => _toggleFullScreen,
-                        _ => null,
-                      },
-                      fullScreenKey: key,
-                    ),
-                  ),
-                ],
-              ),
-              if (fullScreen != null)
-                Positioned(
-                  top: switch (fullScreen) {
-                    true => Spacing.d12,
-                    false => MirrorWindowBar.height + Spacing.d12,
-                  },
-                  left: 0,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: AnimatedOpacity(
-                        opacity: switch (_hint) {
-                          true => 1,
-                          false => 0,
-                        },
-                        duration: const Duration(milliseconds: 200),
-                        child: _Hint(l10n.desktopFullScreenHint(key)),
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: ColoredBox(
+        color: palette.background,
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: .stretch,
+              children: [
+                if (barShown)
+                  MirrorWindowBar(
+                    title: l10n.desktopWindowTitle(widget.deviceName),
+                    onDragStart: widget.onDragWindow,
+                    leading: switch ((leave, close, waitingInFullScreen)) {
+                      (final leave?, _, _) => HeaderIconButton(
+                        icon: LucideIcons.arrowLeft,
+                        tooltip: l10n.back,
+                        mirrors: true,
+                        onTap: leave,
                       ),
+                      (null, final close?, true) => HeaderIconButton(
+                        icon: LucideIcons.x,
+                        tooltip: l10n.close,
+                        onTap: close,
+                      ),
+                      _ => null,
+                    },
+                    trailing: switch (fullScreen) {
+                      false => HeaderIconButton(
+                        icon: LucideIcons.maximize2,
+                        tooltip: l10n.tooltipWithKey(l10n.fullScreen, key),
+                        onTap: _toggleFullScreen,
+                      ),
+                      true => HeaderIconButton(
+                        icon: LucideIcons.minimize2,
+                        tooltip: l10n.tooltipWithKey(
+                          l10n.exitFullScreen,
+                          key,
+                        ),
+                        onTap: _toggleFullScreen,
+                      ),
+                      null => null,
+                    },
+                  ),
+                Expanded(
+                  child: _Content(
+                    search: _search,
+                    onHowCable: widget.onHowCable,
+                    onExitFullScreen: switch (fullScreen) {
+                      true => _toggleFullScreen,
+                      _ => null,
+                    },
+                    fullScreenKey: key,
+                  ),
+                ),
+              ],
+            ),
+            if (fullScreen != null)
+              Positioned(
+                top: switch (barShown) {
+                  true => MirrorWindowBar.height + Spacing.d12,
+                  false => Spacing.d12,
+                },
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: Center(
+                    child: AnimatedOpacity(
+                      opacity: switch (_hint) {
+                        true => 1,
+                        false => 0,
+                      },
+                      duration: const Duration(milliseconds: 200),
+                      child: _Hint(l10n.desktopFullScreenHint(key)),
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );

@@ -508,6 +508,7 @@ void main() {
     String deviceId,
     String deviceName, {
     FeatureWindows? windows,
+    VoidCallback? onClose,
     PhoneNotifications? notifications,
     PhoneBattery Function()? battery,
     Brightness brightness = .light,
@@ -518,6 +519,7 @@ void main() {
         deviceId: deviceId,
         deviceName: deviceName,
         onHowCable: () {},
+        onClose: onClose,
         windows: windows,
         windowId: 'desktop.$deviceId',
         notifications: notifications,
@@ -937,6 +939,41 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.f11);
     await tester.pump();
     expect(windows.fullScreenAlongside, isEmpty);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('in full screen, a phone that can\'t be reached keeps the bar '
+      'with Close and Exit full screen, as no dock leaves', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final windows = FakeWindows()
+      ..canFullScreen = true
+      ..fullScreenAlongside.add('desktop.R58');
+    var closed = 0;
+
+    await tester.pumpWidget(
+      page('R58', 'Old tablet', windows: windows, onClose: () => closed++),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Connect Old tablet'), findsOne);
+    expect(find.byType(MirrorWindowBar), findsOne);
+    expect(button('Full screen (F11)'), findsNothing);
+
+    await tester.tap(button('Close'));
+    expect(closed, 1);
+
+    await tester.tap(button('Exit full screen (F11)'));
+    await tester.pump();
+    expect(windows.fullScreenAlongside, isEmpty);
+    expect(find.byType(MirrorWindowBar), findsOne);
+    // Out of full screen, the system's title bar closes the window.
+    expect(button('Close'), findsNothing);
+    expect(button('Full screen (F11)'), findsOne);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
