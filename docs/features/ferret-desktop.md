@@ -32,7 +32,7 @@ The windows, the dock and the launcher work as in [Fluffy Desktop](https://githu
 
 The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. **Clear all** clears them on the phone too.
 
-Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L** for the launcher. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app.
+Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all and changes them.
 
 Close the desktop and open it again, and the apps you had open come back in their windows, where they were. A minimized one stays minimized. Ferret keeps this, in its settings, for the last ten phones you used it with.
 
