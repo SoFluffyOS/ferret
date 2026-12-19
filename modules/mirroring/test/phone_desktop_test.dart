@@ -387,6 +387,7 @@ void main() {
     );
     expect(settings.title, 'Desktop settings');
     expect(settings.pinnedByDefault, isFalse);
+    expect(settings.docked, isFalse, reason: 'the tray\'s ⚙ stands for it');
     expect(desktop.appOf(PhoneDesktop.settingsId), isNull);
 
     final surface = await desktop.launch(
@@ -552,6 +553,30 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.bell));
     await tester.pumpAndSettle();
     expect(find.text('Lunch?'), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Settings open shows as a dot on the dock\'s ⚙, not as a '
+      'second ⚙', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+    final open = find.byKey(const ValueKey('tray-open'));
+    expect(open, findsNothing);
+
+    await tester.tap(find.byIcon(LucideIcons.settings));
+    await tester.pumpAndSettle();
+    expect(open, findsOne);
+    expect(
+      find.byType(DesktopSettingsIcon),
+      findsOne,
+      reason: 'in its window\'s title bar, and not in the dock',
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

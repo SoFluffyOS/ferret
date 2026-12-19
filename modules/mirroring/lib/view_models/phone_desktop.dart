@@ -147,8 +147,10 @@ class PhoneDesktop extends ChangeNotifier
     Application(
       settingsId,
       'Settings',
-      // The dock's tray opens it.
+      // The dock's tray opens it, and marks it open: it has no icon of its
+      // own there.
       pinnedByDefault: false,
+      docked: false,
       restorable: false,
       titleOf: () => platformMirroringL10n().desktopSettingsApp,
     ),

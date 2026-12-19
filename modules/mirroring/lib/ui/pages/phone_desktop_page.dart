@@ -360,12 +360,16 @@ class _Content extends StatelessWidget {
         (_, final app?) => AppIcon(app: app, size: size),
         _ => SizedBox.square(dimension: size),
       },
-      // What is open on the phone changes as the launcher looks.
+      // What is open on the phone changes as the launcher looks, and
+      // Settings opens and closes with the windows.
       systemTrayBuilder: (context) => ListenableBuilder(
-        listenable: desktop.launcher,
+        listenable: Listenable.merge([desktop.launcher, desktop.controller]),
         builder: (context, _) => PhoneDesktopTray(
           keymap: desktop.preferences.keymap,
           onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
+          settingsOpen: desktop.controller.windows.any(
+            (window) => window.app.id == PhoneDesktop.settingsId,
+          ),
           deviceName: desktop.deviceName,
           onPhone: switch (desktop.launcher.state) {
             DesktopReady(:final onPhone) => onPhone,

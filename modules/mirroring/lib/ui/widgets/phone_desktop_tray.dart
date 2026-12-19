@@ -13,6 +13,7 @@ class PhoneDesktopTray extends StatelessWidget {
     super.key,
     required this.keymap,
     required this.onSettings,
+    this.settingsOpen = false,
     this.deviceName = '',
     this.onPhone = const [],
     this.onMoveFromPhone,
@@ -23,6 +24,10 @@ class PhoneDesktopTray extends StatelessWidget {
   /// Says which keys open Settings.
   final DesktopKeymap keymap;
   final VoidCallback onSettings;
+
+  /// Whether Settings has a window open: the button has a dot, as the
+  /// dock's open apps do.
+  final bool settingsOpen;
 
   /// The phone's name, such as Pixel 9.
   final String deviceName;
@@ -80,6 +85,7 @@ class PhoneDesktopTray extends StatelessWidget {
           },
           label: l10n.desktopSettings,
           onPressed: onSettings,
+          open: settingsOpen,
         ),
       ],
     );
@@ -92,6 +98,7 @@ class _TrayButton extends StatelessWidget {
     required this.tooltip,
     required this.label,
     required this.onPressed,
+    this.open = false,
   });
 
   final IconData icon;
@@ -99,12 +106,57 @@ class _TrayButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
+  /// Whether what it opens is open: a dot on the dock's edge says so.
+  final bool open;
+
   @override
-  Widget build(BuildContext context) => DesktopButton(
-    tooltip: tooltip,
-    semanticLabel: label,
-    onPressed: onPressed,
-    padding: const EdgeInsets.all(8),
-    child: Icon(icon, size: 20),
-  );
+  Widget build(BuildContext context) {
+    final button = DesktopButton(
+      tooltip: tooltip,
+      semanticLabel: label,
+      onPressed: onPressed,
+      padding: const EdgeInsets.all(8),
+      child: Icon(icon, size: 20),
+    );
+    if (!open) {
+      return button;
+    }
+
+    final edge = DockTray.of(context)?.edge ?? .bottom;
+    return Semantics(
+      selected: true,
+      child: Stack(
+        clipBehavior: .none,
+        alignment: .center,
+        children: [
+          button,
+          Positioned(
+            bottom: switch (edge) {
+              .bottom => -2,
+              _ => null,
+            },
+            left: switch (edge) {
+              .left => -2,
+              _ => null,
+            },
+            right: switch (edge) {
+              .right => -2,
+              _ => null,
+            },
+            child: IgnorePointer(
+              child: Container(
+                key: const ValueKey('tray-open'),
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.palette.onSurface,
+                  shape: .circle,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
