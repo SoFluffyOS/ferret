@@ -641,12 +641,17 @@ void main() {
       );
       await tester.pump();
 
-      expect(surface.captionButtons.value.map((button) => button.label()), [
-        'Back',
-        'Screenshot (Ctrl+Shift+S)',
-        'Open in its own window',
-        'Move to Pixel 9',
-      ]);
+      expect(
+        surface.captionButtons.value.map(
+          (button) => (button.label(), button.placement),
+        ),
+        [
+          ('Back', CaptionPlacement.leading),
+          ('Screenshot (Ctrl+Shift+S)', CaptionPlacement.trailing),
+          ('Open in its own window', CaptionPlacement.menu),
+          ('Move to Pixel 9', CaptionPlacement.menu),
+        ],
+      );
 
       await tester.pumpWidget(const SizedBox.shrink());
       expect(surface.captionButtons.value, isEmpty);

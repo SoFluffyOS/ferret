@@ -11,10 +11,10 @@ import 'package:mirroring/services/services.dart';
 import 'package:mirroring/ui/pages/pages.dart';
 import 'package:mirroring/view_models/view_models.dart';
 
-/// One phone app in a window of Ferret Desktop: the app fills the window,
-/// and Back, Screenshot, Phone screen off, Open in its own window and Move
-/// to the phone sit in the desktop's title bar, before the window's own
-/// buttons.
+/// One phone app in a window of Ferret Desktop: the app fills the window.
+/// Back leads its title bar; Screenshot and Phone screen off sit before the
+/// window's own buttons; Open in its own window and Move to the phone,
+/// used less, are in the window's menu.
 class PhoneWindowFrame extends StatefulWidget {
   const PhoneWindowFrame({
     super.key,
@@ -102,6 +102,7 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
         icon: LucideIcons.arrowLeft,
         label: () => back,
         onPressed: () => session.perform(const PressButton(DeviceButton.back)),
+        placement: CaptionPlacement.leading,
       ),
       CaptionButton(
         icon: LucideIcons.camera,
@@ -122,11 +123,13 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
           label: () => ownWindow,
           onPressed: () =>
               unawaited(desktop.moveWindow(windowId, toDesktop: false)),
+          placement: CaptionPlacement.menu,
         ),
       CaptionButton(
         icon: LucideIcons.smartphone,
         label: () => moveToPhone,
         onPressed: () => unawaited(desktop.moveToPhone(windowId)),
+        placement: CaptionPlacement.menu,
       ),
     ];
     surface.captionButtons.value = _published;

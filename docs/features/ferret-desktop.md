@@ -39,13 +39,13 @@ A window you minimize, or a desktop you can't see, **stops showing its app's pic
 ## 🪟 Use it like a desktop app
 
 - **Resize the window** and the app follows. It isn't stretched: the phone makes room for it at that size.
-- **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow in the window's title bar.
+- **Mouse**: click, scroll, hover. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow at the start of the window's title bar.
 - **Keyboard**: type as usual. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app.
 - **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
 - **Screenshot**: the camera in the window's title bar, or `⇧⌘S` (Ctrl + Shift + S on Windows and Linux), saves just that app to **Downloads › Ferret**, named after the phone and the app.
-- **Open in its own window**: ↗ in the window's title bar takes the app off the desktop into a window of its own on your computer, beside your other apps, where **Keep on top** works. **••• → Move to Desktop** there puts it back on the desktop while the desktop is open. The app carries on as it was, without starting again.
-- **Close the window** and the app goes **back to the phone**, still open, behind what the phone shows. The phone in the window's title bar, **Move to Pixel 9**, puts it **in front** on the phone's screen, as if you'd tapped its icon. If the phone won't bring it forward, Desktop says so: open it from the phone's recent apps.
+- **Open in its own window**: **••• → Open in its own window** in the window's title bar takes the app off the desktop into a window of its own on your computer, beside your other apps, where **Keep on top** works. **••• → Move to Desktop** there puts it back on the desktop while the desktop is open. The app carries on as it was, without starting again.
+- **Close the window** and the app goes **back to the phone**, still open, behind what the phone shows. **••• → Move to Pixel 9** puts it **in front** on the phone's screen, as if you'd tapped its icon. If the phone won't bring it forward, Desktop says so: open it from the phone's recent apps.
 - 🌙 **Phone screen off**, the moon in the title bar: the phone's own screen goes dark while its apps go on here. It's one screen, so it goes for every window of that phone, and comes back on when the last one closes.
 - **Close the desktop** and every app goes back to the phone.
 
