@@ -707,6 +707,26 @@ void main() {
       findsOne,
       reason: 'with the launcher\'s keys',
     );
+
+    // The keys and the accent the person picks show at once.
+    final preferences = tester
+        .widget<FluffyDesktop>(find.byType(FluffyDesktop))
+        .preferences;
+    expect(
+      preferences?.keymap.assign(DesktopCommand.launcher, 'ctrl+alt+f9'),
+      isTrue,
+    );
+    preferences?.accent = DesktopAccent.pink;
+    await tester.pump();
+    expect(
+      find.textContaining(RegExp(r'press .*F9 to search')),
+      findsOne,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(LucideIcons.lightbulb)).color,
+      DesktopAccent.pink.light,
+    );
+
     await tester.tap(find.byIcon(LucideIcons.x));
     await tester.pump();
     expect(find.text('Pixel 9\'s apps are in the dock'), findsNothing);

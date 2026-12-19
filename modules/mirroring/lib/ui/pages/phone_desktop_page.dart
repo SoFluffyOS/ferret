@@ -347,33 +347,33 @@ class _Content extends StatelessWidget {
     final welcome = context.select<PhoneDesktop, bool>(
       (desktop) => desktop.welcome,
     );
-    final launcherKeys = desktop.preferences.keymap.label(
-      DesktopCommand.launcher,
-    );
     // What the desktop says over its windows, one thing at a time.
-    final notice = switch ((leftBehind, welcome)) {
-      // An app moved to the phone that the phone didn't bring forward: it
-      // is there, behind what it shows.
-      (final app?, _) => DesktopNotice(
-        title: l10n.desktopLeftBehindTitle(app, desktop.deviceName),
-        body: l10n.desktopLeftBehindBody,
-        dismissLabel: l10n.close,
-        onDismiss: desktop.launcher.dismissLeftBehind,
-      ),
-      // The first time: where the phone's apps are.
-      (null, true) => DesktopNotice(
-        title: l10n.desktopWelcomeTitle(desktop.deviceName),
-        body: switch (launcherKeys) {
-          final keys? => l10n.desktopWelcomeBody(keys),
-          null => l10n.desktopWelcomeBodyNoKeys,
-        },
-        dismissLabel: l10n.close,
-        onDismiss: () => unawaited(desktop.dismissWelcome()),
-        icon: LucideIcons.lightbulb,
-        tone: .accent,
-      ),
-      _ => null,
-    };
+    DesktopNotice? noticeOf(DesktopPreferences preferences) =>
+        switch ((leftBehind, welcome)) {
+          // An app moved to the phone that the phone didn't bring forward: it
+          // is there, behind what it shows.
+          (final app?, _) => DesktopNotice(
+            title: l10n.desktopLeftBehindTitle(app, desktop.deviceName),
+            body: l10n.desktopLeftBehindBody,
+            dismissLabel: l10n.close,
+            onDismiss: desktop.launcher.dismissLeftBehind,
+          ),
+          // The first time: where the phone's apps are.
+          (null, true) => DesktopNotice(
+            title: l10n.desktopWelcomeTitle(desktop.deviceName),
+            body: switch (preferences.keymap.label(DesktopCommand.launcher)) {
+              final keys? => l10n.desktopWelcomeBody(keys),
+              null => l10n.desktopWelcomeBodyNoKeys,
+            },
+            dismissLabel: l10n.close,
+            onDismiss: () => unawaited(desktop.dismissWelcome()),
+            icon: LucideIcons.lightbulb,
+            tone: .accent,
+            accent: preferences.accent.color(preferences.dark),
+          ),
+          _ => null,
+        };
+
     final desktopView = FluffyDesktop(
       controller: desktop.controller,
       preferences: desktop.preferences,
@@ -428,26 +428,32 @@ class _Content extends StatelessWidget {
           ),
           child: desktopView,
         ),
-        if (notice case final notice?)
-          Positioned(
-            top: Spacing.d12,
-            left: Spacing.d12,
-            right: Spacing.d12,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: context.palette.background,
-                    shape: const RoundedSuperellipseBorder(
-                      borderRadius: Spacing.r12,
+        // The keys and the accent the person picked show as they change.
+        ListenableBuilder(
+          listenable: desktop.preferences,
+          builder: (context, _) => switch (noticeOf(desktop.preferences)) {
+            final notice? => Positioned(
+              top: Spacing.d12,
+              left: Spacing.d12,
+              right: Spacing.d12,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: context.palette.background,
+                      shape: const RoundedSuperellipseBorder(
+                        borderRadius: Spacing.r12,
+                      ),
                     ),
+                    child: notice,
                   ),
-                  child: notice,
                 ),
               ),
             ),
-          ),
+            null => const SizedBox.shrink(),
+          },
+        ),
       ],
     );
   }

@@ -14,6 +14,7 @@ class DesktopNotice extends StatelessWidget {
     required this.onDismiss,
     this.icon = LucideIcons.layers,
     this.tone = .warning,
+    this.accent,
   });
 
   final String title;
@@ -26,12 +27,16 @@ class DesktopNotice extends StatelessWidget {
   /// tip.
   final FeatureTone tone;
 
+  /// The accent the desktop was given, for [FeatureTone.accent]; Ferret's
+  /// own when null.
+  final Color? accent;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final typography = context.fluffyTheme.typography;
     final color = switch (tone) {
-      .accent => palette.accent,
+      .accent => accent ?? palette.accent,
       _ => palette.warning,
     };
 
