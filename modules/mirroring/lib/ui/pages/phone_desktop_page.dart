@@ -382,7 +382,16 @@ class _Content extends StatelessWidget {
     return Stack(
       fit: .expand,
       children: [
-        desktopView,
+        // The desktop's automatic theme follows Ferret's, not the computer's.
+        MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            platformBrightness: switch (context.fluffyTheme.isDark) {
+              true => .dark,
+              false => .light,
+            },
+          ),
+          child: desktopView,
+        ),
         // An app moved to the phone that the phone didn't bring forward:
         // it is there, behind what it shows.
         if (leftBehind case final app?)

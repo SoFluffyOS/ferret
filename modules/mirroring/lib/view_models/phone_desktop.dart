@@ -53,6 +53,8 @@ class PhoneDesktop extends ChangeNotifier
        },
        launcher = _desktop.launcherFor(deviceId, deviceName),
        preferences = DesktopPreferences(
+         // Light or dark as Ferret is, until the person picks one.
+         theme: .automatic,
          snapshot: _desktop.feature.settings.desktopLook,
        ) {
     controller = DesktopController(

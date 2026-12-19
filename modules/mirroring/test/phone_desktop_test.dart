@@ -8,7 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/mirroring.dart';
 import 'package:protocol/protocol.dart';
 import 'package:provider/provider.dart';
-import 'package:sofluffy_ui/sofluffy_ui.dart' show MenuButton;
+import 'package:sofluffy_ui/sofluffy_ui.dart' show FluffyTheme, MenuButton;
 
 import 'helpers/fake_app_route.dart';
 import 'helpers/fake_phone_notifications.dart';
@@ -452,6 +452,7 @@ void main() {
     FeatureWindows? windows,
     PhoneNotifications? notifications,
     PhoneBattery Function()? battery,
+    Brightness brightness = .light,
   }) => testApp(
     ChangeNotifierProvider.value(
       value: viewModel,
@@ -466,6 +467,7 @@ void main() {
       ),
     ),
     scroll: false,
+    brightness: brightness,
   );
 
   testWidgets('a phone no cable reaches says so, as the launcher does', (
@@ -478,6 +480,35 @@ void main() {
     expect(find.text('Connect Old tablet'), findsOne);
     expect(find.byType(FluffyDesktop), findsNothing);
     expect(find.text('Old tablet — Desktop'), findsOne);
+  });
+
+  testWidgets('the desktop is light or dark as Ferret is, until the person '
+      'picks', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Brightness shown() => FluffyTheme.of(
+      tester.element(find.byType(DesktopLookScope)),
+    ).brightness;
+
+    for (final ferret in [Brightness.light, Brightness.dark]) {
+      await tester.pumpWidget(
+        page('ABC123', 'Pixel 9', brightness: ferret),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(shown(), ferret);
+    }
+
+    tester
+            .widget<FluffyDesktop>(find.byType(FluffyDesktop))
+            .preferences
+            ?.theme =
+        .light;
+    await tester.pump();
+    expect(shown(), Brightness.light, reason: 'Ferret is dark: the last one');
+
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('a phone whose apps came shows its desktop', (tester) async {
