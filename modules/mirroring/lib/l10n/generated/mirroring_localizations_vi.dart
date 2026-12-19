@@ -2032,6 +2032,20 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       'Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Ứng dụng của $device nằm ở dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc nhấn $keys để tìm tất cả.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc tìm tất cả bằng kính lúp.';
+
+  @override
   String appOpening(String app) {
     return 'Đang mở $app…';
   }

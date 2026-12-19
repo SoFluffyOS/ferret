@@ -344,6 +344,36 @@ class _Content extends StatelessWidget {
     final leftBehind = context.select<PhoneDesktop, String?>(
       (desktop) => desktop.launcher.leftBehind,
     );
+    final welcome = context.select<PhoneDesktop, bool>(
+      (desktop) => desktop.welcome,
+    );
+    final launcherKeys = desktop.preferences.keymap.label(
+      DesktopCommand.launcher,
+    );
+    // What the desktop says over its windows, one thing at a time.
+    final notice = switch ((leftBehind, welcome)) {
+      // An app moved to the phone that the phone didn't bring forward: it
+      // is there, behind what it shows.
+      (final app?, _) => DesktopNotice(
+        title: l10n.desktopLeftBehindTitle(app, desktop.deviceName),
+        body: l10n.desktopLeftBehindBody,
+        dismissLabel: l10n.close,
+        onDismiss: desktop.launcher.dismissLeftBehind,
+      ),
+      // The first time: where the phone's apps are.
+      (null, true) => DesktopNotice(
+        title: l10n.desktopWelcomeTitle(desktop.deviceName),
+        body: switch (launcherKeys) {
+          final keys? => l10n.desktopWelcomeBody(keys),
+          null => l10n.desktopWelcomeBodyNoKeys,
+        },
+        dismissLabel: l10n.close,
+        onDismiss: () => unawaited(desktop.dismissWelcome()),
+        icon: LucideIcons.lightbulb,
+        tone: .accent,
+      ),
+      _ => null,
+    };
     final desktopView = FluffyDesktop(
       controller: desktop.controller,
       preferences: desktop.preferences,
@@ -396,9 +426,7 @@ class _Content extends StatelessWidget {
           ),
           child: desktopView,
         ),
-        // An app moved to the phone that the phone didn't bring forward:
-        // it is there, behind what it shows.
-        if (leftBehind case final app?)
+        if (notice case final notice?)
           Positioned(
             top: Spacing.d12,
             left: Spacing.d12,
@@ -413,12 +441,7 @@ class _Content extends StatelessWidget {
                       borderRadius: Spacing.r12,
                     ),
                   ),
-                  child: DesktopNotice(
-                    title: l10n.desktopLeftBehindTitle(app, desktop.deviceName),
-                    body: l10n.desktopLeftBehindBody,
-                    dismissLabel: l10n.close,
-                    onDismiss: desktop.launcher.dismissLeftBehind,
-                  ),
+                  child: notice,
                 ),
               ),
             ),

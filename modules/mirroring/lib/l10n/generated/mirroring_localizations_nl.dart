@@ -2044,6 +2044,20 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
       'Ferret kon de app niet naar voren halen. Open hem via de recente apps van de telefoon.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'De apps van $device staan in het Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Klik op een app om hem in een venster te openen, of druk op $keys om ze allemaal te doorzoeken.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Klik op een app om hem in een venster te openen, of doorzoek ze allemaal met het vergrootglas.';
+
+  @override
   String appOpening(String app) {
     return '$app openen…';
   }

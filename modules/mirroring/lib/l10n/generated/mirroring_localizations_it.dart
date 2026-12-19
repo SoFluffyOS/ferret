@@ -2050,6 +2050,20 @@ class MirroringLocalizationsIt extends MirroringLocalizations {
       'Ferret non è riuscito a portarla in primo piano. Aprila dalle app recenti del telefono.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Le app di $device sono nel Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Fai clic su una per aprirla in una finestra, o premi $keys per cercarle tutte.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Fai clic su una per aprirla in una finestra, o cercale tutte con la lente.';
+
+  @override
   String appOpening(String app) {
     return 'Apertura di $app…';
   }

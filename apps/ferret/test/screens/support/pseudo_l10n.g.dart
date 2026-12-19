@@ -2694,6 +2694,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get desktopLeftBehindBody => pseudo(super.desktopLeftBehindBody);
   @override
+  String get desktopWelcomeBodyNoKeys => pseudo(super.desktopWelcomeBodyNoKeys);
+  @override
   String get appStayedBody => pseudo(super.appStayedBody);
   @override
   String get appFailedBody => pseudo(super.appFailedBody);
@@ -3289,6 +3291,12 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String desktopLeftBehindTitle(String app, String device) =>
       pseudo(super.desktopLeftBehindTitle(app, device));
+  @override
+  String desktopWelcomeTitle(String device) =>
+      pseudo(super.desktopWelcomeTitle(device));
+  @override
+  String desktopWelcomeBody(String keys) =>
+      pseudo(super.desktopWelcomeBody(keys));
   @override
   String appOpening(String app) =>
       pseudo(super.appOpening(app));

@@ -2033,6 +2033,30 @@
     }
   },
   "desktopLeftBehindBody": "Ferret couldn't bring it to the front. Open it from the phone's recent apps.",
+  "desktopWelcomeTitle": "{device}'s apps are in the dock",
+  "@desktopWelcomeTitle": {
+    "description": "Ferret Desktop's first-time card: where the phone's apps are.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "desktopWelcomeBody": "Click one to open it in a window, or press {keys} to search them all.",
+  "@desktopWelcomeBody": {
+    "description": "Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+Shift+L"
+      }
+    }
+  },
+  "desktopWelcomeBodyNoKeys": "Click one to open it in a window, or search them all with the magnifier.",
+  "@desktopWelcomeBodyNoKeys": {
+    "description": "desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button."
+  },
   "appOpening": "Opening {app}…",
   "@appOpening": {
     "placeholders": {

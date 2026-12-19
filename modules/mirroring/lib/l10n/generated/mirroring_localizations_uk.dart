@@ -2050,6 +2050,20 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
       'Ferret не вдалося вивести застосунок на передній план. Відкрийте його з нещодавніх застосунків телефона.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Застосунки $device — у Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Натисніть застосунок, щоб відкрити його у вікні, або натисніть $keys, щоб знайти будь-який.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Натисніть застосунок, щоб відкрити його у вікні, або знайдіть будь-який за допомогою лупи.';
+
+  @override
   String appOpening(String app) {
     return 'Відкриваємо $app…';
   }

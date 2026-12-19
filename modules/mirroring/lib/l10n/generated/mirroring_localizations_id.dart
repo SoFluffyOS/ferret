@@ -2041,6 +2041,20 @@ class MirroringLocalizationsId extends MirroringLocalizations {
       'Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Aplikasi $device ada di Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Klik salah satu untuk membukanya di jendela, atau tekan $keys untuk mencari semuanya.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Klik salah satu untuk membukanya di jendela, atau cari semuanya dengan kaca pembesar.';
+
+  @override
   String appOpening(String app) {
     return 'Membuka $app…';
   }

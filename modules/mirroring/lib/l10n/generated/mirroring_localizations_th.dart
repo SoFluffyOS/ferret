@@ -2027,6 +2027,20 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
       'Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'แอปของ $device อยู่ใน Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'คลิกแอปเพื่อเปิดในหน้าต่าง หรือกด $keys เพื่อค้นหาแอปทั้งหมด';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'คลิกแอปเพื่อเปิดในหน้าต่าง หรือค้นหาแอปทั้งหมดด้วยแว่นขยาย';
+
+  @override
   String appOpening(String app) {
     return 'กำลังเปิด $app…';
   }

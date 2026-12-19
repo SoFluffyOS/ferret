@@ -649,7 +649,6 @@ void main() {
     });
     await tester.pump();
 
-    // ignore: avoid_print
     expect(find.text('Chrome is back on Pixel 9'), findsOne);
     await tester.tap(find.byIcon(LucideIcons.x));
     await tester.pump();
@@ -657,6 +656,43 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('the first time, the desktop says where the phone\'s apps '
+      'are, until closed, on any phone', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Pixel 9\'s apps are in the dock'), findsOne);
+    expect(
+      find.textContaining(
+        RegExp(r'^Click one to open it in a window, or press .*L to search'),
+      ),
+      findsOne,
+      reason: 'with the launcher\'s keys',
+    );
+    await tester.tap(find.byIcon(LucideIcons.x));
+    await tester.pump();
+    expect(find.text('Pixel 9\'s apps are in the dock'), findsNothing);
+    expect(feature.settings.desktopWelcomed, isTrue);
+
+    await tester.pumpWidget(page('XYZ', 'Old tablet'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('apps are in the dock'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('opening an app says the apps were found', () async {
+    expect(desktop.welcome, isTrue);
+    await openFromDock(_maps);
+    expect(desktop.welcome, isFalse);
+    expect(feature.settings.desktopWelcomed, isTrue);
   });
 
   testWidgets('with nothing open on the phone, the dock has no button for '

@@ -26,6 +26,8 @@ Your **favourites** are pinned in the dock. Open another app and you get another
 
 ## 🖥️ The desktop
 
+The first time, a card says where the phone's apps are: in the dock, and in the launcher, with its shortcut. It goes once you close it or open an app.
+
 The windows, the dock and the launcher work as in [Fluffy Desktop](https://github.com/SoFluffyOS/fluffy_desktop/blob/main/docs/using.md): drag a title bar to move a window, drag it to an edge to snap it, double-click the title to maximize it, and click the active app in the dock to minimize it. Right-click the wallpaper, a title bar or a dock icon for more.
 
 The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. **Clear all** clears them on the phone too.

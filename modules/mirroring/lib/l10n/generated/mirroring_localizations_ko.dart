@@ -1998,6 +1998,20 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
       'Ferret이 앱을 앞으로 가져오지 못했어요. 휴대전화의 최근 앱에서 여세요.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device의 앱은 Dock에 있습니다';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '앱을 클릭하면 창에서 열립니다. $keys를 누르면 모든 앱을 검색할 수 있습니다.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      '앱을 클릭하면 창에서 열립니다. 돋보기로 모든 앱을 검색할 수 있습니다.';
+
+  @override
   String appOpening(String app) {
     return '$app 여는 중…';
   }

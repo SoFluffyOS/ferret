@@ -2582,6 +2582,24 @@ abstract class MirroringLocalizations {
   /// **'Ferret couldn\'t bring it to the front. Open it from the phone\'s recent apps.'**
   String get desktopLeftBehindBody;
 
+  /// Ferret Desktop's first-time card: where the phone's apps are.
+  ///
+  /// In en, this message translates to:
+  /// **'{device}\'s apps are in the dock'**
+  String desktopWelcomeTitle(String device);
+
+  /// Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or press {keys} to search them all.'**
+  String desktopWelcomeBody(String keys);
+
+  /// desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or search them all with the magnifier.'**
+  String get desktopWelcomeBodyNoKeys;
+
   /// No description provided for @appOpening.
   ///
   /// In en, this message translates to:

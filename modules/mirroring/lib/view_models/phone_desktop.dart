@@ -134,6 +134,22 @@ class PhoneDesktop extends ChangeNotifier
   /// Asks the phone for its apps.
   Future<void> start() => launcher.start();
 
+  /// Whether to say where the phone's apps are: until the person closes
+  /// that, or opens one, on any phone's desktop.
+  bool get welcome => !_desktop.feature.settings.desktopWelcomed;
+
+  /// Says no more where the apps are, on any phone's desktop.
+  Future<void> dismissWelcome() async {
+    if (!welcome) {
+      return;
+    }
+
+    await _desktop.feature.settings.setDesktopWelcomed();
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
   @override
   Iterable<Application> get applications => [
     for (final app in _apps.values)
@@ -166,6 +182,9 @@ class PhoneDesktop extends ChangeNotifier
     if (app == null) {
       throw StateError('The phone has no app ${id.value}');
     }
+
+    // The person found the apps.
+    unawaited(dismissWelcome());
 
     final windowId = DesktopViewModel.windowId(deviceId, app.packageName);
     if (_arrived.remove(windowId) case final session?) {

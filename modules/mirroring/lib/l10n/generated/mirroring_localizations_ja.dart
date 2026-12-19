@@ -2004,6 +2004,20 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
       'Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device のアプリは Dock にあります';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'クリックするとウインドウで開きます。$keys ですべてのアプリを検索できます。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'クリックするとウインドウで開きます。虫めがねですべてのアプリを検索できます。';
+
+  @override
   String appOpening(String app) {
     return '$app を開いています…';
   }

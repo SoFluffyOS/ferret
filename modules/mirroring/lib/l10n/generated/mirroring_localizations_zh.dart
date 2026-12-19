@@ -1993,6 +1993,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktopLeftBehindBody => 'Ferret 无法将其切换到前台。请从手机的最近应用中打开它。';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device 的应用在程序坞中';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '点按一个应用即可在窗口中打开，或按 $keys 搜索所有应用。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys => '点按一个应用即可在窗口中打开，或用放大镜搜索所有应用。';
+
+  @override
   String appOpening(String app) {
     return '正在打开 $app…';
   }
@@ -4230,6 +4243,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get desktopLeftBehindBody => 'Ferret 無法將其切換到前景。請從手機的最近使用的應用程式中開啟它。';
+
+  @override
+  String desktopWelcomeTitle(String device) {
+    return '$device 的 App 在 Dock 中';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '按一下 App 即可在視窗中打開，或按 $keys 搜尋所有 App。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys => '按一下 App 即可在視窗中打開，或用放大鏡搜尋所有 App。';
 
   @override
   String appOpening(String app) {

@@ -30,6 +30,7 @@ class MirroringSettings {
   static const desktopRecentKey = 'mirroring.desktop_recent';
   static const desktopLookKey = 'mirroring.desktop_look';
   static const desktopLayoutsKey = 'mirroring.desktop_layouts';
+  static const desktopWelcomedKey = 'mirroring.desktop_welcomed';
 
   /// How many phones' window layouts Ferret Desktop keeps.
   static const desktopLayoutsKept = 10;
@@ -191,6 +192,12 @@ class MirroringSettings {
       if (id != targetId) id,
     targetId,
   ]);
+
+  /// Whether Ferret Desktop has said once where the phone's apps are: the
+  /// person closed that, or opened an app.
+  bool get desktopWelcomed => _store.get<bool>(desktopWelcomedKey) ?? false;
+
+  Future<void> setDesktopWelcomed() => _store.set(desktopWelcomedKey, true);
 
   Future<void> setEnabled(bool value) => _store.set(enabledKey, value);
 

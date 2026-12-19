@@ -2038,6 +2038,20 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       'Ferret uygulamayı öne getiremedi. Telefonun son uygulamalarından açın.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device uygulamaları Dock’ta';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Bir pencerede açmak için birine tıklayın ya da hepsinde aramak için $keys tuşlarına basın.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Bir pencerede açmak için birine tıklayın ya da büyüteçle hepsinde arayın.';
+
+  @override
   String appOpening(String app) {
     return '$app açılıyor…';
   }
