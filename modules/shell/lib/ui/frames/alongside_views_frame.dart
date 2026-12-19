@@ -1,6 +1,3 @@
-import 'dart:ui';
-
-import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/app.dart';
@@ -17,11 +14,9 @@ class AlongsideViewsFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alongside = context
-        .select<
-          FeatureWindowHost?,
-          List<({FeatureWindow window, FlutterView view})>
-        >((host) => host?.alongside ?? const []);
+    final alongside = context.select<FeatureWindowHost?, List<AlongsideView>>(
+      (host) => host?.alongside ?? const [],
+    );
 
     return ViewAnchor(
       view: switch (alongside) {
@@ -32,7 +27,10 @@ class AlongsideViewsFrame extends StatelessWidget {
               View(
                 key: ValueKey(open.view.viewId),
                 view: open.view,
-                child: FeatureWindowView(window: open.window),
+                child: FeatureWindowView(
+                  window: open.window,
+                  shown: open.shown,
+                ),
               ),
           ],
         ),

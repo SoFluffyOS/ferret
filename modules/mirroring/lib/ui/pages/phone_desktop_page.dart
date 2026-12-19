@@ -379,6 +379,8 @@ class _Content extends StatelessWidget {
       preferences: desktop.preferences,
       // The computer shows the time already.
       showClock: false,
+      // A minimized window shows nothing, so its apps' pictures stop.
+      visible: FeatureWindowShown.of(context),
       settingsId: PhoneDesktop.settingsId,
       wallpaperStore: context.read<DesktopViewModel>().wallpaper,
       notifications: desktop.notifications,

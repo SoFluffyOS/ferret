@@ -146,6 +146,9 @@ class _FakeEngineWindow implements EngineWindow {
   bool isOpen = true;
 
   @override
+  final ValueNotifier<bool> shown = ValueNotifier(true);
+
+  @override
   bool isFullScreen = false;
 
   int activated = 0;
@@ -499,6 +502,11 @@ void main() {
       expect(picture.width / picture.height, closeTo(1080 / 2400, 0.01));
       expect(host.openId, 'pixel');
       expect(host.alongside.single.window.id, 'pixel');
+      expect(
+        host.alongside.single.shown,
+        same(window.shown),
+        reason: 'what is drawn in it hears when it is minimized',
+      );
 
       expect(await host.open(_screenOf('pixel', 'Pixel 9')), isTrue);
       expect(engine.opened, hasLength(1));

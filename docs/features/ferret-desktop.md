@@ -36,7 +36,7 @@ Its shortcuts work while an app has the keyboard too, such as **Ctrl + Shift + L
 
 Close the desktop and open it again, and the apps you had open come back in their windows, where they were. A minimized one stays minimized. Ferret keeps this, in its settings, for the last ten phones you used it with.
 
-A window you minimize, or a desktop you can't see, **stops showing its app's picture**: your computer decodes nothing for it. It picks up again, from a fresh picture, when you look at it.
+A window you minimize, or the whole desktop when you minimize its window, **stops showing its app's picture**: your computer decodes nothing for it. It picks up again, from a fresh picture, when you look at it.
 
 ## 🪟 Use it like a desktop app
 

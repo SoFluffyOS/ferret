@@ -5,6 +5,8 @@
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/src/widgets/_window_linux.dart';
 import 'package:flutter/src/widgets/_window_win32.dart';
@@ -38,6 +40,20 @@ class FlutterEngineWindow implements EngineWindow {
 
   @override
   bool get isOpen => !_controller.isDestroyed;
+
+  @override
+  late final ValueListenable<bool> shown = _watchShown();
+
+  ValueNotifier<bool> _watchShown() {
+    final shown = ValueNotifier(isOpen && !_controller.isMinimized);
+    _controller.addListener(() {
+      if (isOpen) {
+        shown.value = !_controller.isMinimized;
+      }
+    });
+
+    return shown;
+  }
 
   @override
   bool get isFullScreen => isOpen && _controller.isFullscreen;

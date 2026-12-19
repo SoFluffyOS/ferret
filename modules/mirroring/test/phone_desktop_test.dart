@@ -600,6 +600,38 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('a minimized desktop window shows nothing, so its apps\' '
+      'pictures stop, and shows them again when restored', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+
+    await tester.pumpWidget(
+      FeatureWindowShown(shown: shown, child: page('ABC123', 'Pixel 9')),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byIcon(LucideIcons.settings));
+    await tester.pumpAndSettle();
+    expect(find.byType(DesktopSettings), findsOne);
+
+    shown.value = false;
+    await tester.pump();
+    expect(
+      tester.widget<FluffyDesktop>(find.byType(FluffyDesktop)).visible,
+      isFalse,
+    );
+    expect(find.byType(DesktopSettings), findsNothing);
+
+    shown.value = true;
+    await tester.pumpAndSettle();
+    expect(find.byType(DesktopSettings), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('what is open on the phone\'s own screen moves into a window '
       'from the dock', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);

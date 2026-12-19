@@ -4,11 +4,20 @@ import 'dart:ui';
 import 'package:core/core.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/engine_window.dart';
 import 'package:shell/services/engine_windows.dart';
 import 'package:shell/services/window_frames.dart';
+
+/// A window open next to the others, with what its feature draws in it,
+/// and whether it can be seen, where Ferret can tell.
+typedef AlongsideView = ({
+  FeatureWindow window,
+  FlutterView view,
+  ValueListenable<bool>? shown,
+});
 
 /// The window a feature opened for itself, such as a phone's screen on a
 /// Mac: one more Flutter view next to the popover and the desktop window,
@@ -18,6 +27,7 @@ import 'package:shell/services/window_frames.dart';
 /// On Windows and Linux, windows come from Flutter itself through
 /// [EngineWindows], where the Mac has its menubar plugin's: the feature's
 /// one window, such as a phone's screen, and those opened alongside.
+
 class FeatureWindowHost extends ChangeNotifier
     with WidgetsBindingObserver
     implements FeatureWindows {
@@ -75,13 +85,20 @@ class FeatureWindowHost extends ChangeNotifier
 
   /// The windows open next to the others whose views Flutter has, with
   /// what each feature wants drawn in them.
-  List<({FeatureWindow window, FlutterView view})> get alongside => [
+  /// [shown] says whether each can be seen, where Ferret can tell.
+  List<AlongsideView> get alongside => [
     for (final open in _alongside.values)
-      if (open.view case final view?) (window: open.window, view: view),
+      if (open.view case final view?)
+        (window: open.window, view: view, shown: null),
     for (final open in _engine.values)
-      if (open.engine.isOpen) (window: open.window, view: open.engine.view),
+      if (open.engine.isOpen)
+        (
+          window: open.window,
+          view: open.engine.view,
+          shown: open.engine.shown,
+        ),
     if (_picture case final open? when open.engine.isOpen)
-      (window: open.window, view: open.engine.view),
+      (window: open.window, view: open.engine.view, shown: open.engine.shown),
   ];
 
   Future<void> start() async {

@@ -1,5 +1,6 @@
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/app_localizations.dart';
@@ -13,9 +14,12 @@ import 'package:shell/ui/frames/feature_window_drop_zone.dart';
 /// strings, with a navigator and a size of its own. It has no device list
 /// and no pages of the app: the window is the feature's.
 class FeatureWindowView extends StatelessWidget {
-  const FeatureWindowView({super.key, required this.window});
+  const FeatureWindowView({super.key, required this.window, this.shown});
 
   final FeatureWindow window;
+
+  /// False while the window is minimized; null where Ferret can't tell.
+  final ValueListenable<bool>? shown;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,13 @@ class FeatureWindowView extends StatelessWidget {
         settings: settings,
         pageBuilder: (context, _, _) => builder(context),
       ),
-      home: Builder(builder: window.builder),
+      home: switch (shown) {
+        final shown? => FeatureWindowShown(
+          shown: shown,
+          child: Builder(builder: window.builder),
+        ),
+        null => Builder(builder: window.builder),
+      },
       builder: (context, child) {
         final content = AppLockFrame(child: child ?? const SizedBox.shrink());
 
