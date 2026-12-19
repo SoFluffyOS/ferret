@@ -242,6 +242,12 @@ class MirroringSettings {
 
   Future<void> setDesktopLook(String look) => _store.set(desktopLookKey, look);
 
+  /// [desktopLook] each time it changes, such as from another phone's
+  /// desktop open beside this one.
+  Stream<String?> get desktopLookChanges => _store.changes
+      .where((key) => key == desktopLookKey)
+      .map((_) => desktopLook);
+
   /// Where the windows of the phone [deviceId]'s desktop were when it last
   /// closed, as Fluffy Desktop writes it; null for a phone without one.
   String? desktopLayout(String deviceId) => _layouts()[deviceId];

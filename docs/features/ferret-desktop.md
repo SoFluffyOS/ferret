@@ -57,7 +57,7 @@ The window gives the app its room. **100 %** makes one point on your screen one 
 
 ## ⚙️ Settings
 
-**⚙** in the dock opens the desktop's Settings, as does **Settings** in the menu of a right-click on the desktop, or its shortcut. Choose the theme (**Automatic**, the first time, is light or dark as Ferret is), the wallpaper (or a picture of your own, which **Remove picture** deletes again), the dock (its place, size and when it hides), how windows look and snap, and the shortcuts. **Phone apps** has the size of the phone's apps. Ferret keeps your choices for the desktop of every phone; the apps in each phone's dock are that phone's favourites.
+**⚙** in the dock opens the desktop's Settings, as does **Settings** in the menu of a right-click on the desktop, or its shortcut. Choose the theme (**Automatic**, the first time, is light or dark as Ferret is), the wallpaper (or a picture of your own, which **Remove picture** deletes again), the dock (its place, size and when it hides), how windows look and snap, and the shortcuts. **Phone apps** has the size of the phone's apps. Ferret keeps your choices for the desktop of every phone, and two phones' desktops open at once change together; the apps in each phone's dock are that phone's favourites.
 
 ## 🔌 What you need
 

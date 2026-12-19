@@ -452,6 +452,40 @@ void main() {
     next.dispose();
   });
 
+  test('two phones\' desktops open together share each change to the '
+      'look, and each keeps its own dock', () async {
+    final other = PhoneDesktop(
+      viewModel,
+      deviceId: 'XYZ789',
+      deviceName: 'Pixel 7',
+      buildWindow: (id, session, close, again) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
+      saveDelay: Duration.zero,
+    );
+    addTearDown(other.dispose);
+    other.preferences.pin(PhoneDesktop.appIdOf(_maps), pinned: true);
+
+    desktop.preferences.accent = DesktopAccent.pink;
+    for (var i = 0; i < 5; i++) {
+      await settle();
+    }
+    expect(other.preferences.accent, DesktopAccent.pink);
+    expect(
+      other.preferences.isPinned(PhoneDesktop.appIdOf(_maps), byDefault: false),
+      isTrue,
+      reason: 'the dock\'s apps are each phone\'s own',
+    );
+
+    // The other's next change keeps the accent it took.
+    other.preferences.dockSize = 40;
+    for (var i = 0; i < 5; i++) {
+      await settle();
+    }
+    expect(desktop.preferences.dockSize, 40);
+    expect(desktop.preferences.accent, DesktopAccent.pink);
+    expect(feature.settings.desktopLook, contains('"accent":"pink"'));
+  });
+
   test('a change still waiting when the desktop closes is kept', () async {
     final slow = PhoneDesktop(
       viewModel,

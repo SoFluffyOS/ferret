@@ -65,6 +65,10 @@ class PhoneDesktop extends ChangeNotifier
     );
     launcher.addListener(_launcherChanged);
     preferences.addListener(_lookChanged);
+    // Another phone's desktop, open beside this one, changed the look.
+    _otherLook = _desktop.feature.settings.desktopLookChanges.listen(
+      _lookSaved,
+    );
     _desktop.attachHost(deviceId, this);
   }
 
@@ -106,6 +110,10 @@ class PhoneDesktop extends ChangeNotifier
   /// phone's favourites.
   final DesktopPreferences preferences;
   Timer? _save;
+  StreamSubscription<String?>? _otherLook;
+
+  /// Taking the look another desktop saved, which is no change to save.
+  bool _taking = false;
 
   /// Sessions [DesktopViewModel] handed over, until their window takes
   /// them, by Ferret's window id.
@@ -273,8 +281,32 @@ class PhoneDesktop extends ChangeNotifier
   }
 
   void _lookChanged() {
+    if (_taking) {
+      return;
+    }
+
     _save?.cancel();
     _save = Timer(saveDelay, _saveLook);
+  }
+
+  /// The look kept for every phone changed. This desktop takes it, and
+  /// keeps its own dock's apps, unless it has a change of its own still to
+  /// save: the latest change wins, and the others take it once saved.
+  void _lookSaved(String? look) {
+    if (_disposed || _save != null || look == null) {
+      return;
+    }
+
+    if (look == lookOf(preferences)) {
+      return;
+    }
+
+    _taking = true;
+    try {
+      preferences.apply(look);
+    } finally {
+      _taking = false;
+    }
   }
 
   void _saveLook() {
@@ -329,6 +361,7 @@ class PhoneDesktop extends ChangeNotifier
   void dispose() {
     _disposed = true;
     _desktop.detachHost(deviceId, this);
+    unawaited(_otherLook?.cancel());
     launcher
       ..removeListener(_launcherChanged)
       ..dispose();
