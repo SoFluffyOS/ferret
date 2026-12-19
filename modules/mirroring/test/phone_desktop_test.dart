@@ -512,6 +512,25 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  for (final mode in [Brightness.light, Brightness.dark]) {
+    testWidgets('every word of the desktop\'s Settings is readable over its '
+        'wallpaper, the selected page\'s name too ($mode)', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(page('ABC123', 'Pixel 9', brightness: mode));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byIcon(LucideIcons.settings));
+      await tester.pumpAndSettle();
+
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('a phone whose apps came shows its desktop', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
