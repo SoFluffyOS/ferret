@@ -113,6 +113,11 @@ class _MirrorInputState extends State<MirrorInput> {
   /// "ee" into "ê" by rewriting what it typed before.
   final TextEditingController _composer = TextEditingController();
 
+  /// Where the last click or tap went in the app: the phone's text field
+  /// is almost always there, so the input method's own window, with
+  /// Pinyin's or Japanese's choices, opens next to it.
+  Offset? _typingAt;
+
   /// Keys reach this node first, before the field's own editing keys:
   /// outside composing, arrows, Delete and shortcuts are the device's.
   late final FocusNode _composerFocus = FocusNode(
@@ -240,6 +245,11 @@ class _MirrorInputState extends State<MirrorInput> {
       );
     }
 
+    final composer = TextComposer(
+      controller: _composer,
+      focusNode: _composerFocus,
+    );
+
     return Focus(
       focusNode: widget.focusNode,
       onFocusChange: _onFocusChange,
@@ -247,13 +257,16 @@ class _MirrorInputState extends State<MirrorInput> {
         fit: .expand,
         children: [
           pointing,
-          PositionedDirectional(
-            start: 0,
-            bottom: 0,
-            child: TextComposer(
-              controller: _composer,
-              focusNode: _composerFocus,
-            ),
+          // One kind of Positioned either way, so the field, and the
+          // input method's word in progress, stay as it moves.
+          Positioned(
+            left: _typingAt?.dx ?? 0,
+            top: _typingAt?.dy,
+            bottom: switch (_typingAt) {
+              null => 0,
+              _ => null,
+            },
+            child: composer,
           ),
         ],
       ),
@@ -443,6 +456,7 @@ class _MirrorInputState extends State<MirrorInput> {
     if (widget.composesText) {
       _settle();
       _composerFocus.requestFocus();
+      _typeAt(event);
     }
 
     if (_isFinger(event)) {
@@ -459,6 +473,18 @@ class _MirrorInputState extends State<MirrorInput> {
 
     _pressed[event.pointer] = event.buttons;
     _send(SendPointer(_pointerOf(.down, event, size)));
+  }
+
+  void _typeAt(PointerDownEvent event) {
+    final isPrimary = switch (event.kind) {
+      .touch || .stylus => true,
+      _ => event.buttons == kPrimaryMouseButton,
+    };
+    if (!isPrimary || event.localPosition == _typingAt) {
+      return;
+    }
+
+    setState(() => _typingAt = event.localPosition);
   }
 
   void _onHover(PointerHoverEvent event, Size size) {
