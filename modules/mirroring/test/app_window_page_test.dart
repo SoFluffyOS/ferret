@@ -141,6 +141,7 @@ void main() {
 
   testWidgets('a phone that can\'t send one more app says so in the app\'s '
       'window', (tester) async {
+    var again = 0;
     final route = _OneApp();
     final session = AppWindowSession(
       app: const PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
@@ -167,6 +168,7 @@ void main() {
             scale: DesktopScale.normal,
             hasBar: false,
             onClose: () {},
+            onOpenAgain: () => again++,
           ),
         ),
         scroll: false,
@@ -179,8 +181,85 @@ void main() {
 
     expect(find.text('Pixel 9 can\'t send more apps at once'), findsOne);
     expect(find.text('Close one of its windows to open Chrome.'), findsOne);
+    await tester.tap(find.text('Try again'));
+    expect(again, 1, reason: 'once another window closed, it opens here');
     await tester.pump(const Duration(seconds: 11));
   });
+
+  for (final (end, title) in [
+    (FeedEnd.lostConnection, 'Pixel 9 isn\'t connected anymore'),
+    (FeedEnd.failed, 'Pixel 9 couldn\'t send Chrome'),
+  ]) {
+    for (final canOpenAgain in [true, false]) {
+      testWidgets('an app that ended with $end opens again in its window, '
+          'or closes (in the desktop: $canOpenAgain)', (tester) async {
+        final route = _OneApp();
+        final session = AppWindowSession(
+          app: const PhoneApp(
+            packageName: 'com.android.chrome',
+            label: 'Chrome',
+          ),
+          show: const OpenApp('com.android.chrome'),
+          target: const MirrorTarget(
+            routeId: 'adb',
+            id: 'ABC123',
+            name: 'Pixel 9',
+          ),
+          route: route,
+          createDecoder: FakeDecoder.new,
+          codecs: const [.h264],
+          writeClipboard: (_) async {},
+          readClipboard: () async => null,
+          screenshots: ScreenshotStore(
+            downloads: '/Users/me/Downloads',
+            run: (_, _) async {},
+          ),
+        );
+        addTearDown(session.dispose);
+        var again = 0;
+        var closed = 0;
+        Widget window({required bool canOpenAgain}) => testApp(
+          SizedBox(
+            width: 600,
+            height: 400,
+            child: AppWindowPage(
+              session: session,
+              scale: DesktopScale.normal,
+              hasBar: false,
+              onClose: () => closed++,
+              onOpenAgain: switch (canOpenAgain) {
+                true => () => again++,
+                false => null,
+              },
+            ),
+          ),
+          scroll: false,
+        );
+        await tester.pumpWidget(window(canOpenAgain: canOpenAgain));
+        await tester.pump();
+
+        route.feed.emit(FeedEnded(end));
+        await tester.pump();
+
+        expect(find.text(title), findsOne);
+        if (canOpenAgain) {
+          await tester.tap(find.text('Try again'));
+          expect(again, 1);
+        }
+        // Outside the desktop, only Close.
+        expect(
+          find.text('Try again'),
+          switch (canOpenAgain) {
+            true => findsOne,
+            false => findsNothing,
+          },
+        );
+        await tester.tap(find.text('Close'));
+        expect(closed, 1);
+        await tester.pump(const Duration(seconds: 11));
+      });
+    }
+  }
 
   testWidgets('an app comes back a few pixels smaller than its window and '
       'is drawn one pixel for one, not stretched', (tester) async {

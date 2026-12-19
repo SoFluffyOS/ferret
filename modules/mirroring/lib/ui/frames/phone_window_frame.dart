@@ -22,6 +22,7 @@ class PhoneWindowFrame extends StatefulWidget {
     required this.windowId,
     required this.session,
     required this.onClose,
+    this.onOpenAgain,
   });
 
   final DesktopViewModel desktop;
@@ -32,6 +33,9 @@ class PhoneWindowFrame extends StatefulWidget {
 
   /// Closes the window: the app goes back to the phone.
   final VoidCallback onClose;
+
+  /// Opens the app in this window again, once it ended.
+  final VoidCallback? onOpenAgain;
 
   @override
   State<PhoneWindowFrame> createState() => _PhoneWindowFrameState();
@@ -172,6 +176,7 @@ class _PhoneWindowFrameState extends State<PhoneWindowFrame> {
       session: widget.session,
       scale: desktop.scale,
       onClose: widget.onClose,
+      onOpenAgain: widget.onOpenAgain,
       hasBar: false,
       drops: desktop.dropsFor(widget.windowId),
       windowId: widget.windowId,

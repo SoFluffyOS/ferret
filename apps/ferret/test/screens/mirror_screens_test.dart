@@ -2000,6 +2000,8 @@ class _AppWindow extends StatelessWidget {
       session: session,
       scale: DesktopScale.normal,
       onClose: () {},
+      // As in Ferret Desktop, where an app that ended can open again.
+      onOpenAgain: () {},
       drops: rig.desktop.dropsFor(id),
       windowId: id,
       desktop: rig.desktop,

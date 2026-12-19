@@ -97,11 +97,12 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
       deviceName: widget.deviceName,
       notifications: widget.notifications,
       battery: widget.battery?.call(),
-      buildWindow: (id, session, close) => PhoneWindowFrame(
+      buildWindow: (id, session, close, openAgain) => PhoneWindowFrame(
         desktop: _viewModel,
         windowId: id,
         session: session,
         onClose: close,
+        onOpenAgain: openAgain,
       ),
       buildSettings: () => DesktopSettings(
         controller: _desktop.controller,

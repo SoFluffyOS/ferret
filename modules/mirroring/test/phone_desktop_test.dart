@@ -27,6 +27,7 @@ void main() {
   late DesktopViewModel viewModel;
   late List<String> ownWindows;
   late Map<String, AppWindowSession> shown;
+  late Map<String, VoidCallback> openAgain;
   late PhoneDesktop desktop;
   var disposed = false;
 
@@ -50,6 +51,7 @@ void main() {
     await settle();
     ownWindows = [];
     shown = {};
+    openAgain = {};
     viewModel = DesktopViewModel(feature, taskPoll: const Duration(hours: 1))
       ..openWindow = (id, session) async {
         ownWindows.add(id);
@@ -59,8 +61,9 @@ void main() {
       viewModel,
       deviceId: 'ABC123',
       deviceName: 'Pixel 9',
-      buildWindow: (id, session, close) {
+      buildWindow: (id, session, close, again) {
         shown[id] = session;
+        openAgain[id] = again;
         return SizedBox(key: ValueKey(id));
       },
       buildSettings: () => const SizedBox(key: ValueKey('settings')),
@@ -129,7 +132,7 @@ void main() {
       viewModel,
       deviceId: 'ABC123',
       deviceName: 'Pixel 9',
-      buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildWindow: (id, session, close, openAgain) => const SizedBox.shrink(),
       buildSettings: () => const SizedBox.shrink(),
     );
     await second.start();
@@ -211,6 +214,25 @@ void main() {
     expect(session?.hidden, isTrue, reason: 'the whole desktop is hidden');
   });
 
+  test('Try again opens the app again in the same window, with a new '
+      'display', () async {
+    final window = await openFromDock(_chrome);
+    final first = shown[chromeId];
+    final again = openAgain[chromeId];
+    if (again == null) {
+      fail('The window was given no way to open again');
+    }
+
+    again();
+    for (var i = 0; i < 10; i++) {
+      await settle();
+    }
+
+    expect(desktop.controller.windows.single.id, window.id);
+    expect(shown[chromeId], isNot(same(first)));
+    expect(desktop.controller.getWindow(window.id)?.surface, isNotNull);
+  });
+
   test('closing a window gives its app back to the phone', () async {
     final window = await openFromDock(_chrome);
 
@@ -287,7 +309,7 @@ void main() {
     viewModel,
     deviceId: 'ABC123',
     deviceName: 'Pixel 9',
-    buildWindow: (id, session, close) {
+    buildWindow: (id, session, close, openAgain) {
       shown[id] = session;
       return SizedBox(key: ValueKey(id));
     },
@@ -418,7 +440,7 @@ void main() {
       viewModel,
       deviceId: 'XYZ789',
       deviceName: 'Pixel 7',
-      buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildWindow: (id, session, close, openAgain) => const SizedBox.shrink(),
       buildSettings: () => const SizedBox.shrink(),
     );
     expect(next.preferences.dark, isFalse);
@@ -435,7 +457,7 @@ void main() {
       viewModel,
       deviceId: 'XYZ789',
       deviceName: 'Pixel 7',
-      buildWindow: (id, session, close) => const SizedBox.shrink(),
+      buildWindow: (id, session, close, openAgain) => const SizedBox.shrink(),
       buildSettings: () => const SizedBox.shrink(),
       saveDelay: const Duration(hours: 1),
     );

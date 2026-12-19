@@ -24,6 +24,7 @@ class AppWindowPage extends StatefulWidget {
     required this.session,
     required this.scale,
     required this.onClose,
+    this.onOpenAgain,
     this.onGone,
     this.onDragWindow,
     this.hasBar = true,
@@ -36,6 +37,10 @@ class AppWindowPage extends StatefulWidget {
   /// Keeps this window on top and turns its phone's screen off, from
   /// More. Null where the app shows inside Ferret's own window.
   final DesktopViewModel? desktop;
+
+  /// Opens the app again after it failed or its phone went away; null
+  /// where the window can't.
+  final VoidCallback? onOpenAgain;
 
   final AppWindowSession session;
 
@@ -147,6 +152,7 @@ class _AppWindowPageState extends State<AppWindowPage> {
                   _follow(context, constraints.biggest);
                   final picture = _AppPicture(
                     onClose: widget.onClose,
+                    onOpenAgain: widget.onOpenAgain,
                     leaving: _leaving,
                     passesKey: widget.passesKey,
                   );
@@ -228,10 +234,12 @@ class _AppPicture extends StatelessWidget {
   const _AppPicture({
     required this.onClose,
     required this.leaving,
+    this.onOpenAgain,
     this.passesKey,
   });
 
   final VoidCallback onClose;
+  final VoidCallback? onOpenAgain;
   final Listenable leaving;
   final bool Function(KeyEvent event)? passesKey;
 
@@ -245,6 +253,20 @@ class _AppPicture extends StatelessWidget {
     final app = session.app.label;
     final device = session.deviceName;
     final isMoving = session.show is MoveTask;
+    // An app that ended can open again in its window, where it can.
+    final again = [
+      if (onOpenAgain case final openAgain?)
+        MessageAction(
+          label: l10n.tryAgain,
+          primary: true,
+          onPressed: openAgain,
+        ),
+      MessageAction(
+        label: l10n.close,
+        primary: onOpenAgain == null,
+        onPressed: onClose,
+      ),
+    ];
 
     final message = switch (phase) {
       .starting || .opening => MirrorMessage(
@@ -267,26 +289,20 @@ class _AppPicture extends StatelessWidget {
         tone: .warning,
         title: l10n.desktopLimitTitle(device),
         body: l10n.desktopLimitBody(app),
-        actions: [
-          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
-        ],
+        actions: again,
       ),
       .failed => MirrorMessage(
         icon: LucideIcons.triangleAlert,
         tone: .warning,
         title: l10n.appFailedTitle(device, app),
         body: l10n.appFailedBody,
-        actions: [
-          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
-        ],
+        actions: again,
       ),
       .disconnected || .closedOnPhone => MirrorMessage(
         icon: LucideIcons.unplug,
         title: l10n.appDisconnectedTitle(device),
         body: l10n.appDisconnectedBody(app),
-        actions: [
-          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
-        ],
+        actions: again,
       ),
       .shown => null,
     };

@@ -17,11 +17,13 @@ import 'package:mirroring/view_models/phone_dock_notifications.dart';
 import 'package:mirroring/view_models/phone_full.dart';
 
 /// What the desktop window for [session] shows, with Ferret's window id
-/// [id]; [close] closes that window.
+/// [id]; [close] closes that window, and [openAgain] opens the app in it
+/// again, after it ended.
 typedef PhoneWindowBuilder = Widget Function(
   String id,
   AppWindowSession session,
   VoidCallback close,
+  VoidCallback openAgain,
 );
 
 /// One phone's Ferret Desktop: its launcher apps fill the dock and the
@@ -254,7 +256,12 @@ class PhoneDesktop extends ChangeNotifier
     _windows[id] = window;
 
     return WindowSurface(
-      buildWindow(id, session, () => controller.close(window)),
+      buildWindow(
+        id,
+        session,
+        () => controller.close(window),
+        () => controller.relaunch(window),
+      ),
       onVisibility: (visible) => session.hidden = !visible,
       onDispose: () {
         if (_windows[id] == window) {
