@@ -453,6 +453,33 @@ void main() {
     next.dispose();
   });
 
+  test('each phone keeps its own dock apps and desktop icons, and gets them '
+      'back next time', () async {
+    final maps = PhoneDesktop.appIdOf(_maps);
+    desktop.preferences
+      ..pin(maps, pinned: true)
+      ..addDesktopIcon(maps);
+    await settle();
+    expect(feature.settings.desktopLook, isNot(contains('"desktop_icons"')));
+
+    PhoneDesktop open(String deviceId) => PhoneDesktop(
+      viewModel,
+      deviceId: deviceId,
+      deviceName: 'Pixel',
+      buildWindow: (id, session, close, again) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
+    );
+    final again = open(desktop.deviceId);
+    addTearDown(again.dispose);
+    expect(again.preferences.isPinned(maps, byDefault: false), isTrue);
+    expect(again.preferences.onDesktop(maps), isTrue);
+
+    final other = open('XYZ789');
+    addTearDown(other.dispose);
+    expect(other.preferences.isPinned(maps, byDefault: false), isFalse);
+    expect(other.preferences.onDesktop(maps), isFalse);
+  });
+
   test('two phones\' desktops open together share each change to the '
       'look, and each keeps its own dock', () async {
     final other = PhoneDesktop(

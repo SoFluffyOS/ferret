@@ -63,6 +63,9 @@ class PhoneDesktop extends ChangeNotifier
       this,
       store: DesktopLayoutStore(_desktop.feature.settings, deviceId),
     );
+    if (_desktop.feature.settings.desktopOwn(deviceId) case final own?) {
+      preferences.apply(own);
+    }
     launcher.addListener(_launcherChanged);
     preferences.addListener(_lookChanged);
     // Another phone's desktop, open beside this one, changed the look.
@@ -311,8 +314,13 @@ class PhoneDesktop extends ChangeNotifier
 
   void _saveLook() {
     _save = null;
-    final look = lookOf(preferences);
     final settings = _desktop.feature.settings;
+    final own = ownOf(preferences);
+    if (own != settings.desktopOwn(deviceId)) {
+      unawaited(settings.setDesktopOwn(deviceId, own));
+    }
+
+    final look = lookOf(preferences);
     if (look == settings.desktopLook) {
       return;
     }
@@ -320,19 +328,34 @@ class PhoneDesktop extends ChangeNotifier
     unawaited(settings.setDesktopLook(look));
   }
 
-  /// [preferences] as they are kept: without the dock's apps.
+  /// What each phone's desktop keeps as its own: the dock's apps and the
+  /// icons on its wallpaper.
+  static const _own = {'pinned', 'unpinned', 'desktop_icons'};
+
+  /// [preferences] as every phone's desktop shares them: without what
+  /// [ownOf] keeps.
   @visibleForTesting
   static String lookOf(DesktopPreferences preferences) {
-    final json = switch (jsonDecode(preferences.encode())) {
-      final Map<String, Object?> json => json,
-      _ => <String, Object?>{},
-    };
-    json
-      ..remove('pinned')
-      ..remove('unpinned');
+    final json = _encoded(preferences)
+      ..removeWhere((key, _) => _own.contains(key));
 
     return jsonEncode(json);
   }
+
+  /// What this phone's desktop keeps as its own, apart from [lookOf].
+  @visibleForTesting
+  static String ownOf(DesktopPreferences preferences) {
+    final json = _encoded(preferences)
+      ..removeWhere((key, _) => key != 'version' && !_own.contains(key));
+
+    return jsonEncode(json);
+  }
+
+  static Map<String, Object?> _encoded(DesktopPreferences preferences) =>
+      switch (jsonDecode(preferences.encode())) {
+        final Map<String, Object?> json => json,
+        _ => <String, Object?>{},
+      };
 
   void _launcherChanged() {
     final state = launcher.state;

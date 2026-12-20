@@ -30,6 +30,7 @@ class MirroringSettings {
   static const desktopRecentKey = 'mirroring.desktop_recent';
   static const desktopLookKey = 'mirroring.desktop_look';
   static const desktopLayoutsKey = 'mirroring.desktop_layouts';
+  static const desktopOwnKey = 'mirroring.desktop_own';
   static const desktopWelcomedKey = 'mirroring.desktop_welcomed';
 
   /// How many phones' window layouts Ferret Desktop keeps.
@@ -250,23 +251,37 @@ class MirroringSettings {
 
   /// Where the windows of the phone [deviceId]'s desktop were when it last
   /// closed, as Fluffy Desktop writes it; null for a phone without one.
-  String? desktopLayout(String deviceId) => _layouts()[deviceId];
+  String? desktopLayout(String deviceId) =>
+      _perPhone(desktopLayoutsKey)[deviceId];
 
   /// Keeps [layout] for [deviceId], and the layouts of the phones used
   /// most recently, up to [desktopLayoutsKept].
-  Future<void> setDesktopLayout(String deviceId, String layout) {
+  Future<void> setDesktopLayout(String deviceId, String layout) =>
+      _setPerPhone(desktopLayoutsKey, deviceId, layout);
+
+  /// What the phone [deviceId]'s desktop keeps as its own, apart from the
+  /// look every phone's desktop shares: the dock's apps and the icons on
+  /// its wallpaper, as Fluffy Desktop writes them.
+  String? desktopOwn(String deviceId) => _perPhone(desktopOwnKey)[deviceId];
+
+  /// Keeps [own] for [deviceId], and for the phones used most recently, up
+  /// to [desktopLayoutsKept].
+  Future<void> setDesktopOwn(String deviceId, String own) =>
+      _setPerPhone(desktopOwnKey, deviceId, own);
+
+  Future<void> _setPerPhone(String key, String deviceId, String value) {
     final others = [
-      for (final entry in _layouts().entries)
+      for (final entry in _perPhone(key).entries)
         if (entry.key != deviceId) entry,
     ];
     final kept = others.skip(
       math.max(0, others.length - (desktopLayoutsKept - 1)),
     );
     return _store.set(
-      desktopLayoutsKey,
+      key,
       jsonEncode({
         for (final entry in kept) entry.key: entry.value,
-        deviceId: layout,
+        deviceId: value,
       }),
     );
   }
@@ -310,8 +325,8 @@ class MirroringSettings {
     return _store.set(desktopRecentKey, [entry, ...kept, ...otherPhones]);
   }
 
-  Map<String, String> _layouts() {
-    final text = _store.get<String>(desktopLayoutsKey);
+  Map<String, String> _perPhone(String key) {
+    final text = _store.get<String>(key);
     if (text == null) {
       return const {};
     }
@@ -320,7 +335,7 @@ class MirroringSettings {
       return switch (jsonDecode(text)) {
         final Map<String, Object?> json => {
           for (final MapEntry(:key, :value) in json.entries)
-            if (value case final String layout) key: layout,
+            if (value case final String text) key: text,
         },
         _ => const {},
       };

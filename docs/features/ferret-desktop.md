@@ -34,10 +34,14 @@ The dock shows the phone's battery, and 🔔 its notifications when [Notificatio
 
 Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all, in sections, and changes them. On a Mac they're in the menu bar too, under **Desktop**, while the desktop has the keyboard.
 
+## 🖼️ Apps on the wallpaper
+
+Right-click an app in the launcher or the dock and choose **Add to desktop**: its icon sits on the wallpaper, under your windows. Double-click it to open the app, drag it where you want it, or right-click it to take it off. Each phone keeps its own icons, and its own dock apps. **Show desktop icons** in the desktop's Settings hides them.
+
 ## 🔀 Switch windows and desktops
 
 - **Switch windows** as with Alt + Tab: hold the keys and press again to step through this desktop's windows, minimized ones too. Nothing moves until you let go; then the window you chose comes to the front. **Esc** changes nothing, the arrows and **Enter** work too, and **Delete** closes the window you're on.
-- **Task view** (**Ctrl + Shift + D**, or two fingers swiped up on the wallpaper) shows every window of this desktop as a card, with your desktops in a row above. Click a card to bring its window back, drag it onto a desktop to move it there, or click a desktop to go to it. **＋** adds one.
+- **Task view** (**Ctrl + Shift + D**, or two fingers swiped up on the wallpaper) shows every window of this desktop as a card over your blurred wallpaper, with your desktops in a row above, each a small picture of its windows. The arrows pick a card and **Enter** brings its window back, or click it. **Delete** closes it. Drag a card onto a desktop to move it there, or click a desktop to go to it. **＋** adds one.
 - **Go between desktops**: two fingers swiped left or right across the wallpaper, or **Ctrl + Shift + [ / ]**. **Alt + 1** to **9** go straight to a desktop (**⌃⌥ 1** to **9** on a Mac). Its name shows for a moment: turn that off with **Name the desktop when switching** in the desktop's Settings.
 - **Close a maximized window** by flinging the pointer into the top-right corner and clicking, as on Windows.
 
