@@ -32,7 +32,14 @@ The windows, the dock and the launcher work as in [Fluffy Desktop](https://githu
 
 The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. Several from one app stack behind the newest: **more from** under it shows them all. **Clear all** clears them on the phone too.
 
-Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all and changes them.
+Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all, in sections, and changes them. On a Mac they're in the menu bar too, under **Desktop**, while the desktop has the keyboard.
+
+## 🔀 Switch windows and desktops
+
+- **Switch windows** as with Alt + Tab: hold the keys and press again to step through this desktop's windows, minimized ones too. Nothing moves until you let go; then the window you chose comes to the front. **Esc** changes nothing, the arrows and **Enter** work too, and **Delete** closes the window you're on.
+- **Task view** (**Ctrl + Shift + D**, or two fingers swiped up on the wallpaper) shows every window of this desktop as a card, with your desktops in a row above. Click a card to bring its window back, drag it onto a desktop to move it there, or click a desktop to go to it. **＋** adds one.
+- **Go between desktops**: two fingers swiped left or right across the wallpaper, or **Ctrl + Alt + Shift + ← / →**.
+- **Close a maximized window** by flinging the pointer into the top-right corner and clicking, as on Windows.
 
 Close the desktop and open it again, and the apps you had open come back in their windows, where they were. A minimized one stays minimized. Ferret keeps this, in its settings, for the last ten phones you used it with.
 
