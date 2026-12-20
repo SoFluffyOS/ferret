@@ -48,6 +48,11 @@ class WindowMenuFrame extends StatelessWidget {
     final isActivityPaneHidden = context.select<WindowNavViewModel, bool>(
       (viewModel) => viewModel.isActivityPaneHidden,
     );
+    // The menus of the window that has the keyboard, such as a phone's
+    // desktop.
+    final windowMenus = context.select<WindowMenuRegistry?, List<PlatformMenu>>(
+      (registry) => registry?.focusedMenus ?? const [],
+    );
     final device = context.select<EngineHost, DeviceStatus?>(
       (host) => switch (selection) {
         DeviceDestination(:final deviceId) => host.statusOf(deviceId),
@@ -191,6 +196,7 @@ class WindowMenuFrame extends StatelessWidget {
               (final name, _) => context.shellL10n.menuTakePhotoWith(name),
               null => context.shellL10n.menuTakePhoto,
             },
+            windowMenus: windowMenus,
           ),
         },
         child: keyed,
@@ -315,6 +321,7 @@ class WindowMenuFrame extends StatelessWidget {
     required bool isActivityPaneHidden,
     required VoidCallback onCheckNetwork,
     required String takePhotoLabel,
+    List<PlatformMenu> windowMenus = const [],
   }) {
     final l10n = context.shellL10n;
     final views = context.read<AppViews?>();
@@ -438,6 +445,7 @@ class WindowMenuFrame extends StatelessWidget {
           ),
         ],
       ),
+      ...windowMenus,
       PlatformMenu(
         label: l10n.menuWindow,
         menus: const [
@@ -502,40 +510,74 @@ class _MenuKeeperState extends State<_MenuKeeper> {
     _l10n = context.shellL10n;
   }
 
+  late final WindowMenuRegistry? _windowMenus = context
+      .read<WindowMenuRegistry?>();
+
+  @override
+  void initState() {
+    super.initState();
+    // The window's menu bar builds the menus while it is open.
+    _windowMenus?.reclaim();
+  }
+
   /// Runs after the window's menu bar cleared itself: children go first.
   @override
   void dispose() {
-    WidgetsBinding.instance.platformMenuDelegate.setMenus([
+    final windowMenus = _windowMenus;
+    if (windowMenus == null) {
+      WidgetsBinding.instance.platformMenuDelegate.setMenus(_left(const []));
+      super.dispose();
+      return;
+    }
+
+    windowMenus.leave(_left);
+    super.dispose();
+  }
+
+  /// The menus left with the window closed: the app's, then those of the
+  /// window that has the keyboard, then Window.
+  List<PlatformMenuItem> _left(List<PlatformMenu> windowMenus) => [
+    PlatformMenu(
+      label: _l10n.appName,
+      menus: [
+        const PlatformMenuItemGroup(
+          members: [PlatformProvidedMenuItem(type: .about)],
+        ),
+        PlatformMenuItemGroup(
+          members: [
+            PlatformMenuItem(
+              label: _l10n.menuSettings,
+              shortcut: WindowShortcuts.activatorOf(.openSettings, .macOS),
+              onSelected: () => unawaited(_openSettings()),
+            ),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [
+            PlatformProvidedMenuItem(type: .hide),
+            PlatformProvidedMenuItem(type: .hideOtherApplications),
+            PlatformProvidedMenuItem(type: .showAllApplications),
+          ],
+        ),
+        const PlatformMenuItemGroup(
+          members: [PlatformProvidedMenuItem(type: .quit)],
+        ),
+      ],
+    ),
+    ...windowMenus,
+    if (windowMenus.isNotEmpty)
       PlatformMenu(
-        label: _l10n.appName,
-        menus: [
-          const PlatformMenuItemGroup(
-            members: [PlatformProvidedMenuItem(type: .about)],
-          ),
+        label: _l10n.menuWindow,
+        menus: const [
           PlatformMenuItemGroup(
             members: [
-              PlatformMenuItem(
-                label: _l10n.menuSettings,
-                shortcut: WindowShortcuts.activatorOf(.openSettings, .macOS),
-                onSelected: () => unawaited(_openSettings()),
-              ),
+              PlatformProvidedMenuItem(type: .minimizeWindow),
+              PlatformProvidedMenuItem(type: .zoomWindow),
             ],
-          ),
-          const PlatformMenuItemGroup(
-            members: [
-              PlatformProvidedMenuItem(type: .hide),
-              PlatformProvidedMenuItem(type: .hideOtherApplications),
-              PlatformProvidedMenuItem(type: .showAllApplications),
-            ],
-          ),
-          const PlatformMenuItemGroup(
-            members: [PlatformProvidedMenuItem(type: .quit)],
           ),
         ],
       ),
-    ]);
-    super.dispose();
-  }
+  ];
 
   Future<void> _openSettings() async {
     await _views?.reveal();

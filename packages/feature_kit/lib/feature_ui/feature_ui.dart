@@ -19,3 +19,4 @@ export 'package:feature_kit/feature_ui/local_network_gate.dart';
 export 'package:feature_kit/feature_ui/phone_notifications.dart';
 export 'package:feature_kit/feature_ui/settings_group.dart';
 export 'package:feature_kit/feature_ui/system_drags.dart';
+export 'package:feature_kit/feature_ui/window_menus.dart';

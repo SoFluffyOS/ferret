@@ -69,6 +69,9 @@ class FerretApp extends StatelessWidget {
           value: AppLocale.chosen,
         ),
         if (views case final views?) ChangeNotifierProvider.value(value: views),
+        if (views case final views?)
+          ChangeNotifierProvider.value(value: views.windowMenus),
+        Provider<WindowMenuBar?>.value(value: views?.windowMenus),
         if (menubar case final menubar?) Provider.value(value: menubar),
         if (featureWindows case final featureWindows?)
           ChangeNotifierProvider.value(value: featureWindows),

@@ -472,7 +472,22 @@ class _Content extends StatelessWidget {
               false => .light,
             },
           ),
-          child: desktopView,
+          // On a Mac, the desktop's commands are in the menu bar while
+          // its window has the keyboard, with the keys picked for them.
+          child: ListenableBuilder(
+            listenable: desktop.preferences,
+            builder: (context, child) => WindowMenus(
+              menus: [
+                desktopPlatformMenu(
+                  controller: desktop.controller,
+                  keymap: desktop.preferences.keymap,
+                  notifications: desktop.notifications != null,
+                ),
+              ],
+              child: child ?? const SizedBox.shrink(),
+            ),
+            child: desktopView,
+          ),
         ),
         // The keys and the accent the person picked show as they change.
         ListenableBuilder(
