@@ -11,6 +11,10 @@ class WindowMenuRegistry extends ChangeNotifier implements WindowMenuBar {
   int? _focused;
   List<PlatformMenuItem> Function(List<PlatformMenu> windowMenus)? _left;
 
+  /// What windows see of this, through a plain `Provider`: Provider refuses
+  /// a [Listenable] there.
+  late final WindowMenuBar bar = _Bar(this);
+
   /// The menus of the window that has the keyboard: none for Ferret's own.
   List<PlatformMenu> get focusedMenus => switch (_focused) {
     final view? => _menus[view] ?? const [],
@@ -67,4 +71,17 @@ class WindowMenuRegistry extends ChangeNotifier implements WindowMenuBar {
       );
     }
   }
+}
+
+class _Bar implements WindowMenuBar {
+  const _Bar(this._registry);
+
+  final WindowMenuRegistry _registry;
+
+  @override
+  void show(int viewId, List<PlatformMenu> menus) =>
+      _registry.show(viewId, menus);
+
+  @override
+  void remove(int viewId) => _registry.remove(viewId);
 }

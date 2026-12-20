@@ -1,5 +1,7 @@
+import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shell/services/services.dart';
 
 class _MenuDelegate extends PlatformMenuDelegate {
@@ -79,5 +81,24 @@ void main() {
       ['Ferret', 'Desktop'],
       reason: 'the open window builds the menus again',
     );
+  });
+
+  testWidgets('a plain Provider takes its bar, which hands menus on', (
+    t,
+  ) async {
+    final registry = WindowMenuRegistry()..focus(0);
+    addTearDown(registry.dispose);
+    await t.pumpWidget(
+      Provider<WindowMenuBar?>.value(
+        value: registry.bar,
+        child: const SizedBox(),
+      ),
+    );
+    expect(t.takeException(), isNull);
+
+    registry.bar.show(0, const [desktop]);
+    expect(registry.focusedMenus, const [desktop]);
+    registry.bar.remove(0);
+    expect(registry.focusedMenus, isEmpty);
   });
 }
