@@ -20,7 +20,7 @@ Ferret Desktop gives the phone a **desktop of its own** on your computer: a dock
 
 Already showing the phone's screen over adb? **•••** → **Desktop** opens the same desktop. A phone on adb that isn't paired has **Desktop** next to **Show screen** under **Nearby**.
 
-Already using an app on the phone itself? While one is open there, 📱 in the dock lists it: pick it and it moves into a window, where you left it.
+Already using an app on the phone itself? While one is open there, 📱 in the dock lists it: click it and it moves into a window, where you left it. **✕** beside it closes it on the phone, as swiping it away from the phone's recent apps does. Stuck? **••• → Force stop** stops all of it, even what it does in the background. It always asks first.
 
 Your **favourites** are pinned in the dock. Open another app and you get another window. Open one that is already open and its window comes to the front.
 
@@ -58,9 +58,10 @@ A window you minimize, one another window covers all of, such as a maximized one
 - **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
 - **Screenshot**: the camera in the window's title bar, or `⇧⌘S` (Ctrl + Shift + S on Windows and Linux), saves just that app to **Downloads › Ferret**, named after the phone and the app.
 - **Open in its own window**: **••• → Open in its own window** in the window's title bar takes the app off the desktop into a window of its own on your computer, beside your other apps, where **Keep on top** works. **••• → Move to Desktop** there puts it back on the desktop while the desktop is open. The app carries on as it was, without starting again.
-- **Close the window** and the app goes **back to the phone**, still open, behind what the phone shows. **••• → Move to Pixel 9** puts it **in front** on the phone's screen, as if you'd tapped its icon. If the phone won't bring it forward, Desktop says so: open it from the phone's recent apps.
+- **Close the window** and the app **closes on the phone too**, as if you'd swiped it away from its recent apps. Desktop asks first: tick **Don't ask again**, or turn off **Settings → Phone apps → Ask before closing an app**, to close without the question.
+- Want to go on with it on the phone instead? **••• → Move to Pixel 9** puts it **in front** on the phone's screen, as if you'd tapped its icon, still open. If the phone won't bring it forward, Desktop says so: open it from the phone's recent apps.
 - 🌙 **Phone screen off**, the moon in the title bar: the phone's own screen goes dark while its apps go on here. It's one screen, so it goes for every window of that phone, and comes back on when the last one closes.
-- **Close the desktop** and every app goes back to the phone.
+- **Close the desktop** and every app goes back to the phone, still open: next time, the desktop opens them where they were.
 
 ## 📏 Size
 
@@ -68,7 +69,7 @@ The window gives the app its room. **100 %** makes one point on your screen one 
 
 ## ⚙️ Settings
 
-**⚙** in the dock opens the desktop's Settings, as does **Settings** in the menu of a right-click on the desktop, or its shortcut. Choose the theme (**Automatic**, the first time, is light or dark as Ferret is), the wallpaper (or a picture of your own, which **Remove picture** deletes again), the dock (its place, size and when it hides), how windows look and snap, and the shortcuts. A computer with a touch screen? Turn on **Touch mode** for finger-sized title bars, window buttons and dock; it's off until you turn it on. **Phone apps** has the size of the phone's apps. Ferret keeps your choices for the desktop of every phone, and two phones' desktops open at once change together; the apps in each phone's dock are that phone's favourites.
+**⚙** in the dock opens the desktop's Settings, as does **Settings** in the menu of a right-click on the desktop, or its shortcut. Choose the theme (**Automatic**, the first time, is light or dark as Ferret is), the wallpaper (or a picture of your own, which **Remove picture** deletes again), the dock (its place, size and when it hides), how windows look and snap, and the shortcuts. A computer with a touch screen? Turn on **Touch mode** for finger-sized title bars, window buttons and dock; it's off until you turn it on. **Phone apps** has the size of the phone's apps, and whether closing an app's window asks first. Ferret keeps your choices for the desktop of every phone, and two phones' desktops open at once change together; the apps in each phone's dock are that phone's favourites.
 
 ## 🔌 What you need
 
