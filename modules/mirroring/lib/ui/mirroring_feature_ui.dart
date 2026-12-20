@@ -936,6 +936,7 @@ class MirroringFeatureUi extends FeatureUi {
               windows: windows,
               windowId: id,
               notifications: context.phoneNotifications,
+              media: context.phoneMedia,
               battery: () => _batteryOf(context, deviceId),
             ),
           ),
@@ -960,6 +961,7 @@ class MirroringFeatureUi extends FeatureUi {
               deviceName: deviceName,
               onLeave: () => Navigator.of(pageContext).pop(),
               notifications: context.phoneNotifications,
+              media: context.phoneMedia,
               battery: () => _batteryOf(context, deviceId),
               onHowCable: () {
                 Navigator.of(pageContext).pop();

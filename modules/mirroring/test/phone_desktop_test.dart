@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart' show FluffyTheme, MenuButton;
 
 import 'helpers/fake_app_route.dart';
+import 'helpers/fake_phone_media.dart';
 import 'helpers/fake_phone_notifications.dart';
 import 'helpers/fakes.dart';
 import 'helpers/test_app.dart';
@@ -537,6 +538,7 @@ void main() {
     FeatureWindows? windows,
     VoidCallback? onClose,
     PhoneNotifications? notifications,
+    PhoneMedia? media,
     PhoneBattery Function()? battery,
     Brightness brightness = .light,
   }) => testApp(
@@ -550,6 +552,7 @@ void main() {
         windows: windows,
         windowId: 'desktop.$deviceId',
         notifications: notifications,
+        media: media,
         battery: battery,
       ),
     ),
@@ -658,6 +661,48 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.bell));
     await tester.pumpAndSettle();
     expect(find.text('Lunch?'), findsOne);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the panel shows what the phone plays above an ongoing '
+      'download, and its buttons reach the phone', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final phone = FakePhoneNotifications()
+      ..post(
+        notice(
+          'download',
+          title: 'video.mp4',
+          text: '45%',
+          ongoing: true,
+          progress: const PhoneNoticeProgress(current: 45, max: 100),
+        ),
+      );
+    final media = FakePhoneMedia()..play(song());
+    addTearDown(phone.dispose);
+    addTearDown(media.dispose);
+
+    await tester.pumpWidget(
+      page('ABC123', 'Pixel 9', notifications: phone, media: media),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byIcon(LucideIcons.bell));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MediaControl), findsOne);
+    expect(find.text('Song'), findsOne);
+    expect(find.text('video.mp4'), findsOne);
+    expect(
+      tester.getTopLeft(find.text('Song')).dy,
+      lessThan(tester.getTopLeft(find.text('video.mp4')).dy),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Pause'));
+    await tester.pump();
+    expect(media.sent.single.$2, PhoneMediaCommand.pause);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

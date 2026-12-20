@@ -16,6 +16,8 @@
 - 👯 **Two phones' desktops open at once look the same**: change the accent, wallpaper or dock in one, and the other follows, keeping its own dock's apps.
 - ⚡️ **A minimized Ferret Desktop decodes nothing**: minimize its window, and its apps' pictures stop until you bring it back. So does an app's window that another, such as a maximized one, covers all of.
 - 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. Several from one app stack behind the newest. [How](docs/features/ferret-desktop.md)
+- ⏳ **What's still going on, in Ferret Desktop**: downloads, routes, calls, timers and running services show under **Ongoing** at the top of the desktop's notifications, with their progress bar. They never pop up or make a sound, and Clear all leaves them. [How](docs/features/notifications.md)
+- 🎵 **Media controls in Ferret Desktop**: what the phone plays shows at the top of the desktop's notifications, with its cover, play and pause, previous, next and a position line to jump. [How](docs/features/ferret-desktop.md)
 - 📱 **Bring an app from the phone to Ferret Desktop**: 📱 in the dock lists the apps open on the phone itself, and moves the one you pick into a window. [How](docs/features/ferret-desktop.md)
 - ✕ **Closing an app's window in Ferret Desktop closes the app on the phone**, as swiping it away from recent apps does, after asking (turn that off in **Settings → Phone apps**). 📱 in the dock closes, or force stops, the apps open on the phone too. **Move to the phone** still hands an app back open. [How](docs/features/ferret-desktop.md)
 - 💬 **A phone that can't send one more app says so in that app's window** on Ferret Desktop, with Retry once another window is closed.

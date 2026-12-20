@@ -13,6 +13,7 @@ import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_layout_store.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
 import 'package:mirroring/view_models/phone_battery.dart';
+import 'package:mirroring/view_models/phone_dock_media.dart';
 import 'package:mirroring/view_models/phone_dock_notifications.dart';
 import 'package:mirroring/view_models/phone_full.dart';
 
@@ -44,13 +45,10 @@ class PhoneDesktop extends ChangeNotifier
     required this.buildSettings,
     this.saveDelay = defaultSaveDelay,
     PhoneNotifications? notifications,
+    PhoneMedia? media,
     this.battery,
-  }) : notifications = switch (notifications) {
-         final phone? => PhoneDockNotifications(
-           phone,
-           deviceId: deviceId,
-           deviceName: deviceName,
-         ),
+  }) : media = switch (media) {
+         final phone? => PhoneDockMedia(phone, deviceId: deviceId),
          null => null,
        },
        launcher = _desktop.launcherFor(deviceId, deviceName),
@@ -59,6 +57,15 @@ class PhoneDesktop extends ChangeNotifier
          theme: .automatic,
          snapshot: _desktop.feature.settings.desktopLook,
        ) {
+    this.notifications = switch (notifications) {
+      final phone? => PhoneDockNotifications(
+        phone,
+        deviceId: deviceId,
+        deviceName: deviceName,
+        media: this.media,
+      ),
+      null => null,
+    };
     controller = DesktopController(
       this,
       store: DesktopLayoutStore(_desktop.feature.settings, deviceId),
@@ -97,10 +104,14 @@ class PhoneDesktop extends ChangeNotifier
 
   /// The phone's notifications, in the dock; null where they don't come
   /// to this computer.
-  final PhoneDockNotifications? notifications;
+  late final PhoneDockNotifications? notifications;
 
   /// The phone's battery, in the dock. The desktop lets go of it.
   final PhoneBattery? battery;
+
+  /// What the phone plays, at the top of the notification panel; null
+  /// where media doesn't come to this computer.
+  final PhoneDockMedia? media;
 
   /// The phone's apps, and opening them.
   final DesktopLauncher launcher;
@@ -512,6 +523,7 @@ class PhoneDesktop extends ChangeNotifier
     }
     _arrived.clear();
     notifications?.dispose();
+    media?.dispose();
     battery?.dispose();
     super.dispose();
   }

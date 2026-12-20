@@ -32,6 +32,10 @@ The windows, the dock and the launcher work as in [Fluffy Desktop](https://githu
 
 The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. Several from one app stack behind the newest: **more from** under it shows them all. **Clear all** clears them on the phone too.
 
+What's still going on on the phone, such as a download, a route or a timer, sits under **Ongoing** at the top, with its progress bar. It never pops up, and **Clear all** leaves it: it ends on the phone.
+
+🎵 When the phone plays something, the top of the notifications shows it: the cover, the title, the artist and the app, with ⏮ ⏯ ⏭. Click the position line to jump, or use the arrow keys on it. The player's own notification doesn't show twice. It needs [Media](media.md) on the phone, with **Share my media** on.
+
 Its shortcuts work while an app has the keyboard too: on Windows and Linux, **Ctrl + Shift + L** opens the launcher, **Ctrl + Shift + Y** and **Ctrl + Shift + E** switch windows, and **Ctrl + Shift + O** opens notifications. On a Mac, **⌥ Space** opens the launcher, **⌥ Tab** switches windows and **⌃ ⌥ N** opens notifications. Other keys go to the app. **Shortcuts** in the desktop's Settings lists them all, in sections, and changes them. On a Mac they're in the menu bar too, under **Desktop**, while the desktop has the keyboard.
 
 ## 🖼️ Apps on the wallpaper

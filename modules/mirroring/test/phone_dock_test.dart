@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:feature_kit/feature_kit.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mirroring/mirroring.dart';
 import 'package:protocol/protocol.dart';
 
+import 'helpers/fake_phone_media.dart';
 import 'helpers/fake_phone_notifications.dart';
 
 void main() {
@@ -66,6 +68,144 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(phone.dismissed, ['a', 'b']);
       expect(dock.notifications, isEmpty);
+    });
+
+    test('ongoing ones carry their bar and stay through Dismiss and Clear '
+        'all', () async {
+      phone
+        ..post(
+          notice(
+            'download',
+            ongoing: true,
+            progress: const PhoneNoticeProgress(current: 45, max: 100),
+          ),
+        )
+        ..post(
+          notice(
+            'sync',
+            ongoing: true,
+            progress: const PhoneNoticeProgress(
+              current: 0,
+              max: 0,
+              indeterminate: true,
+            ),
+          ),
+        )
+        ..post(notice('chat'));
+
+      final [chat, sync, download] = dock.notifications;
+      expect(chat.ongoing, isFalse);
+      expect(chat.progress, isNull);
+      expect(sync.ongoing, isTrue);
+      expect(sync.progress, const NotificationProgress.indeterminate());
+      expect(download.ongoing, isTrue);
+      expect(
+        download.progress,
+        const NotificationProgress(current: 45, max: 100),
+      );
+
+      dock
+        ..dismiss(const NotificationId('download'))
+        ..clear();
+      await Future<void>.delayed(Duration.zero);
+      expect(phone.dismissed, ['chat']);
+      expect(dock.notifications.map((item) => item.id.value), [
+        'sync',
+        'download',
+      ]);
+    });
+
+    test('a player\'s notification hides while the media control shows '
+        'it', () {
+      final media = FakePhoneMedia();
+      final control = PhoneDockMedia(media, deviceId: 'ABC123');
+      final withMedia = PhoneDockNotifications(
+        phone,
+        deviceId: 'ABC123',
+        deviceName: 'Pixel 9',
+        media: control,
+      );
+      addTearDown(() {
+        withMedia.dispose();
+        control.dispose();
+        media.dispose();
+      });
+      var changes = 0;
+      withMedia.addListener(() => changes++);
+      phone.post(
+        notice(
+          'player',
+          appPackage: 'com.spotify.music',
+          ongoing: true,
+          kind: PhoneNoticeKind.media,
+        ),
+      );
+      expect(withMedia.notifications, hasLength(1));
+
+      media.play(song());
+      expect(changes, 2);
+      expect(withMedia.notifications, isEmpty);
+
+      media.play(song(appPackage: 'org.videolan.vlc'));
+      expect(withMedia.notifications, hasLength(1));
+    });
+  });
+
+  group('what the phone plays, in the media control', () {
+    late FakePhoneMedia phone;
+    late PhoneDockMedia media;
+    setUp(() {
+      phone = FakePhoneMedia();
+      media = PhoneDockMedia(phone, deviceId: 'ABC123');
+    });
+    tearDown(() {
+      media.dispose();
+      phone.dispose();
+    });
+
+    test('is this phone\'s, as the desktop shows it', () {
+      expect(media.nowPlaying, isNull);
+      phone.play(song(deviceId: 'TAB'));
+      expect(media.nowPlaying, isNull);
+
+      phone.play(song(artist: ''));
+      final playing = media.nowPlaying;
+      expect(playing?.app, const AppId('com.spotify.music'));
+      expect(playing?.appName, 'Spotify');
+      expect(playing?.title, 'Song');
+      expect(playing?.artist, isNull);
+      expect(playing?.playing, isTrue);
+      expect(playing?.position, const Duration(seconds: 30));
+      expect(playing?.positionAt, DateTime(2026, 12, 19, 9));
+      expect(playing?.duration, const Duration(minutes: 3));
+      expect(playing?.commands, {
+        MediaCommand.play,
+        MediaCommand.pause,
+        MediaCommand.next,
+      });
+      expect(media.plays('com.spotify.music'), isTrue);
+      expect(media.plays('org.videolan.vlc'), isFalse);
+    });
+
+    test('sends its buttons to the phone, and nothing when nothing '
+        'plays', () async {
+      media.play();
+      expect(phone.sent, isEmpty);
+
+      phone.play(song());
+      media
+        ..pause()
+        ..next()
+        ..previous()
+        ..seek(const Duration(seconds: 90));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(phone.sent, [
+        ('spotify', PhoneMediaCommand.pause, Duration.zero),
+        ('spotify', PhoneMediaCommand.next, Duration.zero),
+        ('spotify', PhoneMediaCommand.previous, Duration.zero),
+        ('spotify', PhoneMediaCommand.seek, const Duration(seconds: 90)),
+      ]);
     });
   });
 

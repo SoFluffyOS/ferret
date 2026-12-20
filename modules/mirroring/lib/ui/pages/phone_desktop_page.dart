@@ -38,6 +38,7 @@ class PhoneDesktopPage extends StatefulWidget {
     this.windows,
     this.windowId,
     this.notifications,
+    this.media,
     this.battery,
   });
 
@@ -85,6 +86,10 @@ class PhoneDesktopPage extends StatefulWidget {
   /// to this computer.
   final PhoneNotifications? notifications;
 
+  /// What the phones play, for the panel's media control; null where it
+  /// doesn't come to this computer.
+  final PhoneMedia? media;
+
   /// Makes what tells the dock the phone's battery; the desktop lets go of
   /// it.
   final PhoneBattery Function()? battery;
@@ -125,6 +130,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
       deviceId: widget.deviceId,
       deviceName: widget.deviceName,
       notifications: widget.notifications,
+      media: widget.media,
       battery: widget.battery?.call(),
       buildWindow: (id, session, close, openAgain) => PhoneWindowFrame(
         key: _windowKeys[id] = GlobalKey(debugLabel: id),
@@ -466,6 +472,7 @@ class _Content extends StatelessWidget {
       settingsId: PhoneDesktop.settingsId,
       wallpaperStore: context.read<DesktopViewModel>().wallpaper,
       notifications: desktop.notifications,
+      media: desktop.media,
       system: desktop.battery,
       chooseWallpaper: () =>
           pickPicture(label: context.mirroringL10n.desktopPictures),
