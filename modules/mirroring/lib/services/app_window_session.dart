@@ -50,6 +50,9 @@ class AppWindowSession extends ChangeNotifier {
   /// phone's screen has.
   final Duration firstPictureTimeout;
 
+  /// How long closing the app on the phone may take.
+  static const closeTimeout = Duration(seconds: 5);
+
   final PhoneApp app;
 
   /// The app to open, or the task to move over from the phone's screen.
@@ -262,6 +265,23 @@ class AppWindowSession extends ChangeNotifier {
   /// Brings the app to the front of the phone's own screen, once this
   /// window has given it back.
   Future<bool> showOnPhone() => _route.showOnPhone(_target, app.packageName);
+
+  /// Whether the app's route can close it on the phone.
+  bool get canCloseOnPhone => _route is AppClosingRoute;
+
+  /// Closes the app on the phone, as swiping it away from Recents does,
+  /// once its display is gone. Never throws: a phone that doesn't answer
+  /// in [closeTimeout] keeps the app.
+  Future<void> closeOnPhone() async {
+    if (_route case final AppClosingRoute route) {
+      await stop();
+      try {
+        await route.closeApp(_target, app.packageName).timeout(closeTimeout);
+      } on Object catch (error) {
+        printWarning('Closing an app on its phone failed', error.runtimeType);
+      }
+    }
+  }
 
   /// Whether the phone's own screen can go off while this app shows:
   /// over a cable, once the app's display is there.

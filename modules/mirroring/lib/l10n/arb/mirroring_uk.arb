@@ -458,5 +458,15 @@
   "openApp": "Відкрити",
   "showDetails": "Докладніше",
   "showFailed": "Показати",
-  "sendFile": "Надіслати файл…"
+  "sendFile": "Надіслати файл…",
+  "closeAppTitle": "Закрити {app}?",
+  "closeAppBody": "Застосунок закриється і на {device}.",
+  "closeAppNamed": "Закрити {app}",
+  "dontAskAgain": "Більше не питати",
+  "forceStop": "Примусово зупинити",
+  "forceStopTitle": "Примусово зупинити {app}?",
+  "forceStopBody": "Усе, що він робить на {device}, зупиниться, навіть у фоні. Незбережене може зникнути.",
+  "desktopAskBeforeClosing": "Питати перед закриттям застосунку",
+  "desktopAskBeforeClosingKeywords": "закрити вийти зупинити підтвердити вікно",
+  "desktopOpenInWindow": "Відкрити у вікні"
 }

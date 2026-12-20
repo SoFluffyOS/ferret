@@ -458,5 +458,15 @@
   "openApp": "Aç",
   "showDetails": "Ayrıntılar",
   "showFailed": "Göster",
-  "sendFile": "Dosya gönder…"
+  "sendFile": "Dosya gönder…",
+  "closeAppTitle": "{app} kapatılsın mı?",
+  "closeAppBody": "{device} cihazında da kapanır.",
+  "closeAppNamed": "{app} uygulamasını kapat",
+  "dontAskAgain": "Bir daha sorma",
+  "forceStop": "Durmaya zorla",
+  "forceStopTitle": "{app} durmaya zorlansın mı?",
+  "forceStopBody": "{device} cihazında yaptığı her şey durur, arka planda bile. Kaydedilmemiş olanlar kaybolabilir.",
+  "desktopAskBeforeClosing": "Bir uygulamayı kapatmadan önce sor",
+  "desktopAskBeforeClosingKeywords": "kapat çık durdur onayla pencere",
+  "desktopOpenInWindow": "Bir pencerede aç"
 }

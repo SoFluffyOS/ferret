@@ -2262,4 +2262,44 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String get sendFile => '파일 보내기…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app을(를) 닫을까요?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '$device에서도 닫힙니다.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app 닫기';
+  }
+
+  @override
+  String get dontAskAgain => '다시 묻지 않기';
+
+  @override
+  String get forceStop => '강제 중지';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app을(를) 강제 중지할까요?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '$device에서 하던 모든 작업이 백그라운드에서도 멈춥니다. 저장하지 않은 내용은 사라질 수 있습니다.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '앱을 닫기 전에 묻기';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '닫기 종료 중지 확인 창';
+
+  @override
+  String get desktopOpenInWindow => '창에서 열기';
 }

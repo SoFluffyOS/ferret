@@ -458,5 +458,15 @@
   "openApp": "Otwórz",
   "showDetails": "Szczegóły",
   "showFailed": "Pokaż",
-  "sendFile": "Wyślij plik…"
+  "sendFile": "Wyślij plik…",
+  "closeAppTitle": "Zamknąć {app}?",
+  "closeAppBody": "Zamknie się też na urządzeniu {device}.",
+  "closeAppNamed": "Zamknij {app}",
+  "dontAskAgain": "Nie pytaj ponownie",
+  "forceStop": "Wymuś zatrzymanie",
+  "forceStopTitle": "Wymusić zatrzymanie {app}?",
+  "forceStopBody": "Wszystko, co robi na urządzeniu {device}, zatrzyma się, także w tle. Niezapisane dane mogą przepaść.",
+  "desktopAskBeforeClosing": "Pytaj przed zamknięciem aplikacji",
+  "desktopAskBeforeClosingKeywords": "zamknij wyjdź zatrzymaj potwierdź okno",
+  "desktopOpenInWindow": "Otwórz w oknie"
 }

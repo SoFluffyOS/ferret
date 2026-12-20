@@ -8,8 +8,8 @@ import 'package:mirroring/models/models.dart';
 import 'package:mirroring/view_models/view_models.dart';
 
 /// Ferret's own page in Ferret Desktop's Settings, after the desktop's:
-/// how big the phone's apps draw themselves. Its words follow the language
-/// on screen.
+/// how big the phone's apps draw themselves, and whether closing one's
+/// window asks first. Its words follow the language on screen.
 SettingsSection phoneAppsSettings(DesktopViewModel viewModel) =>
     _PhoneAppsSection(
       icon: LucideIcons.smartphone,
@@ -29,6 +29,18 @@ SettingsSection phoneAppsSettings(DesktopViewModel viewModel) =>
             modified: scale != .normal,
             reset: () => unawaited(viewModel.setScale(.normal)),
             builder: (context) => _AppSize(viewModel: viewModel),
+          ),
+          SettingsItem(
+            title: l10n.desktopAskBeforeClosing,
+            keywords: l10n.desktopAskBeforeClosingKeywords,
+            modified: !viewModel.askBeforeClosing,
+            reset: () => unawaited(viewModel.setAskBeforeClosing(true)),
+            builder: (context) => SettingsToggle(
+              label: context.mirroringL10n.desktopAskBeforeClosing,
+              icon: LucideIcons.circleX,
+              value: viewModel.askBeforeClosing,
+              onChange: (ask) => unawaited(viewModel.setAskBeforeClosing(ask)),
+            ),
           ),
         ];
       },

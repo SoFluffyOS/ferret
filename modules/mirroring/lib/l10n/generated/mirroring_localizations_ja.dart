@@ -2268,4 +2268,44 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String get sendFile => 'ファイルを送信…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app を閉じますか？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '$device でも閉じられます。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app を閉じる';
+  }
+
+  @override
+  String get dontAskAgain => '今後は確認しない';
+
+  @override
+  String get forceStop => '強制停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app を強制停止しますか？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '$device での動作はバックグラウンドも含めてすべて止まります。保存していない内容は失われることがあります。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'アプリを閉じる前に確認';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '閉じる 終了 停止 確認 ウィンドウ';
+
+  @override
+  String get desktopOpenInWindow => 'ウィンドウで開く';
 }

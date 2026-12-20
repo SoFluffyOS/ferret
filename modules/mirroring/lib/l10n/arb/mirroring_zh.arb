@@ -458,5 +458,15 @@
   "openApp": "打开",
   "showDetails": "详情",
   "showFailed": "查看",
-  "sendFile": "发送文件…"
+  "sendFile": "发送文件…",
+  "closeAppTitle": "要关闭 {app} 吗？",
+  "closeAppBody": "它在 {device} 上也会关闭。",
+  "closeAppNamed": "关闭 {app}",
+  "dontAskAgain": "不再询问",
+  "forceStop": "强行停止",
+  "forceStopTitle": "要强行停止 {app} 吗？",
+  "forceStopBody": "它在 {device} 上的所有操作都会停止，包括后台运行。未保存的内容可能会丢失。",
+  "desktopAskBeforeClosing": "关闭应用前询问",
+  "desktopAskBeforeClosingKeywords": "关闭 退出 停止 确认 窗口",
+  "desktopOpenInWindow": "在窗口中打开"
 }

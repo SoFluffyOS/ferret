@@ -458,5 +458,15 @@
   "openApp": "Buka",
   "showDetails": "Detail",
   "showFailed": "Lihat",
-  "sendFile": "Kirim file…"
+  "sendFile": "Kirim file…",
+  "closeAppTitle": "Tutup {app}?",
+  "closeAppBody": "Aplikasi juga ditutup di {device}.",
+  "closeAppNamed": "Tutup {app}",
+  "dontAskAgain": "Jangan tanya lagi",
+  "forceStop": "Paksa berhenti",
+  "forceStopTitle": "Paksa hentikan {app}?",
+  "forceStopBody": "Semua yang dilakukannya di {device} berhenti, bahkan di latar belakang. Yang belum disimpan bisa hilang.",
+  "desktopAskBeforeClosing": "Tanya sebelum menutup aplikasi",
+  "desktopAskBeforeClosingKeywords": "tutup keluar hentikan konfirmasi jendela",
+  "desktopOpenInWindow": "Buka di jendela"
 }

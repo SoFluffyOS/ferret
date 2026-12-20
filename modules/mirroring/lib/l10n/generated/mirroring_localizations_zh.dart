@@ -2254,6 +2254,46 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String get sendFile => '发送文件…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '要关闭 $app 吗？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '它在 $device 上也会关闭。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '关闭 $app';
+  }
+
+  @override
+  String get dontAskAgain => '不再询问';
+
+  @override
+  String get forceStop => '强行停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '要强行停止 $app 吗？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '它在 $device 上的所有操作都会停止，包括后台运行。未保存的内容可能会丢失。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '关闭应用前询问';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '关闭 退出 停止 确认 窗口';
+
+  @override
+  String get desktopOpenInWindow => '在窗口中打开';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4507,4 +4547,44 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get sendFile => '傳送檔案…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '要關閉 $app 嗎？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '它在 $device 上也會關閉。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '關閉 $app';
+  }
+
+  @override
+  String get dontAskAgain => '不再詢問';
+
+  @override
+  String get forceStop => '強制停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '要強制停止 $app 嗎？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '它在 $device 上的所有動作都會停止，包括背景執行。未儲存的內容可能會遺失。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '關閉應用程式前詢問';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '關閉 退出 停止 確認 視窗';
+
+  @override
+  String get desktopOpenInWindow => '在視窗中開啟';
 }

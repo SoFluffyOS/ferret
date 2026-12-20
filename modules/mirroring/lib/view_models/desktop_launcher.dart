@@ -195,6 +195,53 @@ class DesktopLauncher extends ChangeNotifier {
   Future<void> moveFromPhone(PhoneApp app, PhoneTask task) =>
       _open(app, MoveTask(task.rootTaskId, app.packageName));
 
+  /// Whether apps open on the phone can be closed from here.
+  bool get canCloseOnPhone => _closing() != null;
+
+  /// Closes [task], open on the phone's screen, as swiping it away from
+  /// Recents does. False when it stayed.
+  Future<bool> closeOnPhone(PhoneTask task) => _closeWith(
+    (route, target) => route.closeTask(target, task),
+  );
+
+  /// Stops all of [app] on the phone, services and all, as Force stop in
+  /// its app info does. False when it couldn't.
+  Future<bool> forceStop(PhoneApp app) => _closeWith(
+    (route, target) => route.forceStop(target, app.packageName),
+  );
+
+  Future<bool> _closeWith(
+    Future<bool> Function(AppClosingRoute route, MirrorTarget target) close,
+  ) async {
+    final closing = _closing();
+    if (closing == null) {
+      return false;
+    }
+
+    final bool closed;
+    try {
+      closed = await close(closing.route, closing.target);
+    } on Object catch (error) {
+      printWarning('Closing an app on the phone failed', error.runtimeType);
+      return false;
+    }
+
+    // The list goes without it at once, not at the next look.
+    await _refreshOnPhone();
+    return closed;
+  }
+
+  ({AppClosingRoute route, MirrorTarget target})? _closing() {
+    if (_reach() case (
+      route: final AppClosingRoute route,
+      target: final target,
+    )) {
+      return (route: route, target: target);
+    }
+
+    return null;
+  }
+
   /// Opens what the search found first: Enter in the search field.
   Future<void> openFirstResult() async {
     final first = results.firstOrNull;

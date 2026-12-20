@@ -2297,4 +2297,45 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Gửi tệp…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Đóng $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Ứng dụng cũng đóng trên $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Đóng $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Không hỏi lại';
+
+  @override
+  String get forceStop => 'Buộc dừng';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Buộc dừng $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Mọi việc ứng dụng đang làm trên $device sẽ dừng, kể cả chạy nền. Những gì chưa lưu có thể bị mất.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Hỏi trước khi đóng ứng dụng';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'đóng thoát dừng xác nhận cửa sổ';
+
+  @override
+  String get desktopOpenInWindow => 'Mở trong cửa sổ';
 }

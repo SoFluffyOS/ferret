@@ -2311,4 +2311,45 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Bestand sturen…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app sluiten?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'De app sluit ook op $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app sluiten';
+  }
+
+  @override
+  String get dontAskAgain => 'Niet meer vragen';
+
+  @override
+  String get forceStop => 'Gedwongen stoppen';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app gedwongen stoppen?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Alles wat de app op $device doet stopt, ook op de achtergrond. Wat niet is opgeslagen, kan verloren gaan.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Vragen voor het sluiten van een app';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'sluiten afsluiten stoppen bevestigen venster';
+
+  @override
+  String get desktopOpenInWindow => 'Openen in een venster';
 }

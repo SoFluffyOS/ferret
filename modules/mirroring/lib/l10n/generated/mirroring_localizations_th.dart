@@ -2292,4 +2292,44 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String get sendFile => 'ส่งไฟล์…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'ปิด $app ไหม';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'แอปจะปิดบน $device ด้วย';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'ปิด $app';
+  }
+
+  @override
+  String get dontAskAgain => 'ไม่ต้องถามอีก';
+
+  @override
+  String get forceStop => 'บังคับหยุด';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'บังคับหยุด $app ไหม';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'ทุกอย่างที่แอปทำบน $device จะหยุด แม้ในเบื้องหลัง สิ่งที่ยังไม่ได้บันทึกอาจหายไป';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'ถามก่อนปิดแอป';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => 'ปิด ออก หยุด ยืนยัน หน้าต่าง';
+
+  @override
+  String get desktopOpenInWindow => 'เปิดในหน้าต่าง';
 }

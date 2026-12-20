@@ -32,6 +32,8 @@ class MirroringSettings {
   static const desktopLayoutsKey = 'mirroring.desktop_layouts';
   static const desktopOwnKey = 'mirroring.desktop_own';
   static const desktopWelcomedKey = 'mirroring.desktop_welcomed';
+  static const desktopAskBeforeClosingKey =
+      'mirroring.desktop_ask_before_closing';
 
   /// How many phones' window layouts Ferret Desktop keeps.
   static const desktopLayoutsKept = 10;
@@ -235,6 +237,14 @@ class MirroringSettings {
 
   Future<void> setDesktopScale(DesktopScale scale) =>
       _store.set(desktopScaleKey, scale.name);
+
+  /// Whether Ferret Desktop asks before closing an app's window, which
+  /// closes the app on the phone too. On until the person turns it off.
+  bool get desktopAskBeforeClosing =>
+      _store.get<bool>(desktopAskBeforeClosingKey) ?? true;
+
+  Future<void> setDesktopAskBeforeClosing(bool ask) =>
+      _store.set(desktopAskBeforeClosingKey, ask);
 
   /// How Ferret Desktop looks and behaves, as `DesktopPreferences.encode`
   /// wrote it: the theme, the wallpaper, the dock, windows and shortcuts.

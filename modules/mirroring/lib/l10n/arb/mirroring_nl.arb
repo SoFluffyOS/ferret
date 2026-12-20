@@ -458,5 +458,15 @@
   "endDecoderMissingTitle": "Deze computer kan de video nog niet afspelen",
   "endDecoderMissingBody": "Installeer {package} om {device} hier te tonen en probeer het dan opnieuw.",
   "endDecoderMissingWindowsBody": "Om {device} hier te tonen, heeft Windows het Media Feature Pack nodig. Windows 11: Instellingen → Systeem → Optionele onderdelen → Onderdelen weergeven. Windows 10: Instellingen → Apps → Apps en onderdelen → Optionele onderdelen → Een onderdeel toevoegen. Installeer het, start de pc opnieuw op en probeer het dan opnieuw.",
-  "healthDecoderMissing": "Deze computer heeft eerst een videodecoder nodig"
+  "healthDecoderMissing": "Deze computer heeft eerst een videodecoder nodig",
+  "closeAppTitle": "{app} sluiten?",
+  "closeAppBody": "De app sluit ook op {device}.",
+  "closeAppNamed": "{app} sluiten",
+  "dontAskAgain": "Niet meer vragen",
+  "forceStop": "Gedwongen stoppen",
+  "forceStopTitle": "{app} gedwongen stoppen?",
+  "forceStopBody": "Alles wat de app op {device} doet stopt, ook op de achtergrond. Wat niet is opgeslagen, kan verloren gaan.",
+  "desktopAskBeforeClosing": "Vragen voor het sluiten van een app",
+  "desktopAskBeforeClosingKeywords": "sluiten afsluiten stoppen bevestigen venster",
+  "desktopOpenInWindow": "Openen in een venster"
 }

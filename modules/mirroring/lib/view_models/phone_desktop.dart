@@ -128,6 +128,17 @@ class PhoneDesktop extends ChangeNotifier
   /// Each app's desktop window, by Ferret's window id.
   final Map<String, WindowId> _windows = {};
 
+  /// The windows waiting for the person to say whether their app closes,
+  /// by Ferret's window id.
+  final Set<String> _asking = {};
+
+  /// Set by the UI: asks whether to close [app] on the phone, over its
+  /// window [windowId], or over the desktop without one.
+  Future<CloseAppAnswer> Function(PhoneApp app, {String? windowId})? askToClose;
+
+  /// Set by the UI: asks whether to force stop [app] on the phone.
+  Future<bool> Function(PhoneApp app)? askToForceStop;
+
   /// Whether the last layout came back; until then none is saved.
   bool _restored = false;
   Map<AppId, PhoneApp> _apps = const {};
@@ -274,6 +285,7 @@ class PhoneDesktop extends ChangeNotifier
         () => controller.relaunch(window),
       ),
       onVisibility: (visible) => session.hidden = !visible,
+      onCloseRequest: () => _closeRequested(id, window, session),
       onDispose: () {
         if (_windows[id] == window) {
           _windows.remove(id);
@@ -281,6 +293,98 @@ class PhoneDesktop extends ChangeNotifier
         unawaited(_desktop.windowClosed(id));
       },
     );
+  }
+
+  /// Closing an app's window closes the app on the phone too, once the
+  /// person said so. Its window waits for the answer. One whose app ended
+  /// closes at once: there is nothing left to close.
+  bool _closeRequested(
+    String id,
+    WindowId window,
+    AppWindowSession session,
+  ) {
+    if (session.phase.isOver ||
+        !session.canCloseOnPhone ||
+        askToClose == null) {
+      return true;
+    }
+
+    if (!_desktop.askBeforeClosing) {
+      _desktop.closeAppWith(id);
+      return true;
+    }
+
+    if (_asking.add(id)) {
+      unawaited(_askThenClose(id, window, session));
+    }
+
+    return false;
+  }
+
+  Future<void> _askThenClose(
+    String id,
+    WindowId window,
+    AppWindowSession session,
+  ) async {
+    try {
+      final close = await _confirmClose(session.app, windowId: id);
+      // It went meanwhile, such as to the phone: that one keeps the app.
+      if (!close ||
+          _windows[id] != window ||
+          !identical(_desktop.sessionFor(id), session)) {
+        return;
+      }
+
+      _desktop.closeAppWith(id);
+      controller.close(window);
+    } finally {
+      _asking.remove(id);
+    }
+  }
+
+  /// Whether to close [app] on the phone: yes without asking once the
+  /// person turned asking off.
+  Future<bool> _confirmClose(PhoneApp app, {String? windowId}) async {
+    if (!_desktop.askBeforeClosing) {
+      return true;
+    }
+
+    final ask = askToClose;
+    if (ask == null) {
+      return false;
+    }
+
+    final answer = await ask(app, windowId: windowId);
+    if (_disposed) {
+      return false;
+    }
+
+    if (answer == .closeAndStopAsking) {
+      await _desktop.setAskBeforeClosing(false);
+    }
+
+    return answer != .keep;
+  }
+
+  /// Closes [task] of [app], open on the phone's screen, as swiping it
+  /// away from Recents does, once the person said so.
+  Future<void> closeOnPhone(PhoneApp app, PhoneTask task) async {
+    if (!await _confirmClose(app)) {
+      return;
+    }
+
+    await launcher.closeOnPhone(task);
+  }
+
+  /// Stops all of [app] on the phone, services and all. Always asks
+  /// first: what it was doing in the background stops too.
+  Future<void> forceStop(PhoneApp app) async {
+    final ask = askToForceStop;
+    if (ask == null || !await ask(app) || _disposed) {
+      return;
+    }
+
+    await launcher.forceStop(app);
   }
 
   void _lookChanged() {

@@ -718,6 +718,120 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('closing an app\'s window asks over the desktop: Don\'t ask '
+      'again and Enter close it on the phone, and asking is off', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+    final controller = tester
+        .widget<FluffyDesktop>(find.byType(FluffyDesktop))
+        .controller;
+    final id = controller.open(PhoneDesktop.appIdOf(_chrome));
+    await tester.pump();
+    await tester.pump();
+    if (id == null) {
+      fail('Chrome got no window');
+    }
+
+    controller.requestClose(id);
+    await tester.pumpAndSettle();
+    expect(find.text('Close Chrome?'), findsOne);
+    expect(find.text('It closes on Pixel 9 too.'), findsOne);
+    await tester.tap(find.text('Don\'t ask again'));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    // The app closes once its display is gone, which takes real time.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+
+    expect(find.text('Close Chrome?'), findsNothing);
+    expect(controller.getWindow(id), isNull);
+    expect(cable.closed.single, startsWith('close com.android.chrome'));
+    expect(feature.settings.desktopAskBeforeClosing, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('Esc keeps the app\'s window open', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+    final controller = tester
+        .widget<FluffyDesktop>(find.byType(FluffyDesktop))
+        .controller;
+    final id = controller.open(PhoneDesktop.appIdOf(_chrome));
+    await tester.pump();
+    await tester.pump();
+    if (id == null) {
+      fail('Chrome got no window');
+    }
+
+    controller.requestClose(id);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Close Chrome?'), findsNothing);
+    expect(controller.getWindow(id), isNotNull);
+    expect(cable.closed, isEmpty);
+    expect(feature.settings.desktopAskBeforeClosing, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('the dock\'s list of what is open on the phone closes an app, '
+      'and force stops one from its menu, asking first', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    cable.openTasks = const [
+      PhoneTask(taskId: 12, packageName: 'com.google.maps', displayId: 0),
+      PhoneTask(taskId: 14, packageName: 'com.android.chrome', displayId: 0),
+    ];
+    await tester.pumpWidget(page('ABC123', 'Pixel 9'));
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Close Maps'));
+    await tester.pumpAndSettle();
+    expect(find.text('Close Maps?'), findsOne);
+    await tester.tap(find.text('Close').last);
+    await tester.pumpAndSettle();
+    expect(cable.closed, ['task 12']);
+
+    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Close Maps'), findsNothing);
+    await tester.tap(find.byIcon(LucideIcons.ellipsis));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Force stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Force stop Chrome?'), findsOne);
+    await tester.tap(find.text('Force stop'));
+    await tester.pumpAndSettle();
+
+    expect(cable.closed, ['task 12', 'force-stop com.android.chrome']);
+    expect(cable.opened, isEmpty);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
   testWidgets('what is open on the phone\'s own screen moves into a window '
       'from the dock', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -1089,6 +1203,12 @@ void main() {
     await tester.tap(find.text('125 %'));
     await tester.pump();
     expect(viewModel.scale, DesktopScale.larger);
+
+    // Closing an app's window asks first, until turned off here.
+    expect(find.text('Ask before closing an app'), findsWidgets);
+    await tester.tap(find.text('Ask before closing an app').last);
+    await tester.pump();
+    expect(feature.settings.desktopAskBeforeClosing, isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));

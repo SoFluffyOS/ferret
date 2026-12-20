@@ -458,5 +458,15 @@
   "openApp": "Apri",
   "showDetails": "Dettagli",
   "showFailed": "Mostra",
-  "sendFile": "Invia file…"
+  "sendFile": "Invia file…",
+  "closeAppTitle": "Chiudere {app}?",
+  "closeAppBody": "Si chiude anche su {device}.",
+  "closeAppNamed": "Chiudi {app}",
+  "dontAskAgain": "Non chiedere più",
+  "forceStop": "Termina",
+  "forceStopTitle": "Terminare {app}?",
+  "forceStopBody": "Tutto ciò che fa su {device} si ferma, anche in background. Ciò che non è salvato potrebbe andare perso.",
+  "desktopAskBeforeClosing": "Chiedi prima di chiudere un'app",
+  "desktopAskBeforeClosingKeywords": "chiudi esci ferma conferma finestra",
+  "desktopOpenInWindow": "Apri in una finestra"
 }

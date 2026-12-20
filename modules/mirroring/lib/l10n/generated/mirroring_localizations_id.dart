@@ -2306,4 +2306,45 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Kirim file…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Tutup $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Aplikasi juga ditutup di $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Tutup $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Jangan tanya lagi';
+
+  @override
+  String get forceStop => 'Paksa berhenti';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Paksa hentikan $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Semua yang dilakukannya di $device berhenti, bahkan di latar belakang. Yang belum disimpan bisa hilang.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Tanya sebelum menutup aplikasi';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'tutup keluar hentikan konfirmasi jendela';
+
+  @override
+  String get desktopOpenInWindow => 'Buka di jendela';
 }

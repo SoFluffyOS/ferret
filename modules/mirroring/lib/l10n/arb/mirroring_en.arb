@@ -2506,5 +2506,70 @@
   "sendFile": "Send file…",
   "@sendFile": {
     "description": "In the More menu of a device's screen: pick files to send to it."
+  },
+  "closeAppTitle": "Close {app}?",
+  "@closeAppTitle": {
+    "description": "Asked before an app's window closes in Ferret Desktop: closing it closes the app on the phone too.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "closeAppBody": "It closes on {device} too.",
+  "@closeAppBody": {
+    "description": "Under 'Close {app}?': the app closes on the phone, as when it is swiped away from Recents.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "closeAppNamed": "Close {app}",
+  "@closeAppNamed": {
+    "description": "Button beside an app open on the phone, in Ferret Desktop's dock: closes it there. Close is a verb.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "dontAskAgain": "Don't ask again",
+  "@dontAskAgain": {
+    "description": "A checkbox in the question before closing an app: close the next ones without asking."
+  },
+  "forceStop": "Force stop",
+  "@forceStop": {
+    "description": "As in Android's app info: stops all of an app, services included. A verb."
+  },
+  "forceStopTitle": "Force stop {app}?",
+  "@forceStopTitle": {
+    "description": "Asked before an app is force stopped on the phone from Ferret Desktop.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "forceStopBody": "Everything it does on {device} stops, even in the background. Anything not saved may be lost.",
+  "@forceStopBody": {
+    "description": "Under 'Force stop {app}?'.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopAskBeforeClosing": "Ask before closing an app",
+  "@desktopAskBeforeClosing": {
+    "description": "A switch in Ferret Desktop's Settings: closing an app's window asks first, as it closes the app on the phone too."
+  },
+  "desktopAskBeforeClosingKeywords": "close quit stop confirm window",
+  "@desktopAskBeforeClosingKeywords": {
+    "description": "More words that find the setting 'Ask before closing an app' in Settings' search, separated by spaces."
+  },
+  "desktopOpenInWindow": "Open in a window",
+  "@desktopOpenInWindow": {
+    "description": "In the menu of an app open on the phone, in Ferret Desktop's dock: moves it into a window of the desktop."
   }
 }

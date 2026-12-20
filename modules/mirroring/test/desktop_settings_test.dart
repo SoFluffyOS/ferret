@@ -18,6 +18,15 @@ void main() {
     expect(settings.desktopScale, DesktopScale.larger);
   });
 
+  test('closing an app\'s window asks first until turned off, which is '
+      'kept', () async {
+    expect(settings.desktopAskBeforeClosing, isTrue);
+
+    await settings.setDesktopAskBeforeClosing(false);
+
+    expect(settings.desktopAskBeforeClosing, isFalse);
+  });
+
   test('the desktop\'s own wallpaper is kept in one file, replaced whole, '
       'and goes', () async {
     final folder = await Directory.systemTemp.createTemp('ferret_wallpaper');

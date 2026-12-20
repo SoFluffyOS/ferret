@@ -458,5 +458,15 @@
   "openApp": "열기",
   "showDetails": "자세히",
   "showFailed": "보기",
-  "sendFile": "파일 보내기…"
+  "sendFile": "파일 보내기…",
+  "closeAppTitle": "{app}을(를) 닫을까요?",
+  "closeAppBody": "{device}에서도 닫힙니다.",
+  "closeAppNamed": "{app} 닫기",
+  "dontAskAgain": "다시 묻지 않기",
+  "forceStop": "강제 중지",
+  "forceStopTitle": "{app}을(를) 강제 중지할까요?",
+  "forceStopBody": "{device}에서 하던 모든 작업이 백그라운드에서도 멈춥니다. 저장하지 않은 내용은 사라질 수 있습니다.",
+  "desktopAskBeforeClosing": "앱을 닫기 전에 묻기",
+  "desktopAskBeforeClosingKeywords": "닫기 종료 중지 확인 창",
+  "desktopOpenInWindow": "창에서 열기"
 }

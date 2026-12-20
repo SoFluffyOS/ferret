@@ -458,5 +458,15 @@
   "openApp": "Открыть",
   "showDetails": "Подробнее",
   "showFailed": "Показать",
-  "sendFile": "Отправить файл…"
+  "sendFile": "Отправить файл…",
+  "closeAppTitle": "Закрыть {app}?",
+  "closeAppBody": "Приложение закроется и на {device}.",
+  "closeAppNamed": "Закрыть {app}",
+  "dontAskAgain": "Больше не спрашивать",
+  "forceStop": "Остановить",
+  "forceStopTitle": "Принудительно остановить {app}?",
+  "forceStopBody": "Всё, что оно делает на {device}, остановится, даже в фоне. Несохранённое может пропасть.",
+  "desktopAskBeforeClosing": "Спрашивать перед закрытием приложения",
+  "desktopAskBeforeClosingKeywords": "закрыть выйти остановить подтвердить окно",
+  "desktopOpenInWindow": "Открыть в окне"
 }

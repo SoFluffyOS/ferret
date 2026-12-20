@@ -7,7 +7,7 @@ import 'fakes.dart';
 /// A cable that can open a phone's apps on displays of their own, and
 /// put files and apps on it.
 class FakeAppRoute extends FakeRoute
-    implements AppDisplayRoute, DeviceFilesRoute {
+    implements AppDisplayRoute, AppClosingRoute, DeviceFilesRoute {
   FakeAppRoute() : super('adb');
 
   final files = FakeDeviceFiles();
@@ -55,6 +55,37 @@ class FakeAppRoute extends FakeRoute
   Future<bool> showOnPhone(MirrorTarget target, String packageName) async {
     shownOnPhone.add((packageName, appFeeds.last.stops));
     return showsOnPhone;
+  }
+
+  /// What was closed on the phone, as the adb shell would be asked:
+  /// `close <package>` with how many times its display had been asked to
+  /// stop by then, `task <root>`, `force-stop <package>`.
+  final List<String> closed = [];
+
+  @override
+  Future<bool> closeApp(MirrorTarget target, String packageName) async {
+    final stops = switch (appFeeds) {
+      [..., final last] => last.stops,
+      _ => 0,
+    };
+    closed.add('close $packageName after $stops stops');
+    return true;
+  }
+
+  @override
+  Future<bool> closeTask(MirrorTarget target, PhoneTask task) async {
+    closed.add('task ${task.rootTaskId}');
+    openTasks = [
+      for (final open in openTasks)
+        if (open.rootTaskId != task.rootTaskId) open,
+    ];
+    return true;
+  }
+
+  @override
+  Future<bool> forceStop(MirrorTarget target, String packageName) async {
+    closed.add('force-stop $packageName');
+    return true;
   }
 
   @override

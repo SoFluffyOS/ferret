@@ -2881,6 +2881,66 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Send file…'**
   String get sendFile;
+
+  /// Asked before an app's window closes in Ferret Desktop: closing it closes the app on the phone too.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {app}?'**
+  String closeAppTitle(String app);
+
+  /// Under 'Close {app}?': the app closes on the phone, as when it is swiped away from Recents.
+  ///
+  /// In en, this message translates to:
+  /// **'It closes on {device} too.'**
+  String closeAppBody(String device);
+
+  /// Button beside an app open on the phone, in Ferret Desktop's dock: closes it there. Close is a verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {app}'**
+  String closeAppNamed(String app);
+
+  /// A checkbox in the question before closing an app: close the next ones without asking.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get dontAskAgain;
+
+  /// As in Android's app info: stops all of an app, services included. A verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Force stop'**
+  String get forceStop;
+
+  /// Asked before an app is force stopped on the phone from Ferret Desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Force stop {app}?'**
+  String forceStopTitle(String app);
+
+  /// Under 'Force stop {app}?'.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything it does on {device} stops, even in the background. Anything not saved may be lost.'**
+  String forceStopBody(String device);
+
+  /// A switch in Ferret Desktop's Settings: closing an app's window asks first, as it closes the app on the phone too.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before closing an app'**
+  String get desktopAskBeforeClosing;
+
+  /// More words that find the setting 'Ask before closing an app' in Settings' search, separated by spaces.
+  ///
+  /// In en, this message translates to:
+  /// **'close quit stop confirm window'**
+  String get desktopAskBeforeClosingKeywords;
+
+  /// In the menu of an app open on the phone, in Ferret Desktop's dock: moves it into a window of the desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a window'**
+  String get desktopOpenInWindow;
 }
 
 class _MirroringLocalizationsDelegate

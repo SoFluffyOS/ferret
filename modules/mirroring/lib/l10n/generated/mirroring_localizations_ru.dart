@@ -2318,4 +2318,45 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Отправить файл…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Закрыть $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Приложение закроется и на $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Закрыть $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Больше не спрашивать';
+
+  @override
+  String get forceStop => 'Остановить';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Принудительно остановить $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Всё, что оно делает на $device, остановится, даже в фоне. Несохранённое может пропасть.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Спрашивать перед закрытием приложения';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'закрыть выйти остановить подтвердить окно';
+
+  @override
+  String get desktopOpenInWindow => 'Открыть в окне';
 }

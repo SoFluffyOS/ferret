@@ -2321,4 +2321,45 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Надіслати файл…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Закрити $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Застосунок закриється і на $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Закрити $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Більше не питати';
+
+  @override
+  String get forceStop => 'Примусово зупинити';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Примусово зупинити $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Усе, що він робить на $device, зупиниться, навіть у фоні. Незбережене може зникнути.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Питати перед закриттям застосунку';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'закрити вийти зупинити підтвердити вікно';
+
+  @override
+  String get desktopOpenInWindow => 'Відкрити у вікні';
 }

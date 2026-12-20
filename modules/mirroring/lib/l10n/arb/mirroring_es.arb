@@ -458,5 +458,15 @@
   "openApp": "Abrir",
   "showDetails": "Detalles",
   "showFailed": "Ver",
-  "sendFile": "Enviar archivo…"
+  "sendFile": "Enviar archivo…",
+  "closeAppTitle": "¿Cerrar {app}?",
+  "closeAppBody": "También se cierra en {device}.",
+  "closeAppNamed": "Cerrar {app}",
+  "dontAskAgain": "No volver a preguntar",
+  "forceStop": "Forzar detención",
+  "forceStopTitle": "¿Forzar la detención de {app}?",
+  "forceStopBody": "Todo lo que hace en {device} se detiene, incluso en segundo plano. Lo que no esté guardado puede perderse.",
+  "desktopAskBeforeClosing": "Preguntar antes de cerrar una app",
+  "desktopAskBeforeClosingKeywords": "cerrar salir detener confirmar ventana",
+  "desktopOpenInWindow": "Abrir en una ventana"
 }

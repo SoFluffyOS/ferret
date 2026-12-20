@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
-import 'package:sofluffy_ui/sofluffy_ui.dart' show MenuEntry;
+import 'package:mirroring/ui/widgets/phone_tasks_popup.dart';
 
 /// Ferret Desktop's own buttons in the dock: the apps open on the phone's
-/// own screen, to bring into a window, Settings, and in full screen the
-/// way out of it. Down a side of the screen, they stack.
+/// own screen, to bring into a window or close, Settings, and in full
+/// screen the way out of it. Down a side of the screen, they stack.
 class PhoneDesktopTray extends StatelessWidget {
   const PhoneDesktopTray({
     super.key,
@@ -17,6 +19,8 @@ class PhoneDesktopTray extends StatelessWidget {
     this.deviceName = '',
     this.onPhone = const [],
     this.onMoveFromPhone,
+    this.onCloseOnPhone,
+    this.onForceStop,
     this.onExitFullScreen,
     this.fullScreenKey = '',
   });
@@ -36,6 +40,11 @@ class PhoneDesktopTray extends StatelessWidget {
   /// The button for them shows while there are some.
   final List<({PhoneApp app, PhoneTask task})> onPhone;
   final void Function(PhoneApp app, PhoneTask task)? onMoveFromPhone;
+
+  /// Closes an app open on the phone; null where the phone can't be
+  /// asked to.
+  final void Function(PhoneApp app, PhoneTask task)? onCloseOnPhone;
+  final void Function(PhoneApp app)? onForceStop;
 
   /// Leaves full screen; null when the desktop isn't in it.
   final VoidCallback? onExitFullScreen;
@@ -57,18 +66,24 @@ class PhoneDesktopTray extends StatelessWidget {
           [_, ...],
           final move?,
         ))
-          DesktopMenuButton(
-            label: l10n.desktopOnPhone(deviceName),
-            icon: LucideIcons.smartphone,
-            size: 36,
-            iconSize: 20,
-            entries: () => [
-              for (final open in onPhone)
-                MenuEntry(
-                  label: open.app.label,
-                  onSelected: () => move(open.app, open.task),
+          Builder(
+            builder: (context) => DesktopIconButton(
+              label: l10n.desktopOnPhone(deviceName),
+              icon: LucideIcons.smartphone,
+              size: 36,
+              iconSize: 20,
+              onPressed: () => unawaited(
+                showPhoneTasks(
+                  context,
+                  edge: DockTray.of(context)?.edge ?? .bottom,
+                  deviceName: deviceName,
+                  onPhone: onPhone,
+                  onMove: move,
+                  onClose: onCloseOnPhone,
+                  onForceStop: onForceStop,
                 ),
-            ],
+              ),
+            ),
           ),
         if (onExitFullScreen case final exit?)
           _TrayButton(

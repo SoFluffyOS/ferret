@@ -458,5 +458,15 @@
   "openApp": "Mở",
   "showDetails": "Chi tiết",
   "showFailed": "Xem",
-  "sendFile": "Gửi tệp…"
+  "sendFile": "Gửi tệp…",
+  "closeAppTitle": "Đóng {app}?",
+  "closeAppBody": "Ứng dụng cũng đóng trên {device}.",
+  "closeAppNamed": "Đóng {app}",
+  "dontAskAgain": "Không hỏi lại",
+  "forceStop": "Buộc dừng",
+  "forceStopTitle": "Buộc dừng {app}?",
+  "forceStopBody": "Mọi việc ứng dụng đang làm trên {device} sẽ dừng, kể cả chạy nền. Những gì chưa lưu có thể bị mất.",
+  "desktopAskBeforeClosing": "Hỏi trước khi đóng ứng dụng",
+  "desktopAskBeforeClosingKeywords": "đóng thoát dừng xác nhận cửa sổ",
+  "desktopOpenInWindow": "Mở trong cửa sổ"
 }

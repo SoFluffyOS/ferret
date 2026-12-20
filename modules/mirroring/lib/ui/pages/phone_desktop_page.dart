@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart' hide DesktopPaletteContext;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/ui/dialogs/dialogs.dart';
 import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/view_models.dart';
@@ -96,6 +98,11 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
   late final DesktopViewModel _viewModel;
   late final PhoneDesktop _desktop;
 
+  /// Each app's window, by Ferret's window id, and the dock's tray: what
+  /// the desktop asks over, in its own look.
+  final Map<String, GlobalKey> _windowKeys = {};
+  final GlobalKey _trayKey = GlobalKey(debugLabel: 'desktop tray');
+
   /// The hint on how to leave full screen shows a moment after it starts.
   static const _hintTime = Duration(seconds: 3);
   bool _wasFullScreen = false;
@@ -120,6 +127,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
       notifications: widget.notifications,
       battery: widget.battery?.call(),
       buildWindow: (id, session, close, openAgain) => PhoneWindowFrame(
+        key: _windowKeys[id] = GlobalKey(debugLabel: id),
         desktop: _viewModel,
         windowId: id,
         session: session,
@@ -136,6 +144,9 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
         sections: [phoneAppsSettings(_viewModel)],
       ),
     );
+    _desktop
+      ..askToClose = _askToClose
+      ..askToForceStop = _askToForceStop;
     // Not while the page is being built: starting it notifies.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -145,6 +156,26 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
       unawaited(_desktop.start());
     });
   }
+
+  /// Inside the desktop, over the window [windowId] or the dock: the
+  /// question takes the desktop's look, not Ferret's.
+  BuildContext _askingContext([String? windowId]) =>
+      _windowKeys[windowId]?.currentContext ??
+      _trayKey.currentContext ??
+      context;
+
+  Future<CloseAppAnswer> _askToClose(PhoneApp app, {String? windowId}) =>
+      CloseAppDialog.show(
+        _askingContext(windowId),
+        app: app.label,
+        device: widget.deviceName,
+      );
+
+  Future<bool> _askToForceStop(PhoneApp app) => ForceStopDialog.show(
+    _askingContext(),
+    app: app.label,
+    device: widget.deviceName,
+  );
 
   @override
   void dispose() {
@@ -284,6 +315,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
                 Expanded(
                   child: _Content(
                     search: _search,
+                    trayKey: _trayKey,
                     onHowCable: widget.onHowCable,
                     onExitFullScreen: switch (fullScreen) {
                       true => _toggleFullScreen,
@@ -353,12 +385,16 @@ class _Hint extends StatelessWidget {
 class _Content extends StatelessWidget {
   const _Content({
     required this.search,
+    required this.trayKey,
     required this.onHowCable,
     required this.onExitFullScreen,
     required this.fullScreenKey,
   });
 
   final FocusNode search;
+
+  /// The dock's tray, for what the desktop asks over it.
+  final GlobalKey trayKey;
   final VoidCallback onHowCable;
 
   /// Leaves full screen, from the dock; null out of it.
@@ -443,6 +479,7 @@ class _Content extends StatelessWidget {
       systemTrayBuilder: (context) => ListenableBuilder(
         listenable: Listenable.merge([desktop.launcher, desktop.controller]),
         builder: (context, _) => PhoneDesktopTray(
+          key: trayKey,
           keymap: desktop.preferences.keymap,
           onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
           settingsOpen: desktop.controller.windows.any(
@@ -455,6 +492,14 @@ class _Content extends StatelessWidget {
           },
           onMoveFromPhone: (app, task) =>
               unawaited(desktop.launcher.moveFromPhone(app, task)),
+          onCloseOnPhone: switch (desktop.launcher.canCloseOnPhone) {
+            true => (app, task) => unawaited(desktop.closeOnPhone(app, task)),
+            false => null,
+          },
+          onForceStop: switch (desktop.launcher.canCloseOnPhone) {
+            true => (app) => unawaited(desktop.forceStop(app)),
+            false => null,
+          },
           onExitFullScreen: onExitFullScreen,
           fullScreenKey: fullScreenKey,
         ),

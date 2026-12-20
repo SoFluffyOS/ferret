@@ -458,5 +458,15 @@
   "openApp": "เปิด",
   "showDetails": "รายละเอียด",
   "showFailed": "แสดง",
-  "sendFile": "ส่งไฟล์…"
+  "sendFile": "ส่งไฟล์…",
+  "closeAppTitle": "ปิด {app} ไหม",
+  "closeAppBody": "แอปจะปิดบน {device} ด้วย",
+  "closeAppNamed": "ปิด {app}",
+  "dontAskAgain": "ไม่ต้องถามอีก",
+  "forceStop": "บังคับหยุด",
+  "forceStopTitle": "บังคับหยุด {app} ไหม",
+  "forceStopBody": "ทุกอย่างที่แอปทำบน {device} จะหยุด แม้ในเบื้องหลัง สิ่งที่ยังไม่ได้บันทึกอาจหายไป",
+  "desktopAskBeforeClosing": "ถามก่อนปิดแอป",
+  "desktopAskBeforeClosingKeywords": "ปิด ออก หยุด ยืนยัน หน้าต่าง",
+  "desktopOpenInWindow": "เปิดในหน้าต่าง"
 }

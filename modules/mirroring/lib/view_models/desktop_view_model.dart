@@ -117,6 +117,10 @@ class DesktopViewModel extends ChangeNotifier {
   /// frees an encoder, even after the app closed on the phone.
   final Set<String> _sent = {};
 
+  /// The apps that close on their phone as their window closes, rather
+  /// than going back to it.
+  final Set<AppWindowSession> _closingApps = {};
+
   /// One for every window: two screenshots in the same second, of apps
   /// with the same name, never get the same file.
   final ScreenshotStore _screenshots = ScreenshotStore();
@@ -136,6 +140,23 @@ class DesktopViewModel extends ChangeNotifier {
   Future<void> setScale(DesktopScale scale) async {
     await _feature.settings.setDesktopScale(scale);
     _notify();
+  }
+
+  /// Whether closing an app's window asks first: it closes the app on the
+  /// phone too.
+  bool get askBeforeClosing => _feature.settings.desktopAskBeforeClosing;
+
+  Future<void> setAskBeforeClosing(bool ask) async {
+    await _feature.settings.setDesktopAskBeforeClosing(ask);
+    _notify();
+  }
+
+  /// The app of [windowId] closes on its phone once its window closes,
+  /// rather than going back there.
+  void closeAppWith(String windowId) {
+    if (_sessions[windowId] case final session?) {
+      _closingApps.add(session);
+    }
   }
 
   /// Opens the windows of the phone [deviceId] on [host] until
@@ -486,8 +507,9 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  /// The window [windowId] closed: its app goes back to the phone. Done
-  /// once the phone has let the display go.
+  /// The window [windowId] closed: its app goes back to the phone, or
+  /// closes there after [closeAppWith]. Done once the phone has let the
+  /// display go.
   Future<void> windowClosed(String windowId) async {
     // The window its app left: the app goes on in another.
     if (_handedOver[windowId] case final left?) {
@@ -517,7 +539,10 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     _notify();
-    final closing = _letGo(session);
+    final closing = _letGo(
+      session,
+      closeApp: _closingApps.remove(session),
+    );
     _closing[windowId] = closing;
     await closing;
     // Its encoder is free only now: a limit learned meanwhile counted it.
@@ -557,7 +582,13 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  static Future<void> _letGo(AppWindowSession session) async {
+  static Future<void> _letGo(
+    AppWindowSession session, {
+    required bool closeApp,
+  }) async {
+    if (closeApp) {
+      await session.closeOnPhone();
+    }
     await session.stop();
     session.dispose();
   }
@@ -574,6 +605,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     _sessions.clear();
+    _closingApps.clear();
     for (final drops in _drops.values) {
       drops.dispose();
     }

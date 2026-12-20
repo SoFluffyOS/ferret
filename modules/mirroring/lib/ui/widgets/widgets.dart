@@ -19,6 +19,8 @@ export 'package:mirroring/ui/widgets/mirroring_labels.dart';
 export 'package:mirroring/ui/widgets/native_size_picture.dart';
 export 'package:mirroring/ui/widgets/phone_apps_settings.dart';
 export 'package:mirroring/ui/widgets/phone_desktop_tray.dart';
+export 'package:mirroring/ui/widgets/phone_tasks_panel.dart';
+export 'package:mirroring/ui/widgets/phone_tasks_popup.dart';
 export 'package:mirroring/ui/widgets/pixel_snap.dart';
 export 'package:mirroring/ui/widgets/popup_row.dart';
 export 'package:mirroring/ui/widgets/quality_mark.dart';
