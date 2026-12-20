@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:feature_kit/feature_kit.dart';
+
 /// A button of a mirrored notification.
 class MirroredAction {
   const MirroredAction({
@@ -27,6 +29,9 @@ class MirroredNotification {
     this.actions = const [],
     this.appIcon,
     this.textHidden = false,
+    this.ongoing = false,
+    this.progress,
+    this.kind = .other,
   });
 
   final String deviceId;
@@ -45,6 +50,14 @@ class MirroredNotification {
   /// The phone held the text back: it looked like a one-time code.
   final bool textHidden;
 
+  /// Live status, such as a download or a route: listed apart, never
+  /// popped up.
+  final bool ongoing;
+
+  /// Its progress bar, when it has one.
+  final PhoneNoticeProgress? progress;
+  final PhoneNoticeKind kind;
+
   /// The same notification with [text] in place of its own.
   MirroredNotification withText(String text) => MirroredNotification(
     deviceId: deviceId,
@@ -58,6 +71,9 @@ class MirroredNotification {
     actions: actions,
     appIcon: appIcon,
     textHidden: textHidden,
+    ongoing: ongoing,
+    progress: progress,
+    kind: kind,
   );
 
   /// The first action that takes typed text, if any.

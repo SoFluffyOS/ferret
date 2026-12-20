@@ -20,6 +20,10 @@ abstract interface class NotificationSource {
   Future<bool> invokeAction(String key, String actionId, {String? replyText});
 
   Future<bool> cancel(String key);
+
+  /// The ongoing notifications showing right now: ongoing work, foreground
+  /// services and media players.
+  Future<List<PlatformNotification>> ongoingNotifications();
 }
 
 /// A [NotificationSource] backed by the Android notification listener.
@@ -70,4 +74,8 @@ class PlatformNotificationSource
 
   @override
   Future<bool> cancel(String key) => _platform.cancel(key);
+
+  @override
+  Future<List<PlatformNotification>> ongoingNotifications() =>
+      _platform.ongoingNotifications();
 }

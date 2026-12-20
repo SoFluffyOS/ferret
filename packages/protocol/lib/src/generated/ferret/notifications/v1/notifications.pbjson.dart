@@ -15,6 +15,29 @@ import 'dart:convert' as $convert;
 import 'dart:core' as $core;
 import 'dart:typed_data' as $typed_data;
 
+@$core.Deprecated('Use notificationKindDescriptor instead')
+const NotificationKind$json = {
+  '1': 'NotificationKind',
+  '2': [
+    {'1': 'NOTIFICATION_KIND_UNSPECIFIED', '2': 0},
+    {'1': 'NOTIFICATION_KIND_MEDIA', '2': 1},
+    {'1': 'NOTIFICATION_KIND_CALL', '2': 2},
+    {'1': 'NOTIFICATION_KIND_NAVIGATION', '2': 3},
+    {'1': 'NOTIFICATION_KIND_PROGRESS', '2': 4},
+    {'1': 'NOTIFICATION_KIND_SERVICE', '2': 5},
+    {'1': 'NOTIFICATION_KIND_ALARM', '2': 6},
+    {'1': 'NOTIFICATION_KIND_STOPWATCH', '2': 7},
+  ],
+};
+
+/// Descriptor for `NotificationKind`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List notificationKindDescriptor = $convert.base64Decode(
+    'ChBOb3RpZmljYXRpb25LaW5kEiEKHU5PVElGSUNBVElPTl9LSU5EX1VOU1BFQ0lGSUVEEAASGw'
+    'oXTk9USUZJQ0FUSU9OX0tJTkRfTUVESUEQARIaChZOT1RJRklDQVRJT05fS0lORF9DQUxMEAIS'
+    'IAocTk9USUZJQ0FUSU9OX0tJTkRfTkFWSUdBVElPThADEh4KGk5PVElGSUNBVElPTl9LSU5EX1'
+    'BST0dSRVNTEAQSHQoZTk9USUZJQ0FUSU9OX0tJTkRfU0VSVklDRRAFEhsKF05PVElGSUNBVElP'
+    'Tl9LSU5EX0FMQVJNEAYSHwobTk9USUZJQ0FUSU9OX0tJTkRfU1RPUFdBVENIEAc=');
+
 @$core.Deprecated('Use appFilterDescriptor instead')
 const AppFilter$json = {
   '1': 'AppFilter',
@@ -67,6 +90,23 @@ const NotificationItem$json = {
       '10': 'actions'
     },
     {'1': 'text_hidden', '3': 10, '4': 1, '5': 8, '10': 'textHidden'},
+    {'1': 'ongoing', '3': 11, '4': 1, '5': 8, '10': 'ongoing'},
+    {
+      '1': 'progress',
+      '3': 12,
+      '4': 1,
+      '5': 11,
+      '6': '.ferret.notifications.v1.NotificationProgress',
+      '10': 'progress'
+    },
+    {
+      '1': 'kind',
+      '3': 13,
+      '4': 1,
+      '5': 14,
+      '6': '.ferret.notifications.v1.NotificationKind',
+      '10': 'kind'
+    },
   ],
 };
 
@@ -78,7 +118,25 @@ final $typed_data.Uint8List notificationItemDescriptor = $convert.base64Decode(
     'VkQXRNcxIgCgxhcHBfaWNvbl9wbmcYByABKAxSCmFwcEljb25QbmcSJwoPaXNfY29udmVyc2F0'
     'aW9uGAggASgIUg5pc0NvbnZlcnNhdGlvbhJFCgdhY3Rpb25zGAkgAygLMisuZmVycmV0Lm5vdG'
     'lmaWNhdGlvbnMudjEuTm90aWZpY2F0aW9uQWN0aW9uUgdhY3Rpb25zEh8KC3RleHRfaGlkZGVu'
-    'GAogASgIUgp0ZXh0SGlkZGVu');
+    'GAogASgIUgp0ZXh0SGlkZGVuEhgKB29uZ29pbmcYCyABKAhSB29uZ29pbmcSSQoIcHJvZ3Jlc3'
+    'MYDCABKAsyLS5mZXJyZXQubm90aWZpY2F0aW9ucy52MS5Ob3RpZmljYXRpb25Qcm9ncmVzc1II'
+    'cHJvZ3Jlc3MSPQoEa2luZBgNIAEoDjIpLmZlcnJldC5ub3RpZmljYXRpb25zLnYxLk5vdGlmaW'
+    'NhdGlvbktpbmRSBGtpbmQ=');
+
+@$core.Deprecated('Use notificationProgressDescriptor instead')
+const NotificationProgress$json = {
+  '1': 'NotificationProgress',
+  '2': [
+    {'1': 'current', '3': 1, '4': 1, '5': 13, '10': 'current'},
+    {'1': 'max', '3': 2, '4': 1, '5': 13, '10': 'max'},
+    {'1': 'indeterminate', '3': 3, '4': 1, '5': 8, '10': 'indeterminate'},
+  ],
+};
+
+/// Descriptor for `NotificationProgress`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List notificationProgressDescriptor = $convert.base64Decode(
+    'ChROb3RpZmljYXRpb25Qcm9ncmVzcxIYCgdjdXJyZW50GAEgASgNUgdjdXJyZW50EhAKA21heB'
+    'gCIAEoDVIDbWF4EiQKDWluZGV0ZXJtaW5hdGUYAyABKAhSDWluZGV0ZXJtaW5hdGU=');
 
 @$core.Deprecated('Use notificationPostedDescriptor instead')
 const NotificationPosted$json = {

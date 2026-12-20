@@ -10,10 +10,11 @@ class InboxNotifications implements PhoneNotifications {
 
   final InboxViewModel _inbox;
 
+  /// The ongoing ones first, in the order they came, then the rest, newest
+  /// first.
   @override
   List<PhoneNotice> from(String deviceId) => [
-    for (final item
-        in _inbox.byDevice[deviceId] ?? const <MirroredNotification>[])
+    for (final item in _all(deviceId))
       PhoneNotice(
         deviceId: item.deviceId,
         key: item.key,
@@ -23,6 +24,9 @@ class InboxNotifications implements PhoneNotifications {
         text: item.text,
         postedAt: item.postedAt,
         canReply: item.canReply,
+        ongoing: item.ongoing,
+        progress: item.progress,
+        kind: item.kind,
       ),
   ];
 
@@ -51,8 +55,11 @@ class InboxNotifications implements PhoneNotifications {
   @override
   void removeListener(VoidCallback listener) => _inbox.removeListener(listener);
 
-  MirroredNotification? _find(PhoneNotice notice) => _inbox
-      .byDevice[notice.deviceId]
-      ?.where((item) => item.key == notice.key)
-      .firstOrNull;
+  List<MirroredNotification> _all(String deviceId) => [
+    ..._inbox.ongoingFrom(deviceId),
+    ...?_inbox.byDevice[deviceId],
+  ];
+
+  MirroredNotification? _find(PhoneNotice notice) =>
+      _all(notice.deviceId).where((item) => item.key == notice.key).firstOrNull;
 }

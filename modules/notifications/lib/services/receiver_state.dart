@@ -14,10 +14,15 @@ class ReceiverState {
   /// Apps whose icon the receiver already got in this session.
   final Set<String> iconsSent = {};
 
+  /// The receiver lists ongoing notifications apart. Older ones would pop
+  /// them up, so they never get them.
+  bool takesOngoing = false;
+
   bool get isConnected => connectedSinceMs != null;
 
-  void connect(int nowMs) {
+  void connect(int nowMs, {required bool takesOngoing}) {
     connectedSinceMs = nowMs;
+    this.takesOngoing = takesOngoing;
     missed.clear();
     iconsSent.clear();
   }

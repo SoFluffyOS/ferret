@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -34,8 +34,11 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-
-List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
+List<Object?> wrapResponse({
+  Object? result,
+  PlatformException? error,
+  bool empty = false,
+}) {
   if (empty) {
     return <Object?>[];
   }
@@ -44,6 +47,7 @@ List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty
   }
   return <Object?>[error.code, error.message, error.details];
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -56,8 +60,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -106,7 +111,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 /// A button on a notification.
 class PlatformNotificationAction {
   PlatformNotificationAction({
@@ -132,7 +136,8 @@ class PlatformNotificationAction {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PlatformNotificationAction decode(Object result) {
     result as List<Object?>;
@@ -146,13 +151,16 @@ class PlatformNotificationAction {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! PlatformNotificationAction || other.runtimeType != runtimeType) {
+    if (other is! PlatformNotificationAction ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) && _deepEquals(title, other.title) && _deepEquals(isReply, other.isReply);
+    return _deepEquals(id, other.id) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(isReply, other.isReply);
   }
 
   @override
@@ -182,6 +190,10 @@ class PlatformNotification {
     required this.isMedia,
     required this.importance,
     required this.actions,
+    this.progressCurrent,
+    this.progressMax,
+    this.progressIndeterminate,
+    this.category,
   });
 
   String key;
@@ -216,6 +228,18 @@ class PlatformNotification {
 
   List<PlatformNotificationAction> actions;
 
+  /// The progress bar's position, or null when it has no bar.
+  int? progressCurrent;
+
+  /// The progress bar's end; 0 for a bar without one.
+  int? progressMax;
+
+  /// The bar only shows something is going on.
+  bool? progressIndeterminate;
+
+  /// `Notification.category`, such as "call" or "navigation".
+  String? category;
+
   List<Object?> _toList() {
     return <Object?>[
       key,
@@ -232,11 +256,16 @@ class PlatformNotification {
       isMedia,
       importance,
       actions,
+      progressCurrent,
+      progressMax,
+      progressIndeterminate,
+      category,
     ];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PlatformNotification decode(Object result) {
     result as List<Object?>;
@@ -254,7 +283,12 @@ class PlatformNotification {
       isGroupSummary: result[10]! as bool,
       isMedia: result[11]! as bool,
       importance: result[12]! as int,
-      actions: (result[13]! as List<Object?>).cast<PlatformNotificationAction>(),
+      actions: (result[13]! as List<Object?>)
+          .cast<PlatformNotificationAction>(),
+      progressCurrent: result[14] as int?,
+      progressMax: result[15] as int?,
+      progressIndeterminate: result[16] as bool?,
+      category: result[17] as String?,
     );
   }
 
@@ -267,7 +301,24 @@ class PlatformNotification {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(key, other.key) && _deepEquals(packageName, other.packageName) && _deepEquals(appName, other.appName) && _deepEquals(title, other.title) && _deepEquals(text, other.text) && _deepEquals(postedAtMs, other.postedAtMs) && _deepEquals(appIcon, other.appIcon) && _deepEquals(isConversation, other.isConversation) && _deepEquals(isOngoing, other.isOngoing) && _deepEquals(isForegroundService, other.isForegroundService) && _deepEquals(isGroupSummary, other.isGroupSummary) && _deepEquals(isMedia, other.isMedia) && _deepEquals(importance, other.importance) && _deepEquals(actions, other.actions);
+    return _deepEquals(key, other.key) &&
+        _deepEquals(packageName, other.packageName) &&
+        _deepEquals(appName, other.appName) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(postedAtMs, other.postedAtMs) &&
+        _deepEquals(appIcon, other.appIcon) &&
+        _deepEquals(isConversation, other.isConversation) &&
+        _deepEquals(isOngoing, other.isOngoing) &&
+        _deepEquals(isForegroundService, other.isForegroundService) &&
+        _deepEquals(isGroupSummary, other.isGroupSummary) &&
+        _deepEquals(isMedia, other.isMedia) &&
+        _deepEquals(importance, other.importance) &&
+        _deepEquals(actions, other.actions) &&
+        _deepEquals(progressCurrent, other.progressCurrent) &&
+        _deepEquals(progressMax, other.progressMax) &&
+        _deepEquals(progressIndeterminate, other.progressIndeterminate) &&
+        _deepEquals(category, other.category);
   }
 
   @override
@@ -276,10 +327,9 @@ class PlatformNotification {
 
   @override
   String toString() {
-    return 'PlatformNotification(key: $key, packageName: $packageName, appName: $appName, title: $title, text: $text, postedAtMs: $postedAtMs, appIcon: $appIcon, isConversation: $isConversation, isOngoing: $isOngoing, isForegroundService: $isForegroundService, isGroupSummary: $isGroupSummary, isMedia: $isMedia, importance: $importance, actions: $actions)';
+    return 'PlatformNotification(key: $key, packageName: $packageName, appName: $appName, title: $title, text: $text, postedAtMs: $postedAtMs, appIcon: $appIcon, isConversation: $isConversation, isOngoing: $isOngoing, isForegroundService: $isForegroundService, isGroupSummary: $isGroupSummary, isMedia: $isMedia, importance: $importance, actions: $actions, progressCurrent: $progressCurrent, progressMax: $progressMax, progressIndeterminate: $progressIndeterminate, category: $category)';
   }
 }
-
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -288,10 +338,10 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is PlatformNotificationAction) {
+    } else if (value is PlatformNotificationAction) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is PlatformNotification) {
+    } else if (value is PlatformNotification) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
@@ -317,21 +367,22 @@ class NotificationsHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   NotificationsHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   /// Whether the person turned on notification access for this app.
   Future<bool> isAccessGranted() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.isAccessGranted$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.isAccessGranted$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -340,18 +391,18 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   /// Whether Android 13+ probably blocks the access toggle because the app
   /// was installed from a file ("restricted settings"). Best effort.
   Future<bool> mayBeRestricted() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.mayBeRestricted$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.mayBeRestricted$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -360,17 +411,17 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   /// Opens the notification access page for this app.
   Future<void> openAccessSettings() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openAccessSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openAccessSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -379,16 +430,16 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Opens this app's App info page, where "Allow restricted settings" is.
   Future<void> openAppInfo() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openAppInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openAppInfo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -397,16 +448,16 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// The screen is on and unlocked.
   Future<bool> isDeviceInUse() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.isDeviceInUse$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.isDeviceInUse$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -415,11 +466,10 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
@@ -427,7 +477,8 @@ class NotificationsHostApi {
   /// package name, in milliseconds since the epoch. Apps without one are
   /// left out. The apps themselves come from `ferret_apps`.
   Future<Map<String, int>> lastPostedTimes() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.lastPostedTimes$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.lastPostedTimes$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -436,51 +487,79 @@ class NotificationsHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String, int>();
   }
 
   /// Runs action [actionId] of the notification [key], with [replyText] for a
   /// reply action. Returns false when the notification or action is gone.
-  Future<bool> invokeAction(String key, String actionId, String? replyText) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.invokeAction$pigeonVar_messageChannelSuffix';
+  Future<bool> invokeAction(
+    String key,
+    String actionId,
+    String? replyText,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.invokeAction$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[key, actionId, replyText]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[key, actionId, replyText],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
+  }
+
+  /// The ongoing notifications showing right now (ongoing work, foreground
+  /// services, media players), for a receiver that just connected.
+  Future<List<PlatformNotification>> ongoingNotifications() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.ongoingNotifications$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>)
+        .cast<PlatformNotification>();
   }
 
   /// Dismisses the notification [key]. Returns false when the listener isn't
   /// connected.
   Future<bool> cancel(String key) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.cancel$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[key]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[key],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 }
@@ -495,37 +574,46 @@ abstract class NotificationsFlutterApi {
   /// The system connected or disconnected the listener service.
   void onListenerChanged(bool connected);
 
-  static void setUp(NotificationsFlutterApi? api, {
-    BinaryMessenger? binaryMessenger, 
+  static void setUp(
+    NotificationsFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
     String messageChannelSuffix = '',
-  }) 
-{
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onPosted$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onPosted$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           final List<Object?> args = message! as List<Object?>;
-          final PlatformNotification arg_notification = args[0]! as PlatformNotification;
+          final PlatformNotification arg_notification =
+              args[0]! as PlatformNotification;
           try {
             api.onPosted(arg_notification);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onRemoved$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onRemoved$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -537,16 +625,20 @@ abstract class NotificationsFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onListenerChanged$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.ferret_notifications.NotificationsFlutterApi.onListenerChanged$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -558,8 +650,10 @@ abstract class NotificationsFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }

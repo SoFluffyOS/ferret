@@ -14,6 +14,61 @@ import 'dart:core' as $core;
 
 import 'package:protobuf/protobuf.dart' as $pb;
 
+/// What a notification is about, from its Android category.
+class NotificationKind extends $pb.ProtobufEnum {
+  static const NotificationKind NOTIFICATION_KIND_UNSPECIFIED =
+      NotificationKind._(
+          0, _omitEnumNames ? '' : 'NOTIFICATION_KIND_UNSPECIFIED');
+
+  /// A media player's controls.
+  static const NotificationKind NOTIFICATION_KIND_MEDIA =
+      NotificationKind._(1, _omitEnumNames ? '' : 'NOTIFICATION_KIND_MEDIA');
+
+  /// A call, ringing or under way.
+  static const NotificationKind NOTIFICATION_KIND_CALL =
+      NotificationKind._(2, _omitEnumNames ? '' : 'NOTIFICATION_KIND_CALL');
+
+  /// Turn-by-turn directions.
+  static const NotificationKind NOTIFICATION_KIND_NAVIGATION =
+      NotificationKind._(
+          3, _omitEnumNames ? '' : 'NOTIFICATION_KIND_NAVIGATION');
+
+  /// A download, upload or other long task with a progress bar.
+  static const NotificationKind NOTIFICATION_KIND_PROGRESS =
+      NotificationKind._(4, _omitEnumNames ? '' : 'NOTIFICATION_KIND_PROGRESS');
+
+  /// A background service that keeps running, such as a VPN.
+  static const NotificationKind NOTIFICATION_KIND_SERVICE =
+      NotificationKind._(5, _omitEnumNames ? '' : 'NOTIFICATION_KIND_SERVICE');
+
+  /// An alarm or a timer.
+  static const NotificationKind NOTIFICATION_KIND_ALARM =
+      NotificationKind._(6, _omitEnumNames ? '' : 'NOTIFICATION_KIND_ALARM');
+
+  /// A stopwatch or a workout.
+  static const NotificationKind NOTIFICATION_KIND_STOPWATCH =
+      NotificationKind._(
+          7, _omitEnumNames ? '' : 'NOTIFICATION_KIND_STOPWATCH');
+
+  static const $core.List<NotificationKind> values = <NotificationKind>[
+    NOTIFICATION_KIND_UNSPECIFIED,
+    NOTIFICATION_KIND_MEDIA,
+    NOTIFICATION_KIND_CALL,
+    NOTIFICATION_KIND_NAVIGATION,
+    NOTIFICATION_KIND_PROGRESS,
+    NOTIFICATION_KIND_SERVICE,
+    NOTIFICATION_KIND_ALARM,
+    NOTIFICATION_KIND_STOPWATCH,
+  ];
+
+  static final $core.List<NotificationKind?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static NotificationKind? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const NotificationKind._(super.value, super.name);
+}
+
 /// Which apps the source mirrors.
 class AppFilter extends $pb.ProtobufEnum {
   /// Sent by sources that predate the filter: they mirror `allowed_packages`

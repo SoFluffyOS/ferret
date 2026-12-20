@@ -42,6 +42,9 @@ class OffNotificationSource implements NotificationSource, NotificationAccess {
 
   @override
   Future<bool> cancel(String key) async => false;
+
+  @override
+  Future<List<PlatformNotification>> ongoingNotifications() async => const [];
 }
 
 /// An Android phone with a SIM but no SMS permission yet, so the messages

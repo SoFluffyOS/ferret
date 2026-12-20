@@ -476,4 +476,92 @@ void main() {
     expect(notifier.cancelled, contains('notifications/phone/k0'));
     expect(notifier.shown, isNot(contains('notifications/phone/k0')));
   });
+
+  group('ongoing notifications', () {
+    MirroredNotification download(String percent, {bool ongoing = true}) =>
+        mirrored(
+          key: 'download',
+          title: 'video.mp4 $percent',
+          ongoing: ongoing,
+          progress: const PhoneNoticeProgress(current: 45, max: 100),
+        );
+
+    test('never show a notice and stay out of the list', () {
+      control.emit(MirrorPosted('phone', download('45%')));
+
+      expect(notifier.history, isEmpty);
+      expect(inbox.byDevice, isEmpty);
+      expect(inbox.ongoingFrom('phone').single.title, 'video.mp4 45%');
+    });
+
+    test('an update keeps its place among the ongoing ones', () {
+      control
+        ..emit(MirrorPosted('phone', download('10%')))
+        ..emit(MirrorPosted('phone', mirrored(key: 'route', ongoing: true)))
+        ..emit(MirrorPosted('phone', download('11%')));
+
+      expect(inbox.ongoingFrom('phone').map((item) => item.key), [
+        'download',
+        'route',
+      ]);
+      expect(inbox.ongoingFrom('phone').first.title, 'video.mp4 11%');
+    });
+
+    test('other features see them first, flagged and with their bar', () {
+      final shared = InboxNotifications(inbox);
+      control
+        ..emit(MirrorPosted('phone', mirrored(key: 'chat')))
+        ..emit(MirrorPosted('phone', download('45%')));
+
+      final notices = shared.from('phone');
+      expect(notices.map((notice) => notice.key), ['download', 'chat']);
+      expect(notices.first.ongoing, isTrue);
+      expect(
+        notices.first.progress,
+        const PhoneNoticeProgress(current: 45, max: 100),
+      );
+      expect(notices.last.ongoing, isFalse);
+    });
+
+    test('Clear all and Dismiss leave them; the phone ends them', () async {
+      control.emit(MirrorPosted('phone', download('45%')));
+
+      await inbox.clearAll();
+      await inbox.dismiss(inbox.ongoingFrom('phone').single);
+      expect(inbox.ongoingFrom('phone'), hasLength(1));
+      expect(control.dismissed, isEmpty);
+
+      control.emit(const MirrorRemoved('phone', 'download'));
+      expect(inbox.ongoingFrom('phone'), isEmpty);
+    });
+
+    test('one that finishes becomes a notification with a sound', () {
+      control
+        ..emit(MirrorPosted('phone', download('99%')))
+        ..emit(MirrorPosted('phone', download('done', ongoing: false)));
+
+      expect(inbox.ongoingFrom('phone'), isEmpty);
+      expect(inbox.byDevice['phone']?.single.key, 'download');
+      expect(notifier.shown.values.single.silent, isFalse);
+    });
+
+    test('they go when their phone does, or stops showing them', () {
+      control
+        ..emit(MirrorPosted('phone', download('45%')))
+        ..emit(const MirrorSourceGone('phone'));
+      expect(inbox.ongoingFrom('phone'), isEmpty);
+
+      control
+        ..emit(MirrorPosted('phone', download('45%')))
+        ..emit(
+          const MirrorCaughtUp(
+            'phone',
+            missedCount: 0,
+            activeKeys: {},
+            missedAppNames: [],
+          ),
+        );
+      expect(inbox.ongoingFrom('phone'), isEmpty);
+    });
+  });
 }

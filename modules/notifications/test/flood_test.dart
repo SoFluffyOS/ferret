@@ -94,8 +94,21 @@ void main() {
     }
 
     final forwarded = traffic.forwardedCount;
+    List<MirroredNotification> arrived({required bool ongoing}) => [
+      for (final event in events.whereType<MirrorPosted>())
+        if (event.notification.ongoing == ongoing) event.notification,
+    ];
+    String? lastLive(String key) => arrived(
+      ongoing: true,
+    ).lastWhere((item) => item.key == key).text;
     await until(
-      () => events.whereType<MirrorPosted>().length >= forwarded,
+      () =>
+          arrived(ongoing: false).length >= forwarded &&
+          traffic.lastLiveText.entries.every(
+            (entry) =>
+                arrived(ongoing: true).any((item) => item.key == entry.key) &&
+                lastLive(entry.key) == entry.value,
+          ),
       timeout: const Duration(seconds: 20),
     );
     await pumpEventQueue();
@@ -122,7 +135,24 @@ void main() {
     );
 
     // Before the budget (round #37): 229 shows, 67 with sound.
-    expect(events.whereType<MirrorPosted>(), hasLength(forwarded));
+    expect(arrived(ongoing: false), hasLength(forwarded));
+    // The download and the music post dozens of updates; each sends its
+    // first and, a second later, its last.
+    expect(
+      arrived(ongoing: true),
+      hasLength(lessThanOrEqualTo(2 * traffic.lastLiveText.length)),
+    );
+    for (final key in traffic.lastLiveText.keys) {
+      expect(
+        notifier.history.where((notice) => notice.id.endsWith('/$key')),
+        isEmpty,
+      );
+      expect(
+        inbox.ongoingFrom(phone.identity.deviceId).map((item) => item.key),
+        contains(key),
+      );
+    }
+
     expect(shows, lessThanOrEqualTo(60));
     expect(sounds, lessThanOrEqualTo(25));
     final quiet = notifier.shown.values.singleWhere(
@@ -159,8 +189,11 @@ class _Traffic {
   final int startMs;
   final _random = Random(37);
 
-  /// Notifications the phone should send on, after its own filters.
+  /// News the phone should send on, after its own filters.
   int forwardedCount = 0;
+
+  /// The last text of each live notification, such as the download's.
+  final Map<String, String> lastLiveText = {};
 
   static const _whatsApp = ('com.whatsapp', 'WhatsApp');
   static const _telegram = ('org.telegram.messenger', 'Telegram');
@@ -308,6 +341,10 @@ class _Traffic {
       importance: importance,
       replyable: conversation,
     );
+    if (ongoing || media) {
+      lastLiveText[key] = text;
+    }
+
     final quiet = ongoing || media || importance < 3;
     final hash = ForwardPolicy.contentHash(notification);
     if (!quiet && _sentHash[key] != hash) {

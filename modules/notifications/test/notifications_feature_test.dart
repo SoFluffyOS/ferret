@@ -95,7 +95,10 @@ void main() {
       await connect();
 
       expect(phoneFeature.flags, [NotificationsFeature.sendFlag]);
-      expect(laptopFeature.flags, [NotificationsFeature.receiveFlag]);
+      expect(laptopFeature.flags, [
+        NotificationsFeature.receiveFlag,
+        NotificationsFeature.ongoingFlag,
+      ]);
       expect(laptopFeature.senders.single.remoteDeviceId, phoneId());
     });
 
@@ -208,10 +211,8 @@ void main() {
 
       source
         ..post(phoneNotification(key: 'game', packageName: game))
-        ..post(phoneNotification(key: 'ongoing', isOngoing: true))
         ..post(phoneNotification(key: 'quiet', importance: 2))
         ..post(phoneNotification(key: 'summary', isGroupSummary: true))
-        ..post(phoneNotification(key: 'media', isMedia: true))
         ..post(phoneNotification(key: 'chat'));
 
       await until(() => posted().isNotEmpty);
@@ -228,6 +229,89 @@ void main() {
       await until(() => posted().length == 2);
       expect(posted().last.key, 'game-2');
     });
+
+    test('live status arrives as ongoing, with its bar and kind', () async {
+      await connect();
+
+      source
+        ..post(
+          phoneNotification(
+            key: 'download',
+            title: 'video.mp4',
+            text: '45%',
+            isOngoing: true,
+            importance: 2,
+            progressCurrent: 45,
+            progressMax: 100,
+            progressIndeterminate: false,
+            category: 'progress',
+          ),
+        )
+        ..post(
+          phoneNotification(
+            key: 'route',
+            category: 'navigation',
+            isForegroundService: true,
+          ),
+        );
+
+      await until(() => posted().length == 2);
+      final download = posted().first;
+      expect(download.ongoing, isTrue);
+      expect(
+        download.progress,
+        const PhoneNoticeProgress(current: 45, max: 100),
+      );
+      expect(download.kind, PhoneNoticeKind.progress);
+      final route = posted().last;
+      expect(route.ongoing, isTrue);
+      expect(route.progress, isNull);
+      expect(route.kind, PhoneNoticeKind.navigation);
+    });
+
+    test('a live one that ends quietly goes away on the laptop', () async {
+      await connect();
+      source.post(
+        phoneNotification(key: 'download', isOngoing: true, importance: 2),
+      );
+      await until(() => posted().isNotEmpty);
+
+      source.post(phoneNotification(key: 'download', importance: 2));
+
+      await until(() => received.whereType<MirrorRemoved>().isNotEmpty);
+      expect(received.whereType<MirrorRemoved>().single.key, 'download');
+    });
+
+    test(
+      'ongoing ones already showing come when the laptop connects',
+      () async {
+        source = FakeNotificationSource()
+          ..ongoing = [
+            phoneNotification(
+              key: 'vpn',
+              isForegroundService: true,
+              postedAtMs: 1,
+            ),
+            phoneNotification(key: 'quiet-offer', importance: 2, postedAtMs: 1),
+          ];
+        phoneFeature = NotificationsFeature(source: source);
+        laptopFeature = NotificationsFeature();
+        received = [];
+        laptopFeature.mirrorEvents.listen(received.add);
+        phone = await startEngine(
+          'Phone',
+          phoneFeature,
+          settings: MemorySettingsStore({MirrorPreferences.enabledKey: true}),
+        );
+        laptop = await startEngine('Laptop', laptopFeature);
+        await pair(phone, laptop);
+
+        await until(() => posted().isNotEmpty);
+        await pumpEventQueue();
+        expect(posted().map((item) => item.key), ['vpn']);
+        expect(posted().single.ongoing, isTrue);
+      },
+    );
 
     test('one-time codes arrive without their text', () async {
       await connect();

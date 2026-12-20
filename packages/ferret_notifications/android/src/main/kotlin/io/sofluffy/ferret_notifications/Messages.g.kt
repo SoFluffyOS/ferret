@@ -277,7 +277,15 @@ data class PlatformNotification (
    * when unknown.
    */
   val importance: Long,
-  val actions: List<PlatformNotificationAction>
+  val actions: List<PlatformNotificationAction>,
+  /** The progress bar's position, or null when it has no bar. */
+  val progressCurrent: Long? = null,
+  /** The progress bar's end; 0 for a bar without one. */
+  val progressMax: Long? = null,
+  /** The bar only shows something is going on. */
+  val progressIndeterminate: Boolean? = null,
+  /** `Notification.category`, such as "call" or "navigation". */
+  val category: String? = null
 )
  {
   companion object {
@@ -296,7 +304,11 @@ data class PlatformNotification (
       val isMedia = pigeonVar_list[11] as Boolean
       val importance = pigeonVar_list[12] as Long
       val actions = pigeonVar_list[13] as List<PlatformNotificationAction>
-      return PlatformNotification(key, packageName, appName, title, text, postedAtMs, appIcon, isConversation, isOngoing, isForegroundService, isGroupSummary, isMedia, importance, actions)
+      val progressCurrent = pigeonVar_list[14] as Long?
+      val progressMax = pigeonVar_list[15] as Long?
+      val progressIndeterminate = pigeonVar_list[16] as Boolean?
+      val category = pigeonVar_list[17] as String?
+      return PlatformNotification(key, packageName, appName, title, text, postedAtMs, appIcon, isConversation, isOngoing, isForegroundService, isGroupSummary, isMedia, importance, actions, progressCurrent, progressMax, progressIndeterminate, category)
     }
   }
   fun toList(): List<Any?> {
@@ -315,6 +327,10 @@ data class PlatformNotification (
       isMedia,
       importance,
       actions,
+      progressCurrent,
+      progressMax,
+      progressIndeterminate,
+      category,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -325,7 +341,7 @@ data class PlatformNotification (
       return true
     }
     val other = other as PlatformNotification
-    return MessagesPigeonUtils.deepEquals(this.key, other.key) && MessagesPigeonUtils.deepEquals(this.packageName, other.packageName) && MessagesPigeonUtils.deepEquals(this.appName, other.appName) && MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.text, other.text) && MessagesPigeonUtils.deepEquals(this.postedAtMs, other.postedAtMs) && MessagesPigeonUtils.deepEquals(this.appIcon, other.appIcon) && MessagesPigeonUtils.deepEquals(this.isConversation, other.isConversation) && MessagesPigeonUtils.deepEquals(this.isOngoing, other.isOngoing) && MessagesPigeonUtils.deepEquals(this.isForegroundService, other.isForegroundService) && MessagesPigeonUtils.deepEquals(this.isGroupSummary, other.isGroupSummary) && MessagesPigeonUtils.deepEquals(this.isMedia, other.isMedia) && MessagesPigeonUtils.deepEquals(this.importance, other.importance) && MessagesPigeonUtils.deepEquals(this.actions, other.actions)
+    return MessagesPigeonUtils.deepEquals(this.key, other.key) && MessagesPigeonUtils.deepEquals(this.packageName, other.packageName) && MessagesPigeonUtils.deepEquals(this.appName, other.appName) && MessagesPigeonUtils.deepEquals(this.title, other.title) && MessagesPigeonUtils.deepEquals(this.text, other.text) && MessagesPigeonUtils.deepEquals(this.postedAtMs, other.postedAtMs) && MessagesPigeonUtils.deepEquals(this.appIcon, other.appIcon) && MessagesPigeonUtils.deepEquals(this.isConversation, other.isConversation) && MessagesPigeonUtils.deepEquals(this.isOngoing, other.isOngoing) && MessagesPigeonUtils.deepEquals(this.isForegroundService, other.isForegroundService) && MessagesPigeonUtils.deepEquals(this.isGroupSummary, other.isGroupSummary) && MessagesPigeonUtils.deepEquals(this.isMedia, other.isMedia) && MessagesPigeonUtils.deepEquals(this.importance, other.importance) && MessagesPigeonUtils.deepEquals(this.actions, other.actions) && MessagesPigeonUtils.deepEquals(this.progressCurrent, other.progressCurrent) && MessagesPigeonUtils.deepEquals(this.progressMax, other.progressMax) && MessagesPigeonUtils.deepEquals(this.progressIndeterminate, other.progressIndeterminate) && MessagesPigeonUtils.deepEquals(this.category, other.category)
   }
 
   override fun hashCode(): Int {
@@ -344,10 +360,14 @@ data class PlatformNotification (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.isMedia)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.importance)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.actions)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.progressCurrent)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.progressMax)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.progressIndeterminate)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.category)
     return result
   }
   override fun toString(): String {
-    return "PlatformNotification(key=$key, packageName=$packageName, appName=$appName, title=$title, text=$text, postedAtMs=$postedAtMs, appIcon=${appIcon?.contentToString()}, isConversation=$isConversation, isOngoing=$isOngoing, isForegroundService=$isForegroundService, isGroupSummary=$isGroupSummary, isMedia=$isMedia, importance=$importance, actions=$actions)"
+    return "PlatformNotification(key=$key, packageName=$packageName, appName=$appName, title=$title, text=$text, postedAtMs=$postedAtMs, appIcon=${appIcon?.contentToString()}, isConversation=$isConversation, isOngoing=$isOngoing, isForegroundService=$isForegroundService, isGroupSummary=$isGroupSummary, isMedia=$isMedia, importance=$importance, actions=$actions, progressCurrent=$progressCurrent, progressMax=$progressMax, progressIndeterminate=$progressIndeterminate, category=$category)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -381,6 +401,7 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
   }
 }
 
+
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface NotificationsHostApi {
   /** Whether the person turned on notification access for this app. */
@@ -407,6 +428,11 @@ interface NotificationsHostApi {
    * reply action. Returns false when the notification or action is gone.
    */
   fun invokeAction(key: String, actionId: String, replyText: String?): Boolean
+  /**
+   * The ongoing notifications showing right now (ongoing work, foreground
+   * services, media players), for a receiver that just connected.
+   */
+  suspend fun ongoingNotifications(): List<PlatformNotification>
   /**
    * Dismisses the notification [key]. Returns false when the listener isn't
    * connected.
@@ -528,6 +554,23 @@ interface NotificationsHostApi {
               MessagesPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.ongoingNotifications$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.ongoingNotifications())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

@@ -31,8 +31,18 @@ abstract final class ForwardPolicy {
     return .forward;
   }
 
-  /// Ongoing work, foreground services, media controls, quiet
-  /// notifications, group summaries and empty ones never leave the phone.
+  /// Live status rather than news: ongoing work such as a download or a
+  /// route, a foreground service, or a media player. Receivers list it
+  /// apart and never pop it up.
+  static bool isLive(PlatformNotification notification) =>
+      notification.isOngoing ||
+      notification.isForegroundService ||
+      notification.isMedia;
+
+  /// Group summaries and empty notifications never leave the phone, nor do
+  /// quiet ones (the phone's own "Silent" section, such as offers and
+  /// suggestions) unless they are [isLive]: most downloads and services
+  /// post on a quiet channel.
   static bool isNoise(PlatformNotification notification) {
     final importance = notification.importance;
     final isQuiet =
@@ -40,12 +50,9 @@ abstract final class ForwardPolicy {
     final isEmpty =
         notification.title.trim().isEmpty && notification.text.trim().isEmpty;
 
-    return notification.isOngoing ||
-        notification.isForegroundService ||
-        notification.isMedia ||
-        notification.isGroupSummary ||
-        isQuiet ||
-        isEmpty;
+    return notification.isGroupSummary ||
+        isEmpty ||
+        (isQuiet && !isLive(notification));
   }
 
   /// Changes when anything the receiver shows changes, so re-posts of the
@@ -56,6 +63,11 @@ abstract final class ForwardPolicy {
     notification.title,
     notification.text,
     notification.isConversation,
+    isLive(notification),
+    notification.progressCurrent,
+    notification.progressMax,
+    notification.progressIndeterminate,
+    notification.category,
     for (final action in notification.actions) ...[
       action.id,
       action.title,

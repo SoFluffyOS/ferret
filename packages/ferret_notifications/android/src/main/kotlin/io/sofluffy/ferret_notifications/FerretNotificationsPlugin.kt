@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Reads, acts on and dismisses other apps' notifications for Dart. */
 class FerretNotificationsPlugin :
@@ -160,6 +161,23 @@ class FerretNotificationsPlugin :
             true
         } catch (_: PendingIntent.CanceledException) {
             false
+        }
+    }
+
+    override suspend fun ongoingNotifications(): List<PlatformNotification> {
+        val context = requireContext()
+        val listener = FerretNotificationListener.connected ?: return emptyList()
+
+        return withContext(Dispatchers.IO) {
+            val rankings = runCatching { listener.currentRanking }.getOrNull()
+            listener.showing()
+                .filter { it.packageName != context.packageName }
+                .mapNotNull { sbn ->
+                    runCatching {
+                        NotificationReader.read(context, sbn, NotificationReader.rankingOf(sbn, rankings))
+                    }.getOrNull()
+                }
+                .filter { it.isOngoing || it.isForegroundService || it.isMedia }
         }
     }
 

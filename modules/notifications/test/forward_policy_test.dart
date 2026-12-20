@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notifications/notifications.dart';
+import 'package:protocol/notifications.dart';
 
 import 'support/fakes.dart';
 
@@ -66,10 +68,9 @@ void main() {
 
   test('noise never leaves the phone', () {
     final noisy = [
-      phoneNotification(isOngoing: true),
-      phoneNotification(isMedia: true),
-      phoneNotification(isForegroundService: true),
       phoneNotification(isGroupSummary: true),
+      phoneNotification(isGroupSummary: true, isOngoing: true),
+      phoneNotification(title: '', text: '', isForegroundService: true),
       phoneNotification(importance: 2),
       phoneNotification(importance: 0),
       phoneNotification(title: ' ', text: ''),
@@ -81,6 +82,79 @@ void main() {
         ForwardDecision.noise,
       );
     }
+  });
+
+  test('live status goes through, even on a quiet channel', () {
+    final live = [
+      phoneNotification(isOngoing: true),
+      phoneNotification(isMedia: true),
+      phoneNotification(isForegroundService: true),
+      phoneNotification(isOngoing: true, importance: 2),
+      phoneNotification(isForegroundService: true, importance: 1),
+    ];
+
+    for (final notification in live) {
+      expect(ForwardPolicy.isLive(notification), isTrue);
+      expect(
+        ForwardPolicy.decide(notification, preferences()),
+        ForwardDecision.forward,
+      );
+    }
+
+    expect(ForwardPolicy.isLive(phoneNotification()), isFalse);
+  });
+
+  test('a moving bar changes the content hash', () {
+    final at10 = phoneNotification(
+      isOngoing: true,
+      progressCurrent: 10,
+      progressMax: 100,
+    );
+    final at11 = phoneNotification(
+      isOngoing: true,
+      progressCurrent: 11,
+      progressMax: 100,
+    );
+
+    expect(
+      ForwardPolicy.contentHash(at10),
+      isNot(ForwardPolicy.contentHash(at11)),
+    );
+    expect(
+      ForwardPolicy.contentHash(at10),
+      isNot(ForwardPolicy.contentHash(phoneNotification())),
+    );
+  });
+
+  test('a kind comes from the category, then the bar or the service', () {
+    expect(
+      NotificationKinds.of(phoneNotification(isMedia: true, category: 'call')),
+      NotificationKind.NOTIFICATION_KIND_MEDIA,
+    );
+    expect(
+      NotificationKinds.of(phoneNotification(category: 'navigation')),
+      NotificationKind.NOTIFICATION_KIND_NAVIGATION,
+    );
+    expect(
+      NotificationKinds.of(phoneNotification(category: 'call')),
+      NotificationKind.NOTIFICATION_KIND_CALL,
+    );
+    expect(
+      NotificationKinds.of(phoneNotification(progressMax: 100)),
+      NotificationKind.NOTIFICATION_KIND_PROGRESS,
+    );
+    expect(
+      NotificationKinds.of(phoneNotification(isForegroundService: true)),
+      NotificationKind.NOTIFICATION_KIND_SERVICE,
+    );
+    expect(
+      NotificationKinds.of(phoneNotification()),
+      NotificationKind.NOTIFICATION_KIND_UNSPECIFIED,
+    );
+    expect(
+      NotificationKind.NOTIFICATION_KIND_STOPWATCH.noticeKind,
+      PhoneNoticeKind.stopwatch,
+    );
   });
 
   test('an unknown importance is not treated as quiet', () {

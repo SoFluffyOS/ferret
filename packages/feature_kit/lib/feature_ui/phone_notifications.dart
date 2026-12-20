@@ -13,6 +13,9 @@ class PhoneNotice {
     required this.text,
     required this.postedAt,
     required this.canReply,
+    this.ongoing = false,
+    this.progress,
+    this.kind = .other,
   });
 
   final String deviceId;
@@ -27,6 +30,53 @@ class PhoneNotice {
   final String text;
   final DateTime postedAt;
   final bool canReply;
+
+  /// Live status rather than news, such as a download, a route or a media
+  /// player: shown apart, never popped up, and left alone by Clear all.
+  final bool ongoing;
+
+  /// Its progress bar, when it has one.
+  final PhoneNoticeProgress? progress;
+
+  final PhoneNoticeKind kind;
+}
+
+/// What a phone notification is about, when the phone says.
+enum PhoneNoticeKind {
+  other,
+  media,
+  call,
+  navigation,
+  progress,
+  service,
+  alarm,
+  stopwatch,
+}
+
+/// A notification's progress bar.
+@immutable
+class PhoneNoticeProgress {
+  const PhoneNoticeProgress({
+    required this.current,
+    required this.max,
+    this.indeterminate = false,
+  });
+
+  final int current;
+
+  /// 0 for a bar that only shows something is going on.
+  final int max;
+  final bool indeterminate;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhoneNoticeProgress &&
+      other.current == current &&
+      other.max == max &&
+      other.indeterminate == indeterminate;
+
+  @override
+  int get hashCode => Object.hash(current, max, indeterminate);
 }
 
 /// The phones' notifications. Set by the feature that mirrors them; null
@@ -38,7 +88,7 @@ abstract interface class PhoneNotifications implements Listenable {
   /// The hint of a reply field, in the language on screen.
   String get replyHint;
 
-  /// Dismisses [notice] here and on its phone.
+  /// Dismisses [notice] here and on its phone. An ongoing one stays.
   Future<void> dismiss(PhoneNotice notice);
 
   /// Sends [text] as the answer to [notice]. False when it wasn't sent.

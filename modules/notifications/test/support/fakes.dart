@@ -25,6 +25,9 @@ class FakeNotificationSource implements NotificationSource, NotificationAccess {
   final List<String> cancelled = [];
   final List<(String, String, String?)> invoked = [];
 
+  /// What [ongoingNotifications] answers.
+  List<PlatformNotification> ongoing = [];
+
   void post(PlatformNotification notification) =>
       _events.add(NotificationPostedEvent(notification));
 
@@ -67,6 +70,9 @@ class FakeNotificationSource implements NotificationSource, NotificationAccess {
     remove(key);
     return true;
   }
+
+  @override
+  Future<List<PlatformNotification>> ongoingNotifications() async => ongoing;
 }
 
 /// A [LocalNotifier] that records what it was asked to show.
@@ -195,6 +201,10 @@ PlatformNotification phoneNotification({
   bool isMedia = false,
   int importance = 4,
   bool replyable = true,
+  int? progressCurrent,
+  int? progressMax,
+  bool? progressIndeterminate,
+  String? category,
 }) => PlatformNotification(
   key: key,
   packageName: packageName,
@@ -214,6 +224,10 @@ PlatformNotification phoneNotification({
       PlatformNotificationAction(id: '0', title: 'Reply', isReply: true),
     PlatformNotificationAction(id: '1', title: 'Mark as read', isReply: false),
   ],
+  progressCurrent: progressCurrent,
+  progressMax: progressMax,
+  progressIndeterminate: progressIndeterminate,
+  category: category,
 );
 
 /// A mirrored notification as a computer sees it.
@@ -226,6 +240,8 @@ MirroredNotification mirrored({
   String appName = 'Signal',
   DateTime? postedAt,
   bool textHidden = false,
+  bool ongoing = false,
+  PhoneNoticeProgress? progress,
 }) => MirroredNotification(
   deviceId: deviceId,
   key: key,
@@ -235,6 +251,8 @@ MirroredNotification mirrored({
   text: 'Are you coming?',
   postedAt: postedAt ?? DateTime(2026, 11, 18, 9, 30),
   textHidden: textHidden,
+  ongoing: ongoing,
+  progress: progress,
   isConversation: replyable,
   actions: [
     if (replyable) const MirroredAction(id: '0', title: 'Reply', isReply: true),
