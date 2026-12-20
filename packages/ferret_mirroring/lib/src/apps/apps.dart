@@ -1,3 +1,4 @@
+export 'package:ferret_mirroring/src/apps/app_closing_route.dart';
 export 'package:ferret_mirroring/src/apps/app_display_options.dart';
 export 'package:ferret_mirroring/src/apps/app_display_route.dart';
 export 'package:ferret_mirroring/src/apps/display_density.dart';
