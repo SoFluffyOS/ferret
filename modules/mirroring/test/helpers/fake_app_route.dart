@@ -7,7 +7,7 @@ import 'fakes.dart';
 /// A cable that can open a phone's apps on displays of their own, and
 /// put files and apps on it.
 class FakeAppRoute extends FakeRoute
-    implements AppDisplayRoute, AppClosingRoute, DeviceFilesRoute {
+    implements AppDisplayRoute, AppClosingRoute, DeviceFilesRoute, SoundRoute {
   FakeAppRoute() : super('adb');
 
   final files = FakeDeviceFiles();
@@ -20,6 +20,19 @@ class FakeAppRoute extends FakeRoute
   List<PhoneTask> openTasks = const [];
   final List<AppDisplayOptions> opened = [];
   final List<FakeFeed> appFeeds = [];
+
+  /// Every run of a phone's sound alone, in order.
+  final List<FakeFeed> soundFeeds = [];
+
+  @override
+  Future<MirrorFeed> openSound(
+    MirrorTarget target,
+    List<MirrorAudioCodec> codecs,
+  ) async {
+    final feed = FakeFeed(target);
+    soundFeeds.add(feed);
+    return feed;
+  }
 
   /// Throws from [apps] once, as adb failing midway does.
   Object? failApps;

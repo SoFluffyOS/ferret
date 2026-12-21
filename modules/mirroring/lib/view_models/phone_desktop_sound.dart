@@ -8,10 +8,9 @@ import 'package:mirroring/models/mirroring_settings.dart';
 /// phone on it.
 typedef SoundReach = ({SoundRoute route, MirrorTarget target});
 
-/// A phone's sound, played on this computer while its desktop shows, as
+/// A phone's sound, played on this computer while its apps show here, as
 /// a computer plays its own apps' sound: the phone goes quiet meanwhile,
-/// and plays it again once the desktop closes. With **Play sound here**
-/// off in Show screen, it stays on the phone.
+/// and plays it again once this stops.
 ///
 /// It needs Android 11; on an older phone, or one that can't, the sound
 /// stays on the phone and this tries no more.
@@ -140,6 +139,9 @@ class PhoneDesktopSound {
       printWarning('Closing the phone\'s sound failed', error);
     }
   }
+
+  /// Plays at the volume chosen now, such as after it changed.
+  void syncVolume() => _playout?.setVolume(_settings.soundVolume);
 
   /// Stops the sound: the phone plays it itself again.
   Future<void> dispose() async {

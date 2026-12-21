@@ -81,6 +81,71 @@ void main() {
     await feature.stop();
   });
 
+  group('the phone\'s sound', () {
+    /// The runs of the sound still going.
+    List<FakeFeed> playing() => [
+      for (final feed in cable.soundFeeds)
+        if (feed.stops == 0) feed,
+    ];
+
+    test('plays here while an app of the phone has a window, and stops '
+        'with the last', () async {
+      final launcher = await launch('ABC123', 'Pixel 9');
+      expect(cable.soundFeeds, isEmpty, reason: 'nothing of it shows yet');
+
+      await launcher.open(_chrome);
+      await launcher.open(_maps);
+      await settle();
+      expect(playing(), hasLength(1), reason: 'once, whatever shows');
+      expect(cable.soundFeeds.single.target.id, 'ABC123');
+
+      await viewModel.windowClosed(windows.first);
+      await settle();
+      expect(playing(), hasLength(1));
+      await viewModel.windowClosed(windows.last);
+      await settle();
+      expect(playing(), isEmpty, reason: 'the phone plays it again');
+    });
+
+    test(
+      'plays while the phone\'s desktop shows, even with no window',
+      () async {
+        final host = _NoHost();
+        viewModel.attachHost('ABC123', host);
+        await settle();
+        expect(playing(), hasLength(1));
+
+        viewModel.detachHost('ABC123', host);
+        await settle();
+        expect(playing(), isEmpty);
+      },
+    );
+
+    test('steps aside while Show screen brings the same phone\'s sound, '
+        'and comes back after', () async {
+      final launcher = await launch('ABC123', 'Pixel 9');
+      await launcher.open(_chrome);
+      await settle();
+      expect(playing(), hasLength(1));
+
+      await feature.viewer?.startTarget(cable.target('ABC123', 'Pixel 9'));
+      await settle();
+      expect(playing(), isEmpty, reason: 'never twice');
+
+      await feature.viewer?.stop();
+      await settle();
+      expect(playing(), hasLength(1));
+    });
+
+    test('stays on the phone when Sound is set to play there', () async {
+      await feature.settings.setSound(false);
+      final launcher = await launch('ABC123', 'Pixel 9');
+      await launcher.open(_chrome);
+      await settle();
+      expect(cable.soundFeeds, isEmpty);
+    });
+  });
+
   test('lists the phone\'s apps by name, and what is open on it', () async {
     cable.openTasks = const [
       PhoneTask(taskId: 12, packageName: 'com.google.maps', displayId: 0),
@@ -861,4 +926,16 @@ Future<AppWindowSession> _openSession(
 
   await session.start(width: 2400, height: 1600, dpi: 320);
   return session;
+}
+
+/// A desktop that shows no window, only that it is there.
+class _NoHost implements DesktopHost {
+  @override
+  Future<bool> openWindow(String id, AppWindowSession session) async => false;
+
+  @override
+  Future<void> bringToFront(String id) async {}
+
+  @override
+  Future<void> close(String id) async {}
 }
