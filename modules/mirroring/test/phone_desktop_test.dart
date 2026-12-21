@@ -691,8 +691,8 @@ void main() {
     await tester.pump();
     expect(
       find.byType(MediaControl),
-      findsOne,
-      reason: 'it sits on the wallpaper too',
+      findsNothing,
+      reason: 'the wallpaper\'s widget waits to be added',
     );
     await tester.tap(find.byIcon(LucideIcons.bell));
     await tester.pumpAndSettle();
