@@ -1980,6 +1980,18 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
   String get desktopSettingsApp => 'Desktop-Einstellungen';
 
   @override
+  String get desktopWallpaperTracks => 'Spuren';
+
+  @override
+  String get desktopWallpaperPaws => 'Pfoten';
+
+  @override
+  String get desktopWallpaperRelay => 'Relais';
+
+  @override
+  String get desktopWallpaperOled => 'Schwarz (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Telefon-Apps';
 
   @override

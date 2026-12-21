@@ -425,6 +425,25 @@ void main() {
     surface.dispose();
   });
 
+  test('the desktop offers Ferret\'s own wallpapers, with Tracks first, and '
+      'keeps the one chosen', () async {
+    expect(desktop.preferences.wallpapers, FerretWallpapers.all);
+    expect(desktop.preferences.wallpaper, FerretWallpapers.tracks);
+
+    desktop.preferences.wallpaper = FerretWallpapers.oled;
+    await settle();
+
+    final next = PhoneDesktop(
+      viewModel,
+      deviceId: 'XYZ789',
+      deviceName: 'Pixel 7',
+      buildWindow: (id, session, close, openAgain) => const SizedBox.shrink(),
+      buildSettings: () => const SizedBox.shrink(),
+    );
+    addTearDown(next.dispose);
+    expect(next.preferences.wallpaper, FerretWallpapers.oled);
+  });
+
   test('the look is kept for the next desktop, of any phone, and the '
       'dock\'s apps are not', () async {
     desktop.preferences

@@ -1944,6 +1944,22 @@
   "@desktopSettingsApp": {
     "description": "The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app."
   },
+  "desktopWallpaperTracks": "Tracks",
+  "@desktopWallpaperTracks": {
+    "description": "A Ferret Desktop wallpaper: faint trails of paw prints crossing the screen past the ferret. A noun: the tracks an animal leaves."
+  },
+  "desktopWallpaperPaws": "Paws",
+  "@desktopWallpaperPaws": {
+    "description": "A Ferret Desktop wallpaper: big faint paw prints in an even pattern. A noun."
+  },
+  "desktopWallpaperRelay": "Relay",
+  "@desktopWallpaperRelay": {
+    "description": "A Ferret Desktop wallpaper: dots, standing for your devices, on orbits around the ferret, as Ferret relays between them. A noun."
+  },
+  "desktopWallpaperOled": "Black (OLED)",
+  "@desktopWallpaperOled": {
+    "description": "A Ferret Desktop wallpaper of true black, for an OLED screen. OLED stays as is."
+  },
   "desktopPhoneApps": "Phone apps",
   "@desktopPhoneApps": {
     "description": "A page of Ferret Desktop's Settings: how the phone's apps show in their windows."

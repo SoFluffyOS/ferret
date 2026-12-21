@@ -1972,6 +1972,18 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   String get desktopSettingsApp => 'Bureaubladinstellingen';
 
   @override
+  String get desktopWallpaperTracks => 'Sporen';
+
+  @override
+  String get desktopWallpaperPaws => 'Pootjes';
+
+  @override
+  String get desktopWallpaperRelay => 'Estafette';
+
+  @override
+  String get desktopWallpaperOled => 'Zwart (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Telefoonapps';
 
   @override

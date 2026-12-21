@@ -1977,6 +1977,18 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get desktopSettingsApp => 'Налаштування Робочого столу';
 
   @override
+  String get desktopWallpaperTracks => 'Сліди';
+
+  @override
+  String get desktopWallpaperPaws => 'Лапки';
+
+  @override
+  String get desktopWallpaperRelay => 'Естафета';
+
+  @override
+  String get desktopWallpaperOled => 'Чорний (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Застосунки телефона';
 
   @override

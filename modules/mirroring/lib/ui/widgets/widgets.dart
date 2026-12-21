@@ -4,6 +4,7 @@ export 'package:mirroring/ui/widgets/app_tile.dart';
 export 'package:mirroring/ui/widgets/countdown.dart';
 export 'package:mirroring/ui/widgets/desktop_notice.dart';
 export 'package:mirroring/ui/widgets/desktop_settings_icon.dart';
+export 'package:mirroring/ui/widgets/desktop_wallpapers.dart';
 export 'package:mirroring/ui/widgets/dismiss_button.dart';
 export 'package:mirroring/ui/widgets/display_bar.dart';
 export 'package:mirroring/ui/widgets/display_here.dart';

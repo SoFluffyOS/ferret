@@ -1924,6 +1924,18 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktopSettingsApp => '桌面设置';
 
   @override
+  String get desktopWallpaperTracks => '足迹';
+
+  @override
+  String get desktopWallpaperPaws => '爪印';
+
+  @override
+  String get desktopWallpaperRelay => '接力';
+
+  @override
+  String get desktopWallpaperOled => '纯黑（OLED）';
+
+  @override
   String get desktopPhoneApps => '手机应用';
 
   @override
@@ -4227,6 +4239,18 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get desktopSettingsApp => '桌面設定';
+
+  @override
+  String get desktopWallpaperTracks => '足跡';
+
+  @override
+  String get desktopWallpaperPaws => '爪印';
+
+  @override
+  String get desktopWallpaperRelay => '接力';
+
+  @override
+  String get desktopWallpaperOled => '純黑（OLED）';
 
   @override
   String get desktopPhoneApps => '手機 App';

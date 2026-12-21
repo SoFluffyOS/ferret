@@ -1968,6 +1968,18 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String get desktopSettingsApp => 'Pengaturan Desktop';
 
   @override
+  String get desktopWallpaperTracks => 'Jejak';
+
+  @override
+  String get desktopWallpaperPaws => 'Tapak';
+
+  @override
+  String get desktopWallpaperRelay => 'Relai';
+
+  @override
+  String get desktopWallpaperOled => 'Hitam (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Aplikasi ponsel';
 
   @override

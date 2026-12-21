@@ -2474,6 +2474,30 @@ abstract class MirroringLocalizations {
   /// **'Desktop settings'**
   String get desktopSettingsApp;
 
+  /// A Ferret Desktop wallpaper: faint trails of paw prints crossing the screen past the ferret. A noun: the tracks an animal leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get desktopWallpaperTracks;
+
+  /// A Ferret Desktop wallpaper: big faint paw prints in an even pattern. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Paws'**
+  String get desktopWallpaperPaws;
+
+  /// A Ferret Desktop wallpaper: dots, standing for your devices, on orbits around the ferret, as Ferret relays between them. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get desktopWallpaperRelay;
+
+  /// A Ferret Desktop wallpaper of true black, for an OLED screen. OLED stays as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Black (OLED)'**
+  String get desktopWallpaperOled;
+
   /// A page of Ferret Desktop's Settings: how the phone's apps show in their windows.
   ///
   /// In en, this message translates to:

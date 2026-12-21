@@ -1958,6 +1958,18 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   String get desktopSettingsApp => 'Ustawienia Pulpitu';
 
   @override
+  String get desktopWallpaperTracks => 'Ślady';
+
+  @override
+  String get desktopWallpaperPaws => 'Łapki';
+
+  @override
+  String get desktopWallpaperRelay => 'Sztafeta';
+
+  @override
+  String get desktopWallpaperOled => 'Czerń (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Aplikacje telefonu';
 
   @override

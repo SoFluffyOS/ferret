@@ -1928,6 +1928,18 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktopSettingsApp => '데스크톱 설정';
 
   @override
+  String get desktopWallpaperTracks => '발자국';
+
+  @override
+  String get desktopWallpaperPaws => '발바닥';
+
+  @override
+  String get desktopWallpaperRelay => '릴레이';
+
+  @override
+  String get desktopWallpaperOled => '블랙(OLED)';
+
+  @override
   String get desktopPhoneApps => '휴대전화 앱';
 
   @override

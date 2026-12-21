@@ -1973,6 +1973,18 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   String get desktopSettingsApp => 'Configurações do Desktop';
 
   @override
+  String get desktopWallpaperTracks => 'Trilha';
+
+  @override
+  String get desktopWallpaperPaws => 'Patinhas';
+
+  @override
+  String get desktopWallpaperRelay => 'Revezamento';
+
+  @override
+  String get desktopWallpaperOled => 'Preto (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Apps do celular';
 
   @override

@@ -1957,6 +1957,18 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get desktopSettingsApp => 'การตั้งค่าเดสก์ท็อป';
 
   @override
+  String get desktopWallpaperTracks => 'รอยเท้า';
+
+  @override
+  String get desktopWallpaperPaws => 'อุ้งเท้า';
+
+  @override
+  String get desktopWallpaperRelay => 'รีเลย์';
+
+  @override
+  String get desktopWallpaperOled => 'ดำ (OLED)';
+
+  @override
   String get desktopPhoneApps => 'แอปในโทรศัพท์';
 
   @override

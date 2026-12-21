@@ -1961,6 +1961,18 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String get desktopSettingsApp => 'Cài đặt Màn hình nền';
 
   @override
+  String get desktopWallpaperTracks => 'Dấu chân';
+
+  @override
+  String get desktopWallpaperPaws => 'Bàn chân';
+
+  @override
+  String get desktopWallpaperRelay => 'Tiếp sức';
+
+  @override
+  String get desktopWallpaperOled => 'Đen (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Ứng dụng điện thoại';
 
   @override

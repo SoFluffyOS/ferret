@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:mirroring/l10n/l10n.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_layout_store.dart';
@@ -56,6 +57,8 @@ class PhoneDesktop extends ChangeNotifier
        preferences = DesktopPreferences(
          // Light or dark as Ferret is, until the person picks one.
          theme: .automatic,
+         wallpapers: FerretWallpapers.all,
+         wallpaper: FerretWallpapers.tracks,
          snapshot: _desktop.feature.settings.desktopLook,
        ) {
     this.notifications = switch (notifications) {

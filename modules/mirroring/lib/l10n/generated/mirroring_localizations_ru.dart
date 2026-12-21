@@ -1974,6 +1974,18 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   String get desktopSettingsApp => 'Настройки Рабочего стола';
 
   @override
+  String get desktopWallpaperTracks => 'Следы';
+
+  @override
+  String get desktopWallpaperPaws => 'Лапки';
+
+  @override
+  String get desktopWallpaperRelay => 'Эстафета';
+
+  @override
+  String get desktopWallpaperOled => 'Чёрный (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Приложения телефона';
 
   @override

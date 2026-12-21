@@ -1934,6 +1934,18 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get desktopSettingsApp => 'デスクトップの設定';
 
   @override
+  String get desktopWallpaperTracks => '足あと';
+
+  @override
+  String get desktopWallpaperPaws => '肉球';
+
+  @override
+  String get desktopWallpaperRelay => 'リレー';
+
+  @override
+  String get desktopWallpaperOled => 'ブラック（OLED）';
+
+  @override
   String get desktopPhoneApps => 'スマートフォンのアプリ';
 
   @override

@@ -1966,6 +1966,18 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   String get desktopSettingsApp => 'Masaüstü ayarları';
 
   @override
+  String get desktopWallpaperTracks => 'İzler';
+
+  @override
+  String get desktopWallpaperPaws => 'Patiler';
+
+  @override
+  String get desktopWallpaperRelay => 'Bayrak';
+
+  @override
+  String get desktopWallpaperOled => 'Siyah (OLED)';
+
+  @override
   String get desktopPhoneApps => 'Telefon uygulamaları';
 
   @override
