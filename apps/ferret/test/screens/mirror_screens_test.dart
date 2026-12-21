@@ -30,6 +30,7 @@ import 'package:provider/provider.dart';
 import 'package:shell/ui/widgets/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+import 'support/app_icons.dart';
 import 'support/mirror_fakes.dart';
 import 'support/screen_fonts.dart';
 
@@ -268,9 +269,17 @@ class _Rig {
   /// Pixel 9 on a cable with its apps, Maps and Chrome open on it, a
   /// favourite and two recent ones: Ferret Desktop's launcher, filled.
   Future<void> plugInWithApps() async {
+    // Paired, so Ferret on the phone sends each app's icon.
     cable
       ..find([cable.target('2A13', 'Pixel 9', ferretDeviceId: 'pixel')])
-      ..phoneApps = _phoneApps
+      ..phoneApps = [
+        for (final app in _phoneApps)
+          PhoneApp(
+            packageName: app.packageName,
+            label: app.label,
+            icon: sampleAppIcons[app.packageName],
+          ),
+      ]
       ..openTasks = const [
         PhoneTask(taskId: 41, packageName: 'com.google.maps', displayId: 0),
         PhoneTask(taskId: 12, packageName: 'com.android.chrome', displayId: 0),
@@ -316,8 +325,8 @@ class _Rig {
 
 const _gmail = PhoneApp(packageName: 'com.google.gmail', label: 'Gmail');
 
-/// What Ferret on the phone lists, by name: the icons are left out, as
-/// adb gives them.
+/// What the phone lists, by name. A paired phone adds its icons
+/// ([sampleAppIcons]).
 const _phoneApps = [
   PhoneApp(packageName: 'com.google.calendar', label: 'Calendar'),
   PhoneApp(packageName: 'com.android.camera', label: 'Camera'),
@@ -1561,7 +1570,10 @@ void main() {
   ui.Image? drawnTurned;
   final drawnDesktops = <Size, ui.Image>{};
 
-  setUpAll(loadScreenFonts);
+  setUpAll(() async {
+    await loadScreenFonts();
+    await paintSampleAppIcons();
+  });
 
   for (final screen in _screens) {
     for (final window in screen.windows) {
@@ -1667,6 +1679,14 @@ Future<void> _run(
 
   await screen.after?.call(tester, rig);
   await tester.pump(const Duration(milliseconds: 300));
+  // Icons that just came on screen, such as a search's, decode in real
+  // time: let them, so none is caught blank.
+  for (var round = 0; round < 2; round++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
   await _capture(
     tester,
     boundary,
