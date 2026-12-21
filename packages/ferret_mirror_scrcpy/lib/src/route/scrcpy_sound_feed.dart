@@ -15,9 +15,13 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 /// the device goes quiet until the feed stops. Android 11 and later; an
 /// older one says so with a [FeedAudioUnavailable].
 ///
+/// However the server ends, even with the cable pulled or this computer
+/// gone, the phone pauses what played: see
+/// [ScrcpyServerOptions.shellCommand]. [handBack] lets it go on.
+///
 /// No pictures and no control: one server and one socket, beside the
 /// displays of the phone's apps.
-class ScrcpySoundFeed implements MirrorFeed {
+class ScrcpySoundFeed implements SoundFeed {
   ScrcpySoundFeed({
     required this.target,
     required AdbBridge adb,
@@ -72,6 +76,21 @@ class ScrcpySoundFeed implements MirrorFeed {
 
   @override
   Future<void> stop() => _end(.stoppedHere);
+
+  /// Leaves the shell on the phone its sign not to pause, then stops: the
+  /// sound goes on from the phone. If the phone can't be told, it pauses,
+  /// which is the safer way to be wrong.
+  @override
+  Future<void> handBack() async {
+    if (_options case final options? when !_ended) {
+      try {
+        await _adb.shell(target.id, ['touch', options.handBackPath]);
+      } on AdbException catch (error) {
+        printDebug('The phone keeps its sound paused: ${error.message}');
+      }
+    }
+    await stop();
+  }
 
   Future<void> _start() async {
     final codec = _codec;

@@ -210,7 +210,7 @@ class ScrcpyRoute
   }
 
   @override
-  Future<MirrorFeed> openSound(
+  Future<SoundFeed> openSound(
     MirrorTarget target,
     List<MirrorAudioCodec> codecs,
   ) async {
@@ -229,30 +229,6 @@ class ScrcpyRoute
     );
     _feeds.add(feed);
     return feed;
-  }
-
-  /// How long the phone may take to pause what plays.
-  static const pauseTimeout = Duration(seconds: 1);
-
-  @override
-  Future<bool> pausePlayback(MirrorTarget target) async {
-    final adb = await _locateAdb();
-    if (adb == null || target.routeId != routeId) {
-      return false;
-    }
-
-    try {
-      await adb.shell(target.id, [
-        'cmd',
-        'media_session',
-        'dispatch',
-        'pause',
-      ], timeout: pauseTimeout);
-      return true;
-    } on AdbException catch (error) {
-      printDebug('Pausing the phone failed: ${error.message}');
-      return false;
-    }
   }
 
   @override

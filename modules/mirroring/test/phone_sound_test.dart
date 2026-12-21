@@ -11,31 +11,20 @@ import 'helpers/fakes.dart';
 const _phone = MirrorTarget(routeId: 'adb', id: 'serial', name: 'Pixel');
 
 class _SoundRoute implements SoundRoute {
-  final List<FakeFeed> feeds = [];
-
-  /// What happened, in order: pauses, and runs stopped.
-  final List<String> log = [];
-  bool pauses = true;
-
-  @override
-  Future<bool> pausePlayback(MirrorTarget target) async {
-    // Whether the sound still came here as the phone was paused.
-    log.add('pause while ${playing.isEmpty ? 'stopped' : 'playing'}');
-    return pauses;
-  }
+  final List<FakeSoundFeed> feeds = [];
 
   /// The runs still going.
-  List<FakeFeed> get playing => [
+  List<FakeSoundFeed> get playing => [
     for (final feed in feeds)
       if (feed.stops == 0) feed,
   ];
 
   @override
-  Future<MirrorFeed> openSound(
+  Future<SoundFeed> openSound(
     MirrorTarget target,
     List<MirrorAudioCodec> codecs,
   ) async {
-    final feed = FakeFeed(target);
+    final feed = FakeSoundFeed(target);
     feeds.add(feed);
     return feed;
   }
@@ -155,7 +144,7 @@ void main() {
   });
 
   /// A run that plays here, held by [hold].
-  Future<FakeFeed> playing(PhoneSoundHold hold) async {
+  Future<FakeSoundFeed> playing(PhoneSoundHold hold) async {
     await pumpEventQueue();
     final feed = route.feeds.last
       ..emit(const FeedAudioConfigured(MirrorAudioConfig(codec: .opus)));
@@ -164,38 +153,35 @@ void main() {
     return feed;
   }
 
-  test('when nothing of the phone shows any more, its music pauses before '
-      'the sound stops coming, so its speaker stays quiet', () async {
+  test('when nothing of the phone shows any more, it stops, and the phone '
+      'pauses it', () async {
     final hold = sounds.hold('pixel');
     final feed = await playing(hold);
 
     hold.release();
     await pumpEventQueue();
 
-    expect(route.log, ['pause while playing']);
     expect(feed.stops, 1);
+    expect(feed.handBacks, 0);
   });
 
-  test('sent back to the phone on purpose, it goes on playing there', () async {
+  test('sent back to the phone on purpose, or carried by a picture, it is '
+      'handed back to play on there', () async {
     final hold = sounds.hold('pixel');
-    await playing(hold);
+    final feed = await playing(hold);
 
     await settings.setSound(false);
     sounds.sync();
     await pumpEventQueue();
+    expect(feed.handBacks, 1);
 
-    expect(route.log, isEmpty);
-    hold.release();
-  });
-
-  test('a cable pulled while it played pauses it', () async {
-    final hold = sounds.hold('pixel');
-    final feed = await playing(hold);
-
-    feed.emit(const FeedEnded(.lostConnection));
+    await settings.setSound(true);
+    sounds.sync();
     await pumpEventQueue();
-
-    expect(route.log, hasLength(1));
+    final screen = sounds.hold('pixel', carried: true);
+    await pumpEventQueue();
+    expect(route.feeds.last.handBacks, 1);
+    screen.release();
     hold.release();
   });
 }

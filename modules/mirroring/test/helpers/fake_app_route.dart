@@ -22,23 +22,14 @@ class FakeAppRoute extends FakeRoute
   final List<FakeFeed> appFeeds = [];
 
   /// Every run of a phone's sound alone, in order.
-  final List<FakeFeed> soundFeeds = [];
-
-  /// The phones paused, by id.
-  final List<String> paused = [];
+  final List<FakeSoundFeed> soundFeeds = [];
 
   @override
-  Future<bool> pausePlayback(MirrorTarget target) async {
-    paused.add(target.id);
-    return true;
-  }
-
-  @override
-  Future<MirrorFeed> openSound(
+  Future<SoundFeed> openSound(
     MirrorTarget target,
     List<MirrorAudioCodec> codecs,
   ) async {
-    final feed = FakeFeed(target);
+    final feed = FakeSoundFeed(target);
     soundFeeds.add(feed);
     return feed;
   }

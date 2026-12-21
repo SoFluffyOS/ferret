@@ -23,10 +23,8 @@ class PhoneSound {
     required List<MirrorAudioCodec> codecs,
     int? Function()? videoPtsUs,
     void Function()? onChanged,
-    void Function()? onLost,
     DateTime Function()? clock,
-  }) : _onLost = onLost,
-       _settings = settings,
+  }) : _settings = settings,
        _createSink = createSink,
        _codecs = codecs,
        _videoPtsUs = videoPtsUs,
@@ -45,13 +43,9 @@ class PhoneSound {
   /// with the same clock: late sound is let go to keep up with it.
   final int? Function()? _videoPtsUs;
   final void Function()? _onChanged;
-
-  /// Told when the sound stopped coming without being asked to, such as
-  /// with the cable pulled: the phone plays it from its speaker now.
-  final void Function()? _onLost;
   final DateTime Function() _clock;
 
-  MirrorFeed? _feed;
+  SoundFeed? _feed;
   StreamSubscription<FeedEvent>? _events;
   AudioPlayout? _playout;
   bool _opening = false;
@@ -92,7 +86,7 @@ class PhoneSound {
     }
 
     _opening = true;
-    final MirrorFeed feed;
+    final SoundFeed feed;
     try {
       feed = await reach.route.openSound(reach.target, _codecs);
     } on Object catch (error) {
@@ -126,9 +120,6 @@ class PhoneSound {
           .failed => .failed,
         });
       case FeedEnded(:final reason):
-        // Playing here, and not stopped from here: the phone plays it from
-        // its speaker now.
-        final lost = !_disposed && _state == .playing;
         // A cable that came out may come back; anything else would end
         // the same way again.
         if (reason != FeedEnd.lostConnection) {
@@ -136,9 +127,6 @@ class PhoneSound {
         }
         if (reason == FeedEnd.lostConnection) {
           _setState(.starting);
-        }
-        if (lost) {
-          _onLost?.call();
         }
         unawaited(_ended());
       case _:
@@ -188,12 +176,23 @@ class PhoneSound {
   /// Plays at the volume chosen now, such as after it changed.
   void syncVolume() => _playout?.setVolume(_settings.soundVolume);
 
-  /// Stops the sound: the phone plays it itself again.
-  Future<void> dispose() async {
+  /// Stops the sound: the phone pauses what played here.
+  Future<void> dispose() => _end(handBack: false);
+
+  /// Stops the sound with it going on from the phone, where the person
+  /// sent it.
+  Future<void> handBack() => _end(handBack: true);
+
+  Future<void> _end({required bool handBack}) async {
     _disposed = true;
     final feed = _feed;
     _feed = null;
-    await feed?.stop();
+    if (handBack) {
+      await feed?.handBack();
+    }
+    if (!handBack) {
+      await feed?.stop();
+    }
     await _events?.cancel();
     _events = null;
     await _closePlayout();

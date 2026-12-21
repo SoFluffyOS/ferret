@@ -1,3 +1,4 @@
+import 'package:ferret_mirror_scrcpy/src/files/shell_quote.dart';
 import 'package:ferret_mirror_scrcpy/src/server/scrcpy_new_display.dart';
 import 'package:ferret_mirror_scrcpy/src/server/scrcpy_release.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
@@ -105,7 +106,31 @@ class ScrcpyServerOptions {
   /// through it. The device's clipboard comes back on it whenever it
   /// changes, as in scrcpy's own window. Only what plays on the device is
   /// ever captured, never its microphone.
-  List<String> get shellCommand => [
+  /// For the sound alone: the server, in a shell on the phone that
+  /// outlives the connection, as scrcpy's own clean-up does. However the
+  /// server ends, the shell then pauses what played, so it doesn't carry
+  /// on from the phone's speaker, unless [handBackPath] is there.
+  List<String> get shellCommand {
+    if (!soundOnly) {
+      return _serverCommand;
+    }
+
+    final server = _serverCommand.join(' ');
+    final script = [
+      // adb hangs up as it goes: the shell stays for what follows.
+      "trap '' HUP",
+      server,
+      '[ -e $handBackPath ] || cmd media_session dispatch pause >/dev/null 2>&1',
+      'rm -f $handBackPath',
+    ].join('; ');
+    return ['sh', '-c', ShellQuote.quote(script)];
+  }
+
+  /// Left there before the sound stops on purpose, for the phone to play
+  /// it on: the shell doesn't pause then.
+  String get handBackPath => '/data/local/tmp/ferret-sound-$scidHex.handback';
+
+  List<String> get _serverCommand => [
     'CLASSPATH=$devicePath',
     'app_process',
     '/',

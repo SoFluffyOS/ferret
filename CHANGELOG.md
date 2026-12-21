@@ -17,7 +17,7 @@
 - ⚡️ **A minimized Ferret Desktop decodes nothing**: minimize its window, and its apps' pictures stop until you bring it back. So does an app's window that another, such as a maximized one, covers all of.
 - 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. Several from one app stack behind the newest. [How](docs/features/ferret-desktop.md)
 - ⏳ **What's still going on, in Ferret Desktop**: downloads, routes, calls, timers and running services show under **Ongoing** at the top of the desktop's notifications, with their progress bar. They never pop up or make a sound, and Clear all leaves them. [How](docs/features/notifications.md)
-- ⏸️ **The phone's music pauses when Ferret Desktop closes or the cable comes out**, instead of carrying on from the phone's speaker.
+- ⏸️ **The phone's music pauses when Ferret Desktop closes, the cable comes out or the computer goes away**, instead of carrying on from the phone's speaker. The phone does it itself.
 - 🔊 **The phone's sound comes with its apps**: while Ferret Desktop or any of the phone's app windows is open, what the phone plays comes out of your computer and the phone goes quiet. Only once, even with Show screen open too. Android 11 or later. [How](docs/features/ferret-desktop.md)
 - 👆 **Click a phone notification in Ferret Desktop and it opens as on the phone**, then what it opened comes into a window. System ones too.
 - 🎵 **Media controls in Ferret Desktop**: what the phone plays shows at the top of the desktop's notifications, with its cover, play and pause, previous, next and a position line to jump. Add them to the wallpaper as a widget from **Widgets**.

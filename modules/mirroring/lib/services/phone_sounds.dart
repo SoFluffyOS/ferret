@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
-import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:mirroring/models/mirroring_settings.dart';
 import 'package:mirroring/models/view_sound.dart';
 import 'package:mirroring/services/phone_sound.dart';
 
-/// Where each phone's sound plays, the one place that decides it: while
+/// Where each phone's sound plays, the one place that decides it. However
+/// a run ends but handed back, the phone pauses what played, so it never
+/// carries on from its speaker: see [SoundFeed].
+/// while
 /// anything of a phone shows here, its desktop, an app's window or its
 /// screen, the sound comes once, however many show it.
 ///
@@ -42,14 +43,6 @@ class PhoneSounds {
   final Map<String, PhoneSound> _runs = {};
   final StreamController<void> _changes = .broadcast();
   bool _disposed = false;
-
-  /// The phones' media players, set by the UI where they come: a phone
-  /// whose sound stopped coming without warning, such as with its cable
-  /// pulled, is paused through them too, where adb can't reach it.
-  PhoneMedia? media;
-
-  /// How long pausing a phone may take before its sound stops anyway.
-  static const pauseTimeout = Duration(seconds: 1);
 
   /// Fires when a phone's sound starts, stops or changes where it stands.
   Stream<void> get changes => _changes.stream;
@@ -105,14 +98,14 @@ class PhoneSounds {
       }
 
       // Sent back to the phone on purpose, or carried by a picture now:
-      // it goes on. Nothing of the phone shows any more: it pauses first,
-      // so it doesn't carry on from the phone's speaker.
+      // it goes on there. Otherwise nothing of the phone shows any more,
+      // and the phone pauses it as its sound stops coming.
       if (!_settings.sound || _carried(deviceId)) {
-        unawaited(run.dispose());
+        unawaited(run.handBack());
         continue;
       }
 
-      unawaited(_pauseThenStop(deviceId, run));
+      unawaited(run.dispose());
     }
 
     for (final deviceId in wanted) {
@@ -123,7 +116,6 @@ class PhoneSounds {
         codecs: _codecs,
         videoPtsUs: () => _videoPtsOf(deviceId),
         onChanged: _changed,
-        onLost: () => unawaited(_pause(deviceId)),
         clock: _clock,
       );
       run.syncVolume();
@@ -137,38 +129,6 @@ class PhoneSounds {
   void syncVolume() {
     for (final run in _runs.values) {
       run.syncVolume();
-    }
-  }
-
-  Future<void> _pauseThenStop(String deviceId, PhoneSound run) async {
-    if (run.state == .playing) {
-      await _pause(deviceId);
-    }
-    await run.dispose();
-  }
-
-  /// Pauses [deviceId] over adb, or else through its media player.
-  Future<void> _pause(String deviceId) async {
-    if (_reachFor(deviceId) case final reach?) {
-      final paused = await reach.route
-          .pausePlayback(reach.target)
-          .timeout(pauseTimeout, onTimeout: () => false)
-          .catchError((Object _) => false);
-      if (paused) {
-        return;
-      }
-    }
-
-    final media = this.media;
-    final playing = media?.nowPlaying(deviceId);
-    if (media == null || playing == null || !playing.playing) {
-      return;
-    }
-
-    try {
-      await media.send(playing, .pause).timeout(pauseTimeout);
-    } on Object catch (error) {
-      printWarning('Pausing the phone failed', error);
     }
   }
 
@@ -201,17 +161,14 @@ class PhoneSounds {
     }
   }
 
-  /// Stops every run, such as when Ferret quits, pausing what played here
-  /// first, as when nothing of a phone shows any more.
+  /// Stops every run, such as when Ferret quits: each phone pauses what
+  /// played here.
   Future<void> dispose() async {
     _disposed = true;
     _holds.clear();
-    final runs = {..._runs};
+    final runs = [..._runs.values];
     _runs.clear();
-    await Future.wait([
-      for (final MapEntry(key: deviceId, value: run) in runs.entries)
-        _pauseThenStop(deviceId, run),
-    ]);
+    await Future.wait([for (final run in runs) run.dispose()]);
     await _changes.close();
   }
 }

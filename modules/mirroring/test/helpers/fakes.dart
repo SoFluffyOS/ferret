@@ -796,6 +796,19 @@ class FakeFeed implements MirrorFeed {
   }
 }
 
+/// A phone's sound alone, kept: how often it was handed back.
+class FakeSoundFeed extends FakeFeed implements SoundFeed {
+  FakeSoundFeed(super.target);
+
+  int handBacks = 0;
+
+  @override
+  Future<void> handBack() async {
+    handBacks++;
+    await stop();
+  }
+}
+
 /// A route in memory: the test says where it stands and what it finds.
 class FakeRoute implements MirrorRoute {
   FakeRoute(this.id, {this.statusNow = const RouteReady(), this.control});

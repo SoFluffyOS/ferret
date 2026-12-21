@@ -30,25 +30,30 @@ void main() {
 
   tearDown(() => tools.delete(recursive: true));
 
-  test('the server sends the sound only, of what plays, never the mic', () {
-    final command = const ScrcpyServerOptions.forSound(
-      .opus,
-      scid: 0x1234,
-    ).shellCommand;
+  test('the server sends the sound only, of what plays, never the mic, in '
+      'a shell that pauses the phone however it ends', () {
+    const options = ScrcpyServerOptions.forSound(.opus, scid: 0x1234);
+    final command = options.shellCommand;
+    expect(command.take(2), ['sh', '-c']);
+    final script = command.skip(2).join(' ');
 
+    for (final option in [
+      'video=false',
+      'audio=true',
+      'audio_codec=opus',
+      'audio_source=output',
+      'control=false',
+    ]) {
+      expect(script, contains(option));
+    }
+    expect(script, isNot(contains('video_codec')));
+    expect(script, contains('HUP'), reason: 'it outlives adb');
     expect(
-      command,
-      containsAll([
-        'video=false',
-        'audio=true',
-        'audio_codec=opus',
-        'audio_source=output',
-        'control=false',
-      ]),
-    );
-    expect(
-      command.where((option) => option.startsWith('video_codec')),
-      isEmpty,
+      script,
+      contains(
+        '[ -e ${options.handBackPath} ] || '
+        'cmd media_session dispatch pause',
+      ),
     );
   });
 
@@ -76,7 +81,7 @@ void main() {
       const MirrorAudioConfig(codec: .opus),
     );
     expect(adb.opened, 1, reason: 'one socket: no pictures, no control');
-    expect(adb.started, contains('audio_codec=opus'));
+    expect(adb.started.join(' '), contains('audio_codec=opus'));
 
     await feed.stop();
     expect(events.last, isA<FeedEnded>());
@@ -87,6 +92,22 @@ void main() {
       hasLength(1),
       reason: 'the server\'s file goes',
     );
+  });
+
+  test('handed back, the shell on the phone is told not to pause', () async {
+    final adb = _SoundAdb(joined([_greeting(), emulatorAudioStart]));
+    final feed = feedFor(adb);
+    final events = <FeedEvent>[];
+    feed.events.listen(events.add);
+    await _until(() => events.whereType<FeedAudio>().isNotEmpty);
+
+    await feed.handBack();
+
+    expect(
+      adb.commands.where((command) => command.startsWith('touch ')),
+      hasLength(1),
+    );
+    expect(events.last, isA<FeedEnded>());
   });
 
   test(

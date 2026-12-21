@@ -10,13 +10,18 @@ abstract interface class SoundRoute {
   /// [FeedAudio]s, or one [FeedAudioUnavailable], then [FeedEnded]. While
   /// it comes, the device itself plays nothing. [codecs] is what this
   /// computer plays, best first.
-  Future<MirrorFeed> openSound(
+  Future<SoundFeed> openSound(
     MirrorTarget target,
     List<MirrorAudioCodec> codecs,
   );
+}
 
-  /// Pauses what plays on [target], as its pause key does: before its
-  /// sound stops coming here, so it doesn't carry on from its speaker.
-  /// False when it couldn't.
-  Future<bool> pausePlayback(MirrorTarget target);
+/// A device's sound alone, from [SoundRoute.openSound]. However it ends,
+/// stopped here, the connection lost, this computer gone, the device
+/// itself pauses what played, so it doesn't carry on from its speaker.
+/// Only [handBack] lets it go on there.
+abstract interface class SoundFeed implements MirrorFeed {
+  /// Ends the feed with the sound going on from the device, where the
+  /// person sent it on purpose.
+  Future<void> handBack();
 }
