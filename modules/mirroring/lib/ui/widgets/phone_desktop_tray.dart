@@ -70,8 +70,9 @@ class PhoneDesktopTray extends StatelessWidget {
             builder: (context) => DesktopIconButton(
               label: l10n.desktopOnPhone(deviceName),
               icon: LucideIcons.smartphone,
-              size: 36,
-              iconSize: 20,
+              size: _sizeOf(context).size,
+              iconSize: _sizeOf(context).iconSize,
+              radius: _sizeOf(context).radius,
               onPressed: () => unawaited(
                 showPhoneTasks(
                   context,
@@ -107,6 +108,11 @@ class PhoneDesktopTray extends StatelessWidget {
   }
 }
 
+/// The dock's own buttons' size, as its bell has, so a tray button's
+/// hover nests in the dock's corners; a bell's size outside a dock.
+DockButtonSize _sizeOf(BuildContext context) =>
+    DockTray.of(context)?.button ?? (size: 36, iconSize: 20, radius: 10);
+
 class _TrayButton extends StatelessWidget {
   const _TrayButton({
     required this.icon,
@@ -126,12 +132,15 @@ class _TrayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = DesktopButton(
+    final size = _sizeOf(context);
+    final button = DesktopIconButton(
+      label: label,
       tooltip: tooltip,
-      semanticLabel: label,
+      icon: icon,
+      size: size.size,
+      iconSize: size.iconSize,
+      radius: size.radius,
       onPressed: onPressed,
-      padding: const EdgeInsets.all(8),
-      child: Icon(icon, size: 20),
     );
     if (!open) {
       return button;
