@@ -67,6 +67,8 @@ class PhoneDesktop extends ChangeNotifier
       ),
       null => null,
     };
+    // Where adb can't pause the phone, such as with its cable pulled.
+    _desktop.feature.sounds?.media ??= media;
     this.notifications?.onOpen = _openNotice;
     controller = DesktopController(
       this,

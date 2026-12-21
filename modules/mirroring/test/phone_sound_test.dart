@@ -13,6 +13,17 @@ const _phone = MirrorTarget(routeId: 'adb', id: 'serial', name: 'Pixel');
 class _SoundRoute implements SoundRoute {
   final List<FakeFeed> feeds = [];
 
+  /// What happened, in order: pauses, and runs stopped.
+  final List<String> log = [];
+  bool pauses = true;
+
+  @override
+  Future<bool> pausePlayback(MirrorTarget target) async {
+    // Whether the sound still came here as the phone was paused.
+    log.add('pause while ${playing.isEmpty ? 'stopped' : 'playing'}');
+    return pauses;
+  }
+
   /// The runs still going.
   List<FakeFeed> get playing => [
     for (final feed in feeds)
@@ -140,6 +151,51 @@ void main() {
     sounds.sync();
     await pumpEventQueue();
     expect(route.feeds, hasLength(1));
+    hold.release();
+  });
+
+  /// A run that plays here, held by [hold].
+  Future<FakeFeed> playing(PhoneSoundHold hold) async {
+    await pumpEventQueue();
+    final feed = route.feeds.last
+      ..emit(const FeedAudioConfigured(MirrorAudioConfig(codec: .opus)));
+    await pumpEventQueue();
+    expect(hold.state, ViewSound.playing);
+    return feed;
+  }
+
+  test('when nothing of the phone shows any more, its music pauses before '
+      'the sound stops coming, so its speaker stays quiet', () async {
+    final hold = sounds.hold('pixel');
+    final feed = await playing(hold);
+
+    hold.release();
+    await pumpEventQueue();
+
+    expect(route.log, ['pause while playing']);
+    expect(feed.stops, 1);
+  });
+
+  test('sent back to the phone on purpose, it goes on playing there', () async {
+    final hold = sounds.hold('pixel');
+    await playing(hold);
+
+    await settings.setSound(false);
+    sounds.sync();
+    await pumpEventQueue();
+
+    expect(route.log, isEmpty);
+    hold.release();
+  });
+
+  test('a cable pulled while it played pauses it', () async {
+    final hold = sounds.hold('pixel');
+    final feed = await playing(hold);
+
+    feed.emit(const FeedEnded(.lostConnection));
+    await pumpEventQueue();
+
+    expect(route.log, hasLength(1));
     hold.release();
   });
 }

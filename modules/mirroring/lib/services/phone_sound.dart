@@ -23,8 +23,10 @@ class PhoneSound {
     required List<MirrorAudioCodec> codecs,
     int? Function()? videoPtsUs,
     void Function()? onChanged,
+    void Function()? onLost,
     DateTime Function()? clock,
-  }) : _settings = settings,
+  }) : _onLost = onLost,
+       _settings = settings,
        _createSink = createSink,
        _codecs = codecs,
        _videoPtsUs = videoPtsUs,
@@ -43,6 +45,10 @@ class PhoneSound {
   /// with the same clock: late sound is let go to keep up with it.
   final int? Function()? _videoPtsUs;
   final void Function()? _onChanged;
+
+  /// Told when the sound stopped coming without being asked to, such as
+  /// with the cable pulled: the phone plays it from its speaker now.
+  final void Function()? _onLost;
   final DateTime Function() _clock;
 
   MirrorFeed? _feed;
@@ -120,6 +126,9 @@ class PhoneSound {
           .failed => .failed,
         });
       case FeedEnded(:final reason):
+        // Playing here, and not stopped from here: the phone plays it from
+        // its speaker now.
+        final lost = !_disposed && _state == .playing;
         // A cable that came out may come back; anything else would end
         // the same way again.
         if (reason != FeedEnd.lostConnection) {
@@ -127,6 +136,9 @@ class PhoneSound {
         }
         if (reason == FeedEnd.lostConnection) {
           _setState(.starting);
+        }
+        if (lost) {
+          _onLost?.call();
         }
         unawaited(_ended());
       case _:

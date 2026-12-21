@@ -14,4 +14,9 @@ abstract interface class SoundRoute {
     MirrorTarget target,
     List<MirrorAudioCodec> codecs,
   );
+
+  /// Pauses what plays on [target], as its pause key does: before its
+  /// sound stops coming here, so it doesn't carry on from its speaker.
+  /// False when it couldn't.
+  Future<bool> pausePlayback(MirrorTarget target);
 }
