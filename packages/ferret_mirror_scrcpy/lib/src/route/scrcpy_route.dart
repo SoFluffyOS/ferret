@@ -7,6 +7,7 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
 import 'package:ferret_mirror_scrcpy/src/apps/apps.dart';
 import 'package:ferret_mirror_scrcpy/src/files/files.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
+import 'package:ferret_mirror_scrcpy/src/route/scrcpy_sound_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
@@ -27,7 +28,8 @@ class ScrcpyRoute
         ToolInstaller,
         AppDisplayRoute,
         AppClosingRoute,
-        DeviceFilesRoute {
+        DeviceFilesRoute,
+        SoundRoute {
   ScrcpyRoute({
     Future<Directory> Function()? toolsDirectory,
     Future<AdbBridge?> Function()? findAdb,
@@ -106,7 +108,7 @@ class ScrcpyRoute
   late final AdbInstaller _installer;
   late final ScrcpyServerBundle _serverBundle;
   late final StreamController<List<MirrorTarget>> _changes;
-  final Set<ScrcpyFeed> _feeds = {};
+  final Set<MirrorFeed> _feeds = {};
 
   final Map<String, ({DateTime at, Future<TaskLook> look})> _looks = {};
 
@@ -201,6 +203,28 @@ class ScrcpyRoute
       adb: adb,
       serverBundle: _serverBundle,
       options: options,
+      onEnded: () => _feeds.remove(feed),
+    );
+    _feeds.add(feed);
+    return feed;
+  }
+
+  @override
+  Future<MirrorFeed> openSound(
+    MirrorTarget target,
+    List<MirrorAudioCodec> codecs,
+  ) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw StateError('adb is not installed: check status() first');
+    }
+
+    late final ScrcpySoundFeed feed;
+    feed = ScrcpySoundFeed(
+      target: target,
+      adb: adb,
+      serverBundle: _serverBundle,
+      codecs: codecs,
       onEnded: () => _feeds.remove(feed),
     );
     _feeds.add(feed);

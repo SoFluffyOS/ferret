@@ -11,7 +11,20 @@ class ScrcpyServerOptions {
     this.videoBitRate = 0,
     this.audioCodec,
     this.newDisplay,
+    this.soundOnly = false,
   });
+
+  /// The device's sound alone, in [codec]: no pictures and no control, so
+  /// the only socket is the sound's.
+  const ScrcpyServerOptions.forSound(
+    MirrorAudioCodec codec, {
+    required this.scid,
+  }) : maxSize = 0,
+       maxFps = 0,
+       videoBitRate = 0,
+       audioCodec = codec,
+       newDisplay = null,
+       soundOnly = true;
 
   /// A display of its own for one app, the size of the window that shows
   /// it: no sound, and the app goes back to the phone's screen when the
@@ -59,6 +72,9 @@ class ScrcpyServerOptions {
   /// A new display to show instead of the phone's own screen.
   final ScrcpyNewDisplay? newDisplay;
 
+  /// Whether the server sends the sound only: see [ScrcpyServerOptions.forSound].
+  final bool soundOnly;
+
   bool get audio => audioCodec != null;
 
   String get scidHex => scid.toRadixString(16).padLeft(8, '0');
@@ -98,14 +114,19 @@ class ScrcpyServerOptions {
     'scid=$scidHex',
     'log_level=$_logLevel',
     'tunnel_forward=true',
-    'video_codec=h264',
+    ...switch (soundOnly) {
+      true => const ['video=false'],
+      false => const ['video_codec=h264'],
+    },
     ...switch (audioCodec) {
       null => const ['audio=false'],
       .opus => const ['audio=true', 'audio_codec=opus', 'audio_source=output'],
       .pcm => const ['audio=true', 'audio_codec=raw', 'audio_source=output'],
     },
-    'control=true',
-    'clipboard_autosync=true',
+    ...switch (soundOnly) {
+      true => const ['control=false'],
+      false => const ['control=true', 'clipboard_autosync=true'],
+    },
     if (maxSize > 0) 'max_size=$maxSize',
     if (maxFps > 0) 'max_fps=$maxFps',
     if (videoBitRate > 0) 'video_bit_rate=$videoBitRate',
@@ -127,7 +148,6 @@ class ScrcpyServerOptions {
     'control=false',
   ];
 
-  /// The first codec the viewer plays. scrcpy's server has both.
   static MirrorAudioCodec? _audioCodecFor(List<MirrorAudioCodec> wanted) {
     if (wanted.isEmpty) {
       return null;

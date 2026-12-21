@@ -13,6 +13,7 @@ import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_layout_store.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
 import 'package:mirroring/view_models/phone_battery.dart';
+import 'package:mirroring/view_models/phone_desktop_sound.dart';
 import 'package:mirroring/view_models/phone_dock_media.dart';
 import 'package:mirroring/view_models/phone_dock_notifications.dart';
 import 'package:mirroring/view_models/phone_full.dart';
@@ -166,8 +167,19 @@ class PhoneDesktop extends ChangeNotifier
   /// The desktop's app id for [app].
   static AppId appIdOf(PhoneApp app) => AppId(app.packageName);
 
-  /// Asks the phone for its apps.
-  Future<void> start() => launcher.start();
+  /// The phone's sound, played here while the desktop shows.
+  late final PhoneDesktopSound sound = PhoneDesktopSound(
+    reach: launcher.soundReach,
+    settings: _desktop.feature.settings,
+    createSink: _desktop.feature.createAudioSink,
+    codecs: _desktop.feature.audioCodecs,
+  );
+
+  /// Asks the phone for its apps, and for its sound.
+  Future<void> start() async {
+    unawaited(sound.ensure());
+    await launcher.start();
+  }
 
   /// Whether to say where the phone's apps are: until the person closes
   /// that, or opens one, on any phone's desktop.
@@ -486,6 +498,8 @@ class PhoneDesktop extends ChangeNotifier
     }
 
     notifyListeners();
+    // A cable that came in since brings the sound too.
+    unawaited(sound.ensure());
     // Once the phone's apps are known, the windows open where they were
     // when the desktop last closed: minimized ones stay so, and decode
     // nothing until they are looked at.
@@ -525,6 +539,8 @@ class PhoneDesktop extends ChangeNotifier
     notifications?.dispose();
     media?.dispose();
     battery?.dispose();
+    // The phone plays its sound itself again.
+    unawaited(sound.dispose());
     super.dispose();
   }
 }

@@ -68,12 +68,36 @@ class ScrcpySockets {
     _control.close();
   }
 
-  static Future<ScrcpySockets?> _connectOnce(
+  /// Connects the one socket of a server that sends its sound only, as
+  /// [connect] does: its first byte proves the server is there, and the
+  /// stream starts with it. Null when it gave up.
+  static Future<({AdbConnection connection, Stream<Uint8List> input})?>
+  connectSound(
     Future<AdbConnection?> Function() dial, {
-    required bool audio,
+    required bool Function() shouldGiveUp,
   }) async {
-    final video = await dial();
-    if (video == null) {
+    for (var attempt = 0; attempt < _attempts; attempt++) {
+      if (shouldGiveUp()) {
+        return null;
+      }
+
+      if (await _first(dial) case final first?) {
+        return first;
+      }
+
+      await Future<void>.delayed(_retryDelay);
+    }
+
+    return null;
+  }
+
+  /// Dials the server's first socket and waits for its first byte, which
+  /// only a listening server sends. Null when none came.
+  static Future<({AdbConnection connection, Stream<Uint8List> input})?> _first(
+    Future<AdbConnection?> Function() dial,
+  ) async {
+    final connection = await dial();
+    if (connection == null) {
       return null;
     }
 
@@ -85,7 +109,7 @@ class ScrcpySockets {
       }
     }
 
-    final subscription = video.input.listen(
+    final subscription = connection.input.listen(
       (chunk) {
         if (chunk.isNotEmpty) {
           settle(true);
@@ -103,12 +127,24 @@ class ScrcpySockets {
     );
     chunks.onCancel = subscription.cancel;
 
-    final isServerThere = await firstChunk.future;
-    if (!isServerThere) {
-      video.close();
+    if (!await firstChunk.future) {
+      connection.close();
       return null;
     }
 
+    return (connection: connection, input: chunks.stream);
+  }
+
+  static Future<ScrcpySockets?> _connectOnce(
+    Future<AdbConnection?> Function() dial, {
+    required bool audio,
+  }) async {
+    final first = await _first(dial);
+    if (first == null) {
+      return null;
+    }
+
+    final video = first.connection;
     AdbConnection? sound;
     if (audio) {
       sound = await dial();
@@ -136,7 +172,7 @@ class ScrcpySockets {
       video,
       sound,
       control,
-      chunks.stream,
+      first.input,
       sound?.input,
       replies.stream,
     );

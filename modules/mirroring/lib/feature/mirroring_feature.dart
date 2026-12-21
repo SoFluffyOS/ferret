@@ -226,6 +226,14 @@ class MirroringFeature extends Feature {
   /// What can decode an app's pictures here, and what it decodes.
   MirrorDecoder createDecoder() => _createDecoder();
 
+  /// Something that plays a phone's sound on this computer.
+  AudioSink createAudioSink() => (_createAudioSink ?? AudioSink.current)();
+
+  /// What this computer plays of a phone's sound, best first. Empty where
+  /// it plays none.
+  List<MirrorAudioCodec> get audioCodecs =>
+      _audioCodecs ?? AudioSink.platformCodecs;
+
   /// What this computer decodes: on Windows and Linux, what
   /// [decodesH264] found once it looked.
   List<MirrorCodec> get codecs =>

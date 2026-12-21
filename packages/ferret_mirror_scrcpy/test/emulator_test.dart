@@ -265,6 +265,43 @@ void _mirrorsTheEmulator(String way, AdbBridge adb) {
       }
     });
 
+    test('brings the sound alone, beside an app\'s own display', () async {
+      await adb.shell(emulator.id, ['input', 'keyevent', 'KEYCODE_WAKEUP']);
+      final app = await route.openApp(
+        emulator,
+        const AppDisplayOptions(
+          app: OpenApp('com.android.settings'),
+          width: 1200,
+          height: 800,
+          dpi: 240,
+          codecs: [.h264],
+        ),
+      );
+      final pictures = _Recorder(app.events);
+      final sound = await route.openSound(emulator, const [.opus]);
+      final events = _Recorder(sound.events);
+
+      final config = (await events.next<FeedAudioConfigured>()).config;
+      expect(config, const MirrorAudioConfig(codec: .opus));
+      final first = await events.next<FeedAudio>();
+      await events.nextWhere<FeedAudio>(
+        (event) => event.packet.ptsUs > first.packet.ptsUs + 500000,
+      );
+      expect(sound.control, isNull);
+      expect(events.count<FeedAudioUnavailable>(), 0);
+      expect(
+        (await pictures.next<FeedConfigured>()).config.width,
+        1200,
+        reason: 'the app\'s display goes on beside it',
+      );
+
+      await sound.stop();
+      expect((await events.next<FeedEnded>()).reason, FeedEnd.stoppedHere);
+      expect(pictures.count<FeedEnded>(), 0, reason: 'the app stays');
+      await app.stop();
+      expect(route.openFeeds, 0);
+    });
+
     test('opens an app on a display of its own, and gives it back', () async {
       await adb.shell(emulator.id, ['input', 'keyevent', 'KEYCODE_WAKEUP']);
       await adb.shell(emulator.id, [

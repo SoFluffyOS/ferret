@@ -5,6 +5,7 @@ import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
+import 'package:mirroring/view_models/phone_desktop_sound.dart';
 
 /// Ferret Desktop's launcher for one phone, on one page: its apps, what is
 /// open on it, the search. Two launchers for two phones never mix. What
@@ -330,6 +331,16 @@ class DesktopLauncher extends ChangeNotifier {
           if (byPackage[task.packageName] case final app?)
             (app: app, task: task),
     ];
+  }
+
+  /// The cable's way to this phone's sound, when its route brings it on
+  /// its own.
+  SoundReach? soundReach() {
+    if (_reach() case (route: final SoundRoute route, :final target)) {
+      return (route: route, target: target);
+    }
+
+    return null;
   }
 
   /// The cable's way to this phone, paired or not, when its route can make
