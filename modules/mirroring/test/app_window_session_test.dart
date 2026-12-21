@@ -44,6 +44,9 @@ class _OneApp implements AppDisplayRoute {
   @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
 
+  @override
+  Future<Set<String>> launcherPackages(MirrorTarget target) async => const {};
+
   /// Whether the phone is locked, and how many displays were asked for.
   bool locked = false;
   int opened = 0;

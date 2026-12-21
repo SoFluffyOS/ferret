@@ -15,6 +15,10 @@ abstract interface class AppDisplayRoute {
   /// come from Ferret on the phone, when it is there.
   Future<List<PhoneApp>> apps(MirrorTarget target);
 
+  /// The packages with a launcher icon on [target] now. Cheap, unlike
+  /// [apps]: it shows whether an app was installed or removed since.
+  Future<Set<String>> launcherPackages(MirrorTarget target);
+
   /// What is open on [target], on every display.
   Future<List<PhoneTask>> tasks(MirrorTarget target);
 

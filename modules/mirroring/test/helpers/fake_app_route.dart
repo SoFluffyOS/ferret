@@ -108,6 +108,11 @@ class FakeAppRoute extends FakeRoute
   }
 
   @override
+  Future<Set<String>> launcherPackages(MirrorTarget target) async => {
+    for (final app in phoneApps) app.packageName,
+  };
+
+  @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async {
     tasksAsked++;
     await tasksGate;

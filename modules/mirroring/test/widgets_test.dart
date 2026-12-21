@@ -1581,6 +1581,9 @@ class _AppsRoute implements AppDisplayRoute {
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
 
   @override
+  Future<Set<String>> launcherPackages(MirrorTarget target) async => const {};
+
+  @override
   Future<bool> isLocked(MirrorTarget target) async => false;
 
   @override

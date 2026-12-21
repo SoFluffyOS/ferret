@@ -329,6 +329,12 @@ class DesktopLauncher extends ChangeNotifier {
 
     _lookingOnPhone = true;
     try {
+      // An app installed or removed since: the launcher reads them again.
+      if (await _appsChanged(reach)) {
+        unawaited(refresh());
+        return;
+      }
+
       final onPhone = await _onPhone(reach, state.apps);
       // A refresh that came meanwhile brought newer apps: this look is
       // about the old ones.
@@ -340,6 +346,24 @@ class DesktopLauncher extends ChangeNotifier {
     } finally {
       _lookingOnPhone = false;
     }
+  }
+
+  /// The packages with a launcher icon when last seen.
+  Set<String>? _packages;
+
+  Future<bool> _appsChanged(
+    ({AppDisplayRoute route, MirrorTarget target}) reach,
+  ) async {
+    final Set<String> packages;
+    try {
+      packages = await reach.route.launcherPackages(reach.target);
+    } on Object {
+      return false;
+    }
+
+    final seen = _packages;
+    _packages = packages;
+    return seen != null && !setEquals(seen, packages);
   }
 
   Future<List<({PhoneApp app, PhoneTask task})>> _onPhone(

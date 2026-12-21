@@ -287,6 +287,18 @@ class ScrcpyRoute
     }
   }
 
+  @override
+  Future<Set<String>> launcherPackages(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw const AdbException('adb is not installed');
+    }
+
+    return LauncherPackages.parse(
+      await adb.shell(target.id, LauncherPackages.command),
+    );
+  }
+
   /// Every window of a phone asks; they share one `am stack list` a
   /// second.
   @override

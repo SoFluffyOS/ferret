@@ -712,6 +712,33 @@ void main() {
     expect(launcher.limitReachedFor, isNull);
   });
 
+  test('an app installed on the phone shows up while the launcher is '
+      'open, and one removed goes', () async {
+    viewModel.dispose();
+    viewModel = DesktopViewModel(
+      feature,
+      taskPoll: const Duration(milliseconds: 10),
+    );
+    final launcher = viewModel.launcherFor('ABC123', 'Pixel 9');
+    addTearDown(launcher.dispose);
+    await launcher.start();
+    List<String> labels() => switch (launcher.state) {
+      DesktopReady(:final apps) => [for (final app in apps) app.label],
+      _ => const [],
+    };
+    expect(labels(), contains('Maps'));
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    const notes = PhoneApp(packageName: 'com.example.notes', label: 'Notes');
+    cable.phoneApps = [...cable.phoneApps, notes];
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(labels(), contains('Notes'));
+
+    cable.phoneApps = const [_chrome, _gmail, _calendar, notes];
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(labels(), isNot(contains('Maps')));
+  });
+
   test('a limit holds for a while, then the phone may try again', () async {
     var now = DateTime(2026, 12, 16, 9);
     viewModel.dispose();
