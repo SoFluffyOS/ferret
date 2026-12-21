@@ -477,11 +477,14 @@ class _Content extends StatelessWidget {
       system: desktop.battery,
       chooseWallpaper: () =>
           pickPicture(label: context.mirroringL10n.desktopPictures),
-      iconBuilder: (id, size) => switch ((id, desktop.appOf(id))) {
-        (PhoneDesktop.settingsId, _) => DesktopSettingsIcon(size: size),
-        (_, final app?) => AppIcon(app: app, size: size),
-        _ => SizedBox.square(dimension: size),
-      },
+      // An app with no launcher icon, such as Android System, takes the
+      // icon its notifications carry, or its initial.
+      iconBuilder: (id, size) =>
+          switch ((id, desktop.appOf(id) ?? desktop.notifications?.appOf(id))) {
+            (PhoneDesktop.settingsId, _) => DesktopSettingsIcon(size: size),
+            (_, final app?) => AppIcon(app: app, size: size),
+            _ => SizedBox.square(dimension: size),
+          },
       // What is open on the phone changes as the launcher looks, and
       // Settings opens and closes with the windows.
       systemTrayBuilder: (context) => ListenableBuilder(

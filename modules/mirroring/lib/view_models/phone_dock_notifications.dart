@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret_mirroring/ferret_mirroring.dart' show PhoneApp;
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mirroring/view_models/phone_dock_media.dart';
@@ -109,6 +110,29 @@ class PhoneDockNotifications extends ChangeNotifier
     _phone.removeListener(notifyListeners);
     _media?.removeListener(notifyListeners);
     super.dispose();
+  }
+
+  /// The app behind [app]'s notifications, by the name and icon they
+  /// carry: the only way to know one with no launcher icon, such as
+  /// Android System.
+  PhoneApp? appOf(AppId app) {
+    PhoneApp? found;
+    for (final notice in _phone.from(deviceId)) {
+      if (notice.appPackage != app.value) {
+        continue;
+      }
+
+      found = PhoneApp(
+        packageName: notice.appPackage,
+        label: notice.appName,
+        icon: notice.appIcon,
+      );
+      if (notice.appIcon != null) {
+        return found;
+      }
+    }
+
+    return found;
   }
 
   /// All but a player's notification while the media control shows it.

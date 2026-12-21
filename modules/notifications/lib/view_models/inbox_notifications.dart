@@ -27,6 +27,7 @@ class InboxNotifications implements PhoneNotifications {
         ongoing: item.ongoing,
         progress: item.progress,
         kind: item.kind,
+        appIcon: item.appIcon,
       ),
   ];
 

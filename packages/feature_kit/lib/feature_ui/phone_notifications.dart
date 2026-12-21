@@ -16,6 +16,7 @@ class PhoneNotice {
     this.ongoing = false,
     this.progress,
     this.kind = .other,
+    this.appIcon,
   });
 
   final String deviceId;
@@ -39,6 +40,10 @@ class PhoneNotice {
   final PhoneNoticeProgress? progress;
 
   final PhoneNoticeKind kind;
+
+  /// A small PNG of its app's icon, when the phone sent one: the only one
+  /// there is for an app with no launcher icon, such as Android System.
+  final Uint8List? appIcon;
 }
 
 /// What a phone notification is about, when the phone says.
