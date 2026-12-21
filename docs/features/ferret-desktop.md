@@ -22,7 +22,9 @@ Already showing the phone's screen over adb? **•••** → **Desktop** opens
 
 Already using an app on the phone itself? While one is open there, the top of the launcher lists it under **Open on Pixel 9**: click it and it moves into a window, where you left it. **✕** beside it closes it on the phone, as swiping it away from the phone's recent apps does. Stuck? Right-click it and pick **Force stop**: it stops all of it, even what it does in the background. It always asks first.
 
-Your **favourites** are pinned in the dock. Open another app and you get another window. Open one that is already open and its window comes to the front.
+The dock starts with your **favourites**, the apps you opened on this desktop lately, and those open on the phone when the desktop opened. It takes them once, as the desktop opens, so it doesn't shift under you, and it follows what you use from one time to the next. Drag an icon with the mouse to put it where you want it, or drop an open app among them to keep it there. Right-click one to unpin it. Once you move or pin one, the dock keeps your order and your choices for that phone. Open another app and you get another window. Open one that is already open and its window comes to the front.
+
+In the launcher, type a few letters, then use the arrow keys and **Enter**: ← and → move through the apps while you type; with Shift, ⌥ or ⌘ they move in the search instead.
 
 ## 🖥️ The desktop
 
