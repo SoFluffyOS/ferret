@@ -475,6 +475,7 @@ class _Content extends StatelessWidget {
       notifications: desktop.notifications,
       media: desktop.media,
       system: desktop.battery,
+      sound: desktop.sound,
       chooseWallpaper: () =>
           pickPicture(label: context.mirroringL10n.desktopPictures),
       // An app with no launcher icon, such as Android System, takes the

@@ -885,6 +885,20 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
+  test('the panel\'s sound is Show screen\'s Sound: its volume, and where '
+      'it plays', () async {
+    final sound = desktop.sound;
+    expect(sound.playsHere, isTrue);
+
+    sound.setVolume(.3);
+    sound.setPlaysHere(false);
+    await settle();
+
+    expect(feature.settings.soundVolume, .3);
+    expect(feature.settings.sound, isFalse);
+    expect(sound.playsHere, isFalse);
+  });
+
   testWidgets('clicking a notification opens it as on the phone, and what '
       'it opened there comes into a window', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);

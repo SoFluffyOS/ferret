@@ -13,6 +13,7 @@ import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/desktop_layout_store.dart';
 import 'package:mirroring/view_models/desktop_view_model.dart';
 import 'package:mirroring/view_models/phone_battery.dart';
+import 'package:mirroring/view_models/phone_desktop_sound.dart';
 import 'package:mirroring/view_models/phone_dock_media.dart';
 import 'package:mirroring/view_models/phone_dock_notifications.dart';
 import 'package:mirroring/view_models/phone_full.dart';
@@ -106,6 +107,9 @@ class PhoneDesktop extends ChangeNotifier
   /// The phone's notifications, in the dock; null where they don't come
   /// to this computer.
   late final PhoneDockNotifications? notifications;
+
+  /// The phone's sound here, with its volume, in the notification panel.
+  late final PhoneDesktopSound sound = PhoneDesktopSound(_desktop.feature);
 
   /// The phone's battery, in the dock. The desktop lets go of it.
   final PhoneBattery? battery;
@@ -578,6 +582,7 @@ class PhoneDesktop extends ChangeNotifier
     notifications?.dispose();
     media?.dispose();
     battery?.dispose();
+    sound.dispose();
     super.dispose();
   }
 }
