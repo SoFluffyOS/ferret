@@ -90,7 +90,7 @@ class HandoffFeature extends Feature {
 
   @override
   Future<void> onStart() async {
-    _timeline = HandoffTimeline(host.settings)..load();
+    _timeline = HandoffTimeline(host.settings, now: _now)..load();
   }
 
   @override
