@@ -689,18 +689,26 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
+    expect(
+      find.byType(MediaControl),
+      findsOne,
+      reason: 'it sits on the wallpaper too',
+    );
     await tester.tap(find.byIcon(LucideIcons.bell));
     await tester.pumpAndSettle();
 
-    expect(find.byType(MediaControl), findsOne);
-    expect(find.text('Song'), findsOne);
+    final panel = find.byType(NotificationPanel);
+    Finder inPanel(Finder finder) =>
+        find.descendant(of: panel, matching: finder);
+    expect(inPanel(find.byType(MediaControl)), findsOne);
+    expect(inPanel(find.text('Song')), findsOne);
     expect(find.text('video.mp4'), findsOne);
     expect(
-      tester.getTopLeft(find.text('Song')).dy,
+      tester.getTopLeft(inPanel(find.text('Song'))).dy,
       lessThan(tester.getTopLeft(find.text('video.mp4')).dy),
     );
 
-    await tester.tap(find.bySemanticsLabel('Pause'));
+    await tester.tap(inPanel(find.bySemanticsLabel('Pause')));
     await tester.pump();
     expect(media.sent.single.$2, PhoneMediaCommand.pause);
 

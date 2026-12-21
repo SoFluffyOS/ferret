@@ -147,6 +147,7 @@ class _PhoneDesktopPageState extends State<PhoneDesktopPage> {
         // speaks the language of its own Settings.
         showClock: false,
         allowLanguage: false,
+        allowMedia: true,
         sections: [phoneAppsSettings(_viewModel)],
       ),
     );
