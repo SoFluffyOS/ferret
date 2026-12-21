@@ -44,6 +44,9 @@ class OffNotificationSource implements NotificationSource, NotificationAccess {
   Future<bool> cancel(String key) async => false;
 
   @override
+  Future<bool> open(String key) async => false;
+
+  @override
   Future<List<PlatformNotification>> ongoingNotifications() async => const [];
 }
 

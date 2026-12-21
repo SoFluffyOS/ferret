@@ -763,8 +763,9 @@ final _screens = <_Screen>[
     windows: _desktopWindows,
     before: (rig) => rig.plugInWithApps(),
     body: (rig) => _desktopPage(),
+    // The apps open on the phone head the launcher.
     after: (tester, rig) async {
-      await tester.tap(find.byIcon(LucideIcons.smartphone).last);
+      await tester.tap(find.byIcon(LucideIcons.search).last);
       await tester.pump(const Duration(milliseconds: 300));
     },
   ),
