@@ -488,34 +488,15 @@ class _Content extends StatelessWidget {
           },
       // What is open on the phone changes as the launcher looks, and
       // Settings opens and closes with the windows.
-      systemTrayBuilder: (context) => ListenableBuilder(
-        listenable: Listenable.merge([desktop.launcher, desktop.controller]),
-        builder: (context, _) => PhoneDesktopTray(
-          key: trayKey,
-          keymap: desktop.preferences.keymap,
-          onSettings: () => desktop.controller.open(PhoneDesktop.settingsId),
-          settingsOpen: desktop.controller.windows.any(
-            (window) => window.app.id == PhoneDesktop.settingsId,
-          ),
-          deviceName: desktop.deviceName,
-          onPhone: switch (desktop.launcher.state) {
-            DesktopReady(:final onPhone) => onPhone,
-            _ => const [],
-          },
-          onMoveFromPhone: (app, task) =>
-              unawaited(desktop.launcher.moveFromPhone(app, task)),
-          onCloseOnPhone: switch (desktop.launcher.canCloseOnPhone) {
-            true => (app, task) => unawaited(desktop.closeOnPhone(app, task)),
-            false => null,
-          },
-          onForceStop: switch (desktop.launcher.canCloseOnPhone) {
-            true => (app) => unawaited(desktop.forceStop(app)),
-            false => null,
-          },
-          onExitFullScreen: onExitFullScreen,
-          fullScreenKey: fullScreenKey,
-        ),
+      systemTrayBuilder: (context) => PhoneDesktopTray(
+        key: trayKey,
+        onExitFullScreen: onExitFullScreen,
+        fullScreenKey: fullScreenKey,
       ),
+      // What is open on the phone's own screen, at the top of the
+      // launcher: click to bring it over, ✕ to close it there.
+      launcherSection: () => _onPhoneSection(context, desktop),
+      launcherSectionChanges: desktop.launcher,
     );
 
     return Stack(
@@ -575,4 +556,57 @@ class _Content extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The apps open on the phone's own screen, for the top of the launcher:
+/// pressed, one comes into a window; ✕ closes it on the phone; its menu
+/// also force stops it. Null while there are none.
+LauncherSection? _onPhoneSection(BuildContext context, PhoneDesktop desktop) {
+  final open = switch (desktop.launcher.state) {
+    DesktopReady(:final onPhone) => onPhone,
+    _ => const <({PhoneApp app, PhoneTask task})>[],
+  };
+  if (open.isEmpty) {
+    return null;
+  }
+
+  final l10n = context.mirroringL10n;
+  final canClose = desktop.launcher.canCloseOnPhone;
+  return LauncherSection(
+    title: l10n.desktopOnPhone(desktop.deviceName),
+    items: [
+      for (final (:app, :task) in open)
+        LauncherItem(
+          app: PhoneDesktop.appIdOf(app),
+          label: app.label,
+          onPressed: () => unawaited(desktop.launcher.moveFromPhone(app, task)),
+          onClose: switch (canClose) {
+            true => () => unawaited(desktop.closeOnPhone(app, task)),
+            false => null,
+          },
+          closeLabel: l10n.closeAppNamed(app.label),
+          menu: [
+            MenuEntry(
+              label: l10n.desktopOpenInWindow,
+              icon: LucideIcons.appWindow,
+              onSelected: () =>
+                  unawaited(desktop.launcher.moveFromPhone(app, task)),
+            ),
+            if (canClose) ...[
+              MenuEntry(
+                label: l10n.close,
+                icon: LucideIcons.x,
+                onSelected: () => unawaited(desktop.closeOnPhone(app, task)),
+              ),
+              MenuEntry(
+                label: l10n.forceStop,
+                icon: LucideIcons.octagonX,
+                startsGroup: true,
+                onSelected: () => unawaited(desktop.forceStop(app)),
+              ),
+            ],
+          ],
+        ),
+    ],
+  );
 }

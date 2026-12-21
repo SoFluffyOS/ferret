@@ -2,6 +2,7 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:fluffy_desktop/fluffy_desktop.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -715,8 +716,10 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('Settings open shows as a dot on the dock\'s ⚙, not as a '
-      'second ⚙', (tester) async {
+  testWidgets('without the phone\'s notifications, Settings\' gear is in '
+      'the dock, marked while its window is open, not a second ⚙', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -724,12 +727,17 @@ void main() {
     await tester.pumpWidget(page('ABC123', 'Pixel 9'));
     await tester.pump();
     await tester.pump();
-    final open = find.byKey(const ValueKey('tray-open'));
-    expect(open, findsNothing);
+    DesktopIconButton gear() => tester.widget<DesktopIconButton>(
+      find.ancestor(
+        of: find.byIcon(LucideIcons.settings),
+        matching: find.byType(DesktopIconButton),
+      ),
+    );
+    expect(gear().background, isNull);
 
     await tester.tap(find.byIcon(LucideIcons.settings));
     await tester.pumpAndSettle();
-    expect(open, findsOne);
+    expect(gear().background, isNotNull);
     expect(
       find.byType(DesktopSettingsIcon),
       findsOne,
@@ -845,8 +853,8 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
-  testWidgets('the dock\'s list of what is open on the phone closes an app, '
-      'and force stops one from its menu, asking first', (tester) async {
+  testWidgets('the launcher\'s row of what is open on the phone closes an '
+      'app, and force stops one from its menu, asking first', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -858,8 +866,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
+    await tester.tap(find.bySemanticsLabel('Launcher'));
     await tester.pumpAndSettle();
+    expect(find.text('Open on Pixel 9'), findsOne);
     await tester.tap(find.bySemanticsLabel('Close Maps'));
     await tester.pumpAndSettle();
     expect(find.text('Close Maps?'), findsOne);
@@ -867,10 +876,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(cable.closed, ['task 12']);
 
-    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
-    await tester.pumpAndSettle();
+    // Still open after the question, or opened again.
+    if (find.text('Open on Pixel 9').evaluate().isEmpty) {
+      await tester.tap(find.bySemanticsLabel('Launcher'));
+      await tester.pumpAndSettle();
+    }
     expect(find.bySemanticsLabel('Close Maps'), findsNothing);
-    await tester.tap(find.byIcon(LucideIcons.ellipsis));
+    await tester.tapAt(
+      tester.getCenter(find.text('Chrome').first),
+      buttons: kSecondaryButton,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Force stop'));
     await tester.pumpAndSettle();
@@ -948,7 +963,7 @@ void main() {
   });
 
   testWidgets('what is open on the phone\'s own screen moves into a window '
-      'from the dock', (tester) async {
+      'from the top of the launcher', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -960,9 +975,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.bySemanticsLabel('Open on Pixel 9'));
+    await tester.tap(find.bySemanticsLabel('Launcher'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Maps').last);
+    // The row on top, before All apps.
+    await tester.tap(find.text('Maps').first);
     await tester.pump();
     await tester.pump();
 
