@@ -182,7 +182,7 @@
   "soundHere": "{here, select, macOS{이 Mac에서} windows{이 PC에서} other{이 컴퓨터에서}}",
   "soundThere": "{device}에서",
   "soundVolume": "볼륨",
-  "soundMovesNote": "소리가 여기서 재생되는 동안 {device}에서는 소리가 나지 않아요. 바꾸면 화면이 다시 시작돼요.",
+  "soundMovesNote": "소리가 여기서 재생되는 동안 {device}에서는 소리가 나지 않아요.",
   "soundCopiesNote": "{device}에서도 계속 재생돼요. 여기서만 들으려면 {device}의 볼륨을 줄이세요. 일부 동영상 앱처럼 캡처를 막는 앱은 소리가 나지 않아요.",
   "soundNextTime": "{device}에서 다시 허용해야 해서, 소리는 다음부터 시작돼요.",
   "soundNotAllowed": "{device}에서 소리를 보내지 않고 있어요. 휴대폰에서 Ferret을 열고 설정 → 화면에서 “소리도 보내기”를 켜세요.",

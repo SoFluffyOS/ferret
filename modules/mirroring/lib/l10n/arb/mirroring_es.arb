@@ -182,7 +182,7 @@
   "soundHere": "En {here, select, macOS{este Mac} windows{este PC} other{este equipo}}",
   "soundThere": "En {device}",
   "soundVolume": "Volumen",
-  "soundMovesNote": "{device} se queda en silencio mientras su sonido suena aquí. Al cambiarlo, la imagen se reinicia.",
+  "soundMovesNote": "{device} se queda en silencio mientras su sonido suena aquí.",
   "soundCopiesNote": "{device} también sigue sonando: baja su volumen para oírlo solo aquí. Las apps que bloquean la captura, como algunas de vídeo, se quedan en silencio.",
   "soundNextTime": "{device} tiene que decir que sí otra vez, así que el sonido empezará la próxima vez.",
   "soundNotAllowed": "{device} no está enviando su sonido. En el teléfono, abre Ferret, ve a Ajustes → Pantalla y activa Enviar también el sonido.",

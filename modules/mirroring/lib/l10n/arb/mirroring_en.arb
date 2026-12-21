@@ -879,7 +879,7 @@
     }
   },
   "soundVolume": "Volume",
-  "soundMovesNote": "{device} goes quiet while its sound plays here. Changing it restarts the picture.",
+  "soundMovesNote": "{device} goes quiet while its sound plays here.",
   "@soundMovesNote": {
     "placeholders": {
       "device": {

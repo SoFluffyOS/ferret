@@ -900,7 +900,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '声音在这里播放时，$device 会安静下来。更改后画面会重新开始。';
+    return '声音在这里播放时，$device 会安静下来。';
   }
 
   @override
@@ -3191,7 +3191,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String soundMovesNote(String device) {
-    return '聲音在這裡播放時，$device 會安靜下來。變更後會重新啟動畫面。';
+    return '聲音在這裡播放時，$device 會安靜下來。';
   }
 
   @override

@@ -182,7 +182,7 @@
   "soundHere": "Di {here, select, macOS{Mac ini} windows{PC ini} other{komputer ini}}",
   "soundThere": "Di {device}",
   "soundVolume": "Volume",
-  "soundMovesNote": "{device} menjadi senyap selama suaranya diputar di sini. Mengubahnya akan memulai ulang gambar.",
+  "soundMovesNote": "{device} menjadi senyap selama suaranya diputar di sini.",
   "soundCopiesNote": "{device} tetap memutar suara juga: kecilkan volumenya agar hanya terdengar di sini. Aplikasi yang memblokir perekaman, seperti beberapa aplikasi video, tetap senyap.",
   "soundNextTime": "{device} harus mengizinkan lagi, jadi suara mulai di lain waktu.",
   "soundNotAllowed": "{device} tidak mengirim suaranya. Di ponsel, buka Ferret, lalu Pengaturan → Layar, dan aktifkan Kirim suara juga.",

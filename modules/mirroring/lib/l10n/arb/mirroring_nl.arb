@@ -178,7 +178,7 @@
   "soundHere": "Op {here, select, macOS{deze Mac} windows{deze pc} other{deze computer}}",
   "soundThere": "Op {device}",
   "soundVolume": "Volume",
-  "soundMovesNote": "{device} wordt stil zolang het geluid hier speelt. Als je dit wijzigt, start het beeld opnieuw.",
+  "soundMovesNote": "{device} wordt stil zolang het geluid hier speelt.",
   "soundCopiesNote": "{device} blijft ook spelen: zet het volume daar zachter om het alleen hier te horen. Apps die vastleggen blokkeren, zoals sommige video-apps, blijven stil.",
   "soundNextTime": "{device} moet opnieuw ja zeggen, dus het geluid start de volgende keer.",
   "soundNotAllowed": "{device} stuurt zijn geluid niet. Open op de telefoon Ferret, ga naar Instellingen → Scherm en zet Ook geluid sturen aan.",

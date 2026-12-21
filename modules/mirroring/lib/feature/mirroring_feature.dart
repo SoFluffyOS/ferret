@@ -197,6 +197,7 @@ class MirroringFeature extends Feature {
   MirrorSource? _source;
   CameraSource? _camera;
   MirrorViewer? _viewer;
+  PhoneSounds? _sounds;
   MirrorRoutes? _routes;
   DisplaySource? _display;
   DisplayCapture? _displayCapture;
@@ -371,6 +372,10 @@ class MirroringFeature extends Feature {
   /// while it can be a computer's display. Null on the rest.
   MirrorViewer? get viewer => _viewer;
 
+  /// Where each phone's sound plays, for everything that shows a phone.
+  /// Null where nothing shows other screens.
+  PhoneSounds? get sounds => _sounds;
+
   /// This computer's side of lending its desktop as another device's
   /// display, or null where it can't.
   DisplaySource? get display => _display;
@@ -474,8 +479,16 @@ class MirroringFeature extends Feature {
           false => const [],
         },
       );
+      final sounds = PhoneSounds(
+        reachFor: routes.soundReachFor,
+        settings: settings,
+        createSink: createAudioSink,
+        codecs: audioCodecs,
+        clock: _clock,
+      );
       final viewer = MirrorViewer(
         routes: routes,
+        sounds: sounds,
         writeClipboard: _putCopiedText,
         createDecoder: _createDecoder,
         codecs: _codecs ?? MirrorDecoder.platformCodecs,
@@ -492,10 +505,20 @@ class MirroringFeature extends Feature {
       );
       routes.isShowingIncoming = () => viewer.isShowingIncoming;
       _routes = routes;
+      _sounds = sounds;
       _viewer = viewer;
       _subscriptions
         ..add(viewer.changes.listen((_) => _emit()))
-        ..add(routes.changes.listen((_) => _emit()))
+        // A cable that came or went, or Sound's setting, may move where a
+        // phone's sound plays.
+        ..add(
+          routes.changes.listen((_) {
+            sounds.sync();
+            _emit();
+          }),
+        )
+        ..add(settings.changes.listen((_) => sounds.sync()))
+        ..add(sounds.changes.listen((_) => _emit()))
         ..add(
           routes.incoming.listen(
             (feed) => unawaited(viewer.showIncoming(feed)),
@@ -517,6 +540,7 @@ class MirroringFeature extends Feature {
     await _source?.dispose();
     await _camera?.dispose();
     await _viewer?.dispose();
+    await _sounds?.dispose();
     await _routes?.dispose();
     final display = _display;
     if (display != null) {

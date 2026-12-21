@@ -182,7 +182,7 @@
   "soundHere": "Sur {here, select, macOS{ce Mac} windows{cet ordinateur} other{cet ordinateur}}",
   "soundThere": "Sur {device}",
   "soundVolume": "Volume",
-  "soundMovesNote": "{device} devient silencieux pendant que son son joue ici. Le modifier relance l’image.",
+  "soundMovesNote": "{device} devient silencieux pendant que son son joue ici.",
   "soundCopiesNote": "{device} continue aussi de jouer : baissez son volume pour l’entendre seulement ici. Les applis qui bloquent la capture, comme certaines applis de vidéo, restent silencieuses.",
   "soundNextTime": "{device} doit accepter à nouveau, donc le son démarrera la prochaine fois.",
   "soundNotAllowed": "{device} n’envoie pas son son. Sur le téléphone, ouvrez Ferret, puis Réglages → Écran, et activez Envoyer aussi le son.",

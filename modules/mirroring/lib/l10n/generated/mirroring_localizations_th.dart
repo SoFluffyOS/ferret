@@ -912,7 +912,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device จะเงียบขณะเสียงเล่นที่นี่ การเปลี่ยนจะเริ่มภาพใหม่';
+    return '$device จะเงียบขณะเสียงเล่นที่นี่';
   }
 
   @override

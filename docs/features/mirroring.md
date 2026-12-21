@@ -158,7 +158,9 @@ A video on the phone, and the sound stays in your pocket. Not anymore.
 
 From then on, the phone's question says so, and so does its notice: "Sharing screen and sound with MacBook". Sound goes only while the screen is shown.
 
-**Over a cable**, it just works on Android 11 and later.
+**Over a cable**, it just works on Android 11 and later. The phone goes quiet while its sound plays here. With the cable in, it comes over the cable even when the picture comes over Wi-Fi.
+
+The sound plays ONCE, whatever shows the phone: its screen, [Ferret Desktop](ferret-desktop.md), or an app's window. Change where it plays and the picture goes on.
 
 On the computer, open **••• → Sound**:
 

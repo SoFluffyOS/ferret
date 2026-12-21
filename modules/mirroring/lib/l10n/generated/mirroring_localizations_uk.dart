@@ -920,7 +920,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device замовкає, поки його звук відтворюється тут. Зміна перезапускає зображення.';
+    return '$device замовкає, поки його звук відтворюється тут.';
   }
 
   @override

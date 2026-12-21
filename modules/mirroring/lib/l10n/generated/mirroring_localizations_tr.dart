@@ -917,7 +917,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'Sesi burada çalarken $device sessizleşir. Değiştirmek görüntüyü yeniden başlatır.';
+    return 'Sesi burada çalarken $device sessizleşir.';
   }
 
   @override

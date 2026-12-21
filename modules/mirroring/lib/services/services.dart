@@ -13,6 +13,8 @@ export 'package:mirroring/services/mirror_routes.dart';
 export 'package:mirroring/services/mirror_source.dart';
 export 'package:mirroring/services/mirror_viewer.dart';
 export 'package:mirroring/services/phone_inputs.dart';
+export 'package:mirroring/services/phone_sound.dart';
+export 'package:mirroring/services/phone_sounds.dart';
 export 'package:mirroring/services/picture_picker.dart';
 export 'package:mirroring/services/screenshot_store.dart';
 export 'package:mirroring/services/source_control.dart';

@@ -9,7 +9,6 @@ import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
 import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
-import 'package:mirroring/view_models/phone_desktop_sound.dart';
 import 'package:mirroring/view_models/stage_drops_view_model.dart';
 
 /// Opens [session] in a window of its own, with [id], titled with its
@@ -30,10 +29,7 @@ class DesktopViewModel extends ChangeNotifier {
     DateTime Function()? clock,
     WallpaperStore? wallpaper,
   }) : _clock = clock ?? DateTime.now,
-       wallpaper = wallpaper ?? MemoryWallpaperStore() {
-    // Show screen, a cable, or the sound setting may have changed.
-    _featureChanges = _feature.changes.listen((_) => _syncSounds());
-  }
+       wallpaper = wallpaper ?? MemoryWallpaperStore();
 
   static const defaultTaskPoll = Duration(seconds: 3);
 
@@ -129,10 +125,9 @@ class DesktopViewModel extends ChangeNotifier {
   /// with the same name, never get the same file.
   final ScreenshotStore _screenshots = ScreenshotStore();
 
-  /// Each phone's sound, by device id, while its desktop or one of its
-  /// apps' windows shows here, unless Show screen brings it already.
-  final Map<String, PhoneDesktopSound> _sounds = {};
-  StreamSubscription<void>? _featureChanges;
+  /// Each phone's sound, held by device id while its desktop or one of
+  /// its apps' windows shows here.
+  final Map<String, PhoneSoundHold> _sounds = {};
 
   bool _locked = false;
   bool _disposed = false;
@@ -184,86 +179,24 @@ class DesktopViewModel extends ChangeNotifier {
     _syncSound(deviceId);
   }
 
-  /// The cable's way to [deviceId]'s sound, paired or not, when its route
-  /// brings the sound on its own.
-  SoundReach? soundReach(String deviceId) {
-    final routes = _feature.routes;
-    if (routes == null) {
-      return null;
-    }
-
-    // A paired phone only when Ferret on it said which it is, as for its
-    // apps; a stranger by its serial.
-    final target =
-        routes.provenCableTargetFor(deviceId) ??
-        routes.targets.where((target) => target.id == deviceId).firstOrNull;
-    if (target == null) {
-      return null;
-    }
-
-    if (routes.routeFor(target) case final SoundRoute route) {
-      return (route: route, target: target);
-    }
-
-    return null;
-  }
-
-  /// Whether [deviceId]'s sound comes here now.
-  bool playsSoundOf(String deviceId) => _sounds[deviceId]?.isOn ?? false;
-
-  void _syncSounds() {
-    for (final deviceId in {
-      ..._hosts.keys,
-      ..._phoneOf.values,
-      ..._sounds.keys,
-    }) {
-      _syncSound(deviceId);
-    }
-  }
-
   /// A phone's sound plays here while anything of it shows: its desktop,
-  /// or an app's window. Show screen brings its own, so while it shows
-  /// that phone with sound this one steps aside: the sound never plays
-  /// twice.
+  /// or an app's window. [PhoneSounds] makes sure it plays once.
   void _syncSound(String deviceId) {
-    if (_disposed) {
-      return;
-    }
-
     final shows =
-        _hosts.containsKey(deviceId) || _phoneOf.containsValue(deviceId);
-    final wanted =
-        shows && _feature.settings.sound && !_screenHasSoundOf(deviceId);
-    if (!wanted) {
-      if (_sounds.remove(deviceId) case final sound?) {
-        unawaited(sound.dispose());
-      }
+        !_disposed &&
+        (_hosts.containsKey(deviceId) || _phoneOf.containsValue(deviceId));
+    if (!shows) {
+      _sounds.remove(deviceId)?.release();
       return;
     }
 
-    final sound = _sounds[deviceId] ??= PhoneDesktopSound(
-      reach: () => soundReach(deviceId),
-      settings: _feature.settings,
-      createSink: _feature.createAudioSink,
-      codecs: _feature.audioCodecs,
-    );
-    sound.syncVolume();
-    unawaited(sound.ensure());
-  }
-
-  /// Whether Show screen shows [deviceId] with its sound, by any route.
-  bool _screenHasSoundOf(String deviceId) {
-    final shown = _feature.viewer?.current;
-    if (shown == null || !shown.isLive) {
-      return false;
+    if (_sounds.containsKey(deviceId)) {
+      return;
     }
 
-    if (shown.sound != ViewSound.starting && shown.sound != ViewSound.playing) {
-      return false;
+    if (_feature.sounds?.hold(deviceId) case final hold?) {
+      _sounds[deviceId] = hold;
     }
-
-    return shown.target.ferretDeviceId == deviceId ||
-        shown.target.id == deviceId;
   }
 
   /// A launcher for the phone [deviceId], for one page. Dispose it with
@@ -693,9 +626,8 @@ class DesktopViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    unawaited(_featureChanges?.cancel());
     for (final sound in _sounds.values) {
-      unawaited(sound.dispose());
+      sound.release();
     }
     _sounds.clear();
     for (final end in _limitEnds.values) {

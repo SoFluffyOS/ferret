@@ -919,7 +919,7 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device wordt stil zolang het geluid hier speelt. Als je dit wijzigt, start het beeld opnieuw.';
+    return '$device wordt stil zolang het geluid hier speelt.';
   }
 
   @override

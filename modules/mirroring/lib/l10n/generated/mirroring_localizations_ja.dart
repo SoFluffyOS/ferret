@@ -903,7 +903,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'ここで音を再生している間、$deviceは無音になります。変更すると、映像が再開されます。';
+    return 'ここで音を再生している間、$deviceは無音になります。';
   }
 
   @override

@@ -121,8 +121,8 @@ void main() {
       },
     );
 
-    test('steps aside while Show screen brings the same phone\'s sound, '
-        'and comes back after', () async {
+    test('Show screen of the same phone shares its one run: its pictures '
+        'ask for no sound', () async {
       final launcher = await launch('ABC123', 'Pixel 9');
       await launcher.open(_chrome);
       await settle();
@@ -130,11 +130,17 @@ void main() {
 
       await feature.viewer?.startTarget(cable.target('ABC123', 'Pixel 9'));
       await settle();
-      expect(playing(), isEmpty, reason: 'never twice');
+      expect(cable.options.single.audioCodecs, isEmpty);
+      expect(feature.viewer?.soundShared, isTrue);
+      expect(playing(), hasLength(1), reason: 'never twice');
+
+      await viewModel.windowClosed(windows.single);
+      await settle();
+      expect(playing(), hasLength(1), reason: 'the screen still shows it');
 
       await feature.viewer?.stop();
       await settle();
-      expect(playing(), hasLength(1));
+      expect(playing(), isEmpty);
     });
 
     test('stays on the phone when Sound is set to play there', () async {

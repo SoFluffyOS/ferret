@@ -918,7 +918,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device menjadi senyap selama suaranya diputar di sini. Mengubahnya akan memulai ulang gambar.';
+    return '$device menjadi senyap selama suaranya diputar di sini.';
   }
 
   @override

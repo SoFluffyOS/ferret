@@ -1218,7 +1218,7 @@ abstract class MirroringLocalizations {
   /// No description provided for @soundMovesNote.
   ///
   /// In en, this message translates to:
-  /// **'{device} goes quiet while its sound plays here. Changing it restarts the picture.'**
+  /// **'{device} goes quiet while its sound plays here.'**
   String soundMovesNote(String device);
 
   /// No description provided for @soundCopiesNote.

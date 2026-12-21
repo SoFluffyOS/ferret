@@ -925,7 +925,7 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device wird stumm, solange sein Ton hier läuft. Eine Änderung startet das Bild neu.';
+    return '$device wird stumm, solange sein Ton hier läuft.';
   }
 
   @override

@@ -922,7 +922,7 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device se queda en silencio mientras su sonido suena aquí. Al cambiarlo, la imagen se reinicia.';
+    return '$device se queda en silencio mientras su sonido suena aquí.';
   }
 
   @override

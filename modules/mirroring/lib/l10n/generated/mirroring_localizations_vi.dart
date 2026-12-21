@@ -913,7 +913,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device sẽ im lặng khi âm thanh của nó phát ở đây. Đổi cài đặt này sẽ khởi động lại hình ảnh.';
+    return '$device sẽ im lặng khi âm thanh của nó phát ở đây.';
   }
 
   @override

@@ -182,7 +182,7 @@
   "soundHere": "Auf {here, select, macOS{diesem Mac} windows{diesem PC} other{diesem Computer}}",
   "soundThere": "Auf {device}",
   "soundVolume": "Lautstärke",
-  "soundMovesNote": "{device} wird stumm, solange sein Ton hier läuft. Eine Änderung startet das Bild neu.",
+  "soundMovesNote": "{device} wird stumm, solange sein Ton hier läuft.",
   "soundCopiesNote": "{device} spielt weiterhin auch ab: Stelle die Lautstärke dort leiser, um es nur hier zu hören. Apps, die die Aufnahme blockieren, wie manche Video-Apps, bleiben stumm.",
   "soundNextTime": "{device} muss erneut zustimmen, deshalb startet der Ton beim nächsten Mal.",
   "soundNotAllowed": "{device} sendet seinen Ton nicht. Öffne auf dem Telefon Ferret, dann „Einstellungen“ → „Bildschirm“, und schalte „Auch Ton senden“ ein.",

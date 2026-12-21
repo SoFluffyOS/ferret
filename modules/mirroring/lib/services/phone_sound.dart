@@ -3,27 +3,32 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:mirroring/models/mirroring_settings.dart';
+import 'package:mirroring/models/view_sound.dart';
 
 /// The way to a phone's sound: a route that brings it alone, and the
 /// phone on it.
 typedef SoundReach = ({SoundRoute route, MirrorTarget target});
 
-/// A phone's sound, played on this computer while its apps show here, as
-/// a computer plays its own apps' sound: the phone goes quiet meanwhile,
-/// and plays it again once this stops.
+/// One run of a phone's sound, played on this computer: the phone goes
+/// quiet meanwhile, and plays it again once this stops. [PhoneSounds]
+/// keeps one per phone.
 ///
 /// It needs Android 11; on an older phone, or one that can't, the sound
 /// stays on the phone and this tries no more.
-class PhoneDesktopSound {
-  PhoneDesktopSound({
+class PhoneSound {
+  PhoneSound({
     required this.reach,
     required MirroringSettings settings,
     required AudioSink Function() createSink,
     required List<MirrorAudioCodec> codecs,
+    int? Function()? videoPtsUs,
+    void Function()? onChanged,
     DateTime Function()? clock,
   }) : _settings = settings,
        _createSink = createSink,
        _codecs = codecs,
+       _videoPtsUs = videoPtsUs,
+       _onChanged = onChanged,
        _clock = clock ?? DateTime.now;
 
   /// The way to the phone now, or null while there is none, such as with
@@ -33,6 +38,11 @@ class PhoneDesktopSound {
   final MirroringSettings _settings;
   final AudioSink Function() _createSink;
   final List<MirrorAudioCodec> _codecs;
+
+  /// The time of the picture of the same phone shown now, when one shows
+  /// with the same clock: late sound is let go to keep up with it.
+  final int? Function()? _videoPtsUs;
+  final void Function()? _onChanged;
   final DateTime Function() _clock;
 
   MirrorFeed? _feed;
@@ -41,19 +51,32 @@ class PhoneDesktopSound {
   bool _opening = false;
   bool _gaveUp = false;
   bool _disposed = false;
+  ViewSound _state = .starting;
+
+  /// Where the sound stands: starting until it plays, or why it can't.
+  ViewSound get state => _state;
 
   /// Whether the phone's sound is coming here now.
   bool get isOn => _feed != null;
 
-  /// Starts the sound unless it comes already, can't, or is meant to stay
-  /// on the phone. Call it again whenever the way to the phone may have
-  /// changed, such as when a cable came in.
+  void _setState(ViewSound state) {
+    if (state == _state) {
+      return;
+    }
+
+    _state = state;
+    _onChanged?.call();
+  }
+
+  /// Starts the sound unless it comes already or can't. Call it again
+  /// whenever the way to the phone may have changed, such as when a cable
+  /// came in.
   Future<void> ensure() async {
     if (_disposed || _gaveUp || _opening || _feed != null) {
       return;
     }
 
-    if (!_settings.sound || _codecs.isEmpty) {
+    if (_codecs.isEmpty) {
       return;
     }
 
@@ -87,15 +110,23 @@ class PhoneDesktopSound {
       case FeedAudioConfigured(:final config):
         unawaited(_play(config));
       case FeedAudio(:final packet):
-        _playout?.add(packet);
+        _playout?.add(packet, videoPtsUs: _videoPtsUs?.call());
       case FeedAudioUnavailable(:final reason):
         printWarning('The phone\'s sound stays on the phone: ${reason.name}');
         _gaveUp = true;
+        _setState(switch (reason) {
+          .unsupported => .unsupported,
+          .notAllowed => .notAllowed,
+          .failed => .failed,
+        });
       case FeedEnded(:final reason):
         // A cable that came out may come back; anything else would end
         // the same way again.
         if (reason != FeedEnd.lostConnection) {
           _gaveUp = true;
+        }
+        if (reason == FeedEnd.lostConnection) {
+          _setState(.starting);
         }
         unawaited(_ended());
       case _:
@@ -116,11 +147,13 @@ class PhoneDesktopSound {
     if (!ready) {
       printWarning('This computer cannot play the phone\'s sound');
       _gaveUp = true;
+      _setState(.noOutput);
       await _feed?.stop();
       return;
     }
 
     playout.setVolume(_settings.soundVolume);
+    _setState(.playing);
   }
 
   Future<void> _ended() async {

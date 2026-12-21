@@ -182,7 +182,7 @@
   "soundHere": "在{here, select, macOS{这台 Mac} windows{这台电脑} other{这台电脑}}上",
   "soundThere": "在 {device} 上",
   "soundVolume": "音量",
-  "soundMovesNote": "声音在这里播放时，{device} 会安静下来。更改后画面会重新开始。",
+  "soundMovesNote": "声音在这里播放时，{device} 会安静下来。",
   "soundCopiesNote": "{device} 也会继续播放：把它的音量调低，就只在这里听到。会阻止捕获的应用（例如部分视频应用）没有声音。",
   "soundNextTime": "{device} 需要再次同意，所以声音会在下次开始时发送。",
   "soundNotAllowed": "{device} 没有发送声音。请在手机上打开 Ferret，进入“设置”→“屏幕”，然后打开“同时发送声音”。",

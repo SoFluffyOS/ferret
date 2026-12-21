@@ -253,7 +253,7 @@
   "soundHere": "Trên {here, select, macOS{máy Mac này} windows{máy tính này} other{máy tính này}}",
   "soundThere": "Trên {device}",
   "soundVolume": "Âm lượng",
-  "soundMovesNote": "{device} sẽ im lặng khi âm thanh của nó phát ở đây. Đổi cài đặt này sẽ khởi động lại hình ảnh.",
+  "soundMovesNote": "{device} sẽ im lặng khi âm thanh của nó phát ở đây.",
   "soundCopiesNote": "{device} vẫn tiếp tục phát: hãy giảm âm lượng trên đó để chỉ nghe ở đây. Các ứng dụng chặn ghi lại, như một số ứng dụng video, sẽ im lặng.",
   "soundNextTime": "{device} cần đồng ý lại, nên âm thanh sẽ bắt đầu từ lần sau.",
   "soundNotAllowed": "{device} chưa gửi âm thanh. Trên điện thoại, mở Ferret, rồi Cài đặt → Màn hình, và bật Gửi cả âm thanh.",

@@ -901,7 +901,7 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'Urządzenie $device milknie, gdy jego dźwięk gra tutaj. Zmiana restartuje obraz.';
+    return 'Urządzenie $device milknie, gdy jego dźwięk gra tutaj.';
   }
 
   @override

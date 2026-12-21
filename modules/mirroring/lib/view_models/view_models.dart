@@ -4,7 +4,6 @@ export 'package:mirroring/view_models/desktop_layout_store.dart';
 export 'package:mirroring/view_models/desktop_view_model.dart';
 export 'package:mirroring/view_models/phone_battery.dart';
 export 'package:mirroring/view_models/phone_desktop.dart';
-export 'package:mirroring/view_models/phone_desktop_sound.dart';
 export 'package:mirroring/view_models/phone_dock_media.dart';
 export 'package:mirroring/view_models/phone_dock_notifications.dart';
 export 'package:mirroring/view_models/phone_full.dart';

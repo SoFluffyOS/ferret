@@ -11,6 +11,7 @@ import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/feed_player.dart';
 import 'package:mirroring/services/mirror_protocol.dart';
 import 'package:mirroring/services/mirror_routes.dart';
+import 'package:mirroring/services/phone_sounds.dart';
 import 'package:mirroring/services/viewer_stats_sink.dart';
 
 /// The computer's side of screen mirroring: picks the way to a device,
@@ -24,6 +25,7 @@ class MirrorViewer {
     required MirrorDecoder Function() createDecoder,
     required List<MirrorCodec> codecs,
     required MirroringSettings settings,
+    PhoneSounds? sounds,
     Future<List<MirrorCodec>> Function()? findCodecs,
     AudioSink Function()? createAudioSink,
     List<MirrorAudioCodec>? audioCodecs,
@@ -41,11 +43,14 @@ class MirrorViewer {
        _codecs = codecs,
        _findCodecs = findCodecs,
        _settings = settings,
+       _sounds = sounds,
        _createAudioSink = createAudioSink ?? AudioSink.current,
        audioCodecs = audioCodecs ?? AudioSink.platformCodecs,
        _clock = clock ?? DateTime.now,
        _readClipboard = readClipboard ?? _readSystemClipboard,
-       _writeClipboard = writeClipboard ?? writeSystemClipboard;
+       _writeClipboard = writeClipboard ?? writeSystemClipboard {
+    _soundChanges = sounds?.changes.listen((_) => _onSharedSound());
+  }
 
   /// What this computer can play of a device's sound, best first. Empty
   /// where it can't play any.
@@ -84,6 +89,18 @@ class MirrorViewer {
   List<MirrorCodec> _codecs;
   final Future<List<MirrorCodec>> Function()? _findCodecs;
   final MirroringSettings _settings;
+
+  /// Where each phone's sound plays: a phone that can send it alone, such
+  /// as over adb, plays it from there, once for everything that shows it.
+  final PhoneSounds? _sounds;
+  StreamSubscription<void>? _soundChanges;
+
+  /// The phone's sound held while its screen shows.
+  PhoneSoundHold? _soundHold;
+
+  /// Whether the screen shown now gets its sound from [_sounds] rather
+  /// than with its pictures.
+  bool _soundShared = false;
   final AudioSink Function() _createAudioSink;
   final DateTime Function() _clock;
   final Future<String?> Function() _readClipboard;
@@ -304,6 +321,7 @@ class MirrorViewer {
 
     final attempt = ++_attempt;
     _reopenable = false;
+    _soundShared = false;
     _askedControl = false;
     _offeredCodecs = null;
     _set(ViewSession(target: feed.target, phase: .requesting));
@@ -340,6 +358,10 @@ class MirrorViewer {
   /// Whether a shown screen's sound plays here.
   bool get soundOn => _settings.sound && audioCodecs.isNotEmpty;
 
+  /// Whether the screen shown now gets its sound apart from its pictures,
+  /// the one run of its phone's sound everything that shows it shares.
+  bool get soundShared => _soundShared;
+
   double get soundVolume => _settings.soundVolume;
 
   /// Plays the sound of shown screens here, or leaves it on the device.
@@ -352,6 +374,13 @@ class MirrorViewer {
     final current = _current;
     if (current == null || !current.isMirroring) {
       _emit();
+      return;
+    }
+
+    // Its sound comes apart: the pictures go on as they are.
+    if (_soundShared) {
+      _sounds?.sync();
+      _onSharedSound();
       return;
     }
 
@@ -379,6 +408,7 @@ class MirrorViewer {
   Future<void> setSoundVolume(double volume) async {
     await _settings.setSoundVolume(volume);
     _sound?.setVolume(_settings.soundVolume);
+    _sounds?.syncVolume();
     _emit();
   }
 
@@ -496,6 +526,9 @@ class MirrorViewer {
 
   Future<void> dispose() async {
     await stop();
+    await _soundChanges?.cancel();
+    _soundHold?.release();
+    _soundHold = null;
     _waitTimer?.cancel();
     _statsTimer?.cancel();
     _hiddenTimer?.cancel();
@@ -513,6 +546,7 @@ class MirrorViewer {
   }) async {
     final attempt = ++_attempt;
     _afterCable = afterCable;
+    _soundShared = _sharesSound(target);
     _hasShown = false;
     _streamCodec = null;
     _decoderGaveUp = false;
@@ -537,7 +571,7 @@ class MirrorViewer {
         viaFallback: viaFallback,
         sound: switch (target.display) {
           true => .off,
-          false => _askedSound,
+          false => _askedSoundOf(target),
         },
       ),
     );
@@ -660,7 +694,7 @@ class MirrorViewer {
   /// sound when it plays here. A camera comes as video only, at the size
   /// a webcam has, starting with the camera used last.
   FeedOptions _optionsFor(MirrorTarget target) {
-    final sound = switch (soundOn) {
+    final sound = switch (soundOn && !_soundShared) {
       true => audioCodecs,
       false => const <MirrorAudioCodec>[],
     };
@@ -692,7 +726,21 @@ class MirrorViewer {
     );
   }
 
-  ViewSound get _askedSound => switch (soundOn) {
+  ViewSound get _askedSound => switch (_current?.target) {
+    final target? => _askedSoundOf(target),
+    null => _askedSoundHere,
+  };
+
+  /// Where [target]'s sound stands as it is asked for.
+  ViewSound _askedSoundOf(MirrorTarget target) {
+    if (_soundShared) {
+      return _sounds?.stateOf(_phoneIdOf(target)) ?? .off;
+    }
+
+    return _askedSoundHere;
+  }
+
+  ViewSound get _askedSoundHere => switch (soundOn) {
     true => .starting,
     false => .off,
   };
@@ -1531,8 +1579,78 @@ class MirrorViewer {
   }
 
   void _emit() {
+    _syncSoundHold();
     if (!_changes.isClosed) {
       _changes.add(null);
+    }
+  }
+
+  /// The phone the screen shows, as Ferret knows it, or by its serial.
+  static String _phoneIdOf(MirrorTarget target) =>
+      target.ferretDeviceId ?? target.id;
+
+  /// A phone's screen gets its sound apart whenever its phone can send it
+  /// alone, such as over adb, whichever way the pictures come.
+  bool _sharesSound(MirrorTarget target) {
+    if (target.camera || target.display) {
+      return false;
+    }
+
+    return _sounds?.reachFor(_phoneIdOf(target)) != null;
+  }
+
+  /// Holds the phone's sound while its screen shows: the shared run, or,
+  /// when the pictures bring it themselves, says so, so it never plays
+  /// twice.
+  void _syncSoundHold() {
+    final current = _current;
+    final phoneId = switch (current) {
+      final shown? when shown.isLive && !shown.isCamera && !shown.isDisplay =>
+        _phoneIdOf(shown.target),
+      _ => null,
+    };
+    final held = _soundHold;
+    if (held != null &&
+        held.deviceId == phoneId &&
+        held.carried == !_soundShared) {
+      return;
+    }
+
+    _soundHold = null;
+    held?.release();
+    if (current == null || phoneId == null) {
+      return;
+    }
+
+    _soundHold = _sounds?.hold(
+      phoneId,
+      carried: !_soundShared,
+      videoPtsUs: switch (_sameClock(current.target)) {
+        true => () => _player?.shownPtsUs,
+        false => null,
+      },
+    );
+  }
+
+  /// Whether the shared sound comes from the same server as [target]'s
+  /// pictures, with the same clock, so the two can be kept together.
+  bool _sameClock(MirrorTarget target) {
+    final reach = _sounds?.reachFor(_phoneIdOf(target));
+    return reach != null &&
+        reach.target.routeId == target.routeId &&
+        reach.target.id == target.id;
+  }
+
+  /// The shared sound changed where it stands: the screen says so.
+  void _onSharedSound() {
+    final current = _current;
+    if (!_soundShared || current == null || !current.isLive) {
+      return;
+    }
+
+    final sound = _askedSoundOf(current.target);
+    if (sound != current.sound) {
+      _set(current.copyWith(sound: sound));
     }
   }
 

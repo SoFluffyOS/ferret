@@ -901,7 +901,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '소리가 여기서 재생되는 동안 $device에서는 소리가 나지 않아요. 바꾸면 화면이 다시 시작돼요.';
+    return '소리가 여기서 재생되는 동안 $device에서는 소리가 나지 않아요.';
   }
 
   @override

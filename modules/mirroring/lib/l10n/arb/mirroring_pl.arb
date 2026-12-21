@@ -182,7 +182,7 @@
   "soundHere": "Na {here, select, macOS{tym Macu} windows{tym komputerze} other{tym komputerze}}",
   "soundThere": "Na {device}",
   "soundVolume": "Głośność",
-  "soundMovesNote": "Urządzenie {device} milknie, gdy jego dźwięk gra tutaj. Zmiana restartuje obraz.",
+  "soundMovesNote": "Urządzenie {device} milknie, gdy jego dźwięk gra tutaj.",
   "soundCopiesNote": "Urządzenie {device} nadal też gra: ścisz je, aby słyszeć dźwięk tylko tutaj. Aplikacje blokujące przechwytywanie, jak niektóre aplikacje wideo, pozostają ciche.",
   "soundNextTime": "Urządzenie {device} musi znów wyrazić zgodę, więc dźwięk ruszy następnym razem.",
   "soundNotAllowed": "{device} nie wysyła dźwięku. Na telefonie otwórz Ferret, potem Ustawienia → Ekran i włącz Wysyłaj też dźwięk.",

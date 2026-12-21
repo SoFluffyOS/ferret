@@ -919,7 +919,7 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'Пока звук $device воспроизводится здесь, на самом устройстве тихо. После изменения изображение перезапустится.';
+    return 'Пока звук $device воспроизводится здесь, на самом устройстве тихо.';
   }
 
   @override

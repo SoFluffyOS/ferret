@@ -182,7 +182,7 @@
   "soundHere": "{here, select, macOS{Bu Mac’te} windows{Bu bilgisayarda} other{Bu bilgisayarda}}",
   "soundThere": "{device} cihazında",
   "soundVolume": "Ses",
-  "soundMovesNote": "Sesi burada çalarken {device} sessizleşir. Değiştirmek görüntüyü yeniden başlatır.",
+  "soundMovesNote": "Sesi burada çalarken {device} sessizleşir.",
   "soundCopiesNote": "{device} de çalmaya devam eder: sesi yalnızca burada duymak için onun sesini kıs. Bazı video uygulamaları gibi yakalamayı engelleyen uygulamalar sessiz kalır.",
   "soundNextTime": "{device} yeniden evet demeli, bu yüzden ses bir dahaki sefere başlar.",
   "soundNotAllowed": "{device} sesini göndermiyor. Telefonda Ferret’i aç, sonra Ayarlar → Ekran’da Sesi de gönder’i aç.",

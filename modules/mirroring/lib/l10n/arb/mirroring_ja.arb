@@ -182,7 +182,7 @@
   "soundHere": "{here, select, macOS{この Mac} windows{この PC} other{このパソコン}}で再生",
   "soundThere": "{device}で再生",
   "soundVolume": "音量",
-  "soundMovesNote": "ここで音を再生している間、{device}は無音になります。変更すると、映像が再開されます。",
+  "soundMovesNote": "ここで音を再生している間、{device}は無音になります。",
   "soundCopiesNote": "{device}でも音が鳴り続けます。ここだけで聞くには、{device}の音量を下げてください。一部の動画アプリなど、キャプチャを禁止しているアプリは無音になります。",
   "soundNextTime": "{device}でもう一度許可が必要なため、音声は次回から始まります。",
   "soundNotAllowed": "{device}は音声を送信していません。スマートフォンで Ferret を開き、「設定」→「画面」で「音声も送信」をオンにしてください。",
