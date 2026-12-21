@@ -30,7 +30,7 @@ The first time, a card says where the phone's apps are: in the dock, and in the 
 
 The windows, the dock and the launcher work as in [Fluffy Desktop](https://github.com/SoFluffyOS/fluffy_desktop/blob/main/docs/using.md): drag a title bar to move a window, drag it to an edge to snap it, double-click the title to maximize it, and click the active app in the dock to minimize it. Right-click the wallpaper, a title bar or a dock icon for more.
 
-The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it to open its app on the desktop. Several from one app stack behind the newest: **more from** under it shows them all. **Clear all** clears them on the phone too.
+The dock shows the phone's battery, and 🔔 its notifications when [Notifications](notifications.md) sends them to this computer: answer one there, dismiss it, or click it: it opens as tapping it on the phone does, and what it opens comes into a window. Clicking **USB debugging connected** opens the phone's Settings, for example. Several from one app stack behind the newest: **more from** under it shows them all. **Clear all** clears them on the phone too.
 
 What's still going on on the phone, such as a download, a route or a timer, sits under **Ongoing** at the top, with its progress bar. It never pops up, and **Clear all** leaves it: it ends on the phone.
 

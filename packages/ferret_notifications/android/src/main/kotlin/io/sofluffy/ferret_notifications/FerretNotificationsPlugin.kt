@@ -1,5 +1,6 @@
 package io.sofluffy.ferret_notifications
 
+import android.app.ActivityOptions
 import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -158,6 +159,33 @@ class FerretNotificationsPlugin :
             val fillIn = Intent()
             RemoteInput.addResultsToIntent(inputs.toTypedArray(), fillIn, results)
             intent.send(context, 0, fillIn)
+            true
+        } catch (_: PendingIntent.CanceledException) {
+            false
+        }
+    }
+
+    /**
+     * Sends the notification's own tap, as tapping it does. From Android 14
+     * the activity it opens may only start when Ferret may start one itself,
+     * such as with its accessibility service on: this allows it then.
+     */
+    override fun openNotification(key: String): Boolean {
+        val context = requireContext()
+        val listener = FerretNotificationListener.connected ?: return false
+        val intent = listener.findActive(key)?.notification?.contentIntent ?: return false
+        val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+                .toBundle()
+        } else {
+            null
+        }
+
+        return try {
+            intent.send(context, 0, null, null, null, null, options)
             true
         } catch (_: PendingIntent.CanceledException) {
             false

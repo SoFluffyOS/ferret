@@ -64,6 +64,15 @@ class FakeNotificationSource implements NotificationSource, NotificationAccess {
     return actionResult;
   }
 
+  /// The notifications opened, by key.
+  final List<String> opened = [];
+
+  @override
+  Future<bool> open(String key) async {
+    opened.add(key);
+    return actionResult;
+  }
+
   @override
   Future<bool> cancel(String key) async {
     cancelled.add(key);
@@ -126,6 +135,15 @@ class FakeMirrorControl implements MirrorControl {
     String? replyText,
   }) async {
     invoked.add((deviceId, key, actionId, replyText));
+    return actionResult;
+  }
+
+  /// The notifications opened on their phones.
+  final List<(String, String)> opened = [];
+
+  @override
+  Future<bool> open(String deviceId, String key) async {
+    opened.add((deviceId, key));
     return actionResult;
   }
 }

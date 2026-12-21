@@ -615,11 +615,13 @@ class InvokeAction extends $pb.GeneratedMessage {
     $core.String? key,
     $core.String? actionId,
     $core.String? replyText,
+    $core.bool? open,
   }) {
     final result = InvokeAction._();
     if (key != null) result.key = key;
     if (actionId != null) result.actionId = actionId;
     if (replyText != null) result.replyText = replyText;
+    if (open != null) result.open = open;
     return result;
   }
 
@@ -640,6 +642,7 @@ class InvokeAction extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'key')
     ..aOS(2, _omitFieldNames ? '' : 'actionId')
     ..aOS(3, _omitFieldNames ? '' : 'replyText')
+    ..aOB(4, _omitFieldNames ? '' : 'open')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -691,6 +694,18 @@ class InvokeAction extends $pb.GeneratedMessage {
   $core.bool hasReplyText() => $_has(2);
   @$pb.TagNumber(3)
   void clearReplyText() => $_clearField(3);
+
+  /// Runs the notification's own tap, as tapping it on the source does,
+  /// rather than one of its actions: `action_id` is empty. Sources that
+  /// predate it answer `ok` false.
+  @$pb.TagNumber(4)
+  $core.bool get open => $_getBF(3);
+  @$pb.TagNumber(4)
+  set open($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOpen() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOpen() => $_clearField(4);
 }
 
 class InvokeActionResult extends $pb.GeneratedMessage {

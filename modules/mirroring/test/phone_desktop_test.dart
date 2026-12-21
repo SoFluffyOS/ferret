@@ -885,6 +885,54 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
+  testWidgets('clicking a notification opens it as on the phone, and what '
+      'it opened there comes into a window', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final phone = FakePhoneNotifications()
+      ..post(
+        notice(
+          'usb',
+          appPackage: 'android',
+          title: 'USB debugging connected',
+          text: 'Tap to turn off USB debugging',
+          canReply: false,
+          ongoing: true,
+        ),
+      )
+      // As Android does: the tap brings an app to the phone's front.
+      ..whenOpened = () => cable.openTasks = const [
+        PhoneTask(
+          taskId: 40,
+          packageName: 'com.google.maps',
+          displayId: 0,
+          visible: true,
+        ),
+      ];
+    addTearDown(phone.dispose);
+
+    await tester.pumpWidget(page('ABC123', 'Pixel 9', notifications: phone));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byIcon(LucideIcons.bell));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('USB debugging connected'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(PhoneDesktop.openedPoll);
+    }
+
+    expect(phone.opened, ['usb']);
+    final move = cable.opened.single.app;
+    if (move is! MoveTask) {
+      fail('what the notification opened should move over');
+    }
+    expect(move.rootTaskId, 40);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 11));
+  });
+
   testWidgets('what is open on the phone\'s own screen moves into a window '
       'from the dock', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);

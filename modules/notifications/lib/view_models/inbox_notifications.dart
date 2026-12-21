@@ -42,6 +42,15 @@ class InboxNotifications implements PhoneNotifications {
   }
 
   @override
+  Future<bool> open(PhoneNotice notice) async {
+    if (_find(notice) case final item?) {
+      return _inbox.open(item);
+    }
+
+    return false;
+  }
+
+  @override
   Future<bool> reply(PhoneNotice notice, String text) async {
     if (_find(notice) case final item?) {
       return _inbox.reply(item, text);

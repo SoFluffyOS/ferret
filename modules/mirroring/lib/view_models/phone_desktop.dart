@@ -66,6 +66,7 @@ class PhoneDesktop extends ChangeNotifier
       ),
       null => null,
     };
+    this.notifications?.onOpen = _openNotice;
     controller = DesktopController(
       this,
       store: DesktopLayoutStore(_desktop.feature.settings, deviceId),
@@ -165,6 +166,58 @@ class PhoneDesktop extends ChangeNotifier
 
   /// The desktop's app id for [app].
   static AppId appIdOf(PhoneApp app) => AppId(app.packageName);
+
+  /// How long what a notification opened has to come to the front of the
+  /// phone's screen, and how often it is looked for there.
+  static const openedWait = Duration(seconds: 3);
+  static const openedPoll = Duration(milliseconds: 300);
+
+  /// A notification clicked here opens as tapping it on the phone does: an
+  /// app whose window is open shows it there; otherwise what it opened on
+  /// the phone's screen comes over into a window.
+  bool _openNotice(PhoneNotice notice) {
+    unawaited(_bringNotice(notice));
+    return true;
+  }
+
+  Future<void> _bringNotice(PhoneNotice notice) async {
+    final notifications = this.notifications;
+    if (notifications == null) {
+      return;
+    }
+
+    final window = controller.windows
+        .where((window) => window.app.id.value == notice.appPackage)
+        .lastOrNull;
+    if (window != null) {
+      controller.activate(window.id);
+      await notifications.openOnPhone(notice);
+      return;
+    }
+
+    final before = await launcher.frontOnPhone();
+    if (_disposed || !await notifications.openOnPhone(notice)) {
+      return;
+    }
+
+    for (
+      var waited = Duration.zero;
+      waited < openedWait;
+      waited += openedPoll
+    ) {
+      await Future<void>.delayed(openedPoll);
+      if (_disposed) {
+        return;
+      }
+
+      final front = await launcher.frontOnPhone();
+      if (front != null && front.taskId != before?.taskId) {
+        final app = launcher.appFor(front.packageName, label: notice.appName);
+        await launcher.moveFromPhone(app, front);
+        return;
+      }
+    }
+  }
 
   /// Asks the phone for its apps.
   Future<void> start() => launcher.start();

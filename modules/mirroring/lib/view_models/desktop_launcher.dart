@@ -195,6 +195,38 @@ class DesktopLauncher extends ChangeNotifier {
   Future<void> moveFromPhone(PhoneApp app, PhoneTask task) =>
       _open(app, MoveTask(task.rootTaskId, app.packageName));
 
+  /// The task in front of the phone's own screen, or null when there is
+  /// none it could hand over, or it can't be known.
+  Future<PhoneTask?> frontOnPhone() async {
+    final reach = _reach();
+    if (reach == null) {
+      return null;
+    }
+
+    try {
+      final tasks = await reach.route.tasks(reach.target);
+      return tasks
+          .where((task) => task.onPhone && task.visible && task.movesAlone)
+          .firstOrNull;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// The phone's app [packageName], as the launcher knows it, or by the
+  /// name [label] when it has no launcher icon.
+  PhoneApp appFor(String packageName, {required String label}) {
+    if (_state case DesktopReady(:final apps)) {
+      for (final app in apps) {
+        if (app.packageName == packageName) {
+          return app;
+        }
+      }
+    }
+
+    return PhoneApp(packageName: packageName, label: label);
+  }
+
   /// Whether apps open on the phone can be closed from here.
   bool get canCloseOnPhone => _closing() != null;
 

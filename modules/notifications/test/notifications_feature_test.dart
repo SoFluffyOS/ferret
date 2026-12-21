@@ -416,6 +416,16 @@ void main() {
       expect(source.invoked, [('k1', '0', 'On my way')]);
     });
 
+    test('opening one runs its own tap on the phone, not an action', () async {
+      await connect();
+
+      final opened = await laptopFeature.open(phoneId(), 'k1');
+
+      expect(opened, isTrue);
+      expect(source.opened, ['k1']);
+      expect(source.invoked, isEmpty);
+    });
+
     test('a failed action is reported', () async {
       await connect();
       source.actionResult = false;

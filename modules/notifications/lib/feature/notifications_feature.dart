@@ -227,6 +227,28 @@ class NotificationsFeature extends Feature implements MirrorControl {
     }
   }
 
+  /// Returns false when the phone is gone, the notification too, or the
+  /// phone predates opening one from here.
+  @override
+  Future<bool> open(String deviceId, String key) async {
+    final session = host.sessionFor(deviceId);
+    if (session == null) {
+      return false;
+    }
+
+    try {
+      final result = await session.call(
+        featureId,
+        InvokeAction(key: key, open: true),
+        InvokeActionResult.new,
+      );
+      return result.ok;
+    } on Object catch (error) {
+      printWarning('Opening a notification on $deviceId failed', error);
+      return false;
+    }
+  }
+
   /// Returns false when the phone is not connected.
   @override
   Future<bool> dismiss(String deviceId, String key) async {
@@ -347,6 +369,11 @@ class NotificationsFeature extends Feature implements MirrorControl {
       }
 
       return null;
+    }
+
+    if (payloadOf(envelope, InvokeAction.new) case final request?
+        when request.open) {
+      return InvokeActionResult(ok: await notificationSource.open(request.key));
     }
 
     if (payloadOf(envelope, InvokeAction.new) case final request?) {

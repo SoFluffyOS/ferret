@@ -101,6 +101,10 @@ message InvokeAction {
   string action_id = 2;
   // The typed text for a reply action.
   string reply_text = 3;
+  // Runs the notification's own tap, as tapping it on the source does,
+  // rather than one of its actions: `action_id` is empty. Sources that
+  // predate it answer `ok` false.
+  bool open = 4;
 }
 
 message InvokeActionResult {

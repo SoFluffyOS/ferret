@@ -193,13 +193,15 @@ const InvokeAction$json = {
     {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
     {'1': 'action_id', '3': 2, '4': 1, '5': 9, '10': 'actionId'},
     {'1': 'reply_text', '3': 3, '4': 1, '5': 9, '10': 'replyText'},
+    {'1': 'open', '3': 4, '4': 1, '5': 8, '10': 'open'},
   ],
 };
 
 /// Descriptor for `InvokeAction`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List invokeActionDescriptor = $convert.base64Decode(
     'CgxJbnZva2VBY3Rpb24SEAoDa2V5GAEgASgJUgNrZXkSGwoJYWN0aW9uX2lkGAIgASgJUghhY3'
-    'Rpb25JZBIdCgpyZXBseV90ZXh0GAMgASgJUglyZXBseVRleHQ=');
+    'Rpb25JZBIdCgpyZXBseV90ZXh0GAMgASgJUglyZXBseVRleHQSEgoEb3BlbhgEIAEoCFIEb3Bl'
+    'bg==');
 
 @$core.Deprecated('Use invokeActionResultDescriptor instead')
 const InvokeActionResult$json = {

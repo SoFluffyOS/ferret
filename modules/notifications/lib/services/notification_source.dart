@@ -19,6 +19,10 @@ abstract interface class NotificationSource {
 
   Future<bool> invokeAction(String key, String actionId, {String? replyText});
 
+  /// Runs the notification [key]'s own tap, as tapping it does. False when
+  /// it is gone or has none.
+  Future<bool> open(String key);
+
   Future<bool> cancel(String key);
 
   /// The ongoing notifications showing right now: ongoing work, foreground
@@ -71,6 +75,9 @@ class PlatformNotificationSource
   @override
   Future<bool> invokeAction(String key, String actionId, {String? replyText}) =>
       _platform.invokeAction(key, actionId, replyText: replyText);
+
+  @override
+  Future<bool> open(String key) => _platform.openNotification(key);
 
   @override
   Future<bool> cancel(String key) => _platform.cancel(key);

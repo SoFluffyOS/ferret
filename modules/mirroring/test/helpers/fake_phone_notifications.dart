@@ -7,6 +7,23 @@ class FakePhoneNotifications extends ChangeNotifier
     implements PhoneNotifications {
   final List<PhoneNotice> notices = [];
   final List<String> dismissed = [];
+
+  /// What was opened on the phone, by key, and whether it opens.
+  final List<String> opened = [];
+  bool opens = true;
+
+  /// What the phone does as a notification opens, such as bring an app up.
+  void Function()? whenOpened;
+
+  @override
+  Future<bool> open(PhoneNotice notice) async {
+    opened.add(notice.key);
+    if (opens) {
+      whenOpened?.call();
+    }
+    return opens;
+  }
+
   final List<(String, String)> replies = [];
 
   /// Whether a reply goes through.

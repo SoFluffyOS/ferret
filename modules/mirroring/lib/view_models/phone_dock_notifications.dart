@@ -70,10 +70,22 @@ class PhoneDockNotifications extends ChangeNotifier
   @override
   void setDoNotDisturb(bool value) {}
 
-  /// The desktop brings the app up; the notification stays, as on the
-  /// phone until it is dismissed there.
+  /// Opens a notification as tapping it on the phone does, and brings what
+  /// it opened to the desktop; set by the desktop.
+  bool Function(PhoneNotice notice)? onOpen;
+
+  /// The notification stays, as on the phone until it is dismissed there.
   @override
-  void open(NotificationId id) {}
+  bool open(NotificationId id) {
+    if ((_find(id), onOpen) case (final notice?, final open?)) {
+      return open(notice);
+    }
+
+    return false;
+  }
+
+  /// Runs [notice]'s own tap on the phone. False when it didn't.
+  Future<bool> openOnPhone(PhoneNotice notice) => _phone.open(notice);
 
   @override
   void perform(NotificationId id, String action) {}

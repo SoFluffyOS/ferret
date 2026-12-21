@@ -429,6 +429,11 @@ interface NotificationsHostApi {
    */
   fun invokeAction(key: String, actionId: String, replyText: String?): Boolean
   /**
+   * Runs the notification [key]'s own tap, as tapping it does: it opens
+   * what it is about. Returns false when it is gone or has no tap.
+   */
+  fun openNotification(key: String): Boolean
+  /**
    * The ongoing notifications showing right now (ongoing work, foreground
    * services, media players), for a receiver that just connected.
    */
@@ -550,6 +555,23 @@ interface NotificationsHostApi {
             val replyTextArg = args[2] as String?
             val wrapped: List<Any?> = try {
               listOf(api.invokeAction(keyArg, actionIdArg, replyTextArg))
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openNotification$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val keyArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.openNotification(keyArg))
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

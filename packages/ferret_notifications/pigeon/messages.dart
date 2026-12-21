@@ -111,6 +111,10 @@ abstract class NotificationsHostApi {
   /// reply action. Returns false when the notification or action is gone.
   bool invokeAction(String key, String actionId, String? replyText);
 
+  /// Runs the notification [key]'s own tap, as tapping it does: it opens
+  /// what it is about. Returns false when it is gone or has no tap.
+  bool openNotification(String key);
+
   /// The ongoing notifications showing right now (ongoing work, foreground
   /// services, media players), for a receiver that just connected.
   @async

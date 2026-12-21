@@ -98,4 +98,8 @@ abstract interface class PhoneNotifications implements Listenable {
 
   /// Sends [text] as the answer to [notice]. False when it wasn't sent.
   Future<bool> reply(PhoneNotice notice, String text);
+
+  /// Opens [notice] on its phone, as tapping it there does: what it is
+  /// about comes to the front of the phone's screen. False when it didn't.
+  Future<bool> open(PhoneNotice notice);
 }

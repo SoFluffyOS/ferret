@@ -425,6 +425,10 @@ class InboxViewModel extends ChangeNotifier {
 
   /// Sends [text] as the answer to [notification] on its phone. False when
   /// the phone is gone or the notification no longer takes a reply.
+  /// Opens [notification] on its phone, as tapping it there does.
+  Future<bool> open(MirroredNotification notification) =>
+      _feature.open(notification.deviceId, notification.key);
+
   Future<bool> reply(MirroredNotification notification, String text) async {
     final action = notification.replyAction;
     if (action == null || text.trim().isEmpty) {

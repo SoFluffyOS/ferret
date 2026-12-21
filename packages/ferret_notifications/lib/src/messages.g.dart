@@ -520,6 +520,28 @@ class NotificationsHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Runs the notification [key]'s own tap, as tapping it does: it opens
+  /// what it is about. Returns false when it is gone or has no tap.
+  Future<bool> openNotification(String key) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.ferret_notifications.NotificationsHostApi.openNotification$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[key],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// The ongoing notifications showing right now (ongoing work, foreground
   /// services, media players), for a receiver that just connected.
   Future<List<PlatformNotification>> ongoingNotifications() async {
