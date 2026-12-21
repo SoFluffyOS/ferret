@@ -2088,6 +2088,23 @@
     }
   },
   "appStayedBody": "Some apps only open on the phone's own screen. In split screen? Leave it and try again.",
+  "appLockedTitle": "Unlock {device}",
+  "@appLockedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appLockedBody": "{app} opens here as soon as it's unlocked.",
+  "@appLockedBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "endPhoneLockedBody": "Unlock it, then try again.",
   "appFailedTitle": "{device} couldn't send {app}",
   "@appFailedTitle": {
     "placeholders": {

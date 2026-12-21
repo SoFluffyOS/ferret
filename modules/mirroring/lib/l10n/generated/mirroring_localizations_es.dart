@@ -2080,6 +2080,19 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
       'Algunas apps solo se abren en la pantalla del propio teléfono. ¿En pantalla dividida? Sal de ella y vuelve a intentarlo.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Desbloquea $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app se abrirá aquí en cuanto se desbloquee.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Desbloquéalo y vuelve a intentarlo.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device no pudo enviar $app';
   }

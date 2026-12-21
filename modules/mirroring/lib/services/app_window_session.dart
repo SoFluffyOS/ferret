@@ -26,6 +26,7 @@ class AppWindowSession extends ChangeNotifier {
     this.resizeDelay = const Duration(milliseconds: 150),
     this.noticeTime = const Duration(seconds: 10),
     this.firstPictureTimeout = const Duration(seconds: 10),
+    this.unlockPoll = const Duration(seconds: 2),
   }) : _target = target,
        _route = route,
        _createDecoder = createDecoder,
@@ -49,6 +50,9 @@ class AppWindowSession extends ChangeNotifier {
   /// How long the app's display has to show its first picture, as a
   /// phone's screen has.
   final Duration firstPictureTimeout;
+
+  /// How often a locked phone is asked whether it is unlocked yet.
+  final Duration unlockPoll;
 
   /// How long closing the app on the phone may take.
   static const closeTimeout = Duration(seconds: 5);
@@ -83,6 +87,11 @@ class AppWindowSession extends ChangeNotifier {
   String? _screenshotPath;
   bool _phoneScreenOff = false;
   Timer? _firstPicture;
+
+  /// What the app's display opened with, to open it again after the phone
+  /// is unlocked.
+  ({int width, int height, int dpi})? _openedWith;
+  Timer? _unlockWait;
 
   /// While Ferret is locked, nothing typed or pasted here reaches the
   /// phone, and nothing is decoded: the window shows only the lock screen.
@@ -153,6 +162,7 @@ class AppWindowSession extends ChangeNotifier {
     required int height,
     required int dpi,
   }) async {
+    _openedWith = (width: width, height: height, dpi: dpi);
     final MirrorFeed feed;
     try {
       feed = await _route.openApp(
@@ -419,6 +429,7 @@ class AppWindowSession extends ChangeNotifier {
 
   Future<void> _stopOnce() async {
     _stopped = true;
+    _unlockWait?.cancel();
     _resize?.cancel();
     _firstPicture?.cancel();
     _noticeTimer?.cancel();
@@ -493,11 +504,67 @@ class AppWindowSession extends ChangeNotifier {
       return;
     }
 
+    if (reason == FeedEnd.phoneLocked) {
+      _waitForUnlock();
+      return;
+    }
+
     _setPhase(switch (reason) {
       .busy => .busy,
       .notConnected || .lostConnection || .noAnswer => .disconnected,
       _ => .failed,
     });
+  }
+
+  /// Lets go of the display that showed nothing, and asks the phone every
+  /// [unlockPoll] whether it is unlocked: then the app opens again, at the
+  /// window's size now.
+  void _waitForUnlock() {
+    unawaited(_letGoOfFeed());
+    _setPhase(.locked);
+    _unlockWait?.cancel();
+    _unlockWait = Timer.periodic(unlockPoll, (_) => unawaited(_checkUnlock()));
+  }
+
+  bool _checking = false;
+
+  Future<void> _checkUnlock() async {
+    if (_checking || _stopped || _phase != .locked) {
+      return;
+    }
+
+    _checking = true;
+    final locked = await _route
+        .isLocked(_target)
+        .catchError((Object _) => true);
+    _checking = false;
+    final opened = _openedWith;
+    if (locked || _stopped || _phase != .locked || opened == null) {
+      return;
+    }
+
+    _unlockWait?.cancel();
+    _unlockWait = null;
+    _setPhase(.starting);
+    _opening = _open(
+      width: _waitingSize?.width ?? opened.width,
+      height: _waitingSize?.height ?? opened.height,
+      dpi: _density ?? opened.dpi,
+    );
+  }
+
+  Future<void> _letGoOfFeed() async {
+    _firstPicture?.cancel();
+    final events = _events;
+    final feed = _feed;
+    final player = _player;
+    _events = null;
+    _feed = null;
+    _player = null;
+    await events?.cancel();
+    player?.picture.removeListener(_onPicture);
+    await feed?.stop();
+    await player?.close();
   }
 
   void _onPicture() {

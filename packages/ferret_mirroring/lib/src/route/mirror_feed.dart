@@ -196,5 +196,9 @@ enum FeedEnd {
   noAnswer,
   systemEnded,
   lostConnection,
+
+  /// The phone is locked: Android shows none of its apps on another
+  /// display until it is unlocked.
+  phoneLocked,
   failed,
 }

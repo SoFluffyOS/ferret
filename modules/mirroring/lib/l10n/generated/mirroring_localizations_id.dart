@@ -2074,6 +2074,19 @@ class MirroringLocalizationsId extends MirroringLocalizations {
       'Beberapa aplikasi hanya terbuka di layar ponsel itu sendiri. Dalam layar terpisah? Keluar lalu coba lagi.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Buka kunci $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app terbuka di sini begitu kuncinya dibuka.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Buka kuncinya, lalu coba lagi.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device tidak bisa mengirim $app';
   }

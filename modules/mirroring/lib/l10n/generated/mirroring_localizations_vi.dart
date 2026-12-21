@@ -2065,6 +2065,19 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại. Đang chia đôi màn hình? Thoát ra rồi thử lại.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Mở khóa $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app sẽ mở ở đây ngay khi máy được mở khóa.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Hãy mở khóa máy rồi thử lại.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device không gửi được $app';
   }

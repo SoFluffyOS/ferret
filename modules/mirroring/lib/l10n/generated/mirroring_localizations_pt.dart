@@ -2078,6 +2078,19 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
       'Alguns apps só abrem na tela do próprio telefone. Em tela dividida? Saia dela e tente de novo.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Desbloqueie $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app abre aqui assim que ele for desbloqueado.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Desbloqueie e tente de novo.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device não conseguiu enviar $app';
   }

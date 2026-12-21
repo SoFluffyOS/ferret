@@ -1786,8 +1786,7 @@ void main() {
       expect(find.byType(FluffySlider), findsOneWidget);
       expect(
         find.text(
-          'Old tablet goes quiet while its sound plays here. Changing it '
-          'restarts the picture.',
+          'Old tablet goes quiet while its sound plays here.',
         ),
         findsOneWidget,
       );

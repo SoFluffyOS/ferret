@@ -2037,6 +2037,19 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
       'スマートフォン本体の画面でしか開かないアプリもあります。分割画面中なら、解除してもう一度お試しください。';
 
   @override
+  String appLockedTitle(String device) {
+    return '$deviceのロックを解除してください';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return 'ロックが解除されるとすぐに、$appがここで開きます。';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'ロックを解除してから、もう一度お試しください。';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device は $app を送れませんでした';
   }

@@ -2071,6 +2071,19 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır. Bölünmüş ekran mı? Çıkıp yeniden dene.';
 
   @override
+  String appLockedTitle(String device) {
+    return '$device kilidini açın';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return 'Kilit açılır açılmaz $app burada açılır.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Kilidini açıp yeniden deneyin.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device, $app uygulamasını gönderemedi';
   }

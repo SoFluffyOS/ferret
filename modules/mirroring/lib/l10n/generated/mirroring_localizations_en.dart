@@ -2084,6 +2084,19 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
       'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Unlock $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app opens here as soon as it\'s unlocked.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Unlock it, then try again.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device couldn\'t send $app';
   }

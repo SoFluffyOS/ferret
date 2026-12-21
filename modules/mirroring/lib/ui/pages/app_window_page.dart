@@ -284,6 +284,14 @@ class _AppPicture extends StatelessWidget {
           MessageAction(label: l10n.close, primary: true, onPressed: onClose),
         ],
       ),
+      .locked => MirrorMessage(
+        icon: LucideIcons.lockKeyhole,
+        title: l10n.appLockedTitle(device),
+        body: l10n.appLockedBody(app),
+        actions: [
+          MessageAction(label: l10n.close, primary: true, onPressed: onClose),
+        ],
+      ),
       .busy => MirrorMessage(
         icon: LucideIcons.layers,
         tone: .warning,

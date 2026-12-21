@@ -2024,6 +2024,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。正在分屏？退出分屏后再试。';
 
   @override
+  String appLockedTitle(String device) {
+    return '解锁 $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '解锁后，$app 会立即在这里打开。';
+  }
+
+  @override
+  String get endPhoneLockedBody => '请解锁后重试。';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device 无法发送 $app';
   }
@@ -4314,6 +4327,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get appStayedBody => '有些 App 只能在手機自己的螢幕上開啟。正在分割畫面？離開分割畫面後再試一次。';
+
+  @override
+  String appLockedTitle(String device) {
+    return '解鎖 $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '解鎖後，$app 會立即在這裡開啟。';
+  }
+
+  @override
+  String get endPhoneLockedBody => '請解鎖後再試一次。';
 
   @override
   String appFailedTitle(String device, String app) {

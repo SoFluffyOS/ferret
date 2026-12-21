@@ -2085,6 +2085,19 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
       'Manche Apps öffnen sich nur auf dem Bildschirm des Telefons. Im geteilten Bildschirm? Beende ihn und versuche es erneut.';
 
   @override
+  String appLockedTitle(String device) {
+    return '$device entsperren';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app öffnet sich hier, sobald es entsperrt ist.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Entsperre es und versuche es noch einmal.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device konnte $app nicht senden';
   }

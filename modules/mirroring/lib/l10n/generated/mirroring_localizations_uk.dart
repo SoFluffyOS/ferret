@@ -2083,6 +2083,19 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
       'Деякі застосунки відкриваються лише на екрані самого телефона. Розділений екран? Вийдіть із нього й спробуйте ще раз.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Розблокуйте $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app відкриється тут, щойно пристрій розблоковано.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Розблокуйте його й спробуйте ще раз.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device не зміг надіслати $app';
   }

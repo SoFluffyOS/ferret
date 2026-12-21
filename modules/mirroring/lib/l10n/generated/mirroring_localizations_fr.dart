@@ -2083,6 +2083,19 @@ class MirroringLocalizationsFr extends MirroringLocalizations {
       'Certaines apps ne s\'ouvrent que sur l\'écran du téléphone. En écran partagé ? Quittez-le et réessayez.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Déverrouillez $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app s’ouvrira ici dès qu’il sera déverrouillé.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Déverrouillez-le, puis réessayez.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device n’a pas pu envoyer $app';
   }

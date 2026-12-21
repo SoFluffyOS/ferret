@@ -2031,6 +2031,19 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
       '일부 앱은 휴대전화 자체 화면에서만 열립니다. 분할 화면이라면 해제한 뒤 다시 시도하세요.';
 
   @override
+  String appLockedTitle(String device) {
+    return '$device 잠금 해제';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '잠금이 해제되면 $app이(가) 바로 여기서 열려요.';
+  }
+
+  @override
+  String get endPhoneLockedBody => '잠금을 해제한 다음 다시 시도하세요.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device이(가) $app을(를) 보내지 못했습니다';
   }

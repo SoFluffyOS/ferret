@@ -61,6 +61,12 @@ class FakeAppRoute extends FakeRoute
   /// display had been asked to stop by then.
   final List<(String, int)> shownOnPhone = [];
 
+  /// Whether the phone is locked.
+  bool locked = false;
+
+  @override
+  Future<bool> isLocked(MirrorTarget target) async => locked;
+
   /// Whether the phone brings an app to its front when asked.
   bool showsOnPhone = true;
 

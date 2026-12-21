@@ -44,6 +44,13 @@ class _OneApp implements AppDisplayRoute {
   @override
   Future<List<PhoneTask>> tasks(MirrorTarget target) async => const [];
 
+  /// Whether the phone is locked, and how many displays were asked for.
+  bool locked = false;
+  int opened = 0;
+
+  @override
+  Future<bool> isLocked(MirrorTarget target) async => locked;
+
   @override
   Future<bool> showOnPhone(MirrorTarget target, String packageName) async =>
       true;
@@ -54,6 +61,7 @@ class _OneApp implements AppDisplayRoute {
     AppDisplayOptions options,
   ) async {
     this.options = options;
+    opened++;
     await opening;
     return feed = _DensityFeed(target, control: control);
   }
@@ -189,6 +197,40 @@ void main() {
     expect(options?.codecs, [MirrorCodec.h264]);
     expect(options?.bitrate, AppWindowSession.bitrate);
     await session.stop();
+  });
+
+  test('a locked phone says so, and the app opens by itself once it is '
+      'unlocked, at the window\'s size now', () async {
+    final session = AppWindowSession(
+      app: chrome,
+      show: const OpenApp('x'),
+      target: target,
+      route: route,
+      createDecoder: FakeDecoder.new,
+      codecs: const [.h264],
+      resizeDelay: Duration.zero,
+      unlockPoll: const Duration(milliseconds: 10),
+    );
+    addTearDown(session.stop);
+    route.locked = true;
+    await session.start(width: 2400, height: 1600, dpi: 320);
+    final first = route.feed;
+    first.emit(const FeedEnded(.phoneLocked));
+    await pumpEventQueue();
+
+    expect(session.phase, AppWindowPhase.locked);
+    expect(session.phase.isOver, isFalse, reason: 'the window waits');
+    expect(first.stops, 1, reason: 'the empty display goes');
+    session.resize(1200, 800);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(route.opened, 1, reason: 'still locked');
+
+    route.locked = false;
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect(route.opened, 2);
+    expect(route.options?.width, 1200);
+    expect(route.options?.height, 800);
+    expect(session.phase.isOver, isFalse);
   });
 
   test('follows where the app is', () async {

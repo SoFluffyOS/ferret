@@ -330,6 +330,26 @@ class ScrcpyRoute
     return feed;
   }
 
+  @override
+  Future<bool> isLocked(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null || target.routeId != routeId) {
+      return false;
+    }
+
+    try {
+      final policy = await adb.shell(
+        target.id,
+        PhoneLock.command,
+        timeout: ScrcpyFeed.lockCheckTimeout,
+      );
+      return PhoneLock.isShowing(policy);
+    } on AdbException catch (error) {
+      printDebug('Whether the phone is locked is unknown: ${error.message}');
+      return false;
+    }
+  }
+
   /// Sends the phone's own screen the intent its launcher sends for the
   /// app, flags and all, so its task comes forward as it was.
   @override

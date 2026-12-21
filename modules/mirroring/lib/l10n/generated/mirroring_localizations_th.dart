@@ -2060,6 +2060,19 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
       'บางแอปเปิดได้เฉพาะบนหน้าจอของโทรศัพท์เอง ใช้แยกหน้าจออยู่หรือไม่ ออกจากแยกหน้าจอแล้วลองอีกครั้ง';
 
   @override
+  String appLockedTitle(String device) {
+    return 'ปลดล็อก $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app จะเปิดที่นี่ทันทีที่ปลดล็อก';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'ปลดล็อกแล้วลองอีกครั้ง';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device ส่ง $app ไม่ได้';
   }

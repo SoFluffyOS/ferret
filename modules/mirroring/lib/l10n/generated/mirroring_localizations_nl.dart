@@ -2077,6 +2077,19 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
       'Sommige apps openen alleen op het eigen scherm van de telefoon. In gesplitst scherm? Sluit dat en probeer het opnieuw.';
 
   @override
+  String appLockedTitle(String device) {
+    return 'Ontgrendel $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app opent hier zodra het ontgrendeld is.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Ontgrendel het en probeer het opnieuw.';
+
+  @override
   String appFailedTitle(String device, String app) {
     return '$device kon $app niet sturen';
   }

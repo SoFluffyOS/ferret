@@ -23,6 +23,10 @@ abstract interface class AppDisplayRoute {
   /// the display goes and the app goes back to the phone's own screen.
   Future<MirrorFeed> openApp(MirrorTarget target, AppDisplayOptions options);
 
+  /// Whether [target] is locked now: its apps can't show on a display of
+  /// their own until it is unlocked. False when that can't be known.
+  Future<bool> isLocked(MirrorTarget target);
+
   /// Brings [packageName] to the front of [target]'s own screen, as
   /// tapping its icon there does: its task comes back as it was. False
   /// when it couldn't, such as for an app with no launcher icon.

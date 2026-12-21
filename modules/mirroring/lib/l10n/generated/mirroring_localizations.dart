@@ -2624,6 +2624,24 @@ abstract class MirroringLocalizations {
   /// **'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.'**
   String get appStayedBody;
 
+  /// No description provided for @appLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {device}'**
+  String appLockedTitle(String device);
+
+  /// No description provided for @appLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} opens here as soon as it\'s unlocked.'**
+  String appLockedBody(String app);
+
+  /// No description provided for @endPhoneLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock it, then try again.'**
+  String get endPhoneLockedBody;
+
   /// No description provided for @appFailedTitle.
   ///
   /// In en, this message translates to:
