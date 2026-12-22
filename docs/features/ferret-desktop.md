@@ -10,7 +10,7 @@ Some apps only live on your phone. A web app, a chat app, a dashboard. [Show scr
 
 Ferret Desktop gives the phone a **desktop of its own** on your computer: a dock, a launcher and windows you move, resize and snap. Each app opens in **its own window**, at the size of that window. Make the window big and the app lays itself out like on a tablet. Your phone's own screen stays free for something else.
 
-> 🧪 **Beta.** It was tested with an Android emulator, not yet on many phones.
+> 🧪 **Beta.** It was tested on a Pixel and an Android emulator, not yet on many phones.
 
 ## 🚀 Open an app
 
@@ -65,7 +65,7 @@ A window you minimize, one another window covers all of, such as a maximized one
 
 - **Resize the window** and the app follows. It isn't stretched: the phone makes room for it at that size.
 - **Mouse**: click, scroll, hover. On a trackpad, pinch to zoom a map or photo. A right-click is a right-click, so long-press menus open. Your mouse's back button is **Back**, and so is the arrow at the start of the window's title bar.
-- 🔊 **Sound**: what the phone plays comes out of your computer while anything of it shows here, the desktop or an app's own window, and the phone goes quiet, as with [Show screen](mirroring-with-a-cable.md). It plays once, with Show screen open too. Close the last one, pull the cable, or let your computer sleep, and the music PAUSES: the phone does it itself, so it never bursts out of its speaker. Choose to play the sound on the phone and it carries on there. It needs Android 11 or later (on Android 11, unlock the phone when the desktop opens). To keep it on the phone, pick **On** your phone in Show screen's **••• → Sound**.
+- 🔊 **Sound**: what the phone plays comes out of your computer while anything of it shows here, the desktop or an app's own window, and the phone goes quiet, as with [Show screen](mirroring-with-a-cable.md). It plays once, with Show screen open too. Close the last one, pull the cable, or let your computer sleep, and the music pauses: the phone does it itself, so it never bursts out of its speaker. Choose to play the sound on the phone and it carries on there. It needs Android 11 or later (on Android 11, unlock the phone when the desktop opens). To keep it on the phone, pick **On** your phone in Show screen's **••• → Sound**.
 - **Keyboard**: type as usual. **Esc** is **Back**, as the arrow in the title bar is. `⌘V` pastes your computer's clipboard. What the app copies lands on your computer.
 - **Your input method works**: Vietnamese Telex, Pinyin, Japanese, accents and dictation compose on your computer as in any app, and the finished word lands in the phone's app. The input method's choices open where you last clicked in the app, next to its text field.
 - **Drop files on the window**: an app (`.apk`) installs on the phone, and any other file goes to its **Downloads**, with progress and one plain line if it fails. `⇧⌘O` picks files instead. The file lands in Downloads, not inside the app: open it from there.
@@ -117,7 +117,7 @@ A window stays **black**? That app protects its screen (banking apps, DRM video)
 | Android, iPhone | No |
 
 - **How many apps at once** depends on the phone: most can send 2 to 4. Ferret tells you when it's full.
-- **Sound** stays on the phone.
+- **Sound** comes to your computer on Android 11 or later. On older phones it stays on the phone.
 - The app's own **on-screen keyboard** doesn't show in the window. Your computer's keyboard types instead.
 - Not in the desktop yet: **Keep on top**, which an app has once it opens in a window of its own.
 
