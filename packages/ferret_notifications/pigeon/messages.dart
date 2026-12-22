@@ -43,6 +43,10 @@ class PlatformNotification {
     required this.isMedia,
     required this.importance,
     required this.actions,
+    this.progressCurrent,
+    this.progressMax,
+    this.progressIndeterminate,
+    this.category,
   });
 
   String key;
@@ -66,6 +70,18 @@ class PlatformNotification {
   /// when unknown.
   int importance;
   List<PlatformNotificationAction> actions;
+
+  /// The progress bar's position, or null when it has no bar.
+  int? progressCurrent;
+
+  /// The progress bar's end; 0 for a bar without one.
+  int? progressMax;
+
+  /// The bar only shows something is going on.
+  bool? progressIndeterminate;
+
+  /// `Notification.category`, such as "call" or "navigation".
+  String? category;
 }
 
 @HostApi()
@@ -94,6 +110,15 @@ abstract class NotificationsHostApi {
   /// Runs action [actionId] of the notification [key], with [replyText] for a
   /// reply action. Returns false when the notification or action is gone.
   bool invokeAction(String key, String actionId, String? replyText);
+
+  /// Runs the notification [key]'s own tap, as tapping it does: it opens
+  /// what it is about. Returns false when it is gone or has no tap.
+  bool openNotification(String key);
+
+  /// The ongoing notifications showing right now (ongoing work, foreground
+  /// services, media players), for a receiver that just connected.
+  @async
+  List<PlatformNotification> ongoingNotifications();
 
   /// Dismisses the notification [key]. Returns false when the listener isn't
   /// connected.

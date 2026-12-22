@@ -901,7 +901,7 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '소리가 여기서 재생되는 동안 $device에서는 소리가 나지 않아요. 바꾸면 화면이 다시 시작돼요.';
+    return '소리가 여기서 재생되는 동안 $device에서는 소리가 나지 않아요.';
   }
 
   @override
@@ -1869,6 +1869,16 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktop => '데스크톱';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 데스크톱';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key로 전체 화면 종료';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device의 앱 검색';
   }
@@ -1887,6 +1897,12 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '별도 창에서 열기';
+
+  @override
+  String get appMoveToDesktop => '데스크톱으로 옮기기';
+
+  @override
   String get desktopFavourites => '즐겨찾기';
 
   @override
@@ -1901,12 +1917,42 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => '크기';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => '설정';
+
+  @override
+  String get desktopSettingsApp => '데스크톱 설정';
+
+  @override
+  String get desktopWallpaperTracks => '발자국';
+
+  @override
+  String get desktopWallpaperPaws => '발바닥';
+
+  @override
+  String get desktopWallpaperRelay => '릴레이';
+
+  @override
+  String get desktopWallpaperOled => '블랙(OLED)';
+
+  @override
+  String get desktopPhoneApps => '휴대전화 앱';
+
+  @override
+  String get desktopAppSize => '앱 크기';
+
+  @override
+  String get desktopAppSizeKeywords => '배율 확대 축소 크게 작게 글자';
+
+  @override
+  String get desktopAppSizeNote => '지금부터 여는 앱에 새 크기가 적용됩니다.';
+
+  @override
+  String get desktopPictures => '사진';
 
   @override
   String get desktopAddFavourite => '즐겨찾기에 추가';
@@ -1964,6 +2010,20 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
       'Ferret이 앱을 앞으로 가져오지 못했어요. 휴대전화의 최근 앱에서 여세요.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device의 앱은 Dock에 있습니다';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '앱을 클릭하면 창에서 열립니다. $keys를 누르면 모든 앱을 검색할 수 있습니다.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      '앱을 클릭하면 창에서 열립니다. 돋보기로 모든 앱을 검색할 수 있습니다.';
+
+  @override
   String appOpening(String app) {
     return '$app 여는 중…';
   }
@@ -1981,6 +2041,19 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       '일부 앱은 휴대전화 자체 화면에서만 열립니다. 분할 화면이라면 해제한 뒤 다시 시도하세요.';
+
+  @override
+  String appLockedTitle(String device) {
+    return '$device 잠금 해제';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '잠금이 해제되면 $app이(가) 바로 여기서 열려요.';
+  }
+
+  @override
+  String get endPhoneLockedBody => '잠금을 해제한 다음 다시 시도하세요.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2214,4 +2287,44 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
 
   @override
   String get sendFile => '파일 보내기…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app을(를) 닫을까요?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '$device에서도 닫힙니다.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app 닫기';
+  }
+
+  @override
+  String get dontAskAgain => '다시 묻지 않기';
+
+  @override
+  String get forceStop => '강제 중지';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app을(를) 강제 중지할까요?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '$device에서 하던 모든 작업이 백그라운드에서도 멈춥니다. 저장하지 않은 내용은 사라질 수 있습니다.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '앱을 닫기 전에 묻기';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '닫기 종료 중지 확인 창';
+
+  @override
+  String get desktopOpenInWindow => '창에서 열기';
 }

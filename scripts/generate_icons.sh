@@ -30,6 +30,8 @@ launch="$app/ios/Runner/Assets.xcassets/LaunchImage.imageset"
 msix="$root/packaging/windows/msix/Assets"
 extension="$root/extensions/browser/icons"
 logo_svg="$root/packages/feature_kit/assets/ferret_logo.svg"
+# The ferret alone, for Ferret Desktop's wallpapers.
+glyph_svg="$root/packages/feature_kit/assets/ferret_glyph.svg"
 # The status bar, Quick Settings and notification icon: the app's own copy,
 # and one per plugin that posts a notification of its own.
 status_icons=(
@@ -39,12 +41,12 @@ status_icons=(
   "$root/packages/ferret_find/android/src/main/res/drawable/ferret_find_status.xml"
 )
 
-python3 - "$root/branding" "$work" "$res" "$docs" "$menubar" "$logo_svg" "${status_icons[@]}" <<'PY'
+python3 - "$root/branding" "$work" "$res" "$docs" "$menubar" "$logo_svg" "$glyph_svg" "${status_icons[@]}" <<'PY'
 import re, sys
 import xml.etree.ElementTree as ET
 
-branding, work, res, docs, menubar, logo_svg = sys.argv[1:7]
-status_icons = sys.argv[7:]
+branding, work, res, docs, menubar, logo_svg, glyph_svg = sys.argv[1:8]
+status_icons = sys.argv[8:]
 NS = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', NS)
 
@@ -104,6 +106,8 @@ open(f'{docs}/images/logo.svg', 'w').write(flat(icon, PLATE_BOX, size=64))
 
 # The app's own logo inside the app (Home's welcome).
 open(logo_svg, 'w').write(flat(icon, PLATE_BOX, size=64))
+# The ferret alone, cropped to itself, as the glyph is.
+open(glyph_svg, 'w').write(open(f'{branding}/ferret-glyph.svg').read())
 
 # Android adaptive icon: 108dp canvas. The plate's 824 maps onto the 72dp the
 # launcher shows, which keeps the head and ears inside the 66dp safe circle.

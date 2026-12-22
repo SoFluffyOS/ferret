@@ -119,6 +119,9 @@ class NotificationItem extends $pb.GeneratedMessage {
     $core.bool? isConversation,
     $core.Iterable<NotificationAction>? actions,
     $core.bool? textHidden,
+    $core.bool? ongoing,
+    NotificationProgress? progress,
+    NotificationKind? kind,
   }) {
     final result = NotificationItem._();
     if (key != null) result.key = key;
@@ -131,6 +134,9 @@ class NotificationItem extends $pb.GeneratedMessage {
     if (isConversation != null) result.isConversation = isConversation;
     if (actions != null) result.actions.addAll(actions);
     if (textHidden != null) result.textHidden = textHidden;
+    if (ongoing != null) result.ongoing = ongoing;
+    if (progress != null) result.progress = progress;
+    if (kind != null) result.kind = kind;
     return result;
   }
 
@@ -160,6 +166,11 @@ class NotificationItem extends $pb.GeneratedMessage {
     ..pPM<NotificationAction>(9, _omitFieldNames ? '' : 'actions',
         subBuilder: NotificationAction.$_createMessage)
     ..aOB(10, _omitFieldNames ? '' : 'textHidden')
+    ..aOB(11, _omitFieldNames ? '' : 'ongoing')
+    ..aOM<NotificationProgress>(12, _omitFieldNames ? '' : 'progress',
+        subBuilder: NotificationProgress.$_createMessage)
+    ..aE<NotificationKind>(13, _omitFieldNames ? '' : 'kind',
+        enumValues: NotificationKind.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -276,6 +287,126 @@ class NotificationItem extends $pb.GeneratedMessage {
   $core.bool hasTextHidden() => $_has(9);
   @$pb.TagNumber(10)
   void clearTextHidden() => $_clearField(10);
+
+  /// Live status rather than news: a download, a route, a call, a running
+  /// service or a media player. Receivers list it apart, never pop it up or
+  /// play a sound for it, and keep it out of "Clear all". Sent only to
+  /// receivers with the "ongoing" flag.
+  @$pb.TagNumber(11)
+  $core.bool get ongoing => $_getBF(10);
+  @$pb.TagNumber(11)
+  set ongoing($core.bool value) => $_setBool(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasOngoing() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearOngoing() => $_clearField(11);
+
+  /// The notification's progress bar, when it has one.
+  @$pb.TagNumber(12)
+  NotificationProgress get progress => $_getN(11);
+  @$pb.TagNumber(12)
+  set progress(NotificationProgress value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasProgress() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearProgress() => $_clearField(12);
+  @$pb.TagNumber(12)
+  NotificationProgress ensureProgress() => $_ensure(11);
+
+  /// What the notification is about, when the source knows.
+  @$pb.TagNumber(13)
+  NotificationKind get kind => $_getN(12);
+  @$pb.TagNumber(13)
+  set kind(NotificationKind value) => $_setField(13, value);
+  @$pb.TagNumber(13)
+  $core.bool hasKind() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearKind() => $_clearField(13);
+}
+
+/// A progress bar on a notification, such as a download's.
+class NotificationProgress extends $pb.GeneratedMessage {
+  factory NotificationProgress({
+    $core.int? current,
+    $core.int? max,
+    $core.bool? indeterminate,
+  }) {
+    final result = NotificationProgress._();
+    if (current != null) result.current = current;
+    if (max != null) result.max = max;
+    if (indeterminate != null) result.indeterminate = indeterminate;
+    return result;
+  }
+
+  NotificationProgress._();
+
+  factory NotificationProgress.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      NotificationProgress()..mergeFromBuffer(data, registry);
+  factory NotificationProgress.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      NotificationProgress()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'NotificationProgress',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'ferret.notifications.v1'),
+      createEmptyInstance: NotificationProgress.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'current', fieldType: $pb.PbFieldType.OU3)
+    ..aI(2, _omitFieldNames ? '' : 'max', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'indeterminate')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  NotificationProgress clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  NotificationProgress copyWith(void Function(NotificationProgress) updates) =>
+      super.copyWith((message) => updates(message as NotificationProgress))
+          as NotificationProgress;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use NotificationProgress() / NotificationProgress.new instead')
+  static NotificationProgress create() => NotificationProgress._();
+  static $pb.GeneratedMessage $_createMessage() => NotificationProgress._();
+  @$core.override
+  NotificationProgress createEmptyInstance() => NotificationProgress._();
+  @$core.pragma('dart2js:noInline')
+  static NotificationProgress getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<NotificationProgress>(
+          NotificationProgress.$_createMessage);
+  static NotificationProgress? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get current => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set current($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCurrent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCurrent() => $_clearField(1);
+
+  /// 0 with `indeterminate` for a bar that only shows something is going on.
+  @$pb.TagNumber(2)
+  $core.int get max => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set max($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMax() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMax() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get indeterminate => $_getBF(2);
+  @$pb.TagNumber(3)
+  set indeterminate($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasIndeterminate() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearIndeterminate() => $_clearField(3);
 }
 
 /// A new or updated notification. Sent without expecting a reply, only for
@@ -484,11 +615,13 @@ class InvokeAction extends $pb.GeneratedMessage {
     $core.String? key,
     $core.String? actionId,
     $core.String? replyText,
+    $core.bool? open,
   }) {
     final result = InvokeAction._();
     if (key != null) result.key = key;
     if (actionId != null) result.actionId = actionId;
     if (replyText != null) result.replyText = replyText;
+    if (open != null) result.open = open;
     return result;
   }
 
@@ -509,6 +642,7 @@ class InvokeAction extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'key')
     ..aOS(2, _omitFieldNames ? '' : 'actionId')
     ..aOS(3, _omitFieldNames ? '' : 'replyText')
+    ..aOB(4, _omitFieldNames ? '' : 'open')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -560,6 +694,18 @@ class InvokeAction extends $pb.GeneratedMessage {
   $core.bool hasReplyText() => $_has(2);
   @$pb.TagNumber(3)
   void clearReplyText() => $_clearField(3);
+
+  /// Runs the notification's own tap, as tapping it on the source does,
+  /// rather than one of its actions: `action_id` is empty. Sources that
+  /// predate it answer `ok` false.
+  @$pb.TagNumber(4)
+  $core.bool get open => $_getBF(3);
+  @$pb.TagNumber(4)
+  set open($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOpen() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOpen() => $_clearField(4);
 }
 
 class InvokeActionResult extends $pb.GeneratedMessage {

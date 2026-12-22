@@ -360,6 +360,46 @@ class FakeWindows extends ChangeNotifier implements FeatureWindows {
 
   /// Says it can open windows, then fails to open the next one.
   bool refusesAlongside = false;
+
+  /// The windows opened alongside that fill their screen, where that
+  /// can change.
+  final Set<String> fullScreenAlongside = {};
+
+  /// Whether full screen can change, as on Windows and Linux.
+  bool canFullScreen = false;
+
+  @override
+  bool get canOpenAlongside => canOpen;
+
+  @override
+  bool? isAlongsideFullScreen(String id) => switch (canFullScreen) {
+    true => fullScreenAlongside.contains(id),
+    false => null,
+  };
+
+  @override
+  Future<void> setAlongsideFullScreen(
+    String id, {
+    required bool fullScreen,
+  }) async {
+    if (fullScreen) {
+      fullScreenAlongside.add(id);
+    }
+
+    if (!fullScreen) {
+      fullScreenAlongside.remove(id);
+    }
+
+    notifyListeners();
+  }
+
+  /// The window [id] leaves full screen on its own, as from a Mac's green
+  /// button.
+  void leaveFullScreen(String id) {
+    fullScreenAlongside.remove(id);
+    notifyListeners();
+  }
+
   FeatureWindow? window;
   final List<Size> shapes = [];
   int broughtToFront = 0;
@@ -756,6 +796,19 @@ class FakeFeed implements MirrorFeed {
   }
 }
 
+/// A phone's sound alone, kept: how often it was handed back.
+class FakeSoundFeed extends FakeFeed implements SoundFeed {
+  FakeSoundFeed(super.target);
+
+  int handBacks = 0;
+
+  @override
+  Future<void> handBack() async {
+    handBacks++;
+    await stop();
+  }
+}
+
 /// A route in memory: the test says where it stands and what it finds.
 class FakeRoute implements MirrorRoute {
   FakeRoute(this.id, {this.statusNow = const RouteReady(), this.control});
@@ -792,11 +845,19 @@ class FakeRoute implements MirrorRoute {
   @override
   Future<RouteStatus> status() async => statusNow;
 
+  /// What it found so far, then each change. It follows the changes from
+  /// the moment it is listened to, so a phone found right after is never
+  /// missed.
   @override
-  Stream<List<MirrorTarget>> get targets async* {
-    yield found;
-    yield* _targets.stream;
-  }
+  Stream<List<MirrorTarget>> get targets => Stream.multi((listener) {
+    listener.add(found);
+    // A change reaches it at once, as the cable's own list does.
+    final changes = _targets.stream.listen(
+      listener.addSync,
+      onError: listener.addErrorSync,
+    );
+    listener.onCancel = changes.cancel;
+  });
 
   @override
   Future<MirrorFeed> open(MirrorTarget target, FeedOptions options) async {

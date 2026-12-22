@@ -32,10 +32,18 @@ class MirrorInput extends StatefulWidget {
     this.composesText = false,
     this.locked = false,
     this.leaving,
+    this.passesKey,
   });
 
   /// One mouse wheel notch, in the pixels Flutter reports for it.
   static const pixelsPerNotch = 50.0;
+
+  /// The two fingers a trackpad's pinch plays on the device: ids no real
+  /// finger has.
+  static const pinchFingers = (0x7F000001, 0x7F000002);
+
+  /// How far each pinch finger starts from the pointer, in points.
+  static const pinchReach = 60.0;
 
   final Widget child;
 
@@ -78,6 +86,10 @@ class MirrorInput extends StatefulWidget {
   /// Backspace, the arrows and shortcuts still go as keys.
   final bool composesText;
 
+  /// Key presses the window around it keeps, such as a desktop's own
+  /// shortcuts: they, and their release, never reach the device.
+  final bool Function(KeyEvent event)? passesKey;
+
   @override
   State<MirrorInput> createState() => _MirrorInputState();
 }
@@ -89,6 +101,10 @@ class _MirrorInputState extends State<MirrorInput> {
 
   /// Keys whose press went as text: their release has nothing to send.
   final Set<PhysicalKeyboardKey> _typedKeys = {};
+
+  /// Keys whose press [MirrorInput.passesKey] kept: their repeats and
+  /// release go the same way.
+  final Set<PhysicalKeyboardKey> _passedKeys = {};
 
   /// Keys whose press went down on the device, and as what: their release
   /// lets that same key go, whatever was pressed meanwhile, so none stays
@@ -103,6 +119,11 @@ class _MirrorInputState extends State<MirrorInput> {
   /// has. The field keeps the word being typed: Vietnamese Telex turns
   /// "ee" into "ê" by rewriting what it typed before.
   final TextEditingController _composer = TextEditingController();
+
+  /// Where the last click or tap went in the app: the phone's text field
+  /// is almost always there, so the input method's own window, with
+  /// Pinyin's or Japanese's choices, opens next to it.
+  Offset? _typingAt;
 
   /// Keys reach this node first, before the field's own editing keys:
   /// outside composing, arrows, Delete and shortcuts are the device's.
@@ -209,6 +230,7 @@ class _MirrorInputState extends State<MirrorInput> {
             onPointerHover: (event) => _onHover(event, size),
             onPointerSignal: (event) => _onSignal(event, size),
             onPointerPanZoomUpdate: (event) => _onPan(event, size),
+            onPointerPanZoomEnd: (_) => _endPinch(size),
             child: widget.child,
           );
           if (!_isMouse) {
@@ -231,6 +253,11 @@ class _MirrorInputState extends State<MirrorInput> {
       );
     }
 
+    final composer = TextComposer(
+      controller: _composer,
+      focusNode: _composerFocus,
+    );
+
     return Focus(
       focusNode: widget.focusNode,
       onFocusChange: _onFocusChange,
@@ -238,13 +265,16 @@ class _MirrorInputState extends State<MirrorInput> {
         fit: .expand,
         children: [
           pointing,
-          PositionedDirectional(
-            start: 0,
-            bottom: 0,
-            child: TextComposer(
-              controller: _composer,
-              focusNode: _composerFocus,
-            ),
+          // One kind of Positioned either way, so the field, and the
+          // input method's word in progress, stay as it moves.
+          Positioned(
+            left: _typingAt?.dx ?? 0,
+            top: _typingAt?.dy,
+            bottom: switch (_typingAt) {
+              null => 0,
+              _ => null,
+            },
+            child: composer,
           ),
         ],
       ),
@@ -252,6 +282,27 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   /// With [MirrorInput.composesText], what the input method takes: every
+  /// Whether [event] is for the window around, by
+  /// [MirrorInput.passesKey].
+  bool _passes(KeyEvent event) {
+    final key = event.physicalKey;
+    if (event is KeyUpEvent) {
+      return _passedKeys.remove(key);
+    }
+
+    if (event is KeyRepeatEvent) {
+      return _passedKeys.contains(key);
+    }
+
+    final passesKey = widget.passesKey;
+    if (passesKey == null || !passesKey(event)) {
+      return false;
+    }
+
+    _passedKeys.add(key);
+    return true;
+  }
+
   /// key while it composes, and keys that type a character without a
   /// shortcut modifier. Their release is its own too.
   bool _goesToComposer(KeyEvent event) {
@@ -413,6 +464,7 @@ class _MirrorInputState extends State<MirrorInput> {
     if (widget.composesText) {
       _settle();
       _composerFocus.requestFocus();
+      _typeAt(event);
     }
 
     if (_isFinger(event)) {
@@ -429,6 +481,18 @@ class _MirrorInputState extends State<MirrorInput> {
 
     _pressed[event.pointer] = event.buttons;
     _send(SendPointer(_pointerOf(.down, event, size)));
+  }
+
+  void _typeAt(PointerDownEvent event) {
+    final isPrimary = switch (event.kind) {
+      .touch || .stylus => true,
+      _ => event.buttons == kPrimaryMouseButton,
+    };
+    if (!isPrimary || event.localPosition == _typingAt) {
+      return;
+    }
+
+    setState(() => _typingAt = event.localPosition);
   }
 
   void _onHover(PointerHoverEvent event, Size size) {
@@ -479,6 +543,12 @@ class _MirrorInputState extends State<MirrorInput> {
   /// Two fingers on a trackpad arrive as a pan, not as a wheel: the
   /// content follows the fingers, so the scroll goes the other way.
   void _onPan(PointerPanZoomUpdateEvent event, Size size) {
+    final pinching = _pinchNow != null || (event.scale - 1).abs() > 0.02;
+    if (pinching) {
+      _pinch(event, size);
+      return;
+    }
+
     final delta = event.localPanDelta;
     if (delta == Offset.zero) {
       return;
@@ -486,6 +556,50 @@ class _MirrorInputState extends State<MirrorInput> {
 
     _scroll(event, -delta, size);
   }
+
+  /// A trackpad's pinch under way: where it is centred, and how far each
+  /// finger is from there now.
+  ({Offset at, Offset reach})? _pinchNow;
+
+  /// The phone has no trackpad: a pinch goes as two fingers that spread or
+  /// close around the pointer, for maps and photos to zoom.
+  void _pinch(PointerPanZoomUpdateEvent event, Size size) {
+    final before = _pinchNow;
+    final at = before?.at ?? event.localPosition;
+    final reach = Offset(MirrorInput.pinchReach * event.scale, 0);
+    final phase = switch (before) {
+      null => PointerPhase.down,
+      _ => PointerPhase.move,
+    };
+
+    _pinchNow = (at: at, reach: reach);
+    _sendFinger(phase, MirrorInput.pinchFingers.$1, at - reach, size);
+    _sendFinger(phase, MirrorInput.pinchFingers.$2, at + reach, size);
+  }
+
+  /// The fingers lift where they are: lifted together at the centre, an
+  /// app would see the pinch close at the last moment.
+  void _endPinch(Size size) {
+    final pinch = _pinchNow;
+    if (pinch == null) {
+      return;
+    }
+
+    _pinchNow = null;
+    _sendFinger(.up, MirrorInput.pinchFingers.$1, pinch.at - pinch.reach, size);
+    _sendFinger(.up, MirrorInput.pinchFingers.$2, pinch.at + pinch.reach, size);
+  }
+
+  void _sendFinger(PointerPhase phase, int id, Offset at, Size size) => _send(
+    SendPointer(
+      MirrorPointer(
+        phase: phase,
+        x: _fraction(at.dx, size.width),
+        y: _fraction(at.dy, size.height),
+        pointerId: id,
+      ),
+    ),
+  );
 
   void _scroll(PointerEvent event, Offset pixels, Size size) {
     final notches = pixels / MirrorInput.pixelsPerNotch;
@@ -529,6 +643,10 @@ class _MirrorInputState extends State<MirrorInput> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (_passes(event)) {
+      return .ignored;
+    }
+
     if (_goesToComposer(event)) {
       return .ignored;
     }

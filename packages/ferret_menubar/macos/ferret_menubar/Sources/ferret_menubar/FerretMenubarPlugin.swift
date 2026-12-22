@@ -116,6 +116,11 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
                 try? await flutterApi?.onAlongsideWindowClosed(id: id, viewId: viewId)
             }
         }
+        alongsideController.onFullScreenChanged = { id, fullScreen in
+            Task { @MainActor in
+                try? await flutterApi?.onAlongsideFullScreenChanged(id: id, fullScreen: fullScreen)
+            }
+        }
         alongsideController.onDragEntered = dragEntered
         alongsideController.onDragUpdated = dragUpdated
         alongsideController.onDragExited = dragExited
@@ -372,6 +377,10 @@ public class FerretMenubarPlugin: NSObject, FlutterPlugin, MenubarHostApi {
 
     func setAlongsideOnTop(id: String, onTop: Bool) throws {
         Self.alongsideController?.setOnTop(id: id, onTop: onTop)
+    }
+
+    func setAlongsideFullScreen(id: String, fullScreen: Bool) throws {
+        Self.alongsideController?.setFullScreen(id: id, fullScreen: fullScreen)
     }
 
     func closeAlongsideWindow(id: String) throws {

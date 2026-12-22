@@ -16,19 +16,23 @@ add_executable(decoder_test
 
 if(WIN32)
   target_sources(decoder_test PRIVATE
+    "${NATIVE}/windows/d3d_device.cc"
+    "${NATIVE}/windows/d3d_picture_output.cc"
     "${NATIVE}/windows/media_foundation_backend.cc"
     "${NATIVE}/windows/windows_backends.cc"
     "${NATIVE}/../windows/main_thread.cpp"
   )
   target_compile_definitions(decoder_test PRIVATE NOMINMAX UNICODE _UNICODE
     _CRT_SECURE_NO_WARNINGS)
-  target_link_libraries(decoder_test PRIVATE ole32 mfuuid)
+  target_link_libraries(decoder_test PRIVATE ole32 mfuuid d3d11 dxgi)
   target_compile_options(decoder_test PRIVATE /W4 /WX /wd4100)
 else()
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
   find_package(Threads REQUIRED)
   target_sources(decoder_test PRIVATE
+    "${NATIVE}/linux/dmabuf_picture_output.cc"
+    "${NATIVE}/linux/gbm_buffers.cc"
     "${NATIVE}/linux/gstreamer_backend.cc"
     "${NATIVE}/linux/libavcodec_backend.cc"
     "${NATIVE}/linux/linux_backends.cc"

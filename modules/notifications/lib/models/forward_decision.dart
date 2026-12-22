@@ -5,8 +5,7 @@ enum ForwardDecision {
   /// Mirroring is off on this device.
   disabled,
 
-  /// Ongoing, a foreground service, media controls, quiet, a group summary
-  /// or empty.
+  /// A group summary, empty, or quiet without being live status.
   noise,
 
   /// The person muted the app, or picked only other apps.

@@ -60,6 +60,10 @@ class InboxViewModel extends ChangeNotifier {
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   final Map<String, List<MirroredNotification>> _byDevice = {};
+
+  /// Ongoing notifications per phone, by key, in the order they came. They
+  /// never pop up and Clear all leaves them: they end on the phone.
+  final Map<String, Map<String, MirroredNotification>> _ongoing = {};
   final Map<String, MirroredNotification> _byNotice = {};
   final Set<String> _catchUpNotices = {};
 
@@ -79,6 +83,11 @@ class InboxViewModel extends ChangeNotifier {
   };
 
   bool get isEmpty => _byDevice.values.every((items) => items.isEmpty);
+
+  /// What [deviceId] shows as ongoing right now, such as a download or a
+  /// route, in the order it came.
+  List<MirroredNotification> ongoingFrom(String deviceId) =>
+      List.unmodifiable(_ongoing[deviceId]?.values ?? const []);
 
   /// The name of [deviceId] as paired, even while it is offline.
   String deviceName(String deviceId) => _deviceName(deviceId);
@@ -103,14 +112,20 @@ class InboxViewModel extends ChangeNotifier {
         ),
       ];
 
-  /// Dismisses [notification] here and on its phone.
+  /// Dismisses [notification] here and on its phone. An ongoing one stays:
+  /// it ends on the phone.
   Future<void> dismiss(MirroredNotification notification) async {
+    if (notification.ongoing) {
+      return;
+    }
+
     _forget(notification.deviceId, notification.key);
     notifyListeners();
     await _feature.dismiss(notification.deviceId, notification.key);
   }
 
-  /// Clears this computer's list and notices. The phones keep theirs.
+  /// Clears this computer's list and notices. The phones keep theirs, and
+  /// ongoing ones stay.
   Future<void> clearAll() async {
     final noticeIds = [..._byNotice.keys];
     _byNotice.clear();
@@ -131,11 +146,22 @@ class InboxViewModel extends ChangeNotifier {
   /// Drops what came from devices no longer paired, here and in the
   /// notification center: a removed phone's messages don't stay behind.
   Future<void> keepOnly(Set<String> pairedIds) async {
+    final droppedOngoing = _ongoing.keys
+        .where((deviceId) => !pairedIds.contains(deviceId))
+        .toList();
+    for (final deviceId in droppedOngoing) {
+      _ongoing.remove(deviceId);
+    }
+
     final gone = [
       for (final deviceId in _byDevice.keys)
         if (!pairedIds.contains(deviceId)) deviceId,
     ];
     if (gone.isEmpty) {
+      if (droppedOngoing.isNotEmpty) {
+        notifyListeners();
+      }
+
       return;
     }
 
@@ -178,14 +204,33 @@ class InboxViewModel extends ChangeNotifier {
         _onRemoved(deviceId, key);
       case MirrorCaughtUp():
         _onCaughtUp(event);
-      case MirrorSettingsChanged() ||
-          MirrorSettingsUnavailable() ||
-          MirrorSourceGone():
+      case MirrorSourceGone(:final deviceId):
+        _ongoing.remove(deviceId);
+        notifyListeners();
+      case MirrorSettingsChanged() || MirrorSettingsUnavailable():
         notifyListeners();
     }
   }
 
+  /// Keeps [notification] with its phone's ongoing ones, in its place when
+  /// it updates. No notice: it would pop up with every step of a download.
+  void _onOngoing(MirroredNotification notification) {
+    final deviceId = notification.deviceId;
+    if (_byNotice.containsKey(_noticeId(deviceId, notification.key))) {
+      _forget(deviceId, notification.key);
+    }
+
+    _ongoing.putIfAbsent(deviceId, () => {})[notification.key] = notification;
+    notifyListeners();
+  }
+
   void _onPosted(MirroredNotification posted) {
+    if (posted.ongoing) {
+      _onOngoing(posted);
+      return;
+    }
+
+    _ongoing[posted.deviceId]?.remove(posted.key);
     final notification = switch (posted.textHidden) {
       true => posted.withText(_strings().codeHidden),
       false => posted,
@@ -287,7 +332,8 @@ class InboxViewModel extends ChangeNotifier {
   }
 
   void _onRemoved(String deviceId, String key) {
-    if (!_forget(deviceId, key)) {
+    final wasOngoing = _ongoing[deviceId]?.remove(key) != null;
+    if (!_forget(deviceId, key) && !wasOngoing) {
       return;
     }
 
@@ -304,7 +350,10 @@ class InboxViewModel extends ChangeNotifier {
       _forget(deviceId, key);
     }
 
-    if (stale.isNotEmpty) {
+    final ongoing = _ongoing[deviceId] ?? {};
+    final ongoingBefore = ongoing.length;
+    ongoing.removeWhere((key, _) => !event.activeKeys.contains(key));
+    if (stale.isNotEmpty || ongoing.length != ongoingBefore) {
       notifyListeners();
     }
 
@@ -376,6 +425,10 @@ class InboxViewModel extends ChangeNotifier {
 
   /// Sends [text] as the answer to [notification] on its phone. False when
   /// the phone is gone or the notification no longer takes a reply.
+  /// Opens [notification] on its phone, as tapping it there does.
+  Future<bool> open(MirroredNotification notification) =>
+      _feature.open(notification.deviceId, notification.key);
+
   Future<bool> reply(MirroredNotification notification, String text) async {
     final action = notification.replyAction;
     if (action == null || text.trim().isEmpty) {

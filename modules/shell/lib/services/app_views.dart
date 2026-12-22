@@ -7,6 +7,7 @@ import 'package:ferret_system/ferret_system.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/active_navigator_key.dart';
+import 'package:shell/services/window_menu_registry.dart';
 
 /// The Flutter views Ferret draws on this device. Everywhere there is the
 /// main one; on a Mac that is the menubar popover, and the desktop window
@@ -127,6 +128,7 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
       direction: ViewFocusDirection.undefined,
     );
     _lastFocusedView = viewId;
+    windowMenus.focus(viewId);
     _focusView(event);
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
@@ -140,6 +142,9 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
 
   int? _lastFocusedView;
 
+  /// The menus each window adds to the Mac's menu bar.
+  final windowMenus = WindowMenuRegistry();
+
   @override
   void dispose() {
     if (_started) {
@@ -150,6 +155,7 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(subscription.cancel());
     }
 
+    windowMenus.dispose();
     super.dispose();
   }
 

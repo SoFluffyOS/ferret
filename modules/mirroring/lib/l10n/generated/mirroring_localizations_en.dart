@@ -932,7 +932,7 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device goes quiet while its sound plays here. Changing it restarts the picture.';
+    return '$device goes quiet while its sound plays here.';
   }
 
   @override
@@ -1921,6 +1921,16 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Desktop';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key leaves full screen';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Search $device\'s apps';
   }
@@ -1939,6 +1949,12 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Open in its own window';
+
+  @override
+  String get appMoveToDesktop => 'Move to Desktop';
+
+  @override
   String get desktopFavourites => 'Favourites';
 
   @override
@@ -1953,12 +1969,43 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Size';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Settings';
+
+  @override
+  String get desktopSettingsApp => 'Desktop settings';
+
+  @override
+  String get desktopWallpaperTracks => 'Tracks';
+
+  @override
+  String get desktopWallpaperPaws => 'Paws';
+
+  @override
+  String get desktopWallpaperRelay => 'Relay';
+
+  @override
+  String get desktopWallpaperOled => 'Black (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Phone apps';
+
+  @override
+  String get desktopAppSize => 'App size';
+
+  @override
+  String get desktopAppSizeKeywords => 'scale zoom bigger smaller larger text';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Apps you open from now on take the new size.';
+
+  @override
+  String get desktopPictures => 'Pictures';
 
   @override
   String get desktopAddFavourite => 'Add to favourites';
@@ -2016,6 +2063,20 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
       'Ferret couldn\'t bring it to the front. Open it from the phone\'s recent apps.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device\'s apps are in the dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Click one to open it in a window, or press $keys to search them all.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Click one to open it in a window, or search them all with the magnifier.';
+
+  @override
   String appOpening(String app) {
     return 'Opening $app…';
   }
@@ -2033,6 +2094,19 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'Unlock $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app opens here as soon as it\'s unlocked.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Unlock it, then try again.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2269,4 +2343,45 @@ class MirroringLocalizationsEn extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Send file…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Close $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'It closes on $device too.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Close $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get forceStop => 'Force stop';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Force stop $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Everything it does on $device stops, even in the background. Anything not saved may be lost.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Ask before closing an app';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'close quit stop confirm window';
+
+  @override
+  String get desktopOpenInWindow => 'Open in a window';
 }

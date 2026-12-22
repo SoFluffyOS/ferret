@@ -7,6 +7,7 @@ import 'package:ferret_mirror_scrcpy/src/adb/adb.dart';
 import 'package:ferret_mirror_scrcpy/src/apps/apps.dart';
 import 'package:ferret_mirror_scrcpy/src/files/files.dart';
 import 'package:ferret_mirror_scrcpy/src/route/scrcpy_feed.dart';
+import 'package:ferret_mirror_scrcpy/src/route/scrcpy_sound_feed.dart';
 import 'package:ferret_mirror_scrcpy/src/server/server.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
@@ -22,7 +23,13 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// [toolsDirectory] is where downloaded platform tools and scrcpy's server
 /// go; it defaults to a `mirror_scrcpy` folder in the app support folder.
-class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
+class ScrcpyRoute
+    implements
+        ToolInstaller,
+        AppDisplayRoute,
+        AppClosingRoute,
+        DeviceFilesRoute,
+        SoundRoute {
   ScrcpyRoute({
     Future<Directory> Function()? toolsDirectory,
     Future<AdbBridge?> Function()? findAdb,
@@ -101,7 +108,7 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   late final AdbInstaller _installer;
   late final ScrcpyServerBundle _serverBundle;
   late final StreamController<List<MirrorTarget>> _changes;
-  final Set<ScrcpyFeed> _feeds = {};
+  final Set<MirrorFeed> _feeds = {};
 
   final Map<String, ({DateTime at, Future<TaskLook> look})> _looks = {};
 
@@ -203,6 +210,28 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
   }
 
   @override
+  Future<SoundFeed> openSound(
+    MirrorTarget target,
+    List<MirrorAudioCodec> codecs,
+  ) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw StateError('adb is not installed: check status() first');
+    }
+
+    late final ScrcpySoundFeed feed;
+    feed = ScrcpySoundFeed(
+      target: target,
+      adb: adb,
+      serverBundle: _serverBundle,
+      codecs: codecs,
+      onEnded: () => _feeds.remove(feed),
+    );
+    _feeds.add(feed);
+    return feed;
+  }
+
+  @override
   Future<AppDisplaySupport> appDisplaySupport(MirrorTarget target) async {
     final adb = await _locateAdb();
     if (adb == null) {
@@ -258,6 +287,18 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     }
   }
 
+  @override
+  Future<Set<String>> launcherPackages(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      throw const AdbException('adb is not installed');
+    }
+
+    return LauncherPackages.parse(
+      await adb.shell(target.id, LauncherPackages.command),
+    );
+  }
+
   /// Every window of a phone asks; they share one `am stack list` a
   /// second.
   @override
@@ -299,6 +340,26 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     );
     _feeds.add(feed);
     return feed;
+  }
+
+  @override
+  Future<bool> isLocked(MirrorTarget target) async {
+    final adb = await _locateAdb();
+    if (adb == null || target.routeId != routeId) {
+      return false;
+    }
+
+    try {
+      final policy = await adb.shell(
+        target.id,
+        PhoneLock.command,
+        timeout: ScrcpyFeed.lockCheckTimeout,
+      );
+      return PhoneLock.isShowing(policy);
+    } on AdbException catch (error) {
+      printDebug('Whether the phone is locked is unknown: ${error.message}');
+      return false;
+    }
   }
 
   /// Sends the phone's own screen the intent its launcher sends for the
@@ -355,6 +416,76 @@ class ScrcpyRoute implements ToolInstaller, AppDisplayRoute, DeviceFilesRoute {
     } on AdbException catch (error) {
       printWarning('Bringing an app to the phone\'s front failed', error);
       return false;
+    }
+  }
+
+  /// Looks at the phone afresh, then removes the root task of each of
+  /// [packageName]'s tasks with `am stack remove`.
+  @override
+  Future<bool> closeApp(MirrorTarget target, String packageName) async {
+    if (target.routeId != routeId || !PhoneApp.isPackageName(packageName)) {
+      return false;
+    }
+
+    final TaskLook look;
+    try {
+      look = await taskLook(target, fresh: true);
+    } on AdbException catch (error) {
+      printWarning('Looking for an app to close failed', error);
+      return false;
+    }
+
+    final roots = {
+      for (final task in look.tasks)
+        if (task.packageName == packageName && task.movesAlone) task.rootTaskId,
+    };
+    var closed = false;
+    for (final root in roots) {
+      closed = await _removeRootTask(target, root) || closed;
+    }
+
+    return closed;
+  }
+
+  @override
+  Future<bool> closeTask(MirrorTarget target, PhoneTask task) async {
+    if (target.routeId != routeId || !task.movesAlone) {
+      return false;
+    }
+
+    return _removeRootTask(target, task.rootTaskId);
+  }
+
+  @override
+  Future<bool> forceStop(MirrorTarget target, String packageName) async {
+    if (target.routeId != routeId || !PhoneApp.isPackageName(packageName)) {
+      return false;
+    }
+
+    return _phoneSays(target, ['am', 'force-stop', packageName]);
+  }
+
+  /// What the phone remembers of its root task [rootTaskId] goes with it,
+  /// as from Recents.
+  Future<bool> _removeRootTask(MirrorTarget target, int rootTaskId) =>
+      _phoneSays(target, ['am', 'stack', 'remove', '$rootTaskId']);
+
+  /// Runs [command] on [target], which changes what is open there: the
+  /// next look asks the phone again. False when adb or the phone failed.
+  Future<bool> _phoneSays(MirrorTarget target, List<String> command) async {
+    final adb = await _locateAdb();
+    if (adb == null) {
+      return false;
+    }
+
+    try {
+      final answer = await adb.shell(target.id, command);
+      return !answer.contains('Error') && !answer.contains('Exception');
+    } on AdbException catch (error) {
+      printWarning('Closing an app on the phone failed', error);
+      return false;
+    } finally {
+      _looks.remove(target.id);
     }
   }
 

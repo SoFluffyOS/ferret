@@ -197,6 +197,7 @@ class MirroringFeature extends Feature {
   MirrorSource? _source;
   CameraSource? _camera;
   MirrorViewer? _viewer;
+  PhoneSounds? _sounds;
   MirrorRoutes? _routes;
   DisplaySource? _display;
   DisplayCapture? _displayCapture;
@@ -226,7 +227,54 @@ class MirroringFeature extends Feature {
   /// What can decode an app's pictures here, and what it decodes.
   MirrorDecoder createDecoder() => _createDecoder();
 
-  List<MirrorCodec> get codecs => _codecs ?? MirrorDecoder.platformCodecs;
+  /// Something that plays a phone's sound on this computer.
+  AudioSink createAudioSink() => (_createAudioSink ?? AudioSink.current)();
+
+  /// What this computer plays of a phone's sound, best first. Empty where
+  /// it plays none.
+  List<MirrorAudioCodec> get audioCodecs =>
+      _audioCodecs ?? AudioSink.platformCodecs;
+
+  /// What this computer decodes: on Windows and Linux, what
+  /// [decodesH264] found once it looked.
+  List<MirrorCodec> get codecs =>
+      _codecs ?? _codecsFound ?? MirrorDecoder.platformCodecs;
+
+  /// Whether this computer may decode H.264: it does, or, on Windows and
+  /// Linux, it looks for a decoder the system has when one is needed.
+  bool get mayDecodeH264 => switch (_codecs) {
+    final known? => known.contains(MirrorCodec.h264),
+    null =>
+      codecs.contains(MirrorCodec.h264) ||
+          io.Platform.isWindows ||
+          io.Platform.isLinux,
+  };
+
+  /// Whether this computer decodes H.264, looking for a decoder on
+  /// Windows and Linux. A decoder found is kept; with none, the next ask
+  /// looks again, after the person installed one.
+  Future<bool> decodesH264() async {
+    if (codecs.contains(MirrorCodec.h264)) {
+      return true;
+    }
+
+    if (_codecs != null) {
+      return false;
+    }
+
+    final found = await (_looking ??= _codecsHere());
+    _looking = null;
+    final decodes = found.contains(MirrorCodec.h264);
+    if (decodes) {
+      _codecsFound = found;
+    }
+
+    return decodes;
+  }
+
+  /// A look for a decoder under way, so two asks share it.
+  Future<List<MirrorCodec>>? _looking;
+  List<MirrorCodec>? _codecsFound;
 
   /// What a phone's app copied lands on this computer's clipboard the
   /// same way as what a shown phone copies: held while Ferret is locked.
@@ -323,6 +371,10 @@ class MirroringFeature extends Feature {
   /// What shows other screens here: a computer's side, or a phone's
   /// while it can be a computer's display. Null on the rest.
   MirrorViewer? get viewer => _viewer;
+
+  /// Where each phone's sound plays, for everything that shows a phone.
+  /// Null where nothing shows other screens.
+  PhoneSounds? get sounds => _sounds;
 
   /// This computer's side of lending its desktop as another device's
   /// display, or null where it can't.
@@ -427,8 +479,16 @@ class MirroringFeature extends Feature {
           false => const [],
         },
       );
+      final sounds = PhoneSounds(
+        reachFor: routes.soundReachFor,
+        settings: settings,
+        createSink: createAudioSink,
+        codecs: audioCodecs,
+        clock: _clock,
+      );
       final viewer = MirrorViewer(
         routes: routes,
+        sounds: sounds,
         writeClipboard: _putCopiedText,
         createDecoder: _createDecoder,
         codecs: _codecs ?? MirrorDecoder.platformCodecs,
@@ -445,10 +505,20 @@ class MirroringFeature extends Feature {
       );
       routes.isShowingIncoming = () => viewer.isShowingIncoming;
       _routes = routes;
+      _sounds = sounds;
       _viewer = viewer;
       _subscriptions
         ..add(viewer.changes.listen((_) => _emit()))
-        ..add(routes.changes.listen((_) => _emit()))
+        // A cable that came or went, or Sound's setting, may move where a
+        // phone's sound plays.
+        ..add(
+          routes.changes.listen((_) {
+            sounds.sync();
+            _emit();
+          }),
+        )
+        ..add(settings.changes.listen((_) => sounds.sync()))
+        ..add(sounds.changes.listen((_) => _emit()))
         ..add(
           routes.incoming.listen(
             (feed) => unawaited(viewer.showIncoming(feed)),
@@ -470,6 +540,7 @@ class MirroringFeature extends Feature {
     await _source?.dispose();
     await _camera?.dispose();
     await _viewer?.dispose();
+    await _sounds?.dispose();
     await _routes?.dispose();
     final display = _display;
     if (display != null) {

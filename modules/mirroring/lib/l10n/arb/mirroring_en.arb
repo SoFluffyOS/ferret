@@ -879,7 +879,7 @@
     }
   },
   "soundVolume": "Volume",
-  "soundMovesNote": "{device} goes quiet while its sound plays here. Changing it restarts the picture.",
+  "soundMovesNote": "{device} goes quiet while its sound plays here.",
   "@soundMovesNote": {
     "placeholders": {
       "device": {
@@ -1862,6 +1862,24 @@
   },
   "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
   "desktop": "Desktop",
+  "desktopWindowTitle": "{device} — Desktop",
+  "@desktopWindowTitle": {
+    "description": "The title of the window that shows a phone's whole desktop, such as \"Pixel 9 — Desktop\".",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopFullScreenHint": "{key} leaves full screen",
+  "@desktopFullScreenHint": {
+    "description": "Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "desktopSearchHint": "Search {device}'s apps",
   "@desktopSearchHint": {
     "placeholders": {
@@ -1891,6 +1909,14 @@
       }
     }
   },
+  "appOpenOwnWindow": "Open in its own window",
+  "@appOpenOwnWindow": {
+    "description": "In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it."
+  },
+  "appMoveToDesktop": "Move to Desktop",
+  "@appMoveToDesktop": {
+    "description": "In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button."
+  },
   "desktopFavourites": "Favourites",
   "desktopRecent": "Recent",
   "desktopAllApps": "All apps",
@@ -1902,7 +1928,6 @@
       }
     }
   },
-  "desktopScale": "Size",
   "desktopScalePercent": "{percent} %",
   "@desktopScalePercent": {
     "placeholders": {
@@ -1910,6 +1935,50 @@
         "type": "String"
       }
     }
+  },
+  "desktopSettings": "Settings",
+  "@desktopSettings": {
+    "description": "The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock."
+  },
+  "desktopSettingsApp": "Desktop settings",
+  "@desktopSettingsApp": {
+    "description": "The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app."
+  },
+  "desktopWallpaperTracks": "Tracks",
+  "@desktopWallpaperTracks": {
+    "description": "A Ferret Desktop wallpaper: faint trails of paw prints crossing the screen past the ferret. A noun: the tracks an animal leaves."
+  },
+  "desktopWallpaperPaws": "Paws",
+  "@desktopWallpaperPaws": {
+    "description": "A Ferret Desktop wallpaper: big faint paw prints in an even pattern. A noun."
+  },
+  "desktopWallpaperRelay": "Relay",
+  "@desktopWallpaperRelay": {
+    "description": "A Ferret Desktop wallpaper: dots, standing for your devices, on orbits around the ferret, as Ferret relays between them. A noun."
+  },
+  "desktopWallpaperOled": "Black (OLED)",
+  "@desktopWallpaperOled": {
+    "description": "A Ferret Desktop wallpaper of true black, for an OLED screen. OLED stays as is."
+  },
+  "desktopPhoneApps": "Phone apps",
+  "@desktopPhoneApps": {
+    "description": "A page of Ferret Desktop's Settings: how the phone's apps show in their windows."
+  },
+  "desktopAppSize": "App size",
+  "@desktopAppSize": {
+    "description": "A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %."
+  },
+  "desktopAppSizeKeywords": "scale zoom bigger smaller larger text",
+  "@desktopAppSizeKeywords": {
+    "description": "Words, separated by spaces, that find App size when searched in Settings. Not shown."
+  },
+  "desktopAppSizeNote": "Apps you open from now on take the new size.",
+  "@desktopAppSizeNote": {
+    "description": "Under App size: a new size applies to the apps opened after it changes, not to those already open."
+  },
+  "desktopPictures": "Pictures",
+  "@desktopPictures": {
+    "description": "In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows."
   },
   "desktopAddFavourite": "Add to favourites",
   "desktopRemoveFavourite": "Remove from favourites",
@@ -1980,6 +2049,30 @@
     }
   },
   "desktopLeftBehindBody": "Ferret couldn't bring it to the front. Open it from the phone's recent apps.",
+  "desktopWelcomeTitle": "{device}'s apps are in the dock",
+  "@desktopWelcomeTitle": {
+    "description": "Ferret Desktop's first-time card: where the phone's apps are.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Pixel 9"
+      }
+    }
+  },
+  "desktopWelcomeBody": "Click one to open it in a window, or press {keys} to search them all.",
+  "@desktopWelcomeBody": {
+    "description": "Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.",
+    "placeholders": {
+      "keys": {
+        "type": "String",
+        "example": "Ctrl+Shift+L"
+      }
+    }
+  },
+  "desktopWelcomeBodyNoKeys": "Click one to open it in a window, or search them all with the magnifier.",
+  "@desktopWelcomeBodyNoKeys": {
+    "description": "desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button."
+  },
   "appOpening": "Opening {app}…",
   "@appOpening": {
     "placeholders": {
@@ -2011,6 +2104,23 @@
     }
   },
   "appStayedBody": "Some apps only open on the phone's own screen. In split screen? Leave it and try again.",
+  "appLockedTitle": "Unlock {device}",
+  "@appLockedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "appLockedBody": "{app} opens here as soon as it's unlocked.",
+  "@appLockedBody": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "endPhoneLockedBody": "Unlock it, then try again.",
   "appFailedTitle": "{device} couldn't send {app}",
   "@appFailedTitle": {
     "placeholders": {
@@ -2429,5 +2539,70 @@
   "sendFile": "Send file…",
   "@sendFile": {
     "description": "In the More menu of a device's screen: pick files to send to it."
+  },
+  "closeAppTitle": "Close {app}?",
+  "@closeAppTitle": {
+    "description": "Asked before an app's window closes in Ferret Desktop: closing it closes the app on the phone too.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "closeAppBody": "It closes on {device} too.",
+  "@closeAppBody": {
+    "description": "Under 'Close {app}?': the app closes on the phone, as when it is swiped away from Recents.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "closeAppNamed": "Close {app}",
+  "@closeAppNamed": {
+    "description": "Button beside an app open on the phone, in Ferret Desktop's dock: closes it there. Close is a verb.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "dontAskAgain": "Don't ask again",
+  "@dontAskAgain": {
+    "description": "A checkbox in the question before closing an app: close the next ones without asking."
+  },
+  "forceStop": "Force stop",
+  "@forceStop": {
+    "description": "As in Android's app info: stops all of an app, services included. A verb."
+  },
+  "forceStopTitle": "Force stop {app}?",
+  "@forceStopTitle": {
+    "description": "Asked before an app is force stopped on the phone from Ferret Desktop.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "forceStopBody": "Everything it does on {device} stops, even in the background. Anything not saved may be lost.",
+  "@forceStopBody": {
+    "description": "Under 'Force stop {app}?'.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopAskBeforeClosing": "Ask before closing an app",
+  "@desktopAskBeforeClosing": {
+    "description": "A switch in Ferret Desktop's Settings: closing an app's window asks first, as it closes the app on the phone too."
+  },
+  "desktopAskBeforeClosingKeywords": "close quit stop confirm window",
+  "@desktopAskBeforeClosingKeywords": {
+    "description": "More words that find the setting 'Ask before closing an app' in Settings' search, separated by spaces."
+  },
+  "desktopOpenInWindow": "Open in a window",
+  "@desktopOpenInWindow": {
+    "description": "In the menu of an app open on the phone, in Ferret Desktop's dock: moves it into a window of the desktop."
   }
 }

@@ -25,12 +25,24 @@ The Notifications card on the home screen shows the last few from each phone. **
 
 ## 🧘 No floods
 
-- Only notifications posted **after** your phone connects are sent. Nothing that was already on your phone is replayed.
+- Only notifications posted **after** your phone connects are sent. Nothing that was already on your phone is replayed, except what is still going on, below.
 - The same notification is sent once. An app that re-posts it with the same text doesn't ping you again.
-- Ongoing ones (navigation, downloads), music controls, silent ones and group summaries stay on the phone. So do Ferret's own.
+- Silent ones (the phone's own **Silent** section, such as offers and suggestions) and group summaries stay on the phone. So do Ferret's own.
 - Your computer was asleep? When it reconnects you get **one** summary, "6 notifications while away, from Signal, WhatsApp", not six popups.
 - Five busy group chats at once? Each app pops up at most **3** times a minute, and your phone at most **6**. The rest wait quietly in Ferret, and one silent notice says "More from WhatsApp, Zalo. Kept quiet in Ferret." Tap it to read them. One-time codes always pop up.
-- Download bars that are still moving stay on the phone. You see the finished one.
+- A download bar sends at most one update a second. The finished one comes as a normal notification.
+
+## ⏳ What's still going on
+
+A download, a route, a call, a running timer, a VPN or the music player: these ongoing notifications come to your computer too, for [Ferret Desktop](ferret-desktop.md).
+
+- They never pop up and never make a sound.
+- They sit in their own **Ongoing** list at the top of Ferret Desktop's notifications, with their progress bar.
+- **Clear all** and **Dismiss** leave them alone: they end on the phone.
+- The ones already showing when your computer connects come along.
+- Ferret's own notification list and the computer's notification center don't show them.
+
+Both your phone and your computer need this version of Ferret or newer: an older computer never gets them.
 
 ## 🔑 Codes stay on your phone
 

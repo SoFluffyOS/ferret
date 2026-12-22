@@ -51,7 +51,14 @@ GStreamer, libavcodec and mfplat.dll are loaded with `dlopen`/`LoadLibrary` whil
 
 ### Pictures
 
-Decoded pictures become RGBA in a three-buffer `PictureStore` (the decoder writes one, one waits, Flutter's render thread reads the third, nobody blocks) and reach Flutter as a pixel buffer texture (`FlPixelBufferTexture`, `FlutterDesktopPixelBuffer`). That works on every GPU and driver, including software rendering and WSL. GStreamer converts with `videoconvert`; libavcodec's I420 and Media Foundation's NV12 are converted in C++, with the colours the SPS's VUI gives, else the decoder's, else BT.709 for a picture 1280 or more on its long side and BT.601 below.
+A session hands its pictures to a `PictureOutput`, chosen when the plugin makes the texture:
+
+- **On the GPU** (`D3dPictureOutput` on Windows, `DmabufPictureOutput` on Linux), shown with `sofluffy_texture`: Flutter opens the buffers on its own device and draws them without a copy. Three buffers take turns (Flutter draws one, one waits, one is drawn), and a buffer is written again only once `sofluffy_texture` says Flutter is done with it.
+  - Windows: Media Foundation decodes on a D3D11 device made on Flutter's own adapter (`FlutterDesktopPluginRegistrarGetGraphicsAdapter`), each decoder its own device. Its NV12 texture goes through the GPU's video processor into a BGRA texture with a legacy shared handle; an event query makes sure the GPU finished before Flutter's device reads it. Where the GPU can't decode, Media Foundation decodes on the CPU and the NV12 picture is uploaded and converted the same way.
+  - Linux: VA-API (`vah264dec ! vapostproc`) gives linear BGRA dmabufs (`drm-format=AR24` from GStreamer 1.24, `format=BGRA` before). The output keeps each GstBuffer until Flutter is done with it, so the decoder's pool can't write into a picture on screen, and tells its buffers apart by inode. Pictures from the other decoders are written by the CPU into linear GBM buffers of the output's own. VA-API is tried only where its elements start (they open the GPU at READY), and GBM only on a render node that allocates a buffer: WSL's `vgem` opens but makes none.
+- **In memory**, where the GPU can't take them (no D3D11 video, no render node that allocates, or `FERRET_H264_GPU=0`): RGBA in a three-buffer `PictureStore` (the decoder writes one, one waits, Flutter's render thread reads the third, nobody blocks), shown as a pixel buffer texture (`FlPixelBufferTexture`, `FlutterDesktopPixelBuffer`). That works on every GPU and driver, including software rendering and WSL.
+
+Colours are the SPS's VUI's, else the decoder's, else BT.709 for a picture 1280 or more on its long side and BT.601 below, both for the GPU's conversion and the C++ one. GStreamer's in-memory path converts with `videoconvert`.
 
 ### The channel
 
@@ -70,8 +77,7 @@ Windows and Linux speak the same `MirrorDecoderHostApi` as macOS and Android, so
 
 ## Left for later
 
-- Zero-copy and hardware decoding on Windows: Media Foundation with a D3D11 device manager (DXVA) into `sofluffy_texture`'s shared D3D11 textures. For now Windows decodes in software, and every picture is copied once to the GPU.
-- VA-API dmabufs straight into `sofluffy_texture` on Linux, where EGL allows it.
+- Running the Linux GPU path on real hardware: WSL's VA-API and render node don't work, so only the in-memory path and the build were run there.
 - Saying "install …" before an iPhone even connects, on the AirPlay guide.
 
 ## Known limit: a decoder call that never returns

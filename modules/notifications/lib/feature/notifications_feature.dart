@@ -30,6 +30,10 @@ class NotificationsFeature extends Feature implements MirrorControl {
   /// Flag of a device that shows another device's notifications.
   static const receiveFlag = 'receive';
 
+  /// Flag of a receiver that lists ongoing notifications apart, without
+  /// popping them up. Only those get them.
+  static const ongoingFlag = 'ongoing';
+
   static const _maxTitleLength = 200;
   static const _maxTextLength = 2000;
 
@@ -43,6 +47,11 @@ class NotificationsFeature extends Feature implements MirrorControl {
   final Map<String, int> _lastPostedByApp = {};
   final StreamController<MirrorEvent> _mirrorEvents = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
+
+  /// A moving progress bar or a running timer updates many times a second;
+  /// receivers get at most one update a second of each.
+  late final UpdateThrottle<NotificationPostedEvent> _liveUpdates =
+      UpdateThrottle(_enqueueEvent);
 
   // Source events run one at a time, so a quick removal never overtakes the
   // post it removes.
@@ -61,7 +70,7 @@ class NotificationsFeature extends Feature implements MirrorControl {
   @override
   List<String> get flags => switch (isSource) {
     true => const [sendFlag],
-    false => const [receiveFlag],
+    false => const [receiveFlag, ongoingFlag],
   };
 
   /// This device mirrors its own notifications to others.
@@ -107,6 +116,7 @@ class NotificationsFeature extends Feature implements MirrorControl {
     }
 
     _subscriptions.clear();
+    _liveUpdates.dispose();
     await _mirrorEvents.close();
   }
 
@@ -213,6 +223,28 @@ class NotificationsFeature extends Feature implements MirrorControl {
       return result.ok;
     } on Object catch (error) {
       printWarning('Running a notification action on $deviceId failed', error);
+      return false;
+    }
+  }
+
+  /// Returns false when the phone is gone, the notification too, or the
+  /// phone predates opening one from here.
+  @override
+  Future<bool> open(String deviceId, String key) async {
+    final session = host.sessionFor(deviceId);
+    if (session == null) {
+      return false;
+    }
+
+    try {
+      final result = await session.call(
+        featureId,
+        InvokeAction(key: key, open: true),
+        InvokeActionResult.new,
+      );
+      return result.ok;
+    } on Object catch (error) {
+      printWarning('Opening a notification on $deviceId failed', error);
       return false;
     }
   }
@@ -339,6 +371,11 @@ class NotificationsFeature extends Feature implements MirrorControl {
       return null;
     }
 
+    if (payloadOf(envelope, InvokeAction.new) case final request?
+        when request.open) {
+      return InvokeActionResult(ok: await notificationSource.open(request.key));
+    }
+
     if (payloadOf(envelope, InvokeAction.new) case final request?) {
       final ok = await notificationSource.invokeAction(
         request.key,
@@ -382,13 +419,41 @@ class NotificationsFeature extends Feature implements MirrorControl {
       missedAppNames: state.missed.values.toSet(),
     );
 
-    state.connect(_clock().millisecondsSinceEpoch);
+    state.connect(
+      _clock().millisecondsSinceEpoch,
+      takesOngoing: _hasFlag(session, ongoingFlag),
+    );
     _send(session, catchUp);
+    if (state.takesOngoing) {
+      _enqueue(() => _sendOngoing(session.remoteDeviceId));
+    }
   }
 
+  /// Live updates go through [_liveUpdates] as they arrive, so a held one
+  /// never overtakes the removal that follows it.
   void _onSourceEvent(NotificationEvent event) {
+    switch (event) {
+      case NotificationPostedEvent(:final notification)
+          when ForwardPolicy.isLive(notification):
+        _liveUpdates.add(notification.key, event);
+        return;
+      case NotificationPostedEvent(:final notification):
+        _liveUpdates.forget(notification.key);
+      case NotificationRemovedEvent(:final key):
+        _liveUpdates.forget(key);
+      case ListenerChangedEvent():
+        break;
+    }
+
+    _enqueueEvent(event);
+  }
+
+  void _enqueueEvent(NotificationEvent event) =>
+      _enqueue(() => _handleSourceEvent(event));
+
+  void _enqueue(Future<void> Function() work) {
     _sourceQueue = _sourceQueue.then(
-      (_) => _handleSourceEvent(event).catchError((Object error) {
+      (_) => work().catchError((Object error) {
         printWarning('Handling a phone notification failed', error);
       }),
     );
@@ -411,7 +476,10 @@ class NotificationsFeature extends Feature implements MirrorControl {
       return;
     }
 
+    // A download that ends on a quiet channel turns into noise: the
+    // receivers that show it as ongoing let it go.
     if (ForwardPolicy.decide(notification, preferences) != .forward) {
+      _onRemoved(notification.key);
       return;
     }
 
@@ -421,15 +489,19 @@ class NotificationsFeature extends Feature implements MirrorControl {
 
     final hash = ForwardPolicy.contentHash(notification);
     final key = notification.key;
+    final isLive = ForwardPolicy.isLive(notification);
     for (final MapEntry(key: deviceId, value: state) in _receivers.entries) {
-      if (state.forwarded[key] == hash) {
+      if (state.forwarded[key] == hash || (isLive && !state.takesOngoing)) {
         continue;
       }
 
       final connectedSince = state.connectedSinceMs;
       if (connectedSince == null) {
         state.forwarded.remove(key);
-        state.missed[key] = notification.appName;
+        if (!isLive) {
+          state.missed[key] = notification.appName;
+        }
+
         continue;
       }
 
@@ -442,16 +514,67 @@ class NotificationsFeature extends Feature implements MirrorControl {
         continue;
       }
 
-      final sendIcon =
-          notification.appIcon != null &&
-          state.iconsSent.add(notification.packageName);
-      state.forwarded[key] = hash;
-      _send(
-        session,
-        NotificationPosted(
-          notification: _itemOf(notification, withIcon: sendIcon),
-        ),
-      );
+      _forward(session, state, notification, hash);
+    }
+  }
+
+  /// Sends the receiver [deviceId], which just connected, the ongoing
+  /// notifications already showing: unlike news, they still matter.
+  Future<void> _sendOngoing(String deviceId) async {
+    final notificationSource = source;
+    final state = _receivers[deviceId];
+    if (notificationSource == null || state == null) {
+      return;
+    }
+
+    if (preferences.skipWhileUsing && await _isDeviceInUse()) {
+      return;
+    }
+
+    final showing = await _readOngoing(notificationSource);
+    for (final notification in showing) {
+      final session = host.sessionFor(deviceId);
+      if (session == null || !state.isConnected) {
+        return;
+      }
+
+      if (ForwardPolicy.decide(notification, preferences) != .forward) {
+        continue;
+      }
+
+      final hash = ForwardPolicy.contentHash(notification);
+      if (state.forwarded[notification.key] != hash) {
+        _forward(session, state, notification, hash);
+      }
+    }
+  }
+
+  void _forward(
+    Session session,
+    ReceiverState state,
+    PlatformNotification notification,
+    int hash,
+  ) {
+    final sendIcon =
+        notification.appIcon != null &&
+        state.iconsSent.add(notification.packageName);
+    state.forwarded[notification.key] = hash;
+    _send(
+      session,
+      NotificationPosted(
+        notification: _itemOf(notification, withIcon: sendIcon),
+      ),
+    );
+  }
+
+  Future<List<PlatformNotification>> _readOngoing(
+    NotificationSource notificationSource,
+  ) async {
+    try {
+      return await notificationSource.ongoingNotifications();
+    } on Object catch (error) {
+      printWarning('Reading the ongoing notifications failed', error);
+      return const [];
     }
   }
 
@@ -518,6 +641,16 @@ class NotificationsFeature extends Feature implements MirrorControl {
               ),
           ],
           appIcon: _icons[iconKey],
+          ongoing: item.ongoing,
+          progress: switch (item.hasProgress()) {
+            true => PhoneNoticeProgress(
+              current: item.progress.current,
+              max: item.progress.max,
+              indeterminate: item.progress.indeterminate,
+            ),
+            false => null,
+          },
+          kind: item.kind.noticeKind,
         ),
       ),
     );
@@ -553,13 +686,28 @@ class NotificationsFeature extends Feature implements MirrorControl {
             isReply: action.isReply,
           ),
       ],
+      ongoing: ForwardPolicy.isLive(notification),
+      kind: NotificationKinds.of(notification),
     );
     if (notification.appIcon case final icon? when withIcon) {
       item.appIconPng = icon;
     }
 
+    if (notification.progressMax case final max?) {
+      item.progress = NotificationProgress(
+        current: _unsigned(notification.progressCurrent ?? 0),
+        max: _unsigned(max),
+        indeterminate: notification.progressIndeterminate ?? false,
+      );
+    }
+
     return item;
   }
+
+  static int _unsigned(int value) => switch (value < 0) {
+    true => 0,
+    false => value,
+  };
 
   int _lastPosted(PickableApp app) {
     final seen = _lastPostedByApp[app.packageName] ?? 0;

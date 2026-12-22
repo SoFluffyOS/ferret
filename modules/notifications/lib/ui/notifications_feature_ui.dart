@@ -644,6 +644,7 @@ class NotificationsFeatureUi extends FeatureUi {
           unawaited(featureContext.openSection(deviceId, sectionId)),
     );
     _inbox = inbox;
+    featureContext.phoneNotifications = InboxNotifications(inbox);
     return inbox;
   }
 

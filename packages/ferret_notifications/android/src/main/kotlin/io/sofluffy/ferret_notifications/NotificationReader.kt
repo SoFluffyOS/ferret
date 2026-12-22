@@ -44,6 +44,10 @@ internal object NotificationReader {
         val isConversation = ranking.isConversation ||
             notification.category == Notification.CATEGORY_MESSAGE ||
             extras.containsKey(Notification.EXTRA_MESSAGES)
+        val progressMax = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+        val progress = extras.getInt(Notification.EXTRA_PROGRESS, 0)
+        val indeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
+        val hasProgress = hasProgressBar(max = progressMax, indeterminate = indeterminate)
 
         return PlatformNotification(
             key = sbn.key,
@@ -55,9 +59,9 @@ internal object NotificationReader {
             appIcon = AppIcons.notificationIcon(context, sbn.packageName),
             isConversation = isConversation,
             isOngoing = sbn.isOngoing || isRunningProgress(
-                max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0),
-                progress = extras.getInt(Notification.EXTRA_PROGRESS, 0),
-                indeterminate = extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false),
+                max = progressMax,
+                progress = progress,
+                indeterminate = indeterminate,
             ),
             isForegroundService = notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0,
             isGroupSummary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0,
@@ -65,8 +69,15 @@ internal object NotificationReader {
                 notification.category == Notification.CATEGORY_TRANSPORT,
             importance = ranking.importance.toLong(),
             actions = actionsOf(notification),
+            progressCurrent = progress.toLong().takeIf { hasProgress },
+            progressMax = progressMax.toLong().takeIf { hasProgress },
+            progressIndeterminate = indeterminate.takeIf { hasProgress },
+            category = notification.category,
         )
     }
+
+    /** Whether the notification shows a progress bar at all. */
+    fun hasProgressBar(max: Int, indeterminate: Boolean): Boolean = indeterminate || max > 0
 
     /**
      * A download or upload bar that is still moving. Some apps post one

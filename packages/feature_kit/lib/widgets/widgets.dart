@@ -6,6 +6,7 @@ export 'package:feature_kit/widgets/drag_over_scope.dart';
 export 'package:feature_kit/widgets/drop_overlay.dart';
 export 'package:feature_kit/widgets/feature_card.dart';
 export 'package:feature_kit/widgets/ferret_dialog.dart';
+export 'package:feature_kit/widgets/ferret_glyph.dart';
 export 'package:feature_kit/widgets/ferret_logo.dart';
 export 'package:feature_kit/widgets/ferret_page.dart';
 export 'package:feature_kit/widgets/focus_rings.dart';

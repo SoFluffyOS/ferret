@@ -1,4 +1,5 @@
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -18,8 +19,12 @@ class MirrorWindowBar extends StatelessWidget {
   /// As tall as the Mac's title bar, so its buttons sit centred in it.
   static double get height => Spacing.d32;
 
-  /// The room the title bar's close, minimize and zoom buttons take.
-  static double get buttonsWidth => Spacing.d80;
+  /// The room the title bar's close, minimize and zoom buttons take. On
+  /// Windows and Linux they sit in the system's own title bar, above.
+  static double get buttonsWidth => switch (defaultTargetPlatform) {
+    .macOS => Spacing.d80,
+    _ => Spacing.d12,
+  };
 
   final String title;
   final VoidCallback? onDragStart;
@@ -27,6 +32,12 @@ class MirrorWindowBar extends StatelessWidget {
   /// Before the name, such as an app's icon.
   final Widget? leading;
   final Widget? trailing;
+
+  /// Whether the bar says [title]. In a window of its own, one the bar
+  /// moves, Windows' and Linux's title bar above says it already; a Mac's
+  /// window has only this bar.
+  bool get _named =>
+      onDragStart == null || defaultTargetPlatform == TargetPlatform.macOS;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +61,10 @@ class MirrorWindowBar extends StatelessWidget {
                 if (leading case final leading?) ...[leading, Spacing.h6],
                 Expanded(
                   child: Text(
-                    title,
+                    switch (_named) {
+                      true => title,
+                      false => '',
+                    },
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: context.fluffyTheme.typography.caption1.copyWith(

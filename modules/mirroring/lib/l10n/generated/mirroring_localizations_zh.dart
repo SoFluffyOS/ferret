@@ -900,7 +900,7 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '声音在这里播放时，$device 会安静下来。更改后画面会重新开始。';
+    return '声音在这里播放时，$device 会安静下来。';
   }
 
   @override
@@ -1865,6 +1865,16 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktop => '桌面';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 桌面';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '按 $key 退出全屏';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '搜索 $device 的应用';
   }
@@ -1883,6 +1893,12 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '在单独的窗口中打开';
+
+  @override
+  String get appMoveToDesktop => '移到桌面';
+
+  @override
   String get desktopFavourites => '收藏';
 
   @override
@@ -1897,12 +1913,42 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => '大小';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent%';
   }
+
+  @override
+  String get desktopSettings => '设置';
+
+  @override
+  String get desktopSettingsApp => '桌面设置';
+
+  @override
+  String get desktopWallpaperTracks => '足迹';
+
+  @override
+  String get desktopWallpaperPaws => '爪印';
+
+  @override
+  String get desktopWallpaperRelay => '接力';
+
+  @override
+  String get desktopWallpaperOled => '纯黑（OLED）';
+
+  @override
+  String get desktopPhoneApps => '手机应用';
+
+  @override
+  String get desktopAppSize => '应用大小';
+
+  @override
+  String get desktopAppSizeKeywords => '缩放 放大 缩小 更大 更小 文字';
+
+  @override
+  String get desktopAppSizeNote => '从现在起打开的应用将使用新的大小。';
+
+  @override
+  String get desktopPictures => '图片';
 
   @override
   String get desktopAddFavourite => '添加到收藏';
@@ -1959,6 +2005,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktopLeftBehindBody => 'Ferret 无法将其切换到前台。请从手机的最近应用中打开它。';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device 的应用在程序坞中';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '点按一个应用即可在窗口中打开，或按 $keys 搜索所有应用。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys => '点按一个应用即可在窗口中打开，或用放大镜搜索所有应用。';
+
+  @override
   String appOpening(String app) {
     return '正在打开 $app…';
   }
@@ -1975,6 +2034,19 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String get appStayedBody => '有些应用只能在手机自己的屏幕上打开。正在分屏？退出分屏后再试。';
+
+  @override
+  String appLockedTitle(String device) {
+    return '解锁 $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '解锁后，$app 会立即在这里打开。';
+  }
+
+  @override
+  String get endPhoneLockedBody => '请解锁后重试。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2207,6 +2279,46 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
 
   @override
   String get sendFile => '发送文件…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '要关闭 $app 吗？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '它在 $device 上也会关闭。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '关闭 $app';
+  }
+
+  @override
+  String get dontAskAgain => '不再询问';
+
+  @override
+  String get forceStop => '强行停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '要强行停止 $app 吗？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '它在 $device 上的所有操作都会停止，包括后台运行。未保存的内容可能会丢失。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '关闭应用前询问';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '关闭 退出 停止 确认 窗口';
+
+  @override
+  String get desktopOpenInWindow => '在窗口中打开';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3104,7 +3216,7 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String soundMovesNote(String device) {
-    return '聲音在這裡播放時，$device 會安靜下來。變更後會重新啟動畫面。';
+    return '聲音在這裡播放時，$device 會安靜下來。';
   }
 
   @override
@@ -4070,6 +4182,16 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String get desktop => '桌面';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — 桌面';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '按 $key 結束全螢幕';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '搜尋 $device 的應用程式';
   }
@@ -4088,6 +4210,12 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
+  String get appOpenOwnWindow => '在獨立視窗中開啟';
+
+  @override
+  String get appMoveToDesktop => '移到桌面';
+
+  @override
   String get desktopFavourites => '我的最愛';
 
   @override
@@ -4102,12 +4230,42 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   }
 
   @override
-  String get desktopScale => '大小';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent%';
   }
+
+  @override
+  String get desktopSettings => '設定';
+
+  @override
+  String get desktopSettingsApp => '桌面設定';
+
+  @override
+  String get desktopWallpaperTracks => '足跡';
+
+  @override
+  String get desktopWallpaperPaws => '爪印';
+
+  @override
+  String get desktopWallpaperRelay => '接力';
+
+  @override
+  String get desktopWallpaperOled => '純黑（OLED）';
+
+  @override
+  String get desktopPhoneApps => '手機 App';
+
+  @override
+  String get desktopAppSize => 'App 大小';
+
+  @override
+  String get desktopAppSizeKeywords => '縮放 放大 縮小 更大 更小 文字';
+
+  @override
+  String get desktopAppSizeNote => '從現在起開啟的 App 會使用新的大小。';
+
+  @override
+  String get desktopPictures => '圖片';
 
   @override
   String get desktopAddFavourite => '加入我的最愛';
@@ -4164,6 +4322,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
   String get desktopLeftBehindBody => 'Ferret 無法將其切換到前景。請從手機的最近使用的應用程式中開啟它。';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device 的 App 在 Dock 中';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return '按一下 App 即可在視窗中打開，或按 $keys 搜尋所有 App。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys => '按一下 App 即可在視窗中打開，或用放大鏡搜尋所有 App。';
+
+  @override
   String appOpening(String app) {
     return '正在開啟 $app…';
   }
@@ -4180,6 +4351,19 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get appStayedBody => '有些 App 只能在手機自己的螢幕上開啟。正在分割畫面？離開分割畫面後再試一次。';
+
+  @override
+  String appLockedTitle(String device) {
+    return '解鎖 $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '解鎖後，$app 會立即在這裡開啟。';
+  }
+
+  @override
+  String get endPhoneLockedBody => '請解鎖後再試一次。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -4413,4 +4597,44 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get sendFile => '傳送檔案…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '要關閉 $app 嗎？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '它在 $device 上也會關閉。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '關閉 $app';
+  }
+
+  @override
+  String get dontAskAgain => '不再詢問';
+
+  @override
+  String get forceStop => '強制停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '要強制停止 $app 嗎？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '它在 $device 上的所有動作都會停止，包括背景執行。未儲存的內容可能會遺失。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => '關閉應用程式前詢問';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '關閉 退出 停止 確認 視窗';
+
+  @override
+  String get desktopOpenInWindow => '在視窗中開啟';
 }

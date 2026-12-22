@@ -1,7 +1,10 @@
 // H.264 through Windows' own decoder, the Media Foundation transform in
-// msmpeg2vdec.dll, in low-latency mode, giving NV12. mfplat.dll is loaded
-// while Ferret runs, so Ferret still starts on a Windows N edition without
-// the Media Feature Pack; it then says what to install.
+// msmpeg2vdec.dll, in low-latency mode, giving NV12. Given a D3D11 device,
+// it decodes on the GPU (DXVA) and its pictures stay there, as D3D11
+// textures; without one, or where the GPU can't, it decodes on the CPU
+// into memory. mfplat.dll is loaded while Ferret runs, so Ferret still
+// starts on a Windows N edition without the Media Feature Pack; it then
+// says what to install.
 
 #include <windows.h>
 
@@ -19,6 +22,7 @@
 #include <string>
 
 #include "../retrying_loader.h"
+#include "d3d_picture_output.h"
 #include "windows_backends.h"
 
 namespace ferret_mirroring {
@@ -36,6 +40,9 @@ struct MediaFoundation {
   HRESULT(STDAPICALLTYPE* create_media_type)(IMFMediaType**);
   HRESULT(STDAPICALLTYPE* create_sample)(IMFSample**);
   HRESULT(STDAPICALLTYPE* create_memory_buffer)(DWORD, IMFMediaBuffer**);
+  // Null on a Windows without it: decoding then stays on the CPU.
+  HRESULT(STDAPICALLTYPE* create_dxgi_device_manager)(UINT*,
+                                                      IMFDXGIDeviceManager**);
 };
 
 // Finds Media Foundation's functions and starts it, for as long as Ferret
@@ -56,6 +63,9 @@ bool LoadMediaFoundationInto(MediaFoundation& mf) {
   mf.create_memory_buffer =
       reinterpret_cast<decltype(mf.create_memory_buffer)>(
           GetProcAddress(library, "MFCreateMemoryBuffer"));
+  mf.create_dxgi_device_manager =
+      reinterpret_cast<decltype(mf.create_dxgi_device_manager)>(
+          GetProcAddress(library, "MFCreateDXGIDeviceManager"));
   if (mf.startup == nullptr || mf.create_media_type == nullptr ||
       mf.create_sample == nullptr || mf.create_memory_buffer == nullptr) {
     return false;
@@ -88,17 +98,80 @@ ComPtr<IMFTransform> CreateDecoder() {
 class MediaFoundationBackend : public DecoderBackend {
  public:
   MediaFoundationBackend(const MediaFoundation& mf,
-                         ComPtr<IMFTransform> transform)
-      : mf_(mf), transform_(std::move(transform)) {}
+                         ComPtr<IMFTransform> transform,
+                         std::shared_ptr<D3dDevice> device)
+      : mf_(mf), transform_(std::move(transform)), device_(std::move(device)) {}
 
   ~MediaFoundationBackend() override {
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
     transform_->ProcessMessage(MFT_MESSAGE_NOTIFY_END_STREAMING, 0);
   }
 
+  // The decoder reads the parameter sets from the keyframe itself.
   bool Open(const Bytes& sps, const Bytes& pps, std::string* error) override {
     (void)sps;
     (void)pps;
+    if (UseGpu() && OpenTypes(error)) {
+      return true;
+    }
+
+    // Decoding on the GPU didn't work out: on the CPU, then.
+    if (manager_) {
+      transform_->ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, 0);
+      manager_.Reset();
+    }
+    return OpenTypes(error);
+  }
+
+  DecodeResult Decode(const Bytes& access_unit, int64_t pts_us,
+                      PictureSink& sink) override {
+    ComPtr<IMFSample> sample;
+    if (!MakeSample(access_unit, pts_us, &sample)) {
+      return DecodeResult::kFailed;
+    }
+
+    HRESULT result = transform_->ProcessInput(0, sample.Get(), 0);
+    if (result == MF_E_NOTACCEPTING) {
+      if (Drain(sink) == DecodeResult::kBroken) {
+        return DecodeResult::kBroken;
+      }
+      result = transform_->ProcessInput(0, sample.Get(), 0);
+    }
+
+    if (FAILED(result)) {
+      return DecodeResult::kFailed;
+    }
+
+    return Drain(sink);
+  }
+
+ private:
+  // Hands the decoder the device, if it takes one. Before any media type.
+  bool UseGpu() {
+    if (!device_ || mf_.create_dxgi_device_manager == nullptr) {
+      return false;
+    }
+
+    ComPtr<IMFAttributes> attributes;
+    if (FAILED(transform_->GetAttributes(&attributes)) ||
+        MFGetAttributeUINT32(attributes.Get(), MF_SA_D3D11_AWARE, FALSE) ==
+            FALSE) {
+      return false;
+    }
+
+    UINT token = 0;
+    if (FAILED(mf_.create_dxgi_device_manager(&token, &manager_)) ||
+        FAILED(manager_->ResetDevice(device_->device(), token)) ||
+        FAILED(transform_->ProcessMessage(
+            MFT_MESSAGE_SET_D3D_MANAGER,
+            reinterpret_cast<ULONG_PTR>(manager_.Get())))) {
+      manager_.Reset();
+      return false;
+    }
+    return true;
+  }
+
+  bool OpenTypes(std::string* error) {
     ComPtr<IMFAttributes> attributes;
     if (SUCCEEDED(transform_->GetAttributes(&attributes))) {
       // Each picture out as soon as its frame is in, not a few frames
@@ -133,29 +206,6 @@ class MediaFoundationBackend : public DecoderBackend {
     return true;
   }
 
-  DecodeResult Decode(const Bytes& access_unit, int64_t pts_us,
-                      PictureSink& sink) override {
-    ComPtr<IMFSample> sample;
-    if (!MakeSample(access_unit, pts_us, &sample)) {
-      return DecodeResult::kFailed;
-    }
-
-    HRESULT result = transform_->ProcessInput(0, sample.Get(), 0);
-    if (result == MF_E_NOTACCEPTING) {
-      if (Drain(sink) == DecodeResult::kBroken) {
-        return DecodeResult::kBroken;
-      }
-      result = transform_->ProcessInput(0, sample.Get(), 0);
-    }
-
-    if (FAILED(result)) {
-      return DecodeResult::kFailed;
-    }
-
-    return Drain(sink);
-  }
-
- private:
   // NV12, the decoder's own format, and the picture's size within it.
   HRESULT ChooseOutputType() {
     for (DWORD index = 0;; index++) {
@@ -303,9 +353,20 @@ class MediaFoundationBackend : public DecoderBackend {
   }
 
   void Show(IMFSample* sample, PictureSink& sink) {
+    if (sample == nullptr || coded_width_ <= 0 || coded_height_ <= 0) {
+      return;
+    }
+
+    ComPtr<IMFMediaBuffer> first;
+    ComPtr<IMFDXGIBuffer> texture;
+    if (SUCCEEDED(sample->GetBufferByIndex(0, &first)) &&
+        SUCCEEDED(first.As(&texture))) {
+      ShowTexture(texture.Get(), sample, sink);
+      return;
+    }
+
     ComPtr<IMFMediaBuffer> buffer;
-    if (sample == nullptr || coded_width_ <= 0 || coded_height_ <= 0 ||
-        FAILED(sample->ConvertToContiguousBuffer(&buffer))) {
+    if (FAILED(sample->ConvertToContiguousBuffer(&buffer))) {
       return;
     }
 
@@ -345,6 +406,35 @@ class MediaFoundationBackend : public DecoderBackend {
     buffer->Unlock();
   }
 
+  // A picture the GPU decoded, handed on where it is.
+  void ShowTexture(IMFDXGIBuffer* buffer, IMFSample* sample,
+                   PictureSink& sink) {
+    ComPtr<ID3D11Texture2D> texture;
+    UINT subresource = 0;
+    if (FAILED(buffer->GetResource(IID_PPV_ARGS(&texture))) ||
+        FAILED(buffer->GetSubresourceIndex(&subresource))) {
+      return;
+    }
+
+    LONGLONG time = 0;
+    sample->GetSampleTime(&time);
+    D3dFrame frame;
+    frame.texture = texture.Get();
+    frame.subresource = subresource;
+    frame.visible = {visible_.left, visible_.top,
+                     visible_.left + visible_.width,
+                     visible_.top + visible_.height};
+    DecodedImage image;
+    image.layout = PixelLayout::kGpu;
+    image.gpu = &frame;
+    image.width = visible_.width;
+    image.height = visible_.height;
+    image.pts_us = time / 10;
+    image.matrix = matrix_;
+    image.full_range = full_range_;
+    sink.OnImage(image);
+  }
+
   void ShowPlanes(const BYTE* start, LONG pitch, IMFSample* sample,
                   PictureSink& sink) {
     LONGLONG time = 0;
@@ -375,6 +465,8 @@ class MediaFoundationBackend : public DecoderBackend {
 
   const MediaFoundation& mf_;
   ComPtr<IMFTransform> transform_;
+  std::shared_ptr<D3dDevice> device_;
+  ComPtr<IMFDXGIDeviceManager> manager_;
   int coded_width_ = 0;
   int coded_height_ = 0;
   Area visible_ = {0, 0, 0, 0};
@@ -384,7 +476,7 @@ class MediaFoundationBackend : public DecoderBackend {
 
 }  // namespace
 
-BackendFactory MediaFoundationFactory() {
+BackendFactory MediaFoundationFactory(std::shared_ptr<D3dDevice> device) {
   return {
       "media-foundation",
       []() -> std::optional<std::string> {
@@ -393,7 +485,7 @@ BackendFactory MediaFoundationFactory() {
         }
         return std::string("media-foundation (Microsoft H.264 decoder)");
       },
-      []() -> std::unique_ptr<DecoderBackend> {
+      [device]() -> std::unique_ptr<DecoderBackend> {
         const MediaFoundation* mf = LoadMediaFoundation();
         if (mf == nullptr) {
           return nullptr;
@@ -403,8 +495,8 @@ BackendFactory MediaFoundationFactory() {
         if (!transform) {
           return nullptr;
         }
-        return std::make_unique<MediaFoundationBackend>(*mf,
-                                                        std::move(transform));
+        return std::make_unique<MediaFoundationBackend>(
+            *mf, std::move(transform), device);
       },
   };
 }

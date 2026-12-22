@@ -917,7 +917,7 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'Sesi burada çalarken $device sessizleşir. Değiştirmek görüntüyü yeniden başlatır.';
+    return 'Sesi burada çalarken $device sessizleşir.';
   }
 
   @override
@@ -1907,6 +1907,16 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   String get desktop => 'Masaüstü';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Masaüstü';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key tam ekrandan çıkar';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device uygulamalarında ara';
   }
@@ -1925,6 +1935,12 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Kendi penceresinde aç';
+
+  @override
+  String get appMoveToDesktop => 'Masaüstüne taşı';
+
+  @override
   String get desktopFavourites => 'Favoriler';
 
   @override
@@ -1939,12 +1955,43 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Boyut';
-
-  @override
   String desktopScalePercent(String percent) {
     return '%$percent';
   }
+
+  @override
+  String get desktopSettings => 'Ayarlar';
+
+  @override
+  String get desktopSettingsApp => 'Masaüstü ayarları';
+
+  @override
+  String get desktopWallpaperTracks => 'İzler';
+
+  @override
+  String get desktopWallpaperPaws => 'Patiler';
+
+  @override
+  String get desktopWallpaperRelay => 'Bayrak';
+
+  @override
+  String get desktopWallpaperOled => 'Siyah (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Telefon uygulamaları';
+
+  @override
+  String get desktopAppSize => 'Uygulama boyutu';
+
+  @override
+  String get desktopAppSizeKeywords => 'ölçek yakınlaştır büyük küçük metin';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Bundan sonra açtığınız uygulamalar yeni boyutu alır.';
+
+  @override
+  String get desktopPictures => 'Resimler';
 
   @override
   String get desktopAddFavourite => 'Favorilere ekle';
@@ -2003,6 +2050,20 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
       'Ferret uygulamayı öne getiremedi. Telefonun son uygulamalarından açın.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device uygulamaları Dock’ta';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Bir pencerede açmak için birine tıklayın ya da hepsinde aramak için $keys tuşlarına basın.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Bir pencerede açmak için birine tıklayın ya da büyüteçle hepsinde arayın.';
+
+  @override
   String appOpening(String app) {
     return '$app açılıyor…';
   }
@@ -2020,6 +2081,19 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Bazı uygulamalar yalnızca telefonun kendi ekranında açılır. Bölünmüş ekran mı? Çıkıp yeniden dene.';
+
+  @override
+  String appLockedTitle(String device) {
+    return '$device kilidini açın';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return 'Kilit açılır açılmaz $app burada açılır.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Kilidini açıp yeniden deneyin.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2256,4 +2330,45 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Dosya gönder…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app kapatılsın mı?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '$device cihazında da kapanır.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app uygulamasını kapat';
+  }
+
+  @override
+  String get dontAskAgain => 'Bir daha sorma';
+
+  @override
+  String get forceStop => 'Durmaya zorla';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app durmaya zorlansın mı?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '$device cihazında yaptığı her şey durur, arka planda bile. Kaydedilmemiş olanlar kaybolabilir.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Bir uygulamayı kapatmadan önce sor';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'kapat çık durdur onayla pencere';
+
+  @override
+  String get desktopOpenInWindow => 'Bir pencerede aç';
 }

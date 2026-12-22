@@ -122,6 +122,16 @@ class DesktopLauncher extends ChangeNotifier {
   }
 
   Future<void> _look(int load) async {
+    final decodes = await _desktop.feature.decodesH264();
+    if (!_isCurrent(load)) {
+      return;
+    }
+
+    if (!decodes) {
+      _set(load, DesktopNeedsDecoder(package: DecoderMissing.here().package));
+      return;
+    }
+
     final reach = _reach();
     if (reach == null) {
       _set(load, const DesktopNeedsCable());
@@ -185,6 +195,85 @@ class DesktopLauncher extends ChangeNotifier {
   Future<void> moveFromPhone(PhoneApp app, PhoneTask task) =>
       _open(app, MoveTask(task.rootTaskId, app.packageName));
 
+  /// The task in front of the phone's own screen, or null when there is
+  /// none it could hand over, or it can't be known.
+  Future<PhoneTask?> frontOnPhone() async {
+    final reach = _reach();
+    if (reach == null) {
+      return null;
+    }
+
+    try {
+      final tasks = await reach.route.tasks(reach.target);
+      return tasks
+          .where((task) => task.onPhone && task.visible && task.movesAlone)
+          .firstOrNull;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// The phone's app [packageName], as the launcher knows it, or by the
+  /// name [label] when it has no launcher icon.
+  PhoneApp appFor(String packageName, {required String label}) {
+    if (_state case DesktopReady(:final apps)) {
+      for (final app in apps) {
+        if (app.packageName == packageName) {
+          return app;
+        }
+      }
+    }
+
+    return PhoneApp(packageName: packageName, label: label);
+  }
+
+  /// Whether apps open on the phone can be closed from here.
+  bool get canCloseOnPhone => _closing() != null;
+
+  /// Closes [task], open on the phone's screen, as swiping it away from
+  /// Recents does. False when it stayed.
+  Future<bool> closeOnPhone(PhoneTask task) => _closeWith(
+    (route, target) => route.closeTask(target, task),
+  );
+
+  /// Stops all of [app] on the phone, services and all, as Force stop in
+  /// its app info does. False when it couldn't.
+  Future<bool> forceStop(PhoneApp app) => _closeWith(
+    (route, target) => route.forceStop(target, app.packageName),
+  );
+
+  Future<bool> _closeWith(
+    Future<bool> Function(AppClosingRoute route, MirrorTarget target) close,
+  ) async {
+    final closing = _closing();
+    if (closing == null) {
+      return false;
+    }
+
+    final bool closed;
+    try {
+      closed = await close(closing.route, closing.target);
+    } on Object catch (error) {
+      printWarning('Closing an app on the phone failed', error.runtimeType);
+      return false;
+    }
+
+    // The list goes without it at once, not at the next look.
+    await _refreshOnPhone();
+    return closed;
+  }
+
+  ({AppClosingRoute route, MirrorTarget target})? _closing() {
+    if (_reach() case (
+      route: final AppClosingRoute route,
+      target: final target,
+    )) {
+      return (route: route, target: target);
+    }
+
+    return null;
+  }
+
   /// Opens what the search found first: Enter in the search field.
   Future<void> openFirstResult() async {
     final first = results.firstOrNull;
@@ -240,6 +329,12 @@ class DesktopLauncher extends ChangeNotifier {
 
     _lookingOnPhone = true;
     try {
+      // An app installed or removed since: the launcher reads them again.
+      if (await _appsChanged(reach)) {
+        unawaited(refresh());
+        return;
+      }
+
       final onPhone = await _onPhone(reach, state.apps);
       // A refresh that came meanwhile brought newer apps: this look is
       // about the old ones.
@@ -251,6 +346,24 @@ class DesktopLauncher extends ChangeNotifier {
     } finally {
       _lookingOnPhone = false;
     }
+  }
+
+  /// The packages with a launcher icon when last seen.
+  Set<String>? _packages;
+
+  Future<bool> _appsChanged(
+    ({AppDisplayRoute route, MirrorTarget target}) reach,
+  ) async {
+    final Set<String> packages;
+    try {
+      packages = await reach.route.launcherPackages(reach.target);
+    } on Object {
+      return false;
+    }
+
+    final seen = _packages;
+    _packages = packages;
+    return seen != null && !setEquals(seen, packages);
   }
 
   Future<List<({PhoneApp app, PhoneTask task})>> _onPhone(

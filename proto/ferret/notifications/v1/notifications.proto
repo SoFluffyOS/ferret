@@ -32,6 +32,42 @@ message NotificationItem {
   // looks like a one-time code, such as a sign-in or bank code. Receivers
   // say so instead of showing an empty line.
   bool text_hidden = 10;
+  // Live status rather than news: a download, a route, a call, a running
+  // service or a media player. Receivers list it apart, never pop it up or
+  // play a sound for it, and keep it out of "Clear all". Sent only to
+  // receivers with the "ongoing" flag.
+  bool ongoing = 11;
+  // The notification's progress bar, when it has one.
+  NotificationProgress progress = 12;
+  // What the notification is about, when the source knows.
+  NotificationKind kind = 13;
+}
+
+// A progress bar on a notification, such as a download's.
+message NotificationProgress {
+  uint32 current = 1;
+  // 0 with `indeterminate` for a bar that only shows something is going on.
+  uint32 max = 2;
+  bool indeterminate = 3;
+}
+
+// What a notification is about, from its Android category.
+enum NotificationKind {
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  // A media player's controls.
+  NOTIFICATION_KIND_MEDIA = 1;
+  // A call, ringing or under way.
+  NOTIFICATION_KIND_CALL = 2;
+  // Turn-by-turn directions.
+  NOTIFICATION_KIND_NAVIGATION = 3;
+  // A download, upload or other long task with a progress bar.
+  NOTIFICATION_KIND_PROGRESS = 4;
+  // A background service that keeps running, such as a VPN.
+  NOTIFICATION_KIND_SERVICE = 5;
+  // An alarm or a timer.
+  NOTIFICATION_KIND_ALARM = 6;
+  // A stopwatch or a workout.
+  NOTIFICATION_KIND_STOPWATCH = 7;
 }
 
 // A new or updated notification. Sent without expecting a reply, only for
@@ -65,6 +101,10 @@ message InvokeAction {
   string action_id = 2;
   // The typed text for a reply action.
   string reply_text = 3;
+  // Runs the notification's own tap, as tapping it on the source does,
+  // rather than one of its actions: `action_id` is empty. Sources that
+  // predate it answer `ok` false.
+  bool open = 4;
 }
 
 message InvokeActionResult {

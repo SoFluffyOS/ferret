@@ -51,6 +51,14 @@ class FerretNotifications {
   Future<bool> invokeAction(String key, String actionId, {String? replyText}) =>
       _hostApi.invokeAction(key, actionId, replyText);
 
+  /// Runs the notification [key]'s own tap, as tapping it does.
+  Future<bool> openNotification(String key) => _hostApi.openNotification(key);
+
+  /// The ongoing notifications showing right now: ongoing work, foreground
+  /// services and media players. Empty while the listener isn't connected.
+  Future<List<PlatformNotification>> ongoingNotifications() =>
+      _hostApi.ongoingNotifications();
+
   Future<bool> cancel(String key) => _hostApi.cancel(key);
 }
 

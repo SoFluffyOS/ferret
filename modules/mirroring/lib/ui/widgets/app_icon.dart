@@ -8,6 +8,9 @@ import 'package:sofluffy_ui/sofluffy_ui.dart';
 class AppIcon extends StatelessWidget {
   const AppIcon({super.key, required this.app, required this.size});
 
+  /// The letter's size, against the tile's.
+  static const letterScale = 0.45;
+
   final PhoneApp app;
   final double size;
 
@@ -33,9 +36,16 @@ class AppIcon extends StatelessWidget {
           color: palette.accent.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(size / 4),
         ),
+        // Part of the icon, not text: it fits its tile at any size and
+        // text scale.
         child: Text(
           initial,
-          style: typography.base1.copyWith(color: palette.link),
+          textScaler: .noScaling,
+          style: typography.base1.copyWith(
+            color: palette.link,
+            fontSize: size * letterScale,
+            height: 1,
+          ),
         ),
       ),
     };

@@ -559,6 +559,16 @@ void main() {
       expect(closing.elapsed, lessThan(const Duration(seconds: 4)));
     });
 
+    test('a locked phone ends it before anything starts', () async {
+      adb.lockShowing = true;
+      final feed = feedFor(const OpenApp('com.android.chrome'));
+      final events = _Recorder(feed);
+
+      await _until(() => events.end != null);
+      expect(events.end, FeedEnd.phoneLocked);
+      expect(adb.started, isFalse);
+    });
+
     test('resizes its display with the window', () async {
       final feed = feedFor(const OpenApp('com.android.chrome'));
       _Recorder(feed);
@@ -631,6 +641,12 @@ class _AppAdb implements AdbBridge {
   /// Every `wm` command from now on waits out its timeout.
   bool hangingWm = false;
 
+  /// Whether the phone's lock screen shows.
+  bool lockShowing = false;
+
+  /// Whether the server was started at all.
+  bool started = false;
+
   final StreamController<Uint8List> _video = .new();
 
   /// The video socket closes while the server goes on, for a moment.
@@ -654,6 +670,7 @@ class _AppAdb implements AdbBridge {
 
   @override
   Future<AdbShell> startShell(String serial, List<String> command) async {
+    started = true;
     for (final option in command) {
       if (option.startsWith('vd_name=')) {
         _displayName = option.substring('vd_name='.length);
@@ -692,6 +709,10 @@ class _AppAdb implements AdbBridge {
     if (command.first == 'wm' && failingWm > 0) {
       failingWm--;
       throw const AdbException('wm failed');
+    }
+
+    if (command.join(' ') == 'dumpsys window policy') {
+      return 'KeyguardServiceDelegate\n  showing=$lockShowing\n';
     }
 
     if (command.join(' ') == 'dumpsys display') {

@@ -8,6 +8,9 @@ abstract interface class MirrorControl {
   /// Dismisses notification [key] on [deviceId].
   Future<bool> dismiss(String deviceId, String key);
 
+  /// Opens notification [key] on [deviceId], as tapping it there does.
+  Future<bool> open(String deviceId, String key);
+
   /// Runs action [actionId] of notification [key] on [deviceId].
   Future<bool> invokeAction(
     String deviceId,

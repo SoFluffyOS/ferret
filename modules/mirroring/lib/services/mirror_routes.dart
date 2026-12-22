@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/ferret_route.dart';
+import 'package:mirroring/services/phone_sound.dart';
 
 /// Every way a screen can arrive on this computer, and which one to use
 /// for a device. Ferret's own route is always there. The cable routes run
@@ -194,6 +195,24 @@ class MirrorRoutes {
     if (_requests.remove(request)) {
       _emit();
     }
+  }
+
+  /// The cable's way to [deviceId]'s sound, paired or not, when its route
+  /// brings the sound on its own. A paired phone only when Ferret on it
+  /// said which it is; a stranger by its serial.
+  SoundReach? soundReachFor(String deviceId) {
+    final target =
+        provenCableTargetFor(deviceId) ??
+        targets.where((target) => target.id == deviceId).firstOrNull;
+    if (target == null) {
+      return null;
+    }
+
+    if (routeFor(target) case final SoundRoute route) {
+      return (route: route, target: target);
+    }
+
+    return null;
   }
 
   MirrorRoute? routeFor(MirrorTarget target) {

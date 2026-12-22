@@ -1,5 +1,6 @@
 package io.sofluffy.ferret_notifications
 
+import android.app.ActivityOptions
 import android.app.AppOpsManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -21,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Reads, acts on and dismisses other apps' notifications for Dart. */
 class FerretNotificationsPlugin :
@@ -160,6 +162,50 @@ class FerretNotificationsPlugin :
             true
         } catch (_: PendingIntent.CanceledException) {
             false
+        }
+    }
+
+    /**
+     * Sends the notification's own tap, as tapping it does. From Android 14
+     * the activity it opens may only start when Ferret may start one itself,
+     * such as with its accessibility service on: this allows it then.
+     */
+    override fun openNotification(key: String): Boolean {
+        val context = requireContext()
+        val listener = FerretNotificationListener.connected ?: return false
+        val intent = listener.findActive(key)?.notification?.contentIntent ?: return false
+        val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+                .toBundle()
+        } else {
+            null
+        }
+
+        return try {
+            intent.send(context, 0, null, null, null, null, options)
+            true
+        } catch (_: PendingIntent.CanceledException) {
+            false
+        }
+    }
+
+    override suspend fun ongoingNotifications(): List<PlatformNotification> {
+        val context = requireContext()
+        val listener = FerretNotificationListener.connected ?: return emptyList()
+
+        return withContext(Dispatchers.IO) {
+            val rankings = runCatching { listener.currentRanking }.getOrNull()
+            listener.showing()
+                .filter { it.packageName != context.packageName }
+                .mapNotNull { sbn ->
+                    runCatching {
+                        NotificationReader.read(context, sbn, NotificationReader.rankingOf(sbn, rankings))
+                    }.getOrNull()
+                }
+                .filter { it.isOngoing || it.isForegroundService || it.isMedia }
         }
     }
 

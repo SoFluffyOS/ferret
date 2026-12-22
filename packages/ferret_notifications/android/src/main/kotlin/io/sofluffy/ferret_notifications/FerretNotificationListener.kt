@@ -62,6 +62,10 @@ class FerretNotificationListener : NotificationListenerService() {
         NotificationHub.removed(sbn.key)
     }
 
+    /** Every notification showing right now, or none when the system refuses. */
+    fun showing(): List<StatusBarNotification> =
+        runCatching { activeNotifications }.getOrNull().orEmpty().toList()
+
     /** The notification [key] if it is still showing. */
     fun findActive(key: String): StatusBarNotification? =
         runCatching { getActiveNotifications(arrayOf(key)) }

@@ -69,6 +69,9 @@ enum ViewEnd {
   lostConnection,
 
   /// The phone's capture or encoder failed.
+  /// The phone is locked, so its apps can't show here.
+  phoneLocked,
+
   failed,
 
   /// This computer couldn't decode the stream.
@@ -111,6 +114,7 @@ enum ViewEnd {
     .noAnswer => .noAnswer,
     .systemEnded => .systemEnded,
     .lostConnection => .lostConnection,
+    .phoneLocked => .phoneLocked,
     .failed => .failed,
   };
 
@@ -131,6 +135,7 @@ enum ViewEnd {
     .noAnswer => .noAnswer,
     .systemEnded => .systemEnded,
     .lostConnection => .lostConnection,
+    .phoneLocked => .phoneLocked,
     .failed || .decoderFailed || .decoderMissing || .needsSetup => .failed,
   };
 }

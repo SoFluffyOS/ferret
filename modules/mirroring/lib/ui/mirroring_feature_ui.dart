@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
@@ -14,6 +15,7 @@ import 'package:mirroring/ui/frames/frames.dart';
 import 'package:mirroring/ui/pages/pages.dart';
 import 'package:mirroring/ui/widgets/widgets.dart';
 import 'package:mirroring/view_models/view_models.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
@@ -91,7 +93,17 @@ class MirroringFeatureUi extends FeatureUi {
     viewerViewModel,
   );
   late final ShareViewModel shareViewModel = ShareViewModel(feature);
-  late final DesktopViewModel desktopViewModel = DesktopViewModel(feature);
+  late final DesktopViewModel desktopViewModel = DesktopViewModel(
+    feature,
+    wallpaper: WallpaperFile(
+      () async => File(
+        p.join(
+          (await AppPaths.get()).feature(MirroringFeature.featureId),
+          'desktop_wallpaper',
+        ),
+      ),
+    ),
+  );
 
   /// Ferret Desktop's apps shown in Ferret's own window, where no window
   /// of their own can open, by window id.
@@ -99,6 +111,12 @@ class MirroringFeatureUi extends FeatureUi {
 
   /// The first size of an app's window, in points: a laptop's half.
   static const _appWindowSize = Size(1200, 800);
+
+  /// A whole phone desktop's first size, and the smallest it can be made, in
+  /// points: room for two windows side by side and the dock.
+  static const _desktopWindowSize = Size(1440, 900);
+  static const _desktopMinimumSize = Size(800, 560);
+
   late final FeatureChanges _changes = FeatureChanges(feature.changes);
   StreamSubscription<void>? _revealOnAsk;
   StreamSubscription<MirrorFeed>? _openOnIncoming;
@@ -881,12 +899,54 @@ class MirroringFeatureUi extends FeatureUi {
       viewerViewModel.isAvailable &&
       viewerViewModel.hasCable;
 
-  /// Opens Ferret Desktop's launcher for the phone [deviceId].
+  /// Opens Ferret Desktop for the phone [deviceId]: a window of its own
+  /// where the computer opens one, else Ferret's own window.
   Future<void> openDesktop(
     FeatureContext context,
     String deviceId,
     String deviceName,
   ) async {
+    void howCable() {
+      // Desktop never guesses which phone: the steps wait for this one.
+      viewerViewModel.openCableGuide(deviceId, proven: true);
+      unawaited(_openStage(context, deviceId, deviceName));
+    }
+
+    final windows = context.windows;
+    if (windows != null && windows.canOpenAlongside) {
+      final id = 'desktop.$deviceId';
+      final opened = await windows.openAlongside(
+        FeatureWindow(
+          id: id,
+          title: platformMirroringL10n().desktopWindowTitle(deviceName),
+          contentSize: _desktopWindowSize,
+          minimumSize: _desktopMinimumSize,
+          barHeight: MirrorWindowBar.height,
+          fullScreen: true,
+          builder: (_) => _withViewModels(
+            PhoneDesktopPage(
+              deviceId: deviceId,
+              deviceName: deviceName,
+              onHowCable: () {
+                unawaited(windows.closeAlongside(id));
+                howCable();
+              },
+              onClose: () => unawaited(windows.closeAlongside(id)),
+              onDragWindow: () => unawaited(windows.startAlongsideDrag(id)),
+              windows: windows,
+              windowId: id,
+              notifications: context.phoneNotifications,
+              media: context.phoneMedia,
+              battery: () => _batteryOf(context, deviceId),
+            ),
+          ),
+        ),
+      );
+      if (opened) {
+        return;
+      }
+    }
+
     final navigator = context.navigatorKey.currentState;
     if (navigator == null) {
       return;
@@ -896,15 +956,16 @@ class MirroringFeatureUi extends FeatureUi {
       ferretRoute<void>(
         Builder(
           builder: (pageContext) => _withViewModels(
-            DesktopLauncherPage(
+            PhoneDesktopPage(
               deviceId: deviceId,
               deviceName: deviceName,
+              onLeave: () => Navigator.of(pageContext).pop(),
+              notifications: context.phoneNotifications,
+              media: context.phoneMedia,
+              battery: () => _batteryOf(context, deviceId),
               onHowCable: () {
                 Navigator.of(pageContext).pop();
-                // Desktop never guesses which phone: the steps wait for
-                // this one.
-                viewerViewModel.openCableGuide(deviceId, proven: true);
-                unawaited(_openStage(context, deviceId, deviceName));
+                howCable();
               },
             ),
           ),
@@ -912,6 +973,16 @@ class MirroringFeatureUi extends FeatureUi {
       ),
     );
   }
+
+  PhoneBattery _batteryOf(FeatureContext context, String deviceId) =>
+      PhoneBattery(
+        changes: context.engine.deviceChanges,
+        presence: () => context.engine.devices
+            .where((status) => status.device.id == deviceId)
+            .firstOrNull
+            ?.session
+            ?.remotePresence,
+      );
 
   void _attachDesktop(FeatureContext context) {
     desktopViewModel.showLauncher = (deviceId, deviceName) {

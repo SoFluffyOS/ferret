@@ -1,11 +1,17 @@
 // Decodes mirrored screens with GStreamer or libavcodec, each into a
-// Flutter pixel buffer texture of its own.
+// Flutter texture of its own: dmabufs Flutter draws as they are, from
+// VA-API or written by the CPU, or where the GPU can't take them, a pixel
+// buffer Flutter copies up.
 
 #include "include/ferret_mirroring/ferret_mirroring_plugin.h"
 
 #include <flutter_linux/flutter_linux.h>
 #include <gtk/gtk.h>
 
+#include <unistd.h>
+
+#include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <map>
 #include <memory>
@@ -14,7 +20,11 @@
 #include <utility>
 #include <vector>
 
+#include <sofluffy_texture/sofluffy_texture.h>
+
 #include "../native/decoder_session.h"
+#include "../native/linux/dmabuf_picture_output.h"
+#include "../native/linux/gbm_buffers.h"
 #include "../native/linux/linux_backends.h"
 #include "../native/picture_store.h"
 #include "messages.g.h"
@@ -22,8 +32,13 @@
 using ferret_mirroring::BackendFactory;
 using ferret_mirroring::ConfigureResult;
 using ferret_mirroring::DecoderSession;
+using ferret_mirroring::DmabufPictureOutput;
+using ferret_mirroring::DmabufPlane;
+using ferret_mirroring::DmabufPresenter;
+using ferret_mirroring::GbmBuffers;
+using ferret_mirroring::LinuxBackends;
+using ferret_mirroring::PictureOutput;
 using ferret_mirroring::PictureStore;
-using ferret_mirroring::PlatformBackends;
 
 // A texture Flutter copies the newest picture of a store from.
 G_DECLARE_FINAL_TYPE(FerretMirroringTexture, ferret_mirroring_texture,
@@ -108,12 +123,45 @@ void RunOnMainThread(std::function<void()> task) {
       [](gpointer data) { delete static_cast<std::function<void()>*>(data); });
 }
 
+// FERRET_H264_GPU=0 keeps pictures off the GPU, to compare or to get round
+// a driver that gets them wrong.
+bool GpuWanted() {
+  const char* wanted = std::getenv("FERRET_H264_GPU");
+  return wanted == nullptr || std::strcmp(wanted, "0") != 0;
+}
+
+// Shows a DmabufPictureOutput's buffers with sofluffy_texture.
+class SharedBuffers : public DmabufPresenter {
+ public:
+  SftTexture* texture = nullptr;
+
+  bool SetBuffers(uint32_t generation, uint32_t width, uint32_t height,
+                  uint32_t fourcc, uint64_t modifier, const DmabufPlane* planes,
+                  size_t count) override {
+    std::vector<SftDmabuf> buffers;
+    for (size_t index = 0; index < count; index++) {
+      buffers.push_back({planes[index].fd, planes[index].stride,
+                         planes[index].offset});
+    }
+    return sft_texture_set_dmabufs(texture, generation, width, height, fourcc,
+                                   modifier, buffers.data(), buffers.size());
+  }
+
+  void Present(uint32_t generation, int32_t index) override {
+    sft_texture_present(texture, generation, index, -1);
+  }
+};
+
 // Everything the plugin holds, touched on the main thread only. Work from
 // other threads reaches it through a weak pointer, so nothing runs once
 // the plugin is gone.
 struct State {
   // One texture and the decoder drawing on it.
   struct Decoding {
+    // On the GPU.
+    std::unique_ptr<DmabufPictureOutput> gpu;
+    std::unique_ptr<SharedBuffers> shared;
+    // In memory, where the GPU can't take the pictures.
     std::shared_ptr<PictureStore> store;
     FlTexture* texture = nullptr;
     std::unique_ptr<DecoderSession> session;
@@ -160,6 +208,13 @@ struct State {
 
     // Joins the decoding thread: nothing touches the store after this.
     found->second.session.reset();
+    if (found->second.gpu) {
+      // Every buffer is the output's again once this returns.
+      sft_texture_dispose(found->second.shared->texture);
+      decoders.erase(found);
+      return;
+    }
+
     FlTexture* texture = found->second.texture;
     decoders.erase(found);
 
@@ -194,25 +249,78 @@ static std::shared_ptr<State>& state_of(gpointer user_data) {
   return *static_cast<FerretMirroringPlugin*>(user_data)->state;
 }
 
+// Sets [decoding] up on the GPU: GPU buffers of its own, which pictures
+// from the CPU need, and a sofluffy_texture texture. -1 where there are
+// none.
+static int64_t on_gpu(State& state, State::Decoding& decoding) {
+  if (!GpuWanted()) {
+    return -1;
+  }
+
+  std::unique_ptr<GbmBuffers> own = GbmBuffers::Open();
+  if (!own) {
+    return -1;
+  }
+
+  auto shared = std::make_unique<SharedBuffers>();
+  auto output =
+      std::make_unique<DmabufPictureOutput>(std::move(own), shared.get());
+  shared->texture = sft_texture_create(
+      state.textures,
+      [](gpointer output, uint32_t generation, int32_t index, int fence_fd) {
+        // The drawing that sampled it last is long done by the time the
+        // buffer is written again: three of them take turns.
+        if (fence_fd >= 0) {
+          close(fence_fd);
+        }
+        static_cast<DmabufPictureOutput*>(output)->Released(generation, index);
+      },
+      output.get());
+  if (shared->texture == nullptr) {
+    return -1;
+  }
+
+  decoding.gpu = std::move(output);
+  decoding.shared = std::move(shared);
+  return sft_texture_id(decoding.shared->texture);
+}
+
+// Sets [decoding] up with a pixel buffer texture. -1 when Flutter refused
+// it.
+static int64_t on_cpu(State& state, State::Decoding& decoding) {
+  auto store = std::make_shared<PictureStore>();
+  FerretMirroringTexture* texture = ferret_mirroring_texture_new(store);
+  if (!fl_texture_registrar_register_texture(state.textures,
+                                             FL_TEXTURE(texture))) {
+    g_object_unref(texture);
+    return -1;
+  }
+
+  decoding.store = store;
+  decoding.texture = FL_TEXTURE(texture);
+  return fl_texture_get_id(FL_TEXTURE(texture));
+}
+
 static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
     gpointer user_data) {
   std::shared_ptr<State>& state = state_of(user_data);
-  auto store = std::make_shared<PictureStore>();
-  FerretMirroringTexture* texture = ferret_mirroring_texture_new(store);
-  if (!fl_texture_registrar_register_texture(state->textures,
-                                             FL_TEXTURE(texture))) {
-    g_object_unref(texture);
+  State::Decoding made;
+  int64_t texture_id = on_gpu(*state, made);
+  const bool gpu = texture_id >= 0;
+  if (!gpu) {
+    texture_id = on_cpu(*state, made);
+  }
+  if (texture_id < 0) {
     return ferret_mirroring_mirror_decoder_host_api_create_response_new_error(
         "no_texture", "Flutter didn't take the texture", nullptr);
   }
-
-  const int64_t texture_id = fl_texture_get_id(FL_TEXTURE(texture));
   const int generation = ++state->generation;
   std::weak_ptr<State> weak = state;
   DecoderSession::Callbacks callbacks;
-  callbacks.on_picture = [weak, generation, texture_id](
+  callbacks.on_picture = [weak, generation, texture_id, gpu](
                              int64_t pts_us, int width, int height) {
-    RunOnMainThread([weak, generation, texture_id, pts_us, width, height] {
+    RunOnMainThread([weak, generation, texture_id, gpu, pts_us, width,
+                     height] {
       std::shared_ptr<State> state = weak.lock();
       if (!state) {
         return;
@@ -222,8 +330,11 @@ static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
         return;
       }
 
-      fl_texture_registrar_mark_texture_frame_available(state->textures,
-                                                        decoding->texture);
+      // sofluffy_texture tells Flutter itself.
+      if (!gpu) {
+        fl_texture_registrar_mark_texture_frame_available(state->textures,
+                                                          decoding->texture);
+      }
       ferret_mirroring_mirror_decoder_flutter_api_on_decoded(
           state->flutter_api, texture_id, pts_us, width, height, nullptr,
           OnDecodedSent, nullptr);
@@ -245,11 +356,14 @@ static FerretMirroringMirrorDecoderHostApiCreateResponse* handle_create(
     g_message("ferret_mirroring: decoding with %s", id.c_str());
   };
   State::Decoding& decoding = state->decoders[texture_id];
+  decoding = std::move(made);
   decoding.generation = generation;
-  decoding.store = store;
-  decoding.texture = FL_TEXTURE(texture);
-  decoding.session =
-      std::make_unique<DecoderSession>(PlatformBackends(), store.get(), callbacks);
+  PictureOutput* output = decoding.store.get();
+  if (decoding.gpu) {
+    output = decoding.gpu.get();
+  }
+  decoding.session = std::make_unique<DecoderSession>(LinuxBackends(gpu),
+                                                      output, callbacks);
   return ferret_mirroring_mirror_decoder_host_api_create_response_new(
       texture_id);
 }
@@ -327,7 +441,9 @@ static void handle_save_picture(
   int width = 0;
   int height = 0;
   if (decoding == nullptr ||
-      !decoding->store->Snapshot(&rgba, &width, &height)) {
+      !(decoding->gpu ? static_cast<PictureOutput*>(decoding->gpu.get())
+                      : decoding->store.get())
+           ->Snapshot(&rgba, &width, &height)) {
     ferret_mirroring_mirror_decoder_host_api_respond_save_picture(
         response_handle, FALSE);
     return;
@@ -371,7 +487,7 @@ static void handle_support(
   g_object_ref(response_handle);
   std::thread([response_handle] {
     std::vector<std::string> found;
-    for (const BackendFactory& factory : PlatformBackends()) {
+    for (const BackendFactory& factory : LinuxBackends(GpuWanted())) {
       if (auto description = factory.probe()) {
         found.push_back(*description);
         break;

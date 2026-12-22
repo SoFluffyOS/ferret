@@ -1,4 +1,5 @@
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,6 +174,44 @@ void main() {
     );
     expect(sent.text, 'ê');
     expect(actions.indexOf(sent), lessThan(down));
+  });
+
+  testWidgets('the input method\'s choices open where the app was last '
+      'clicked, its field and its word kept as it moves; a right click '
+      'doesn\'t move it', (tester) async {
+    final actions = await pump(tester);
+    final input = tester.getTopLeft(find.byType(MirrorInput));
+    Offset composerAt() => tester.getTopLeft(find.byType(TextComposer)) - input;
+    final field = tester.state(find.byType(EditableText));
+
+    expect(
+      tester.getBottomLeft(find.byType(TextComposer)) - input,
+      const Offset(0, 300),
+      reason: 'before any click, the bottom corner',
+    );
+
+    await tester.tapAt(input + const Offset(120, 80), kind: .mouse);
+    await tester.pump();
+    expect(composerAt(), const Offset(120, 80));
+    expect(tester.state(find.byType(EditableText)), same(field));
+    expect(composerOf(tester).hasFocus, isTrue);
+
+    await tester.tapAt(
+      input + const Offset(300, 40),
+      kind: .mouse,
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pump();
+    expect(composerAt(), const Offset(120, 80));
+
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'nǐ ',
+        selection: TextSelection.collapsed(offset: 3),
+      ),
+    );
+    await tester.pump();
+    expect(actions.whereType<PasteText>().last.text, 'nǐ ');
   });
 
   testWidgets('Back on the bar starts the word over: the next rewrite '
@@ -479,5 +518,62 @@ void main() {
         if (action case SendKey(:final key) when key.phase == .down) key.usage,
     ];
     expect(keys, [0x50, 0x4C]);
+  });
+
+  testWidgets('a key the window around keeps, such as a desktop\'s '
+      'shortcut, never reaches the app, nor its release; others do', (
+    tester,
+  ) async {
+    final actions = <InputAction>[];
+    final around = <KeyEvent>[];
+    await tester.pumpWidget(
+      testApp(
+        Focus(
+          onKeyEvent: (node, event) {
+            around.add(event);
+            return KeyEventResult.handled;
+          },
+          child: SizedBox(
+            width: 400,
+            height: 300,
+            child: MirrorInput(
+              abilities: abilities,
+              desktopMouse: true,
+              composesText: true,
+              onAction: actions.add,
+              passesKey: (event) => event.logicalKey == LogicalKeyboardKey.keyL,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+    FocusScope.of(tester.element(find.byType(MirrorInput))).requestScopeFocus();
+    await tester.pump();
+    await tester.pump();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.keyL);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.keyL);
+    final sentForL = actions.where(
+      (action) => action is SendKey && action.key.usage == 0x0F,
+    );
+    expect(sentForL, isEmpty);
+    Iterable<Type> aroundFor(LogicalKeyboardKey key) => [
+      for (final event in around)
+        if (event.logicalKey == key) event.runtimeType,
+    ];
+    expect(aroundFor(LogicalKeyboardKey.keyL), [KeyDownEvent, KeyUpEvent]);
+
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    final before = actions.length;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+    expect(aroundFor(LogicalKeyboardKey.enter), isEmpty);
+    expect(actions.skip(before).whereType<SendKey>(), isNotEmpty);
   });
 }

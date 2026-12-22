@@ -48,6 +48,7 @@ class MediaFeatureUi extends FeatureUi {
 
   @override
   Future<void> onAppStarted(FeatureContext context) async {
+    context.phoneMedia ??= SharedPhoneMedia.of(feature);
     _lifecycle ??= AppLifecycleListener(
       onResume: () => viewModel.refreshAccess(),
     );

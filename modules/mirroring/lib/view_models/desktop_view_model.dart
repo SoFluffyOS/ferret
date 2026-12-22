@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:ferret_mirroring/ferret_mirroring.dart';
+import 'package:fluffy_desktop/fluffy_desktop.dart'
+    show WallpaperStore, MemoryWallpaperStore;
 import 'package:flutter/foundation.dart';
 import 'package:mirroring/feature/mirroring_feature.dart';
 import 'package:mirroring/models/models.dart';
 import 'package:mirroring/services/services.dart';
+import 'package:mirroring/view_models/desktop_host.dart';
 import 'package:mirroring/view_models/desktop_launcher.dart';
 import 'package:mirroring/view_models/stage_drops_view_model.dart';
 
@@ -24,7 +27,9 @@ class DesktopViewModel extends ChangeNotifier {
     this.taskPoll = defaultTaskPoll,
     this.limitLasts = defaultLimitLasts,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    WallpaperStore? wallpaper,
+  }) : _clock = clock ?? DateTime.now,
+       wallpaper = wallpaper ?? MemoryWallpaperStore();
 
   static const defaultTaskPoll = Duration(seconds: 3);
 
@@ -33,6 +38,9 @@ class DesktopViewModel extends ChangeNotifier {
 
   final MirroringFeature _feature;
   final DateTime Function() _clock;
+
+  /// The picture every phone's desktop may take as its wallpaper.
+  final WallpaperStore wallpaper;
 
   /// How often a launcher looks at what is open on its phone.
   final Duration taskPoll;
@@ -54,6 +62,11 @@ class DesktopViewModel extends ChangeNotifier {
   /// them.
   Future<void> Function(String id, bool onTop)? keepWindowOnTop;
 
+  /// The phones whose apps open on a desktop of their own, while it shows,
+  /// by device id: their windows open there instead of through
+  /// [openWindow].
+  final Map<String, DesktopHost> _hosts = {};
+
   /// The windows kept above other apps' windows.
   final Set<String> _onTop = {};
 
@@ -68,6 +81,14 @@ class DesktopViewModel extends ChangeNotifier {
   /// its phone, other files go to its Downloads.
   final Map<String, StageDropsViewModel> _drops = {};
   final Map<String, String> _phoneOf = {};
+
+  /// The windows shown by their phone's desktop; the others are windows of
+  /// their own, even while that desktop shows.
+  final Set<String> _inDesktop = {};
+
+  /// Windows whose app moved to another window, by how many closes of the
+  /// windows it left are still to come: those don't let the app go.
+  final Map<String, int> _handedOver = {};
 
   /// Windows whose app is still going back to its phone, by window id: the
   /// same app waits for that before it opens again.
@@ -96,26 +117,86 @@ class DesktopViewModel extends ChangeNotifier {
   /// frees an encoder, even after the app closed on the phone.
   final Set<String> _sent = {};
 
+  /// The apps that close on their phone as their window closes, rather
+  /// than going back to it.
+  final Set<AppWindowSession> _closingApps = {};
+
   /// One for every window: two screenshots in the same second, of apps
   /// with the same name, never get the same file.
   final ScreenshotStore _screenshots = ScreenshotStore();
+
+  /// Each phone's sound, held by device id while its desktop or one of
+  /// its apps' windows shows here.
+  final Map<String, PhoneSoundHold> _sounds = {};
 
   bool _locked = false;
   bool _disposed = false;
 
   MirroringFeature get feature => _feature;
 
-  /// Whether this computer can show an app's own display: it comes as
-  /// H.264, which only a Mac is known to decode before a screen starts
-  /// (Windows and Linux look for a decoder then). Desktop isn't offered
-  /// elsewhere.
-  bool get canOpenHere => _feature.codecs.contains(MirrorCodec.h264);
+  /// Whether this computer may show an app's own display: it comes as
+  /// H.264, which a Mac decodes, and Windows and Linux with a decoder the
+  /// system has. Desktop looks for one when it opens.
+  bool get canOpenHere => _feature.mayDecodeH264;
 
   DesktopScale get scale => _feature.settings.desktopScale;
 
   Future<void> setScale(DesktopScale scale) async {
     await _feature.settings.setDesktopScale(scale);
     _notify();
+  }
+
+  /// Whether closing an app's window asks first: it closes the app on the
+  /// phone too.
+  bool get askBeforeClosing => _feature.settings.desktopAskBeforeClosing;
+
+  Future<void> setAskBeforeClosing(bool ask) async {
+    await _feature.settings.setDesktopAskBeforeClosing(ask);
+    _notify();
+  }
+
+  /// The app of [windowId] closes on its phone once its window closes,
+  /// rather than going back there.
+  void closeAppWith(String windowId) {
+    if (_sessions[windowId] case final session?) {
+      _closingApps.add(session);
+    }
+  }
+
+  /// Opens the windows of the phone [deviceId] on [host] until
+  /// [detachHost].
+  void attachHost(String deviceId, DesktopHost host) {
+    _hosts[deviceId] = host;
+    _syncSound(deviceId);
+  }
+
+  void detachHost(String deviceId, DesktopHost host) {
+    if (_hosts[deviceId] != host) {
+      return;
+    }
+
+    _hosts.remove(deviceId);
+    _syncSound(deviceId);
+  }
+
+  /// A phone's sound plays here while anything of it shows: its desktop,
+  /// or an app's window. [PhoneSounds] makes sure it plays once.
+  void _syncSound(String deviceId) {
+    final shows =
+        !_disposed &&
+        (_hosts.containsKey(deviceId) || _phoneOf.containsValue(deviceId));
+    if (!shows) {
+      _sounds.remove(deviceId)?.release();
+      return;
+    }
+
+    if (_sounds.containsKey(deviceId)) {
+      return;
+    }
+
+    if (_feature.sounds?.hold(deviceId) case final hold?) {
+      _sounds[deviceId] = hold;
+    }
   }
 
   /// A launcher for the phone [deviceId], for one page. Dispose it with
@@ -177,7 +258,11 @@ class DesktopViewModel extends ChangeNotifier {
     required AppDisplayRoute route,
     required MirrorTarget target,
   }) async {
-    final opener = openWindow;
+    final host = _hosts[deviceId];
+    final opener = switch (host) {
+      final host? => host.openWindow,
+      null => openWindow,
+    };
     if (opener == null || _disposed) {
       return;
     }
@@ -191,7 +276,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     if (_sessions.containsKey(id)) {
-      await bringWindowToFront?.call(id);
+      await _bringToFront(id);
       return;
     }
 
@@ -204,7 +289,7 @@ class DesktopViewModel extends ChangeNotifier {
 
       // Another open waited on the same close and won.
       if (_sessions.containsKey(id)) {
-        await bringWindowToFront?.call(id);
+        await _bringToFront(id);
         return;
       }
     }
@@ -247,6 +332,11 @@ class DesktopViewModel extends ChangeNotifier {
       },
     )..setLocked(_locked);
     _phoneOf[id] = deviceId;
+    _syncSound(deviceId);
+    _handedOver.remove(id);
+    if (host != null) {
+      _inDesktop.add(id);
+    }
     if (_screenOff.contains(deviceId)) {
       session.setPhoneScreenOff(true);
     }
@@ -274,7 +364,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     final deviceId = _phoneOf[windowId];
-    await closeWindow?.call(windowId);
+    await _close(windowId);
     // Waits for the close under way, whoever started it.
     await windowClosed(windowId);
     final shown = await session.showOnPhone().catchError((Object _) => false);
@@ -290,6 +380,85 @@ class DesktopViewModel extends ChangeNotifier {
       _leftBehind.remove(deviceId);
     }
     _notify();
+  }
+
+  /// Whether the window [windowId] is one of its phone's desktop's.
+  bool isInDesktop(String windowId) => _inDesktop.contains(windowId);
+
+  /// Whether the app of [windowId] can move out of its phone's desktop into
+  /// a window of its own.
+  bool canOpenOwnWindow(String windowId) =>
+      openWindow != null && _inDesktop.contains(windowId);
+
+  /// Whether the app of [windowId], in a window of its own, can move into
+  /// its phone's desktop, which shows.
+  bool canMoveToDesktop(String windowId) =>
+      _sessions.containsKey(windowId) &&
+      !_inDesktop.contains(windowId) &&
+      _hosts.containsKey(_phoneOf[windowId]);
+
+  /// Moves the app of [windowId] from its phone's desktop into a window of
+  /// its own, or the other way with [toDesktop]. The phone keeps sending
+  /// it: nothing starts again. False when it stayed where it was.
+  Future<bool> moveWindow(String windowId, {required bool toDesktop}) async {
+    final session = _sessions[windowId];
+    final opener = switch (toDesktop) {
+      true => _hosts[_phoneOf[windowId]]?.openWindow,
+      false => openWindow,
+    };
+    if (session == null ||
+        opener == null ||
+        _inDesktop.contains(windowId) == toDesktop) {
+      return false;
+    }
+
+    _handedOver.update(windowId, (left) => left + 1, ifAbsent: () => 1);
+    await _close(windowId);
+    if (toDesktop) {
+      _inDesktop.add(windowId);
+    }
+    if (!toDesktop) {
+      _inDesktop.remove(windowId);
+      _onTop.remove(windowId);
+    }
+    // The desktop hid it as its window went.
+    session.hidden = false;
+    _notify();
+
+    if (await opener(windowId, session)) {
+      return true;
+    }
+
+    // Nowhere to go: the app goes back to the phone, as when its window
+    // closes.
+    _handedOver.remove(windowId);
+    await windowClosed(windowId);
+    return false;
+  }
+
+  /// The host of [windowId]'s phone, while its desktop shows that window.
+  DesktopHost? _hostOf(String windowId) =>
+      switch ((_phoneOf[windowId], _inDesktop.contains(windowId))) {
+        (final deviceId?, true) => _hosts[deviceId],
+        _ => null,
+      };
+
+  Future<void> _bringToFront(String windowId) async {
+    if (_hostOf(windowId) case final host?) {
+      await host.bringToFront(windowId);
+      return;
+    }
+
+    await bringWindowToFront?.call(windowId);
+  }
+
+  Future<void> _close(String windowId) async {
+    if (_hostOf(windowId) case final host?) {
+      await host.close(windowId);
+      return;
+    }
+
+    await closeWindow?.call(windowId);
   }
 
   /// The app [deviceId] got back from a window and couldn't bring to the
@@ -365,13 +534,29 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  /// The window [windowId] closed: its app goes back to the phone. Done
-  /// once the phone has let the display go.
+  /// The window [windowId] closed: its app goes back to the phone, or
+  /// closes there after [closeAppWith]. Done once the phone has let the
+  /// display go.
   Future<void> windowClosed(String windowId) async {
+    // The window its app left: the app goes on in another.
+    if (_handedOver[windowId] case final left?) {
+      if (left <= 1) {
+        _handedOver.remove(windowId);
+      }
+      if (left > 1) {
+        _handedOver[windowId] = left - 1;
+      }
+      return;
+    }
+
+    _inDesktop.remove(windowId);
     final session = _sessions.remove(windowId);
     final deviceId = _phoneOf.remove(windowId);
     _drops.remove(windowId)?.dispose();
     _onTop.remove(windowId);
+    if (deviceId != null) {
+      _syncSound(deviceId);
+    }
     if (session == null) {
       return _closing[windowId];
     }
@@ -384,7 +569,10 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     _notify();
-    final closing = _letGo(session);
+    final closing = _letGo(
+      session,
+      closeApp: _closingApps.remove(session),
+    );
     _closing[windowId] = closing;
     await closing;
     // Its encoder is free only now: a limit learned meanwhile counted it.
@@ -424,7 +612,13 @@ class DesktopViewModel extends ChangeNotifier {
     }
   }
 
-  static Future<void> _letGo(AppWindowSession session) async {
+  static Future<void> _letGo(
+    AppWindowSession session, {
+    required bool closeApp,
+  }) async {
+    if (closeApp) {
+      await session.closeOnPhone();
+    }
     await session.stop();
     session.dispose();
   }
@@ -432,6 +626,10 @@ class DesktopViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    for (final sound in _sounds.values) {
+      sound.release();
+    }
+    _sounds.clear();
     for (final end in _limitEnds.values) {
       end.cancel();
     }
@@ -441,6 +639,7 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     _sessions.clear();
+    _closingApps.clear();
     for (final drops in _drops.values) {
       drops.dispose();
     }
@@ -462,7 +661,8 @@ class DesktopViewModel extends ChangeNotifier {
     }
 
     if (session.phase == .busy) {
-      // Turned away: its close frees nothing.
+      // Turned away: its close frees nothing. Its window stays to say
+      // why, until it is closed.
       _sent.remove(id);
       final sending = _sendingOn(deviceId);
       if (sending > 0) {
@@ -473,12 +673,11 @@ class DesktopViewModel extends ChangeNotifier {
           _limitEnds.remove(deviceId);
           _notify();
         });
-        unawaited(closeWindow?.call(id));
       }
     }
 
     if (session.phase == .closedOnPhone) {
-      unawaited(closeWindow?.call(id));
+      unawaited(_close(id));
     }
 
     // Failed while sending, its window stays to say so, but its encoder

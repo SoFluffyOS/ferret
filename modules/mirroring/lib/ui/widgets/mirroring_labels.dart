@@ -140,6 +140,7 @@ extension MirroringLabels on MirroringLocalizations {
     .stoppedOnPhone => endStoppedOnPhoneTitle(device),
     .systemEnded => endSystemEndedTitle(device),
     .lostConnection => endLostConnectionTitle(device),
+    .phoneLocked => appLockedTitle(device),
     .failed || .needsSetup => endFailedTitle,
     .decoderFailed => endDecoderFailedTitle,
     .decoderMissing => endDecoderMissingTitle,
@@ -164,6 +165,7 @@ extension MirroringLabels on MirroringLocalizations {
         .stoppedOnPhone => endStoppedOnPhoneBody(device),
         .systemEnded => endSystemEndedBody(device),
         .lostConnection => endLostConnectionBody(device, ThisComputer.here),
+        .phoneLocked => endPhoneLockedBody,
         .failed || .needsSetup => endFailedBody(device),
         .decoderFailed => endDecoderFailedBody(device),
         .decoderMissing => switch (package) {

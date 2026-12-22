@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 🖥️ **Ferret Desktop is a desktop**: **Desktop** now opens a desktop for the phone, with its apps in a dock and a launcher, and each app in a window you move, resize and snap. Back, Screenshot and Phone screen off sit in each window's title bar, and Move to the phone in its ••• menu. A window you minimize decodes nothing until you look at it again. It works on Windows and Linux too, in a full-screen window of its own: F11 leaves full screen. [How](docs/features/ferret-desktop.md)
+- ⚡️ **Phone screens play on the graphics card on Windows and Linux**: the video is decoded there and goes to the screen without a copy, as on a Mac, so several Desktop windows stay smooth. A computer whose graphics card can't keeps the way it was. Picture wrong? `FERRET_H264_GPU=0` turns it off.
+- ⚙️ **Settings for Ferret Desktop**: ⚙ in the dock opens the desktop's Settings, with its theme (light or dark as Ferret is, unless you pick one), wallpaper (a picture of your own too), dock, windows, shortcuts and **Touch mode** for a touch screen, kept for every phone. The size of the phone's apps moved there, under **Phone apps**, and in full screen the dock is the only bar, with the way out of full screen beside ⚙. [How](docs/features/ferret-desktop.md)
+- 🪟 **The phone's screen in its own window on Windows and Linux**: **Show screen** opens it in a window in the phone's shape, as on a Mac: it keeps that shape as you resize it, turns with the phone, and opens where you left it. App windows can stay on top there too. [How](docs/features/mirroring.md)
+- 👋 **Ferret Desktop says where to start**: the first time, a card in the desktop's accent says the phone's apps are in the dock, and which keys search them all.
+- 🔁 **An app that lost its phone opens again in its window**: after a pulled cable, or when the phone couldn't send it, **Try again** opens it where it was.
+- 🔀 **Switch windows and desktops in Ferret Desktop**: the window switcher works as Alt + Tab does, minimized windows too, and **Task view** (Ctrl + Shift + D, or two fingers swiped up) shows every window and desktop: drag a window onto a desktop to move it. Swipe across the wallpaper or press Ctrl + Shift + [ or ] to change desktops, Alt + 1 to 9 to jump to one (⌃⌥ on a Mac), and click the top-right corner to close a maximized window. On a Mac, the desktop's commands are in the menu bar. [How](docs/features/ferret-desktop.md)
+- 🐾 **Ferret Desktop's own wallpapers**: the ferret in the middle of each, in Ferret's colours. **Tracks**, faint paw prints crossing the screen, to start with; **Paws**, **Relay**, and **Black (OLED)** for an OLED screen. They're drawn once, so nothing runs behind your windows. [How](docs/features/ferret-desktop.md)
+- ↔️ **Your own order in Ferret Desktop's dock**: drag an app along the dock with the mouse, or drop an open one among the pinned apps to pin it there. In the launcher, ← and → move through the apps while you type. [How](docs/features/ferret-desktop.md)
+- 🖼️ **Apps on Ferret Desktop's wallpaper**: **Add to desktop** in an app's menu puts its icon there. Double-click to open, drag to arrange. Each phone keeps its own icons and dock apps. [How](docs/features/ferret-desktop.md)
+- 🍎 **Menus as on a Mac**: the row under the pointer fills with the accent, and Ferret Desktop's menus group their choices in submenus, such as the wallpaper's **View** and **Desktops** and a window's **Snap** and **Move to**.
+- 👯 **Two phones' desktops open at once look the same**: change the accent, wallpaper or dock in one, and the other follows, keeping its own dock's apps.
+- ⚡️ **A minimized Ferret Desktop decodes nothing**: minimize its window, and its apps' pictures stop until you bring it back. So does an app's window that another, such as a maximized one, covers all of.
+- 🔔 **The phone's notifications and battery in Ferret Desktop's dock**: answer or dismiss a notification there, or click it to open its app. Several from one app stack behind the newest. [How](docs/features/ferret-desktop.md)
+- ⏳ **What's still going on, in Ferret Desktop**: downloads, routes, calls, timers and running services show under **Ongoing** at the top of the desktop's notifications, with their progress bar. They never pop up or make a sound, and Clear all leaves them. [How](docs/features/notifications.md)
+- 🔘 **One status button in Ferret Desktop's dock**: notifications, sound and battery in one place, with Settings in its panel. The apps open on the phone are now at the top of the launcher. [How](docs/features/ferret-desktop.md)
+- ⏸️ **The phone's music pauses when Ferret Desktop closes, the cable comes out or the computer goes away**, instead of carrying on from the phone's speaker. The phone does it itself.
+- 🔊 **The phone's sound comes with its apps**: while Ferret Desktop or any of the phone's app windows is open, what the phone plays comes out of your computer and the phone goes quiet. Only once, even with Show screen open too. Android 11 or later. [How](docs/features/ferret-desktop.md)
+- 👆 **Click a phone notification in Ferret Desktop and it opens as on the phone**, then what it opened comes into a window. System ones too.
+- 🎵 **Media controls in Ferret Desktop**: what the phone plays shows at the top of the desktop's notifications, with its cover, play and pause, previous, next and a position line to jump. Add them to the wallpaper as a widget from **Widgets**.
+- 🧩 **Widgets on Ferret Desktop's wallpaper**: media controls, a clock, this month's calendar and the phone's battery, from **Widgets** in the wallpaper's menu. They snap to the icons' grid, resize by cells and show more when bigger; your icons step out of the way. [How](docs/features/ferret-desktop.md) [How](docs/features/ferret-desktop.md)
+- 📱 **Bring an app from the phone to Ferret Desktop**: the top of the launcher lists the apps open on the phone itself: click one and it moves into a window. [How](docs/features/ferret-desktop.md)
+- ✕ **Closing an app's window in Ferret Desktop closes the app on the phone**, as swiping it away from recent apps does, after asking (turn that off in **Settings → Phone apps**). ✕ beside an app open on the phone, at the top of the launcher, closes it there too, and its menu force stops it. **Move to the phone** still hands an app back open. [How](docs/features/ferret-desktop.md)
+- 💬 **A phone that can't send one more app says so in that app's window** on Ferret Desktop, with Retry once another window is closed.
+- 🪟 **Ferret Desktop opens as you left it**: the apps you had open come back in their windows, where they were. [How](docs/features/ferret-desktop.md)
+- ↗️ **Take an app off Ferret Desktop**: **Open in its own window** in an app's ••• menu opens it in a window of its own on your computer, and **Move to Desktop** puts it back, without the app starting again. [How](docs/features/ferret-desktop.md)
+- ⌨️ **Mac keys for Ferret Desktop**: ⌥ Space opens the launcher, ⌥ Tab switches windows and ⌃ ⌥ N opens notifications.
+- 🤏 **Pinch to zoom from a trackpad**: a pinch on your computer's trackpad zooms a map or photo in a phone's app, on its screen or in Ferret Desktop.
+- ⌨️ **Input method choices by the text field**: Pinyin's or Japanese's list of choices opens where you last clicked in a phone's app, not in the corner of its window.
+- 🔍 **Sharp Desktop windows**: an app's picture is drawn pixel for pixel instead of stretched by a few pixels.
+
 ## [0.6.0] - 2026-12-18
 
 ### Added

@@ -918,7 +918,7 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device menjadi senyap selama suaranya diputar di sini. Mengubahnya akan memulai ulang gambar.';
+    return '$device menjadi senyap selama suaranya diputar di sini.';
   }
 
   @override
@@ -1909,6 +1909,16 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Desktop';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key keluar dari layar penuh';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Cari aplikasi $device';
   }
@@ -1927,6 +1937,12 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Buka di jendelanya sendiri';
+
+  @override
+  String get appMoveToDesktop => 'Pindahkan ke Desktop';
+
+  @override
   String get desktopFavourites => 'Favorit';
 
   @override
@@ -1941,12 +1957,44 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Ukuran';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Pengaturan';
+
+  @override
+  String get desktopSettingsApp => 'Pengaturan Desktop';
+
+  @override
+  String get desktopWallpaperTracks => 'Jejak';
+
+  @override
+  String get desktopWallpaperPaws => 'Tapak';
+
+  @override
+  String get desktopWallpaperRelay => 'Relai';
+
+  @override
+  String get desktopWallpaperOled => 'Hitam (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Aplikasi ponsel';
+
+  @override
+  String get desktopAppSize => 'Ukuran aplikasi';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'skala zoom lebih besar lebih kecil teks';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Aplikasi yang Anda buka mulai sekarang memakai ukuran baru.';
+
+  @override
+  String get desktopPictures => 'Gambar';
 
   @override
   String get desktopAddFavourite => 'Tambahkan ke favorit';
@@ -2005,6 +2053,20 @@ class MirroringLocalizationsId extends MirroringLocalizations {
       'Ferret tidak bisa menampilkannya di depan. Buka dari aplikasi terbaru di ponsel.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Aplikasi $device ada di Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Klik salah satu untuk membukanya di jendela, atau tekan $keys untuk mencari semuanya.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Klik salah satu untuk membukanya di jendela, atau cari semuanya dengan kaca pembesar.';
+
+  @override
   String appOpening(String app) {
     return 'Membuka $app…';
   }
@@ -2022,6 +2084,19 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Beberapa aplikasi hanya terbuka di layar ponsel itu sendiri. Dalam layar terpisah? Keluar lalu coba lagi.';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'Buka kunci $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app terbuka di sini begitu kuncinya dibuka.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Buka kuncinya, lalu coba lagi.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2256,4 +2331,45 @@ class MirroringLocalizationsId extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Kirim file…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Tutup $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Aplikasi juga ditutup di $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Tutup $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Jangan tanya lagi';
+
+  @override
+  String get forceStop => 'Paksa berhenti';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Paksa hentikan $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Semua yang dilakukannya di $device berhenti, bahkan di latar belakang. Yang belum disimpan bisa hilang.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Tanya sebelum menutup aplikasi';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'tutup keluar hentikan konfirmasi jendela';
+
+  @override
+  String get desktopOpenInWindow => 'Buka di jendela';
 }

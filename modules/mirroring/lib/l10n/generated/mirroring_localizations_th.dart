@@ -912,7 +912,7 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device จะเงียบขณะเสียงเล่นที่นี่ การเปลี่ยนจะเริ่มภาพใหม่';
+    return '$device จะเงียบขณะเสียงเล่นที่นี่';
   }
 
   @override
@@ -1898,6 +1898,16 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get desktop => 'เดสก์ท็อป';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — เดสก์ท็อป';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return 'กด $key เพื่อออกจากโหมดเต็มหน้าจอ';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'ค้นหาแอปของ $device';
   }
@@ -1916,6 +1926,12 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'เปิดในหน้าต่างของตัวเอง';
+
+  @override
+  String get appMoveToDesktop => 'ย้ายไปที่เดสก์ท็อป';
+
+  @override
   String get desktopFavourites => 'รายการโปรด';
 
   @override
@@ -1930,12 +1946,42 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'ขนาด';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'การตั้งค่า';
+
+  @override
+  String get desktopSettingsApp => 'การตั้งค่าเดสก์ท็อป';
+
+  @override
+  String get desktopWallpaperTracks => 'รอยเท้า';
+
+  @override
+  String get desktopWallpaperPaws => 'อุ้งเท้า';
+
+  @override
+  String get desktopWallpaperRelay => 'รีเลย์';
+
+  @override
+  String get desktopWallpaperOled => 'ดำ (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'แอปในโทรศัพท์';
+
+  @override
+  String get desktopAppSize => 'ขนาดแอป';
+
+  @override
+  String get desktopAppSizeKeywords => 'สเกล ซูม ใหญ่ขึ้น เล็กลง ข้อความ';
+
+  @override
+  String get desktopAppSizeNote => 'แอปที่คุณเปิดต่อจากนี้จะใช้ขนาดใหม่';
+
+  @override
+  String get desktopPictures => 'รูปภาพ';
 
   @override
   String get desktopAddFavourite => 'เพิ่มในรายการโปรด';
@@ -1993,6 +2039,20 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
       'Ferret นำแอปขึ้นมาด้านหน้าไม่ได้ เปิดแอปจากแอปล่าสุดในโทรศัพท์';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'แอปของ $device อยู่ใน Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'คลิกแอปเพื่อเปิดในหน้าต่าง หรือกด $keys เพื่อค้นหาแอปทั้งหมด';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'คลิกแอปเพื่อเปิดในหน้าต่าง หรือค้นหาแอปทั้งหมดด้วยแว่นขยาย';
+
+  @override
   String appOpening(String app) {
     return 'กำลังเปิด $app…';
   }
@@ -2010,6 +2070,19 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'บางแอปเปิดได้เฉพาะบนหน้าจอของโทรศัพท์เอง ใช้แยกหน้าจออยู่หรือไม่ ออกจากแยกหน้าจอแล้วลองอีกครั้ง';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'ปลดล็อก $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app จะเปิดที่นี่ทันทีที่ปลดล็อก';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'ปลดล็อกแล้วลองอีกครั้ง';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2244,4 +2317,44 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
 
   @override
   String get sendFile => 'ส่งไฟล์…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'ปิด $app ไหม';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'แอปจะปิดบน $device ด้วย';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'ปิด $app';
+  }
+
+  @override
+  String get dontAskAgain => 'ไม่ต้องถามอีก';
+
+  @override
+  String get forceStop => 'บังคับหยุด';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'บังคับหยุด $app ไหม';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'ทุกอย่างที่แอปทำบน $device จะหยุด แม้ในเบื้องหลัง สิ่งที่ยังไม่ได้บันทึกอาจหายไป';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'ถามก่อนปิดแอป';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => 'ปิด ออก หยุด ยืนยัน หน้าต่าง';
+
+  @override
+  String get desktopOpenInWindow => 'เปิดในหน้าต่าง';
 }

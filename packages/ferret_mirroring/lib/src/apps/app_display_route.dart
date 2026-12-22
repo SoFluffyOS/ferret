@@ -15,6 +15,10 @@ abstract interface class AppDisplayRoute {
   /// come from Ferret on the phone, when it is there.
   Future<List<PhoneApp>> apps(MirrorTarget target);
 
+  /// The packages with a launcher icon on [target] now. Cheap, unlike
+  /// [apps]: it shows whether an app was installed or removed since.
+  Future<Set<String>> launcherPackages(MirrorTarget target);
+
   /// What is open on [target], on every display.
   Future<List<PhoneTask>> tasks(MirrorTarget target);
 
@@ -22,6 +26,10 @@ abstract interface class AppDisplayRoute {
   /// [FeedAppChanged] events say where the app is. When the feed ends,
   /// the display goes and the app goes back to the phone's own screen.
   Future<MirrorFeed> openApp(MirrorTarget target, AppDisplayOptions options);
+
+  /// Whether [target] is locked now: its apps can't show on a display of
+  /// their own until it is unlocked. False when that can't be known.
+  Future<bool> isLocked(MirrorTarget target);
 
   /// Brings [packageName] to the front of [target]'s own screen, as
   /// tapping its icon there does: its task comes back as it was. False

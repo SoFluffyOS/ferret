@@ -234,6 +234,12 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
       return _end(.noCodec);
     }
 
+    // A locked phone puts the app to sleep on its display: nothing would
+    // ever show.
+    if (_app != null && await _phoneLocked()) {
+      return _end(.phoneLocked);
+    }
+
     try {
       final serverFile = await _serverBundle.ensure();
       await _launch(serverFile);
@@ -691,6 +697,23 @@ class ScrcpyFeed implements MirrorFeed, DisplayDensity {
   Future<void> _removeServerFile() => _quietly(
     () => _adb.shell(target.id, ['rm', '-f', _serverOptions.devicePath]),
   );
+
+  /// How long the phone may take to say whether it is locked.
+  static const Duration lockCheckTimeout = Duration(seconds: 2);
+
+  Future<bool> _phoneLocked() async {
+    try {
+      final policy = await _adb.shell(
+        target.id,
+        PhoneLock.command,
+        timeout: lockCheckTimeout,
+      );
+      return PhoneLock.isShowing(policy);
+    } on AdbException catch (error) {
+      printDebug('Whether the phone is locked is unknown: ${error.message}');
+      return false;
+    }
+  }
 
   static int _scid(Random? random) =>
       (random ?? Random.secure()).nextInt(1 << 31);

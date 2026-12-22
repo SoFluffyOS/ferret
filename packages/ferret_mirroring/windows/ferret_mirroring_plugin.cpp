@@ -1,5 +1,6 @@
 #include "ferret_mirroring_plugin.h"
 
+#include <dxgi.h>
 #include <objbase.h>
 #include <wincodec.h>
 #include <wrl/client.h>
@@ -66,16 +67,19 @@ bool WritePng(const std::wstring& path, std::vector<uint8_t> rgba, int width,
 }  // namespace
 
 void FerretMirroringPlugin::RegisterWithRegistrar(
-    flutter::PluginRegistrarWindows* registrar) {
-  auto plugin = std::make_unique<FerretMirroringPlugin>(registrar);
+    flutter::PluginRegistrarWindows* registrar,
+    FlutterDesktopPluginRegistrarRef raw) {
+  auto plugin = std::make_unique<FerretMirroringPlugin>(registrar, raw);
   MirrorDecoderHostApi::SetUp(registrar->messenger(), plugin.get());
   DecoderSupportHostApi::SetUp(registrar->messenger(), plugin.get());
   registrar->AddPlugin(std::move(plugin));
 }
 
 FerretMirroringPlugin::FerretMirroringPlugin(
-    flutter::PluginRegistrarWindows* registrar)
-    : textures_(registrar->texture_registrar()),
+    flutter::PluginRegistrarWindows* registrar,
+    FlutterDesktopPluginRegistrarRef raw)
+    : registrar_(raw),
+      textures_(registrar->texture_registrar()),
       flutter_api_(
           std::make_unique<MirrorDecoderFlutterApi>(registrar->messenger())) {}
 
@@ -90,8 +94,57 @@ bool FerretMirroringPlugin::Holds(int64_t texture_id, int generation) const {
   return found != decoders_.end() && found->second.generation == generation;
 }
 
-ErrorOr<int64_t> FerretMirroringPlugin::Create() {
-  auto picture = std::make_shared<Picture>();
+bool FerretMirroringPlugin::SharedTexture::SetTextures(
+    uint32_t generation, ID3D11Texture2D* const* textures, size_t count) {
+  return sft_texture_set_d3d11_textures(texture, generation, textures, count);
+}
+
+void FerretMirroringPlugin::SharedTexture::Present(uint32_t generation,
+                                                   int32_t index) {
+  sft_texture_present(texture, generation, index);
+}
+
+std::shared_ptr<D3dDevice> FerretMirroringPlugin::OnGpu(Picture& picture,
+                                                        int64_t* texture_id) {
+  // Textures Flutter opens must be on its own GPU.
+  LUID luid = {};
+  bool has_luid = false;
+  IDXGIAdapter* adapter = nullptr;
+  if (FlutterDesktopPluginRegistrarGetGraphicsAdapter(registrar_, &adapter) &&
+      adapter != nullptr) {
+    DXGI_ADAPTER_DESC description = {};
+    if (SUCCEEDED(adapter->GetDesc(&description))) {
+      luid = description.AdapterLuid;
+      has_luid = true;
+    }
+    adapter->Release();
+  }
+
+  std::string error;
+  std::shared_ptr<D3dDevice> device =
+      D3dDevice::Create(has_luid ? &luid : nullptr, &error);
+  if (!device) {
+    OutputDebugStringA(("ferret_mirroring: on the CPU: " + error + "\n").c_str());
+    return nullptr;
+  }
+
+  picture.gpu = std::make_unique<D3dPictureOutput>(device, &picture.shared);
+  picture.shared.texture = sft_texture_create(
+      FlutterDesktopRegistrarGetTextureRegistrar(registrar_),
+      [](void* output, uint32_t generation, int32_t index) {
+        static_cast<D3dPictureOutput*>(output)->Released(generation, index);
+      },
+      picture.gpu.get());
+  if (picture.shared.texture == nullptr) {
+    picture.gpu.reset();
+    return nullptr;
+  }
+
+  *texture_id = sft_texture_id(picture.shared.texture);
+  return device;
+}
+
+int64_t FerretMirroringPlugin::OnCpu(const std::shared_ptr<Picture>& picture) {
   Picture* raw = picture.get();
   picture->texture = std::make_unique<flutter::TextureVariant>(
       flutter::PixelBufferTexture([raw](size_t, size_t)
@@ -108,7 +161,16 @@ ErrorOr<int64_t> FerretMirroringPlugin::Create() {
         raw->buffer.height = height;
         return &raw->buffer;
       }));
-  const int64_t texture_id = textures_->RegisterTexture(picture->texture.get());
+  return textures_->RegisterTexture(picture->texture.get());
+}
+
+ErrorOr<int64_t> FerretMirroringPlugin::Create() {
+  auto picture = std::make_shared<Picture>();
+  int64_t texture_id = -1;
+  std::shared_ptr<D3dDevice> device = OnGpu(*picture, &texture_id);
+  if (!device) {
+    texture_id = OnCpu(picture);
+  }
   if (texture_id < 0) {
     return FlutterError("no_texture", "Flutter didn't take the texture");
   }
@@ -116,9 +178,13 @@ ErrorOr<int64_t> FerretMirroringPlugin::Create() {
   const int generation = ++generation_;
   std::shared_ptr<MainThread::Poster> poster = main_thread_.poster();
   DecoderSession::Callbacks callbacks;
-  callbacks.on_picture = [this, poster, generation, texture_id](
+  const bool on_gpu = device != nullptr;
+  callbacks.on_picture = [this, poster, generation, texture_id, on_gpu](
                              int64_t pts_us, int width, int height) {
-    textures_->MarkTextureFrameAvailable(texture_id);
+    // sofluffy_texture tells Flutter itself.
+    if (!on_gpu) {
+      textures_->MarkTextureFrameAvailable(texture_id);
+    }
     poster->Post([this, generation, texture_id, pts_us, width, height] {
       if (!Holds(texture_id, generation)) {
         return;
@@ -143,7 +209,7 @@ ErrorOr<int64_t> FerretMirroringPlugin::Create() {
   decoding.generation = generation;
   decoding.picture = picture;
   decoding.session = std::make_unique<DecoderSession>(
-      PlatformBackends(), &picture->store, callbacks);
+      WindowsBackends(device), picture->output(), callbacks);
   return texture_id;
 }
 
@@ -205,7 +271,7 @@ void FerretMirroringPlugin::SavePicture(
   int height = 0;
   const auto found = decoders_.find(texture_id);
   if (found == decoders_.end() ||
-      !found->second.picture->store.Snapshot(&rgba, &width, &height)) {
+      !found->second.picture->output()->Snapshot(&rgba, &width, &height)) {
     result(false);
     return;
   }
@@ -260,6 +326,12 @@ void FerretMirroringPlugin::CloseDecoder(int64_t texture_id) {
   found->second.session.reset();
   std::shared_ptr<Picture> picture = std::move(found->second.picture);
   decoders_.erase(found);
+
+  // Every buffer is the output's again once this returns.
+  if (picture->gpu) {
+    sft_texture_dispose(picture->shared.texture);
+    return;
+  }
 
   // The texture and its pixels stay until Flutter has let go of them.
   auto* kept = new std::shared_ptr<Picture>(std::move(picture));

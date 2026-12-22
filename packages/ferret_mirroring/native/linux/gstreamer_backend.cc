@@ -1,7 +1,8 @@
 // H.264 through the system's GStreamer: appsrc ! decoder ! videoconvert !
-// appsink, pictures as RGBA. GStreamer's C ABI hasn't changed within 1.x,
-// so the few structs read here are declared here, and building needs no
-// GStreamer headers.
+// appsink, pictures as RGBA in memory; or with VA-API, appsrc ! vah264dec
+// ! vapostproc ! appsink, pictures as BGRA dmabufs that never leave the
+// GPU. GStreamer's C ABI hasn't changed within 1.x, so the few structs
+// read here are declared here, and building needs no GStreamer headers.
 
 #include <glib.h>
 
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "../retrying_loader.h"
+#include "dmabuf_picture_output.h"
 #include "linux_backends.h"
 #include "system_library.h"
 
@@ -45,6 +47,24 @@ struct GstAppSinkCallbacks {
 
 // A GstBuffer's pts follows its GstMiniObject and pool pointer.
 constexpr size_t kBufferPtsOffset = 72;
+// A GstMemory's offset follows its GstMiniObject, allocator, parent,
+// maxsize and align.
+constexpr size_t kMemoryOffsetOffset = 96;
+
+// GstVideoMeta's first fields.
+struct GstVideoMeta {
+  int meta_flags;
+  void* meta_info;
+  void* buffer;
+  int flags;
+  int format;
+  unsigned id;
+  unsigned width;
+  unsigned height;
+  unsigned n_planes;
+  size_t offset[4];
+  int stride[4];
+};
 constexpr uint64_t kClockTimeNone = ~0ull;
 // One frame's stamp from the next, in nanoseconds.
 constexpr uint64_t kStampStep = 1000000;
@@ -92,6 +112,15 @@ struct Gst {
   int (*app_src_push_buffer)(void*, void*);
   void (*app_sink_set_callbacks)(void*, GstAppSinkCallbacks*, void*, void*);
   void* (*app_sink_pull_sample)(void*);
+  // For pictures as dmabufs: all set, or none.
+  void* (*mini_object_ref)(void*);
+  void* (*buffer_peek_memory)(void*, unsigned);
+  void* (*buffer_get_meta)(void*, size_t);
+  gboolean (*is_dmabuf_memory)(void*);
+  int (*dmabuf_memory_get_fd)(void*);
+  size_t (*video_meta_api_get_type)();
+  bool has_dmabufs = false;
+  unsigned minor = 0;
   std::string version_text;
 };
 
@@ -100,6 +129,8 @@ struct Gst {
 bool LoadGstInto(Gst& gst) {
   static std::unique_ptr<SystemLibrary> core_library;
   static std::unique_ptr<SystemLibrary> app_library;
+  static std::unique_ptr<SystemLibrary> allocators_library;
+  static std::unique_ptr<SystemLibrary> video_library;
 
   if (!core_library || !core_library->loaded()) {
     core_library = std::make_unique<SystemLibrary>(
@@ -108,6 +139,14 @@ bool LoadGstInto(Gst& gst) {
   if (!app_library || !app_library->loaded()) {
     app_library = std::make_unique<SystemLibrary>(
         std::initializer_list<const char*>{"libgstapp-1.0.so.0"});
+  }
+  if (!allocators_library || !allocators_library->loaded()) {
+    allocators_library = std::make_unique<SystemLibrary>(
+        std::initializer_list<const char*>{"libgstallocators-1.0.so.0"});
+  }
+  if (!video_library || !video_library->loaded()) {
+    video_library = std::make_unique<SystemLibrary>(
+        std::initializer_list<const char*>{"libgstvideo-1.0.so.0"});
   }
   const SystemLibrary& core = *core_library;
   const SystemLibrary& app = *app_library;
@@ -150,6 +189,17 @@ bool LoadGstInto(Gst& gst) {
     return false;
   }
 
+  gst.has_dmabufs =
+      core.Find("gst_mini_object_ref", &gst.mini_object_ref) &&
+      core.Find("gst_buffer_peek_memory", &gst.buffer_peek_memory) &&
+      core.Find("gst_buffer_get_meta", &gst.buffer_get_meta) &&
+      allocators_library->Find("gst_is_dmabuf_memory",
+                               &gst.is_dmabuf_memory) &&
+      allocators_library->Find("gst_dmabuf_memory_get_fd",
+                               &gst.dmabuf_memory_get_fd) &&
+      video_library->Find("gst_video_meta_api_get_type",
+                          &gst.video_meta_api_get_type);
+
   GError* error = nullptr;
   if (!gst.init_check(nullptr, nullptr, &error)) {
     g_warning("ferret_mirroring: GStreamer didn't start: %s",
@@ -163,6 +213,7 @@ bool LoadGstInto(Gst& gst) {
   unsigned micro = 0;
   unsigned nano = 0;
   gst.version(&major, &minor, &micro, &nano);
+  gst.minor = minor;
   gst.version_text = std::to_string(major) + "." + std::to_string(minor) +
                      "." + std::to_string(micro);
   return true;
@@ -273,10 +324,33 @@ std::string Join(const std::vector<std::string>& names) {
   return joined;
 }
 
+// What VA-API's post-processor hands over: BGRA, linear, as a dmabuf.
+// GStreamer 1.24 names dmabuf formats the DRM way; before, the plain way.
+std::string DmabufCaps(const Gst& gst) {
+  if (gst.minor >= 24) {
+    return "video/x-raw(memory:DMABuf),format=DMA_DRM,drm-format=AR24";
+  }
+  return "video/x-raw(memory:DMABuf),format=BGRA";
+}
+
+// The pipeline's part from the decoder to the appsink's caps.
+std::string Decoding(const Gst& gst, const std::string& decoder,
+                     bool dmabufs) {
+  if (dmabufs) {
+    return decoder + " ! vapostproc ! " + DmabufCaps(gst);
+  }
+  return decoder + " ! videoconvert ! video/x-raw,format=RGBA";
+}
+
+// Keeps and lets go of a GstBuffer a picture on the GPU belongs to.
+void KeepBuffer(void* buffer) { LoadGst()->mini_object_ref(buffer); }
+void LetGoOfBuffer(void* buffer) { LoadGst()->mini_object_unref(buffer); }
+
 class GStreamerBackend : public DecoderBackend {
  public:
-  GStreamerBackend(const Gst& gst, std::string decoder)
-      : gst_(gst), decoder_(std::move(decoder)) {}
+  // With [dmabufs], [decoder] is VA-API's and pictures stay on the GPU.
+  GStreamerBackend(const Gst& gst, std::string decoder, bool dmabufs = false)
+      : gst_(gst), decoder_(std::move(decoder)), dmabufs_(dmabufs) {}
 
   ~GStreamerBackend() override {
     if (pipeline_ != nullptr) {
@@ -298,8 +372,8 @@ class GStreamerBackend : public DecoderBackend {
     const std::string description =
         std::string("appsrc name=source is-live=true format=time "
                     "do-timestamp=false caps=\"") +
-        kH264Caps + "\" ! " + decoder_ +
-        " ! videoconvert ! video/x-raw,format=RGBA ! appsink name=sink "
+        kH264Caps + "\" ! " + Decoding(gst_, decoder_, dmabufs_) +
+        " ! appsink name=sink "
         "sync=false max-buffers=3 drop=true enable-last-sample=false";
     GError* parse_error = nullptr;
     {
@@ -462,6 +536,11 @@ class GStreamerBackend : public DecoderBackend {
       return;
     }
 
+    if (dmabufs_) {
+      ShowDmabuf(buffer, width, height, pts_us, backlog, *picture_sink);
+      return;
+    }
+
     GstMapInfo map = {};
     if (!gst_.buffer_map(buffer, &map, kMapRead)) {
       return;
@@ -482,8 +561,48 @@ class GStreamerBackend : public DecoderBackend {
     gst_.buffer_unmap(buffer, &map);
   }
 
+  // A picture VA-API left on the GPU: its dmabuf, where in it the picture
+  // lies, and the buffer, which the output keeps until Flutter is done.
+  void ShowDmabuf(void* buffer, int width, int height, int64_t pts_us,
+                  int backlog, PictureSink& sink) {
+    void* memory = gst_.buffer_peek_memory(buffer, 0);
+    if (memory == nullptr || !gst_.is_dmabuf_memory(memory)) {
+      return;
+    }
+
+    DmabufFrame frame;
+    frame.fd = gst_.dmabuf_memory_get_fd(memory);
+    size_t memory_offset = 0;
+    std::memcpy(&memory_offset,
+                static_cast<uint8_t*>(memory) + kMemoryOffsetOffset,
+                sizeof(memory_offset));
+    frame.offset = static_cast<uint32_t>(memory_offset);
+    frame.stride = static_cast<uint32_t>(width) * 4;
+    const auto* meta = static_cast<const GstVideoMeta*>(
+        gst_.buffer_get_meta(buffer, gst_.video_meta_api_get_type()));
+    if (meta != nullptr && meta->stride[0] > 0) {
+      frame.offset += static_cast<uint32_t>(meta->offset[0]);
+      frame.stride = static_cast<uint32_t>(meta->stride[0]);
+    }
+    frame.fourcc = kDrmArgb8888;
+    frame.modifier = kDrmModLinear;
+    frame.owner = buffer;
+    frame.keep = &KeepBuffer;
+    frame.let_go = &LetGoOfBuffer;
+
+    DecodedImage image;
+    image.layout = PixelLayout::kGpu;
+    image.gpu = &frame;
+    image.width = width;
+    image.height = height;
+    image.pts_us = pts_us;
+    image.backlog = backlog;
+    sink.OnImage(image);
+  }
+
   const Gst& gst_;
   const std::string decoder_;
+  const bool dmabufs_;
   void* pipeline_ = nullptr;
   void* source_ = nullptr;
   void* sink_ = nullptr;
@@ -524,6 +643,77 @@ BackendFactory GStreamerFactory() {
           return nullptr;
         }
         return std::make_unique<GStreamerBackend>(*gst, "decodebin");
+      },
+  };
+}
+
+namespace {
+
+// Whether VA-API decodes here: its elements are there, and they start.
+// They open the GPU at READY, so a system with the plugin and no working
+// driver says so here, not halfway into a stream.
+bool VaStarts(const Gst& gst) {
+  if (!gst.has_dmabufs) {
+    return false;
+  }
+
+  std::lock_guard<std::mutex> lock(RegistryMutex());
+  if (!HasElement(gst, "vah264dec") || !HasElement(gst, "vapostproc")) {
+    return false;
+  }
+
+  const std::string description =
+      std::string("appsrc caps=\"") + kH264Caps + "\" ! " +
+      Decoding(gst, "vah264dec", true) + " ! fakesink";
+  GError* error = nullptr;
+  void* pipeline = gst.parse_launch(description.c_str(), &error);
+  if (error != nullptr) {
+    g_clear_error(&error);
+  }
+  if (pipeline == nullptr) {
+    return false;
+  }
+
+  constexpr int kStateReady = 2;
+  const bool started =
+      gst.element_set_state(pipeline, kStateReady) != kStateChangeFailure;
+  gst.element_set_state(pipeline, kStateNull);
+  gst.object_unref(pipeline);
+  return started;
+}
+
+}  // namespace
+
+bool GStreamerVaWorks() {
+  static std::mutex mutex;
+  static std::optional<bool> works;
+  std::lock_guard<std::mutex> lock(mutex);
+  if (!works) {
+    const Gst* gst = LoadGst();
+    if (gst == nullptr) {
+      return false;
+    }
+    works = VaStarts(*gst);
+  }
+  return *works;
+}
+
+BackendFactory GStreamerVaFactory() {
+  return {
+      "gstreamer-va",
+      []() -> std::optional<std::string> {
+        const Gst* gst = LoadGst();
+        if (gst == nullptr || !GStreamerVaWorks()) {
+          return std::nullopt;
+        }
+        return "gstreamer " + gst->version_text + " (vah264dec, vapostproc)";
+      },
+      []() -> std::unique_ptr<DecoderBackend> {
+        const Gst* gst = LoadGst();
+        if (gst == nullptr || !GStreamerVaWorks()) {
+          return nullptr;
+        }
+        return std::make_unique<GStreamerBackend>(*gst, "vah264dec", true);
       },
   };
 }

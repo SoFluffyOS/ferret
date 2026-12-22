@@ -63,3 +63,9 @@ workspace:
 
 dev_dependencies:
   lints: ^6.0.0
+
+# Fluffy Desktop (packages/fluffy_desktop) pins its own sofluffy_ui; Ferret's
+# copy is the same commit, so every package uses Ferret's.
+dependency_overrides:
+  sofluffy_ui:
+    path: packages/sofluffy_ui

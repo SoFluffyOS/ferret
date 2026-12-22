@@ -903,7 +903,7 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return 'ここで音を再生している間、$deviceは無音になります。変更すると、映像が再開されます。';
+    return 'ここで音を再生している間、$deviceは無音になります。';
   }
 
   @override
@@ -1875,6 +1875,16 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   String get desktop => 'デスクトップ';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — デスクトップ';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key キーで全画面表示を終了';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return '$device のアプリを検索';
   }
@@ -1893,6 +1903,12 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => '別のウインドウで開く';
+
+  @override
+  String get appMoveToDesktop => 'デスクトップに移す';
+
+  @override
   String get desktopFavourites => 'お気に入り';
 
   @override
@@ -1907,12 +1923,42 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'サイズ';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => '設定';
+
+  @override
+  String get desktopSettingsApp => 'デスクトップの設定';
+
+  @override
+  String get desktopWallpaperTracks => '足あと';
+
+  @override
+  String get desktopWallpaperPaws => '肉球';
+
+  @override
+  String get desktopWallpaperRelay => 'リレー';
+
+  @override
+  String get desktopWallpaperOled => 'ブラック（OLED）';
+
+  @override
+  String get desktopPhoneApps => 'スマートフォンのアプリ';
+
+  @override
+  String get desktopAppSize => 'アプリのサイズ';
+
+  @override
+  String get desktopAppSizeKeywords => '拡大 縮小 ズーム 大きく 小さく 文字';
+
+  @override
+  String get desktopAppSizeNote => 'これから開くアプリに新しいサイズが使われます。';
+
+  @override
+  String get desktopPictures => '画像';
 
   @override
   String get desktopAddFavourite => 'お気に入りに追加';
@@ -1970,6 +2016,20 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
       'Ferret はアプリを前面に表示できませんでした。スマートフォンの最近使ったアプリから開いてください。';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return '$device のアプリは Dock にあります';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'クリックするとウインドウで開きます。$keys ですべてのアプリを検索できます。';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'クリックするとウインドウで開きます。虫めがねですべてのアプリを検索できます。';
+
+  @override
   String appOpening(String app) {
     return '$app を開いています…';
   }
@@ -1987,6 +2047,19 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'スマートフォン本体の画面でしか開かないアプリもあります。分割画面中なら、解除してもう一度お試しください。';
+
+  @override
+  String appLockedTitle(String device) {
+    return '$deviceのロックを解除してください';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return 'ロックが解除されるとすぐに、$appがここで開きます。';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'ロックを解除してから、もう一度お試しください。';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2220,4 +2293,44 @@ class MirroringLocalizationsJa extends MirroringLocalizations {
 
   @override
   String get sendFile => 'ファイルを送信…';
+
+  @override
+  String closeAppTitle(String app) {
+    return '$app を閉じますか？';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return '$device でも閉じられます。';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return '$app を閉じる';
+  }
+
+  @override
+  String get dontAskAgain => '今後は確認しない';
+
+  @override
+  String get forceStop => '強制停止';
+
+  @override
+  String forceStopTitle(String app) {
+    return '$app を強制停止しますか？';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return '$device での動作はバックグラウンドも含めてすべて止まります。保存していない内容は失われることがあります。';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'アプリを閉じる前に確認';
+
+  @override
+  String get desktopAskBeforeClosingKeywords => '閉じる 終了 停止 確認 ウィンドウ';
+
+  @override
+  String get desktopOpenInWindow => 'ウィンドウで開く';
 }

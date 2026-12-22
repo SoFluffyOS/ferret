@@ -22,6 +22,10 @@ dependencies:
   ferret_remote_input:
     path: ../../packages/ferret_remote_input
   file_selector: ^1.1.0
+  fluffy_desktop:
+    path: ../../packages/fluffy_desktop/packages/fluffy_desktop
+  fluffy_l10n:
+    path: ../../packages/fluffy_desktop/packages/fluffy_l10n
   fixnum: ^1.1.1
   flutter:
     sdk: flutter

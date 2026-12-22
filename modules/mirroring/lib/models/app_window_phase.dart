@@ -13,6 +13,10 @@ enum AppWindowPhase {
   /// screen.
   stayedOnPhone,
 
+  /// The phone is locked: Android shows none of its apps here until it is
+  /// unlocked, and then the app comes over by itself.
+  locked,
+
   /// The phone sends as many apps as it can already.
   busy,
 
@@ -28,7 +32,7 @@ enum AppWindowPhase {
 
   /// The window has nothing more to show of the app.
   bool get isOver => switch (this) {
-    .starting || .opening || .shown => false,
+    .starting || .opening || .shown || .locked => false,
     _ => true,
   };
 }

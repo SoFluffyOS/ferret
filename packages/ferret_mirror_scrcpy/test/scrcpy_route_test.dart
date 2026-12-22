@@ -418,6 +418,107 @@ void main() {
     });
   });
 
+  group('closing apps on the phone', () {
+    const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
+    const chromeAndSplit = '''
+RootTask id=12 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=12: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1080,2400] userId=0 visible=false
+RootTask id=40 bounds=[0,0][1920,1080] displayId=7 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=41: com.android.chrome/com.google.android.apps.chrome.Main bounds=[0,0][1920,1080] userId=0 visible=true
+RootTask id=50 bounds=[0,0][1080,2400] displayId=0 userId=0
+ configuration={winConfig={ mActivityType=standard }}
+  taskId=51: com.android.chrome/.Split bounds=[0,0][1080,1200] userId=0 visible=true
+  taskId=52: com.google.maps/.Main bounds=[0,1200][1080,2400] userId=0 visible=true
+''';
+
+    test('an app\'s window closes every task of it that moves alone, from '
+        'a fresh look', () async {
+      adb.stacks = chromeAndSplit;
+      final scrcpy = route();
+      await scrcpy.tasks(target);
+
+      expect(await scrcpy.closeApp(target, 'com.android.chrome'), isTrue);
+
+      expect(adb.stackLists, 2);
+      expect(adb.commands, ['am stack remove 12', 'am stack remove 40']);
+    });
+
+    test('the next look after a close asks the phone again', () async {
+      adb.stacks = chromeAndSplit;
+      final scrcpy = route();
+      await scrcpy.tasks(target);
+
+      await scrcpy.closeTask(
+        target,
+        const PhoneTask(
+          taskId: 12,
+          packageName: 'com.android.chrome',
+          displayId: 0,
+        ),
+      );
+      await scrcpy.tasks(target);
+      await scrcpy.tasks(target);
+
+      expect(adb.commands, ['am stack remove 12']);
+      expect(adb.stackLists, 2);
+    });
+
+    test('half of a split screen isn\'t closed: the other half would go '
+        'too', () async {
+      final scrcpy = route();
+
+      final closed = await scrcpy.closeTask(
+        target,
+        const PhoneTask(
+          taskId: 51,
+          rootTaskId: 50,
+          packageName: 'com.android.chrome',
+          displayId: 0,
+          sharesRoot: true,
+        ),
+      );
+
+      expect(closed, isFalse);
+      expect(adb.commands, isEmpty);
+    });
+
+    test('an app with nothing open closes nothing', () async {
+      adb.stacks = chromeAndSplit;
+
+      expect(await route().closeApp(target, 'com.whatsapp'), isFalse);
+      expect(adb.commands, isEmpty);
+    });
+
+    test('force stop stops the app\'s package', () async {
+      expect(await route().forceStop(target, 'com.android.chrome'), isTrue);
+
+      expect(adb.commands, ['am force-stop com.android.chrome']);
+    });
+
+    test('only an Android package name reaches adb', () async {
+      final scrcpy = route();
+
+      expect(await scrcpy.forceStop(target, 'x; reboot'), isFalse);
+      expect(await scrcpy.closeApp(target, 'x; reboot'), isFalse);
+      expect(adb.commands, isEmpty);
+    });
+
+    test('a phone that refuses says so', () async {
+      adb.closeAnswer = 'Error: no such task';
+
+      expect(await route().forceStop(target, 'com.android.chrome'), isFalse);
+    });
+
+    test('without adb nothing closes', () async {
+      expect(
+        await route(hasAdb: false).forceStop(target, 'com.android.chrome'),
+        isFalse,
+      );
+    });
+  });
+
   group('app displays', () {
     const target = MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 7');
 
@@ -601,6 +702,9 @@ class _FakeAdb extends AdbClient {
   String sdk = '34';
   String stacks = '';
   int stackLists = 0;
+
+  /// What `am stack remove` and `am force-stop` answer.
+  String closeAnswer = '';
   bool pushFails = false;
 
   @override
@@ -643,6 +747,12 @@ class _FakeAdb extends AdbClient {
     if (command.join(' ') == 'am stack list') {
       stackLists++;
       return stacks;
+    }
+
+    if (command.take(3).join(' ') == 'am stack remove' ||
+        command.take(2).join(' ') == 'am force-stop') {
+      commands.add(command.join(' '));
+      return closeAnswer;
     }
 
     final uri = command.last;

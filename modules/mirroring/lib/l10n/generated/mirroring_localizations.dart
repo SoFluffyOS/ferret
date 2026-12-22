@@ -1218,7 +1218,7 @@ abstract class MirroringLocalizations {
   /// No description provided for @soundMovesNote.
   ///
   /// In en, this message translates to:
-  /// **'{device} goes quiet while its sound plays here. Changing it restarts the picture.'**
+  /// **'{device} goes quiet while its sound plays here.'**
   String soundMovesNote(String device);
 
   /// No description provided for @soundCopiesNote.
@@ -2384,6 +2384,18 @@ abstract class MirroringLocalizations {
   /// **'Desktop'**
   String get desktop;
 
+  /// The title of the window that shows a phone's whole desktop, such as "Pixel 9 — Desktop".
+  ///
+  /// In en, this message translates to:
+  /// **'{device} — Desktop'**
+  String desktopWindowTitle(String device);
+
+  /// Shown a moment when Ferret Desktop fills the screen. key is the key that leaves full screen, such as F11; keep it as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} leaves full screen'**
+  String desktopFullScreenHint(String key);
+
   /// No description provided for @desktopSearchHint.
   ///
   /// In en, this message translates to:
@@ -2407,6 +2419,18 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Move to {device}'**
   String appMoveToPhone(String device);
+
+  /// In a Ferret Desktop app window's title bar: moves the app out of the phone's desktop into a separate window on the computer, without restarting it.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in its own window'**
+  String get appOpenOwnWindow;
+
+  /// In a separate app window's More menu: moves the app into the phone's Ferret Desktop, which is open. 'Desktop' is the feature's name, as on its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Desktop'**
+  String get appMoveToDesktop;
 
   /// No description provided for @desktopFavourites.
   ///
@@ -2432,17 +2456,77 @@ abstract class MirroringLocalizations {
   /// **'No app matches “{query}”'**
   String desktopNoResults(String query);
 
-  /// No description provided for @desktopScale.
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get desktopScale;
-
   /// No description provided for @desktopScalePercent.
   ///
   /// In en, this message translates to:
   /// **'{percent} %'**
   String desktopScalePercent(String percent);
+
+  /// The title of Ferret Desktop's Settings window, and the tooltip of its button in the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get desktopSettings;
+
+  /// The name of Ferret Desktop's own Settings app, in its launcher and its window's title: told apart from the phone's own Settings app.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop settings'**
+  String get desktopSettingsApp;
+
+  /// A Ferret Desktop wallpaper: faint trails of paw prints crossing the screen past the ferret. A noun: the tracks an animal leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracks'**
+  String get desktopWallpaperTracks;
+
+  /// A Ferret Desktop wallpaper: big faint paw prints in an even pattern. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Paws'**
+  String get desktopWallpaperPaws;
+
+  /// A Ferret Desktop wallpaper: dots, standing for your devices, on orbits around the ferret, as Ferret relays between them. A noun.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get desktopWallpaperRelay;
+
+  /// A Ferret Desktop wallpaper of true black, for an OLED screen. OLED stays as is.
+  ///
+  /// In en, this message translates to:
+  /// **'Black (OLED)'**
+  String get desktopWallpaperOled;
+
+  /// A page of Ferret Desktop's Settings: how the phone's apps show in their windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone apps'**
+  String get desktopPhoneApps;
+
+  /// A setting: how big the phone's apps draw themselves in Ferret Desktop's windows, 100 %, 125 % or 150 %.
+  ///
+  /// In en, this message translates to:
+  /// **'App size'**
+  String get desktopAppSize;
+
+  /// Words, separated by spaces, that find App size when searched in Settings. Not shown.
+  ///
+  /// In en, this message translates to:
+  /// **'scale zoom bigger smaller larger text'**
+  String get desktopAppSizeKeywords;
+
+  /// Under App size: a new size applies to the apps opened after it changes, not to those already open.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps you open from now on take the new size.'**
+  String get desktopAppSizeNote;
+
+  /// In the file picker that chooses a wallpaper for Ferret Desktop: the name of the kind of files it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get desktopPictures;
 
   /// No description provided for @desktopAddFavourite.
   ///
@@ -2522,6 +2606,24 @@ abstract class MirroringLocalizations {
   /// **'Ferret couldn\'t bring it to the front. Open it from the phone\'s recent apps.'**
   String get desktopLeftBehindBody;
 
+  /// Ferret Desktop's first-time card: where the phone's apps are.
+  ///
+  /// In en, this message translates to:
+  /// **'{device}\'s apps are in the dock'**
+  String desktopWelcomeTitle(String device);
+
+  /// Under desktopWelcomeTitle: how to open the apps. keys is the launcher's shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or press {keys} to search them all.'**
+  String desktopWelcomeBody(String keys);
+
+  /// desktopWelcomeBody when the launcher has no shortcut: the magnifier is the dock's search button.
+  ///
+  /// In en, this message translates to:
+  /// **'Click one to open it in a window, or search them all with the magnifier.'**
+  String get desktopWelcomeBodyNoKeys;
+
   /// No description provided for @appOpening.
   ///
   /// In en, this message translates to:
@@ -2545,6 +2647,24 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Some apps only open on the phone\'s own screen. In split screen? Leave it and try again.'**
   String get appStayedBody;
+
+  /// No description provided for @appLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {device}'**
+  String appLockedTitle(String device);
+
+  /// No description provided for @appLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} opens here as soon as it\'s unlocked.'**
+  String appLockedBody(String app);
+
+  /// No description provided for @endPhoneLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock it, then try again.'**
+  String get endPhoneLockedBody;
 
   /// No description provided for @appFailedTitle.
   ///
@@ -2803,6 +2923,66 @@ abstract class MirroringLocalizations {
   /// In en, this message translates to:
   /// **'Send file…'**
   String get sendFile;
+
+  /// Asked before an app's window closes in Ferret Desktop: closing it closes the app on the phone too.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {app}?'**
+  String closeAppTitle(String app);
+
+  /// Under 'Close {app}?': the app closes on the phone, as when it is swiped away from Recents.
+  ///
+  /// In en, this message translates to:
+  /// **'It closes on {device} too.'**
+  String closeAppBody(String device);
+
+  /// Button beside an app open on the phone, in Ferret Desktop's dock: closes it there. Close is a verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {app}'**
+  String closeAppNamed(String app);
+
+  /// A checkbox in the question before closing an app: close the next ones without asking.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
+  String get dontAskAgain;
+
+  /// As in Android's app info: stops all of an app, services included. A verb.
+  ///
+  /// In en, this message translates to:
+  /// **'Force stop'**
+  String get forceStop;
+
+  /// Asked before an app is force stopped on the phone from Ferret Desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Force stop {app}?'**
+  String forceStopTitle(String app);
+
+  /// Under 'Force stop {app}?'.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything it does on {device} stops, even in the background. Anything not saved may be lost.'**
+  String forceStopBody(String device);
+
+  /// A switch in Ferret Desktop's Settings: closing an app's window asks first, as it closes the app on the phone too.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before closing an app'**
+  String get desktopAskBeforeClosing;
+
+  /// More words that find the setting 'Ask before closing an app' in Settings' search, separated by spaces.
+  ///
+  /// In en, this message translates to:
+  /// **'close quit stop confirm window'**
+  String get desktopAskBeforeClosingKeywords;
+
+  /// In the menu of an app open on the phone, in Ferret Desktop's dock: moves it into a window of the desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in a window'**
+  String get desktopOpenInWindow;
 }
 
 class _MirroringLocalizationsDelegate

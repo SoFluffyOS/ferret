@@ -93,11 +93,16 @@ final class H264Decoder {
       kCVPixelBufferMetalCompatibilityKey: true,
       kCVPixelBufferIOSurfacePropertiesKey: [String: Any](),
     ]
+    // The GPU's own decoder where the Mac has one; without one,
+    // VideoToolbox decodes on the CPU.
+    let specification: [CFString: Any] = [
+      kVTVideoDecoderSpecification_EnableHardwareAcceleratedVideoDecoder: true
+    ]
     var created: VTDecompressionSession?
     let status = VTDecompressionSessionCreate(
       allocator: kCFAllocatorDefault,
       formatDescription: format,
-      decoderSpecification: nil,
+      decoderSpecification: specification as CFDictionary,
       imageBufferAttributes: attributes as CFDictionary,
       outputCallback: nil,
       decompressionSessionOut: &created)

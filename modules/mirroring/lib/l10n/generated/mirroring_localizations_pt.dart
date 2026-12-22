@@ -921,7 +921,7 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device fica em silêncio enquanto o som toca aqui. Mudar isso reinicia a imagem.';
+    return '$device fica em silêncio enquanto o som toca aqui.';
   }
 
   @override
@@ -1914,6 +1914,16 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Desktop';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key sai da tela cheia';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Pesquisar apps de $device';
   }
@@ -1932,6 +1942,12 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Abrir na sua própria janela';
+
+  @override
+  String get appMoveToDesktop => 'Mover para o Desktop';
+
+  @override
   String get desktopFavourites => 'Favoritas';
 
   @override
@@ -1946,12 +1962,43 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Tamanho';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Configurações';
+
+  @override
+  String get desktopSettingsApp => 'Configurações do Desktop';
+
+  @override
+  String get desktopWallpaperTracks => 'Trilha';
+
+  @override
+  String get desktopWallpaperPaws => 'Patinhas';
+
+  @override
+  String get desktopWallpaperRelay => 'Revezamento';
+
+  @override
+  String get desktopWallpaperOled => 'Preto (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Apps do celular';
+
+  @override
+  String get desktopAppSize => 'Tamanho dos apps';
+
+  @override
+  String get desktopAppSizeKeywords => 'escala zoom maior menor texto';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Os apps que você abrir daqui em diante terão o novo tamanho.';
+
+  @override
+  String get desktopPictures => 'Imagens';
 
   @override
   String get desktopAddFavourite => 'Adicionar às favoritas';
@@ -2010,6 +2057,20 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
       'O Ferret não conseguiu trazê-lo para a frente. Abra-o nos apps recentes do telefone.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Os apps de $device estão no Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Clique em um para abri-lo em uma janela, ou pressione $keys para pesquisar todos.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Clique em um para abri-lo em uma janela, ou pesquise todos com a lupa.';
+
+  @override
   String appOpening(String app) {
     return 'A abrir $app…';
   }
@@ -2027,6 +2088,19 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Alguns apps só abrem na tela do próprio telefone. Em tela dividida? Saia dela e tente de novo.';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'Desbloqueie $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app abre aqui assim que ele for desbloqueado.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Desbloqueie e tente de novo.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2263,4 +2337,45 @@ class MirroringLocalizationsPt extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Enviar arquivo…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Fechar $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Também fecha no $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Fechar $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Não perguntar de novo';
+
+  @override
+  String get forceStop => 'Forçar parada';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Forçar a parada de $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Tudo o que ele faz no $device para, até em segundo plano. O que não foi salvo pode se perder.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Perguntar antes de fechar um app';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'fechar sair parar confirmar janela';
+
+  @override
+  String get desktopOpenInWindow => 'Abrir em uma janela';
 }

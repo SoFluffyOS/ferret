@@ -69,7 +69,7 @@ Want one app in a window of its own instead of the whole phone? Click **Desktop*
 
 ## 🖱️ Control the phone
 
-Click, drag and scroll on the picture like on a touch screen. Right-click is Back, middle-click is Home, two fingers on a trackpad scroll.
+Click, drag and scroll on the picture like on a touch screen. Right-click is Back, middle-click is Home, two fingers on a trackpad scroll, and a pinch zooms.
 
 Your keyboard works like scrcpy's: letters are real key presses, so a game sees `W` held down. `⌘V` pastes your computer's clipboard on the phone. And what the phone copies, with `⌘C` or its own Copy button, lands on your computer's clipboard. Copy there, paste here. Easy, right?
 

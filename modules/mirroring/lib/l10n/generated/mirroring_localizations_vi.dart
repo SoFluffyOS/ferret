@@ -913,7 +913,7 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device sẽ im lặng khi âm thanh của nó phát ở đây. Đổi cài đặt này sẽ khởi động lại hình ảnh.';
+    return '$device sẽ im lặng khi âm thanh của nó phát ở đây.';
   }
 
   @override
@@ -1902,6 +1902,16 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   String get desktop => 'Màn hình nền';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Màn hình nền';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key để thoát toàn màn hình';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Tìm ứng dụng của $device';
   }
@@ -1920,6 +1930,12 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Mở trong cửa sổ riêng';
+
+  @override
+  String get appMoveToDesktop => 'Chuyển vào Màn hình nền';
+
+  @override
   String get desktopFavourites => 'Yêu thích';
 
   @override
@@ -1934,12 +1950,43 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Kích thước';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Cài đặt';
+
+  @override
+  String get desktopSettingsApp => 'Cài đặt Màn hình nền';
+
+  @override
+  String get desktopWallpaperTracks => 'Dấu chân';
+
+  @override
+  String get desktopWallpaperPaws => 'Bàn chân';
+
+  @override
+  String get desktopWallpaperRelay => 'Tiếp sức';
+
+  @override
+  String get desktopWallpaperOled => 'Đen (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Ứng dụng điện thoại';
+
+  @override
+  String get desktopAppSize => 'Kích thước ứng dụng';
+
+  @override
+  String get desktopAppSizeKeywords => 'tỉ lệ thu phóng to hơn nhỏ hơn chữ';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Ứng dụng bạn mở từ giờ sẽ có kích thước mới.';
+
+  @override
+  String get desktopPictures => 'Hình ảnh';
 
   @override
   String get desktopAddFavourite => 'Thêm vào yêu thích';
@@ -1997,6 +2044,20 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
       'Ferret không đưa được ứng dụng lên trước. Hãy mở nó từ các ứng dụng gần đây trên điện thoại.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Ứng dụng của $device nằm ở dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc nhấn $keys để tìm tất cả.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Bấm vào một ứng dụng để mở trong cửa sổ, hoặc tìm tất cả bằng kính lúp.';
+
+  @override
   String appOpening(String app) {
     return 'Đang mở $app…';
   }
@@ -2014,6 +2075,19 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Một số ứng dụng chỉ mở trên màn hình của chính điện thoại. Đang chia đôi màn hình? Thoát ra rồi thử lại.';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'Mở khóa $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app sẽ mở ở đây ngay khi máy được mở khóa.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Hãy mở khóa máy rồi thử lại.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2248,4 +2322,45 @@ class MirroringLocalizationsVi extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Gửi tệp…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Đóng $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Ứng dụng cũng đóng trên $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Đóng $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Không hỏi lại';
+
+  @override
+  String get forceStop => 'Buộc dừng';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Buộc dừng $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Mọi việc ứng dụng đang làm trên $device sẽ dừng, kể cả chạy nền. Những gì chưa lưu có thể bị mất.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Hỏi trước khi đóng ứng dụng';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'đóng thoát dừng xác nhận cửa sổ';
+
+  @override
+  String get desktopOpenInWindow => 'Mở trong cửa sổ';
 }

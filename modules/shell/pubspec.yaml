@@ -26,6 +26,7 @@ dependencies:
     path: ../../packages/ferret_menubar
   ferret_system:
     path: ../../packages/ferret_system
+  ffi: ^2.2.0
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.0.2

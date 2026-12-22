@@ -277,6 +277,11 @@ class ViewerViewModel extends ChangeNotifier {
       return .none;
     }
 
+    // The phone's sound alone, as over adb, moves: the phone goes quiet.
+    if (_viewer?.soundShared ?? false) {
+      return .moves;
+    }
+
     if (target.routeId == FerretRoute.routeId) {
       return .copies;
     }

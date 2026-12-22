@@ -920,7 +920,7 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String soundMovesNote(String device) {
-    return '$device замовкає, поки його звук відтворюється тут. Зміна перезапускає зображення.';
+    return '$device замовкає, поки його звук відтворюється тут.';
   }
 
   @override
@@ -1918,6 +1918,16 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get desktop => 'Робочий стіл';
 
   @override
+  String desktopWindowTitle(String device) {
+    return '$device — Робочий стіл';
+  }
+
+  @override
+  String desktopFullScreenHint(String key) {
+    return '$key виходить із повноекранного режиму';
+  }
+
+  @override
   String desktopSearchHint(String device) {
     return 'Пошук застосунків на $device';
   }
@@ -1936,6 +1946,12 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
+  String get appOpenOwnWindow => 'Відкрити в окремому вікні';
+
+  @override
+  String get appMoveToDesktop => 'Перенести на Робочий стіл';
+
+  @override
   String get desktopFavourites => 'Вибране';
 
   @override
@@ -1950,12 +1966,44 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   }
 
   @override
-  String get desktopScale => 'Розмір';
-
-  @override
   String desktopScalePercent(String percent) {
     return '$percent %';
   }
+
+  @override
+  String get desktopSettings => 'Налаштування';
+
+  @override
+  String get desktopSettingsApp => 'Налаштування Робочого столу';
+
+  @override
+  String get desktopWallpaperTracks => 'Сліди';
+
+  @override
+  String get desktopWallpaperPaws => 'Лапки';
+
+  @override
+  String get desktopWallpaperRelay => 'Естафета';
+
+  @override
+  String get desktopWallpaperOled => 'Чорний (OLED)';
+
+  @override
+  String get desktopPhoneApps => 'Застосунки телефона';
+
+  @override
+  String get desktopAppSize => 'Розмір застосунків';
+
+  @override
+  String get desktopAppSizeKeywords =>
+      'масштаб збільшити зменшити більше менше текст';
+
+  @override
+  String get desktopAppSizeNote =>
+      'Застосунки, які ви відкриєте відтепер, матимуть новий розмір.';
+
+  @override
+  String get desktopPictures => 'Зображення';
 
   @override
   String get desktopAddFavourite => 'Додати до вибраного';
@@ -2014,6 +2062,20 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
       'Ferret не вдалося вивести застосунок на передній план. Відкрийте його з нещодавніх застосунків телефона.';
 
   @override
+  String desktopWelcomeTitle(String device) {
+    return 'Застосунки $device — у Dock';
+  }
+
+  @override
+  String desktopWelcomeBody(String keys) {
+    return 'Натисніть застосунок, щоб відкрити його у вікні, або натисніть $keys, щоб знайти будь-який.';
+  }
+
+  @override
+  String get desktopWelcomeBodyNoKeys =>
+      'Натисніть застосунок, щоб відкрити його у вікні, або знайдіть будь-який за допомогою лупи.';
+
+  @override
   String appOpening(String app) {
     return 'Відкриваємо $app…';
   }
@@ -2031,6 +2093,19 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   @override
   String get appStayedBody =>
       'Деякі застосунки відкриваються лише на екрані самого телефона. Розділений екран? Вийдіть із нього й спробуйте ще раз.';
+
+  @override
+  String appLockedTitle(String device) {
+    return 'Розблокуйте $device';
+  }
+
+  @override
+  String appLockedBody(String app) {
+    return '$app відкриється тут, щойно пристрій розблоковано.';
+  }
+
+  @override
+  String get endPhoneLockedBody => 'Розблокуйте його й спробуйте ще раз.';
 
   @override
   String appFailedTitle(String device, String app) {
@@ -2271,4 +2346,45 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
 
   @override
   String get sendFile => 'Надіслати файл…';
+
+  @override
+  String closeAppTitle(String app) {
+    return 'Закрити $app?';
+  }
+
+  @override
+  String closeAppBody(String device) {
+    return 'Застосунок закриється і на $device.';
+  }
+
+  @override
+  String closeAppNamed(String app) {
+    return 'Закрити $app';
+  }
+
+  @override
+  String get dontAskAgain => 'Більше не питати';
+
+  @override
+  String get forceStop => 'Примусово зупинити';
+
+  @override
+  String forceStopTitle(String app) {
+    return 'Примусово зупинити $app?';
+  }
+
+  @override
+  String forceStopBody(String device) {
+    return 'Усе, що він робить на $device, зупиниться, навіть у фоні. Незбережене може зникнути.';
+  }
+
+  @override
+  String get desktopAskBeforeClosing => 'Питати перед закриттям застосунку';
+
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      'закрити вийти зупинити підтвердити вікно';
+
+  @override
+  String get desktopOpenInWindow => 'Відкрити у вікні';
 }
