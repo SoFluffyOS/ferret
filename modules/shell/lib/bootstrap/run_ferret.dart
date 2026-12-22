@@ -195,6 +195,14 @@ Future<FerretApp> _startApp({
     nameOf: engine.displayNameOf,
   ).start();
   final ferretMenubar = FerretMenubar();
+  final engineWindows = EngineWindows.start();
+  final trayPopover = switch (engineWindows) {
+    final windows? when Platform.isWindows => TrayPopover(
+      windows: windows,
+      desktop: DesktopWindow(),
+    ),
+    _ => null,
+  };
   final views = AppViews(
     menubar: ferretMenubar,
     settings: settings,
@@ -202,10 +210,11 @@ Future<FerretApp> _startApp({
       true => DesktopWindow(),
       false => null,
     },
+    trayPopover: trayPopover,
   );
   final featureContext = FeatureContext(
     engine: engine,
-    navigatorKey: switch (ferretMenubar.isSupported) {
+    navigatorKey: switch (ferretMenubar.isSupported || trayPopover != null) {
       true => views.navigatorKey,
       false => views.mainNavigatorKey,
     },
@@ -227,7 +236,7 @@ Future<FerretApp> _startApp({
   }
   final featureWindows = FeatureWindowHost(
     menubar: ferretMenubar,
-    engineWindows: EngineWindows.start(),
+    engineWindows: engineWindows,
     settings: settings,
   );
   featureContext
@@ -302,6 +311,10 @@ Future<FerretApp> _startApp({
     lock: appLock,
   ).start();
 
+  // Last, so a start that failed before leaves nothing listening for the
+  // tray icon.
+  await trayPopover?.start();
+
   final app = FerretApp(
     host: host,
     pause: pause,
@@ -317,6 +330,10 @@ Future<FerretApp> _startApp({
       true => views,
       false => null,
     },
+    trayViews: switch (trayPopover) {
+      null => null,
+      _ => views,
+    },
   );
   onStarted?.call(engine, appLock);
 
@@ -328,8 +345,8 @@ ShellLocalizations _l10n() => lookupShellLocalizations(
 );
 
 /// Locks [lock] when the person leaves the screen, and once Ferret has
-/// been hidden for as long as they picked: on a Mac while neither the
-/// popover nor the window shows, elsewhere while the app is in the
+/// been hidden for as long as they picked: on a Mac or Windows while neither
+/// the popover nor a window shows, elsewhere while the app is in the
 /// background.
 void _lockOnItsOwn(
   AppLock lock, {
@@ -339,6 +356,24 @@ void _lockOnItsOwn(
   required FeatureWindowHost featureWindows,
   required FloatingPanelHost? floatingPanel,
 }) {
+  if (Platform.isWindows) {
+    final shown = WindowsShown(
+      desktop: DesktopWindow(),
+      featureWindows: featureWindows,
+      popover: views.trayPopover,
+    );
+    AppLockTriggers(
+      lock,
+      atScreenChanges: screen.changes,
+      shownChanges: shown.changes,
+    ).start();
+    unawaited(shown.start());
+    if (views.trayPopover case final popover?) {
+      _holdPopoverWhilePrompting(lock, popover.setHeldOpen);
+    }
+    return;
+  }
+
   if (!menubar.isSupported) {
     AppLockTriggers(
       lock,
@@ -359,13 +394,16 @@ void _lockOnItsOwn(
     atScreenChanges: screen.changes,
     shownChanges: shown.changes,
   ).start();
-  _holdPopoverWhilePrompting(lock, menubar);
+  _holdPopoverWhilePrompting(lock, menubar.setHeldOpen);
 }
 
-/// The Touch ID prompt takes the focus, which closes the popover. Ferret
-/// would then count as hidden, and with "Right away" lock again behind the
-/// prompt it just passed.
-void _holdPopoverWhilePrompting(AppLock lock, FerretMenubar menubar) {
+/// The Touch ID or Windows Hello prompt takes the focus, which closes the
+/// popover. Ferret would then count as hidden, and with "Right away" lock
+/// again behind the prompt it just passed.
+void _holdPopoverWhilePrompting(
+  AppLock lock,
+  Future<void> Function(bool heldOpen) setHeldOpen,
+) {
   var held = false;
   lock.addListener(() {
     if (lock.isPrompting == held) {
@@ -373,7 +411,7 @@ void _holdPopoverWhilePrompting(AppLock lock, FerretMenubar menubar) {
     }
 
     held = lock.isPrompting;
-    unawaited(menubar.setHeldOpen(held));
+    unawaited(setHeldOpen(held));
   });
 }
 

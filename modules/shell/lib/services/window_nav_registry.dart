@@ -47,8 +47,8 @@ class WindowNavRegistry {
 
   void remove(WindowNavViewModel view) => _views.remove(view);
 
-  /// Shows [destination]: in the desktop window on a Mac, opening it when
-  /// it is closed, and in the view in front everywhere else.
+  /// Shows [destination]: in the desktop window next to a popover (on a Mac
+  /// or Windows), opening it when it is closed, and in the view in front everywhere else.
   void open(WindowDestination destination) {
     final appViews = _appViews;
     if (appViews == null || !appViews.canOpenWindow) {
@@ -66,8 +66,7 @@ class WindowNavRegistry {
   }
 
   /// Whether [open] from the view [viewId] shows its destination in
-  /// another window: from the Mac's popover, which hands pages to the
-  /// window.
+  /// another window: from a popover, which hands pages to the window.
   bool opensElsewhere(int viewId) {
     final appViews = _appViews;
     if (appViews == null || !appViews.canOpenWindow) {

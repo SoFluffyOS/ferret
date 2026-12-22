@@ -2,6 +2,7 @@ import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
+import 'package:shell/app/app.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/frames/popover_bar_frame.dart';
@@ -66,6 +67,11 @@ class HomeFooter extends StatelessWidget {
       .macOS || .windows || .linux => true,
       _ => false,
     };
+    // A drag from another window closes the tray popover.
+    if (TrayPopoverScope.maybeOf(context) != null) {
+      return const SizedBox.shrink();
+    }
+
     // The popover's shelf sits right under this line and takes drops too:
     // the devices turn into drop tiles the moment a drag comes in.
     if (!dragsFiles || PopoverBarFrame.barFor(context) != null) {

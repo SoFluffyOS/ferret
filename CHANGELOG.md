@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+#### 🪟 Windows
+- **Ferret by the clock**: click the tray icon for a small window with your devices, as in a Mac's menu bar, without opening the whole app. [How](docs/getting-started/windows.md#-the-tray-and-closing-the-window)
+
+### Fixed
+
+#### 🪟 Windows
+- **Lock when hidden**: with a Ferret PIN, closing Ferret to the tray now counts as hidden once no phone window is open either, so it locks after the time you picked. [How](docs/getting-started/ferret-pin.md)
+- **Quitting**: Ferret no longer crashes as it closes.
+
 ## [0.7.0] - 2026-12-22
 
 Ferret Desktop becomes a desktop for your phone, on a Mac, Windows or Linux.

@@ -679,8 +679,14 @@ class ScreenRig {
   }
 
   /// Shows the app inside a boundary the harness can capture.
-  Future<void> show(WidgetTester tester) async {
-    await tester.pumpWidget(RepaintBoundary(key: boundaryKey, child: app));
+  /// Puts the app on screen, inside [wrap] when a view stands around it.
+  Future<void> show(
+    WidgetTester tester, {
+    Widget Function(Widget app)? wrap,
+  }) async {
+    await tester.pumpWidget(
+      RepaintBoundary(key: boundaryKey, child: wrap?.call(app) ?? app),
+    );
     await settle(tester);
   }
 

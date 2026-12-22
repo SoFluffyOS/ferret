@@ -42,6 +42,13 @@ class FlutterEngineWindow implements EngineWindow {
   bool get isOpen => !_controller.isDestroyed;
 
   @override
+  int? get handle => switch (_controller) {
+    final BaseWindowControllerWin32 windows when isOpen =>
+      windows.windowHandle.address,
+    _ => null,
+  };
+
+  @override
   late final ValueListenable<bool> shown = _watchShown();
 
   ValueNotifier<bool> _watchShown() {

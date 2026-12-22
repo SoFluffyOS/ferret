@@ -86,6 +86,60 @@ void main() {
     expect(find.text('Choose a PIN'), findsOneWidget);
   });
 
+  testWidgets('an approval that comes after the view that asked has closed '
+      'offers the new PIN in the view Ferret shows again', (tester) async {
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    await tester.runAsync(() async {
+      await lock.load();
+      await lock.setPin('1234');
+    });
+    final shown = GlobalKey<NavigatorState>();
+    var front = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(shown));
+
+    await tester.runAsync(
+      () => AppLockFrame.approved(
+        navigatorKey: ActiveNavigatorKey(() => front),
+        lock: lock,
+        reveal: () async {
+          expect(lock.isEnabled, isFalse);
+          front = shown;
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Choose a PIN'), findsOneWidget);
+  });
+
+  testWidgets('an approval still offers a new PIN when Ferret can\'t be '
+      'brought in front', (tester) async {
+    final lock = AppLock(
+      secrets: MemorySecretStore(),
+      settings: MemorySettingsStore(),
+      hasher: const PinHasher(iterations: 10, onIsolate: false),
+    );
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(_app(navigatorKey));
+
+    await tester.runAsync(
+      () => AppLockFrame.approved(
+        navigatorKey: navigatorKey,
+        lock: lock,
+        reveal: () async => throw StateError('No window'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Choose a PIN'), findsOneWidget);
+  });
+
   testWidgets('an approval whose PIN cannot be removed keeps Ferret locked '
       'and tells the approving device nothing', (tester) async {
     final lock = AppLock(

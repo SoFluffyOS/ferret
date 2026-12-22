@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shell/app/app_localizations.dart';
 import 'package:shell/app/ferret_theme.dart';
 import 'package:shell/app/shell_scope.dart';
+import 'package:shell/app/tray_popover_scope.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/ui.dart';
@@ -118,8 +119,16 @@ class _Themed extends StatelessWidget {
     return (title) => unawaited(menubar.setWindowTitle(title));
   }
 
-  /// Only the menubar popover: the window has a menu bar with these keys.
+  /// Only a popover: the window has a menu with these keys.
   Widget _popoverKeys(BuildContext context, Widget child) {
+    if (TrayPopoverScope.maybeOf(context) case final popover?) {
+      return PopoverKeysFrame(
+        navigatorKey: navigatorKey,
+        onClose: popover.onClose,
+        child: child,
+      );
+    }
+
     final menubar = this.menubar;
     final isMainView =
         View.of(context).viewId ==

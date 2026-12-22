@@ -10,6 +10,10 @@ abstract interface class EngineWindow {
 
   bool get isOpen;
 
+  /// The system's own handle on the window: its HWND on Windows, null
+  /// elsewhere and once it closed.
+  int? get handle;
+
   /// False while the window is minimized.
   ValueListenable<bool> get shown;
   bool get isFullScreen;

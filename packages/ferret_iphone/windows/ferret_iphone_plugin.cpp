@@ -17,13 +17,13 @@ void FerretIphonePlugin::RegisterWithRegistrar(
 }
 
 FerretIphonePlugin::FerretIphonePlugin(flutter::BinaryMessenger* messenger)
-    : messenger_(messenger),
-      client_(std::make_shared<AppleGattClient>(messenger)) {
-  AppleGattHostApi::SetUp(messenger_, client_.get());
+    : client_(std::make_shared<AppleGattClient>(messenger)) {
+  AppleGattHostApi::SetUp(messenger, client_.get());
 }
 
 FerretIphonePlugin::~FerretIphonePlugin() {
-  AppleGattHostApi::SetUp(messenger_, nullptr);
+  // The engine is gone by now: taking the handler off its messenger would
+  // crash, and no message can come anymore.
   client_->Shutdown();
 }
 

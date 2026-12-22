@@ -7,11 +7,13 @@ import 'package:ferret_system/ferret_system.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/active_navigator_key.dart';
+import 'package:shell/services/tray_popover.dart';
 import 'package:shell/services/window_menu_registry.dart';
 
 /// The Flutter views Ferret draws on this device. Everywhere there is the
 /// main one; on a Mac that is the menubar popover, and the desktop window
-/// adds a second while it is open. Both show the same running app, each
+/// adds a second while it is open. On Windows it is the window, and the
+/// tray popover is the second. Both show the same running app, each
 /// with its own navigator, and this says which one the person is looking
 /// at, so a prompt or a pushed page lands there.
 class AppViews extends ChangeNotifier with WidgetsBindingObserver {
@@ -20,6 +22,7 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
     required SettingsStore settings,
     PlatformDispatcher? dispatcher,
     this.desktopWindow,
+    this.trayPopover,
     void Function(ViewFocusEvent event)? focusView,
   }) : _menubar = menubar,
        _settings = settings,
@@ -35,6 +38,9 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The Windows and Linux window, which may sit hidden in the tray.
   final DesktopWindow? desktopWindow;
+
+  /// The popover under the Windows tray icon, next to [desktopWindow].
+  final TrayPopover? trayPopover;
   final PlatformDispatcher _dispatcher;
 
   /// Moves Flutter's keyboard focus into a view, back to what had it there.
@@ -64,15 +70,22 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   /// screen elsewhere.
   FlutterView get main => _dispatcher.implicitView ?? _dispatcher.views.first;
 
-  /// The desktop window's view while it is open.
-  FlutterView? get window => _window;
+  /// The desktop window's view while it is open. Next to a tray popover the
+  /// window is the main view, which is always there.
+  FlutterView? get window => switch (trayPopover) {
+    null => _window,
+    _ => main,
+  };
 
-  /// The navigator of the desktop window. Each time the window opens it is
-  /// a new one, starting at home.
-  GlobalKey<NavigatorState> get windowNavigatorKey => _windowNavigatorKey;
+  /// The navigator of the desktop window. On a Mac, each time the window
+  /// opens it is a new one, starting at home.
+  GlobalKey<NavigatorState> get windowNavigatorKey => switch (trayPopover) {
+    null => _windowNavigatorKey,
+    _ => mainNavigatorKey,
+  };
 
-  /// Whether Ferret can open a desktop window next to its main view.
-  bool get canOpenWindow => _canOpenWindow;
+  /// Whether Ferret has a desktop window to open next to a popover.
+  bool get canOpenWindow => _canOpenWindow || trayPopover != null;
 
   bool get isWindowOpen => _window != null;
 
@@ -82,6 +95,10 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The window when it is open, unless the popover is the one in front.
   GlobalKey<NavigatorState> get activeNavigatorKey {
+    if (trayPopover case final popover? when popover.isShown) {
+      return popover.navigatorKey;
+    }
+
     if (_window == null) {
       return mainNavigatorKey;
     }
@@ -161,6 +178,11 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Opens the desktop window, or brings it to the front.
   Future<void> openWindow() async {
+    if (trayPopover != null) {
+      await desktopWindow?.show();
+      return;
+    }
+
     final viewId = await _menubar.openWindow();
     if (viewId == null) {
       return;
@@ -173,6 +195,10 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   /// popover away: the person asked for one place, not two.
   Future<void> moveToWindow() async {
     await openWindow();
+    if (trayPopover case final popover? when popover.isShown) {
+      await popover.hide();
+    }
+
     if (_isPopoverShown) {
       await _menubar.hide();
     }
@@ -181,8 +207,12 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> closeWindow() => _menubar.closeWindow();
 
   /// Brings Ferret in front of the person: the window when it is open,
-  /// otherwise the popover.
+  /// otherwise the popover. An open tray popover is in front already.
   Future<void> reveal() async {
+    if (trayPopover?.isShown ?? false) {
+      return;
+    }
+
     if (_window == null) {
       await desktopWindow?.show();
       await _menubar.show();

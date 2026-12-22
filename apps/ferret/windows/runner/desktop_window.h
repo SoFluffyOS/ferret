@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "tray_popover.h"
+
 // A later launch sends this registered message to the running Ferret's
 // window, which shows itself when wparam is non-zero and answers
 // kShowRunningAnswer, so no second Ferret starts (main.cpp).
@@ -18,7 +20,7 @@ constexpr wchar_t kShowRunningMessage[] = L"io.sofluffy.ferret.show";
 constexpr LRESULT kShowRunningAnswer = 0x46455252;
 
 // The window's side of the io.sofluffy.ferret/desktop channel: the tray
-// icon and its menu, hiding to the tray on close while the icon exists,
+// icon with its menu and popover, hiding to the tray on close while the icon exists,
 // show and hide on request, and the window's size and place kept in
 // HKCU\Software\SoFluffy\Ferret between runs.
 class DesktopWindow {
@@ -54,6 +56,8 @@ class DesktopWindow {
   void Show();
   void Hide();
   void Toggle();
+  void OnTrayClicked();
+  void ReportVisible(bool visible);
   void SavePlacement();
   bool SetTray(const flutter::EncodableMap& arguments);
   bool ShowIcon();
@@ -67,6 +71,9 @@ class DesktopWindow {
   bool hide_on_close_ = false;
   bool show_maximized_ = false;
   bool tray_added_ = false;
+  bool popover_enabled_ = false;
+  bool reported_visible_ = false;
+  std::unique_ptr<TrayPopover> popover_;
   DWORD last_activate_ = 0;
   WPARAM pressed_caption_button_ = HTNOWHERE;
   std::wstring tray_tooltip_;

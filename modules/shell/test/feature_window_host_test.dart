@@ -152,6 +152,9 @@ class _FakeEngineWindow implements EngineWindow {
   bool isOpen = true;
 
   @override
+  int? get handle => null;
+
+  @override
   final ValueNotifier<bool> shown = ValueNotifier(true);
 
   @override

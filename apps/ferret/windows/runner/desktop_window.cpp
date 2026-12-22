@@ -57,6 +57,14 @@ std::string StringOf(const flutter::EncodableMap& map, const char* key) {
   return *text;
 }
 
+int64_t IntOf(const flutter::EncodableMap& map, const char* key) {
+  const flutter::EncodableValue* value = Lookup(map, key);
+  if (value == nullptr || value->IsNull()) {
+    return 0;
+  }
+  return value->LongValue();
+}
+
 bool IsCaptionButton(WPARAM hit) {
   return hit == HTCLOSE || hit == HTMINBUTTON || hit == HTMAXBUTTON;
 }
@@ -78,9 +86,18 @@ DesktopWindow::DesktopWindow(HWND window, flutter::BinaryMessenger* messenger,
       messenger, kChannel, &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler(
       [this](const auto& call, auto result) { OnCall(call, std::move(result)); });
+  popover_ =
+      std::make_unique<TrayPopover>(window, kTrayId, [this](bool visible) {
+        Invoke("popover.visible",
+               std::make_unique<flutter::EncodableValue>(flutter::EncodableMap{
+                   {flutter::EncodableValue("value"),
+                    flutter::EncodableValue(visible)},
+               }));
+      });
 }
 
 DesktopWindow::~DesktopWindow() {
+  popover_ = nullptr;
   channel_->SetMethodCallHandler(nullptr);
   RemoveTray();
 }
@@ -124,6 +141,16 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
     return injected;
   }
 
+  if (message == WM_SHOWWINDOW) {
+    ReportVisible(wparam != 0 && !::IsIconic(window_));
+    return std::nullopt;
+  }
+
+  if (message == WM_SIZE) {
+    ReportVisible(wparam != SIZE_MINIMIZED && ::IsWindowVisible(window_));
+    return std::nullopt;
+  }
+
   if (message == WM_CLOSE) {
     SavePlacement();
     if (!hide_on_close_ || !tray_added_) {
@@ -154,7 +181,7 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
 
   // NOTIFYICON_VERSION_4: a click or Enter/Space on the icon (Win+B, then
   // the arrow keys) is NIN_SELECT / NIN_KEYSELECT; a right-click, Shift+F10
-  // or the Menu key is WM_CONTEXTMENU with the icon's anchor in wparam.
+  // or the Menu key is WM_CONTEXTMENU. All have the icon's anchor in wparam.
   switch (LOWORD(lparam)) {
     case NIN_SELECT:
     case NIN_KEYSELECT: {
@@ -164,8 +191,9 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
         return 0;
       }
       last_activate_ = now;
-      // Natively, so the icon still answers while Dart is busy or stuck.
-      Toggle();
+      popover_->SetAnchor(
+          POINT{GET_X_LPARAM(wparam), GET_Y_LPARAM(wparam)});
+      OnTrayClicked();
       return 0;
     }
     case WM_CONTEXTMENU:
@@ -198,9 +226,27 @@ void DesktopWindow::OnCall(
     SavePlacement();
     hide_on_close_ = false;
     ::PostMessage(window_, WM_CLOSE, 0, 0);
+  } else if (method == "window.isVisible") {
+    result->Success(flutter::EncodableValue(
+        ::IsWindowVisible(window_) && !::IsIconic(window_)));
+    return;
   } else if (method == "window.startedHidden") {
     result->Success(flutter::EncodableValue(started_hidden_));
     return;
+  } else if (method == "popover.setEnabled") {
+    popover_->Release();
+    popover_enabled_ = BoolOf(*arguments, "value");
+  } else if (method == "popover.adopt") {
+    HWND window = reinterpret_cast<HWND>(
+        static_cast<intptr_t>(IntOf(*arguments, "handle")));
+    result->Success(flutter::EncodableValue(popover_->Adopt(
+        window, static_cast<int>(IntOf(*arguments, "width")),
+        static_cast<int>(IntOf(*arguments, "height")))));
+    return;
+  } else if (method == "popover.hide") {
+    popover_->Hide();
+  } else if (method == "popover.setHeldOpen") {
+    popover_->SetHeldOpen(BoolOf(*arguments, "value"));
   } else if (method == "tray.set") {
     result->Success(flutter::EncodableValue(SetTray(*arguments)));
     return;
@@ -322,6 +368,35 @@ void DesktopWindow::Toggle() {
   Show();
 }
 
+// Lock when hidden counts from here: Flutter's own lifecycle never says a
+// window closed to the tray is hidden.
+void DesktopWindow::ReportVisible(bool visible) {
+  if (visible == reported_visible_) {
+    return;
+  }
+  reported_visible_ = visible;
+  Invoke("window.visible",
+         std::make_unique<flutter::EncodableValue>(flutter::EncodableMap{
+             {flutter::EncodableValue("value"),
+              flutter::EncodableValue(visible)},
+         }));
+}
+
+// The popover opens and closes natively. Until Dart says it can draw one,
+// such as while Ferret starts or when starting failed, the icon shows or
+// hides the window instead.
+void DesktopWindow::OnTrayClicked() {
+  if (!popover_enabled_) {
+    Toggle();
+    return;
+  }
+  if (!popover_->has_window()) {
+    Invoke("popover.wanted");
+    return;
+  }
+  popover_->OnIconClicked();
+}
+
 void DesktopWindow::SavePlacement() {
   if (!::IsWindowVisible(window_)) {
     return;
@@ -415,9 +490,9 @@ void DesktopWindow::ShowTrayMenu(int x, int y) {
     }
     ::AppendMenuW(menu, flags, index + 1, item.title.c_str());
   }
-  // The first entry (Open Ferret) is what clicking the icon does: bold, as
-  // Windows marks a tray menu's default.
-  if (!tray_items_.empty() && !tray_items_[0].separator &&
+  // Without the popover, the first entry (Open Ferret) is what clicking the
+  // icon does: bold, as Windows marks a tray menu's default.
+  if (!popover_enabled_ && !tray_items_.empty() && !tray_items_[0].separator &&
       tray_items_[0].enabled) {
     ::SetMenuDefaultItem(menu, 1, FALSE);
   }

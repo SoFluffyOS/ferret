@@ -17,7 +17,7 @@ A **Ferret PIN** stops that. It's a PIN just for Ferret, separate from your Wind
 - **When it starts.** Every time, as long as a PIN is set.
 - **When your computer locks**, sleeps, or someone else's account comes in front. On Linux, Ferret only knows the screen locked when your desktop tells systemd-logind, like GNOME and KDE do. If yours doesn't, use **Lock now** or **Lock when hidden**.
 - That covers **Lock this computer when my phone leaves** too: the computer locks, so Ferret does.
-- **After it's hidden for a while**, if you want. Pick **Right away**, 1, 5 or 15 minutes under **Lock when hidden**. On a computer, hidden means the window, the popover and any phone screen window are closed. On a phone, it means Ferret is in the background. Phones start at 5 minutes, computers at **Never**.
+- **After it's hidden for a while**, if you want. Pick **Right away**, 1, 5 or 15 minutes under **Lock when hidden**. On a computer, hidden means the window, the popover and any phone screen window are closed (on Windows, minimized counts too). On a phone, it means Ferret is in the background. Phones start at 5 minutes, computers at **Never**.
 - **By hand.** **Lock now** sits in the menu bar or tray menu, and in the ••• menu.
 
 ## 🔒 What the PIN protects

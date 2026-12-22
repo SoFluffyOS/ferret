@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
+import 'package:shell/app/tray_popover_scope.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/dialogs/dialogs.dart';
@@ -45,7 +48,8 @@ class LockScreenPage extends StatefulWidget {
   State<LockScreenPage> createState() => _LockScreenPageState();
 }
 
-class _LockScreenPageState extends State<LockScreenPage> {
+class _LockScreenPageState extends State<LockScreenPage>
+    with WidgetsBindingObserver {
   final TextEditingController _pin = .new();
   final FocusNode _focus = FocusNode(debugLabel: 'LockScreen');
   late final AppLifecycleListener _lifecycle;
@@ -69,13 +73,17 @@ class _LockScreenPageState extends State<LockScreenPage> {
     _pin.addListener(_onTyped);
     widget.lock.addListener(_redraw);
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    WidgetsBinding.instance.addObserver(this);
     _keepTicking();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
 
-      _focus.requestFocus();
+      if (!_isOtherViewOpen) {
+        _focus.requestFocus();
+      }
+
       _offerBiometrics();
     });
   }
@@ -92,6 +100,7 @@ class _LockScreenPageState extends State<LockScreenPage> {
   @override
   void dispose() {
     _ticker?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
     widget.lock.removeListener(_redraw);
     _pin.dispose();
@@ -134,11 +143,45 @@ class _LockScreenPageState extends State<LockScreenPage> {
       _offerBiometrics();
     }
 
-    _focusPin();
+    if (context.read<TrayPopover?>() == null) {
+      _focusPin();
+    }
   }
 
-  void _focusPin() {
+  /// Next to a tray popover, every view's lock screen hears that Ferret is
+  /// back, so only the one whose view got the keyboard takes it: a field
+  /// that asks for it brings its window forward, which closes the popover.
+  @override
+  void didChangeViewFocus(ViewFocusEvent event) {
+    if (event.state != .focused || context.read<TrayPopover?>() == null) {
+      return;
+    }
+
+    if (event.viewId == View.of(context).viewId) {
+      _focusPin(hasKeyboard: true);
+    }
+  }
+
+  /// Whether the keyboard belongs to the tray popover while this is
+  /// Ferret's window, or the other way round.
+  bool get _isOtherViewOpen {
+    final popover = context.read<TrayPopover?>();
+    if (popover == null) {
+      return false;
+    }
+
+    final isInPopover = TrayPopoverScope.maybeOf(context) != null;
+    return popover.isShown != isInPopover;
+  }
+
+  /// [hasKeyboard] when this view just got the keyboard, which may come
+  /// before the popover says it opened or closed.
+  void _focusPin({bool hasKeyboard = false}) {
     if (!mounted || widget.compact || _isPrompting) {
+      return;
+    }
+
+    if (!hasKeyboard && _isOtherViewOpen) {
       return;
     }
 
