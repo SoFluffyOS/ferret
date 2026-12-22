@@ -46,7 +46,7 @@ A few things matter a lot here:
 - **Follow [CONVENTIONS.md](CONVENTIONS.md):** no `!`, no `else`, no ternaries, braces on every `if`, barrels, small files, every string through l10n.
 - **One feature, one module.** Features never import each other. [CLAUDE.md](CLAUDE.md) has the map of the repository.
 - **The protocol lives in `proto/`.** Change it there and run `scripts/gen.sh`. Never renumber or reuse a field.
-- **A user-facing change** gets its page in `docs` and one line in [CHANGELOG.md](CHANGELOG.md).
+- **A user-facing change** gets its page in `docs` and one entry in [CHANGELOG.md](CHANGELOG.md), in its area's group: see [Changelog](CONVENTIONS.md#changelog).
 - **Gitmoji commits**, one logical change each: `✨ Add clipboard sync`, `🐛 Fix reconnect after sleep`.
 
 Test on emulators and simulators, or a QA build with its own app ID. Never wipe your own installed Ferret.

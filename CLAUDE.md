@@ -65,7 +65,7 @@ Dependencies point one way: `apps` → `modules` → `packages`. Packages never 
 - `scripts/check.sh <package>` passes: format, no analyzer issues, tests green
 - New behaviour has tests; protocol changes pass `buf lint` and `buf breaking`
 - The rules in CONVENTIONS.md hold (no `!`, no `else`, no ternary, braces on every `if`, barrels, no redundant comments)
-- A user-facing feature has its page in `docs` and a line in `CHANGELOG.md` under `## [Unreleased]`
+- A user-facing feature has its page in `docs` and its entry in `CHANGELOG.md` under `## [Unreleased]`, in its area's group (see Changelog in CONVENTIONS.md)
 - One logical change per commit, Gitmoji message
 
 ## Pull requests that touch the UI
