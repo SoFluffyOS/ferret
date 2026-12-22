@@ -39,7 +39,6 @@ class FerretRemoteInputPlugin : public flutter::Plugin, public RemoteInputHostAp
 
   InputBuilder builder_;
   std::unique_ptr<WindowsInputCapture> capture_;
-  flutter::BinaryMessenger* messenger_ = nullptr;
 };
 
 }  // namespace ferret_remote_input

@@ -7,6 +7,11 @@
 #### 🪟 Windows
 - **Ferret by the clock**: click the tray icon for a small window with your devices, as in a Mac's menu bar, without opening the whole app. [How](docs/getting-started/windows.md#-the-tray-and-closing-the-window)
 
+### Fixed
+
+#### 🪟 Windows
+- **Quitting**: Ferret no longer crashes as it closes.
+
 ## [0.7.0] - 2026-12-22
 
 Ferret Desktop becomes a desktop for your phone, on a Mac, Windows or Linux.

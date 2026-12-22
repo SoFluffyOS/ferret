@@ -22,7 +22,6 @@ class FerretIphonePlugin : public flutter::Plugin {
   FerretIphonePlugin& operator=(const FerretIphonePlugin&) = delete;
 
  private:
-  flutter::BinaryMessenger* messenger_;
   std::shared_ptr<AppleGattClient> client_;
 };
 
