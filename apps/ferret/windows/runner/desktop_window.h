@@ -57,6 +57,7 @@ class DesktopWindow {
   void Hide();
   void Toggle();
   void OnTrayClicked();
+  void ReportVisible(bool visible);
   void SavePlacement();
   bool SetTray(const flutter::EncodableMap& arguments);
   bool ShowIcon();
@@ -71,6 +72,7 @@ class DesktopWindow {
   bool show_maximized_ = false;
   bool tray_added_ = false;
   bool popover_enabled_ = false;
+  bool reported_visible_ = false;
   std::unique_ptr<TrayPopover> popover_;
   DWORD last_activate_ = 0;
   WPARAM pressed_caption_button_ = HTNOWHERE;

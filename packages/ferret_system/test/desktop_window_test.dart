@@ -114,4 +114,27 @@ void main() {
     await wanted;
     expect(await shown, isTrue);
   });
+
+  test('whether the window shows comes from the runner', () async {
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      return switch (call.method) {
+        'window.isVisible' => false,
+        _ => null,
+      };
+    });
+    final window = DesktopWindow.withChannel(channel);
+    final shown = window.visibility.first;
+    const codec = StandardMethodCodec();
+
+    await messenger.handlePlatformMessage(
+      DesktopWindow.channelName,
+      codec.encodeMethodCall(
+        const MethodCall('window.visible', {'value': true}),
+      ),
+      (_) {},
+    );
+
+    expect(await window.isVisible(), isFalse);
+    expect(await shown, isTrue);
+  });
 }

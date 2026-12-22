@@ -8,8 +8,8 @@ import 'package:shell/services/uptime.dart';
 /// or sleeps, or another account comes in front), and once Ferret has been
 /// hidden for the delay they picked.
 ///
-/// Hidden means every view is closed on a Mac ([shownChanges]: no popover,
-/// no window), and the app in the background elsewhere, read from its
+/// Hidden means every view is closed on a Mac or Windows ([shownChanges]:
+/// no popover, no window), and the app in the background elsewhere, read from its
 /// lifecycle. With "Right away" picked it locks as soon as Ferret is
 /// hidden. Time hidden is the longer of what the clock and the time since
 /// Ferret started say, so setting the clock back doesn't keep it open.

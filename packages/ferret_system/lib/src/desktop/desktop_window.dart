@@ -10,10 +10,12 @@ import 'package:flutter/services.dart';
 ///
 /// Runner methods: `window.setHideOnClose {value}`, `window.show`,
 /// `window.hide`, `window.toggle`, `window.quit`, `window.startedHidden`,
+/// `window.isVisible` (Windows),
 /// `tray.set {tooltip, items}` (Windows), `tray.remove` (Windows),
 /// `popover.setEnabled {value}`, `popover.adopt {handle, width, height}`,
 /// `popover.hide` and `popover.setHeldOpen {value}` (Windows).
-/// Runner calls: `window.closedToTray`, `tray.select {id}`,
+/// Runner calls: `window.closedToTray`, `window.visible {value}`
+/// (Windows), `tray.select {id}`,
 /// `popover.wanted`, `popover.visible {value}`. Clicking the tray icon
 /// opens or closes the popover, or without one the window, in the runner
 /// itself; only the first click asks for the popover's window.
@@ -31,12 +33,17 @@ class DesktopWindow {
 
   final MethodChannel _channel;
   final StreamController<void> _closedToTray = .broadcast();
+  final StreamController<bool> _visibility = .broadcast();
   final StreamController<String> _traySelections = .broadcast();
   final StreamController<void> _popoverWanted = .broadcast();
   final StreamController<bool> _popoverVisibility = .broadcast();
 
   /// The window was closed and Ferret stayed in the tray.
   Stream<void> get closedToTray => _closedToTray.stream;
+
+  /// Whether the window shows, neither hidden nor minimized, each time it
+  /// changes (Windows).
+  Stream<bool> get visibility => _visibility.stream;
 
   /// A line of the runner's tray menu was picked, by its id (Windows).
   Stream<String> get traySelections => _traySelections.stream;
@@ -65,6 +72,11 @@ class DesktopWindow {
   /// window stayed hidden.
   Future<bool> startedHidden() async =>
       await _value<bool>('window.startedHidden') ?? false;
+
+  /// Whether the window shows now, neither hidden nor minimized. True where
+  /// the runner can't say.
+  Future<bool> isVisible() async =>
+      await _value<bool>('window.isVisible') ?? true;
 
   /// Shows or updates the runner's tray icon. False where there is none.
   Future<bool> setTray(String tooltip, List<TrayMenuItem> items) async =>
@@ -118,6 +130,10 @@ class DesktopWindow {
     switch (call.method) {
       case 'window.closedToTray':
         _closedToTray.add(null);
+      case 'window.visible':
+        if (call.arguments case {'value': final bool isVisible}) {
+          _visibility.add(isVisible);
+        }
       case 'popover.wanted':
         _popoverWanted.add(null);
       case 'popover.visible':

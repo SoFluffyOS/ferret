@@ -290,9 +290,6 @@ Future<FerretApp> _startApp({
     featureWindows: featureWindows,
     floatingPanel: floatingPanel,
   );
-  if (trayPopover != null) {
-    _holdPopoverWhilePrompting(appLock, trayPopover.setHeldOpen);
-  }
   final menubar = MenubarBinding(
     host: host,
     pause: pause,
@@ -348,8 +345,8 @@ ShellLocalizations _l10n() => lookupShellLocalizations(
 );
 
 /// Locks [lock] when the person leaves the screen, and once Ferret has
-/// been hidden for as long as they picked: on a Mac while neither the
-/// popover nor the window shows, elsewhere while the app is in the
+/// been hidden for as long as they picked: on a Mac or Windows while neither
+/// the popover nor a window shows, elsewhere while the app is in the
 /// background.
 void _lockOnItsOwn(
   AppLock lock, {
@@ -359,6 +356,24 @@ void _lockOnItsOwn(
   required FeatureWindowHost featureWindows,
   required FloatingPanelHost? floatingPanel,
 }) {
+  if (Platform.isWindows) {
+    final shown = WindowsShown(
+      desktop: DesktopWindow(),
+      featureWindows: featureWindows,
+      popover: views.trayPopover,
+    );
+    AppLockTriggers(
+      lock,
+      atScreenChanges: screen.changes,
+      shownChanges: shown.changes,
+    ).start();
+    unawaited(shown.start());
+    if (views.trayPopover case final popover?) {
+      _holdPopoverWhilePrompting(lock, popover.setHeldOpen);
+    }
+    return;
+  }
+
   if (!menubar.isSupported) {
     AppLockTriggers(
       lock,

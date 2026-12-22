@@ -79,5 +79,6 @@ export 'package:shell/services/window_layout.dart';
 export 'package:shell/services/window_menu_registry.dart';
 export 'package:shell/services/window_nav_registry.dart';
 export 'package:shell/services/windows_firewall.dart';
+export 'package:shell/services/windows_shown.dart';
 export 'package:shell/services/windows_toasts.dart';
 export 'package:shell/services/wsl_network.dart';

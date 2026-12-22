@@ -141,6 +141,16 @@ std::optional<LRESULT> DesktopWindow::HandleMessage(UINT message,
     return injected;
   }
 
+  if (message == WM_SHOWWINDOW) {
+    ReportVisible(wparam != 0 && !::IsIconic(window_));
+    return std::nullopt;
+  }
+
+  if (message == WM_SIZE) {
+    ReportVisible(wparam != SIZE_MINIMIZED && ::IsWindowVisible(window_));
+    return std::nullopt;
+  }
+
   if (message == WM_CLOSE) {
     SavePlacement();
     if (!hide_on_close_ || !tray_added_) {
@@ -216,6 +226,10 @@ void DesktopWindow::OnCall(
     SavePlacement();
     hide_on_close_ = false;
     ::PostMessage(window_, WM_CLOSE, 0, 0);
+  } else if (method == "window.isVisible") {
+    result->Success(flutter::EncodableValue(
+        ::IsWindowVisible(window_) && !::IsIconic(window_)));
+    return;
   } else if (method == "window.startedHidden") {
     result->Success(flutter::EncodableValue(started_hidden_));
     return;
@@ -352,6 +366,20 @@ void DesktopWindow::Toggle() {
     return;
   }
   Show();
+}
+
+// Lock when hidden counts from here: Flutter's own lifecycle never says a
+// window closed to the tray is hidden.
+void DesktopWindow::ReportVisible(bool visible) {
+  if (visible == reported_visible_) {
+    return;
+  }
+  reported_visible_ = visible;
+  Invoke("window.visible",
+         std::make_unique<flutter::EncodableValue>(flutter::EncodableMap{
+             {flutter::EncodableValue("value"),
+              flutter::EncodableValue(visible)},
+         }));
 }
 
 // The popover opens and closes natively. Until Dart says it can draw one,
