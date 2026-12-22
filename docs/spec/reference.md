@@ -1431,6 +1431,34 @@ One notification shown on the source device (a phone).
 | `is_conversation` | `bool` | 8 | A message in a conversation, such as a chat. |
 | `actions` | `repeated NotificationAction` | 9 |  |
 | `text_hidden` | `bool` | 10 | The source held back the text (and a title that carried it) because it looks like a one-time code, such as a sign-in or bank code. Receivers say so instead of showing an empty line. |
+| `ongoing` | `bool` | 11 | Live status rather than news: a download, a route, a call, a running service or a media player. Receivers list it apart, never pop it up or play a sound for it, and keep it out of "Clear all". Sent only to receivers with the "ongoing" flag. |
+| `progress` | `NotificationProgress` | 12 | The notification's progress bar, when it has one. |
+| `kind` | `NotificationKind` | 13 | What the notification is about, when the source knows. |
+
+### message `NotificationProgress`
+
+A progress bar on a notification, such as a download's.
+
+| Field | Type | Number | Meaning |
+|---|---|---|---|
+| `current` | `uint32` | 1 |  |
+| `max` | `uint32` | 2 | 0 with `indeterminate` for a bar that only shows something is going on. |
+| `indeterminate` | `bool` | 3 |  |
+
+### enum `NotificationKind`
+
+What a notification is about, from its Android category.
+
+| Value | Number | Meaning |
+|---|---|---|
+| `NOTIFICATION_KIND_UNSPECIFIED` | 0 |  |
+| `NOTIFICATION_KIND_MEDIA` | 1 | A media player's controls. |
+| `NOTIFICATION_KIND_CALL` | 2 | A call, ringing or under way. |
+| `NOTIFICATION_KIND_NAVIGATION` | 3 | Turn-by-turn directions. |
+| `NOTIFICATION_KIND_PROGRESS` | 4 | A download, upload or other long task with a progress bar. |
+| `NOTIFICATION_KIND_SERVICE` | 5 | A background service that keeps running, such as a VPN. |
+| `NOTIFICATION_KIND_ALARM` | 6 | An alarm or a timer. |
+| `NOTIFICATION_KIND_STOPWATCH` | 7 | A stopwatch or a workout. |
 
 ### message `NotificationPosted`
 
@@ -1467,6 +1495,7 @@ Asks the source to run an action of a notification. Expects an `InvokeActionResu
 | `key` | `string` | 1 |  |
 | `action_id` | `string` | 2 |  |
 | `reply_text` | `string` | 3 | The typed text for a reply action. |
+| `open` | `bool` | 4 | Runs the notification's own tap, as tapping it on the source does, rather than one of its actions: `action_id` is empty. Sources that predate it answer `ok` false. |
 
 ### message `InvokeActionResult`
 
