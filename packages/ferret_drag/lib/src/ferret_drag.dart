@@ -21,7 +21,7 @@ class FerretDrag {
   @visibleForTesting
   static const channelName = 'io.sofluffy.ferret/drag';
 
-  static const _keptPromises = 256;
+  static const _keptDrags = 8;
 
   final MethodChannel _channel;
   final bool isSupported;
@@ -30,6 +30,10 @@ class FerretDrag {
   /// How each promised file still out on a drag is fetched, by its id.
   final Map<String, Future<String?> Function()> _promises = {};
   int _promiseCount = 0;
+
+  /// The promises of each drag that started, oldest first. An app may ask
+  /// after its drag ended, and one cancelled before it landed never does.
+  final List<List<String>> _drags = [];
 
   /// Drags over the views given to [watch].
   Stream<DragEvent> get events => _events.stream;
@@ -70,9 +74,15 @@ class FerretDrag {
     });
     if (!started) {
       ids.forEach(_promises.remove);
+      return false;
     }
 
-    return started;
+    _drags.add(ids);
+    if (_drags.length > _keptDrags) {
+      _drags.removeAt(0).forEach(_promises.remove);
+    }
+
+    return true;
   }
 
   /// Drags [text] like [startFiles]; a link goes as a web address too.
@@ -109,11 +119,6 @@ class FerretDrag {
   }
 
   String _promise(Future<String?> Function() fetch) {
-    // A drag cancelled before it landed never asks: keep only the latest.
-    if (_promises.length >= _keptPromises) {
-      _promises.remove(_promises.keys.first);
-    }
-
     final id = 'promise.${++_promiseCount}';
     _promises[id] = fetch;
     return id;

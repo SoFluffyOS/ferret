@@ -249,20 +249,29 @@ bool WriteContents(IDataObject* data, LONG index,
   return false;
 }
 
-std::vector<std::wstring> WritePromised(
-    IDataObject* data, const std::vector<FILEDESCRIPTORW>& files) {
-  std::optional<std::filesystem::path> folder = FreshFolder();
-  if (!folder) {
-    return {};
+// A name in the same folder that is still free, [path]'s own if it can be.
+std::filesystem::path FreePath(const std::filesystem::path& path) {
+  std::error_code error;
+  std::filesystem::path free = path;
+  for (int number = 2; std::filesystem::exists(free, error); number++) {
+    free.replace_filename(std::to_wstring(number) + L" " +
+                          path.filename().wstring());
   }
+  return free;
+}
 
+// Empty as soon as one can't be written, since the person would take the
+// rest for everything they dropped.
+std::vector<std::wstring> WritePromised(
+    IDataObject* data, const std::vector<FILEDESCRIPTORW>& files,
+    const std::filesystem::path& folder) {
   std::vector<std::wstring> dropped;
   for (size_t index = 0; index < files.size(); index++) {
     std::vector<std::wstring> parts = SafeParts(NameOf(files[index]));
     if (parts.empty()) {
-      continue;
+      return {};
     }
-    std::filesystem::path path = *folder;
+    std::filesystem::path path = folder;
     for (const std::wstring& part : parts) {
       path /= part;
     }
@@ -273,21 +282,20 @@ std::vector<std::wstring> WritePromised(
         (files[index].dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
     if (is_folder) {
       std::filesystem::create_directories(path, error);
+      if (error) {
+        return {};
+      }
     } else {
       std::filesystem::create_directories(path.parent_path(), error);
-      if (std::filesystem::exists(path, error)) {
-        path.replace_filename(std::to_wstring(index + 1) + L" " +
-                              path.filename().wstring());
-      }
+      path = FreePath(path);
       if (!WriteContents(data, static_cast<LONG>(index), files[index], path)) {
-        std::filesystem::remove(path, error);
-        continue;
+        return {};
       }
     }
 
     // A folder's files go with it.
     std::wstring top =
-        parts.size() > 1 ? (*folder / parts[0]).wstring() : path.wstring();
+        parts.size() > 1 ? (folder / parts[0]).wstring() : path.wstring();
     if (std::find(dropped.begin(), dropped.end(), top) == dropped.end()) {
       dropped.push_back(top);
     }
@@ -295,12 +303,9 @@ std::vector<std::wstring> WritePromised(
   return dropped;
 }
 
-std::vector<std::wstring> WritePicture(IDataObject* data) {
-  std::optional<std::filesystem::path> folder = FreshFolder();
-  if (!folder) {
-    return {};
-  }
-  std::filesystem::path path = *folder / L"Image.png";
+std::vector<std::wstring> WritePicture(IDataObject* data,
+                                       const std::filesystem::path& folder) {
+  std::filesystem::path path = folder / L"Image.png";
   std::vector<uint8_t> png = Bytes(data, PngFormat());
   if (!png.empty() && WriteBytes(path, png.data(), png.size())) {
     return {path.wstring()};
@@ -375,13 +380,30 @@ DropData ReadDrop(IDataObject* data) {
         drop.paths = Paths(data);
         break;
       }
+      std::optional<std::filesystem::path> folder = FreshFolder();
+      if (!folder) {
+        break;
+      }
+      drop.folder = folder->wstring();
       std::vector<FILEDESCRIPTORW> files = Descriptors(data);
-      drop.paths =
-          files.empty() ? WritePicture(data) : WritePromised(data, files);
+      drop.paths = files.empty() ? WritePicture(data, *folder)
+                                 : WritePromised(data, files, *folder);
+      if (drop.paths.empty()) {
+        DiscardDrop(drop);
+        drop.folder.clear();
+      }
       break;
     }
   }
   return drop;
+}
+
+void DiscardDrop(const DropData& drop) {
+  if (drop.folder.empty()) {
+    return;
+  }
+  std::error_code error;
+  std::filesystem::remove_all(drop.folder, error);
 }
 
 }  // namespace ferret_drag

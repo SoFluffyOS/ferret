@@ -5,7 +5,9 @@ import 'dart:typed_data';
 class PromisedDrag {
   const PromisedDrag({required this.name, required this.fetch, this.image});
 
-  /// Its name where it lands, such as "IMG_2041.jpg".
+  /// Its name where it lands on Windows, such as "IMG_2041.jpg", and what
+  /// its icon is picked by. On Linux an app gets the path from [fetch], so
+  /// it lands under that file's name.
   final String name;
 
   /// A picture to drag, such as a thumbnail.

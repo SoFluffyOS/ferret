@@ -47,6 +47,14 @@ std::string Contents(const std::filesystem::path& path) {
   return std::string(std::istreambuf_iterator<char>(file), {});
 }
 
+// How many folders of files written for a drop there are.
+ptrdiff_t WrittenFolders() {
+  std::error_code error;
+  std::filesystem::directory_iterator folders(
+      std::filesystem::temp_directory_path() / L"ferret-drops", error);
+  return error ? 0 : std::distance(begin(folders), end(folders));
+}
+
 class FerretDrag : public testing::Test {
  protected:
   void SetUp() override {
@@ -230,15 +238,13 @@ TEST_F(FerretDrag, PromisedFilesAreFetchedOnceWhenRead) {
 
   auto data = Make<DragData>();
   data->AddFiles(
-      {{"1", L"IMG \u00e4.jpg"}, {"2", L"gone.jpg"}},
+      {{"1", L"IMG \u00e4.jpg"}, {"2", L"b.jpg"}},
       [&](const std::string& id,
           std::function<void(std::optional<std::wstring>)> done) {
         EXPECT_EQ(::GetCurrentThreadId(), thread);
         asked.push_back(id);
         size_t index = waiting.size();
-        waiting.emplace_back(std::move(done),
-                             id == "1" ? std::make_optional(photo)
-                                       : std::nullopt);
+        waiting.emplace_back(std::move(done), photo);
         answers.emplace_back([window, index]() {
           ::Sleep(100);
           ::PostMessageW(window, kAnswer, index, 0);
@@ -249,17 +255,47 @@ TEST_F(FerretDrag, PromisedFilesAreFetchedOnceWhenRead) {
   EXPECT_TRUE(asked.empty());
 
   DropData drop = Read(data.Get());
-  ASSERT_EQ(drop.paths.size(), 1u);
-  EXPECT_EQ(std::filesystem::path(drop.paths[0]).filename(), L"IMG \u00e4.jpg");
-  EXPECT_EQ(Contents(drop.paths[0]).size(), 300000u);
-
   Read(data.Get());
-  EXPECT_EQ(asked, std::vector<std::string>({"1", "2"}));
-
   for (std::thread& answer : answers) {
     answer.join();
   }
   ::DestroyWindow(window);
+
+  EXPECT_EQ(asked, std::vector<std::string>({"1", "2"}));
+  ASSERT_EQ(drop.paths.size(), 2u);
+  EXPECT_EQ(std::filesystem::path(drop.paths[0]).filename(), L"IMG \u00e4.jpg");
+  EXPECT_EQ(Contents(drop.paths[0]).size(), 300000u);
+}
+
+TEST_F(FerretDrag, OneFileThatCantBeReadRefusesThemAll) {
+  std::wstring photo = Create(L"photo", "here");
+  auto data = Make<DragData>();
+  data->AddFiles({{"1", L"here.jpg"}, {"2", L"gone.jpg"}},
+                 [&](const std::string& id,
+                     std::function<void(std::optional<std::wstring>)> done) {
+                   done(id == "1" ? std::make_optional(photo) : std::nullopt);
+                 });
+
+  ptrdiff_t before = WrittenFolders();
+  EXPECT_TRUE(Read(data.Get()).paths.empty());
+  EXPECT_EQ(WrittenFolders(), before);
+}
+
+TEST_F(FerretDrag, FilesWithTheSameNameAllArrive) {
+  std::vector<std::wstring> sources = {Create(L"1", "one"), Create(L"2", "two"),
+                                       Create(L"3", "three")};
+  auto data = Make<DragData>();
+  data->AddFiles({{"0", L"a.txt"}, {"1", L"3 a.txt"}, {"2", L"a.txt"}},
+                 [&](const std::string& id,
+                     std::function<void(std::optional<std::wstring>)> done) {
+                   done(sources[std::stoul(id)]);
+                 });
+
+  DropData drop = Read(data.Get());
+  ASSERT_EQ(drop.paths.size(), 3u);
+  EXPECT_EQ(Contents(drop.paths[0]), "one");
+  EXPECT_EQ(Contents(drop.paths[1]), "two");
+  EXPECT_EQ(Contents(drop.paths[2]), "three");
 }
 
 class FerretDropTarget : public FerretDrag {
@@ -332,6 +368,26 @@ TEST_F(FerretDropTarget, RefusesItsOwnDragUntilDartAllowsIt) {
   effect = DROPEFFECT_COPY;
   target_->Drop(text_.Get(), 0, {110, 70}, &effect);
   EXPECT_EQ(said_, std::vector<std::string>({"entered 10,20", "exited"}));
+}
+
+TEST_F(FerretDropTarget, AWindowThatClosesWhileReadingTakesNothing) {
+  std::wstring photo = Create(L"photo", "here");
+  auto data = Make<DragData>();
+  data->AddFiles({{"1", L"a.jpg"}},
+                 [&](const std::string&,
+                     std::function<void(std::optional<std::wstring>)> done) {
+                   ::DestroyWindow(window_);
+                   done(photo);
+                 });
+
+  ptrdiff_t before = WrittenFolders();
+  DWORD effect = DROPEFFECT_COPY;
+  target_->DragEnter(data.Get(), 0, {110, 70}, &effect);
+  effect = DROPEFFECT_COPY;
+  target_->Drop(data.Get(), 0, {110, 70}, &effect);
+  EXPECT_EQ(effect, static_cast<DWORD>(DROPEFFECT_NONE));
+  EXPECT_EQ(said_, std::vector<std::string>({"entered 10,20"}));
+  EXPECT_EQ(WrittenFolders(), before);
 }
 
 TEST_F(FerretDropTarget, SaysNothingOnceItsWindowIsGone) {

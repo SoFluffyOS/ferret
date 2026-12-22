@@ -2,6 +2,7 @@
 
 #include <flutter_linux/flutter_linux.h>
 #include <gio/gio.h>
+#include <glib/gstdio.h>
 #include <gtk/gtk.h>
 
 #include <cstring>
@@ -414,7 +415,7 @@ static gboolean send_picture(Target* self, GtkSelectionData* data) {
   }
   // A folder of its own: one shared under /tmp would belong to whichever
   // user of this computer dropped a picture first.
-  g_autofree gchar* folder = g_dir_make_tmp("ferret-drop-XXXXXX", nullptr);
+  g_autofree gchar* folder = g_dir_make_tmp("ferret-drops-XXXXXX", nullptr);
   if (folder == nullptr) {
     return FALSE;
   }
@@ -423,6 +424,8 @@ static gboolean send_picture(Target* self, GtkSelectionData* data) {
           path,
           reinterpret_cast<const gchar*>(gtk_selection_data_get_data(data)),
           length, nullptr)) {
+    g_unlink(path);
+    g_rmdir(folder);
     return FALSE;
   }
   const gchar* paths[] = {path, nullptr};

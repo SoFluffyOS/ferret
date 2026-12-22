@@ -20,6 +20,8 @@ struct DropData {
   DragContent content = DragContent::kNone;
   std::vector<std::wstring> paths;
   std::wstring text;
+  // The temporary folder the files were written to, if they were.
+  std::wstring folder;
 };
 
 // What [data] holds. Files win, since a file drag also carries its name as
@@ -27,8 +29,12 @@ struct DropData {
 DropPreview PreviewDrop(IDataObject* data);
 
 // Takes what was dropped. Files that only exist in the other app, and
-// pictures, are written to a fresh temporary folder.
+// pictures, are written to a fresh temporary folder. All of them or none:
+// when one can't be read, nothing is taken.
 DropData ReadDrop(IDataObject* data);
+
+// Deletes the files written for [drop], which nobody will use.
+void DiscardDrop(const DropData& drop);
 
 // The parts of a file's name as another app gives it, made safe to create
 // under a folder of ours: no drive, no "..", no reserved name. Empty when

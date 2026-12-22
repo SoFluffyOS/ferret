@@ -42,10 +42,10 @@ Need that screenshot in a chat, a mail or a slide? Don't save it first. Drag the
 
 - Drag the big photo on its own page the same way.
 - Selected a few? Drag one of them and they all go.
-- The drag starts right away. The phone sends the full photo only once you drop it, and the app you dropped on waits a moment for it.
+- The drag starts right away. The phone sends the full photo once the app you drag it to asks for it, usually when you drop it, and that app waits a moment for it. On Linux some apps ask while you're still over them.
 - A copy also lands in your receive folder, with its line in Activity. Drag the same photo again and it comes straight from there.
 
-It works on macOS, Windows and Linux, in the small window by the tray or menu bar too: open the phone, click **Photos**, and drag.
+It works on macOS, Windows and Linux: open the phone, click **Photos**, and drag. On a Mac that works in the popover too.
 
 Saved photos go through the same transfer as [Drop](drop.md): checked end to end, and they pick up where they stopped if the Wi-Fi drops. Activity says **Saved 3 photos from Pixel 7**. Drag that line into any app, or press Space on a Mac to look at it.
 

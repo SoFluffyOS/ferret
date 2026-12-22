@@ -125,6 +125,8 @@ IFACEMETHODIMP DropTarget::Drop(IDataObject* data, DWORD keys, POINTL point,
   POINT local = InWindow(point);
   DropData drop = ReadDrop(data);
   if (!registered_) {
+    *effect = DROPEFFECT_NONE;
+    DiscardDrop(drop);
     return S_OK;
   }
   if (drop.paths.empty() && drop.text.empty()) {

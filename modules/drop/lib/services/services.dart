@@ -1,4 +1,5 @@
 export 'package:drop/services/digest_sink.dart';
+export 'package:drop/services/drop_copies.dart';
 export 'package:drop/services/drop_notices.dart';
 export 'package:drop/services/drop_receiver.dart';
 export 'package:drop/services/drop_sender.dart';

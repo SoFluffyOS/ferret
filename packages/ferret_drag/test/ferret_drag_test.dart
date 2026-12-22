@@ -134,6 +134,39 @@ void main() {
     },
   );
 
+  test('every file of a big selection can still be fetched', () async {
+    final drag = FerretDrag(supported: true);
+    await drag.startPromisedFiles(0, [
+      for (var index = 0; index < 300; index++)
+        PromisedDrag(name: '$index', fetch: () async => '/$index'),
+    ]);
+    starts = false;
+    await drag.startPromisedFiles(0, [
+      PromisedDrag(name: 'refused', fetch: () async => '/refused'),
+    ]);
+
+    final files = (calls.first.arguments as Map)['files'] as List;
+    final fetched = [
+      for (final file in files)
+        await fromPlatform('fetch', {'id': (file as Map)['id']}),
+    ];
+    expect(fetched, [for (var index = 0; index < 300; index++) '/$index']);
+  });
+
+  test('drags from long ago let their files go', () async {
+    final drag = FerretDrag(supported: true);
+    for (var index = 0; index < 9; index++) {
+      await drag.startPromisedFiles(0, [
+        PromisedDrag(name: '$index', fetch: () async => '/$index'),
+      ]);
+    }
+
+    Object? idOf(MethodCall call) =>
+        (((call.arguments as Map)['files'] as List).single as Map)['id'];
+    expect(await fromPlatform('fetch', {'id': idOf(calls.first)}), isNull);
+    expect(await fromPlatform('fetch', {'id': idOf(calls[1])}), '/1');
+  });
+
   test('nothing to drag, or another system, starts nothing', () async {
     final drag = FerretDrag(supported: true);
     expect(await drag.startFiles(0, []), isFalse);
