@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Esta tableta} other{Este teléfono}} es la pantalla de {device}",
   "displayingBody": "Toca para volver a verla. Se detiene sola tras 10 minutos en segundo plano.",
   "desktop": "Escritorio",
+  "openAppShort": "Abrir app",
+  "openAppOn": "Abrir una app de {device} en una ventana",
   "desktopWindowTitle": "{device} — Escritorio",
   "desktopFullScreenHint": "{key} sale de pantalla completa",
   "desktopSearchHint": "Buscar apps de {device}",

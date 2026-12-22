@@ -40,7 +40,17 @@
 
 - Write to one reader, in plain words: the problem, then how Ferret solves it and how to use it. Short sentences. No marketing words (seamless, revolutionary, game-changer, supercharge, unlock, effortless, blazing).
 - Links between pages are relative `.md` links so they work on GitHub too.
-- `CHANGELOG.md`: one or two lines per entry, a bold name and what it does for the user. Never list a fix to something that hasn't been released yet.
+
+## Changelog
+
+`CHANGELOG.md` is what people read before they update: the GitHub release notes and Ferret's own update notes are cut from it.
+
+- **Shape of a release**: `## [Unreleased]` (renamed to `## [0.7.0] - 2026-12-30` when it ships), an optional one-sentence summary, then `### Added`, `### Changed` and `### Fixed`, in that order, leaving out the empty ones.
+- **Grouped by area**: under each type, `#### <emoji> <Area>`, such as `#### 🖥️ Ferret Desktop`, `#### 🪞 Screen`, `#### 📋 Clipboard`, `#### 📦 Files`. An area appears once per type: add to the group that's there, never a second group or a stray entry outside it.
+- **One entry per feature**: before adding a line, read the section. A new part of something this release already lists goes into that entry; three entries about one thing become one.
+- **An entry**: `- **Name**: what it does for you. [How](docs/features/page.md#heading)`. One or two short sentences: the feature and the main point, not every key and setting, which belong in its docs page. No emoji on an entry; its group's heading has one.
+- **Never list a fix to something that hasn't been released yet**: change its entry instead.
+- **Plain Markdown only**: headings, bullets, bold, `code` and links, which is all Ferret's update notes show. No `## ` heading inside a release (the release script ends the section there), and docs links stay relative (`docs/…md`), which the script points at the website.
 
 ## Git
 

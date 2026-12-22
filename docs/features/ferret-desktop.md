@@ -26,6 +26,10 @@ The dock starts with your **favourites**, the apps you opened on this desktop la
 
 In the launcher, type a few letters, then use the arrow keys and **Enter**: ← and → move through the apps while you type; with Shift, ⌥ or ⌘ they move in the search instead.
 
+### Open one app from the menu bar
+
+Just want one app? Open Ferret from the menu bar and click **Open app** on your phone's row. Its apps show on a page of their own, with the search ready: type a few letters and press **Enter**, or click an app. It opens in a window of its own, with no desktop around it. Is the phone's desktop open already? Then the app opens there, and the desktop comes forward, out of the Dock if you minimized it. The page stays open, so you can open another one from there. Want the whole desktop after all? The window button at the top right of the page opens it. Ferret's own window has **Open app** on the phone's row and on its page too.
+
 ## 🖥️ The desktop
 
 The first time, a card says where the phone's apps are: in the dock, and in the launcher, with its shortcut. It goes once you close it or open an app.

@@ -1865,6 +1865,14 @@ class MirroringLocalizationsZh extends MirroringLocalizations {
   String get desktop => '桌面';
 
   @override
+  String get openAppShort => '打开应用';
+
+  @override
+  String openAppOn(String device) {
+    return '在窗口中打开 $device 上的应用';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — 桌面';
   }
@@ -4180,6 +4188,14 @@ class MirroringLocalizationsZhHant extends MirroringLocalizationsZh {
 
   @override
   String get desktop => '桌面';
+
+  @override
+  String get openAppShort => '打開 App';
+
+  @override
+  String openAppOn(String device) {
+    return '在視窗中打開 $device 上的 App';
+  }
 
   @override
   String desktopWindowTitle(String device) {

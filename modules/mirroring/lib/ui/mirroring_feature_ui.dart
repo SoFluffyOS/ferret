@@ -85,6 +85,9 @@ class MirroringFeatureUi extends FeatureUi {
   /// after Send files.
   static const _homeOrder = 15;
 
+  /// Open app sits next to Show screen on a phone's row.
+  static const _openAppOrder = 16;
+
   late final ViewerViewModel viewerViewModel = ViewerViewModel(
     feature,
     window: _window,
@@ -655,7 +658,8 @@ class MirroringFeatureUi extends FeatureUi {
 
   /// "Show screen" on every Android phone and tablet, connected or not:
   /// the stage says what to do when it isn't. On an iPhone or iPad too,
-  /// where this computer can listen for it.
+  /// where this computer can listen for it. "Open app" next to it where
+  /// the phone's apps open in windows here.
   @override
   List<FeatureAction> deviceActions(
     BuildContext context,
@@ -672,6 +676,18 @@ class MirroringFeatureUi extends FeatureUi {
           icon: LucideIcons.screenShare,
           homeOrder: _homeOrder,
           onPressed: () => unawaited(_openMirror(feature, device.device)),
+        ),
+      if (_canOpenDesktop(device))
+        FeatureAction(
+          id: 'mirroring.open_app',
+          label: l10n.openAppShort,
+          tooltip: BetaFeature.desktop.label(
+            l10n.openAppOn(device.device.name),
+            l10n.inBeta,
+          ),
+          icon: LucideIcons.layoutGrid,
+          homeOrder: _openAppOrder,
+          onPressed: () => unawaited(_openApps(feature, device.device)),
         ),
       if (_canUseCamera(device))
         FeatureAction(
@@ -914,7 +930,7 @@ class MirroringFeatureUi extends FeatureUi {
 
     final windows = context.windows;
     if (windows != null && windows.canOpenAlongside) {
-      final id = 'desktop.$deviceId';
+      final id = _desktopWindowId(deviceId);
       final opened = await windows.openAlongside(
         FeatureWindow(
           id: id,
@@ -974,6 +990,33 @@ class MirroringFeatureUi extends FeatureUi {
     );
   }
 
+  /// The phone's apps on a page of their own, where the action was: in
+  /// the menu bar's popover, its search opens an app's window at once.
+  Future<void> _openApps(FeatureContext context, TrustedDevice device) =>
+      context.push<void>(
+        Builder(
+          builder: (pageContext) => _withViewModels(
+            PhoneAppsPage(
+              deviceId: device.id,
+              deviceName: device.name,
+              onHowCable: () {
+                Navigator.of(pageContext).pop();
+                // Desktop never guesses which phone: the steps wait for
+                // this one.
+                viewerViewModel.openCableGuide(device.id, proven: true);
+                unawaited(_openStage(context, device.id, device.name));
+              },
+              onDesktop: () =>
+                  unawaited(openDesktop(context, device.id, device.name)),
+            ),
+          ),
+        ),
+        name: 'mirroring.open_app.${device.id}',
+      );
+
+  /// The window of the phone [deviceId]'s Ferret Desktop.
+  static String _desktopWindowId(String deviceId) => 'desktop.$deviceId';
+
   PhoneBattery _batteryOf(FeatureContext context, String deviceId) =>
       PhoneBattery(
         changes: context.engine.deviceChanges,
@@ -994,6 +1037,13 @@ class MirroringFeatureUi extends FeatureUi {
     desktopViewModel.bringWindowToFront = (id) =>
         _bringAppWindowToFront(context, id);
     desktopViewModel.closeWindow = (id) => _closeAppWindow(context, id);
+    desktopViewModel.bringDesktopToFront = (deviceId) async {
+      final id = _desktopWindowId(deviceId);
+      if (context.windows case final windows?
+          when windows.isOpenAlongside(id)) {
+        await windows.bringAlongsideToFront(id);
+      }
+    };
     // Only real windows can stay above other apps' windows. Whether this
     // Mac opens them is known a moment after start: asked when used.
     desktopViewModel.keepWindowOnTop = switch (context.windows) {

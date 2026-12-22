@@ -1915,6 +1915,14 @@ class MirroringLocalizationsRu extends MirroringLocalizations {
   String get desktop => 'Рабочий стол';
 
   @override
+  String get openAppShort => 'Открыть приложение';
+
+  @override
+  String openAppOn(String device) {
+    return 'Открыть приложение с $device в окне';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Рабочий стол';
   }

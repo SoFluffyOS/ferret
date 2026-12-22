@@ -1862,6 +1862,19 @@
   },
   "displayingBody": "Tap to see it again. It stops by itself after 10 minutes in the background.",
   "desktop": "Desktop",
+  "openAppShort": "Open app",
+  "@openAppShort": {
+    "description": "A button on a phone's row on Home: opens a page that searches the phone's apps and opens one in a window of its own. Short: roughly 18 characters."
+  },
+  "openAppOn": "Open one of {device}'s apps in a window",
+  "@openAppOn": {
+    "description": "openAppShort's tooltip and menu label.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "desktopWindowTitle": "{device} — Desktop",
   "@desktopWindowTitle": {
     "description": "The title of the window that shows a phone's whole desktop, such as \"Pixel 9 — Desktop\".",

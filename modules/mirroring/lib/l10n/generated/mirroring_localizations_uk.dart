@@ -1918,6 +1918,14 @@ class MirroringLocalizationsUk extends MirroringLocalizations {
   String get desktop => 'Робочий стіл';
 
   @override
+  String get openAppShort => 'Відкрити застосунок';
+
+  @override
+  String openAppOn(String device) {
+    return 'Відкрити застосунок з $device у вікні';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Робочий стіл';
   }

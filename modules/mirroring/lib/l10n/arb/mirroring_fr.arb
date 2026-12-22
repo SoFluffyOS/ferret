@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Cette tablette} other{Ce téléphone}} est l’écran de {device}",
   "displayingBody": "Appuyez pour le revoir. Il s’arrête tout seul après 10 minutes en arrière-plan.",
   "desktop": "Bureau",
+  "openAppShort": "Ouvrir une app",
+  "openAppOn": "Ouvrir une app de {device} dans une fenêtre",
   "desktopWindowTitle": "{device} — Bureau",
   "desktopFullScreenHint": "{key} quitte le plein écran",
   "desktopSearchHint": "Rechercher dans les apps de {device}",

@@ -1899,6 +1899,14 @@ class MirroringLocalizationsPl extends MirroringLocalizations {
   String get desktop => 'Pulpit';
 
   @override
+  String get openAppShort => 'Otwórz aplikację';
+
+  @override
+  String openAppOn(String device) {
+    return 'Otwórz aplikację z $device w oknie';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Pulpit';
   }

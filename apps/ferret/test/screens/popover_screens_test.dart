@@ -1,7 +1,8 @@
 // The Mac popover as someone sees it who opens it fifty times a day: Home
 // with no, one and three devices over an empty or a full shelf, a device's
 // page, Settings and Activity with the shelf under them, and the shelf
-// reached from the keyboard. Renders into temp/screens as
+// reached from the keyboard, and a phone's apps opened from its row.
+// Renders into temp/screens as
 // `popover_<name>_*.png`. Run from apps/ferret:
 //
 //   flutter test test/screens/popover_screens_test.dart
@@ -9,17 +10,21 @@
 @Tags(['screens'])
 library;
 
+import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:local_shelf/local_shelf.dart';
+import 'package:mirroring/mirroring.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/shell.dart';
 
 import 'screens_test.dart' show appFeatures, phoneFeatures;
 import 'shelf_screens_test.dart' show fillShelf;
+import 'support/app_icons.dart';
+import 'support/mirror_fakes.dart';
 import 'support/screen_fonts.dart';
 import 'support/screen_harness.dart';
 
@@ -32,11 +37,62 @@ typedef _Script = Future<void> Function(
 );
 
 class _Screen {
-  const _Screen(this.devices, {this.full = false, this.script});
+  const _Screen(
+    this.devices, {
+    this.full = false,
+    this.cable = false,
+    this.script,
+  });
 
   final _Devices devices;
   final bool full;
+
+  /// The phone is plugged into this Mac too, with its apps: Desktop and
+  /// Open app work.
+  final bool cable;
   final _Script? script;
+}
+
+/// The cable the phone is plugged into, for the screens with [_Screen.cable].
+CableRoute _cable = CableRoute();
+
+/// What Pixel 9 lists, with the icons Ferret on it sends.
+const _apps = [
+  ('com.google.calendar', 'Calendar'),
+  ('com.android.camera', 'Camera'),
+  ('com.android.chrome', 'Chrome'),
+  ('com.google.drive', 'Drive'),
+  ('com.google.gmail', 'Gmail'),
+  ('com.google.maps', 'Maps'),
+  ('com.notion', 'Notion'),
+  ('com.google.photos', 'Photos'),
+  ('com.android.settings', 'Settings'),
+  ('com.slack', 'Slack'),
+  ('com.spotify.music', 'Spotify'),
+  ('com.google.youtube', 'YouTube'),
+];
+
+/// Pixel 9, paired as [phoneId], plugged in with its apps.
+Future<void> _plugIn(String phoneId) async {
+  await paintSampleAppIcons();
+  _cable
+    ..phoneApps = [
+      for (final (package, label) in _apps)
+        PhoneApp(
+          packageName: package,
+          label: label,
+          icon: sampleAppIcons[package],
+        ),
+    ]
+    ..find([_cable.target('2A13', 'Pixel 9', ferretDeviceId: phoneId)]);
+}
+
+/// Pixel 9's Open app pressed on its row on Home.
+Future<void> _openApps(WidgetTester tester, ScreenRig rig) async {
+  await tester.tap(find.bySemanticsLabel(RegExp('Open one of Pixel 9')));
+  for (var round = 0; round < 3; round++) {
+    await rig.settle(tester);
+  }
 }
 
 Finder _tile(String label) => find.byWidgetPredicate(
@@ -101,6 +157,33 @@ final _screens = <String, _Screen>{
     full: true,
     script: (tester, rig, _) async => _dragOver(tester, 'iPhone 15'),
   ),
+  // Pixel 9 on this Mac's cable: Open app on its row, its apps on a page
+  // of their own, and a search with Enter about to open Maps.
+  'open_app_home': _Screen(
+    .one,
+    cable: true,
+    script: (tester, rig, phoneId) async =>
+        tester.runAsync(() => _plugIn(phoneId ?? '')),
+  ),
+  'open_app': _Screen(
+    .one,
+    cable: true,
+    script: (tester, rig, phoneId) async {
+      await tester.runAsync(() => _plugIn(phoneId ?? ''));
+      await rig.settle(tester);
+      await _openApps(tester, rig);
+    },
+  ),
+  'open_app_search': _Screen(
+    .one,
+    cable: true,
+    script: (tester, rig, phoneId) async {
+      await tester.runAsync(() => _plugIn(phoneId ?? ''));
+      await rig.settle(tester);
+      await _openApps(tester, rig);
+      await tester.enterText(find.byType(EditableText), 'ma');
+    },
+  ),
   // Clicked a tile, then moved on with the arrow keys.
   'keys_arrows': _Screen(
     .one,
@@ -154,12 +237,31 @@ void main() {
         debugDisableShadows = false;
         debugDefaultTargetPlatformOverride = popover.platform;
         try {
-          final features = [...appFeatures(), ShelfFeatureUi()];
+          _cable = CableRoute();
+          final features = [
+            for (final feature in appFeatures())
+              switch ((feature, screen.cable)) {
+                (MirroringFeatureUi(), true) => MirroringFeatureUi(
+                  routes: [_cable],
+                ),
+                _ => feature,
+              },
+            ShelfFeatureUi(),
+          ];
           final rig = await ScreenRig.create(
             tester,
             features: features,
             tipsDone: true,
           );
+          if (screen.cable) {
+            await tester.runAsync(
+              () => rig.engine.settings.set(
+                MirroringSettings.lookForCableKey,
+                true,
+              ),
+            );
+          }
+
           // This version ran here before, so no "Updated to" line on top.
           await rig.engine.settings.set(
             WhatsNew.seenVersionKey,
