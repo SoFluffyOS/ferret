@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:ferret_system/src/desktop/desktop_window.dart';
 import 'package:ferret_system/src/desktop/linux/linux.dart';
@@ -28,8 +29,9 @@ abstract interface class DesktopTray {
     required List<TrayMenuItem> items,
   });
 
-  /// The icon itself was clicked.
-  Stream<void> get activations;
+  /// The icon itself was clicked, and where on the screen its panel says,
+  /// or zero.
+  Stream<Offset> get activations;
 
   /// A menu line was picked, by its id.
   Stream<String> get selections;
@@ -55,7 +57,7 @@ class ChannelTray implements DesktopTray {
 
   /// None: the runner shows or hides the window itself on a click.
   @override
-  Stream<void> get activations => const Stream.empty();
+  Stream<Offset> get activations => const Stream.empty();
 
   @override
   Stream<String> get selections => _window.traySelections;
@@ -78,7 +80,7 @@ class NoTray implements DesktopTray {
   }) async => false;
 
   @override
-  Stream<void> get activations => const Stream.empty();
+  Stream<Offset> get activations => const Stream.empty();
 
   @override
   Stream<String> get selections => const Stream.empty();

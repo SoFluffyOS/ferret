@@ -7,7 +7,13 @@
 #### 🪟 Windows
 - **Ferret by the clock**: click the tray icon for a small window with your devices, as in a Mac's menu bar, without opening the whole app. [How](docs/getting-started/windows.md#-the-tray-and-closing-the-window)
 
+#### 🐧 Linux
+- **Ferret by the panel**: click the tray icon for a small window with your devices, on X11 and on Wayland outside GNOME. [How](docs/getting-started/linux.md#-the-tray-and-closing-the-window)
+
 ### Fixed
+
+#### 🐧 Linux
+- **Phone windows**: they keep moving after you close Ferret's own window to the tray, and typing goes to the window in front.
 
 #### 🪟 Windows
 - **Lock when hidden**: with a Ferret PIN, closing Ferret to the tray now counts as hidden once no phone window is open either, so it locks after the time you picked. [How](docs/getting-started/ferret-pin.md)

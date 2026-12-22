@@ -57,6 +57,7 @@ export 'package:shell/ui/frames/tabs_onward.dart';
 export 'package:shell/ui/frames/this_device_card.dart';
 export 'package:shell/ui/frames/tips_again_row.dart';
 export 'package:shell/ui/frames/tips_frame.dart';
+export 'package:shell/ui/frames/tray_popover_edge.dart';
 export 'package:shell/ui/frames/whats_new_frame.dart';
 export 'package:shell/ui/frames/window_menu_frame.dart';
 export 'package:shell/ui/frames/window_more_menu.dart';

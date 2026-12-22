@@ -11,6 +11,7 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/engine_window.dart';
 import 'package:shell/services/flutter_engine_window.dart';
+import 'package:shell/services/linux_graphics.dart';
 
 /// More windows on Windows and Linux, opened by Flutter itself, where the
 /// Mac has its menubar plugin's.
@@ -60,6 +61,10 @@ class EngineWindows {
         title: title,
         delegate: _Closing(onClosed, onClosing),
       );
+      if (Platform.isLinux) {
+        LinuxGraphics.release();
+      }
+
       return FlutterEngineWindow(controller, minimumSize: minimumSize);
     } on Object catch (error) {
       printWarning('Opening a window failed', error);

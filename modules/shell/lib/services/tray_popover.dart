@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:shell/services/engine_window.dart';
 import 'package:shell/services/engine_windows.dart';
 
-/// The small window a click on the Windows tray icon opens, as the menubar
-/// popover on a Mac: one more view of the running app, next to its window,
+/// The small window a click on the tray icon opens on Windows and Linux, as
+/// the menubar popover on a Mac: one more view of the running app, next to its window,
 /// with a navigator of its own.
 ///
 /// Flutter makes the window at the first click, and the runner takes it

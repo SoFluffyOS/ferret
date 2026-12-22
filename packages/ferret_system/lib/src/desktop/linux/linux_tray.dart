@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:dbus/dbus.dart';
 import 'package:ferret_system/src/desktop/desktop_tray.dart';
@@ -45,7 +46,7 @@ class LinuxTray implements DesktopTray {
   final Future<bool> Function(String path) _fileExists;
   final String _executable;
   final DBusMenu _menu = DBusMenu();
-  final StreamController<void> _activations = .broadcast();
+  final StreamController<Offset> _activations = .broadcast();
   final StreamController<bool> _presence = .broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
@@ -55,7 +56,7 @@ class LinuxTray implements DesktopTray {
   bool _shows = false;
 
   @override
-  Stream<void> get activations => _activations.stream;
+  Stream<Offset> get activations => _activations.stream;
 
   @override
   Stream<String> get selections => _menu.selections;

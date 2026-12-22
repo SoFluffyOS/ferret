@@ -7,7 +7,7 @@ import 'package:shell/services/services.dart';
 
 /// On Windows and Linux, where Ferret draws its one main view, the windows
 /// a feature opened alongside hang off it: each is one more view with
-/// only what the feature draws. So does the Windows tray popover, with the
+/// only what the feature draws. So does the tray popover, with the
 /// whole app in one column. Always there, so [child] keeps its state
 /// as windows open and close.
 class AlongsideViewsFrame extends StatelessWidget {

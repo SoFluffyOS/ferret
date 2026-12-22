@@ -103,11 +103,14 @@ Nothing paired yet? There is no list to show, so the window is one column that l
 
 ## 🧷 The tray, and closing the window
 
-Ferret puts an icon in your panel's tray. Click it to show or hide the window. Its menu has **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. A pause holds when Ferret restarts.
+Ferret puts an icon in your panel's tray. **Click it and a small window opens by the panel**, with your devices and what you do most with them. Click anywhere else or click the icon again, and it's gone. **Esc** goes back a page, then closes it. Click a device or **Settings** and the big window opens instead; **•••** → **Open Ferret window** does it too.
+
+The icon's menu has **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. A pause holds when Ferret restarts.
 
 - **With a tray, closing the window keeps Ferret running there**, so copies and files still arrive. The first time, a notification says where it went. Quit from the tray menu.
 - **Without a tray, closing the window quits Ferret.** A hidden window you can't get back would be worse. Stock GNOME has no tray, Fedora included: turn on the **AppIndicator and KStatusNotifierItem Support** extension (Ubuntu ships it on). No need to log out or restart Ferret: the icon shows up as soon as the extension does, and closing then hides Ferret again.
 - **Open Ferret again** from the app menu and the one already running shows its window. There is only ever one Ferret.
+- **Where the small window opens**: on X11, and on Wayland in KDE Plasma, Sway, Hyprland and others with *layer-shell*. There it needs the `libgtk-layer-shell0` package (`gtk-layer-shell` on Fedora and Arch), which the `.deb` brings along. GNOME on Wayland has no layer-shell, and the Flatpak can't use it yet: there a click shows or hides the big window.
 - KDE Plasma, Xfce, Cinnamon, MATE, Budgie and waybar show the icon as they are.
 - The window opens at the size you left it. On X11 it also opens where you left it. On Wayland the compositor decides where windows go, so only the size is kept.
 

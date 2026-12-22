@@ -12,7 +12,7 @@ import 'package:shell/services/window_menu_registry.dart';
 
 /// The Flutter views Ferret draws on this device. Everywhere there is the
 /// main one; on a Mac that is the menubar popover, and the desktop window
-/// adds a second while it is open. On Windows it is the window, and the
+/// adds a second while it is open. On Windows and Linux it is the window, and the
 /// tray popover is the second. Both show the same running app, each
 /// with its own navigator, and this says which one the person is looking
 /// at, so a prompt or a pushed page lands there.
@@ -39,7 +39,7 @@ class AppViews extends ChangeNotifier with WidgetsBindingObserver {
   /// The Windows and Linux window, which may sit hidden in the tray.
   final DesktopWindow? desktopWindow;
 
-  /// The popover under the Windows tray icon, next to [desktopWindow].
+  /// The popover under the tray icon, next to [desktopWindow].
   final TrayPopover? trayPopover;
   final PlatformDispatcher _dispatcher;
 

@@ -196,8 +196,11 @@ Future<FerretApp> _startApp({
   ).start();
   final ferretMenubar = FerretMenubar();
   final engineWindows = EngineWindows.start();
+  if (Platform.isLinux) {
+    ViewFocus(desktop: DesktopWindow()).start();
+  }
   final trayPopover = switch (engineWindows) {
-    final windows? when Platform.isWindows => TrayPopover(
+    final windows? => TrayPopover(
       windows: windows,
       desktop: DesktopWindow(),
     ),
