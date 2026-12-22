@@ -1913,6 +1913,14 @@ class MirroringLocalizationsNl extends MirroringLocalizations {
   String get desktop => 'Bureaublad';
 
   @override
+  String get openAppShort => 'App openen';
+
+  @override
+  String openAppOn(String device) {
+    return 'Een app van $device in een venster openen';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Bureaublad';
   }

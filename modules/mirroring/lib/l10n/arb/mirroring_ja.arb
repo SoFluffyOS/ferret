@@ -376,6 +376,8 @@
   "displayingTitle": "この{here, select, tablet{タブレット} other{スマートフォン}}は{device}のディスプレイです",
   "displayingBody": "タップすると、もう一度表示します。バックグラウンドで10分たつと、自動で停止します。",
   "desktop": "デスクトップ",
+  "openAppShort": "アプリを開く",
+  "openAppOn": "{device} のアプリをウインドウで開く",
   "desktopWindowTitle": "{device} — デスクトップ",
   "desktopFullScreenHint": "{key} キーで全画面表示を終了",
   "desktopSearchHint": "{device} のアプリを検索",

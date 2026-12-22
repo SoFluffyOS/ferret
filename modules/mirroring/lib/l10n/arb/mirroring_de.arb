@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Dieses Tablet} other{Dieses Telefon}} ist der Bildschirm von {device}",
   "displayingBody": "Tippe, um ihn wieder zu sehen. Im Hintergrund endet er nach 10 Minuten von selbst.",
   "desktop": "Desktop",
+  "openAppShort": "App öffnen",
+  "openAppOn": "Eine App von {device} in einem Fenster öffnen",
   "desktopWindowTitle": "{device} — Desktop",
   "desktopFullScreenHint": "{key} beendet den Vollbildmodus",
   "desktopSearchHint": "Apps auf {device} suchen",

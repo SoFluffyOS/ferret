@@ -1921,6 +1921,14 @@ class MirroringLocalizationsDe extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String get openAppShort => 'App öffnen';
+
+  @override
+  String openAppOn(String device) {
+    return 'Eine App von $device in einem Fenster öffnen';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Desktop';
   }

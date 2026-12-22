@@ -1909,6 +1909,14 @@ class MirroringLocalizationsId extends MirroringLocalizations {
   String get desktop => 'Desktop';
 
   @override
+  String get openAppShort => 'Buka aplikasi';
+
+  @override
+  String openAppOn(String device) {
+    return 'Buka salah satu aplikasi $device di jendela';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Desktop';
   }

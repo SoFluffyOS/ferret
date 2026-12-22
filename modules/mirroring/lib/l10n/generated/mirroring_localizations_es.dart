@@ -1915,6 +1915,14 @@ class MirroringLocalizationsEs extends MirroringLocalizations {
   String get desktop => 'Escritorio';
 
   @override
+  String get openAppShort => 'Abrir app';
+
+  @override
+  String openAppOn(String device) {
+    return 'Abrir una app de $device en una ventana';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Escritorio';
   }

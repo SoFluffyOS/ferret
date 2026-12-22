@@ -1898,6 +1898,14 @@ class MirroringLocalizationsTh extends MirroringLocalizations {
   String get desktop => 'เดสก์ท็อป';
 
   @override
+  String get openAppShort => 'เปิดแอป';
+
+  @override
+  String openAppOn(String device) {
+    return 'เปิดแอปของ $device ในหน้าต่าง';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — เดสก์ท็อป';
   }

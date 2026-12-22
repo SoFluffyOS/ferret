@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Este tablet} other{Este celular}} é o monitor de {device}",
   "displayingBody": "Toque para ver de novo. Ele para sozinho após 10 minutos em segundo plano.",
   "desktop": "Desktop",
+  "openAppShort": "Abrir app",
+  "openAppOn": "Abrir um app de {device} em uma janela",
   "desktopWindowTitle": "{device} — Desktop",
   "desktopFullScreenHint": "{key} sai da tela cheia",
   "desktopSearchHint": "Pesquisar apps de {device}",

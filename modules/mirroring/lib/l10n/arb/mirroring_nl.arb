@@ -372,6 +372,8 @@
   "displayingTitle": "{here, select, tablet{Deze tablet} other{Deze telefoon}} is het beeldscherm van {device}",
   "displayingBody": "Tik om het weer te zien. Het stopt vanzelf na 10 minuten op de achtergrond.",
   "desktop": "Bureaublad",
+  "openAppShort": "App openen",
+  "openAppOn": "Een app van {device} in een venster openen",
   "desktopWindowTitle": "{device} — Bureaublad",
   "desktopFullScreenHint": "{key} verlaat volledig scherm",
   "desktopSearchHint": "Zoek in de apps van {device}",

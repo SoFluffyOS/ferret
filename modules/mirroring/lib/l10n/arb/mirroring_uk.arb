@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Цей планшет} other{Цей телефон}} — дисплей {device}",
   "displayingBody": "Торкніться, щоб побачити його знову. Він зупиняється сам через 10 хвилин у фоні.",
   "desktop": "Робочий стіл",
+  "openAppShort": "Відкрити застосунок",
+  "openAppOn": "Відкрити застосунок з {device} у вікні",
   "desktopWindowTitle": "{device} — Робочий стіл",
   "desktopFullScreenHint": "{key} виходить із повноекранного режиму",
   "desktopSearchHint": "Пошук застосунків на {device}",

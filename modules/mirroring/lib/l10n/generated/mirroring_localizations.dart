@@ -2384,6 +2384,18 @@ abstract class MirroringLocalizations {
   /// **'Desktop'**
   String get desktop;
 
+  /// A button on a phone's row on Home: opens a page that searches the phone's apps and opens one in a window of its own. Short: roughly 18 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get openAppShort;
+
+  /// openAppShort's tooltip and menu label.
+  ///
+  /// In en, this message translates to:
+  /// **'Open one of {device}\'s apps in a window'**
+  String openAppOn(String device);
+
   /// The title of the window that shows a phone's whole desktop, such as "Pixel 9 — Desktop".
   ///
   /// In en, this message translates to:

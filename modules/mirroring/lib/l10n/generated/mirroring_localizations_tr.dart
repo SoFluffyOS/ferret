@@ -1907,6 +1907,14 @@ class MirroringLocalizationsTr extends MirroringLocalizations {
   String get desktop => 'Masaüstü';
 
   @override
+  String get openAppShort => 'Uygulama aç';
+
+  @override
+  String openAppOn(String device) {
+    return '$device cihazındaki bir uygulamayı pencerede aç';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — Masaüstü';
   }

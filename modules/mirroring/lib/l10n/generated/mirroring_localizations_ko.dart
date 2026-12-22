@@ -1869,6 +1869,14 @@ class MirroringLocalizationsKo extends MirroringLocalizations {
   String get desktop => '데스크톱';
 
   @override
+  String get openAppShort => '앱 열기';
+
+  @override
+  String openAppOn(String device) {
+    return '$device의 앱을 창으로 열기';
+  }
+
+  @override
   String desktopWindowTitle(String device) {
     return '$device — 데스크톱';
   }

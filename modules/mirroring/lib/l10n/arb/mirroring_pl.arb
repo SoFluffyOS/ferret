@@ -376,6 +376,8 @@
   "displayingTitle": "{here, select, tablet{Ten tablet} other{Ten telefon}} jest monitorem dla {device}",
   "displayingBody": "Stuknij, aby zobaczyć go ponownie. Zatrzymuje się sam po 10 minutach w tle.",
   "desktop": "Pulpit",
+  "openAppShort": "Otwórz aplikację",
+  "openAppOn": "Otwórz aplikację z {device} w oknie",
   "desktopWindowTitle": "{device} — Pulpit",
   "desktopFullScreenHint": "{key} kończy pełny ekran",
   "desktopSearchHint": "Szukaj w aplikacjach na {device}",

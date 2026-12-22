@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 🔎 **Open a phone's app from the menu bar**: **Open app** on an Android phone's row on Home opens a page of its apps, search ready. Type a few letters and press **Enter**, and the app opens in a window of its own on your computer, without the phone's whole desktop. [How](docs/features/ferret-desktop.md#open-one-app-from-the-menu-bar)
+
 ### Changed
 
 - 🖥️ **Ferret Desktop is a desktop**: **Desktop** now opens a desktop for the phone, with its apps in a dock and a launcher, and each app in a window you move, resize and snap. Back, Screenshot and Phone screen off sit in each window's title bar, and Move to the phone in its ••• menu. A window you minimize decodes nothing until you look at it again. It works on Windows and Linux too, in a full-screen window of its own: F11 leaves full screen. [How](docs/features/ferret-desktop.md)
