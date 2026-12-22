@@ -138,9 +138,9 @@ void main() {
         StatusNotifierItem.objectPath,
         StatusNotifierItem.interface,
         'Activate',
-        const [DBusInt32(0), DBusInt32(0)],
+        const [DBusInt32(1200), DBusInt32(8)],
       );
-      await clicks;
+      expect(await clicks, const Offset(1200, 8));
     });
 
     Future<(String, String)> iconOf(LinuxTray linux) async {

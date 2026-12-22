@@ -11,8 +11,8 @@ import 'package:shell/ui/pages/pages.dart';
 import 'package:shell/ui/widgets/widgets.dart';
 
 /// The menubar or tray popover's keys, on every page in it: ⌘N (Ctrl+N on
-/// Windows) adds a device, ⌘, opens Settings, and Esc goes back a page, or closes the popover from
-/// Home. ↓ from a page's last line goes on into what sits under the pages,
+/// Windows and Linux) adds a device, ⌘, opens Settings, and Esc goes back a
+/// page, or closes the popover from Home. ↓ from a page's last line goes on into what sits under the pages,
 /// such as the shelf, and ↑ from there comes back to that line, the way
 /// Tab goes round. The window has its menu bar for these instead.
 class PopoverKeysFrame extends StatefulWidget {
@@ -63,7 +63,10 @@ class _PopoverKeysFrameState extends State<PopoverKeysFrame> {
     super.dispose();
   }
 
-  static bool get _usesControl => defaultTargetPlatform == .windows;
+  static bool get _usesControl => switch (defaultTargetPlatform) {
+    .windows || .linux => true,
+    _ => false,
+  };
 
   static SingleActivator _primary(LogicalKeyboardKey key) =>
       SingleActivator(key, control: _usesControl, meta: !_usesControl);

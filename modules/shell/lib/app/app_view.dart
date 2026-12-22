@@ -164,19 +164,21 @@ class _Themed extends StatelessWidget {
     // The popover's keys sit over its shelf too, so Esc still closes it
     // after a click on a tile.
     return FerretTheme(
-      child: ScreenSizeScope(
-        child: AppLockFrame(
-          backGuard: backGuard,
-          child: _popoverKeys(
-            context,
-            FileDropZone(
-              menubar: menubar,
-              footer: _popoverBar(context),
-              child: PairingPromptListener(
-                navigatorKey: navigatorKey,
-                child: _UnderTitleBar(
-                  isWindow: onTitle != null,
-                  child: WindowShellFrame(onTitle: onTitle, child: child),
+      child: TrayPopoverEdge(
+        child: ScreenSizeScope(
+          child: AppLockFrame(
+            backGuard: backGuard,
+            child: _popoverKeys(
+              context,
+              FileDropZone(
+                menubar: menubar,
+                footer: _popoverBar(context),
+                child: PairingPromptListener(
+                  navigatorKey: navigatorKey,
+                  child: _UnderTitleBar(
+                    isWindow: onTitle != null,
+                    child: WindowShellFrame(onTitle: onTitle, child: child),
+                  ),
                 ),
               ),
             ),

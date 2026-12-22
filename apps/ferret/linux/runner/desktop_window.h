@@ -7,7 +7,9 @@
 // The window's side of the io.sofluffy.ferret/desktop channel: hide on close
 // while a tray icon exists, show and hide on request, and the window's size
 // (and place, on X11) kept in <FERRET_HOME or ~/.sofluffy/ferret>/window.ini.
-// The tray icon itself is drawn from Dart over D-Bus.
+// The tray icon itself is drawn from Dart over D-Bus, which passes its clicks
+// here: they open the popover, or show and hide the window where there can be
+// none.
 typedef struct _DesktopWindow DesktopWindow;
 
 // Sizes `window` from the saved state. `started_hidden` is true when Ferret

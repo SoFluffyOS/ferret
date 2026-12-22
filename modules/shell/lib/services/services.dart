@@ -69,6 +69,7 @@ export 'package:shell/services/tray_popover.dart';
 export 'package:shell/services/tray_status.dart';
 export 'package:shell/services/unlock_result.dart';
 export 'package:shell/services/uptime.dart';
+export 'package:shell/services/view_focus.dart';
 export 'package:shell/services/views_shown.dart';
 export 'package:shell/services/whats_new.dart';
 export 'package:shell/services/window_commands.dart';

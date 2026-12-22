@@ -137,4 +137,21 @@ void main() {
     expect(await window.isVisible(), isFalse);
     expect(await shown, isTrue);
   });
+
+  test(
+    'a click on the Linux tray icon goes to the runner, with its place',
+    () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return null;
+      });
+
+      await DesktopWindow.withChannel(channel)
+          .trayClicked(const Offset(1200, 8));
+
+      expect(calls.single.method, 'tray.click');
+      expect(calls.single.arguments, {'x': 1200, 'y': 8});
+    },
+  );
 }

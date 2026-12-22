@@ -80,7 +80,9 @@ class DesktopBinding {
     }
 
     _subscriptions
-      ..add(_tray.activations.listen((_) => unawaited(_window.toggle())))
+      ..add(
+        _tray.activations.listen((at) => unawaited(_window.trayClicked(at))),
+      )
       ..add(_tray.selections.listen((id) => unawaited(_onMenu(id))))
       ..add(_window.closedToTray.listen((_) => unawaited(_tellOnce())))
       ..add(_tray.presence.listen((shows) => unawaited(_trayChanged(shows))));

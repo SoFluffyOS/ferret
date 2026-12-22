@@ -2,7 +2,8 @@
 // with no, one and three devices over an empty or a full shelf, a device's
 // page, Settings and Activity with the shelf under them, and the shelf
 // reached from the keyboard, and a phone's apps opened from its row. The
-// `tray_` ones are the same popover under the Windows tray icon.
+// `tray_` ones are the same popover under the tray icon on Windows
+// and Linux.
 // Renders into temp/screens as
 // `popover_<name>_*.png`. Run from apps/ferret:
 //
@@ -42,7 +43,7 @@ class _Screen {
     this.devices, {
     this.full = false,
     this.cable = false,
-    this.tray = false,
+    this.tray,
     this.script,
   });
 
@@ -53,8 +54,8 @@ class _Screen {
   /// Open app work.
   final bool cable;
 
-  /// Under the tray icon on Windows, not a Mac's menubar.
-  final bool tray;
+  /// Under the tray icon of this system, not in a Mac's menubar.
+  final TargetPlatform? tray;
   final _Script? script;
 }
 
@@ -114,13 +115,15 @@ void _dragOver(WidgetTester tester, String device) {
 }
 
 final _screens = <String, _Screen>{
-  'tray_none': const _Screen(.none, tray: true),
-  'tray_one': const _Screen(.one, tray: true),
-  'tray_three': const _Screen(.three, tray: true),
+  'tray_none': const _Screen(.none, tray: .windows),
+  'tray_one': const _Screen(.one, tray: .windows),
+  'tray_three': const _Screen(.three, tray: .windows),
+  // Linux gives the window no frame: it rounds its own corners.
+  'tray_linux': const _Screen(.one, tray: .linux),
   // •••, with Open Ferret window.
   'tray_menu': _Screen(
     .one,
-    tray: true,
+    tray: .windows,
     script: (tester, rig, _) => tester.tap(find.byType(HomeMenu)),
   ),
   'none_empty': const _Screen(.none),
@@ -249,10 +252,7 @@ void main() {
         setScreen(tester, popover, brightness);
         mockPlugins(tester);
         debugDisableShadows = false;
-        debugDefaultTargetPlatformOverride = switch (screen.tray) {
-          true => .windows,
-          false => popover.platform,
-        };
+        debugDefaultTargetPlatformOverride = screen.tray ?? popover.platform;
         try {
           _cable = CableRoute();
           final features = [
@@ -310,12 +310,12 @@ void main() {
           await rig.show(
             tester,
             wrap: switch (screen.tray) {
-              true => (app) => TrayPopoverScope(
+              _? => (app) => TrayPopoverScope(
                 onClose: () {},
                 onOpenWindow: () {},
                 child: app,
               ),
-              false => null,
+              null => null,
             },
           );
           final store = features

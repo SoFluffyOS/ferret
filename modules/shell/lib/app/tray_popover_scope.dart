@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks the view under the Windows tray icon, which is one column that
+/// Marks the view under the tray icon on Windows and Linux, which is one column that
 /// hands whole pages to Ferret's window. Null everywhere else, the Mac's
 /// popover included: that one is told by its view.
 class TrayPopoverScope extends InheritedWidget {

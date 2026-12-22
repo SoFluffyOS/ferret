@@ -16,7 +16,7 @@ class _FakeTray implements DesktopTray {
 
   final bool available;
   final List<(String, List<TrayMenuItem>)> shown = [];
-  final StreamController<void> clicks = .broadcast();
+  final StreamController<Offset> clicks = .broadcast();
   final StreamController<String> picks = .broadcast();
   final StreamController<bool> changes = .broadcast();
 
@@ -36,7 +36,7 @@ class _FakeTray implements DesktopTray {
   }
 
   @override
-  Stream<void> get activations => clicks.stream;
+  Stream<Offset> get activations => clicks.stream;
 
   @override
   Stream<String> get selections => picks.stream;
@@ -224,11 +224,15 @@ void main() {
     expect((await actions).id, SystemAction.clipboardSend);
 
     tray.picks.add(DesktopBinding.quitId);
-    tray.clicks.add(null);
+    tray.clicks.add(const Offset(1200, 8));
     await pumpEventQueue();
     expect(
       calls.map((call) => call.method),
-      containsAll(['window.quit', 'window.toggle']),
+      containsAll(['window.quit', 'tray.click']),
+    );
+    expect(
+      calls.singleWhere((call) => call.method == 'tray.click').arguments,
+      {'x': 1200, 'y': 8},
     );
   });
 

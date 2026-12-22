@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:ferret_system/src/desktop/tray_menu_item.dart';
 import 'package:flutter/services.dart';
@@ -13,12 +14,13 @@ import 'package:flutter/services.dart';
 /// `window.isVisible` (Windows),
 /// `tray.set {tooltip, items}` (Windows), `tray.remove` (Windows),
 /// `popover.setEnabled {value}`, `popover.adopt {handle, width, height}`,
-/// `popover.hide` and `popover.setHeldOpen {value}` (Windows).
+/// `popover.hide`, `popover.setHeldOpen {value}` and `tray.click {x, y}`
+/// (Linux).
 /// Runner calls: `window.closedToTray`, `window.visible {value}`
-/// (Windows), `tray.select {id}`,
+/// (Windows), `view.focus {view, value}` (Linux), `tray.select {id}`,
 /// `popover.wanted`, `popover.visible {value}`. Clicking the tray icon
 /// opens or closes the popover, or without one the window, in the runner
-/// itself; only the first click asks for the popover's window.
+/// itself (on Linux once [trayClicked] tells it); only the first click asks for the popover's window.
 class DesktopWindow {
   factory DesktopWindow() =>
       _instance ??= DesktopWindow.withChannel(const MethodChannel(channelName));
@@ -34,6 +36,7 @@ class DesktopWindow {
   final MethodChannel _channel;
   final StreamController<void> _closedToTray = .broadcast();
   final StreamController<bool> _visibility = .broadcast();
+  final StreamController<ViewFocusEvent> _viewFocus = .broadcast();
   final StreamController<String> _traySelections = .broadcast();
   final StreamController<void> _popoverWanted = .broadcast();
   final StreamController<bool> _popoverVisibility = .broadcast();
@@ -45,13 +48,16 @@ class DesktopWindow {
   /// changes (Windows).
   Stream<bool> get visibility => _visibility.stream;
 
+  /// One of Ferret's windows got the keyboard or lost it (Linux).
+  Stream<ViewFocusEvent> get viewFocus => _viewFocus.stream;
+
   /// A line of the runner's tray menu was picked, by its id (Windows).
   Stream<String> get traySelections => _traySelections.stream;
 
-  /// The tray icon was clicked and the popover has no window yet (Windows).
+  /// The tray icon was clicked and the popover has no window yet.
   Stream<void> get popoverWanted => _popoverWanted.stream;
 
-  /// Whether the tray popover shows, each time it changes (Windows).
+  /// Whether the tray popover shows, each time it changes.
   Stream<bool> get popoverVisibility => _popoverVisibility.stream;
 
   /// Closing the window hides it when [hide] is true, and quits otherwise.
@@ -85,6 +91,11 @@ class DesktopWindow {
         'items': [for (final item in items) item.toMap()],
       }) ??
       false;
+
+  /// The tray icon Dart draws on Linux was clicked, [at] where its panel
+  /// says, or zero.
+  Future<void> trayClicked(Offset at) =>
+      _call('tray.click', {'x': at.dx.round(), 'y': at.dy.round()});
 
   Future<void> removeTray() => _call('tray.remove');
 
@@ -133,6 +144,22 @@ class DesktopWindow {
       case 'window.visible':
         if (call.arguments case {'value': final bool isVisible}) {
           _visibility.add(isVisible);
+        }
+      case 'view.focus':
+        if (call.arguments case {
+          'view': final int viewId,
+          'value': final bool isFocused,
+        }) {
+          _viewFocus.add(
+            ViewFocusEvent(
+              viewId: viewId,
+              state: switch (isFocused) {
+                true => .focused,
+                false => .unfocused,
+              },
+              direction: .undefined,
+            ),
+          );
         }
       case 'popover.wanted':
         _popoverWanted.add(null);

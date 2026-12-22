@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:dbus/dbus.dart';
 import 'package:ferret_system/src/desktop/linux/dbus_menu.dart';
@@ -19,11 +20,12 @@ class StatusNotifierItem extends DBusObject {
   /// a bundle whose icons aren't installed. Empty when they are.
   final String iconThemePath;
 
-  final StreamController<void> _activations = .broadcast();
+  final StreamController<Offset> _activations = .broadcast();
   String _tooltip = '';
 
-  /// A click on the icon (not its menu).
-  Stream<void> get activations => _activations.stream;
+  /// A click on the icon (not its menu), and where the panel says it was:
+  /// zero from many panels on Wayland.
+  Stream<Offset> get activations => _activations.stream;
 
   Future<void> setTooltip(String tooltip) async {
     if (tooltip == _tooltip) {
@@ -121,7 +123,7 @@ class StatusNotifierItem extends DBusObject {
 
     switch (methodCall.name) {
       case 'Activate':
-        _activations.add(null);
+        _activations.add(_placeOf(methodCall.values));
         return DBusMethodSuccessResponse();
       case 'ContextMenu' || 'SecondaryActivate' || 'Scroll':
         return DBusMethodSuccessResponse();
@@ -129,6 +131,14 @@ class StatusNotifierItem extends DBusObject {
 
     return DBusMethodErrorResponse.unknownMethod();
   }
+
+  static Offset _placeOf(List<DBusValue> values) => switch (values) {
+    [DBusInt32(value: final x), DBusInt32(value: final y)] => Offset(
+      x.toDouble(),
+      y.toDouble(),
+    ),
+    _ => .zero,
+  };
 
   @override
   Future<DBusMethodResponse> getProperty(String interface, String name) async {

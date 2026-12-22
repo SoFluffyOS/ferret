@@ -45,6 +45,8 @@ class FlutterEngineWindow implements EngineWindow {
   int? get handle => switch (_controller) {
     final BaseWindowControllerWin32 windows when isOpen =>
       windows.windowHandle.address,
+    final BaseWindowControllerLinux linux when isOpen =>
+      linux.windowHandle.address,
     _ => null,
   };
 

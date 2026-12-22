@@ -1,5 +1,8 @@
 #include "desktop_window.h"
 
+#include "app_lifecycle.h"
+#include "tray_popover.h"
+
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
@@ -15,7 +18,14 @@ struct _DesktopWindow {
   gboolean hide_on_close;
   gboolean started_hidden;
   gchar* state_path;
+  gboolean popover_enabled;
+  TrayPopover* popover;
+  AppLifecycle* lifecycle;
+  gulong focus_hooks[2];
 };
+
+static const char* const kFocusSignals[] = {"focus-in-event",
+                                            "focus-out-event"};
 
 static gchar* state_path() {
   const gchar* home = g_getenv("FERRET_HOME");
@@ -136,6 +146,96 @@ static gboolean on_delete(GtkWidget* widget, GdkEvent* event,
   return TRUE;
 }
 
+static void toggle(DesktopWindow* self) {
+  if (gtk_widget_get_visible(GTK_WIDGET(self->window)) &&
+      gtk_window_is_active(self->window)) {
+    hide(self);
+    return;
+  }
+  show(self);
+}
+
+static void on_popover_visible(gboolean visible, gpointer user_data) {
+  DesktopWindow* self = static_cast<DesktopWindow*>(user_data);
+  app_lifecycle_update(self->lifecycle);
+  g_autoptr(FlValue) args = fl_value_new_map();
+  fl_value_set_string_take(args, "value", fl_value_new_bool(visible));
+  fl_method_channel_invoke_method(self->channel, "popover.visible", args,
+                                  nullptr, nullptr, nullptr);
+}
+
+// Flutter's Linux side never says which window has the keyboard, so Dart is
+// told here, for every window Ferret has.
+static gboolean on_any_focus(GSignalInvocationHint* hint, guint count,
+                             const GValue* values, gpointer user_data) {
+  DesktopWindow* self = static_cast<DesktopWindow*>(user_data);
+  gpointer widget = g_value_get_object(&values[0]);
+  if (!GTK_IS_WINDOW(widget)) {
+    return TRUE;
+  }
+  GtkWidget* view = gtk_bin_get_child(GTK_BIN(widget));
+  if (view == nullptr || !FL_IS_VIEW(view)) {
+    return TRUE;
+  }
+
+  GdkEvent* event = static_cast<GdkEvent*>(g_value_get_boxed(&values[1]));
+  g_autoptr(FlValue) args = fl_value_new_map();
+  fl_value_set_string_take(args, "view",
+                           fl_value_new_int(fl_view_get_id(FL_VIEW(view))));
+  fl_value_set_string_take(args, "value",
+                           fl_value_new_bool(event->focus_change.in != 0));
+  fl_method_channel_invoke_method(self->channel, "view.focus", args, nullptr,
+                                  nullptr, nullptr);
+  return TRUE;
+}
+
+static FlValue* lookup(FlValue* args, const char* key, FlValueType type) {
+  if (args == nullptr || fl_value_get_type(args) != FL_VALUE_TYPE_MAP) {
+    return nullptr;
+  }
+  FlValue* value = fl_value_lookup_string(args, key);
+  if (value == nullptr || fl_value_get_type(value) != type) {
+    return nullptr;
+  }
+  return value;
+}
+
+static gboolean bool_of(FlValue* args, const char* key) {
+  FlValue* value = lookup(args, key, FL_VALUE_TYPE_BOOL);
+  return value != nullptr && fl_value_get_bool(value);
+}
+
+static int64_t int_of(FlValue* args, const char* key) {
+  FlValue* value = lookup(args, key, FL_VALUE_TYPE_INT);
+  return value != nullptr ? fl_value_get_int(value) : 0;
+}
+
+static void on_tray_click(DesktopWindow* self, FlValue* args) {
+  if (!self->popover_enabled || !tray_popover_is_supported()) {
+    toggle(self);
+    return;
+  }
+
+  tray_popover_set_anchor(self->popover, int_of(args, "x"), int_of(args, "y"));
+  if (tray_popover_window(self->popover) == nullptr) {
+    fl_method_channel_invoke_method(self->channel, "popover.wanted", nullptr,
+                                    nullptr, nullptr, nullptr);
+    return;
+  }
+  tray_popover_on_icon_clicked(self->popover);
+}
+
+static gboolean adopt_popover(DesktopWindow* self, FlValue* args) {
+  GtkWindow* window = reinterpret_cast<GtkWindow*>(int_of(args, "handle"));
+  if (window == nullptr ||
+      !tray_popover_adopt(self->popover, window, int_of(args, "width"),
+                          int_of(args, "height"))) {
+    return FALSE;
+  }
+  app_lifecycle_set_popover(self->lifecycle, window);
+  return TRUE;
+}
+
 static void on_destroy(GtkWidget* widget, gpointer user_data) {
   DesktopWindow* self = static_cast<DesktopWindow*>(user_data);
   self->window = nullptr;
@@ -154,24 +254,26 @@ static void on_call(FlMethodChannel* channel, FlMethodCall* call,
   g_autoptr(FlValue) result = nullptr;
 
   if (g_strcmp0(method, "window.setHideOnClose") == 0) {
-    FlValue* value = nullptr;
-    if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
-      value = fl_value_lookup_string(args, "value");
-    }
-    self->hide_on_close = value != nullptr &&
-                          fl_value_get_type(value) == FL_VALUE_TYPE_BOOL &&
-                          fl_value_get_bool(value);
+    self->hide_on_close = bool_of(args, "value");
   } else if (g_strcmp0(method, "window.show") == 0) {
     show(self);
   } else if (g_strcmp0(method, "window.hide") == 0) {
     hide(self);
   } else if (g_strcmp0(method, "window.toggle") == 0) {
-    if (gtk_widget_get_visible(GTK_WIDGET(self->window)) &&
-        gtk_window_is_active(self->window)) {
-      hide(self);
-    } else {
-      show(self);
+    toggle(self);
+  } else if (g_strcmp0(method, "tray.click") == 0) {
+    on_tray_click(self, args);
+  } else if (g_strcmp0(method, "popover.setEnabled") == 0) {
+    self->popover_enabled = bool_of(args, "value");
+    if (!self->popover_enabled) {
+      tray_popover_release(self->popover);
     }
+  } else if (g_strcmp0(method, "popover.adopt") == 0) {
+    result = fl_value_new_bool(adopt_popover(self, args));
+  } else if (g_strcmp0(method, "popover.hide") == 0) {
+    tray_popover_hide(self->popover);
+  } else if (g_strcmp0(method, "popover.setHeldOpen") == 0) {
+    tray_popover_set_held_open(self->popover, bool_of(args, "value"));
   } else if (g_strcmp0(method, "window.quit") == 0) {
     save(self);
     g_application_quit(g_application_get_default());
@@ -190,6 +292,7 @@ DesktopWindow* desktop_window_new(GtkWindow* window, gboolean started_hidden) {
   self->window = window;
   self->started_hidden = started_hidden;
   self->state_path = state_path();
+  self->popover = tray_popover_new(on_popover_visible, self);
   restore(self);
   g_signal_connect(window, "delete-event", G_CALLBACK(on_delete), self);
   g_signal_connect(window, "destroy", G_CALLBACK(on_destroy), self);
@@ -203,6 +306,13 @@ void desktop_window_attach(DesktopWindow* self, FlView* view) {
       fl_engine_get_binary_messenger(engine), kChannel, FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(self->channel, on_call, self,
                                             nullptr);
+  self->lifecycle = app_lifecycle_new(self->window,
+                                      fl_engine_get_binary_messenger(engine));
+  for (guint index = 0; index < G_N_ELEMENTS(kFocusSignals); index++) {
+    self->focus_hooks[index] = g_signal_add_emission_hook(
+        g_signal_lookup(kFocusSignals[index], GTK_TYPE_WIDGET), 0,
+        on_any_focus, self, nullptr);
+  }
 }
 
 gboolean desktop_window_shows_at_start(DesktopWindow* self) {
@@ -217,6 +327,15 @@ void desktop_window_free(DesktopWindow* self) {
   if (self->window != nullptr) {
     g_signal_handlers_disconnect_by_data(self->window, self);
   }
+  for (guint index = 0; index < G_N_ELEMENTS(kFocusSignals); index++) {
+    if (self->focus_hooks[index] != 0) {
+      g_signal_remove_emission_hook(
+          g_signal_lookup(kFocusSignals[index], GTK_TYPE_WIDGET),
+          self->focus_hooks[index]);
+    }
+  }
+  g_clear_pointer(&self->popover, tray_popover_free);
+  g_clear_pointer(&self->lifecycle, app_lifecycle_free);
   g_clear_object(&self->channel);
   g_free(self->state_path);
   g_free(self);
