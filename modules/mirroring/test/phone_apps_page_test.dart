@@ -196,7 +196,8 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('the page\'s header opens the phone\'s whole desktop', (
+  testWidgets('the page\'s header opens the phone\'s whole desktop, '
+      'which comes forward for the apps it gets', (
     tester,
   ) async {
     final pixel = await startMac(tester);
@@ -227,6 +228,17 @@ void main() {
 
     expect(windows.alongside.keys, ['desktop.ABC123']);
     expect(windows.alongside.values.single.title, 'Pixel 9 — Desktop');
+
+    // An app opened into that desktop brings its window forward; with no
+    // desktop window open, nothing is.
+    final forward = ui.desktopViewModel.bringDesktopToFront;
+    if (forward == null) {
+      fail('Desktop should be able to come forward');
+    }
+    await forward('ABC123');
+    expect(windows.broughtToFront, 1);
+    await forward('other');
+    expect(windows.broughtToFront, 1);
 
     await windows.closeAlongside('desktop.ABC123');
     await tester.pump(const Duration(seconds: 5));

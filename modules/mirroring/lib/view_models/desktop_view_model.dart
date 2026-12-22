@@ -57,6 +57,10 @@ class DesktopViewModel extends ChangeNotifier {
   Future<void> Function(String id)? bringWindowToFront;
   Future<void> Function(String id)? closeWindow;
 
+  /// Set by the UI: brings the phone [deviceId]'s desktop window forward,
+  /// out of the Dock if it was minimized.
+  Future<void> Function(String deviceId)? bringDesktopToFront;
+
   /// Set by the UI where app windows are windows of their own: keeps the
   /// window [id] above other apps' windows, or lets it go back among
   /// them.
@@ -265,6 +269,12 @@ class DesktopViewModel extends ChangeNotifier {
     };
     if (opener == null || _disposed) {
       return;
+    }
+
+    // Asked for from outside the desktop, such as the menu bar: the app
+    // shows there, so its window comes forward with it.
+    if (host != null) {
+      await bringDesktopToFront?.call(deviceId);
     }
 
     final id = windowId(deviceId, app.packageName);

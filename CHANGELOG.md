@@ -8,7 +8,7 @@ Ferret Desktop becomes a desktop for your phone, on a Mac, Windows or Linux.
 
 #### 🖥️ Ferret Desktop
 - **A desktop for your phone**: the phone's apps in a dock and a launcher, each in a window you move, resize and snap. It reopens as you left it. On Windows and Linux it fills the screen; F11 leaves. [How](docs/features/ferret-desktop.md)
-- **Open app from the menu bar**: **Open app** on a phone's row on Home searches its apps; **Enter** opens one in its own window. [How](docs/features/ferret-desktop.md#open-one-app-from-the-menu-bar)
+- **Open app from the menu bar**: **Open app** on a phone's row on Home searches its apps; **Enter** opens one in its own window, or in the phone's desktop when that's open. [How](docs/features/ferret-desktop.md#open-one-app-from-the-menu-bar)
 - **Apps move between phone and computer**: click an app open on the phone to move it into a window. Closing a window closes the app on the phone (after asking); **Move to the phone** hands it back open.
 - **Windows and desktops**: an Alt + Tab switcher, **Task view** (Ctrl + Shift + D) and several desktops to drag windows between.
 - **Make it yours**: reorder and pin dock apps, put apps and widgets (media, clock, calendar, battery) on the wallpaper, and pick Ferret's own wallpapers or your own picture. Settings live under ⚙ in the dock, with **Touch mode** and the size of the phone's apps.

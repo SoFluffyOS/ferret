@@ -930,7 +930,7 @@ class MirroringFeatureUi extends FeatureUi {
 
     final windows = context.windows;
     if (windows != null && windows.canOpenAlongside) {
-      final id = 'desktop.$deviceId';
+      final id = _desktopWindowId(deviceId);
       final opened = await windows.openAlongside(
         FeatureWindow(
           id: id,
@@ -1014,6 +1014,9 @@ class MirroringFeatureUi extends FeatureUi {
         name: 'mirroring.open_app.${device.id}',
       );
 
+  /// The window of the phone [deviceId]'s Ferret Desktop.
+  static String _desktopWindowId(String deviceId) => 'desktop.$deviceId';
+
   PhoneBattery _batteryOf(FeatureContext context, String deviceId) =>
       PhoneBattery(
         changes: context.engine.deviceChanges,
@@ -1034,6 +1037,13 @@ class MirroringFeatureUi extends FeatureUi {
     desktopViewModel.bringWindowToFront = (id) =>
         _bringAppWindowToFront(context, id);
     desktopViewModel.closeWindow = (id) => _closeAppWindow(context, id);
+    desktopViewModel.bringDesktopToFront = (deviceId) async {
+      final id = _desktopWindowId(deviceId);
+      if (context.windows case final windows?
+          when windows.isOpenAlongside(id)) {
+        await windows.bringAlongsideToFront(id);
+      }
+    };
     // Only real windows can stay above other apps' windows. Whether this
     // Mac opens them is known a moment after start: asked when used.
     desktopViewModel.keepWindowOnTop = switch (context.windows) {

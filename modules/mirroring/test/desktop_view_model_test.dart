@@ -81,6 +81,41 @@ void main() {
     await feature.stop();
   });
 
+  test('an app asked for while the phone\'s desktop shows opens there, '
+      'and the desktop\'s window comes forward', () async {
+    final host = _Host();
+    final forward = <String>[];
+    viewModel
+      ..attachHost('ABC123', host)
+      ..bringDesktopToFront = ((deviceId) async => forward.add(deviceId));
+    final launcher = await launch('ABC123', 'Pixel 9');
+
+    await launcher.open(_maps);
+
+    expect(host.opened, [
+      DesktopViewModel.windowId('ABC123', 'com.google.maps'),
+    ]);
+    expect(windows, isEmpty, reason: 'no window of its own');
+    expect(forward, ['ABC123']);
+
+    await launcher.open(_maps);
+    expect(host.opened, hasLength(1), reason: 'already there');
+    expect(forward, ['ABC123', 'ABC123'], reason: 'shown again');
+    viewModel.detachHost('ABC123', host);
+  });
+
+  test('without a desktop, an app opens in a window of its own and no '
+      'desktop is brought forward', () async {
+    final forward = <String>[];
+    viewModel.bringDesktopToFront = (deviceId) async => forward.add(deviceId);
+    final launcher = await launch('ABC123', 'Pixel 9');
+
+    await launcher.open(_maps);
+
+    expect(windows, [DesktopViewModel.windowId('ABC123', 'com.google.maps')]);
+    expect(forward, isEmpty);
+  });
+
   group('the phone\'s sound', () {
     /// The runs of the sound still going.
     List<FakeFeed> playing() => [
@@ -962,6 +997,23 @@ Future<AppWindowSession> _openSession(
 }
 
 /// A desktop that shows no window, only that it is there.
+/// A desktop that shows every app it is given.
+class _Host implements DesktopHost {
+  final List<String> opened = [];
+
+  @override
+  Future<bool> openWindow(String id, AppWindowSession session) async {
+    opened.add(id);
+    return true;
+  }
+
+  @override
+  Future<void> bringToFront(String id) async {}
+
+  @override
+  Future<void> close(String id) async {}
+}
+
 class _NoHost implements DesktopHost {
   @override
   Future<bool> openWindow(String id, AppWindowSession session) async => false;
