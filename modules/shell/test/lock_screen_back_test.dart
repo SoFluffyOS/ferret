@@ -27,9 +27,18 @@ void main() {
   late GlobalKey<NavigatorState> navigatorKey;
   late List<String> systemCalls;
 
+  Widget inPopover(VoidCallback? onClose, Widget child) => switch (onClose) {
+    null => child,
+    final onClose => TrayPopoverScope(
+      onClose: onClose,
+      onOpenWindow: () {},
+      child: child,
+    ),
+  };
+
   /// Like the real app: the lock sits above the view's navigator, which
   /// has a page open under it.
-  Future<void> show(WidgetTester tester) async {
+  Future<void> show(WidgetTester tester, {VoidCallback? onClose}) async {
     lock = AppLock(
       secrets: MemorySecretStore(),
       settings: MemorySettingsStore(),
@@ -98,9 +107,12 @@ void main() {
               data: FluffyThemeData.fallback(),
               child: DefaultTextStyle(
                 style: const TextStyle(),
-                child: AppLockFrame(
-                  backGuard: guard,
-                  child: navigator ?? const SizedBox.shrink(),
+                child: inPopover(
+                  onClose,
+                  AppLockFrame(
+                    backGuard: guard,
+                    child: navigator ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
@@ -159,5 +171,26 @@ void main() {
 
     expect(isMomOpen(), isFalse);
     expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('in the tray popover, Esc goes back from Forgot PIN, then '
+      'closes it from the PIN field', (tester) async {
+    var closed = 0;
+    await show(tester, onClose: () => closed++);
+    await tester.tap(find.text('Forgot PIN?'));
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot your PIN?'), findsNothing);
+    expect(closed, 0);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(closed, 1);
+    expect(find.text('Ferret is locked'), findsOneWidget);
+    expect(isMomOpen(), isTrue);
   });
 }

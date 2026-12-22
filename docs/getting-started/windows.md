@@ -60,7 +60,7 @@ Nothing paired yet? There is no list to show, so the window is one column that l
 
 ## 🧷 The tray, and closing the window
 
-Ferret puts an icon in the notification area, next to the clock. **Click it and a small window opens right there**, with your devices and what you do most with them. Click anywhere else, press **Esc** or click the icon again, and it's gone.
+Ferret puts an icon in the notification area, next to the clock. **Click it and a small window opens right there**, with your devices and what you do most with them. Click anywhere else or click the icon again, and it's gone. **Esc** goes back a page, then closes it.
 
 - **Things that need room open the big window**: click a device or **Settings**, and the small one steps aside. **•••** → **Open Ferret window** does it too.
 - **It's the same Ferret.** Pause in one and the other shows it right away.

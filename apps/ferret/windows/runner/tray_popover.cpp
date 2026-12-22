@@ -142,10 +142,6 @@ void TrayPopover::Place() {
   UINT dpi = FlutterDesktopGetDpiForMonitor(handle);
   int margin = Scale(kMargin, dpi);
   RECT work = monitor.rcWork;
-  int width = std::min<int>(Scale(width_, dpi),
-                            work.right - work.left - 2 * margin);
-  int height = std::min<int>(Scale(height_, dpi),
-                             work.bottom - work.top - 2 * margin);
 
   bool is_low =
       anchor_.y > (monitor.rcMonitor.top + monitor.rcMonitor.bottom) / 2;
@@ -162,6 +158,10 @@ void TrayPopover::Place() {
     }
   }
 
+  int width = std::min<int>(Scale(width_, dpi),
+                            work.right - work.left - 2 * margin);
+  int height = std::min<int>(Scale(height_, dpi),
+                             work.bottom - work.top - 2 * margin);
   int left = anchor_.x - width / 2;
   left = std::clamp<int>(left, work.left + margin,
                          std::max<int>(work.left + margin,

@@ -10,7 +10,7 @@
 ### Fixed
 
 #### 🪟 Windows
-- **Lock when hidden**: with a Ferret PIN, closing Ferret to the tray now counts as hidden, so it locks after the time you picked. [How](docs/getting-started/ferret-pin.md)
+- **Lock when hidden**: with a Ferret PIN, closing Ferret to the tray now counts as hidden once no phone window is open either, so it locks after the time you picked. [How](docs/getting-started/ferret-pin.md)
 - **Quitting**: Ferret no longer crashes as it closes.
 
 ## [0.7.0] - 2026-12-22

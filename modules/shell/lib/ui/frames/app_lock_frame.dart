@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/shell_scope.dart';
+import 'package:shell/app/tray_popover_scope.dart';
 import 'package:shell/feature/feature.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/frames/app_lock_settings.dart';
@@ -46,6 +48,9 @@ class AppLockFrame extends StatefulWidget {
   /// approving device isn't awaited: a link that died silently would hold
   /// it, and the offer, forever.
   ///
+  /// [reveal] brings Ferret back in front first: the view that asked, such
+  /// as the tray popover, may have closed while the other device answered.
+  ///
   /// Throws a [StateError] when the PIN couldn't be removed: Ferret stays
   /// locked, and the approving device isn't told it unlocked.
   @visibleForTesting
@@ -53,9 +58,16 @@ class AppLockFrame extends StatefulWidget {
     required GlobalKey<NavigatorState> navigatorKey,
     required AppLock lock,
     PinResetFeature? reset,
+    Future<void> Function()? reveal,
   }) async {
     await lock.reset();
     unawaited(reset?.confirmUnlocked());
+    try {
+      await reveal?.call();
+    } on Object catch (error) {
+      printWarning('Showing Ferret for the new PIN failed', error);
+    }
+
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         final here = navigatorKey.currentContext;
@@ -125,6 +137,28 @@ class _AppLockFrameState extends State<AppLockFrame> {
     }
   }
 
+  /// Esc on the lock screen in the tray popover: back from "Forgot PIN?",
+  /// otherwise the popover closes. Its own keys are out of reach under the
+  /// lock.
+  Map<ShortcutActivator, VoidCallback> _keys(BuildContext context) {
+    final popover = TrayPopoverScope.maybeOf(context);
+    if (popover == null) {
+      return const {};
+    }
+
+    return {
+      const SingleActivator(LogicalKeyboardKey.escape): () {
+        final navigator = _navigator.currentState;
+        if (navigator == null || !navigator.canPop()) {
+          popover.onClose();
+          return;
+        }
+
+        unawaited(navigator.maybePop());
+      },
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final compact = widget.compact;
@@ -156,16 +190,19 @@ class _AppLockFrameState extends State<AppLockFrame> {
         // The view's own navigator sits under this, out of reach, and the
         // PIN field and the way back in need one of their own.
         if ((isLocked, lock) case (true, final lock?))
-          Navigator(
-            key: _navigator,
-            onGenerateRoute: (_) => PageRouteBuilder<void>(
-              pageBuilder: (context, _, _) => LockScreenPage(
-                lock: lock,
-                compact: compact,
-                onForgot: switch (compact) {
-                  true => null,
-                  false => () => _forgot(context, lock),
-                },
+          CallbackShortcuts(
+            bindings: _keys(context),
+            child: Navigator(
+              key: _navigator,
+              onGenerateRoute: (_) => PageRouteBuilder<void>(
+                pageBuilder: (context, _, _) => LockScreenPage(
+                  lock: lock,
+                  compact: compact,
+                  onForgot: switch (compact) {
+                    true => null,
+                    false => () => _forgot(context, lock),
+                  },
+                ),
               ),
             ),
           ),
@@ -207,6 +244,7 @@ class _AppLockFrameState extends State<AppLockFrame> {
             navigatorKey: featureContext.navigatorKey,
             lock: lock,
             reset: reset,
+            reveal: featureContext.reveal,
           ),
         ),
       ),
