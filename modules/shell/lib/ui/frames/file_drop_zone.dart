@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/widgets.dart';
@@ -14,10 +12,9 @@ import 'package:shell/ui/frames/drop_targets_frame.dart';
 import 'package:shell/ui/widgets/widgets.dart';
 import 'package:shell/view_models/view_models.dart';
 
-/// On computers: files dragged from the system over the window (or the
-/// macOS popover, desktop window and menubar icon, through [menubar]) turn
-/// the view they are over into one drop tile per device, then show how
-/// sending goes. The zone must sit at its view's top left, since drag
+/// On computers: things dragged from another app over the window or the
+/// popover (or a Mac's menubar icon, through [menubar]) turn the view they
+/// are over into one drop tile per device, then show how sending goes. The zone must sit at its view's top left, since drag
 /// positions are view coordinates.
 class FileDropZone extends StatefulWidget {
   const FileDropZone({
@@ -25,7 +22,6 @@ class FileDropZone extends StatefulWidget {
     required this.child,
     this.menubar,
     this.footer,
-    this.desktopDrop,
   });
 
   final Widget child;
@@ -34,13 +30,8 @@ class FileDropZone extends StatefulWidget {
   /// popover's shelf, so things can be dropped on it too.
   final Widget? footer;
 
-  /// The macOS menubar, whose popover and icon take the drags there.
+  /// The macOS menubar, whose icon takes drops too.
   final FerretMenubar? menubar;
-
-  /// Whether drags come through desktop_drop; null takes this platform's
-  /// way, so tests can drive the Windows and Linux path anywhere.
-  @visibleForTesting
-  final bool? desktopDrop;
 
   @override
   State<FileDropZone> createState() => _FileDropZoneState();
@@ -49,14 +40,8 @@ class FileDropZone extends StatefulWidget {
 class _FileDropZoneState extends State<FileDropZone> {
   late final OsDropViewModel _viewModel;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+  ViewDrops? _drops;
   int? _viewId;
-
-  /// desktop_drop finds no window on macOS, where the popover's drags come
-  /// through [FileDropZone.menubar] instead. It tells every zone about a
-  /// drag over the window, whichever view the zone is in, so the tray
-  /// popover takes none: files would go out twice.
-  bool get _usesDesktopDrop =>
-      widget.desktopDrop ?? (Platform.isWindows || Platform.isLinux);
 
   /// Nothing is sent or kept while Ferret is locked behind its PIN.
   bool get _isLocked => ShellScope.read(context).featureContext.isLocked;
@@ -71,6 +56,8 @@ class _FileDropZoneState extends State<FileDropZone> {
     super.initState();
     final host = context.read<EngineHost>();
     final menubar = widget.menubar;
+    final drops = context.read<ViewDrops?>();
+    _drops = drops;
     _viewModel = OsDropViewModel(
       devices: () => [
         for (final status in host.devices)
@@ -88,9 +75,11 @@ class _FileDropZoneState extends State<FileDropZone> {
       onFinished: () => unawaited(menubar?.closeIfOpenedByDrag()),
       onFailed: () => unawaited(menubar?.show()),
     );
+    if (drops != null) {
+      _subscriptions.add(drops.drags.listen(_onDrag));
+    }
     if (menubar != null) {
       _subscriptions
-        ..add(menubar.drags.listen(_onPopoverDrag))
         ..add(menubar.drops.listen(_onIconDrop))
         ..add(
           menubar.iconTextDrops.listen(
@@ -104,7 +93,13 @@ class _FileDropZoneState extends State<FileDropZone> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewId = View.of(context).viewId;
+    final viewId = View.of(context).viewId;
+    if (viewId == _viewId) {
+      return;
+    }
+
+    _viewId = viewId;
+    unawaited(_drops?.watch(viewId));
   }
 
   @override
@@ -119,7 +114,7 @@ class _FileDropZoneState extends State<FileDropZone> {
 
   @override
   Widget build(BuildContext context) {
-    final content = ChangeNotifierProvider.value(
+    return ChangeNotifierProvider.value(
       value: _viewModel,
       child: _withFooter(
         Stack(
@@ -129,34 +124,6 @@ class _FileDropZoneState extends State<FileDropZone> {
           ],
         ),
       ),
-    );
-    if (!_usesDesktopDrop || TrayPopoverScope.maybeOf(context) != null) {
-      return content;
-    }
-
-    return DropTarget(
-      onDragEntered: (details) {
-        if (_isLocked) {
-          return;
-        }
-
-        _viewModel.enter(details.localPosition);
-      },
-      onDragUpdated: (details) => _viewModel.move(details.localPosition),
-      onDragExited: (_) => _viewModel.exit(),
-      onDragDone: (details) {
-        if (_isLocked) {
-          _viewModel.exit();
-          return;
-        }
-
-        unawaited(
-          _viewModel.drop([
-            for (final file in details.files) file.path,
-          ], details.localPosition),
-        );
-      },
-      child: content,
     );
   }
 
@@ -194,11 +161,11 @@ class _FileDropZoneState extends State<FileDropZone> {
       return;
     }
 
-    unawaited(widget.menubar?.setDropAllowed(viewId, allowed: allowed));
+    unawaited(_drops?.setDropAllowed(viewId, allowed: allowed));
   }
 
   /// Each view has its own zone, and a drag belongs to the one it is over.
-  void _onPopoverDrag(PopoverDrag drag) {
+  void _onDrag(PopoverDrag drag) {
     if (drag.viewId != _viewId) {
       return;
     }

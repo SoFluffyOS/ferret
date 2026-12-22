@@ -1,8 +1,6 @@
 import 'package:feature_kit/feature_kit.dart';
-import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
 import 'package:shell/app/app_localizations.dart';
 import 'package:shell/app/ferret_theme.dart';
 import 'package:shell/app/shell_scope.dart';
@@ -24,7 +22,6 @@ class FeatureWindowView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final features = ShellScope.of(context).features;
-    final menubar = context.read<FerretMenubar?>();
 
     return WidgetsApp(
       title: window.title,
@@ -49,13 +46,7 @@ class FeatureWindowView extends StatelessWidget {
 
         return FerretTheme(
           child: ScreenSizeScope(
-            child: switch (menubar) {
-              final menubar? => FeatureWindowDropZone(
-                menubar: menubar,
-                child: content,
-              ),
-              null => content,
-            },
+            child: FeatureWindowDropZone(child: content),
           ),
         );
       },

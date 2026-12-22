@@ -277,15 +277,16 @@ class ActivityRow extends StatelessWidget {
         },
       ),
     );
-    if (menubar == null) {
+    final dragOut = context.read<DragOut?>();
+    if (files.isEmpty || dragOut == null) {
       return line;
     }
 
-    // A line about files on this Mac is those files: dragged out, they go
-    // to Finder or the app they land on.
+    // A line about files on this computer is those files: dragged out, they
+    // go to the folder or the app they land on.
     return GestureDetector(
       onPanStart: (_) => unawaited(
-        menubar.startFileDrag(View.of(context).viewId, files),
+        dragOut.files(View.of(context).viewId, files),
       ),
       child: line,
     );

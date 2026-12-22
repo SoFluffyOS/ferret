@@ -6,6 +6,7 @@ import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:ferret_menubar/src/messages.g.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shell/shell.dart';
 
 import 'test_app.dart';
@@ -76,27 +77,29 @@ void main() {
       ..physicalSize = const Size(400, 400);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ShellScope(
-        features: const [],
-        featureContext: FeatureContext(
-          engine: _FakeEngine(),
-          navigatorKey: GlobalKey<NavigatorState>(),
-          notifier: _FakeNotifier(),
-        )..appLock = lock,
-        child: testApp(
-          FeatureWindowDropZone(
-            menubar: menubar,
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                const SizedBox(height: 100, child: Text('Bar')),
-                Expanded(
-                  child: DropReceiverRegion(
-                    receiver: screen,
-                    child: const ColoredBox(color: Color(0xFF000000)),
+      Provider<ViewDrops?>.value(
+        value: MenubarViewDrops(menubar),
+        child: ShellScope(
+          features: const [],
+          featureContext: FeatureContext(
+            engine: _FakeEngine(),
+            navigatorKey: GlobalKey<NavigatorState>(),
+            notifier: _FakeNotifier(),
+          )..appLock = lock,
+          child: testApp(
+            FeatureWindowDropZone(
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  const SizedBox(height: 100, child: Text('Bar')),
+                  Expanded(
+                    child: DropReceiverRegion(
+                      receiver: screen,
+                      child: const ColoredBox(color: Color(0xFF000000)),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

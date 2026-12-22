@@ -23,6 +23,7 @@ struct _TrayPopover {
   gboolean held_open;
   gint64 closed_at;
   GList* catchers;
+  gboolean dragging;
   TrayPopoverVisible on_visible;
   gpointer user_data;
 };
@@ -265,10 +266,30 @@ static void on_unmap(GtkWidget* widget, gpointer user_data) {
   self->on_visible(FALSE, self->user_data);
 }
 
+// A drag out of the popover lands in the windows around it, which the
+// see-through ones would keep it from.
+static void on_drag_begin(GtkWidget* view, GdkDragContext* context,
+                          gpointer user_data) {
+  TrayPopover* self = static_cast<TrayPopover*>(user_data);
+  self->dragging = TRUE;
+  stop_catching(self);
+}
+
+static void on_drag_end(GtkWidget* view, GdkDragContext* context,
+                        gpointer user_data) {
+  TrayPopover* self = static_cast<TrayPopover*>(user_data);
+  self->dragging = FALSE;
+  if (self->on_layer && gtk_widget_get_mapped(view)) {
+    stop_catching(self);
+    catch_clicks(self);
+  }
+}
+
 static gboolean on_focus_out(GtkWidget* widget, GdkEventFocus* event,
                              gpointer user_data) {
   TrayPopover* self = static_cast<TrayPopover*>(user_data);
-  if (!self->held_open && gtk_widget_get_visible(widget)) {
+  if (!self->held_open && !self->dragging &&
+      gtk_widget_get_visible(widget)) {
     self->closed_at = g_get_monotonic_time();
     gtk_widget_hide(widget);
   }
@@ -349,6 +370,11 @@ gboolean tray_popover_adopt(TrayPopover* self, GtkWindow* window, int width,
     }
   }
 
+  GtkWidget* content = gtk_bin_get_child(GTK_BIN(window));
+  if (content != nullptr) {
+    g_signal_connect(content, "drag-begin", G_CALLBACK(on_drag_begin), self);
+    g_signal_connect(content, "drag-end", G_CALLBACK(on_drag_end), self);
+  }
   g_signal_connect(window, "map", G_CALLBACK(on_map), self);
   g_signal_connect(window, "unmap", G_CALLBACK(on_unmap), self);
   g_signal_connect(window, "focus-out-event", G_CALLBACK(on_focus_out), self);
@@ -359,12 +385,20 @@ gboolean tray_popover_adopt(TrayPopover* self, GtkWindow* window, int width,
   return TRUE;
 }
 
+static void let_go(TrayPopover* self) {
+  GtkWidget* content = gtk_bin_get_child(GTK_BIN(self->window));
+  if (content != nullptr) {
+    g_signal_handlers_disconnect_by_data(content, self);
+  }
+  g_signal_handlers_disconnect_by_data(self->window, self);
+}
+
 void tray_popover_release(TrayPopover* self) {
   if (self->window == nullptr) {
     return;
   }
   tray_popover_hide(self);
-  g_signal_handlers_disconnect_by_data(self->window, self);
+  let_go(self);
   self->window = nullptr;
 }
 
@@ -406,7 +440,7 @@ void tray_popover_free(TrayPopover* self) {
   }
   stop_catching(self);
   if (self->window != nullptr) {
-    g_signal_handlers_disconnect_by_data(self->window, self);
+    let_go(self);
   }
   g_free(self);
 }

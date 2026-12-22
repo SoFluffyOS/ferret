@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 import 'package:shell/app/app.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/view_models/view_models.dart';
@@ -9,17 +10,11 @@ import 'package:shell/view_models/view_models.dart';
 /// Things dragged onto a feature's own window go to what the feature
 /// marked to take them with a `DropReceiverRegion`, such as a phone's
 /// screen taking apps and files. The window has no device list, so
-/// nothing else in it takes a drop. On a Mac its drags come through
-/// [menubar], like the app window's. The zone must sit at its view's top
+/// nothing else in it takes a drop. The zone must sit at its view's top
 /// left, since drag positions are view coordinates.
 class FeatureWindowDropZone extends StatefulWidget {
-  const FeatureWindowDropZone({
-    super.key,
-    required this.menubar,
-    required this.child,
-  });
+  const FeatureWindowDropZone({super.key, required this.child});
 
-  final FerretMenubar menubar;
   final Widget child;
 
   @override
@@ -33,6 +28,7 @@ class _FeatureWindowDropZoneState extends State<FeatureWindowDropZone> {
     finder: RenderTreeDropTargetFinder(viewId: () => _viewId),
     onAllowedChanged: _onAllowedChanged,
   );
+  late final ViewDrops? _drops = context.read<ViewDrops?>();
   StreamSubscription<PopoverDrag>? _drags;
   int? _viewId;
 
@@ -42,13 +38,19 @@ class _FeatureWindowDropZoneState extends State<FeatureWindowDropZone> {
   @override
   void initState() {
     super.initState();
-    _drags = widget.menubar.drags.listen(_onDrag);
+    _drags = _drops?.drags.listen(_onDrag);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _viewId = View.of(context).viewId;
+    final viewId = View.of(context).viewId;
+    if (viewId == _viewId) {
+      return;
+    }
+
+    _viewId = viewId;
+    unawaited(_drops?.watch(viewId));
   }
 
   @override
@@ -95,6 +97,6 @@ class _FeatureWindowDropZoneState extends State<FeatureWindowDropZone> {
       return;
     }
 
-    unawaited(widget.menubar.setDropAllowed(viewId, allowed: allowed));
+    unawaited(_drops?.setDropAllowed(viewId, allowed: allowed));
   }
 }

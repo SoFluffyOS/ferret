@@ -12,7 +12,6 @@ dependencies:
   app_links: ^6.4.0
   core:
     path: ../../packages/core
-  desktop_drop: ^0.8.0
   device_info_plus: ^13.3.0
   engine:
     path: ../../packages/engine
@@ -22,6 +21,8 @@ dependencies:
     path: ../../packages/ferret_battery
   ferret_bonjour:
     path: ../../packages/ferret_bonjour
+  ferret_drag:
+    path: ../../packages/ferret_drag
   ferret_menubar:
     path: ../../packages/ferret_menubar
   ferret_system:
