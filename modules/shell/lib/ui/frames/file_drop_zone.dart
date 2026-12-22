@@ -52,7 +52,9 @@ class _FileDropZoneState extends State<FileDropZone> {
   int? _viewId;
 
   /// desktop_drop finds no window on macOS, where the popover's drags come
-  /// through [FileDropZone.menubar] instead.
+  /// through [FileDropZone.menubar] instead. It tells every zone about a
+  /// drag over the window, whichever view the zone is in, so the tray
+  /// popover takes none: files would go out twice.
   bool get _usesDesktopDrop =>
       widget.desktopDrop ?? (Platform.isWindows || Platform.isLinux);
 
@@ -128,7 +130,7 @@ class _FileDropZoneState extends State<FileDropZone> {
         ),
       ),
     );
-    if (!_usesDesktopDrop) {
+    if (!_usesDesktopDrop || TrayPopoverScope.maybeOf(context) != null) {
       return content;
     }
 

@@ -60,7 +60,14 @@ Nothing paired yet? There is no list to show, so the window is one column that l
 
 ## 🧷 The tray, and closing the window
 
-Ferret puts an icon in the notification area, next to the clock. Click it to show the window. Right-click it for **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. A pause holds when Ferret restarts.
+Ferret puts an icon in the notification area, next to the clock. **Click it and a small window opens right there**, with your devices and what you do most with them. Click anywhere else, press **Esc** or click the icon again, and it's gone.
+
+- **Things that need room open the big window**: click a device or **Settings**, and the small one steps aside. **•••** → **Open Ferret window** does it too.
+- **It's the same Ferret.** Pause in one and the other shows it right away.
+- **Keys**: Ctrl+N adds a device, Ctrl+, opens Settings.
+- **Files**: drop them on the big window. Dragging from another window closes the small one.
+
+Right-click the icon for **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. **Open Ferret** opens the big window. A pause holds when Ferret restarts.
 
 - **Closing the window keeps Ferret running in the tray**, so copies and files still arrive. The first time, a notification says where it went. Quit from the tray menu.
 - **Open Ferret again** from the app menu and the one already running shows its window. There is only ever one Ferret.

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/app_view.dart';
 import 'package:shell/app/shell_scope.dart';
+import 'package:shell/app/tray_popover_scope.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/ui.dart';
 
@@ -21,6 +24,7 @@ class FerretApp extends StatelessWidget {
     required this.featureContext,
     this.menubar,
     this.views,
+    this.trayViews,
     this.navigation,
     this.featureWindows,
     this.floatingPanel,
@@ -40,6 +44,10 @@ class FerretApp extends StatelessWidget {
   final FerretMenubar? menubar;
 
   final AppViews? views;
+
+  /// The window and the popover under the tray icon, on Windows. The window
+  /// is the view the app is put in.
+  final AppViews? trayViews;
 
   /// Every view's navigation, when something outside the app (the menubar)
   /// needs to go places too. Without, the app keeps its own.
@@ -72,6 +80,8 @@ class FerretApp extends StatelessWidget {
         if (views case final views?)
           ChangeNotifierProvider.value(value: views.windowMenus),
         Provider<WindowMenuBar?>.value(value: views?.windowMenus.bar),
+        if (trayViews?.trayPopover case final popover?)
+          ChangeNotifierProvider.value(value: popover),
         if (menubar case final menubar?) Provider.value(value: menubar),
         if (featureWindows case final featureWindows?)
           ChangeNotifierProvider.value(value: featureWindows),
@@ -90,8 +100,10 @@ class FerretApp extends StatelessWidget {
         featureContext: featureContext,
         child: switch (views) {
           null => AlongsideViewsFrame(
+            popover: _trayPopover(),
             child: AppView(
-              navigatorKey: featureContext.navigatorKey,
+              navigatorKey:
+                  trayViews?.mainNavigatorKey ?? featureContext.navigatorKey,
               menubar: menubar,
             ),
           ),
@@ -101,6 +113,23 @@ class FerretApp extends StatelessWidget {
                 AppView(navigatorKey: navigatorKey, menubar: menubar),
           ),
         },
+      ),
+    );
+  }
+
+  WidgetBuilder? _trayPopover() {
+    final views = trayViews;
+    final popover = views?.trayPopover;
+    if (views == null || popover == null) {
+      return null;
+    }
+
+    return (context) => TickerMode(
+      enabled: context.select<TrayPopover, bool>((popover) => popover.isShown),
+      child: TrayPopoverScope(
+        onClose: () => unawaited(popover.hide()),
+        onOpenWindow: () => unawaited(views.moveToWindow()),
+        child: AppView(navigatorKey: popover.navigatorKey),
       ),
     );
   }

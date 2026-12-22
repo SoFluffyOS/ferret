@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
@@ -9,8 +10,8 @@ import 'package:shell/services/services.dart';
 import 'package:shell/ui/pages/pages.dart';
 import 'package:shell/ui/widgets/widgets.dart';
 
-/// The menubar popover's keys, on every page in it: ⌘N adds a device, ⌘,
-/// opens Settings, and Esc goes back a page, or closes the popover from
+/// The menubar or tray popover's keys, on every page in it: ⌘N (Ctrl+N on
+/// Windows) adds a device, ⌘, opens Settings, and Esc goes back a page, or closes the popover from
 /// Home. ↓ from a page's last line goes on into what sits under the pages,
 /// such as the shelf, and ↑ from there comes back to that line, the way
 /// Tab goes round. The window has its menu bar for these instead.
@@ -62,6 +63,11 @@ class _PopoverKeysFrameState extends State<PopoverKeysFrame> {
     super.dispose();
   }
 
+  static bool get _usesControl => defaultTargetPlatform == .windows;
+
+  static SingleActivator _primary(LogicalKeyboardKey key) =>
+      SingleActivator(key, control: _usesControl, meta: !_usesControl);
+
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback(
@@ -71,8 +77,8 @@ class _PopoverKeysFrameState extends State<PopoverKeysFrame> {
     );
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyN, meta: true): _addDevice,
-        const SingleActivator(LogicalKeyboardKey.comma, meta: true): () =>
+        _primary(LogicalKeyboardKey.keyN): _addDevice,
+        _primary(LogicalKeyboardKey.comma): () =>
             context.read<WindowNavRegistry>().open(const SettingsDestination()),
         const SingleActivator(LogicalKeyboardKey.escape): _back,
       },

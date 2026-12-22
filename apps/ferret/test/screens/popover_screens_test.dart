@@ -1,7 +1,8 @@
 // The Mac popover as someone sees it who opens it fifty times a day: Home
 // with no, one and three devices over an empty or a full shelf, a device's
 // page, Settings and Activity with the shelf under them, and the shelf
-// reached from the keyboard, and a phone's apps opened from its row.
+// reached from the keyboard, and a phone's apps opened from its row. The
+// `tray_` ones are the same popover under the Windows tray icon.
 // Renders into temp/screens as
 // `popover_<name>_*.png`. Run from apps/ferret:
 //
@@ -41,6 +42,7 @@ class _Screen {
     this.devices, {
     this.full = false,
     this.cable = false,
+    this.tray = false,
     this.script,
   });
 
@@ -50,6 +52,9 @@ class _Screen {
   /// The phone is plugged into this Mac too, with its apps: Desktop and
   /// Open app work.
   final bool cable;
+
+  /// Under the tray icon on Windows, not a Mac's menubar.
+  final bool tray;
   final _Script? script;
 }
 
@@ -109,6 +114,15 @@ void _dragOver(WidgetTester tester, String device) {
 }
 
 final _screens = <String, _Screen>{
+  'tray_none': const _Screen(.none, tray: true),
+  'tray_one': const _Screen(.one, tray: true),
+  'tray_three': const _Screen(.three, tray: true),
+  // •••, with Open Ferret window.
+  'tray_menu': _Screen(
+    .one,
+    tray: true,
+    script: (tester, rig, _) => tester.tap(find.byType(HomeMenu)),
+  ),
   'none_empty': const _Screen(.none),
   'none_full': const _Screen(.none, full: true),
   'one_empty': const _Screen(.one),
@@ -235,7 +249,10 @@ void main() {
         setScreen(tester, popover, brightness);
         mockPlugins(tester);
         debugDisableShadows = false;
-        debugDefaultTargetPlatformOverride = popover.platform;
+        debugDefaultTargetPlatformOverride = switch (screen.tray) {
+          true => .windows,
+          false => popover.platform,
+        };
         try {
           _cable = CableRoute();
           final features = [
@@ -290,7 +307,17 @@ void main() {
             );
           }
 
-          await rig.show(tester);
+          await rig.show(
+            tester,
+            wrap: switch (screen.tray) {
+              true => (app) => TrayPopoverScope(
+                onClose: () {},
+                onOpenWindow: () {},
+                child: app,
+              ),
+              false => null,
+            },
+          );
           final store = features
               .whereType<ShelfFeatureUi>()
               .single

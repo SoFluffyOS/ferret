@@ -67,4 +67,51 @@ void main() {
     expect(await picked, 'pause');
     await closed;
   });
+
+  test('the tray popover is handed over by its handle and size', () async {
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return switch (call.method) {
+        'popover.adopt' => true,
+        _ => null,
+      };
+    });
+    final window = DesktopWindow.withChannel(channel);
+
+    await window.setPopoverEnabled(true);
+    final isAdopted = await window.adoptPopover(42, const Size(380, 560));
+    await window.setPopoverHeldOpen(true);
+    await window.hidePopover();
+
+    expect(isAdopted, isTrue);
+    expect(calls.map((call) => call.method), [
+      'popover.setEnabled',
+      'popover.adopt',
+      'popover.setHeldOpen',
+      'popover.hide',
+    ]);
+    expect(calls[1].arguments, {'handle': 42, 'width': 380, 'height': 560});
+  });
+
+  test('the runner asks for the popover and says when it shows', () async {
+    final window = DesktopWindow.withChannel(channel);
+    final wanted = window.popoverWanted.first;
+    final shown = window.popoverVisibility.first;
+    const codec = StandardMethodCodec();
+
+    for (final call in const [
+      MethodCall('popover.wanted'),
+      MethodCall('popover.visible', {'value': true}),
+    ]) {
+      await messenger.handlePlatformMessage(
+        DesktopWindow.channelName,
+        codec.encodeMethodCall(call),
+        (_) {},
+      );
+    }
+
+    await wanted;
+    expect(await shown, isTrue);
+  });
 }

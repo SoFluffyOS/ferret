@@ -195,6 +195,14 @@ Future<FerretApp> _startApp({
     nameOf: engine.displayNameOf,
   ).start();
   final ferretMenubar = FerretMenubar();
+  final engineWindows = EngineWindows.start();
+  final trayPopover = switch (engineWindows) {
+    final windows? when Platform.isWindows => TrayPopover(
+      windows: windows,
+      desktop: DesktopWindow(),
+    ),
+    _ => null,
+  };
   final views = AppViews(
     menubar: ferretMenubar,
     settings: settings,
@@ -202,10 +210,11 @@ Future<FerretApp> _startApp({
       true => DesktopWindow(),
       false => null,
     },
+    trayPopover: trayPopover,
   );
   final featureContext = FeatureContext(
     engine: engine,
-    navigatorKey: switch (ferretMenubar.isSupported) {
+    navigatorKey: switch (ferretMenubar.isSupported || trayPopover != null) {
       true => views.navigatorKey,
       false => views.mainNavigatorKey,
     },
@@ -227,7 +236,7 @@ Future<FerretApp> _startApp({
   }
   final featureWindows = FeatureWindowHost(
     menubar: ferretMenubar,
-    engineWindows: EngineWindows.start(),
+    engineWindows: engineWindows,
     settings: settings,
   );
   featureContext
@@ -281,6 +290,9 @@ Future<FerretApp> _startApp({
     featureWindows: featureWindows,
     floatingPanel: floatingPanel,
   );
+  if (trayPopover != null) {
+    _holdPopoverWhilePrompting(appLock, trayPopover.setHeldOpen);
+  }
   final menubar = MenubarBinding(
     host: host,
     pause: pause,
@@ -302,6 +314,10 @@ Future<FerretApp> _startApp({
     lock: appLock,
   ).start();
 
+  // Last, so a start that failed before leaves nothing listening for the
+  // tray icon.
+  await trayPopover?.start();
+
   final app = FerretApp(
     host: host,
     pause: pause,
@@ -316,6 +332,10 @@ Future<FerretApp> _startApp({
     views: switch (ferretMenubar.isSupported) {
       true => views,
       false => null,
+    },
+    trayViews: switch (trayPopover) {
+      null => null,
+      _ => views,
     },
   );
   onStarted?.call(engine, appLock);
@@ -359,13 +379,16 @@ void _lockOnItsOwn(
     atScreenChanges: screen.changes,
     shownChanges: shown.changes,
   ).start();
-  _holdPopoverWhilePrompting(lock, menubar);
+  _holdPopoverWhilePrompting(lock, menubar.setHeldOpen);
 }
 
-/// The Touch ID prompt takes the focus, which closes the popover. Ferret
-/// would then count as hidden, and with "Right away" lock again behind the
-/// prompt it just passed.
-void _holdPopoverWhilePrompting(AppLock lock, FerretMenubar menubar) {
+/// The Touch ID or Windows Hello prompt takes the focus, which closes the
+/// popover. Ferret would then count as hidden, and with "Right away" lock
+/// again behind the prompt it just passed.
+void _holdPopoverWhilePrompting(
+  AppLock lock,
+  Future<void> Function(bool heldOpen) setHeldOpen,
+) {
   var held = false;
   lock.addListener(() {
     if (lock.isPrompting == held) {
@@ -373,7 +396,7 @@ void _holdPopoverWhilePrompting(AppLock lock, FerretMenubar menubar) {
     }
 
     held = lock.isPrompting;
-    unawaited(menubar.setHeldOpen(held));
+    unawaited(setHeldOpen(held));
   });
 }
 

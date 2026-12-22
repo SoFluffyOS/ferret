@@ -10,10 +10,13 @@ import 'package:flutter/services.dart';
 ///
 /// Runner methods: `window.setHideOnClose {value}`, `window.show`,
 /// `window.hide`, `window.toggle`, `window.quit`, `window.startedHidden`,
-/// `tray.set {tooltip, items}` (Windows), `tray.remove` (Windows).
-/// Runner calls: `window.closedToTray`, `tray.select {id}`. Clicking the
-/// tray icon shows or hides the window in the runner itself, so it still
-/// answers while Dart is busy.
+/// `tray.set {tooltip, items}` (Windows), `tray.remove` (Windows),
+/// `popover.setEnabled {value}`, `popover.adopt {handle, width, height}`,
+/// `popover.hide` and `popover.setHeldOpen {value}` (Windows).
+/// Runner calls: `window.closedToTray`, `tray.select {id}`,
+/// `popover.wanted`, `popover.visible {value}`. Clicking the tray icon
+/// opens or closes the popover, or without one the window, in the runner
+/// itself; only the first click asks for the popover's window.
 class DesktopWindow {
   factory DesktopWindow() =>
       _instance ??= DesktopWindow.withChannel(const MethodChannel(channelName));
@@ -29,12 +32,20 @@ class DesktopWindow {
   final MethodChannel _channel;
   final StreamController<void> _closedToTray = .broadcast();
   final StreamController<String> _traySelections = .broadcast();
+  final StreamController<void> _popoverWanted = .broadcast();
+  final StreamController<bool> _popoverVisibility = .broadcast();
 
   /// The window was closed and Ferret stayed in the tray.
   Stream<void> get closedToTray => _closedToTray.stream;
 
   /// A line of the runner's tray menu was picked, by its id (Windows).
   Stream<String> get traySelections => _traySelections.stream;
+
+  /// The tray icon was clicked and the popover has no window yet (Windows).
+  Stream<void> get popoverWanted => _popoverWanted.stream;
+
+  /// Whether the tray popover shows, each time it changes (Windows).
+  Stream<bool> get popoverVisibility => _popoverVisibility.stream;
 
   /// Closing the window hides it when [hide] is true, and quits otherwise.
   Future<void> setHideOnClose(bool hide) =>
@@ -65,6 +76,28 @@ class DesktopWindow {
 
   Future<void> removeTray() => _call('tray.remove');
 
+  /// Clicking the tray icon opens a popover when [enabled], and shows or
+  /// hides the window otherwise. Either way the runner lets go of a
+  /// popover it had.
+  Future<void> setPopoverEnabled(bool enabled) =>
+      _call('popover.setEnabled', {'value': enabled});
+
+  /// Makes the window [handle], not shown yet, the tray popover, of [size]
+  /// in points. False when the runner couldn't.
+  Future<bool> adoptPopover(int handle, Size size) async =>
+      await _value<bool>('popover.adopt', {
+        'handle': handle,
+        'width': size.width.round(),
+        'height': size.height.round(),
+      }) ??
+      false;
+
+  Future<void> hidePopover() => _call('popover.hide');
+
+  /// Keeps the popover open while something else has the focus.
+  Future<void> setPopoverHeldOpen(bool heldOpen) =>
+      _call('popover.setHeldOpen', {'value': heldOpen});
+
   Future<void> _call(String method, [Object? arguments]) async {
     await _value<Object>(method, arguments);
   }
@@ -85,6 +118,12 @@ class DesktopWindow {
     switch (call.method) {
       case 'window.closedToTray':
         _closedToTray.add(null);
+      case 'popover.wanted':
+        _popoverWanted.add(null);
+      case 'popover.visible':
+        if (call.arguments case {'value': final bool isVisible}) {
+          _popoverVisibility.add(isVisible);
+        }
       case 'tray.select':
         if (call.arguments case {'id': final String id}) {
           _traySelections.add(id);

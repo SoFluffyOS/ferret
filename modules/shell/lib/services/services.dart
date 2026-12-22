@@ -65,6 +65,7 @@ export 'package:shell/services/switcher_privacy.dart';
 export 'package:shell/services/system_notifier.dart';
 export 'package:shell/services/system_window.dart';
 export 'package:shell/services/tips.dart';
+export 'package:shell/services/tray_popover.dart';
 export 'package:shell/services/tray_status.dart';
 export 'package:shell/services/unlock_result.dart';
 export 'package:shell/services/uptime.dart';
