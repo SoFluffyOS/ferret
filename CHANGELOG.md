@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 Ferret Desktop becomes a desktop for your phone, on a Mac, Windows or Linux.
 
 ### Added
