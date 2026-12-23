@@ -37,7 +37,7 @@ Files from your paired devices are accepted on their own. No prompt to click.
 
 When a transfer finishes, you get one quiet notice, such as **IMG_2041.jpg from Pixel 9**, with **Open** and **Show in Finder** (**Show in folder** on Windows, Linux and Android). Its line in **Activity** has the same buttons.
 
-On a Mac, that line IS the file: drag it to Finder, your desktop or any app (Mail, Messages, an editor) and a copy lands there. Select it with the arrow keys and press Space for Quick Look.
+On a computer, that line IS the file: drag it to your file manager, your desktop or any app (mail, a chat, an editor) and a copy lands there. On a Mac, select it with the arrow keys and press Space for Quick Look.
 
 Files from a phone that isn't paired (LocalSend or Quick Share) wait under **Needs you** at the top of the home screen: **Ana's Pixel wants to send** · **2 files · 6 MB**, with **Decline** and **Accept**. Tap the line to see everything about the offer first.
 
@@ -85,7 +85,7 @@ LocalSend and Quick Share carry folders too: a folder you send to LocalSend arri
 
 Share text to **Send with Ferret** on Android and it arrives as a notice on your other device, with a **Copy** button. A link asks first: send it as text, or **Open on MacBook** to open it there, like [Handoff](handoff.md).
 
-On a Mac, drag text onto a device in the popover or the window: it lands on that device's clipboard. Drag a link and it opens there. See [Clipboard](clipboard.md) and [Handoff](handoff.md).
+On a computer, drag text onto a device in Ferret's window: it lands on that device's clipboard. Drag a link and it opens there. On a Mac, the popover takes both too. See [Clipboard](clipboard.md) and [Handoff](handoff.md).
 
 ## 🔁 Dropped connection? It continues
 

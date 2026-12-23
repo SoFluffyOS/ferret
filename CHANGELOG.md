@@ -6,9 +6,11 @@
 
 #### 🪟 Windows
 - **Ferret by the clock**: click the tray icon for a small window with your devices, as in a Mac's menu bar, without opening the whole app. [How](docs/getting-started/windows.md#-the-tray-and-closing-the-window)
+- **Drag and drop**: drop text and links on a device, not only files, or attachments straight from a mail. Drag a file that just arrived, a photo or a clip out into any app. [How](docs/features/drop.md)
 
 #### 🐧 Linux
 - **Ferret by the panel**: click the tray icon for a small window with your devices, on X11 and on Wayland outside GNOME. [How](docs/getting-started/linux.md#-the-tray-and-closing-the-window)
+- **Drag and drop**: drop text, links and pictures on a device, not only files. Drag a file that just arrived, a photo or a clip out into any app. [How](docs/features/drop.md)
 
 ### Fixed
 
@@ -18,6 +20,7 @@
 #### 🪟 Windows
 - **Lock when hidden**: with a Ferret PIN, closing Ferret to the tray now counts as hidden once no phone window is open either, so it locks after the time you picked. [How](docs/getting-started/ferret-pin.md)
 - **Quitting**: Ferret no longer crashes as it closes.
+- **Dropped files**: their paths are no longer printed when Ferret runs from a terminal.
 
 ## [0.7.0] - 2026-12-22
 

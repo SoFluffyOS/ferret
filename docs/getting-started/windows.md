@@ -65,7 +65,7 @@ Ferret puts an icon in the notification area, next to the clock. **Click it and 
 - **Things that need room open the big window**: click a device or **Settings**, and the small one steps aside. **•••** → **Open Ferret window** does it too.
 - **It's the same Ferret.** Pause in one and the other shows it right away.
 - **Keys**: Ctrl+N adds a device, Ctrl+, opens Settings.
-- **Files**: drop them on the big window. Dragging from another window closes the small one.
+- **Drag and drop**: drop files, text or links on a device in the big window. Dragging from another app closes the small one. Drag a file that just arrived or a clip out of either one, or a photo out of the big one, into Explorer or any app.
 
 Right-click the icon for **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. **Open Ferret** opens the big window. A pause holds when Ferret restarts.
 

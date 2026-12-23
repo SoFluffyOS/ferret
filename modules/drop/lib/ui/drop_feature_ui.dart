@@ -32,7 +32,8 @@ class DropFeatureUi extends FeatureUi {
   /// [filesToSend] are the files this run was started with (`ferret send`),
   /// sent once the app is up. [handoff] takes the files of later runs. A
   /// share waits up to [connectGrace] for a device to connect, since the
-  /// share may be what started or woke Ferret.
+  /// share may be what started or woke Ferret. [copies] are the files made
+  /// here of things dropped that were none.
   DropFeatureUi({
     FerretDrop? plugin,
     DropFeature? feature,
@@ -41,6 +42,7 @@ class DropFeatureUi extends FeatureUi {
     Duration connectGrace = const Duration(seconds: 10),
     Future<String> Function()? describeFolder,
     MulticastNeed? multicastNeed,
+    DropCopies? copies,
   }) : this._(
          plugin ?? FerretDrop(),
          feature,
@@ -49,6 +51,7 @@ class DropFeatureUi extends FeatureUi {
          connectGrace,
          describeFolder,
          multicastNeed,
+         copies ?? DropCopies(),
        );
 
   DropFeatureUi._(
@@ -59,6 +62,7 @@ class DropFeatureUi extends FeatureUi {
     this._connectGrace,
     this._describeFolder,
     MulticastNeed? multicastNeed,
+    this._copies,
   ) : feature =
           feature ??
           DropFeature(
@@ -70,6 +74,8 @@ class DropFeatureUi extends FeatureUi {
 
   @override
   final DropFeature feature;
+
+  final DropCopies _copies;
 
   final FerretDrop _plugin;
   final List<String> _filesToSend;
@@ -167,6 +173,7 @@ class DropFeatureUi extends FeatureUi {
 
   @override
   Future<void> onAppStarted(FeatureContext context) async {
+    unawaited(_copies.sweep());
     final viewModel = _dropViewModel
       ..askLocalNetwork = () async {
         final here = context.navigatorKey.currentContext;
@@ -589,12 +596,20 @@ class DropFeatureUi extends FeatureUi {
       return Stream.value(FilesSendFailed(l10n.noticeNoDeviceBody));
     }
 
+    // A copy sent to several devices can't be deleted when the first one
+    // has it; the next sweep takes it.
+    final areCopies = _copies.areCopies(paths);
+    if (areCopies) {
+      unawaited(_copies.sweep());
+    }
+
     final transferIds = <String>[];
     for (final target in targets) {
       // Locked while a folder's files were read: nothing is offered.
       final transfer = await _dropViewModel.sendFiles(
         target.deviceId,
         paths,
+        temporary: areCopies && targets.length == 1,
         mayGo: () => !feature.isLocked,
       );
       if (transfer != null) {

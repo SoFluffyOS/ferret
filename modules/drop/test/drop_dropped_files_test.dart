@@ -45,7 +45,10 @@ void main() {
       laptopStore: folderStore(Directory(p.join(root.path, 'laptop'))),
       phoneStore: folderStore(Directory(p.join(root.path, 'phone'))),
     );
-    ui = DropFeatureUi(feature: link.laptop.feature);
+    ui = DropFeatureUi(
+      feature: link.laptop.feature,
+      copies: DropCopies(root: root, supported: true),
+    );
     source = await randomFile(root, 'photo.jpg', 2048);
   });
 
@@ -82,6 +85,25 @@ void main() {
       await progress?.last,
       isA<FilesSent>().having((sent) => sent.names, 'names', ['photo.jpg']),
     );
+  });
+
+  test('a copy made of something dropped goes once it was sent, never a '
+      'file of the person\'s own', () async {
+    final folder = Directory(p.join(root.path, 'ferret-drops', 'one'));
+    await folder.create(recursive: true);
+    final copy = await source.copy(p.join(folder.path, 'Image.png'));
+
+    final own = await ui.onFilesDropped(context, [
+      source.path,
+    ], deviceId: 'phone-id');
+    await own?.last;
+    final copied = await ui.onFilesDropped(context, [
+      copy.path,
+    ], deviceId: 'phone-id');
+    expect(await copied?.last, isA<FilesSent>());
+
+    await until(() => !copy.existsSync());
+    expect(source.existsSync(), isTrue);
   });
 
   test('files dropped anywhere else go to every connected device', () async {

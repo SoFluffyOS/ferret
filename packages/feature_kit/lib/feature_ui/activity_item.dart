@@ -84,9 +84,9 @@ class ActivityItem {
   final VoidCallback? onTap;
 
   /// Paths of the files on this device the line is about, such as a file
-  /// that just arrived. On a Mac the line can then be dragged to Finder or
-  /// another app, and Space shows them in Quick Look. Never a `content://`
-  /// URI.
+  /// that just arrived. On a computer the line can then be dragged into
+  /// another app, and on a Mac Space shows them in Quick Look. Never a
+  /// `content://` URI.
   final List<String> files;
 
   /// Takes the line away, behind a small ✕ at its end. Null when the line

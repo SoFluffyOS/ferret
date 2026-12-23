@@ -6,6 +6,7 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_battery/ferret_battery.dart';
 import 'package:ferret_bonjour/ferret_bonjour.dart';
+import 'package:ferret_drag/ferret_drag.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 import 'package:ferret_system/ferret_system.dart';
 import 'package:flutter/widgets.dart';
@@ -265,6 +266,10 @@ Future<FerretApp> _startApp({
       ..systemDrags = MenubarSystemDrags(ferretMenubar);
     OnLock(appLock, () => unawaited(ferretMenubar.closeQuickLook())).start();
   }
+  final systemDrag = FerretDrag();
+  if (systemDrag.isSupported) {
+    featureContext.dragOut = SystemDragOut(systemDrag);
+  }
   final floatingPanel = switch (ferretMenubar.isSupported) {
     true => FloatingPanelHost(menubar: ferretMenubar),
     false => null,
@@ -324,6 +329,11 @@ Future<FerretApp> _startApp({
     features: features,
     featureContext: featureContext,
     menubar: menubar.menubar,
+    drops: switch (systemDrag.isSupported) {
+      true => SystemViewDrops(systemDrag),
+      false when ferretMenubar.isSupported => MenubarViewDrops(ferretMenubar),
+      false => null,
+    },
     navigation: navigation,
     featureWindows: featureWindows,
     floatingPanel: floatingPanel,

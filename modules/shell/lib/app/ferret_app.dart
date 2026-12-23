@@ -23,6 +23,7 @@ class FerretApp extends StatelessWidget {
     required this.features,
     required this.featureContext,
     this.menubar,
+    this.drops,
     this.views,
     this.trayViews,
     this.navigation,
@@ -40,8 +41,11 @@ class FerretApp extends StatelessWidget {
   final List<FeatureUi> features;
   final FeatureContext featureContext;
 
-  /// The macOS menubar, for files dragged over its popover and icon.
+  /// The macOS menubar, for files dropped on its icon.
   final FerretMenubar? menubar;
+
+  /// Things dragged over any of Ferret's windows, on computers.
+  final ViewDrops? drops;
 
   final AppViews? views;
 
@@ -83,6 +87,8 @@ class FerretApp extends StatelessWidget {
         if (trayViews?.trayPopover case final popover?)
           ChangeNotifierProvider.value(value: popover),
         if (menubar case final menubar?) Provider.value(value: menubar),
+        Provider<ViewDrops?>.value(value: drops),
+        Provider<DragOut?>.value(value: featureContext.dragOut),
         if (featureWindows case final featureWindows?)
           ChangeNotifierProvider.value(value: featureWindows),
         if (floatingPanel case final floatingPanel?)

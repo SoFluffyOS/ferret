@@ -37,6 +37,7 @@ workspace:
   - packages/ferret_calls
   - packages/ferret_camera
   - packages/ferret_clipboard
+  - packages/ferret_drag
   - packages/ferret_drop
   - packages/ferret_find
   - packages/ferret_handoff

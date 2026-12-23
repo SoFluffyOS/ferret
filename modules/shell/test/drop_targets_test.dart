@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_kit.dart';
+import 'package:ferret_drag/ferret_drag.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 // The host API is only reachable from the plugin's sources.
 // ignore: implementation_imports
@@ -96,14 +97,16 @@ class _RecordingFeature extends FeatureUi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Sends [method] the way desktop_drop's Windows and Linux code does.
-Future<void> _desktopDrop(
+/// Sends [method] the way ferret_drag's Windows and Linux code does.
+Future<void> _systemDrag(
   WidgetTester tester,
-  String method,
-  Object? arguments,
-) => tester.binding.defaultBinaryMessenger.handlePlatformMessage(
-  'desktop_drop',
-  const StandardMethodCodec().encodeMethodCall(MethodCall(method, arguments)),
+  String method, [
+  Map<String, Object?> arguments = const {},
+]) => tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+  FerretDrag.channelName,
+  const StandardMethodCodec().encodeMethodCall(
+    MethodCall(method, {'view': _viewId, ...arguments}),
+  ),
   (_) {},
 );
 
@@ -127,7 +130,7 @@ void main() {
     required List<DeviceStatus> devices,
     Size size = const Size(380, 560),
     Widget child = const Text('Home'),
-    bool? desktopDrop,
+    bool throughSystem = false,
     AppLockStatus? appLock,
   }) async {
     tester.view
@@ -135,8 +138,16 @@ void main() {
       ..physicalSize = size;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      ChangeNotifierProvider<EngineHost>.value(
-        value: _FakeHost(devices),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<EngineHost>.value(value: _FakeHost(devices)),
+          Provider<ViewDrops?>.value(
+            value: switch (throughSystem) {
+              true => SystemViewDrops(FerretDrag(supported: true)),
+              false => MenubarViewDrops(menubar),
+            },
+          ),
+        ],
         child: ShellScope(
           features: [feature],
           featureContext: FeatureContext(
@@ -147,7 +158,6 @@ void main() {
           child: testApp(
             FileDropZone(
               menubar: menubar,
-              desktopDrop: desktopDrop,
               child: child,
             ),
           ),
@@ -414,7 +424,6 @@ void main() {
         size: windowSize,
         child: page,
         // The menubar sends the drag here on every platform.
-        desktopDrop: false,
       );
       menubar.onDragEntered(_viewId, 600, 300, 1, .files, false);
       await settle(tester);
@@ -446,7 +455,6 @@ void main() {
         size: windowSize,
         child: page,
         // The menubar sends the drag here on every platform.
-        desktopDrop: false,
       );
       final overPage = tester.getCenter(find.text('Page'));
       menubar.onDragEntered(
@@ -474,7 +482,6 @@ void main() {
         size: windowSize,
         child: page,
         // The menubar sends the drag here on every platform.
-        desktopDrop: false,
       );
 
       menubar.onFilesDropped(['/a.jpg']);
@@ -484,24 +491,37 @@ void main() {
     });
 
     testWidgets('on Windows and Linux a drag from the system finds the row '
-        'under the pointer through desktop_drop', (tester) async {
+        'under the pointer', (tester) async {
       await pumpZone(
         tester,
         devices: [pixel, tablet],
         size: windowSize,
         child: page,
-        desktopDrop: true,
+        throughSystem: true,
       );
       final overPage = tester.getCenter(find.text('Page'));
-      await _desktopDrop(tester, 'entered', [overPage.dx, overPage.dy]);
+      await _systemDrag(tester, 'entered', {
+        'x': overPage.dx,
+        'y': overPage.dy,
+        'count': 1,
+        'content': 'files',
+        'fromApp': false,
+      });
       await settle(tester);
 
       expect(find.byType(DropTargetTile), findsNothing);
       expect(find.text('Page'), findsOneWidget);
 
       final overPixel = tester.getCenter(find.text('Pixel row'));
-      await _desktopDrop(tester, 'updated', [overPixel.dx, overPixel.dy]);
-      await _desktopDrop(tester, 'performOperation', ['/a.jpg']);
+      await _systemDrag(tester, 'moved', {
+        'x': overPixel.dx,
+        'y': overPixel.dy,
+      });
+      await _systemDrag(tester, 'files', {
+        'x': overPixel.dx,
+        'y': overPixel.dy,
+        'paths': ['/a.jpg'],
+      });
       await settle(tester);
 
       expect(feature.drops.single.$1, ['/a.jpg']);
@@ -509,7 +529,7 @@ void main() {
       expect(find.text('Sending to Pixel 7'), findsOneWidget);
     });
 
-    testWidgets('a desktop_drop drag that leaves sends nothing', (
+    testWidgets('on Windows and Linux a drag that leaves sends nothing', (
       tester,
     ) async {
       await pumpZone(
@@ -517,11 +537,17 @@ void main() {
         devices: [pixel, tablet],
         size: windowSize,
         child: page,
-        desktopDrop: true,
+        throughSystem: true,
       );
       final overPixel = tester.getCenter(find.text('Pixel row'));
-      await _desktopDrop(tester, 'entered', [overPixel.dx, overPixel.dy]);
-      await _desktopDrop(tester, 'exited', null);
+      await _systemDrag(tester, 'entered', {
+        'x': overPixel.dx,
+        'y': overPixel.dy,
+        'count': 1,
+        'content': 'files',
+        'fromApp': false,
+      });
+      await _systemDrag(tester, 'exited');
       await settle(tester);
 
       expect(feature.drops, isEmpty);

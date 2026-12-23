@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
 // The pigeon API is what a fake of the Mac side implements.
@@ -16,15 +14,21 @@ import 'test_app.dart';
 
 class _FakeMenubarApi implements MenubarHostApi {
   final List<List<String>> previewed = [];
-  final List<(int, List<String>)> dragged = [];
 
   @override
   Future<void> toggleQuickLook(List<String> paths) async =>
       previewed.add(paths);
 
   @override
-  Future<bool> startFileDrag(int viewId, List<String> paths) async {
-    dragged.add((viewId, paths));
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeDragOut implements DragOut {
+  final List<List<String>> dragged = [];
+
+  @override
+  Future<bool> files(int viewId, List<String> paths) async {
+    dragged.add(paths);
     return true;
   }
 
@@ -34,9 +38,13 @@ class _FakeMenubarApi implements MenubarHostApi {
 
 void main() {
   late _FakeMenubarApi api;
+  late _FakeDragOut dragOut;
 
-  Widget line(ActivityItem item) => Provider<FerretMenubar>.value(
-    value: FerretMenubar(api: api),
+  Widget line(ActivityItem item) => MultiProvider(
+    providers: [
+      Provider.value(value: FerretMenubar(api: api, supported: true)),
+      Provider<DragOut?>.value(value: dragOut),
+    ],
     child: testApp(
       KeyboardLines(
         child: Column(
@@ -47,7 +55,10 @@ void main() {
     ),
   );
 
-  setUp(() => api = _FakeMenubarApi());
+  setUp(() {
+    api = _FakeMenubarApi();
+    dragOut = _FakeDragOut();
+  });
 
   testWidgets(
     'Space shows a received file in Quick Look, a drag takes it out',
@@ -75,9 +86,8 @@ void main() {
       expect(api.previewed, [
         ['/Users/me/Downloads/IMG_2041.jpg'],
       ]);
-      expect(api.dragged.single.$2, ['/Users/me/Downloads/IMG_2041.jpg']);
+      expect(dragOut.dragged.single, ['/Users/me/Downloads/IMG_2041.jpg']);
     },
-    skip: !Platform.isMacOS,
   );
 
   testWidgets('a line about no file has nothing to preview or drag', (
@@ -100,6 +110,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.previewed, isEmpty);
-    expect(api.dragged, isEmpty);
+    expect(dragOut.dragged, isEmpty);
   });
 }

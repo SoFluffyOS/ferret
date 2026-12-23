@@ -36,18 +36,18 @@ Open the phone in Ferret and click **Photos**.
 - Click a photo to see it bigger, then **Save**. Once it's here, **Open** shows it in its app (that's how a video plays) and **Show in folder** finds the file.
 - Click **Select**, pick a few, then **Save 3 photos**.
 
-## 🖱️ Drag them into any app (Mac)
+## 🖱️ Drag them into any app
 
-Need that screenshot in Slack, Mail or a Keynote slide? Don't save it first. Drag the tile out of the grid and drop it there. That's it.
+Need that screenshot in a chat, a mail or a slide? Don't save it first. Drag the tile out of the grid and drop it there. That's it.
 
 - Drag the big photo on its own page the same way.
 - Selected a few? Drag one of them and they all go.
-- The drag starts right away. The phone sends the full photo only once you drop it, and the app you dropped on waits a moment for it.
+- The drag starts right away. The phone sends the full photo once the app you drag it to asks for it, usually when you drop it, and that app waits a moment for it. On Linux some apps ask while you're still over them.
 - A copy also lands in your receive folder, with its line in Activity. Drag the same photo again and it comes straight from there.
 
-It works in the popover too: open the phone, click **Photos**, and drag. Mac only for now.
+It works on macOS, Windows and Linux: open the phone, click **Photos**, and drag. On a Mac that works in the popover too.
 
-Saved photos go through the same transfer as [Drop](drop.md): checked end to end, and they pick up where they stopped if the Wi-Fi drops. Activity says **Saved 3 photos from Pixel 7**. Drag that line to Finder, or press Space to look at it.
+Saved photos go through the same transfer as [Drop](drop.md): checked end to end, and they pick up where they stopped if the Wi-Fi drops. Activity says **Saved 3 photos from Pixel 7**. Drag that line into any app, or press Space on a Mac to look at it.
 
 Thumbnails stay in `~/.sofluffy/ferret/cache/photos` on the computer, so the grid opens fast next time. Ferret keeps at most 64 MB there and drops the oldest first. Unpair the phone and its thumbnails are gone.
 
@@ -92,7 +92,7 @@ Photos follow [private previews](../getting-started/shared-computer.md). While t
 | Computers | Browse and save from a phone. A computer has no photos to share |
 | Android | Shares photos, videos and screenshots while Ferret runs |
 | iPhone | Shares only while Ferret is open |
-| Not in this version | Deleting from the computer (on purpose), dragging photos out on Windows and Linux, albums |
+| Not in this version | Deleting from the computer (on purpose), albums |
 
 Want a full photo backup? That's a job for Syncthing or Immich. Ferret shows and fetches, it doesn't sync.
 

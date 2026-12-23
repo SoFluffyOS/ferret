@@ -28,7 +28,7 @@ Nothing to open, nothing to press. **Activity** on the home screen keeps the tra
 
 Already had the same thing on your clipboard? Ferret leaves it be and still notes "Copied on Pixel", so you know it arrived.
 
-Want to send just a few words without copying them? On a Mac, select them and drag them onto a device in Ferret's popover or window. They land on that device's clipboard. With a device selected in the popover, ⌘V sends it what you copied.
+Want to send just a few words without copying them? On a computer, select them and drag them onto a device in Ferret's window (on a Mac, the popover too). They land on that device's clipboard. With a device selected in the Mac's popover, ⌘V sends it what you copied.
 
 Copied while your other device was asleep? If it reconnects within 2 minutes, it still gets your last copy. Older copies are never replayed.
 
@@ -63,7 +63,7 @@ Copied something ten minutes ago and pasted over it since? Open **••• → 
 
 On a Mac it's even quicker: press **⌃⌥V** in any app. Change the keys or turn them off in **Settings → Advanced → Recent clips from anywhere**.
 
-- 🖱️ On a Mac, drag a clip into any app instead. Text lands as text, a link as a link, an image as a picture file. No Copy, no Paste.
+- 🖱️ On a computer, drag a clip into any app instead. Text lands as text, a link as a link, an image as a picture file. No Copy, no Paste.
 - 🔑 Private clips (passwords, codes) are never listed.
 - 🙈 On a computer where a phone's previews are hidden, its clips show as **Copied on Pixel 7**, not what they hold. **Copy** still works, dragging doesn't.
 - 🧠 The list lives in memory only. Quit Ferret and it's gone.
