@@ -68,9 +68,9 @@ void main() {
 
     await guestSends();
 
-    await until(() => !laptop.localSend.receiveState.isOn);
-    expect(viewModel.isGuestOnce, isFalse);
-    expect(viewModel.isOpenToOthers, isFalse);
+    // The view model hears of it a moment after the receiver stopped.
+    await until(() => !viewModel.isGuestOnce && !viewModel.isOpenToOthers);
+    expect(laptop.localSend.receiveState.isOn, isFalse);
   });
 
   test('the usual window stays open after a file', () async {

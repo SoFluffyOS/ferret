@@ -14,6 +14,9 @@
 
 ### Fixed
 
+#### 📦 Files
+- **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
+
 #### 🐧 Linux
 - **Phone windows**: they keep moving after you close Ferret's own window to the tray, and typing goes to the window in front.
 

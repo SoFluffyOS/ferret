@@ -113,6 +113,10 @@ class DropSender {
     }
 
     await job.stopped;
+    if (!_jobs.containsKey(id)) {
+      return;
+    }
+
     job.cancelled = false;
     _run(job, offer: true);
   }
@@ -327,6 +331,11 @@ class DropSender {
             timeout: offerTimeout,
           ),
         );
+        if (job.cancelled) {
+          await _stopAccepted(session, job, answer);
+          return;
+        }
+
         if (!answer.accepted) {
           _declined(job, answer);
           return;
@@ -638,6 +647,24 @@ class DropSender {
       bytesPerSecond: job.speed.bytesPerSecond,
     ),
   );
+
+  /// The yes to an offer cancelled meanwhile. The Cancel sent then may have
+  /// come before the receiver knew the transfer, so it hears it again
+  /// rather than waiting for files that never come.
+  Future<void> _stopAccepted(
+    Session session,
+    OutgoingJob job,
+    TransferAnswer answer,
+  ) async {
+    if (!answer.accepted) {
+      return;
+    }
+
+    await _sendQuietly(
+      session,
+      Cancel(transferId: job.id, reason: .FAILURE_REASON_CANCELLED),
+    );
+  }
 
   /// The receiver said no. A storage answer that carries its free bytes
   /// means the files don't fit there; older receivers never send them.
