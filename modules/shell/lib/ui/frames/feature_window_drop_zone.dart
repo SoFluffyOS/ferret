@@ -69,7 +69,7 @@ class _FeatureWindowDropZoneState extends State<FeatureWindowDropZone> {
     }
 
     if (_isLocked) {
-      _viewModel.cancel();
+      _viewModel.stopChoosing();
       return;
     }
 

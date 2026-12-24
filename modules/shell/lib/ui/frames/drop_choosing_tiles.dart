@@ -73,7 +73,7 @@ class DropChoosingTiles extends StatelessWidget {
               GhostButton(
                 mainAxisSize: .min,
                 label: l10n.dropCancel,
-                onPressed: viewModel.cancel,
+                onPressed: viewModel.stopChoosing,
               ),
           ],
         ),

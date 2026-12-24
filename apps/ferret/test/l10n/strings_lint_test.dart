@@ -45,6 +45,7 @@ const _allowed = {
   },
   // The app's name in the window list and the task switcher.
   'modules/shell/lib/app/app_view.dart': {'Ferret'},
+  'modules/shell/lib/services/tray_popover.dart': {'Ferret'},
 };
 
 List<File> _dartSources() => [

@@ -4,7 +4,7 @@ import 'package:engine/engine.dart';
 import 'package:feature_kit/feature_ui/drag_out.dart';
 import 'package:feature_kit/feature_ui/drop_receiver.dart';
 import 'package:feature_kit/feature_ui/feature_window.dart';
-import 'package:feature_kit/feature_ui/files_send_progress.dart';
+import 'package:feature_kit/feature_ui/files_send.dart';
 import 'package:feature_kit/feature_ui/link_opener.dart';
 import 'package:feature_kit/feature_ui/local_network_gate.dart';
 import 'package:feature_kit/feature_ui/phone_media.dart';
@@ -135,9 +135,9 @@ class FeatureContext {
   LinkOpener? linkOpener;
 
   /// Sends files to the paired device [deviceId] the way a drop on its row
-  /// does, through whichever feature takes files: how sending goes, or
+  /// does, through whichever feature takes files: the send, or
   /// null when none took them. Null until the shell set it.
-  Future<Stream<FilesSendProgress>?> Function(
+  Future<FilesSend?> Function(
     List<String> paths,
     String deviceId,
   )?

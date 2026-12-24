@@ -164,6 +164,7 @@
   "dropTryAgain": "ลองอีกครั้ง",
   "dropClose": "ปิด",
   "dropCancel": "ยกเลิก",
+  "dropHide": "ซ่อน",
   "dropSendTo": "ส่งไปยัง {name}",
   "dropSendToAll": "ส่งไปยังอุปกรณ์ทั้ง {count, plural, other{{count} เครื่อง}}",
   "dropToSendTo": "วางเพื่อส่งไปยัง {name}",

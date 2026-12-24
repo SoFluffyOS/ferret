@@ -11,7 +11,7 @@ import 'package:mirroring/models/models.dart';
 import 'package:path/path.dart' as p;
 
 /// Sends files to the paired device [deviceId] with Drop.
-typedef SendWithDrop = Future<Stream<FilesSendProgress>?> Function(
+typedef SendWithDrop = Future<FilesSend?> Function(
   List<String> paths,
   String deviceId,
 );
@@ -869,9 +869,9 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
     unawaited(_sending?.cancel());
     _sending = null;
     _sendStage = stageId;
-    final Stream<FilesSendProgress>? progress;
+    final FilesSend? sending;
     try {
-      progress = await send(paths, deviceId);
+      sending = await send(paths, deviceId);
     } on Object catch (error) {
       printWarning('Sending with Drop failed', error.runtimeType);
       if (run == _sendRun && !_disposed) {
@@ -886,11 +886,11 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
 
     if (run != _sendRun || _disposed) {
       // Another send, or leaving, came meanwhile: this one is let go.
-      unawaited(progress?.listen(null).cancel());
+      unawaited(sending?.progress.listen(null).cancel());
       return true;
     }
 
-    if (progress == null) {
+    if (sending == null) {
       _show(
         FilesFailed(name: name, count: count),
         stageId: stageId,
@@ -906,7 +906,7 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
       );
     }
 
-    _sending = progress.listen(
+    _sending = sending.progress.listen(
       (event) => switch (event) {
         FilesSending(:final fraction) => _progress(
           FilesCopying(
@@ -926,10 +926,20 @@ class StageDropsViewModel extends ChangeNotifier implements DropReceiver {
           FilesFailed(name: name, count: count),
           stageId: stageId,
         ),
+        FilesSendCancelled() => _sendCancelled(stageId),
       },
       onError: failed,
     );
     return true;
+  }
+
+  /// Stopped in Activity: its line goes, and what waited behind it shows.
+  void _sendCancelled(String stageId) {
+    if (_noticeStage != stageId || _notice is! FilesCopying) {
+      return;
+    }
+
+    _showNext();
   }
 
   /// Says what arrived, as Drop says it: on an Android, an app among it

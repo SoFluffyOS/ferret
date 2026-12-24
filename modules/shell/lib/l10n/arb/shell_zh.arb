@@ -164,6 +164,7 @@
   "dropTryAgain": "重试",
   "dropClose": "关闭",
   "dropCancel": "取消",
+  "dropHide": "隐藏",
   "dropSendTo": "发送到 {name}",
   "dropSendToAll": "发送到全部 {count, plural, other{{count} 台设备}}",
   "dropToSendTo": "拖到这里，发送到 {name}",

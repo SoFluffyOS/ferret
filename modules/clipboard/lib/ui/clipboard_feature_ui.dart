@@ -304,14 +304,14 @@ class ClipboardFeatureUi extends FeatureUi {
 
   /// Text dragged onto a device lands on its clipboard.
   @override
-  Future<Stream<FilesSendProgress>?> onTextDropped(
+  Future<FilesSend?> onTextDropped(
     FeatureContext feature,
     String text, {
     String? deviceId,
   }) async {
     final result = await this.feature.sendText(text, toDeviceId: deviceId);
 
-    return Stream.value(switch (result) {
+    return .over(switch (result) {
       .sent => const FilesSent(),
       _ => FilesSendFailed(_localizations().resultOf(result)),
     });

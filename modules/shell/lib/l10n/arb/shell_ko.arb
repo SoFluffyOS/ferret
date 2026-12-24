@@ -164,6 +164,7 @@
   "dropTryAgain": "다시 시도",
   "dropClose": "닫기",
   "dropCancel": "취소",
+  "dropHide": "숨기기",
   "dropSendTo": "{name}에 보내기",
   "dropSendToAll": "{count, plural, other{기기 {count}대 모두에 보내기}}",
   "dropToSendTo": "놓아서 {name}에 보내기",

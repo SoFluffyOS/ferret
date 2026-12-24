@@ -5,20 +5,20 @@ import 'package:feature_kit/feature_kit.dart';
 abstract final class FeatureFiles {
   /// Sends [paths] to [deviceId], or to every connected device when it is
   /// null. Null back means no feature took them.
-  static Future<Stream<FilesSendProgress>?> send(
+  static Future<FilesSend?> send(
     List<FeatureUi> features,
     FeatureContext context,
     List<String> paths, {
     String? deviceId,
   }) async {
     for (final feature in features) {
-      final progress = await feature.onFilesDropped(
+      final sending = await feature.onFilesDropped(
         context,
         paths,
         deviceId: deviceId,
       );
-      if (progress != null) {
-        return progress;
+      if (sending != null) {
+        return sending;
       }
     }
 

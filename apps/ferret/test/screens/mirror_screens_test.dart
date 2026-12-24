@@ -1413,7 +1413,7 @@ final _screens = <_Screen>[
     body: _ownWindow,
     before: (rig) async {
       rig.viewModel.drops.sendWithDrop = (_, _) async =>
-          Stream.value(const FilesSent());
+          FilesSend.over(const FilesSent());
       await rig.streamOverFerret();
       rig.viewModel.openStage('pixel');
       await rig.viewModel.drops.takeFiles([_apk]);

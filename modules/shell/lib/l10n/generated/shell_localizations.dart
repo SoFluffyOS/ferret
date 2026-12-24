@@ -1104,6 +1104,12 @@ abstract class ShellLocalizations {
   /// **'Cancel'**
   String get dropCancel;
 
+  /// Button on the card that shows how sending dropped files goes: puts the card away while they keep going
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get dropHide;
+
   /// On a device row or the window's pane while files are dragged over it
   ///
   /// In en, this message translates to:

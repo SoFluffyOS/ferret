@@ -753,6 +753,9 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get dropCancel => 'ยกเลิก';
 
   @override
+  String get dropHide => 'ซ่อน';
+
+  @override
   String dropSendTo(String name) {
     return 'ส่งไปยัง $name';
   }
