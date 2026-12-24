@@ -78,7 +78,11 @@ class DropReceiver {
 
       await existing.settled;
       await existing.syncWithDisk();
-      // Finished or cancelled meanwhile, it is answered as such below.
+      if (existing.cancelled) {
+        return _decline(id, .DECLINE_REASON_DECLINED);
+      }
+
+      // Finished meanwhile, it is answered as such below.
       if (_jobs[id] == existing) {
         return _resumeAnswer(existing);
       }

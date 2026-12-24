@@ -273,7 +273,8 @@ void main() {
   });
 
   test('cancelling before the answer came stops both sides', () async {
-    final source = await randomFile(root, 'video.mp4', 64 * 1024);
+    await startLink();
+    final source = await randomFile(sources, 'video.mp4', 64 * 1024);
     final sent = await link.laptop.feature.sendFiles('phone-id', [source.path]);
     final id = sent?.id ?? '';
     await link.laptop.feature.cancel(id);
