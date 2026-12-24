@@ -733,6 +733,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get dropCancel => '取消';
 
   @override
+  String get dropHide => '隐藏';
+
+  @override
   String dropSendTo(String name) {
     return '发送到 $name';
   }
@@ -3664,6 +3667,9 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get dropCancel => '取消';
+
+  @override
+  String get dropHide => '隱藏';
 
   @override
   String dropSendTo(String name) {

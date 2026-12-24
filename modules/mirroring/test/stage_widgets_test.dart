@@ -2591,7 +2591,7 @@ void main() {
     ) async {
       await start(tester);
       viewModel.drops.sendWithDrop = (paths, deviceId) async =>
-          Stream.value(const FilesSent());
+          FilesSend.over(const FilesSent());
       await streamOverFerret(tester);
       await pumpStage(tester);
 

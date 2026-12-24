@@ -754,6 +754,9 @@ class ShellLocalizationsId extends ShellLocalizations {
   String get dropCancel => 'Batal';
 
   @override
+  String get dropHide => 'Sembunyikan';
+
+  @override
   String dropSendTo(String name) {
     return 'Kirim ke $name';
   }

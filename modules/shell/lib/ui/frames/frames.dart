@@ -14,6 +14,7 @@ export 'package:shell/ui/frames/devices_frame.dart';
 export 'package:shell/ui/frames/dock_settings.dart';
 export 'package:shell/ui/frames/drop_choosing_tiles.dart';
 export 'package:shell/ui/frames/drop_corner_card.dart';
+export 'package:shell/ui/frames/drop_footer_card.dart';
 export 'package:shell/ui/frames/drop_nobody_hint.dart';
 export 'package:shell/ui/frames/drop_sending_status.dart';
 export 'package:shell/ui/frames/drop_targets_frame.dart';

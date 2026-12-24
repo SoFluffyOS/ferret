@@ -164,6 +164,7 @@
   "dropTryAgain": "Tekrar dene",
   "dropClose": "Kapat",
   "dropCancel": "Vazgeç",
+  "dropHide": "Gizle",
   "dropSendTo": "{name} cihazına gönder",
   "dropSendToAll": "Tüm {count, plural, other{{count} cihaza}} gönder",
   "dropToSendTo": "{name} cihazına göndermek için bırak",

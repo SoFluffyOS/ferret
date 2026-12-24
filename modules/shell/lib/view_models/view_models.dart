@@ -1,4 +1,6 @@
 export 'package:shell/view_models/device_access_view_model.dart';
+export 'package:shell/view_models/drop_handover.dart';
+export 'package:shell/view_models/drop_send.dart';
 export 'package:shell/view_models/local_network_view_model.dart';
 export 'package:shell/view_models/nearby_view_model.dart';
 export 'package:shell/view_models/os_drop_view_model.dart';

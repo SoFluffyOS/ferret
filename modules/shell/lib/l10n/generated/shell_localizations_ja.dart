@@ -746,6 +746,9 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get dropCancel => 'キャンセル';
 
   @override
+  String get dropHide => '隠す';
+
+  @override
   String dropSendTo(String name) {
     return '$nameに送信';
   }

@@ -272,6 +272,20 @@ void main() {
     );
   });
 
+  test('cancelling before the answer came stops both sides', () async {
+    await startLink();
+    final source = await randomFile(sources, 'video.mp4', 64 * 1024);
+    final sent = await link.laptop.feature.sendFiles('phone-id', [source.path]);
+    final id = sent?.id ?? '';
+    await link.laptop.feature.cancel(id);
+
+    await until(() => onPhone(id)?.status == .cancelled);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(onLaptop(id)?.status, TransferStatus.cancelled);
+    expect(onPhone(id)?.failure, TransferFailure.cancelledByPeer);
+  });
+
   test('cancelling mid-way stops both sides and deletes the part', () async {
     await startLink();
     final source = await randomFile(sources, 'big.iso', 40 * 1024);

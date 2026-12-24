@@ -51,10 +51,14 @@ class FilePart implements ReceivePart {
   final Future<void> Function()? onDelete;
 
   @override
-  Future<int> length() async => switch (await file.exists()) {
-    true => await file.length(),
-    false => 0,
-  };
+  Future<int> length() async {
+    // One look, since a cancel may delete the file at any moment.
+    final stat = await file.stat();
+    return switch (stat.type) {
+      FileSystemEntityType.notFound => 0,
+      _ => stat.size,
+    };
+  }
 
   @override
   Future<PartWriter> open(int offset) async {

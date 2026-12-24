@@ -778,6 +778,9 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get dropCancel => 'Скасувати';
 
   @override
+  String get dropHide => 'Сховати';
+
+  @override
   String dropSendTo(String name) {
     return 'Надіслати на $name';
   }

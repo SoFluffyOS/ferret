@@ -1223,7 +1223,7 @@ void main() {
             )
             ..sendWithDrop = (paths, deviceId) async {
               sent.add((paths, deviceId));
-              return progress.stream;
+              return FilesSend(progress.stream);
             };
     });
 
@@ -1280,22 +1280,32 @@ void main() {
       expect(drops.notice, isA<FilesFailed>());
     });
 
+    test('a send stopped in Activity takes its line away', () async {
+      await drops.takeFiles(['/a/report.pdf']);
+      progress.add(const FilesSending(0.5));
+      await pumpEventQueue();
+      progress.add(const FilesSendCancelled());
+      await pumpEventQueue();
+
+      expect(drops.notice, isNull);
+    });
+
     test('an older send that answers late is let go', () async {
-      final slow = Completer<Stream<FilesSendProgress>?>();
+      final slow = Completer<FilesSend?>();
       final fast = StreamController<FilesSendProgress>();
       var calls = 0;
       drops.sendWithDrop = (paths, deviceId) {
         calls++;
         return switch (calls) {
           1 => slow.future,
-          _ => Future.value(fast.stream),
+          _ => Future.value(FilesSend(fast.stream)),
         };
       };
 
       unawaited(drops.takeFiles(['/a/first.pdf']));
       await drops.takeFiles(['/a/second.pdf']);
       final late = StreamController<FilesSendProgress>();
-      slow.complete(late.stream);
+      slow.complete(FilesSend(late.stream));
       await pumpEventQueue();
       late.add(const FilesSent());
       fast.add(const FilesSending(0.5));

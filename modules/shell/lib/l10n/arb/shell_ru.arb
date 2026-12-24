@@ -164,6 +164,7 @@
   "dropTryAgain": "Повторить",
   "dropClose": "Закрыть",
   "dropCancel": "Отмена",
+  "dropHide": "Скрыть",
   "dropSendTo": "Отправить на {name}",
   "dropSendToAll": "Отправить на все {count, plural, one{{count} устройство} few{{count} устройства} many{{count} устройств} other{{count} устройства}}",
   "dropToSendTo": "Отпустите, чтобы отправить на {name}",

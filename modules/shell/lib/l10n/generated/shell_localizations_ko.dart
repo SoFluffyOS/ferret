@@ -740,6 +740,9 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get dropCancel => '취소';
 
   @override
+  String get dropHide => '숨기기';
+
+  @override
   String dropSendTo(String name) {
     return '$name에 보내기';
   }

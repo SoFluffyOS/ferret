@@ -12,7 +12,16 @@
 - **Ferret by the panel**: click the tray icon for a small window with your devices, on X11 and on Wayland outside GNOME. [How](docs/getting-started/linux.md#-the-tray-and-closing-the-window)
 - **Drag and drop**: drop text, links and pictures on a device, not only files. Drag a file that just arrived, a photo or a clip out into any app. [How](docs/features/drop.md)
 
+### Changed
+
+#### 📦 Files
+- **Sending no longer takes over the popover**: once you drop files, the page comes back with a small card above the shelf. **Hide** it and the files keep going, or **Cancel** to really stop them. If a hidden one fails, the card comes back with **Try again**. The window's card has both buttons too. [How](docs/features/drop.md#-send-files)
+
 ### Fixed
+
+#### 📦 Files
+- **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
+- **Try again after a dropped connection**: it goes on from where it stopped instead of sending everything a second time, as long as Ferret kept running on both devices, and only to the devices that still miss something.
 
 #### 🐧 Linux
 - **Phone windows**: they keep moving after you close Ferret's own window to the tray, and typing goes to the window in front.

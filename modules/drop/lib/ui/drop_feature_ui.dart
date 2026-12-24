@@ -584,8 +584,10 @@ class DropFeatureUi extends FeatureUi {
     ];
   }
 
+  /// Answers before the files are read, which takes a while for a big
+  /// folder, so the send can be cancelled from the start.
   @override
-  Future<Stream<FilesSendProgress>?> onFilesDropped(
+  Future<FilesSend?> onFilesDropped(
     FeatureContext feature,
     List<String> paths, {
     String? deviceId,
@@ -593,7 +595,7 @@ class DropFeatureUi extends FeatureUi {
     final l10n = _l10n();
     final targets = _droppedTargets(deviceId);
     if (targets.isEmpty) {
-      return Stream.value(FilesSendFailed(l10n.noticeNoDeviceBody));
+      return .over(FilesSendFailed(l10n.noticeNoDeviceBody));
     }
 
     // A copy sent to several devices can't be deleted when the first one
@@ -603,77 +605,14 @@ class DropFeatureUi extends FeatureUi {
       unawaited(_copies.sweep());
     }
 
-    final transferIds = <String>[];
-    for (final target in targets) {
-      // Locked while a folder's files were read: nothing is offered.
-      final transfer = await _dropViewModel.sendFiles(
-        target.deviceId,
-        paths,
-        temporary: areCopies && targets.length == 1,
-        mayGo: () => !feature.isLocked,
-      );
-      if (transfer != null) {
-        transferIds.add(transfer.id);
-      }
-    }
-    if (transferIds.isEmpty) {
-      return Stream.value(FilesSendFailed(l10n.noticeNothingBody));
-    }
-
-    return _progressOf(transferIds);
-  }
-
-  /// One summary of several transfers: failed as soon as one fails, sent
-  /// once all are done, otherwise how far they got together.
-  Stream<FilesSendProgress> _progressOf(List<String> transferIds) {
-    final controller = StreamController<FilesSendProgress>();
-    late final StreamSubscription<Transfer> subscription;
-
-    void emit() {
-      final progress = _summaryOf(transferIds);
-      controller.add(progress);
-      if (progress is FilesSending) {
-        return;
-      }
-
-      unawaited(subscription.cancel());
-      unawaited(controller.close());
-    }
-
-    subscription = feature.updates
-        .where((transfer) => transferIds.contains(transfer.id))
-        .listen((_) => emit());
-    // Whoever stops listening lets go of the transfers' updates too.
-    controller.onCancel = subscription.cancel;
-    emit();
-    return controller.stream;
-  }
-
-  FilesSendProgress _summaryOf(List<String> transferIds) {
-    final transfers = [
-      for (final id in transferIds) ?feature.registry[id],
-    ];
-    for (final transfer in transfers) {
-      if (transfer.status == .failed || transfer.status == .cancelled) {
-        return FilesSendFailed(TransferTexts(_l10n()).failure(transfer));
-      }
-    }
-
-    final done = transfers.every((transfer) => transfer.status == .done);
-    if (done) {
-      return FilesSent(
-        names: [
-          for (final transfer in transfers)
-            for (final file in transfer.files) file.name,
-        ],
-      );
-    }
-
-    final total = transfers.fold(
-      0.0,
-      (sum, transfer) => sum + transfer.progress,
-    );
-    return FilesSending(total / transfers.length);
+    return DroppedFiles(
+      feature: this.feature,
+      deviceIds: [for (final target in targets) target.deviceId],
+      paths: paths,
+      temporary: areCopies && targets.length == 1,
+      l10n: l10n,
+      mayGo: () => !feature.isLocked,
+    ).send();
   }
 
   /// Dropped on one device, only that one; anywhere else, every connected

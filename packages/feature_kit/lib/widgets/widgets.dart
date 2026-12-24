@@ -18,6 +18,7 @@ export 'package:feature_kit/widgets/header_icon_button.dart';
 export 'package:feature_kit/widgets/icon_tile.dart';
 export 'package:feature_kit/widgets/middle_ellipsis_text.dart';
 export 'package:feature_kit/widgets/outset_touch_target.dart';
+export 'package:feature_kit/widgets/page_end_fade.dart';
 export 'package:feature_kit/widgets/pane_toolbar_scope.dart';
 export 'package:feature_kit/widgets/scroll_edge_fade.dart';
 export 'package:feature_kit/widgets/section_title.dart';

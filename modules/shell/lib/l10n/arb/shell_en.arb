@@ -512,6 +512,10 @@
   "dropTryAgain": "Try again",
   "dropClose": "Close",
   "dropCancel": "Cancel",
+  "dropHide": "Hide",
+  "@dropHide": {
+    "description": "Button on the card that shows how sending dropped files goes: puts the card away while they keep going"
+  },
   "dropSendTo": "Send to {name}",
   "@dropSendTo": {
     "description": "On a device row or the window's pane while files are dragged over it",
