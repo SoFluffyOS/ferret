@@ -21,7 +21,7 @@
 
 #### 📦 Files
 - **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
-- **Try again after a dropped connection**: it goes on from where it stopped instead of sending everything a second time, as long as Ferret kept running on both devices, and only to the devices that still miss something.
+- **Try again after a dropped connection**: it goes on from where it stopped instead of sending everything a second time, as long as Ferret kept running on both devices and the transfer is still in **Activity**. It only goes to the devices that still miss something.
 
 #### 🐧 Linux
 - **Phone windows**: they keep moving after you close Ferret's own window to the tray, and typing goes to the window in front.
