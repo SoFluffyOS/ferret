@@ -27,6 +27,13 @@ class OutgoingFile {
   /// When the file was last modified, for the receiver to keep.
   final DateTime? modified;
 
+  /// Whether nothing says it changed since [other] was described. Times
+  /// travel and are noted in milliseconds.
+  bool isSameAs(OutgoingFile other) =>
+      size == other.size &&
+      modified?.millisecondsSinceEpoch ==
+          other.modified?.millisecondsSinceEpoch;
+
   /// The same file in the transfer, read again as [now] after it changed.
   OutgoingFile changedTo(OutgoingFile now) => OutgoingFile(
     path: now.path,

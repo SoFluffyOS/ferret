@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:drop/drop.dart';
@@ -11,8 +12,8 @@ import 'package:protocol/protocol.dart';
 class LinkedDevices {
   LinkedDevices._(this.laptop, this.phone);
 
-  final LinkedDevice laptop;
-  final LinkedDevice phone;
+  LinkedDevice laptop;
+  LinkedDevice phone;
 
   /// Called before each envelope is delivered, such as to drop the link
   /// after a number of chunks.
@@ -33,11 +34,16 @@ class LinkedDevices {
     LocalSendOptions localSend = const LocalSendOptions(),
     QuickShareOptions quickShare = const QuickShareOptions(),
     SendSources laptopSources = const SendSources(),
+    Directory? notes,
   }) async {
+    Future<Directory> Function()? notesOf(String name) => switch (notes) {
+      final folder? => () async => Directory('${folder.path}/$name'),
+      null => null,
+    };
     final laptop = LinkedDevice(
       'laptop-id',
       'Laptop',
-      DropFeature(
+      () => DropFeature(
         store: laptopStore,
         chunkSize: chunkSize,
         ackEvery: ackEvery,
@@ -45,13 +51,19 @@ class LinkedDevices {
         localSendOptions: localSend,
         quickShareOptions: quickShare,
         sources: laptopSources,
+        notesFolder: notesOf('laptop'),
       ),
       MemorySettingsStore({...laptopSettings}),
     );
     final phone = LinkedDevice(
       'phone-id',
       'Phone',
-      DropFeature(store: phoneStore, chunkSize: chunkSize, ackEvery: ackEvery),
+      () => DropFeature(
+        store: phoneStore,
+        chunkSize: chunkSize,
+        ackEvery: ackEvery,
+        notesFolder: notesOf('phone'),
+      ),
       MemorySettingsStore({...phoneSettings}),
     );
     final link = LinkedDevices._(laptop, phone);
@@ -77,6 +89,45 @@ class LinkedDevices {
     phone.announceSessions();
   }
 
+  /// Ferret quits on the laptop and starts again, still out of reach.
+  Future<void> restartLaptop() async {
+    drop();
+    laptop = await laptop._restarted();
+  }
+
+  /// Ferret dies on the laptop, with no chance to put anything away, and
+  /// starts again from what is on disk.
+  Future<void> crashLaptop() async {
+    _cut(alive: phone);
+    laptop = await laptop._revived();
+  }
+
+  /// Ferret dies on the phone, as in [crashLaptop].
+  Future<void> crashPhone() async {
+    _cut(alive: laptop);
+    phone = await phone._revived();
+  }
+
+  /// Ends the link; only the side still [alive] hears of it.
+  void _cut({required LinkedDevice alive}) {
+    final session = alive.session;
+    laptop.session?.cut();
+    phone.session?.cut();
+    laptop.session = null;
+    phone.session = null;
+    if (session != null) {
+      alive.feature.onSessionClosed(session);
+    }
+
+    alive.announceSessions();
+  }
+
+  /// Ferret quits on the phone and starts again, still out of reach.
+  Future<void> restartPhone() async {
+    drop();
+    phone = await phone._restarted();
+  }
+
   /// Breaks the link without a goodbye, like Wi-Fi going away.
   void drop() {
     final toPhone = laptop.session;
@@ -99,11 +150,25 @@ class LinkedDevices {
 }
 
 class LinkedDevice implements FeatureHost {
-  LinkedDevice(this.id, this.name, this.feature, this.settings);
+  LinkedDevice(this.id, this.name, this._build, this.settings)
+    : feature = _build();
 
   final String id;
   final String name;
+  final DropFeature Function() _build;
   final DropFeature feature;
+
+  Future<LinkedDevice> _restarted() async {
+    await feature.stop();
+    return _revived();
+  }
+
+  Future<LinkedDevice> _revived() async {
+    final next = LinkedDevice(id, name, _build, settings)
+      ..trustStore = trustStore;
+    await next.feature.start(next);
+    return next;
+  }
 
   @override
   final SettingsStore settings;

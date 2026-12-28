@@ -131,6 +131,30 @@ void main() {
     expect(clears.canUndo, isFalse);
   });
 
+  test('a feature hears which of its lines went and came back', () {
+    final heard = <String>[];
+    ActivityItem line(String id) => ActivityClears.named(
+      'clips',
+      ActivityItem(
+        id: id,
+        icon: LucideIcons.clipboard,
+        title: id,
+        onHidden: (isHidden) => heard.add('$id $isHidden'),
+      ),
+    );
+
+    final clears = ActivityClears()..dismiss(line('a'));
+    expect(heard, ['a true']);
+
+    heard.clear();
+    clears.clear([line('a'), line('b')]);
+    expect(heard, ['b true']);
+
+    heard.clear();
+    clears.undo();
+    expect(heard, ['b false']);
+  });
+
   testWidgets('Clear takes away what is over, and Undo brings it back', (
     tester,
   ) async {

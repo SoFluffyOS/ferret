@@ -5,6 +5,7 @@ import 'package:drop/models/models.dart';
 import 'package:drop/services/file_names.dart';
 import 'package:drop/services/receive_part.dart';
 import 'package:drop/services/receive_store.dart';
+import 'package:drop/services/stale_parts.dart';
 import 'package:path/path.dart' as p;
 
 /// Saves received files into a plain folder, such as ~/Downloads/Ferret.
@@ -109,7 +110,11 @@ class FolderReceiveStore implements ReceiveStore {
   }
 
   @override
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async {
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async {
     final parts = await partsDirectory();
     return [
       for (final (index, target) in files.indexed)
@@ -127,6 +132,16 @@ class FolderReceiveStore implements ReceiveStore {
         ),
     ];
   }
+
+  @override
+  Future<void> deleteStaleParts(
+    DateTime oldest, {
+    required Set<String> keep,
+  }) async => StaleParts.delete(
+    Directory(p.join(await folder(), _partsFolder)),
+    oldest: oldest,
+    keep: keep,
+  );
 
   @override
   Future<int?> freeBytes() async => switch (freeSpace) {

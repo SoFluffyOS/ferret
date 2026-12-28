@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Directory;
 
 import 'package:core/core.dart';
 import 'package:drop/feature/drop_feature.dart';
@@ -18,6 +19,7 @@ import 'package:ferret_drop/ferret_drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:transport/transport.dart' show MulticastNeed;
 
@@ -70,7 +72,16 @@ class DropFeatureUi extends FeatureUi {
                 PlatformReceiveStore(settings, plugin: _plugin),
             secrets: SupportSecretStore(),
             multicastNeed: multicastNeed,
+            notesFolder: _unfinishedFolder,
           );
+
+  /// Inside Ferret's own folder, which only this user can read.
+  static Future<Directory> _unfinishedFolder() async {
+    final paths = await AppPaths.get();
+    return Directory(
+      p.join(paths.feature(DropFeature.featureId), 'unfinished'),
+    );
+  }
 
   @override
   final DropFeature feature;
@@ -167,7 +178,7 @@ class DropFeatureUi extends FeatureUi {
     _forgets++;
     _forgotten?.complete();
     _forgotten = null;
-    feature.clearFinished();
+    await feature.forgetAll();
     await Future.wait([..._heldShares]);
   }
 

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show Directory, Platform;
 
 import 'package:core/core.dart';
 import 'package:drop/models/models.dart';
@@ -34,10 +34,15 @@ class DropFeature extends Feature {
     SecretStore? secrets,
     this.sources = const SendSources(),
     this.multicastNeed,
+    this.notesFolder,
   }) : _storeFactory = store ?? _defaultStore,
        _secrets = secrets;
 
   static const featureId = 'drop';
+
+  /// Where unfinished transfers are noted so they go on after Ferret
+  /// restarts. Without it they end with this run.
+  final Future<Directory> Function()? notesFolder;
 
   final int chunkSize;
   final int ackEvery;
@@ -161,6 +166,10 @@ class DropFeature extends Feature {
       describeSelf: _describeSelfForQuickShare,
       options: quickShareOptions,
     );
+    final journal = switch (notesFolder) {
+      final folder? => TransferJournal(folder),
+      null => null,
+    };
     _sender = DropSender(
       featureId: featureId,
       registry: registry,
@@ -169,6 +178,7 @@ class DropFeature extends Feature {
       chunkSize: chunkSize,
       ackEvery: ackEvery,
       sources: sources,
+      journal: journal,
     );
     _receiver = DropReceiver(
       featureId: featureId,
@@ -177,6 +187,7 @@ class DropFeature extends Feature {
       sessionFor: _sessionFor,
       deviceName: _deviceName,
       autoAccept: () => autoAccept,
+      journal: journal,
     );
     _guestArrivals = registry.updates.listen(_onGuestArrival);
     _tickets = UploadTickets(
@@ -193,6 +204,32 @@ class DropFeature extends Feature {
         cancel: cancelUploadTicket,
       )..attach();
     }
+
+    await _sender.restore();
+    await _receiver.restore();
+    if (journal != null) {
+      _sweeps = Timer.periodic(sweepEvery, (_) => unawaited(sweep()));
+    }
+  }
+
+  /// How often transfers nobody went on with are looked for, for a Ferret
+  /// that stays open for weeks.
+  static const sweepEvery = Duration(hours: 6);
+  Timer? _sweeps;
+
+  /// Lets go of transfers that stopped more than a week ago, with what
+  /// arrived of their unfinished files.
+  Future<void> sweep({DateTime? now}) async {
+    await _sender.sweep(now: now);
+    await _receiver.sweep(now: now);
+  }
+
+  /// A device that isn't paired any more never comes back for the rest.
+  @override
+  Future<void> onPairedDevices(Set<String> deviceIds) async {
+    bool isGone(String deviceId) => !deviceIds.contains(deviceId);
+    await _sender.forgetWhere(isGone);
+    await _receiver.forgetWhere(isGone);
   }
 
   /// Stops and resumes receiving from LocalSend as Ferret leaves and comes
@@ -203,6 +240,8 @@ class DropFeature extends Feature {
 
   @override
   Future<void> stop() async {
+    _sweeps?.cancel();
+    _sweeps = null;
     await _guestArrivals?.cancel();
     _guestArrivals = null;
     backgroundUploads?.detach();
@@ -211,6 +250,7 @@ class DropFeature extends Feature {
     _lifecycle = null;
     await localSend.dispose();
     await quickShare.dispose();
+    await _sender.dispose();
     await _receiver.dispose();
   }
 
@@ -503,16 +543,42 @@ class DropFeature extends Feature {
     _receiver.answer(id, accept: accept);
   }
 
-  /// Removes a finished transfer from the list.
+  /// Removes a finished transfer from the list. One that failed can still
+  /// go on when the other device asks, and is listed again then.
   void dismiss(String id) {
     if (registry[id]?.status.isActive ?? true) {
       return;
     }
 
     registry.remove(id);
+    setHidden(id, isHidden: true);
   }
 
-  void clearFinished() => registry.clearFinished();
+  void clearFinished() {
+    final finished = [
+      for (final transfer in transfers)
+        if (!transfer.status.isActive) transfer.id,
+    ];
+    registry.clearFinished();
+    for (final id in finished) {
+      setHidden(id, isHidden: true);
+    }
+  }
+
+  /// Whether [id] stays off the list after Ferret restarts, for a list that
+  /// hides it by itself until then.
+  void setHidden(String id, {required bool isHidden}) {
+    _sender.setHidden(id, isHidden: isHidden);
+    _receiver.setHidden(id, isHidden: isHidden);
+  }
+
+  /// Clears the list and lets go of every transfer that isn't under way,
+  /// with its notes and what arrived of its unfinished file.
+  Future<void> forgetAll() async {
+    registry.clearFinished();
+    await _sender.forgetWhere((_) => true);
+    await _receiver.forgetWhere((_) => true);
+  }
 
   @override
   void onSessionOpened(Session session) {

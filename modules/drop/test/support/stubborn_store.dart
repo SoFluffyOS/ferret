@@ -46,8 +46,12 @@ class FullDiskStore extends FolderReceiveStore {
   final int fullAt;
 
   @override
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async {
-    final parts = await super.partsFor(id, files);
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async {
+    final parts = await super.partsFor(id, files, places: places);
     return [
       for (final (index, part) in parts.indexed)
         switch (index == fullAt) {
@@ -59,6 +63,9 @@ class FullDiskStore extends FolderReceiveStore {
 }
 
 class _FullPart implements ReceivePart {
+  @override
+  String? get place => null;
+
   @override
   Future<int> length() async => 0;
 

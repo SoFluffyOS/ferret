@@ -37,6 +37,21 @@ class TransferRegistry {
     _changes.add(all);
   }
 
+  /// Lists [transfers] from before Ferret restarted. They aren't news, so
+  /// only [changes] tells of them.
+  void restore(List<Transfer> transfers) {
+    if (transfers.isEmpty) {
+      return;
+    }
+
+    for (final transfer in transfers) {
+      _transfers[transfer.id] = transfer;
+    }
+
+    _trimFinished();
+    _changes.add(all);
+  }
+
   /// Applies [change] to the transfer with [id], if it is still listed.
   Transfer? update(String id, Transfer Function(Transfer current) change) {
     final current = _transfers[id];

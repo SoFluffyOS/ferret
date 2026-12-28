@@ -24,6 +24,7 @@ class ActivityItem {
     this.actions = const [],
     this.onTap,
     this.onDismiss,
+    this.onHidden,
     this.deviceId,
     this.files = const [],
     this.private,
@@ -93,6 +94,11 @@ class ActivityItem {
   /// goes by itself, such as a call that ended.
   final VoidCallback? onDismiss;
 
+  /// Told true when the person takes the line away and false when they undo
+  /// that. The shell remembers it only until Ferret quits, so a feature
+  /// whose lines outlive a restart keeps it from here.
+  final ValueChanged<bool>? onHidden;
+
   /// Set when the title or detail say something private, such as a text
   /// or a notification. See [PrivateContent].
   final PrivateContent? private;
@@ -114,6 +120,7 @@ class ActivityItem {
     actions: actions,
     onTap: onTap,
     onDismiss: onDismiss,
+    onHidden: onHidden,
     deviceId: deviceId,
     files: files,
     private: private,
@@ -135,6 +142,7 @@ class ActivityItem {
     actions: actions,
     onTap: onTap,
     onDismiss: onDismiss,
+    onHidden: onHidden,
     deviceId: deviceId,
   );
 }

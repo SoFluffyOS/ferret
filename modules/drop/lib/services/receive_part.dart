@@ -11,6 +11,10 @@ typedef PartTarget = ({String name, String mime, String? folder});
 /// One file while it arrives. Bytes are written in order from the start;
 /// after a dropped session it opens again where it stopped.
 abstract interface class ReceivePart {
+  /// What finds it again after Ferret restarts, once something was written
+  /// to it; null when the transfer's id and its place in it are enough.
+  String? get place;
+
   /// Bytes in it now; 0 when nothing was written yet or it is gone.
   Future<int> length();
 
@@ -49,6 +53,9 @@ class FilePart implements ReceivePart {
 
   /// Runs after the file was thrown away.
   final Future<void> Function()? onDelete;
+
+  @override
+  String? get place => null;
 
   @override
   Future<int> length() async {

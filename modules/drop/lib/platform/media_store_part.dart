@@ -14,7 +14,8 @@ class MediaStorePart implements ReceivePart {
     required this.folder,
     required this.name,
     required this.mime,
-  });
+    String? place,
+  }) : _uri = place;
 
   final PendingDownloads _downloads;
 
@@ -23,6 +24,9 @@ class MediaStorePart implements ReceivePart {
   final String name;
   final String mime;
   String? _uri;
+
+  @override
+  String? get place => _uri;
 
   @override
   Future<int> length() async {
