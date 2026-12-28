@@ -79,7 +79,9 @@ internal class PendingDownloads(private val resolver: ContentResolver) {
             throw FlutterError("gone", "The file is no longer in Downloads")
         }
 
-        return SavedFile(location = uri.toString(), name = savedName(uri) ?: "")
+        // It is saved by now, whether or not its name can be read back.
+        val name = runCatching { savedName(uri) }.getOrNull()
+        return SavedFile(location = uri.toString(), name = name ?: "")
     }
 
     /** Never deletes a file already shown in Downloads: that is the person's own. */
