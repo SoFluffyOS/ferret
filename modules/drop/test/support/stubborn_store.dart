@@ -38,6 +38,32 @@ class StubbornStore extends FolderReceiveStore {
   }
 }
 
+/// Saves into a plain folder, but takes until [mayDelete] to throw a
+/// half-written file away.
+class SlowDeleteStore extends FolderReceiveStore {
+  SlowDeleteStore(super.folder, {required this.mayDelete});
+
+  final Future<void> mayDelete;
+
+  @override
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async => [
+    for (final part in await super.partsFor(id, files, places: places))
+      switch (part) {
+        FilePart(:final file, :final onSave, :final prepare) => FilePart(
+          file,
+          onSave: onSave,
+          prepare: prepare,
+          onDelete: () => mayDelete,
+        ),
+        _ => part,
+      },
+  ];
+}
+
 /// Saves into a plain folder, and lets a test step in once a file is on
 /// disk but not in place yet.
 class PausingStore extends FolderReceiveStore {

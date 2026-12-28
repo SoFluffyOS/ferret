@@ -643,6 +643,119 @@ void main() {
     await expectWholeFolder();
   });
 
+  group('while the receive folder is out of reach', () {
+    late String id;
+
+    setUp(() async {
+      var isThere = true;
+      await startLink(
+        phoneStore: (_) => FolderReceiveStore(() async {
+          if (!isThere) {
+            throw const FileSystemException('Not there');
+          }
+
+          return phoneInbox.path;
+        }),
+      );
+      id = await sendUntilDropped();
+      isThere = false;
+      await link.restartPhone();
+      expect(notesOf('phone'), hasLength(1));
+    });
+
+    test('its notes still go after a week', () async {
+      await link.phone.feature.sweep();
+      expect(notesOf('phone'), hasLength(1));
+
+      await link.phone.feature.sweep(
+        now: DateTime.now().add(const Duration(days: 8)),
+      );
+      expect(notesOf('phone'), isEmpty);
+    });
+
+    test('the sender can still cancel', () async {
+      link.connect();
+      await link.laptop.feature.cancel(id);
+      await until(() => notesOf('phone').isEmpty);
+    });
+
+    test('unpairing still forgets it', () async {
+      await link.phone.feature.onPairedDevices(const {});
+      expect(notesOf('phone'), isEmpty);
+    });
+  });
+
+  test('unpaired while the receive folder is made ready, nothing is '
+      'noted', () async {
+    final asked = Completer<void>();
+    final ready = Completer<void>();
+    await startLink(
+      phoneStore: (_) => FolderReceiveStore(() async {
+        if (!asked.isCompleted) {
+          asked.complete();
+        }
+
+        await ready.future;
+        return phoneInbox.path;
+      }),
+    );
+    final id = await send();
+    await asked.future;
+    await link.phone.feature.onPairedDevices(const {});
+    ready.complete();
+    await until(() => onLaptop(id)?.failure == .declined);
+
+    expect(notesOf('phone'), isEmpty);
+    expect(link.phone.feature.transfers, isEmpty);
+  });
+
+  test('offered again while it is let go of, it waits for that', () async {
+    final mayDelete = Completer<void>();
+    await startLink(
+      phoneStore: (_) => SlowDeleteStore(
+        () async => phoneInbox.path,
+        mayDelete: mayDelete.future,
+      ),
+    );
+    final id = await sendUntilDropped();
+    final swept = link.phone.feature.sweep(
+      now: DateTime.now().add(const Duration(days: 8)),
+    );
+    link.connect();
+    await link.laptop.feature.retry(id);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(sentFiles, isEmpty);
+
+    mayDelete.complete();
+    await swept;
+    await untilDone(id);
+    expect(sentFiles, {0, 1, 2, 3, 4});
+  });
+
+  test(
+    'when the sender cannot forget it, the receiver is not told to',
+    () async {
+      await startLink();
+      final kept = p.join(notes.path, 'laptop');
+      addTearDown(() => Process.runSync('chmod', ['755', kept]));
+      var hasTold = false;
+      link.onDeliver = (from, message) {
+        if (message is FileComplete && message.fileIndex == 4) {
+          Process.runSync('chmod', ['555', kept]);
+        }
+
+        hasTold = hasTold || message is TransferComplete;
+      };
+      final id = await send();
+      await untilDone(id);
+
+      expect(hasTold, isFalse);
+      expect(notesOf('phone'), hasLength(1));
+      await expectWholeFolder();
+    },
+    skip: Platform.isWindows,
+  );
+
   test('the half-written file is found after the receive folder was '
       'changed', () async {
     var inbox = phoneInbox;
@@ -754,6 +867,48 @@ void main() {
       await phone.stop();
     },
   );
+
+  test('an offer whose link broke before the notes were read is '
+      'ignored', () async {
+    await startLink();
+    TransferOffer? offer;
+    link.onDeliver = (from, message) {
+      if (message is TransferOffer) {
+        offer = message;
+      }
+    };
+    final id = await send();
+    await until(() => (onPhone(id)?.filesDone ?? 0) > 0);
+    link.drop();
+    await link.phone.feature.stop();
+
+    final readable = Completer<void>();
+    final phone = DropFeature(
+      store: folderStore(phoneInbox),
+      notesFolder: () async {
+        await readable.future;
+        return Directory(p.join(notes.path, 'phone'));
+      },
+    );
+    final started = phone.start(link.phone);
+    final session = LinkedSession(link, from: link.phone, to: link.laptop);
+    final answer = phone.onEnvelope(
+      session,
+      Envelope(
+        feature: DropFeature.featureId,
+        type: offer?.payloadType,
+        payload: offer?.toPayload(),
+      ),
+    );
+    session.cut();
+    phone.onSessionClosed(session);
+    readable.complete();
+    await started;
+
+    expect(await answer, isNull);
+    expect(phone.registry[id]?.isPaused, isTrue);
+    await phone.stop();
+  });
 
   test('a cancel that got lost on the way is not forgotten', () async {
     await startLink();

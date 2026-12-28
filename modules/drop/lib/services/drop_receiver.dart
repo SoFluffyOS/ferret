@@ -78,6 +78,14 @@ class DropReceiver {
   /// reached, such as on a drive that isn't there. Tried again when the
   /// sender asks.
   final Map<String, SavedRecord> _waitingForFolder = {};
+
+  /// Offers whose place to go to is being made ready, by id, with the
+  /// device each came from.
+  final Map<String, String> _preparing = {};
+
+  /// Transfers being let go of. The same one offered again waits, so its
+  /// new notes and file aren't taken for the old ones.
+  final Map<String, Future<void>> _dropping = {};
   DateTime? _partsSweptAt;
 
   /// Takes up what was arriving before Ferret restarted. Each one waits
@@ -124,7 +132,15 @@ class DropReceiver {
 
     try {
       final transfer = await _restore(saved);
-      _waitingForFolder.remove(id);
+      if (_waitingForFolder.remove(id) == null) {
+        // Forgotten meanwhile, such as by unpairing.
+        if (_jobs[id] case final job?) {
+          await _drop(job);
+        }
+
+        return true;
+      }
+
       registry.restore([?transfer]);
       return true;
     } on FileSystemException {
@@ -225,12 +241,28 @@ class DropReceiver {
       registry.remove(job.id);
     }
 
+    for (final saved in [..._waitingForFolder.values]) {
+      if (saved.changedAt.isBefore(oldest)) {
+        await _forgetWaiting(saved);
+      }
+    }
+
     for (final MapEntry(key: id, value: over) in [..._over.entries]) {
       if (over.since.isBefore(oldest)) {
         await _forgetOver(id);
       }
     }
   }
+
+  /// Its half-written file can't be reached, and goes as one nobody knows
+  /// of.
+  Future<void> _forgetWaiting(SavedRecord saved) async {
+    _waitingForFolder.remove(saved.id);
+    await saved.record.delete();
+  }
+
+  static String? _senderOf(SavedRecord saved) =>
+      IncomingNotes.read(saved.lines)?.deviceId;
 
   /// Parts nobody knows of any more are looked for when files arrive, at
   /// most once a day: at start it could make macOS ask for the Downloads
@@ -262,6 +294,7 @@ class DropReceiver {
   /// unfinished file. One under way is cancelled, but for a guest's, which
   /// was never noted and ends by itself.
   Future<void> forgetWhere(bool Function(String deviceId) matches) async {
+    _preparing.removeWhere((_, deviceId) => matches(deviceId));
     for (final job in [..._jobs.values]) {
       final isGoing = registry[job.id]?.status.isActive ?? false;
       final isGuest = job.listed?.isGuest ?? false;
@@ -280,9 +313,8 @@ class DropReceiver {
     }
 
     for (final saved in [..._waitingForFolder.values]) {
-      if (matches(IncomingNotes.read(saved.lines)?.deviceId ?? '')) {
-        _waitingForFolder.remove(saved.id);
-        await saved.record.delete();
+      if (matches(_senderOf(saved) ?? '')) {
+        await _forgetWaiting(saved);
       }
     }
 
@@ -306,6 +338,7 @@ class DropReceiver {
       return _decline(id, .DECLINE_REASON_INVALID);
     }
 
+    await _dropping[id];
     if (!await _restoreLate(id)) {
       return _decline(id, .DECLINE_REASON_STORAGE);
     }
@@ -426,6 +459,7 @@ class DropReceiver {
 
     final List<ReceivePart> parts;
     final List<String?> folders;
+    _preparing[id] = deviceId;
     try {
       folders = await plan.place(store);
       parts = await store.partsFor(id, [
@@ -433,6 +467,7 @@ class DropReceiver {
           (name: file.name, mime: file.mime, folder: folders[index]),
       ]);
     } on Object catch (error) {
+      _preparing.remove(id);
       printWarning(
         'Drop could not prepare the receive folder: ${error.runtimeType}',
       );
@@ -455,6 +490,12 @@ class DropReceiver {
       parts: parts,
     );
     await job.discard();
+    if (_preparing.remove(id) == null) {
+      // Its device was unpaired meanwhile.
+      registry.remove(id);
+      return _decline(id, .DECLINE_REASON_DECLINED);
+    }
+
     if (!session.isGuest) {
       job.record = journal?.start(
         '$_noted$id',
@@ -533,6 +574,14 @@ class DropReceiver {
   /// The sender stopped the transfer.
   Future<void> onCancel(Session session, Cancel cancel) async {
     final id = cancel.transferId;
+    if (_waitingForFolder[id] case final waiting?
+        when _senderOf(waiting) == session.remoteDeviceId) {
+      if (!await _restoreLate(id)) {
+        await _forgetWaiting(waiting);
+        return;
+      }
+    }
+
     // One taken off the list is still its sender's to cancel.
     final deviceId = _jobs[id]?.deviceId ?? registry[id]?.deviceId;
     final fromSender = deviceId == session.remoteDeviceId;
@@ -1212,13 +1261,19 @@ class DropReceiver {
   }
 
   /// Forgets [job] for good and deletes its parts.
-  Future<void> _drop(IncomingJob job) async {
+  Future<void> _drop(IncomingJob job) => _dropping[job.id] ??= _letGo(job);
+
+  Future<void> _letGo(IncomingJob job) async {
     job.cancelled = true;
     _jobs.remove(job.id);
     _throttles.remove(job.id);
-    await job.enqueue(job.discard);
-    await job.record?.delete();
-    job.hasher.dispose();
+    try {
+      await job.enqueue(job.discard);
+      await job.record?.delete();
+    } finally {
+      unawaited(_dropping.remove(job.id));
+      job.hasher.dispose();
+    }
   }
 
   IncomingJob? _activeJob(Session session, String id) {

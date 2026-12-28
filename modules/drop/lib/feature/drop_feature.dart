@@ -616,6 +616,9 @@ class DropFeature extends Feature {
   ) async {
     if (!_hasRestored) {
       await _restored.future;
+      if (session.isClosed) {
+        return null;
+      }
     }
 
     if (payloadOf(envelope, Chunk.new) case final chunk?) {

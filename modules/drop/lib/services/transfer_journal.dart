@@ -157,15 +157,22 @@ class TransferRecord {
   /// Waits until everything added was written, or failed to be.
   Future<void> get flushed => _writing ?? Future.value();
 
-  /// Forgets the transfer.
-  Future<void> delete() async {
+  /// Forgets the transfer. Returns false when its notes are still there,
+  /// so it comes back after a restart.
+  Future<bool> delete() async {
     _isDeleted = true;
     _waiting.clear();
     await flushed;
     try {
-      await (await _file).delete();
-    } on Object {
-      return;
+      final file = await _file;
+      if (await file.exists()) {
+        await file.delete();
+      }
+
+      return true;
+    } on Object catch (error) {
+      printWarning('Drop could not drop its notes: ${error.runtimeType}');
+      return false;
     }
   }
 

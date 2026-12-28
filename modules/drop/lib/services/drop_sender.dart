@@ -576,11 +576,13 @@ class DropSender {
 
       // Everything arrived. The receiver forgets it once it hears so, and
       // would take a second copy if this side asked again after a crash.
-      await job.record?.delete();
-      await _whileOpen(
-        session,
-        session.send(featureId, TransferComplete(transferId: job.id)),
-      );
+      if (await job.record?.delete() ?? true) {
+        await _whileOpen(
+          session,
+          session.send(featureId, TransferComplete(transferId: job.id)),
+        );
+      }
+
       _set(
         job,
         (transfer) => transfer.copyWith(
