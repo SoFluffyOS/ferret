@@ -193,11 +193,19 @@ class DropSender {
       return;
     }
 
+    // The receiver has to hear about files that changed before it takes
+    // them, which only an offer says.
+    if (job.staleFrom != null) {
+      _run(job, offer: true);
+      return;
+    }
+
     _run(
       job,
       offer: false,
       fileIndex: request.fileIndex,
       offset: request.offset.toInt(),
+      saved: {...request.saved},
     );
   }
 
@@ -275,6 +283,7 @@ class DropSender {
     required bool offer,
     int fileIndex = 0,
     int offset = 0,
+    Set<int> saved = const {},
   }) {
     if (job.isRunning) {
       return;
@@ -287,6 +296,7 @@ class DropSender {
         offer: offer,
         fileIndex: fileIndex,
         offset: offset,
+        saved: saved,
       ).whenComplete(job.markStopped),
     );
   }
@@ -296,6 +306,7 @@ class DropSender {
     required bool offer,
     required int fileIndex,
     required int offset,
+    required Set<int> saved,
   }) async {
     final session = sessionFor(job.deviceId);
     if (session == null) {
@@ -316,12 +327,13 @@ class DropSender {
     }
 
     try {
-      var start = (fileIndex: fileIndex, offset: offset);
+      var start = (fileIndex: fileIndex, offset: offset, saved: saved);
       if (offer) {
         _set(
           job,
           (transfer) => transfer.copyWith(status: .waiting, clearFailure: true),
         );
+        await _refreshSources(job);
         final answer = await _whileOpen(
           session,
           session.call(
@@ -341,7 +353,11 @@ class DropSender {
           return;
         }
 
-        start = (fileIndex: answer.fileIndex, offset: answer.offset.toInt());
+        start = (
+          fileIndex: answer.fileIndex,
+          offset: answer.offset.toInt(),
+          saved: {...answer.saved},
+        );
       }
 
       if (!_validStart(job, start.fileIndex, start.offset)) {
@@ -367,6 +383,11 @@ class DropSender {
       final checks = _Checks();
       final throttle = ProgressThrottle();
       for (var index = start.fileIndex; index < job.files.length; index++) {
+        if (index > start.fileIndex && start.saved.contains(index)) {
+          continue;
+        }
+
+        job.sendingIndex = index;
         final from = switch (index == start.fileIndex) {
           true => start.offset,
           false => 0,
@@ -405,6 +426,7 @@ class DropSender {
     } on _Stop {
       return;
     } on _SourceChanged {
+      job.staleFrom = job.sendingIndex;
       await _sendQuietly(
         session,
         Cancel(transferId: job.id, reason: .FAILURE_REASON_SOURCE_CHANGED),
@@ -412,6 +434,7 @@ class DropSender {
       _fail(job, .sourceChanged);
     } on FileSystemException catch (error) {
       printWarning('Drop could not read a file to send', error.osError);
+      job.staleFrom = job.sendingIndex;
       await _sendQuietly(
         session,
         Cancel(transferId: job.id, reason: .FAILURE_REASON_SOURCE_CHANGED),
@@ -442,6 +465,38 @@ class DropSender {
         },
       );
     }
+  }
+
+  /// Describes the files again from the one that had changed, so the offer
+  /// goes with what is there now. One that is still missing keeps what was
+  /// known of it, and stops the transfer again when its turn comes.
+  Future<void> _refreshSources(OutgoingJob job) async {
+    final from = job.staleFrom;
+    if (from == null) {
+      return;
+    }
+
+    for (var index = from; index < job.files.length; index++) {
+      final file = job.files[index];
+      if (await sources.describe(file.path) case final now?) {
+        job.files[index] = file.changedTo(now);
+      }
+    }
+
+    job.staleFrom = null;
+    _set(
+      job,
+      (transfer) => transfer.copyWith(
+        files: [
+          for (final (index, file) in transfer.files.indexed)
+            file.copyWith(
+              size: job.files[index].size,
+              location: job.files[index].path,
+              modified: job.files[index].modified,
+            ),
+        ],
+      ),
+    );
   }
 
   /// Sends file [index] from byte [from], then says it is complete without

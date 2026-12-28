@@ -23,7 +23,9 @@ message FileInfo {
 }
 
 // Asks to send files or text (a request, answered with TransferAnswer).
-// Sending the same transfer_id again after a dropped session resumes it.
+// Sending the same transfer_id again after it stopped resumes it. The files
+// are the same ones in the same order; one that changed since comes with its
+// new size and modified_ms, and starts over.
 message TransferOffer {
   string transfer_id = 1;
   repeated FileInfo files = 2;
@@ -45,6 +47,10 @@ message TransferAnswer {
   // the files don't fit there (at least 1), or 0 for any other storage
   // trouble.
   uint64 offset = 5;
+  // Files after file_index the receiver saved already, which the sender
+  // skips. A sender that doesn't know this field sends them again, and the
+  // receiver lets their chunks through unwritten.
+  repeated uint32 saved = 6;
 }
 
 enum DeclineReason {
@@ -131,6 +137,8 @@ message ResumeRequest {
   string transfer_id = 1;
   uint32 file_index = 2;
   uint64 offset = 3;
+  // As in TransferAnswer.
+  repeated uint32 saved = 4;
 }
 
 // Asks a paired receiver to take files over its LocalSend HTTPS upload

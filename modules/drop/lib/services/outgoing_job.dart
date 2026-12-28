@@ -9,10 +9,10 @@ class OutgoingJob {
   OutgoingJob({
     required this.id,
     required this.deviceId,
-    required this.files,
+    required List<OutgoingFile> files,
     this.text,
     this.temporary = false,
-  });
+  }) : files = [...files];
 
   final String id;
   final String deviceId;
@@ -24,6 +24,13 @@ class OutgoingJob {
   final bool temporary;
 
   final SpeedMeter speed = SpeedMeter();
+
+  /// The file being sent, or the last one that was.
+  int sendingIndex = 0;
+
+  /// Set when a file changed or couldn't be read: it and those after it are
+  /// described again before the next offer, as their sizes may be old.
+  int? staleFrom;
 
   /// Set when someone cancels; the send loop stops at the next chunk.
   bool cancelled = false;

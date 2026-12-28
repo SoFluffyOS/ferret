@@ -27,6 +27,16 @@ class OutgoingFile {
   /// When the file was last modified, for the receiver to keep.
   final DateTime? modified;
 
+  /// The same file in the transfer, read again as [now] after it changed.
+  OutgoingFile changedTo(OutgoingFile now) => OutgoingFile(
+    path: now.path,
+    name: name,
+    size: now.size,
+    mime: mime,
+    folder: folder,
+    modified: now.modified,
+  );
+
   /// Describes the file at [path], or returns null when it isn't a readable
   /// file, such as a folder. [folder] places it inside a sent folder.
   static Future<OutgoingFile?> fromPath(String path, {String? folder}) async {

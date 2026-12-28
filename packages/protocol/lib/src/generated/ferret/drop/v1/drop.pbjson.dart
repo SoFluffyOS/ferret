@@ -119,6 +119,7 @@ const TransferAnswer$json = {
     },
     {'1': 'file_index', '3': 4, '4': 1, '5': 13, '10': 'fileIndex'},
     {'1': 'offset', '3': 5, '4': 1, '5': 4, '10': 'offset'},
+    {'1': 'saved', '3': 6, '4': 3, '5': 13, '10': 'saved'},
   ],
 };
 
@@ -127,7 +128,7 @@ final $typed_data.Uint8List transferAnswerDescriptor = $convert.base64Decode(
     'Cg5UcmFuc2ZlckFuc3dlchIfCgt0cmFuc2Zlcl9pZBgBIAEoCVIKdHJhbnNmZXJJZBIaCghhY2'
     'NlcHRlZBgCIAEoCFIIYWNjZXB0ZWQSNQoGcmVhc29uGAMgASgOMh0uZmVycmV0LmRyb3AudjEu'
     'RGVjbGluZVJlYXNvblIGcmVhc29uEh0KCmZpbGVfaW5kZXgYBCABKA1SCWZpbGVJbmRleBIWCg'
-    'ZvZmZzZXQYBSABKARSBm9mZnNldA==');
+    'ZvZmZzZXQYBSABKARSBm9mZnNldBIUCgVzYXZlZBgGIAMoDVIFc2F2ZWQ=');
 
 @$core.Deprecated('Use chunkDescriptor instead')
 const Chunk$json = {
@@ -240,13 +241,15 @@ const ResumeRequest$json = {
     {'1': 'transfer_id', '3': 1, '4': 1, '5': 9, '10': 'transferId'},
     {'1': 'file_index', '3': 2, '4': 1, '5': 13, '10': 'fileIndex'},
     {'1': 'offset', '3': 3, '4': 1, '5': 4, '10': 'offset'},
+    {'1': 'saved', '3': 4, '4': 3, '5': 13, '10': 'saved'},
   ],
 };
 
 /// Descriptor for `ResumeRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List resumeRequestDescriptor = $convert.base64Decode(
     'Cg1SZXN1bWVSZXF1ZXN0Eh8KC3RyYW5zZmVyX2lkGAEgASgJUgp0cmFuc2ZlcklkEh0KCmZpbG'
-    'VfaW5kZXgYAiABKA1SCWZpbGVJbmRleBIWCgZvZmZzZXQYAyABKARSBm9mZnNldA==');
+    'VfaW5kZXgYAiABKA1SCWZpbGVJbmRleBIWCgZvZmZzZXQYAyABKARSBm9mZnNldBIUCgVzYXZl'
+    'ZBgEIAMoDVIFc2F2ZWQ=');
 
 @$core.Deprecated('Use uploadTicketRequestDescriptor instead')
 const UploadTicketRequest$json = {
