@@ -145,6 +145,59 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   });
 
+  testWidgets('an app moved to another window takes that window\'s size', (
+    tester,
+  ) async {
+    final route = _OneApp();
+    final session = AppWindowSession(
+      app: const PhoneApp(packageName: 'com.android.chrome', label: 'Chrome'),
+      show: const OpenApp('com.android.chrome'),
+      target: const MirrorTarget(routeId: 'adb', id: 'ABC123', name: 'Pixel 9'),
+      route: route,
+      createDecoder: FakeDecoder.new,
+      codecs: const [.h264],
+      writeClipboard: (_) async {},
+      readClipboard: () async => null,
+      screenshots: ScreenshotStore(
+        downloads: '/Users/me/Downloads',
+        run: (_, _) async {},
+      ),
+    );
+    addTearDown(session.dispose);
+
+    Widget windowOf(String id, Size size) => KeyedSubtree(
+      key: ValueKey(id),
+      child: testApp(
+        MediaQuery(
+          data: const MediaQueryData(devicePixelRatio: 1),
+          child: Align(
+            alignment: .topLeft,
+            child: SizedBox.fromSize(
+              size: size,
+              child: AppWindowPage(
+                session: session,
+                scale: DesktopScale.normal,
+                hasBar: false,
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+        scroll: false,
+      ),
+    );
+
+    await tester.pumpWidget(windowOf('desktop', const Size(300, 200)));
+    await tester.pump();
+    expect(route.options?.width, 300);
+
+    await tester.pumpWidget(windowOf('own', const Size(600, 400)));
+    await tester.pump(session.resizeDelay);
+
+    expect(route.display.sizes, [(600, 400)]);
+    await tester.pump(const Duration(seconds: 11));
+  });
+
   testWidgets('a phone that can\'t send one more app says so in the app\'s '
       'window', (tester) async {
     var again = 0;
