@@ -20,14 +20,19 @@ With Ferret, files and text go straight from one of your devices to another, ove
 
 ## 📦 Send files
 
-- **In the window:** drag files onto a device in the list on the left. The device under the pointer lights up and says **Send to Pixel 9**. Hold still for a moment and it opens, so you can see where they go. Or drop on the page itself: it goes to the device you have open, or to all your connected devices on **Activity** and **Settings**. The page stays where it was, and a card in the corner shows how sending goes.
-- **On a phone or the Mac popover:** drag files over Ferret and it turns into one big tile per device. Drop on the one you want, or on **All my devices**. Or open a device and pick **Send files…**.
+- **In the window:** drag files onto a device in the list on the left. The device under the pointer lights up and says **Send to Pixel 9**. Hold still for a moment and it opens, so you can see where they go. Or drop on the page itself: it goes to the device you have open, or to all your connected devices on **Activity** and **Settings**. The page stays where it was.
+- **On a phone, in the Mac popover or the tray window on Windows and Linux:** drag files over Ferret and it turns into one big tile per device. Drop on the one you want, or on **All my devices**, and the page is back. Or open a device and pick **Send files…**.
 - **On a Mac:** drag files onto the menubar icon and hold for a moment. The popover springs open on the same tiles. Drop right on the icon instead and they go to your one connected device, or to the device you dropped files on last while it is connected, after 3 seconds you can **Undo**. The icon's ring fills while they go. Otherwise Ferret shows the tiles so you pick. You can make the icon keep drops on the [shelf](shelf.md) or always ask instead.
 - **On Android:** share from any app and tap your device in the share sheet's top row. It goes straight there. Or pick **Send with Ferret** and choose. Photos, PDFs, links, anything. A 1 GB video starts sending right away: Ferret reads it straight from the app you shared it from, with no copy first and no extra space needed.
 - **From the file manager:** right-click a file and pick **Share → Ferret** in Finder, **Send to** on Windows or **Open With** on Linux. See [Send from the file manager](share-menu.md).
 - **Offline devices** stay on screen, faded, and don't take the drop. In the window, an offline device says **Offline** while you drag over it.
 
-After the drop, the tile shows the progress, then **Sent to Pixel 9**. If something went wrong, it says why and offers **Try again**.
+After the drop, a small card shows the progress, then **Sent to Pixel 9**. It sits in the window's corner, or above the shelf in the popover, and you keep using the page while the files go.
+
+- **Hide** puts the card away. The files keep going, and on a Mac the menubar icon's ring still fills.
+- **Cancel** really stops it, on every device the files were going to.
+
+If something went wrong, the card says why and offers **Try again**, which goes on from where it stopped when the device can take it up again. Hidden? Then it comes back to tell you. If everything arrived, it stays out of your way.
 
 Each transfer sits at the top of **Activity** while it runs, with how far it is and the time left: **26 MB of 42 MB · 1 min left**. You can **Cancel** at any time.
 

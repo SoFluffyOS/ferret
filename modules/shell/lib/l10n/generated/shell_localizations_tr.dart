@@ -759,6 +759,9 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get dropCancel => 'Vazgeç';
 
   @override
+  String get dropHide => 'Gizle';
+
+  @override
   String dropSendTo(String name) {
     return '$name cihazına gönder';
   }

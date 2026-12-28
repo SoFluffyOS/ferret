@@ -164,6 +164,7 @@
   "dropTryAgain": "再試一次",
   "dropClose": "關閉",
   "dropCancel": "取消",
+  "dropHide": "隱藏",
   "dropSendTo": "傳送給 {name}",
   "dropSendToAll": "傳送給全部 {count, plural, other{{count} 台裝置}}",
   "dropToSendTo": "放開即可傳送給 {name}",

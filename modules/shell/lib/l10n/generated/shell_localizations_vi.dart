@@ -751,6 +751,9 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get dropCancel => 'Hủy';
 
   @override
+  String get dropHide => 'Ẩn';
+
+  @override
   String dropSendTo(String name) {
     return 'Gửi đến $name';
   }

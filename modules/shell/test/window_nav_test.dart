@@ -731,7 +731,7 @@ void main() {
 
       expect(find.text('Pixel 9 is offline'), findsOneWidget);
 
-      drop.cancel();
+      drop.stopChoosing();
       await tester.pump();
 
       expect(find.text('Pixel 9 is offline'), findsNothing);

@@ -25,3 +25,9 @@ final class FilesSendFailed extends FilesSendProgress {
 
   final String reason;
 }
+
+/// Someone at this device stopped it, here or in Activity: over, and
+/// nothing went wrong.
+final class FilesSendCancelled extends FilesSendProgress {
+  const FilesSendCancelled();
+}

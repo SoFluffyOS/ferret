@@ -158,7 +158,7 @@ class HandoffFeatureUi extends FeatureUi {
   /// A link dragged onto a device opens there, as if it was sent with
   /// Send a link; dropped on All my devices, it goes to each.
   @override
-  Future<Stream<FilesSendProgress>?> onLinkDropped(
+  Future<FilesSend?> onLinkDropped(
     FeatureContext context,
     Uri link, {
     String? deviceId,
@@ -191,10 +191,10 @@ class HandoffFeatureUi extends FeatureUi {
 
     if (failures case [final first, ...]
         when failures.length == sessions.length) {
-      return Stream.value(FilesSendFailed(first));
+      return .over(FilesSendFailed(first));
     }
 
-    return Stream.value(const FilesSent());
+    return .over(const FilesSent());
   }
 
   @override

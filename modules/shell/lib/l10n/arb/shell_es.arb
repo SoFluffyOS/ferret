@@ -164,6 +164,7 @@
   "dropTryAgain": "Reintentar",
   "dropClose": "Cerrar",
   "dropCancel": "Cancelar",
+  "dropHide": "Ocultar",
   "dropSendTo": "Enviar a {name}",
   "dropSendToAll": "Enviar a {count, plural, other{{count} dispositivos}}",
   "dropToSendTo": "Suelta para enviar a {name}",

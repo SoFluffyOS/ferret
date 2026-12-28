@@ -36,7 +36,7 @@ class ShelfBoxFrame extends StatefulWidget {
 
   /// Around the box; when null, the same gap from the popover's sides and
   /// bottom ([ShelfCorners.boxInset]), so the box is concentric with the
-  /// window's corner, and the page above fades out over [fadeHeight].
+  /// window's corner, and the page above fades out ([PageEndFade]).
   final EdgeInsetsGeometry? padding;
 
   /// The box takes all the height it is given, such as in the floating
@@ -57,9 +57,6 @@ class ShelfBoxFrame extends StatefulWidget {
   /// The header along the box's top: one row of small buttons, [inset]
   /// from the box's top and end, so their corner follows the box's.
   static double get headerHeight => TextLink.minHeight;
-
-  /// How far up the page fades out over the box in the popover.
-  static double get fadeHeight => Spacing.d16;
 
   @override
   State<ShelfBoxFrame> createState() => _ShelfBoxFrameState();
@@ -278,35 +275,7 @@ class _ShelfBoxFrameState extends State<ShelfBoxFrame>
       color: palette.background,
       child: switch (isPopover) {
         false => panel,
-        // The page scrolls under nothing: it fades into the popover's
-        // background just above the panel, so a card going down there
-        // never looks cut off.
-        true => Stack(
-          clipBehavior: .none,
-          children: [
-            panel,
-            Positioned(
-              top: -ShelfBoxFrame.fadeHeight,
-              left: 0,
-              right: 0,
-              height: ShelfBoxFrame.fadeHeight,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: .topCenter,
-                      end: .bottomCenter,
-                      colors: [
-                        palette.background.withValues(alpha: 0),
-                        palette.background,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        true => PageEndFade(child: panel),
       },
     );
   }

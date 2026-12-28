@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Scene, SemanticsUpdate;
 
 import 'package:core/core.dart';
 import 'package:engine/engine.dart';
@@ -11,8 +12,10 @@ import 'package:ferret_menubar/src/messages.g.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/shell.dart';
+import 'package:sofluffy_ui/sofluffy_ui.dart' show Tappable;
 
 import 'test_app.dart';
 
@@ -77,20 +80,40 @@ class _FakeMenubarApi implements MenubarHostApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// The Mac's desktop window, next to the popover the tests draw in.
+class _WindowView extends TestFlutterView {
+  _WindowView(TestFlutterView view)
+    : super(
+        view: view,
+        platformDispatcher: view.platformDispatcher,
+        display: view.display,
+      );
+
+  @override
+  int get viewId => 42;
+
+  @override
+  void render(Scene scene, {Size? size}) {}
+
+  @override
+  void updateSemantics(SemanticsUpdate update) {}
+}
+
 /// Takes every drop, remembers where it went, and reports what the test
 /// feeds into [progress].
 class _RecordingFeature extends FeatureUi {
   final List<(List<String>, String?)> drops = [];
   StreamController<FilesSendProgress> progress = StreamController();
+  int cancelled = 0;
 
   @override
-  Future<Stream<FilesSendProgress>?> onFilesDropped(
+  Future<FilesSend?> onFilesDropped(
     FeatureContext feature,
     List<String> paths, {
     String? deviceId,
   }) async {
     drops.add((paths, deviceId));
-    return progress.stream;
+    return FilesSend(progress.stream, cancel: () async => cancelled++);
   }
 
   @override
@@ -132,6 +155,7 @@ void main() {
     Widget child = const Text('Home'),
     bool throughSystem = false,
     AppLockStatus? appLock,
+    Widget? footer,
   }) async {
     tester.view
       ..devicePixelRatio = 1
@@ -158,6 +182,7 @@ void main() {
           child: testApp(
             FileDropZone(
               menubar: menubar,
+              footer: footer,
               child: child,
             ),
           ),
@@ -356,6 +381,280 @@ void main() {
     expect(feature.drops, hasLength(2));
   });
 
+  group('while files go, in the popover', () {
+    var taps = 0;
+    final page = Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        const Expanded(child: SizedBox.shrink()),
+        Tappable(
+          onTap: () => taps++,
+          child: const SizedBox(height: 40, child: Text('Last line')),
+        ),
+      ],
+    );
+    const shelf = SizedBox(height: 60, child: Text('Shelf'));
+
+    Future<void> dropOnPixel(
+      WidgetTester tester, {
+      AppLockStatus? appLock,
+    }) async {
+      taps = 0;
+      await pumpZone(
+        tester,
+        devices: [pixel],
+        child: page,
+        footer: shelf,
+        appLock: appLock,
+      );
+      menubar.onDragEntered(_viewId, 10, 10, 1, .files, false);
+      await settle(tester);
+      final overPixel = tester.getCenter(find.text('Pixel 7'));
+      menubar.onDragPerformed(_viewId, ['/a.jpg'], overPixel.dx, overPixel.dy);
+      await settle(tester);
+    }
+
+    testWidgets('the page is back above the card, and the shelf below it', (
+      tester,
+    ) async {
+      await dropOnPixel(tester);
+
+      final card = tester.getRect(find.byType(DropCardPanel));
+      expect(
+        tester.getRect(find.text('Last line')).bottom,
+        lessThanOrEqualTo(card.top),
+      );
+      expect(
+        tester.getRect(find.text('Shelf')).top,
+        greaterThanOrEqualTo(card.bottom),
+      );
+
+      await tester.tap(find.text('Last line'));
+      expect(taps, 1);
+    });
+
+    testWidgets('Hide takes the card away, and a failure brings it back', (
+      tester,
+    ) async {
+      await dropOnPixel(tester);
+      await tester.tap(find.text('Hide'));
+      await settle(tester);
+      expect(find.byType(DropCardPanel), findsNothing);
+      expect(feature.cancelled, 0);
+
+      feature.progress.add(const FilesSendFailed('Pixel 7 went offline.'));
+      await settle(tester);
+      expect(find.text('Pixel 7 went offline.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Last line'), findsOneWidget);
+      expect(api.shown, 1);
+
+      expect(find.text('Close'), findsNothing);
+      expect(find.bySemanticsLabel('Close'), findsOneWidget);
+      await tester.tap(find.byIcon(LucideIcons.x));
+      await settle(tester);
+      expect(find.byType(DropCardPanel), findsNothing);
+    });
+
+    testWidgets('hidden, it arrives without closing the popover', (
+      tester,
+    ) async {
+      await dropOnPixel(tester);
+      await tester.tap(find.text('Hide'));
+      feature.progress.add(const FilesSent());
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(DropCardPanel), findsNothing);
+      expect(api.closed, 0);
+    });
+
+    testWidgets('a popover in use stays open once the files arrived', (
+      tester,
+    ) async {
+      await dropOnPixel(tester);
+      await tester.tap(find.text('Last line'));
+      feature.progress.add(const FilesSent());
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+
+      expect(find.byType(DropCardPanel), findsNothing);
+      expect(api.closed, 0);
+    });
+
+    testWidgets('Cancel stops the send', (tester) async {
+      await dropOnPixel(tester);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+
+      expect(feature.cancelled, 1);
+      expect(find.byType(DropCardPanel), findsNothing);
+      expect(api.shown, 0);
+    });
+
+    testWidgets('the keyboard and screen readers reach Hide and Cancel', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await dropOnPixel(tester);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Hide')),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Cancel')),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+
+      bool isOn(String label) {
+        final focused = FocusManager.instance.primaryFocus?.context;
+        final button = find.ancestor(
+          of: find.text(label),
+          matching: find.byType(RowActionButton),
+        );
+        return focused != null &&
+            find
+                .descendant(
+                  of: button,
+                  matching: find.byElementPredicate((e) => e == focused),
+                )
+                .evaluate()
+                .isNotEmpty;
+      }
+
+      for (var press = 0; press < 5 && !isOn('Cancel'); press++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(isOn('Cancel'), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(feature.cancelled, 1);
+      semantics.dispose();
+    });
+
+    testWidgets('a failure while Ferret is locked waits for the unlock', (
+      tester,
+    ) async {
+      final lock = _Lock();
+      await dropOnPixel(tester, appLock: lock);
+      lock.isLocked = true;
+      feature.progress.add(const FilesSendFailed('Pixel 7 went offline.'));
+      await settle(tester);
+
+      expect(api.shown, 0);
+      expect(find.text('Try again'), findsOneWidget);
+    });
+  });
+
+  group('sent from the Mac\'s desktop window', () {
+    const popoverKey = Key('popover');
+    const windowKey = Key('window');
+
+    Future<void> pumpViews(WidgetTester tester, {required bool window}) {
+      Widget zone(Key key) => testApp(
+        FileDropZone(key: key, menubar: menubar, child: const Text('Home')),
+      );
+
+      return tester.pumpWidget(
+        wrapWithView: false,
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<EngineHost>(
+              create: (_) => _FakeHost([pixel]),
+            ),
+            Provider<ViewDrops?>(create: (_) => MenubarViewDrops(menubar)),
+            Provider<DropHandover?>(create: (_) => DropHandover()),
+          ],
+          child: ShellScope(
+            features: [feature],
+            featureContext: FeatureContext(
+              engine: _FakeEngine(),
+              navigatorKey: GlobalKey<NavigatorState>(),
+              notifier: _FakeNotifier(),
+            ),
+            child: ViewCollection(
+              views: [
+                View(
+                  key: const ValueKey(0),
+                  view: tester.view,
+                  child: zone(popoverKey),
+                ),
+                if (window)
+                  View(
+                    key: const ValueKey(42),
+                    view: _WindowView(tester.view),
+                    child: zone(windowKey),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Finder inside(Key key, String text) =>
+        find.descendant(of: find.byKey(key), matching: find.text(text));
+
+    /// Held, a small view's tiles are picked by a tap, so the drop needs no
+    /// hit test in the second view.
+    Future<void> sendFromWindow(WidgetTester tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(380, 560);
+      addTearDown(tester.view.reset);
+      await pumpViews(tester, window: true);
+      final viewModel = tester
+          .element(inside(windowKey, 'Home'))
+          .read<OsDropViewModel>();
+      viewModel.hold(['/a.jpg']);
+      await viewModel.pick(WindowDropTargets.device(pixel));
+      await settle(tester);
+    }
+
+    testWidgets('a failure shows there, and leaves the popover alone', (
+      tester,
+    ) async {
+      await sendFromWindow(tester);
+      feature.progress.add(const FilesSendFailed('Pixel 7 went offline.'));
+      await settle(tester);
+
+      expect(inside(windowKey, 'Try again'), findsOneWidget);
+      expect(inside(popoverKey, 'Try again'), findsNothing);
+      expect(api.shown, 0);
+    });
+
+    testWidgets('once it arrived, the popover stays as it is', (tester) async {
+      await sendFromWindow(tester);
+      feature.progress.add(const FilesSent());
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(api.closed, 0);
+    });
+
+    testWidgets('hidden, a failure after the window closed comes up in the '
+        'popover', (tester) async {
+      await sendFromWindow(tester);
+      tester
+          .element(inside(windowKey, 'Home'))
+          .read<OsDropViewModel>()
+          .hideSend();
+      await pumpViews(tester, window: false);
+      await settle(tester);
+      expect(find.byType(DropCardPanel), findsNothing);
+
+      feature.progress.add(const FilesSendFailed('Pixel 7 went offline.'));
+      await settle(tester);
+
+      expect(inside(popoverKey, 'Pixel 7 went offline.'), findsOneWidget);
+      expect(inside(popoverKey, 'Try again'), findsOneWidget);
+      expect(api.shown, 1);
+    });
+  });
+
   testWidgets('a blind drop on the icon with two devices asks which', (
     tester,
   ) async {
@@ -446,6 +745,12 @@ void main() {
       expect(feature.drops.single.$2, 'pixel-id');
       expect(find.text('Sending to Pixel 7'), findsOneWidget);
       expect(find.text('Page'), findsOneWidget);
+      expect(find.byType(DropCardPanel), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      expect(feature.cancelled, 1);
+      expect(find.byType(DropCardPanel), findsNothing);
     });
 
     testWidgets('the pane sends to the device it shows', (tester) async {

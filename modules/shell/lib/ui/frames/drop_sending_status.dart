@@ -12,89 +12,85 @@ import 'package:shell/ui/widgets/widgets.dart';
 import 'package:shell/view_models/view_models.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
+/// How [send] goes, and what to do about it: Hide and Cancel on the way,
+/// ✕ and Try again once it failed.
 class DropSendingStatus extends StatelessWidget {
-  const DropSendingStatus({
-    super.key,
-    required this.phase,
-    this.isFlat = false,
-  });
+  const DropSendingStatus({super.key, required this.send});
 
-  final DropPhase phase;
-
-  /// The target's progress without a card of its own.
-  final bool isFlat;
+  final DropSend send;
 
   @override
   Widget build(BuildContext context) {
-    final target = context.select<OsDropViewModel, FilesDropTarget?>(
-      (drop) => drop.sendTarget,
+    final phase = context.select<OsDropViewModel, DropPhase>(
+      (_) => send.phase,
     );
-    final fileCount = context.select<OsDropViewModel, int>(
-      (drop) => drop.fileCount,
-    );
-    final folderCount = context.select<OsDropViewModel, int>(
-      (drop) => drop.folderCount,
-    );
-    final kind = context.select<OsDropViewModel, DropKind>(
-      (drop) => drop.kind,
+    final canCancel = context.select<OsDropViewModel, bool>(
+      (_) => send.canCancel,
     );
     final devices = context.select<EngineHost, List<DeviceStatus>>(
       (host) => host.devices,
     );
     final viewModel = context.read<OsDropViewModel>();
     final l10n = context.shellL10n;
-    final typography = context.fluffyTheme.typography;
-    final palette = context.palette;
-    final (name, icon) = switch (target) {
+    final (name, icon) = switch (send.target) {
       DeviceDropTarget(:final deviceId, :final name) => (
         name,
         _iconOf(devices, deviceId),
       ),
       _ => (l10n.dropAllDevicesName, LucideIcons.monitorSmartphone),
     };
-    final cardName = switch (target) {
-      AllDevicesDropTarget() => l10n.dropAllDevices,
-      _ => name,
-    };
     final title = switch (phase) {
       DropSent() => l10n.dropSentTo(name),
       DropFailed() => l10n.dropFailedTo(name),
       _ => l10n.dropSendingTo(name),
+    };
+    final actions = switch (phase) {
+      DropSending() => [
+        RowActionButton(
+          label: l10n.dropHide,
+          onPressed: viewModel.hideSend,
+        ),
+        if (canCancel)
+          RowActionButton(
+            label: l10n.dropCancel,
+            onPressed: () => unawaited(viewModel.cancelSend()),
+          ),
+      ],
+      DropFailed() => [
+        RowActionButton(
+          label: l10n.dropTryAgain,
+          isPrimary: true,
+          onPressed: () => unawaited(viewModel.retry()),
+        ),
+      ],
+      _ => const <Widget>[],
     };
 
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        Text(title, style: typography.title3.copyWith(color: palette.text)),
-        Spacing.v16,
         DropProgressCard(
           icon: icon,
-          name: cardName,
-          fileCount: fileCount,
-          folderCount: folderCount,
-          kind: kind,
+          title: title,
+          fileCount: send.itemCount,
+          folderCount: send.folderCount,
+          kind: send.kind,
           phase: phase,
-          isFlat: isFlat,
+          onClose: viewModel.closeFailed,
         ),
-        if (phase is DropFailed) ...[
+        if (actions.isNotEmpty) ...[
           Spacing.v12,
-          Row(
-            mainAxisAlignment: .end,
-            children: [
-              GhostButton(
-                mainAxisSize: .min,
-                label: l10n.dropClose,
-                onPressed: viewModel.cancel,
-              ),
-              Spacing.h8,
-              Button(
-                mainAxisSize: .min,
-                variant: .primary,
-                label: l10n.dropTryAgain,
-                onPressed: () => unawaited(viewModel.retry()),
-              ),
-            ],
+          // Under the words, away from the ✕ that does the opposite.
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: DropProgressCard.iconSize + DropProgressCard.iconGap,
+            ),
+            child: Wrap(
+              spacing: Spacing.d8,
+              runSpacing: Spacing.d8,
+              children: actions,
+            ),
           ),
         ],
       ],

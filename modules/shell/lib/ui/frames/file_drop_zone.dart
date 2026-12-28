@@ -2,20 +2,24 @@ import 'dart:async';
 
 import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_menubar/ferret_menubar.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/app/app.dart';
 import 'package:shell/l10n/l10n.dart';
 import 'package:shell/models/models.dart';
 import 'package:shell/services/services.dart';
+import 'package:shell/ui/frames/drop_corner_card.dart';
+import 'package:shell/ui/frames/drop_footer_card.dart';
 import 'package:shell/ui/frames/drop_targets_frame.dart';
 import 'package:shell/ui/widgets/widgets.dart';
 import 'package:shell/view_models/view_models.dart';
 
 /// On computers: things dragged from another app over the window or the
 /// popover (or a Mac's menubar icon, through [menubar]) turn the view they
-/// are over into one drop tile per device, then show how sending goes. The zone must sit at its view's top left, since drag
-/// positions are view coordinates.
+/// are over into one drop tile per device. Then the page comes back, with
+/// how sending goes on a card. The zone must sit at its view's top left,
+/// since drag positions are view coordinates.
 class FileDropZone extends StatefulWidget {
   const FileDropZone({
     super.key,
@@ -41,12 +45,14 @@ class _FileDropZoneState extends State<FileDropZone> {
   late final OsDropViewModel _viewModel;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   ViewDrops? _drops;
+  DropHandover? _handover;
   int? _viewId;
 
   /// Nothing is sent or kept while Ferret is locked behind its PIN.
   bool get _isLocked => ShellScope.read(context).featureContext.isLocked;
 
-  /// The menubar icon's drops are the popover's, which is the main view.
+  /// The menubar and its icon belong to the popover, which is the main
+  /// view on a Mac; the desktop window is another.
   bool get _isMainView =>
       _viewId ==
       WidgetsBinding.instance.platformDispatcher.implicitView?.viewId;
@@ -58,6 +64,7 @@ class _FileDropZoneState extends State<FileDropZone> {
     final menubar = widget.menubar;
     final drops = context.read<ViewDrops?>();
     _drops = drops;
+    _handover = context.read<DropHandover?>();
     _viewModel = OsDropViewModel(
       devices: () => [
         for (final status in host.devices)
@@ -72,9 +79,10 @@ class _FileDropZoneState extends State<FileDropZone> {
       settings: ShellScope.read(context).featureContext.engine.settings,
       finder: RenderTreeDropTargetFinder(viewId: () => _viewId),
       onAllowedChanged: _onAllowedChanged,
-      onFinished: () => unawaited(menubar?.closeIfOpenedByDrag()),
-      onFailed: () => unawaited(menubar?.show()),
+      onFinished: _onFinished,
+      onFailed: _onFailed,
     );
+    HardwareKeyboard.instance.addHandler(_onKey);
     if (drops != null) {
       _subscriptions.add(drops.drags.listen(_onDrag));
     }
@@ -99,15 +107,21 @@ class _FileDropZoneState extends State<FileDropZone> {
     }
 
     _viewId = viewId;
+    if (_isMainView) {
+      _handover?.keeper = _viewModel;
+    }
+
     unawaited(_drops?.watch(viewId));
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
 
+    _handover?.leave(_viewModel);
     _viewModel.dispose();
     super.dispose();
   }
@@ -116,39 +130,91 @@ class _FileDropZoneState extends State<FileDropZone> {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
       value: _viewModel,
-      child: _withFooter(
-        Stack(
-          children: [
-            widget.child,
-            const Positioned.fill(child: DropTargetsFrame()),
-          ],
+      child: Listener(
+        onPointerDown: (_) => _viewModel.noteUse(),
+        onPointerSignal: (_) => _viewModel.noteUse(),
+        onPointerPanZoomStart: (_) => _viewModel.noteUse(),
+        child: _aboveFooter(
+          Stack(
+            children: [
+              widget.child,
+              const Positioned.fill(child: DropTargetsFrame()),
+              const Positioned.fill(child: DropCornerCard()),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _withFooter(Widget content) {
+  /// The page, how sending goes under it, and the bar at the bottom.
+  Widget _aboveFooter(Widget page) {
     final footer = widget.footer;
     if (footer == null) {
-      return content;
+      return Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          Expanded(child: page),
+          const DropFooterCard(),
+        ],
+      );
     }
 
     return FooterOverlay(
       child: Column(
         crossAxisAlignment: .stretch,
         children: [
-          Expanded(child: content),
-          Builder(
-            builder: (context) => DragOverScope(
-              isDragging: context.select<OsDropViewModel, bool>(
-                (viewModel) => viewModel.isChoosing,
+          Expanded(child: page),
+          // Laid out from the bottom, so the card is painted last: the bar
+          // fades out what is above it, and the card isn't the page.
+          Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            verticalDirection: .up,
+            children: [
+              Builder(
+                builder: (context) => DragOverScope(
+                  isDragging: context.select<OsDropViewModel, bool>(
+                    (viewModel) => viewModel.isChoosing,
+                  ),
+                  child: footer,
+                ),
               ),
-              child: footer,
-            ),
+              const DropFooterCard(),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  /// Watches keys go by, without taking any.
+  bool _onKey(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      _viewModel.noteUse();
+    }
+
+    return false;
+  }
+
+  /// The popover did its part. What was sent from the window isn't its.
+  void _onFinished() {
+    if (!_isMainView) {
+      return;
+    }
+
+    unawaited(widget.menubar?.closeIfOpenedByDrag());
+  }
+
+  /// Brings the popover up on the reason, when the card is there and not
+  /// in the desktop window. Not over the lock screen, which would hide it:
+  /// there the card waits for the unlock.
+  void _onFailed() {
+    if (_isLocked || !_isMainView) {
+      return;
+    }
+
+    unawaited(widget.menubar?.show());
   }
 
   void _onAllowedChanged(bool allowed) {
@@ -283,7 +349,7 @@ class _FileDropZoneState extends State<FileDropZone> {
     _viewModel.undoIconDrop();
   }
 
-  Future<Stream<FilesSendProgress>?> _dispatch(
+  Future<FilesSend?> _dispatch(
     List<String> paths,
     String? deviceId,
   ) async {
@@ -302,7 +368,7 @@ class _FileDropZoneState extends State<FileDropZone> {
 
   /// Text goes to the first feature that takes text (the clipboard), a
   /// link to the first that takes links (Handoff).
-  Future<Stream<FilesSendProgress>?> _dispatchText(
+  Future<FilesSend?> _dispatchText(
     String text,
     String? deviceId, {
     required bool isLink,
@@ -317,7 +383,7 @@ class _FileDropZoneState extends State<FileDropZone> {
       false => null,
     };
     for (final feature in scope.features) {
-      final progress = switch (link) {
+      final sending = switch (link) {
         final link? => await feature.onLinkDropped(
           scope.featureContext,
           link,
@@ -329,8 +395,8 @@ class _FileDropZoneState extends State<FileDropZone> {
           deviceId: deviceId,
         ),
       };
-      if (progress != null) {
-        return progress;
+      if (sending != null) {
+        return sending;
       }
     }
 

@@ -3,6 +3,7 @@ export 'package:drop/services/drop_copies.dart';
 export 'package:drop/services/drop_notices.dart';
 export 'package:drop/services/drop_receiver.dart';
 export 'package:drop/services/drop_sender.dart';
+export 'package:drop/services/dropped_files.dart';
 export 'package:drop/services/failure_codes.dart';
 export 'package:drop/services/file_hasher.dart';
 export 'package:drop/services/file_names.dart';

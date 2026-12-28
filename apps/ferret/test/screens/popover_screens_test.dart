@@ -12,13 +12,17 @@
 @Tags(['screens'])
 library;
 
+import 'package:drop/drop.dart';
+import 'package:feature_kit/feature_kit.dart';
 import 'package:ferret_mirroring/ferret_mirroring.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:local_shelf/local_shelf.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mirroring/mirroring.dart';
 import 'package:provider/provider.dart';
 import 'package:shell/shell.dart';
@@ -26,6 +30,7 @@ import 'package:shell/shell.dart';
 import 'screens_test.dart' show appFeatures, phoneFeatures;
 import 'shelf_screens_test.dart' show fillShelf;
 import 'support/app_icons.dart';
+import 'support/held_drop.dart';
 import 'support/mirror_fakes.dart';
 import 'support/screen_fonts.dart';
 import 'support/screen_harness.dart';
@@ -114,7 +119,67 @@ void _dragOver(WidgetTester tester, String device) {
       .enter(over, fileCount: 1, fromApp: true);
 }
 
+HeldDropFeatureUi _drop = HeldDropFeatureUi();
+
 final _screens = <String, _Screen>{
+  // Files on their way: the page stays, with a card over the shelf.
+  'send_going': _Screen(
+    .three,
+    full: true,
+    script: (tester, _, phoneId) =>
+        _drop.send(tester, const [FilesSending(0.4)]),
+  ),
+  'send_done': _Screen(
+    .three,
+    full: true,
+    script: (tester, _, phoneId) => _drop.send(tester, const [FilesSent()]),
+  ),
+  // Hide pressed: only the page, while the files keep going.
+  'send_hidden': _Screen(
+    .three,
+    full: true,
+    script: (tester, rig, phoneId) async {
+      await _drop.send(tester, const [FilesSending(0.4)]);
+      await rig.settle(tester);
+      await tester.tap(find.text('Hide'));
+    },
+  ),
+  // Hidden, then it failed: the card is back with the reason.
+  'send_failed': _Screen(
+    .three,
+    full: true,
+    script: (tester, rig, phoneId) async {
+      await _drop.send(tester, const [FilesSending(0.4)]);
+      await rig.settle(tester);
+      await tester.tap(find.text('Hide'));
+      await rig.settle(tester);
+      _drop.progress.add(sendWentOffline);
+    },
+  ),
+  // The mouse over what a failed send offers.
+  for (final (name, target) in [
+    ('close', find.byIcon(LucideIcons.x)),
+    ('retry', find.text('Try again')),
+  ])
+    'send_failed_hover_$name': _Screen(
+      .three,
+      full: true,
+      script: (tester, rig, phoneId) async {
+        await _drop.send(tester, const [FilesSending(0.4)]);
+        _drop.progress.add(sendWentOffline);
+        await rig.settle(tester);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: Offset.zero);
+        await mouse.moveTo(tester.getCenter(target.last));
+      },
+    ),
+  'tray_send_going': _Screen(
+    .one,
+    tray: .windows,
+    script: (tester, _, phoneId) =>
+        _drop.send(tester, const [FilesSending(0.4)]),
+  ),
   'tray_none': const _Screen(.none, tray: .windows),
   'tray_one': const _Screen(.one, tray: .windows),
   'tray_three': const _Screen(.three, tray: .windows),
@@ -255,12 +320,14 @@ void main() {
         debugDefaultTargetPlatformOverride = screen.tray ?? popover.platform;
         try {
           _cable = CableRoute();
+          _drop = HeldDropFeatureUi();
           final features = [
             for (final feature in appFeatures())
               switch ((feature, screen.cable)) {
                 (MirroringFeatureUi(), true) => MirroringFeatureUi(
                   routes: [_cable],
                 ),
+                (DropFeatureUi(), _) => _drop,
                 _ => feature,
               },
             ShelfFeatureUi(),

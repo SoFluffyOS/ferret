@@ -2514,6 +2514,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get desktop => pseudo(super.desktop);
   @override
+  String get openAppShort => pseudo(super.openAppShort);
+  @override
   String get appKeepOnTop => pseudo(super.appKeepOnTop);
   @override
   String get appOpenOwnWindow => pseudo(super.appOpenOwnWindow);
@@ -2529,6 +2531,14 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   String get desktopSettings => pseudo(super.desktopSettings);
   @override
   String get desktopSettingsApp => pseudo(super.desktopSettingsApp);
+  @override
+  String get desktopWallpaperTracks => pseudo(super.desktopWallpaperTracks);
+  @override
+  String get desktopWallpaperPaws => pseudo(super.desktopWallpaperPaws);
+  @override
+  String get desktopWallpaperRelay => pseudo(super.desktopWallpaperRelay);
+  @override
+  String get desktopWallpaperOled => pseudo(super.desktopWallpaperOled);
   @override
   String get desktopPhoneApps => pseudo(super.desktopPhoneApps);
   @override
@@ -2556,6 +2566,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String get appStayedBody => pseudo(super.appStayedBody);
   @override
+  String get endPhoneLockedBody => pseudo(super.endPhoneLockedBody);
+  @override
   String get appFailedBody => pseudo(super.appFailedBody);
   @override
   String get dropHoverAdb => pseudo(super.dropHoverAdb);
@@ -2573,6 +2585,17 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   String get showFailed => pseudo(super.showFailed);
   @override
   String get sendFile => pseudo(super.sendFile);
+  @override
+  String get dontAskAgain => pseudo(super.dontAskAgain);
+  @override
+  String get forceStop => pseudo(super.forceStop);
+  @override
+  String get desktopAskBeforeClosing => pseudo(super.desktopAskBeforeClosing);
+  @override
+  String get desktopAskBeforeClosingKeywords =>
+      pseudo(super.desktopAskBeforeClosingKeywords);
+  @override
+  String get desktopOpenInWindow => pseudo(super.desktopOpenInWindow);
   @override
   String windowTitle(String device) => pseudo(super.windowTitle(device));
   @override
@@ -3058,6 +3081,8 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   String displayingTitle(String here, String device) =>
       pseudo(super.displayingTitle(here, device));
   @override
+  String openAppOn(String device) => pseudo(super.openAppOn(device));
+  @override
   String desktopWindowTitle(String device) =>
       pseudo(super.desktopWindowTitle(device));
   @override
@@ -3109,6 +3134,10 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String appStayedTitle(String app, String device) =>
       pseudo(super.appStayedTitle(app, device));
+  @override
+  String appLockedTitle(String device) => pseudo(super.appLockedTitle(device));
+  @override
+  String appLockedBody(String app) => pseudo(super.appLockedBody(app));
   @override
   String appFailedTitle(String device, String app) =>
       pseudo(super.appFailedTitle(device, app));
@@ -3205,6 +3234,16 @@ class PseudoMirroringLocalizations extends MirroringLocalizationsEn {
   @override
   String filesSentCount(int count, String device) =>
       pseudo(super.filesSentCount(count, device));
+  @override
+  String closeAppTitle(String app) => pseudo(super.closeAppTitle(app));
+  @override
+  String closeAppBody(String device) => pseudo(super.closeAppBody(device));
+  @override
+  String closeAppNamed(String app) => pseudo(super.closeAppNamed(app));
+  @override
+  String forceStopTitle(String app) => pseudo(super.forceStopTitle(app));
+  @override
+  String forceStopBody(String device) => pseudo(super.forceStopBody(device));
 }
 
 class PseudoNotificationsLocalizations extends NotificationsLocalizationsEn {
@@ -4545,6 +4584,8 @@ class PseudoShellLocalizations extends ShellLocalizationsEn {
   String get dropClose => pseudo(super.dropClose);
   @override
   String get dropCancel => pseudo(super.dropCancel);
+  @override
+  String get dropHide => pseudo(super.dropHide);
   @override
   String get scanTitle => pseudo(super.scanTitle);
   @override

@@ -164,6 +164,7 @@
 "dropTryAgain": "Opnieuw proberen",
 "dropClose": "Sluiten",
 "dropCancel": "Annuleren",
+"dropHide": "Verbergen",
 "dropSendTo": "Sturen naar {name}",
 "dropSendToAll": "Sturen naar alle {count, plural, other{{count} apparaten}}",
 "dropToSendTo": "Zet neer om te sturen naar {name}",

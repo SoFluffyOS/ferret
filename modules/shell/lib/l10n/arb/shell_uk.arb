@@ -164,6 +164,7 @@
   "dropTryAgain": "Спробувати ще раз",
   "dropClose": "Закрити",
   "dropCancel": "Скасувати",
+  "dropHide": "Сховати",
   "dropSendTo": "Надіслати на {name}",
   "dropSendToAll": "Надіслати на всі пристрої ({count, plural, other{{count}}})",
   "dropToSendTo": "Перетягніть, щоб надіслати на {name}",

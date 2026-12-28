@@ -164,6 +164,7 @@
   "dropTryAgain": "再試行",
   "dropClose": "閉じる",
   "dropCancel": "キャンセル",
+  "dropHide": "隠す",
   "dropSendTo": "{name}に送信",
   "dropSendToAll": "{count, plural, other{{count}台}}すべてに送信",
   "dropToSendTo": "ドロップして{name}に送信",

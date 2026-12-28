@@ -5,22 +5,28 @@ import 'package:shell/l10n/l10n.dart';
 import 'package:shell/models/models.dart';
 import 'package:sofluffy_ui/sofluffy_ui.dart';
 
-/// The target that took a drop, turned into how sending to it goes:
-/// a progress bar, then a check, or what went wrong.
+/// How sending a drop goes, for the card that holds it: where it goes and
+/// what it is, with a progress bar, then a check, or what went wrong.
 class DropProgressCard extends StatelessWidget {
   const DropProgressCard({
     super.key,
     required this.icon,
-    required this.name,
+    required this.title,
     required this.fileCount,
     required this.phase,
+    required this.onClose,
     this.folderCount = 0,
     this.kind = .files,
-    this.isFlat = false,
   });
 
   final IconData icon;
-  final String name;
+
+  /// The icon, and the room between it and the words.
+  static double get iconSize => Spacing.d24;
+  static double get iconGap => Spacing.d12;
+
+  /// Where it goes and how that went, such as "Sending to Pixel 9".
+  final String title;
 
   /// Everything dropped, folders included.
   final int fileCount;
@@ -32,10 +38,8 @@ class DropProgressCard extends StatelessWidget {
   final DropKind kind;
   final DropPhase phase;
 
-  /// Drawn straight on what holds it, without a card of its own: inside a
-  /// panel that is already the card, a second fill would need a corner
-  /// too small to read as one.
-  final bool isFlat;
+  /// Puts a failed send away, by the ✕ in the corner.
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +57,7 @@ class DropProgressCard extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      child: _card(context, detail),
+      child: _row(context, detail),
     );
   }
 
@@ -71,26 +75,60 @@ class DropProgressCard extends StatelessWidget {
     };
   }
 
-  Widget _card(BuildContext context, String detail) {
+  Widget _row(BuildContext context, String detail) {
+    final l10n = context.shellL10n;
     final palette = context.palette;
     final typography = context.fluffyTheme.typography;
 
-    final row = Row(
+    return Row(
       children: [
-        Icon(icon, size: Spacing.d24, color: palette.text),
-        Spacing.h12,
+        Icon(icon, size: iconSize, color: palette.text),
+        SizedBox(width: iconGap),
         Expanded(
           child: Column(
             crossAxisAlignment: .start,
             mainAxisSize: .min,
             children: [
-              Text(
-                name,
-                style: typography.base1.copyWith(
-                  color: palette.text,
-                  fontWeight: .w600,
-                ),
-                overflow: .ellipsis,
+              Row(
+                crossAxisAlignment: .start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: typography.base1.copyWith(
+                        color: palette.text,
+                        fontWeight: .w600,
+                      ),
+                      maxLines: 2,
+                      overflow: .ellipsis,
+                    ),
+                  ),
+                  if (phase is DropFailed) ...[
+                    Spacing.h8,
+                    // A stop of its own, not part of the words read out.
+                    Semantics(
+                      container: true,
+                      child: OutsetTouchTarget(
+                        child: Tappable(
+                          tooltip: l10n.dropClose,
+                          onTap: onClose,
+                          enableHover: true,
+                          enableHoverOverlay: true,
+                          hoverOverlayBorderRadius: Spacing.d12,
+                          hoverOverlayColorTint: palette.text,
+                          child: Padding(
+                            padding: EdgeInsets.all(Spacing.d4),
+                            child: Icon(
+                              LucideIcons.x,
+                              size: Spacing.d16,
+                              color: palette.mutedText,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               Spacing.vertical(Spacing.d2),
               Text(
@@ -103,10 +141,10 @@ class DropProgressCard extends StatelessWidget {
                 Spacing.v8,
                 FluffyProgressBar(
                   value: fraction.clamp(0, 1).toDouble(),
-                  color: context.palette.accent,
-                  backgroundColor: switch (isFlat) {
-                    true => palette.surface,
-                    false => palette.background,
+                  color: palette.accent,
+                  backgroundColor: switch (context.isDark) {
+                    true => palette.background,
+                    false => palette.surface,
                   },
                 ),
               ],
@@ -123,11 +161,5 @@ class DropProgressCard extends StatelessWidget {
         ],
       ],
     );
-
-    if (isFlat) {
-      return row;
-    }
-
-    return SurfaceCard(padding: EdgeInsets.all(Spacing.d16), child: row);
   }
 }

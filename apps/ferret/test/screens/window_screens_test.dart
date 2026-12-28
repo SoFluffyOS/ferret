@@ -36,6 +36,7 @@ import 'package:remote_input/remote_input.dart';
 import 'package:shell/shell.dart';
 
 import 'screens_test.dart' show phoneFeatures;
+import 'support/held_drop.dart';
 import 'support/sample_activity.dart';
 import 'support/screen_fonts.dart';
 import 'support/screen_harness.dart';
@@ -232,13 +233,13 @@ final windowScreens = <WindowScreen>[
   }),
   WindowScreen('drop_sending', (tester, rig) async {
     await _pairPhone(tester, rig);
-    final drop = _dragOver(tester, find.text('Pixel 9').first);
-    await tester.runAsync(
-      () => drop.drop([
-        '/tmp/a.jpg',
-      ], tester.getCenter(find.text('Pixel 9').first)),
-    );
-    await tester.pump();
+    await _drop.send(tester, const [FilesSending(0.4)]);
+    await rig.settle(tester);
+  }),
+  WindowScreen('drop_failed', (tester, rig) async {
+    await _pairPhone(tester, rig);
+    await _drop.send(tester, const [sendWentOffline]);
+    await rig.settle(tester);
   }),
   WindowScreen('device_menu', (tester, rig) async {
     await _pairPhone(tester, rig);
@@ -296,6 +297,9 @@ final windowScreens = <WindowScreen>[
     await tester.pump(const Duration(milliseconds: 300));
   }),
 ];
+
+/// Every send held where the screen wants it.
+HeldDropFeatureUi _drop = HeldDropFeatureUi();
 
 /// Files dragged from Finder, resting over [over].
 OsDropViewModel _dragOver(WidgetTester tester, Finder over) {
@@ -431,10 +435,15 @@ void main() {
             reportError?.call(details);
           };
           try {
+            _drop = HeldDropFeatureUi();
             final rig = await ScreenRig.create(
               tester,
               features: [
-                ...appFeatures(),
+                for (final feature in appFeatures())
+                  switch (feature) {
+                    DropFeatureUi() => _drop,
+                    _ => feature,
+                  },
                 if (screen.sampleActivity) SampleActivityFeatureUi(),
               ],
               tipsDone: true,

@@ -765,6 +765,9 @@ class ShellLocalizationsFr extends ShellLocalizations {
   String get dropCancel => 'Annuler';
 
   @override
+  String get dropHide => 'Masquer';
+
+  @override
   String dropSendTo(String name) {
     return 'Envoyer à $name';
   }

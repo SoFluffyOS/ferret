@@ -164,6 +164,7 @@
   "dropTryAgain": "Thử lại",
   "dropClose": "Đóng",
   "dropCancel": "Hủy",
+  "dropHide": "Ẩn",
   "dropSendTo": "Gửi đến {name}",
   "dropSendToAll": "Gửi đến cả {count, plural, other{{count} thiết bị}}",
   "dropToSendTo": "Thả để gửi đến {name}",

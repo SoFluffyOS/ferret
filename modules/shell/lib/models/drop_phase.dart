@@ -1,4 +1,5 @@
-/// Where dropping files from the system is at.
+/// Where dropping things from the system is at: picking a device, or how
+/// one send goes.
 sealed class DropPhase {
   const DropPhase();
 }

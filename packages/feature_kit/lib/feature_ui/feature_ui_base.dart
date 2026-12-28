@@ -9,7 +9,7 @@ import 'package:feature_kit/feature_ui/feature_offer.dart';
 import 'package:feature_kit/feature_ui/feature_section.dart';
 import 'package:feature_kit/feature_ui/feature_settings.dart';
 import 'package:feature_kit/feature_ui/feature_shortcut.dart';
-import 'package:feature_kit/feature_ui/files_send_progress.dart';
+import 'package:feature_kit/feature_ui/files_send.dart';
 import 'package:feature_kit/feature_ui/settings_group.dart';
 import 'package:feature_kit/services/services.dart';
 import 'package:flutter/widgets.dart';
@@ -209,8 +209,8 @@ abstract class FeatureUi {
   /// Files dropped on the app or on the menubar icon. Dropped on one
   /// device, [deviceId] names it and they go only there; otherwise they go
   /// to every connected device. Return null to leave them to another
-  /// feature, or how sending them goes, ending with sent or failed.
-  Future<Stream<FilesSendProgress>?> onFilesDropped(
+  /// feature, or the send: how it goes, and how to stop it.
+  Future<FilesSend?> onFilesDropped(
     FeatureContext feature,
     List<String> paths, {
     String? deviceId,
@@ -219,8 +219,8 @@ abstract class FeatureUi {
   /// Text dragged onto the app, such as words selected on a web page. Like
   /// [onFilesDropped]: [deviceId] names the device it was dropped on, or
   /// null for every connected device; return null to leave it to another
-  /// feature, or how sending it goes.
-  Future<Stream<FilesSendProgress>?> onTextDropped(
+  /// feature, or the send.
+  Future<FilesSend?> onTextDropped(
     FeatureContext feature,
     String text, {
     String? deviceId,
@@ -229,7 +229,7 @@ abstract class FeatureUi {
   /// A web link dragged onto the app, such as from a browser's address
   /// bar, to open on [deviceId] (or every connected device when null).
   /// Return null to leave it to another feature.
-  Future<Stream<FilesSendProgress>?> onLinkDropped(
+  Future<FilesSend?> onLinkDropped(
     FeatureContext feature,
     Uri link, {
     String? deviceId,

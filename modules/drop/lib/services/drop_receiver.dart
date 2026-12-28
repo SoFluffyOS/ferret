@@ -78,7 +78,14 @@ class DropReceiver {
 
       await existing.settled;
       await existing.syncWithDisk();
-      return _resumeAnswer(existing);
+      if (existing.cancelled) {
+        return _decline(id, .DECLINE_REASON_DECLINED);
+      }
+
+      // Finished meanwhile, it is answered as such below.
+      if (_jobs[id] == existing) {
+        return _resumeAnswer(existing);
+      }
     }
 
     if (registry[id] case final known?) {
@@ -361,6 +368,13 @@ class DropReceiver {
 
     await job.settled;
     await job.syncWithDisk();
+    // Meanwhile it may have been cancelled, or the sender offered it again
+    // and it goes on, or is finished already.
+    final isGoing = registry[id]?.status.isActive ?? false;
+    if (isGoing || _jobs[id] != job) {
+      return;
+    }
+
     job
       ..halted = false
       ..speed.reset();

@@ -9,6 +9,7 @@ import 'package:shell/app/shell_scope.dart';
 import 'package:shell/app/tray_popover_scope.dart';
 import 'package:shell/services/services.dart';
 import 'package:shell/ui/ui.dart';
+import 'package:shell/view_models/view_models.dart';
 
 /// The whole app: theme, localizations, navigation and the home page.
 ///
@@ -88,6 +89,7 @@ class FerretApp extends StatelessWidget {
           ChangeNotifierProvider.value(value: popover),
         if (menubar case final menubar?) Provider.value(value: menubar),
         Provider<ViewDrops?>.value(value: drops),
+        Provider<DropHandover?>(create: (_) => DropHandover()),
         Provider<DragOut?>.value(value: featureContext.dragOut),
         if (featureWindows case final featureWindows?)
           ChangeNotifierProvider.value(value: featureWindows),

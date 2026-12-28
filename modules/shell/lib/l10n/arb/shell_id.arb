@@ -164,6 +164,7 @@
   "dropTryAgain": "Coba lagi",
   "dropClose": "Tutup",
   "dropCancel": "Batal",
+  "dropHide": "Sembunyikan",
   "dropSendTo": "Kirim ke {name}",
   "dropSendToAll": "Kirim ke semua {count, plural, other{{count} perangkat}}",
   "dropToSendTo": "Lepas untuk mengirim ke {name}",

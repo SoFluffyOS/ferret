@@ -70,6 +70,7 @@ void main() {
   late List<(String, String?, bool)> sentText;
   late StreamController<FilesSendProgress> progress;
   late List<bool> allowed;
+  late int cancelled;
   late int finished;
   late int failed;
   late int notifications;
@@ -82,6 +83,7 @@ void main() {
     sentText = [];
     progress = StreamController<FilesSendProgress>();
     allowed = [];
+    cancelled = 0;
     finished = 0;
     failed = 0;
     notifications = 0;
@@ -89,11 +91,11 @@ void main() {
       devices: () => devices,
       send: (paths, deviceId) async {
         sent.add((paths, deviceId));
-        return progress.stream;
+        return FilesSend(progress.stream, cancel: () async => cancelled++);
       },
       sendText: (text, deviceId, {required isLink}) async {
         sentText.add((text, deviceId, isLink));
-        return progress.stream;
+        return FilesSend(progress.stream, cancel: () async => cancelled++);
       },
       settings: settings,
       finder: _FakeFinder(),
@@ -143,7 +145,7 @@ void main() {
     expect(sent.single.$1, ['/a.jpg']);
     expect(sent.single.$2, 'pixel-id');
     expect(viewModel.phase, isA<DropSending>());
-    expect(viewModel.sendTarget, _pixel);
+    expect(viewModel.shownSend?.target, _pixel);
   });
 
   test('a dropped folder counts as a folder, not a file', () async {
@@ -155,8 +157,8 @@ void main() {
     viewModel.enter(_overPixel, fileCount: 2);
     await viewModel.drop([folder.path, file.path], _overPixel);
 
-    expect(viewModel.fileCount, 2);
-    expect(viewModel.folderCount, 1);
+    expect(viewModel.shownSend?.itemCount, 2);
+    expect(viewModel.shownSend?.folderCount, 1);
   });
 
   test('a drop on "All my devices" sends to every device', () async {
@@ -384,7 +386,7 @@ void main() {
     ];
     final asking = OsDropViewModel(
       devices: () => devices,
-      send: (paths, deviceId) async => progress.stream,
+      send: (paths, deviceId) async => FilesSend(progress.stream),
       settings: settings,
       finder: _FakeFinder(),
     );
@@ -392,6 +394,299 @@ void main() {
 
     expect(await asking.dropOnIcon(['/a.jpg']), isA<IconDropHeld>());
     expect(asking.phase, isA<DropChoosing>());
+  });
+
+  group('once sending started', () {
+    Future<void> sendTo(Offset position, String path) async {
+      viewModel.enter(position, fileCount: 1);
+      await viewModel.drop([path], position);
+    }
+
+    test('Hide puts the card away and the files keep going', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      progress.add(const FilesSending(0.3));
+      await pumpEventQueue();
+
+      viewModel.hideSend();
+
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(viewModel.cardSend, isNull);
+      expect(cancelled, 0);
+      expect(progress.hasListener, isTrue);
+    });
+
+    test('hidden, it arrives quietly and closes nothing', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      viewModel.hideSend();
+
+      progress.add(const FilesSent());
+      await _wait(60);
+
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(finished, 0);
+      expect(failed, 0);
+    });
+
+    test('hidden, a failure brings the card back to try again', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      viewModel.hideSend();
+
+      progress.add(const FilesSendFailed('It went offline.'));
+      await pumpEventQueue();
+
+      expect((viewModel.phase as DropFailed).reason, 'It went offline.');
+      expect(viewModel.cardSend?.target, _pixel);
+      expect(failed, 1);
+
+      progress = StreamController<FilesSendProgress>();
+      await viewModel.retry();
+      expect(sent.last.$1, ['/a.jpg']);
+      expect(sent.last.$2, 'pixel-id');
+      expect(viewModel.phase, isA<DropSending>());
+    });
+
+    test('Cancel stops the send and never comes back as a failure', () async {
+      await sendTo(_overPixel, '/a.jpg');
+
+      await viewModel.cancelSend();
+      progress.add(const FilesSendFailed('Cancelled'));
+      await pumpEventQueue();
+
+      expect(cancelled, 1);
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(failed, 0);
+      expect(finished, 0);
+    });
+
+    test('stopped in Activity, the card just goes', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      progress.add(const FilesSendCancelled());
+      await pumpEventQueue();
+
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(failed, 0);
+      expect(finished, 0);
+    });
+
+    test('Cancel is offered only when it can work', () async {
+      final plain = OsDropViewModel(
+        devices: () => devices,
+        send: (paths, deviceId) async => FilesSend(progress.stream),
+        finder: _FakeFinder(),
+      );
+      addTearDown(plain.dispose);
+      await plain.drop(['/a.jpg'], _overPixel);
+      expect(plain.shownSend?.canCancel, isFalse);
+
+      await plain.cancelSend();
+      expect(plain.phase, isA<DropSending>());
+
+      progress = StreamController<FilesSendProgress>();
+      await sendTo(_overPixel, '/a.jpg');
+      expect(viewModel.shownSend?.canCancel, isTrue);
+    });
+
+    test('a drag that leaves again brings the card back', () async {
+      await sendTo(_overPixel, '/a.jpg');
+
+      viewModel.enter(_overTablet);
+      expect(viewModel.phase, isA<DropChoosing>());
+      expect(viewModel.cardSend, isNull);
+
+      viewModel.exit();
+      await _wait(60);
+      expect(viewModel.phase, isA<DropSending>());
+      expect(progress.hasListener, isTrue);
+    });
+
+    test('a drag off the shelf keeps the card', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      viewModel.enter(_overPixel, fromApp: true);
+
+      expect(viewModel.cardSend, isNotNull);
+    });
+
+    test('a hidden send that fails during a new one still says so', () async {
+      await sendTo(_overPixel, '/first.jpg');
+      final first = progress;
+      viewModel.hideSend();
+
+      progress = StreamController<FilesSendProgress>();
+      await sendTo(_overAll, '/second.jpg');
+      expect(viewModel.cardSend?.paths, ['/second.jpg']);
+
+      first.add(const FilesSendFailed('It went offline.'));
+      await pumpEventQueue();
+      expect(viewModel.cardSend?.paths, ['/first.jpg']);
+      expect(viewModel.phase, isA<DropFailed>());
+
+      viewModel.closeFailed();
+      expect(viewModel.cardSend?.paths, ['/second.jpg']);
+      expect(viewModel.phase, isA<DropSending>());
+    });
+
+    test(
+      'a failure while a device is being picked outlives the drop',
+      () async {
+        await sendTo(_overPixel, '/first.jpg');
+        final first = progress;
+        viewModel.hideSend();
+
+        viewModel.enter(_overAll);
+        first.add(const FilesSendFailed('It went offline.'));
+        await pumpEventQueue();
+        expect(viewModel.cardSend, isNull);
+
+        progress = StreamController<FilesSendProgress>();
+        await viewModel.drop(['/second.jpg'], _overAll);
+        expect(viewModel.cardSend?.paths, ['/first.jpg']);
+        expect(viewModel.phase, isA<DropFailed>());
+
+        viewModel.closeFailed();
+        expect(viewModel.cardSend?.paths, ['/second.jpg']);
+      },
+    );
+
+    test('a failure during the undo window outlives the drop', () async {
+      await sendTo(_overPixel, '/first.jpg');
+      final first = progress;
+      viewModel.hideSend();
+
+      progress = StreamController<FilesSendProgress>();
+      await viewModel.dropOnIcon(['/second.jpg']);
+      first.add(const FilesSendFailed('It went offline.'));
+      await _wait(80);
+
+      expect(sent, hasLength(2));
+      expect(viewModel.cardSend?.paths, ['/first.jpg']);
+    });
+
+    test('a failure that was read makes way for the next drop', () async {
+      await sendTo(_overPixel, '/first.jpg');
+      progress.add(const FilesSendFailed('It went offline.'));
+      await pumpEventQueue();
+
+      progress = StreamController<FilesSendProgress>();
+      await sendTo(_overPixel, '/second.jpg');
+      expect(viewModel.cardSend?.paths, ['/second.jpg']);
+
+      await viewModel.cancelSend();
+      expect(viewModel.phase, isA<DropIdle>());
+    });
+
+    test('trying again goes on with the same send when it can', () async {
+      final again = StreamController<FilesSendProgress>();
+      var stopped = 0;
+      final resuming = OsDropViewModel(
+        devices: () => devices,
+        send: (paths, deviceId) async {
+          sent.add((paths, deviceId));
+          return FilesSend(
+            progress.stream,
+            retry: () => FilesSend(again.stream, cancel: () async => stopped++),
+          );
+        },
+        finder: _FakeFinder(),
+      )..enter(_overPixel);
+      addTearDown(resuming.dispose);
+      await resuming.drop(['/a.jpg'], _overPixel);
+      progress.add(const FilesSendFailed('It went offline.'));
+      await pumpEventQueue();
+
+      await resuming.retry();
+      again.add(const FilesSending(0.6));
+      await pumpEventQueue();
+      expect(sent, hasLength(1));
+      expect((resuming.phase as DropSending).fraction, 0.6);
+
+      await resuming.cancelSend();
+      expect(stopped, 1);
+      expect(resuming.phase, isA<DropIdle>());
+    });
+
+    test('hidden in a view that closed, a failure shows in the one that '
+        'stays', () async {
+      var closingFailed = 0;
+      final closing = OsDropViewModel(
+        devices: () => devices,
+        send: (_, _) async => FilesSend(progress.stream),
+        finder: _FakeFinder(),
+        onFailed: () => closingFailed++,
+      )..enter(_overPixel);
+      await closing.drop(['/a.jpg'], _overPixel);
+      closing.hideSend();
+
+      final handover = DropHandover()
+        ..keeper = viewModel
+        ..leave(closing);
+      closing.dispose();
+      progress.add(const FilesSending(0.5));
+      await pumpEventQueue();
+      expect(viewModel.cardSend, isNull);
+
+      progress.add(const FilesSendFailed('It went offline.'));
+      await pumpEventQueue();
+      expect((viewModel.phase as DropFailed).reason, 'It went offline.');
+      expect(viewModel.cardSend?.paths, ['/a.jpg']);
+      expect(failed, 1);
+      expect(closingFailed, 0);
+      expect(handover.keeper, viewModel);
+    });
+
+    test('with no other view, a view that closes stops watching', () async {
+      final closing = OsDropViewModel(
+        devices: () => devices,
+        send: (_, _) async => FilesSend(progress.stream),
+        finder: _FakeFinder(),
+      )..enter(_overPixel);
+      await closing.drop(['/a.jpg'], _overPixel);
+
+      DropHandover()
+        ..keeper = closing
+        ..leave(closing);
+      closing.dispose();
+      await pumpEventQueue();
+
+      expect(progress.hasListener, isFalse);
+    });
+
+    test('the view stays open while another send shows in it', () async {
+      await sendTo(_overPixel, '/first.jpg');
+      final first = progress;
+      progress = StreamController<FilesSendProgress>();
+      await sendTo(_overAll, '/second.jpg');
+
+      progress.add(const FilesSent());
+      await _wait(60);
+      expect(viewModel.cardSend?.paths, ['/first.jpg']);
+      expect(finished, 0);
+
+      first.add(const FilesSent());
+      await _wait(60);
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(finished, 1);
+    });
+
+    test('a view people went on to use stays open once sent', () async {
+      await sendTo(_overPixel, '/a.jpg');
+      viewModel.noteUse();
+
+      progress.add(const FilesSent());
+      await _wait(60);
+
+      expect(viewModel.phase, isA<DropIdle>());
+      expect(finished, 0);
+    });
+
+    test('a drop on the icon can be hidden and cancelled too', () async {
+      await viewModel.dropOnIcon(['/a.jpg']);
+      await _wait(80);
+      expect(viewModel.phase, isA<DropSending>());
+      expect(viewModel.shownSend?.canCancel, isTrue);
+
+      await viewModel.cancelSend();
+      expect(cancelled, 1);
+    });
   });
 
   group('text and links', () {
@@ -423,7 +718,7 @@ void main() {
         ('https://example.com/a', null, true),
         (' https://ferret.example/page ', 'pixel-id', true),
       ]);
-      expect(viewModel.kind, DropKind.link);
+      expect(viewModel.shownSend?.kind, DropKind.link);
     });
 
     test('words around a link stay text', () {

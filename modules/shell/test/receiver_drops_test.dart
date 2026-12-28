@@ -62,7 +62,7 @@ void main() {
       devices: () => [_pixel],
       send: (paths, deviceId) async {
         sent.add((paths, deviceId));
-        return const Stream.empty();
+        return const FilesSend(Stream.empty());
       },
       sendText: (text, deviceId, {required isLink}) async => null,
       finder: _Finder(shelf),
