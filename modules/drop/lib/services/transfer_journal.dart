@@ -48,7 +48,10 @@ class TransferJournal {
       final record = TransferRecord._(Future.value(entry), replaces: false);
       try {
         final changed = (await entry.stat()).modified;
-        final lines = _parse(await entry.readAsString());
+        // A cut can go through a character, which spoils only its line.
+        final lines = _parse(
+          utf8.decode(await entry.readAsBytes(), allowMalformed: true),
+        );
         if (lines.isEmpty) {
           await record.delete();
           continue;
@@ -116,23 +119,42 @@ class TransferRecord {
   /// start on its own.
   bool _mayBeCutOff;
 
-  /// Whether the notes are wrong without the lines that wait.
-  bool _isVital = false;
+  /// Whether the last write failed. Its lines wait for the next one, so
+  /// later lines never stand without them.
+  bool _hasFailed = false;
 
   /// Adds [line], which is on disk once [flushed] is done, even if the
-  /// power goes. When a [vital] one can't be written, the notes go away, as
-  /// going by them would be wrong.
-  void add(Map<String, Object?> line, {bool vital = false}) {
+  /// power goes, unless writing failed.
+  void add(Map<String, Object?> line) {
     if (_isDeleted) {
       return;
     }
 
-    _isVital = _isVital || vital;
     _waiting.writeln(jsonEncode(line));
-    _writing ??= _write().whenComplete(() => _writing = null);
+    _writing ??= _write();
   }
 
-  /// Waits until everything added is on disk.
+  /// Adds [line], without which the notes would be wrong, and waits until
+  /// it is on disk. When it can't be written the notes go away instead.
+  /// Throws when that fails too, so nothing is done that they contradict.
+  Future<void> require(Map<String, Object?> line) async {
+    if (!_isDeleted) {
+      add(line);
+      await flushed;
+      if (!_hasFailed) {
+        return;
+      }
+    }
+
+    _isDeleted = true;
+    _waiting.clear();
+    final file = await _file;
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  /// Waits until everything added was written, or failed to be.
   Future<void> get flushed => _writing ?? Future.value();
 
   /// Forgets the transfer.
@@ -150,19 +172,23 @@ class TransferRecord {
   Future<void> _write() async {
     while (_waiting.isNotEmpty) {
       final lines = _waiting.toString();
-      final isVital = _isVital;
       _waiting = StringBuffer();
-      _isVital = false;
       try {
         await _append(lines);
+        _hasFailed = false;
       } on Object catch (error) {
         printWarning('Drop could not note a transfer: ${error.runtimeType}');
         _mayBeCutOff = true;
-        if (isVital) {
-          await _abandon();
+        _hasFailed = true;
+        if (!_isDeleted) {
+          _waiting = StringBuffer(lines)..write(_waiting);
         }
+
+        break;
       }
     }
+
+    _writing = null;
   }
 
   Future<void> _append(String lines) async {
@@ -184,15 +210,5 @@ class TransferRecord {
       flush: true,
     );
     _mayBeCutOff = false;
-  }
-
-  Future<void> _abandon() async {
-    _isDeleted = true;
-    _waiting.clear();
-    try {
-      await (await _file).delete();
-    } on Object {
-      return;
-    }
   }
 }

@@ -29,6 +29,9 @@ class MediaStorePart implements ReceivePart {
   String? get place => _uri;
 
   @override
+  bool get isSavedInPlace => true;
+
+  @override
   Future<int> length() async {
     final uri = _uri;
     if (uri == null) {

@@ -1,9 +1,12 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drop/drop.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:protocol/drop.dart';
+import 'package:protocol/protocol.dart' hide Platform;
 
 import 'support/files.dart';
 import 'support/linked_devices.dart';
@@ -568,6 +571,252 @@ void main() {
     expect(partFiles(phoneInbox), isEmpty);
   });
 
+  test('unpairing in the middle leaves nothing behind either', () async {
+    await startLink();
+    Future<void>? forgotten;
+    link.onDeliver = (from, message) {
+      if (message is Chunk && message.fileIndex == 3) {
+        forgotten ??= Future.wait([
+          link.laptop.feature.onPairedDevices(const {}),
+          link.phone.feature.onPairedDevices(const {}),
+        ]).then((_) => link.drop());
+      }
+    };
+    final id = await send();
+    await until(() => forgotten != null);
+    await forgotten;
+    await link.restartLaptop();
+    await link.restartPhone();
+
+    expect(onLaptop(id), isNull);
+    expect(onPhone(id), isNull);
+    expect(notesOf('laptop'), isEmpty);
+    expect(notesOf('phone'), isEmpty);
+    expect(partFiles(phoneInbox), isEmpty);
+  });
+
+  test('starting over in the middle forgets it too', () async {
+    await startLink();
+    Future<void>? forgotten;
+    link.onDeliver = (from, message) {
+      if (message is Chunk && message.fileIndex == 3) {
+        forgotten ??= link.phone.feature.forgetAll();
+      }
+    };
+    await send();
+    await until(() => forgotten != null);
+    await forgotten;
+    link.drop();
+
+    expect(link.phone.feature.transfers, isEmpty);
+    expect(notesOf('phone'), isEmpty);
+    expect(partFiles(phoneInbox), isEmpty);
+  });
+
+  test('a receive folder out of reach at start is waited for', () async {
+    var isThere = true;
+    await startLink(
+      phoneStore: (_) => FolderReceiveStore(() async {
+        if (!isThere) {
+          throw const FileSystemException('Not there');
+        }
+
+        return phoneInbox.path;
+      }),
+    );
+    final id = await sendUntilDropped();
+
+    isThere = false;
+    await link.restartPhone();
+    expect(onPhone(id), isNull);
+    expect(notesOf('phone'), hasLength(1));
+
+    link.connect();
+    await until(() => onLaptop(id)?.failure == .storage);
+    expect(notesOf('phone'), hasLength(1));
+
+    isThere = true;
+    await link.laptop.feature.retry(id);
+    await untilDone(id);
+    expect(sentFiles, {3, 4});
+    expect(takenUpAt, 1024);
+    await expectWholeFolder();
+  });
+
+  test('the half-written file is found after the receive folder was '
+      'changed', () async {
+    var inbox = phoneInbox;
+    await startLink(
+      phoneStore: (_) => FolderReceiveStore(() async => inbox.path),
+    );
+    final id = await sendUntilDropped();
+
+    inbox = Directory(p.join(root.path, 'elsewhere'));
+    await link.restartPhone();
+    link.connect();
+    await untilDone(id);
+
+    expect(takenUpAt, 1024);
+    expect(partFiles(phoneInbox), isEmpty);
+    expect(
+      File(p.join(inbox.path, 'Photos', '3.jpg')).readAsBytesSync(),
+      File(p.join(folder.path, '3.jpg')).readAsBytesSync(),
+    );
+  });
+
+  test('taken off both lists, it still goes on after a restart', () async {
+    await startLink();
+    final id = await sendUntilDropped();
+    for (final device in [link.phone, link.laptop]) {
+      device.feature
+        ..setHidden(id, isHidden: true)
+        ..clearFinished();
+    }
+
+    await link.restartPhone();
+    await link.restartLaptop();
+    expect(onPhone(id), isNull);
+    expect(onLaptop(id), isNull);
+
+    link.connect();
+    await untilDone(id);
+    expect(sentFiles, {3, 4});
+    await expectWholeFolder();
+  });
+
+  test('the sender can cancel what the receiver took off its list', () async {
+    await startLink(
+      phoneStore: (_) => FullDiskStore(() async => phoneInbox.path, fullAt: 3),
+    );
+    final id = await send();
+    await until(() => onPhone(id)?.status == .failed);
+    await until(() => onLaptop(id)?.status == .failed);
+    link.phone.feature.setHidden(id, isHidden: true);
+    await link.restartPhone();
+    expect(onPhone(id), isNull);
+    expect(notesOf('phone'), hasLength(1));
+
+    link.connect();
+    await link.laptop.feature.cancel(id);
+    await until(() => notesOf('phone').isEmpty);
+  });
+
+  test(
+    'an offer that comes before the notes are read waits for them',
+    () async {
+      await startLink();
+      TransferOffer? offer;
+      link.onDeliver = (from, message) {
+        if (message is TransferOffer) {
+          offer = message;
+        }
+      };
+      final id = await send();
+      await until(() => offer != null);
+      await until(() => (onPhone(id)?.filesDone ?? 0) > 0);
+      link.drop();
+      await link.phone.feature.stop();
+      final saved = onPhone(id)?.filesDone;
+
+      final readable = Completer<void>();
+      final phone = DropFeature(
+        store: folderStore(phoneInbox),
+        notesFolder: () async {
+          await readable.future;
+          return Directory(p.join(notes.path, 'phone'));
+        },
+      );
+      final started = phone.start(link.phone);
+      final session = LinkedSession(link, from: link.phone, to: link.laptop);
+      phone.onSessionOpened(session);
+      var hasAnswered = false;
+      final answer = phone
+          .onEnvelope(
+            session,
+            Envelope(
+              feature: DropFeature.featureId,
+              type: offer?.payloadType,
+              payload: offer?.toPayload(),
+            ),
+          )
+          .whenComplete(() => hasAnswered = true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(hasAnswered, isFalse);
+
+      readable.complete();
+      await started;
+      expect(
+        await answer,
+        isA<TransferAnswer>()
+            .having((answer) => answer.accepted, 'accepted', isTrue)
+            .having((answer) => answer.fileIndex, 'fileIndex', saved),
+      );
+      await phone.stop();
+    },
+  );
+
+  test('a cancel that got lost on the way is not forgotten', () async {
+    await startLink();
+    final id = await sendUntilDropped();
+    link.connect();
+    link.phone.session?.closedByTest = true;
+    await link.phone.feature.cancel(id);
+
+    await link.restartPhone();
+    await link.restartLaptop();
+    link.connect();
+    await until(() => onLaptop(id)?.failure == .declined);
+
+    expect(link.phone.feature.transfers, isEmpty);
+    expect(partFiles(phoneInbox), isEmpty);
+  });
+
+  test('cancelled while a file is put in place, no empty file stays', () async {
+    final synced = Completer<void>();
+    final cancelled = Completer<void>();
+    await startLink(
+      phoneStore: (_) => PausingStore(
+        () async => phoneInbox.path,
+        pausesAt: 1,
+        onSynced: () {
+          synced.complete();
+          return cancelled.future;
+        },
+      ),
+    );
+    final id = await send();
+    await synced.future;
+    // Another transfer's file keeps the parts folder there.
+    final other = File(
+      p.join(phoneInbox.path, '.ferret-partial', 'other-0.part'),
+    )..writeAsStringSync('x');
+    await link.phone.feature.cancel(id);
+    cancelled.complete();
+    await until(() => onLaptop(id)?.status == .cancelled);
+    // Quitting waits for files being put in place.
+    await link.phone.feature.stop();
+
+    expect(partFiles(phoneInbox), [p.basename(other.path)]);
+    expect(
+      File(p.join(phoneInbox.path, 'Photos', '1.jpg')).existsSync(),
+      isFalse,
+    );
+  });
+
+  test('the sender forgets it before the receiver may', () async {
+    await startLink();
+    List<String>? notedThen;
+    link.onDeliver = (from, message) {
+      if (message is TransferComplete) {
+        notedThen = notesOf('laptop');
+      }
+    };
+    final id = await send();
+    await untilDone(id);
+
+    expect(notedThen, isEmpty);
+  });
+
   test('text is never noted', () async {
     await startLink();
     final sent = link.laptop.feature.sendText(link.phone.id, 'a secret');
@@ -617,9 +866,65 @@ void main() {
         await record.flushed;
         expect(File(path).existsSync(), isTrue);
 
-        record.add(IncomingNotes.saving(0), vital: true);
-        await record.flushed;
+        await record.require(IncomingNotes.saving(0));
         expect(File(path).existsSync(), isFalse);
+      },
+      skip: Platform.isWindows,
+    );
+
+    test('a cut inside a character spoils only its line', () async {
+      final journal = TransferJournal(() async => notes);
+      final record = journal.start('in-a', {'first': 1});
+      await record.flushed;
+      File(p.join(notes.path, 'in-a.jsonl')).writeAsBytesSync(
+        [...utf8.encode('{"name": "caf'), 0xc3],
+        mode: FileMode.append,
+      );
+
+      final [saved] = await journal.load('in-');
+      expect(saved.lines, [
+        {'first': 1},
+      ]);
+    });
+
+    test(
+      'a line that could not be written goes along with the next',
+      () async {
+        final journal = TransferJournal(() async => notes);
+        final record = journal.start('in-a', {'first': 1});
+        await record.flushed;
+        final path = p.join(notes.path, 'in-a.jsonl');
+        Process.runSync('chmod', ['444', path]);
+        record.add({'second': 2});
+        await record.flushed;
+        Process.runSync('chmod', ['644', path]);
+        record.add({'third': 3});
+        await record.flushed;
+
+        final [saved] = await journal.load('in-');
+        expect(saved.lines, [
+          {'first': 1},
+          {'second': 2},
+          {'third': 3},
+        ]);
+      },
+      skip: Platform.isWindows,
+    );
+
+    test(
+      'nothing goes ahead when they can neither be written nor go away',
+      () async {
+        final journal = TransferJournal(() async => notes);
+        final record = journal.start('in-a', {'first': 1});
+        await record.flushed;
+        final path = p.join(notes.path, 'in-a.jsonl');
+        Process.runSync('chmod', ['444', path]);
+        Process.runSync('chmod', ['555', notes.path]);
+        addTearDown(() => Process.runSync('chmod', ['755', notes.path]));
+
+        final saving = IncomingNotes.saving(0);
+        await expectLater(record.require(saving), throwsException);
+        await expectLater(record.require(saving), throwsException);
       },
       skip: Platform.isWindows,
     );

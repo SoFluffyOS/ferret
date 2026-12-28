@@ -164,12 +164,21 @@ class DropSender {
   void setHidden(String id, {required bool isHidden}) =>
       _jobs[id]?.record?.add(TransferEnding.hidden(isHidden: isHidden));
 
-  /// Lets go of every transfer that isn't under way and [matches].
+  /// Lets go of every transfer that [matches]. One under way is cancelled,
+  /// but for one to a guest, which was never noted and ends by itself.
   Future<void> forgetWhere(bool Function(String deviceId) matches) async {
     for (final job in [..._jobs.values]) {
-      if (!job.isRunning && matches(job.deviceId)) {
-        await _forget(job);
+      final isGuest = job.listed?.isGuest ?? false;
+      if (!matches(job.deviceId) || (job.isRunning && isGuest)) {
+        continue;
       }
+
+      if (job.isRunning) {
+        job.cancelled = true;
+        _set(job, (transfer) => transfer.copyWith(status: .cancelled));
+      }
+
+      await _forget(job);
     }
   }
 
@@ -254,6 +263,11 @@ class DropSender {
     );
   }
 
+  /// Whether [job] waits for its device, also when it was taken off the
+  /// list.
+  bool _isPaused(OutgoingJob job) =>
+      (registry[job.id] ?? job.listed)?.isPaused ?? false;
+
   /// [session]'s device is back: every send to it that paused because the
   /// link dropped, or that started while it was away, goes on by itself.
   void onSessionOpened(Session session) {
@@ -261,7 +275,7 @@ class DropSender {
       for (final job in _jobs.values)
         if (job.deviceId == session.remoteDeviceId &&
             !job.cancelled &&
-            (registry[job.id]?.isPaused ?? false))
+            _isPaused(job))
           job,
     ];
     if (paused.isEmpty) {
@@ -271,8 +285,7 @@ class DropSender {
     unawaited(
       Future<void>.delayed(resumeGrace, () async {
         for (final job in paused) {
-          final stillPaused = registry[job.id]?.isPaused ?? false;
-          if (job.cancelled || !stillPaused || !_jobs.containsKey(job.id)) {
+          if (job.cancelled || !_isPaused(job) || !_jobs.containsKey(job.id)) {
             continue;
           }
 
@@ -561,6 +574,9 @@ class DropSender {
 
       await _settle(session, job, checks, keep: 0);
 
+      // Everything arrived. The receiver forgets it once it hears so, and
+      // would take a second copy if this side asked again after a crash.
+      await job.record?.delete();
       await _whileOpen(
         session,
         session.send(featureId, TransferComplete(transferId: job.id)),

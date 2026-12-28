@@ -15,6 +15,10 @@ abstract interface class ReceivePart {
   /// to it; null when the transfer's id and its place in it are enough.
   String? get place;
 
+  /// Whether [save] turns what is at [place] into the saved file itself, so
+  /// from then on [place] is the person's own file.
+  bool get isSavedInPlace;
+
   /// Bytes in it now; 0 when nothing was written yet or it is gone.
   Future<int> length();
 
@@ -58,7 +62,10 @@ class FilePart implements ReceivePart {
   final Future<void> Function()? onDelete;
 
   @override
-  String? get place => null;
+  String? get place => file.path;
+
+  @override
+  bool get isSavedInPlace => false;
 
   @override
   Future<int> length() async {

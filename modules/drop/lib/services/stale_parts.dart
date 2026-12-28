@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 abstract final class StaleParts {
   /// What every part Ferret makes is called: the transfer and the file's
   /// place in it. Anything else in the folder isn't Ferret's to delete.
-  static final _name = RegExp(r'^[A-Za-z0-9_-]{1,64}-\d+\.part$');
+  static final _name = RegExp(r'^([A-Za-z0-9_-]{1,64})-\d+\.part$');
 
   /// Deletes the parts in [folder] last written before [oldest], but for
   /// those of the transfers in [keep]. Does nothing without the folder, and
@@ -25,9 +25,8 @@ abstract final class StaleParts {
 
     await for (final entry in folder.list(followLinks: false)) {
       final name = p.basename(entry.path);
-      if (entry is! File ||
-          !_name.hasMatch(name) ||
-          keep.any((id) => name.startsWith('$id-'))) {
+      final id = _name.firstMatch(name)?.group(1);
+      if (entry is! File || id == null || keep.contains(id)) {
         continue;
       }
 

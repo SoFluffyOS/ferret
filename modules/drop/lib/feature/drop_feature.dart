@@ -207,10 +207,17 @@ class DropFeature extends Feature {
 
     await _sender.restore();
     await _receiver.restore();
+    _hasRestored = true;
+    _restored.complete();
     if (journal != null) {
       _sweeps = Timer.periodic(sweepEvery, (_) => unawaited(sweep()));
     }
   }
+
+  /// Done once transfers from before a restart are known. A device can
+  /// connect earlier, and would be taken for bringing something new.
+  final Completer<void> _restored = Completer();
+  bool _hasRestored = false;
 
   /// How often transfers nobody went on with are looked for, for a Ferret
   /// that stays open for weeks.
@@ -572,16 +579,29 @@ class DropFeature extends Feature {
     _receiver.setHidden(id, isHidden: isHidden);
   }
 
-  /// Clears the list and lets go of every transfer that isn't under way,
-  /// with its notes and what arrived of its unfinished file.
+  /// Clears the list and lets go of every transfer, also one under way, with
+  /// its notes and what arrived of its unfinished file.
   Future<void> forgetAll() async {
-    registry.clearFinished();
     await _sender.forgetWhere((_) => true);
     await _receiver.forgetWhere((_) => true);
+    registry.clearFinished();
   }
 
   @override
   void onSessionOpened(Session session) {
+    if (!_hasRestored) {
+      unawaited(_restored.future.then((_) => _onSessionOpened(session)));
+      return;
+    }
+
+    _onSessionOpened(session);
+  }
+
+  void _onSessionOpened(Session session) {
+    if (session.isClosed) {
+      return;
+    }
+
     _receiver.onSessionOpened(session);
     _sender.onSessionOpened(session);
   }
@@ -594,6 +614,10 @@ class DropFeature extends Feature {
     Session session,
     Envelope envelope,
   ) async {
+    if (!_hasRestored) {
+      await _restored.future;
+    }
+
     if (payloadOf(envelope, Chunk.new) case final chunk?) {
       final received = await _receiver.onChunk(session, chunk);
       if (received == null && envelope.expectsReply) {

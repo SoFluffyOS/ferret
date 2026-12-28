@@ -100,7 +100,14 @@ class FolderReceiveStore implements ReceiveStore {
         continue;
       }
 
-      await _move(part, path);
+      try {
+        await _move(part, path);
+      } on FileSystemException {
+        // Only the empty file that held the name, or half a copy.
+        await _discard(File(path));
+        rethrow;
+      }
+
       await _touch(path, modified);
       await _tidy(part.parent);
       return ReceivedFile(location: path, name: candidate);
@@ -118,19 +125,41 @@ class FolderReceiveStore implements ReceiveStore {
     final parts = await partsDirectory();
     return [
       for (final (index, target) in files.indexed)
-        FilePart(
-          File(p.join(parts.path, '$id-$index.part')),
-          prepare: partsDirectory,
-          onDelete: () => _tidy(parts),
-          onSave: (part, {modified}) => save(
-            part,
-            name: target.name,
-            mime: target.mime,
-            folder: target.folder,
-            modified: modified,
-          ),
+        _part(
+          _partAt(places[index], '$id-$index.part') ??
+              File(p.join(parts.path, '$id-$index.part')),
+          target,
         ),
     ];
+  }
+
+  FilePart _part(File file, PartTarget target) => FilePart(
+    file,
+    prepare: () => file.parent.create(recursive: true),
+    onDelete: () => _tidy(file.parent),
+    onSave: (part, {modified}) => save(
+      part,
+      name: target.name,
+      mime: target.mime,
+      folder: target.folder,
+      modified: modified,
+    ),
+  );
+
+  /// The part called [name] at [place], where it may be from before the
+  /// receive folder was changed. Null when there is none.
+  File? _partAt(String? place, String name) {
+    if (place == null ||
+        p.basename(place) != name ||
+        p.basename(p.dirname(place)) != _partsFolder) {
+      return null;
+    }
+
+    final file = File(place);
+    return switch (file.existsSync()) {
+      true => file,
+      false => null,
+    };
   }
 
   @override
@@ -169,8 +198,23 @@ class FolderReceiveStore implements ReceiveStore {
     try {
       await part.rename(path);
     } on FileSystemException {
-      await part.copy(path);
+      final copy = await part.copy(path);
+      final open = await copy.open(mode: FileMode.append);
+      try {
+        await open.flush();
+      } finally {
+        await open.close();
+      }
+
       await part.delete();
+    }
+  }
+
+  Future<void> _discard(File file) async {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      return;
     }
   }
 

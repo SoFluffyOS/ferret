@@ -73,6 +73,11 @@ class DropReceiver {
   /// so it isn't offered a second copy when it asks again.
   final Map<String, _Over> _over = {};
   Future<void> _ending = Future.value();
+
+  /// Notes that couldn't be taken up because the receive folder couldn't be
+  /// reached, such as on a drive that isn't there. Tried again when the
+  /// sender asks.
+  final Map<String, SavedRecord> _waitingForFolder = {};
   DateTime? _partsSweptAt;
 
   /// Takes up what was arriving before Ferret restarted. Each one waits
@@ -84,6 +89,11 @@ class DropReceiver {
         if (await _restore(saved) case final transfer?) {
           restored.add(transfer);
         }
+      } on FileSystemException catch (error) {
+        printWarning(
+          'Drop could not reach a folder: ${error.osError?.message}',
+        );
+        await _keepForLater(saved);
       } on Object catch (error) {
         printWarning('Drop could not take up a transfer: ${error.runtimeType}');
         await saved.record.delete();
@@ -91,6 +101,35 @@ class DropReceiver {
     }
 
     registry.restore(restored);
+  }
+
+  /// An expired one isn't waited for: its half-written file goes as one
+  /// nobody knows of.
+  Future<void> _keepForLater(SavedRecord saved) async {
+    if (saved.isExpired) {
+      await saved.record.delete();
+      return;
+    }
+
+    _waitingForFolder[saved.id] = saved;
+  }
+
+  /// Takes up transfer [id] if it waits for the receive folder. Returns
+  /// false when that still can't be reached.
+  Future<bool> _restoreLate(String id) async {
+    final saved = _waitingForFolder[id];
+    if (saved == null) {
+      return true;
+    }
+
+    try {
+      final transfer = await _restore(saved);
+      _waitingForFolder.remove(id);
+      registry.restore([?transfer]);
+      return true;
+    } on FileSystemException {
+      return false;
+    }
   }
 
   Future<Transfer?> _restore(SavedRecord saved) async {
@@ -207,7 +246,7 @@ class DropReceiver {
     try {
       await store.deleteStaleParts(
         now.subtract(TransferJournal.keptFor),
-        keep: {..._jobs.keys},
+        keep: {..._jobs.keys, ..._waitingForFolder.keys},
       );
     } on Object catch (error) {
       printWarning('Drop could not clean up parts: ${error.runtimeType}');
@@ -219,13 +258,31 @@ class DropReceiver {
   void setHidden(String id, {required bool isHidden}) =>
       _jobs[id]?.record?.add(TransferEnding.hidden(isHidden: isHidden));
 
-  /// Lets go of every transfer that isn't under way and [matches], with
-  /// what arrived of its unfinished file.
+  /// Lets go of every transfer that [matches], with what arrived of its
+  /// unfinished file. One under way is cancelled, but for a guest's, which
+  /// was never noted and ends by itself.
   Future<void> forgetWhere(bool Function(String deviceId) matches) async {
     for (final job in [..._jobs.values]) {
       final isGoing = registry[job.id]?.status.isActive ?? false;
-      if (!isGoing && matches(job.deviceId)) {
-        await _drop(job);
+      final isGuest = job.listed?.isGuest ?? false;
+      if (!matches(job.deviceId) || (isGoing && isGuest)) {
+        continue;
+      }
+
+      await _drop(job);
+      if (isGoing) {
+        _set(
+          job.id,
+          (transfer) =>
+              transfer.copyWith(status: .cancelled, bytesPerSecond: 0),
+        );
+      }
+    }
+
+    for (final saved in [..._waitingForFolder.values]) {
+      if (matches(IncomingNotes.read(saved.lines)?.deviceId ?? '')) {
+        _waitingForFolder.remove(saved.id);
+        await saved.record.delete();
       }
     }
 
@@ -247,6 +304,10 @@ class DropReceiver {
     ]);
     if (!_isValidOffer(offer) || plan == null) {
       return _decline(id, .DECLINE_REASON_INVALID);
+    }
+
+    if (!await _restoreLate(id)) {
+      return _decline(id, .DECLINE_REASON_STORAGE);
     }
 
     if (_jobs[id] case final existing?) {
@@ -472,7 +533,9 @@ class DropReceiver {
   /// The sender stopped the transfer.
   Future<void> onCancel(Session session, Cancel cancel) async {
     final id = cancel.transferId;
-    final fromSender = registry[id]?.deviceId == session.remoteDeviceId;
+    // One taken off the list is still its sender's to cancel.
+    final deviceId = _jobs[id]?.deviceId ?? registry[id]?.deviceId;
+    final fromSender = deviceId == session.remoteDeviceId;
     if (!fromSender) {
       return;
     }
@@ -569,16 +632,14 @@ class DropReceiver {
       id,
       (transfer) => transfer.copyWith(status: .cancelled, bytesPerSecond: 0),
     );
-    final session = sessionFor(job.deviceId);
-    if (session == null) {
-      _noteOver(job, wasCancelled: true);
-      return;
+    // Nothing answers a Cancel, so it is kept in case it never arrives.
+    _noteOver(job, wasCancelled: true);
+    if (sessionFor(job.deviceId) case final session?) {
+      await _sendQuietly(
+        session,
+        Cancel(transferId: id, reason: .FAILURE_REASON_CANCELLED),
+      );
     }
-
-    await _sendQuietly(
-      session,
-      Cancel(transferId: id, reason: .FAILURE_REASON_CANCELLED),
-    );
   }
 
   /// Asks the sender to continue where this side stopped.
@@ -639,7 +700,7 @@ class DropReceiver {
 
   void onSessionOpened(Session session) {
     for (final job in [..._jobs.values]) {
-      final transfer = registry[job.id];
+      final transfer = registry[job.id] ?? job.listed;
       if (job.deviceId != session.remoteDeviceId || transfer == null) {
         continue;
       }
@@ -858,11 +919,17 @@ class DropReceiver {
             await _secure(job, index, record);
           }
 
+          if (job.cancelled) {
+            await job.parts[index].delete();
+            return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
+          }
+
           saved = await job.parts[index].save(
             modified: _modifiedOf(job.files[index]),
           );
         } on Object catch (error) {
           if (job.cancelled) {
+            await job.parts[index].delete();
             return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
           }
 
@@ -903,11 +970,16 @@ class DropReceiver {
   ) async {
     final part = job.parts[index];
     await part.sync();
+    // Taken away meanwhile, such as by a cancel, it may be there again but
+    // empty.
+    if (await part.length() != job.sizeOf(index)) {
+      throw const FileSystemException('What arrived is no longer there');
+    }
+
     // A part that becomes the saved file itself, with no move, has to be
     // let go of in the notes before it does.
-    if (part.place != null) {
-      record.add(IncomingNotes.saving(index), vital: true);
-      await record.flushed;
+    if (part.isSavedInPlace) {
+      await record.require(IncomingNotes.saving(index));
     }
   }
 

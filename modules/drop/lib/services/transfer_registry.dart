@@ -7,7 +7,8 @@ import 'package:drop/models/models.dart';
 class TransferRegistry {
   TransferRegistry({this.keepFinished = 20});
 
-  /// How many finished transfers stay in the list.
+  /// How many finished transfers stay in the list. Those that stopped but
+  /// can go on don't count.
   final int keepFinished;
 
   final Map<String, Transfer> _transfers = {};
@@ -83,10 +84,15 @@ class TransferRegistry {
     await _changes.close();
   }
 
+  static bool _canGoOn(Transfer transfer) =>
+      transfer.status == .failed &&
+      !transfer.isUnpaired &&
+      (transfer.isPaused || transfer.hasKeptProgress);
+
   void _trimFinished() {
     final finished = [
       for (final transfer in all)
-        if (!transfer.status.isActive) transfer,
+        if (!transfer.status.isActive && !_canGoOn(transfer)) transfer,
     ];
     for (final old in finished.skip(keepFinished)) {
       _transfers.remove(old.id);

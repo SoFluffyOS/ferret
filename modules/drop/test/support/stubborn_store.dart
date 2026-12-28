@@ -38,6 +38,47 @@ class StubbornStore extends FolderReceiveStore {
   }
 }
 
+/// Saves into a plain folder, and lets a test step in once a file is on
+/// disk but not in place yet.
+class PausingStore extends FolderReceiveStore {
+  PausingStore(super.folder, {required this.pausesAt, required this.onSynced});
+
+  final int pausesAt;
+  final Future<void> Function() onSynced;
+
+  @override
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async {
+    final parts = await super.partsFor(id, files, places: places);
+    if (parts[pausesAt] case final FilePart part) {
+      parts[pausesAt] = _PausingPart(part, onSynced);
+    }
+
+    return parts;
+  }
+}
+
+class _PausingPart extends FilePart {
+  _PausingPart(FilePart part, this._onSynced)
+    : super(
+        part.file,
+        onSave: part.onSave,
+        prepare: part.prepare,
+        onDelete: part.onDelete,
+      );
+
+  final Future<void> Function() _onSynced;
+
+  @override
+  Future<void> sync() async {
+    await _onSynced();
+    await super.sync();
+  }
+}
+
 /// Saves into a plain folder whose disk has no room left for file
 /// [fullAt] while it arrives.
 class FullDiskStore extends FolderReceiveStore {
@@ -75,6 +116,9 @@ class _FullPart implements ReceivePart {
 
   @override
   Future<List<int>> hash() => throw const FileSystemException('No room');
+
+  @override
+  bool get isSavedInPlace => false;
 
   @override
   Future<void> sync() => throw const FileSystemException('No room');
