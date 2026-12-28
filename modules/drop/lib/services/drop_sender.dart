@@ -340,9 +340,11 @@ class DropSender {
       // Only now is it known which files are still to be sent. The receiver
       // has to hear about those that changed before it takes them, which
       // only an offer says.
-      if (again &&
-          await _refreshSources(job, from: start.fileIndex, but: start.saved)) {
-        start = await _ask(session, job);
+      if (again) {
+        await _refreshSources(job, from: start.fileIndex, but: start.saved);
+        if (job.owesOffer) {
+          start = await _ask(session, job);
+        }
       }
 
       if (job.cancelled) {
@@ -497,6 +499,8 @@ class DropSender {
       throw const _Stop();
     }
 
+    job.owesOffer = false;
+
     return (
       fileIndex: answer.fileIndex,
       offset: answer.offset.toInt(),
@@ -505,15 +509,14 @@ class DropSender {
   }
 
   /// Describes the files still to be sent again, [from] the first one [but]
-  /// for those the receiver has saved, and returns whether any changed. One
-  /// that is missing keeps what was known of it, and stops the transfer
-  /// when its turn comes.
-  Future<bool> _refreshSources(
+  /// for those the receiver has saved. One that is missing keeps what was
+  /// known of it, and stops the transfer when its turn comes.
+  Future<void> _refreshSources(
     OutgoingJob job, {
     required int from,
     required Set<int> but,
   }) async {
-    var hasChanged = false;
+    final changed = <int, OutgoingFile>{};
     for (var index = from; index < job.files.length; index++) {
       if (index > from && but.contains(index)) {
         continue;
@@ -525,13 +528,19 @@ class DropSender {
         continue;
       }
 
-      job.files[index] = file.changedTo(now);
-      hasChanged = true;
+      changed[index] = file.changedTo(now);
     }
 
-    if (!hasChanged) {
-      return false;
+    if (job.cancelled) {
+      throw const _Stop();
     }
+
+    if (changed.isEmpty) {
+      return;
+    }
+
+    changed.forEach((index, file) => job.files[index] = file);
+    job.owesOffer = true;
 
     _set(
       job,
@@ -546,7 +555,6 @@ class DropSender {
         ],
       ),
     );
-    return true;
   }
 
   /// Sends file [index] from byte [from], then says it is complete without
