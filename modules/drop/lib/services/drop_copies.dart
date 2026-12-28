@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drop/services/transfer_journal.dart';
 import 'package:path/path.dart' as p;
 
 /// The copies made of things dropped on Ferret that were no file on this
@@ -14,8 +15,9 @@ class DropCopies {
   /// What the names of the folders `ferret_drag` makes start with.
   static const folderPrefix = 'ferret-drops';
 
-  /// How long a copy that was never sent, or failed to, stays for a retry.
-  static const keptFor = Duration(days: 1);
+  /// How long a copy that was never sent, or failed to, stays: a day more
+  /// than the transfer it may belong to ([TransferJournal.keptFor]).
+  static const keptFor = Duration(days: 8);
 
   final Directory _root;
   final bool _isSupported;

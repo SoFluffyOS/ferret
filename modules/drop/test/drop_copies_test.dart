@@ -80,7 +80,7 @@ void main() {
   });
 
   test(
-    'a sweep deletes copies left for over a day, and nothing else',
+    'a sweep deletes copies left for over eight days, and nothing else',
     () async {
       final windows = await fileAt(['ferret-drops', 'id', 'Trip', 'a.txt']);
       final linux = await fileAt(['ferret-drops-x1', 'Image.png']);
@@ -89,7 +89,11 @@ void main() {
       await copies.sweep();
       expect(windows.existsSync() && linux.existsSync(), isTrue);
 
-      await copies.sweep(now: DateTime.now().add(const Duration(days: 2)));
+      // A transfer that stopped can still go on, and needs them.
+      await copies.sweep(now: DateTime.now().add(TransferJournal.keptFor));
+      expect(windows.existsSync() && linux.existsSync(), isTrue);
+
+      await copies.sweep(now: DateTime.now().add(const Duration(days: 9)));
       expect(windows.existsSync() || linux.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);
     },

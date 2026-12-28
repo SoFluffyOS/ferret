@@ -9,9 +9,9 @@ import Foundation
 /// folder names start with the time in milliseconds, which orders requests
 /// and ages copies without reading file dates.
 final class ShareInbox {
-  /// A copy nobody collected is dropped after a day, such as when the
-  /// device went away before the transfer started.
-  private static let staleAfter: TimeInterval = 24 * 60 * 60
+  /// A copy nobody collected is dropped after eight days, a day more than
+  /// a transfer that stopped can still go on and need it.
+  private static let staleAfter: TimeInterval = 8 * 24 * 60 * 60
 
   /// An empty folder younger than this may still be filling up: on an
   /// iPad, Ferret can be open next to the app that is sharing.
