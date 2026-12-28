@@ -818,18 +818,10 @@ void main() {
     'an offer that comes before the notes are read waits for them',
     () async {
       await startLink();
-      TransferOffer? offer;
-      link.onDeliver = (from, message) {
-        if (message is TransferOffer) {
-          offer = message;
-        }
-      };
-      final id = await send();
-      await until(() => offer != null);
-      await until(() => (onPhone(id)?.filesDone ?? 0) > 0);
-      link.drop();
+      final sent = link.laptop.session?.sent;
+      await sendUntilDropped();
+      final offer = sent?.whereType<TransferOffer>().first;
       await link.phone.feature.stop();
-      final saved = onPhone(id)?.filesDone;
 
       final readable = Completer<void>();
       final phone = DropFeature(
@@ -862,7 +854,7 @@ void main() {
         await answer,
         isA<TransferAnswer>()
             .having((answer) => answer.accepted, 'accepted', isTrue)
-            .having((answer) => answer.fileIndex, 'fileIndex', saved),
+            .having((answer) => answer.fileIndex, 'fileIndex', 3),
       );
       await phone.stop();
     },
@@ -871,15 +863,9 @@ void main() {
   test('an offer whose link broke before the notes were read is '
       'ignored', () async {
     await startLink();
-    TransferOffer? offer;
-    link.onDeliver = (from, message) {
-      if (message is TransferOffer) {
-        offer = message;
-      }
-    };
-    final id = await send();
-    await until(() => (onPhone(id)?.filesDone ?? 0) > 0);
-    link.drop();
+    final sent = link.laptop.session?.sent;
+    final id = await sendUntilDropped();
+    final offer = sent?.whereType<TransferOffer>().first;
     await link.phone.feature.stop();
 
     final readable = Completer<void>();
