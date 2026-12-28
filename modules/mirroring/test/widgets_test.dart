@@ -226,6 +226,24 @@ void main() {
     expect(windows.onTop, {'mirroring.app'});
   });
 
+  testWidgets('Desktop doesn\'t offer to keep windows on top where the '
+      'system can\'t', (tester) async {
+    await startComputer(tester);
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final context = FeatureContext(
+      engine: _FakeEngine(const []),
+      navigatorKey: navigatorKey,
+      notifier: _QuietNotifier(),
+    )..windows = FakeWindows(canKeepOnTop: false);
+    await tester.pumpWidget(
+      testApp(const SizedBox.shrink(), navigatorKey: navigatorKey),
+    );
+
+    await ui.onAppStarted(context);
+
+    expect(ui.desktopViewModel.keepWindowOnTop, isNull);
+  });
+
   testWidgets('where no window can open, an app picked before the one '
       'before it showed sends that one back to its phone', (tester) async {
     await startComputer(tester);

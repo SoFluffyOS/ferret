@@ -207,6 +207,9 @@ class _FakeEngineWindows extends EngineWindows {
   final List<_FakeEngineWindow> opened = [];
 
   @override
+  bool canKeepOnTop = true;
+
+  @override
   EngineWindow? open({
     required String title,
     required Size size,
@@ -538,6 +541,10 @@ void main() {
 
       await host.setAlongsideOnTop('chrome', onTop: false);
       expect(window.onTop, isFalse);
+
+      expect(host.canKeepOnTop, isTrue);
+      engine.canKeepOnTop = false;
+      expect(host.canKeepOnTop, isFalse);
     });
 
     testWidgets('a phone\'s screen opens in its shape with its bar, and is '

@@ -11,6 +11,7 @@ import 'package:flutter/src/widgets/_window.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shell/services/engine_window.dart';
 import 'package:shell/services/flutter_engine_window.dart';
+import 'package:shell/services/gtk_system_window.dart';
 import 'package:shell/services/linux_graphics.dart';
 
 /// More windows on Windows and Linux, opened by Flutter itself, where the
@@ -39,6 +40,9 @@ class EngineWindows {
       return null;
     }
   }
+
+  /// Whether a window can stay above other apps' windows here.
+  bool get canKeepOnTop => !Platform.isLinux || !GtkSystemWindow.isOnWayland();
 
   /// Opens a window titled [title] of [size], never smaller than
   /// [minimumSize]. [onClosing] comes when the person closes it, while it

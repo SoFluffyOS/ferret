@@ -1478,6 +1478,9 @@ class _Windows extends ChangeNotifier implements FeatureWindows {
   bool get canOpen => true;
 
   @override
+  bool get canKeepOnTop => true;
+
+  @override
   String? get openId => _window?.id;
 
   @override

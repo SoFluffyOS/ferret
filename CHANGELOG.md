@@ -19,6 +19,10 @@
 
 ### Fixed
 
+#### 🖥️ Ferret Desktop
+- **Open in its own window**: the app takes the new window's size right away, not only once you resize it.
+- **Keep on top**: no longer offered on Linux with Wayland, where it did nothing.
+
 #### 📦 Files
 - **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
 - **Resume after a failed transfer**: **Resume** goes on at the file where it stopped, in the same folder, instead of sending everything a second time. That works after a dropped connection, a full disk, a damaged file or a file that changed meanwhile, and after Ferret restarts or crashes on either side, for 7 days. It only goes to the devices that still miss something. The button says **Try again** when it has to start over. [How](docs/features/drop.md#-dropped-connection-it-continues)

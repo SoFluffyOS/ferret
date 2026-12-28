@@ -149,7 +149,14 @@ class AppWindowSession extends ChangeNotifier {
     required int height,
     required int dpi,
   }) {
-    if (_started || _stopped) {
+    if (_stopped) {
+      return Future.value();
+    }
+
+    // Moved to another window: the app goes on, at that window's size.
+    if (_started) {
+      setDensity(dpi);
+      resize(width, height);
       return Future.value();
     }
 

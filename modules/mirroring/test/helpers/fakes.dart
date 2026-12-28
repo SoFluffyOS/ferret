@@ -352,7 +352,10 @@ class FakeDecoder implements MirrorDecoder {
 /// The app's windows for features, in memory: remembers what was opened
 /// and every shape it was given.
 class FakeWindows extends ChangeNotifier implements FeatureWindows {
-  FakeWindows({this.canOpen = true});
+  FakeWindows({this.canOpen = true, this.canKeepOnTop = true});
+
+  @override
+  final bool canKeepOnTop;
 
   /// The Mac says whether it opens windows a moment after start.
   @override

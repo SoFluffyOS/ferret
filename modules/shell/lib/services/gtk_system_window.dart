@@ -19,14 +19,16 @@ class GtkSystemWindow implements SystemWindow {
   static const _hintAspect = 1 << 4;
 
   /// Whether GTK draws on Wayland here, where windows have no place to
-  /// read or set.
-  static bool get _onWayland {
-    final backend = Platform.environment['GDK_BACKEND'] ?? '';
+  /// read or set, and can't stay above the others. [environment] defaults
+  /// to this process's; tests pass their own.
+  static bool isOnWayland({Map<String, String>? environment}) {
+    final variables = environment ?? Platform.environment;
+    final backend = variables['GDK_BACKEND'] ?? '';
     if (backend.startsWith('x11')) {
       return false;
     }
 
-    return (Platform.environment['WAYLAND_DISPLAY'] ?? '').isNotEmpty;
+    return (variables['WAYLAND_DISPLAY'] ?? '').isNotEmpty;
   }
 
   @override
@@ -76,7 +78,7 @@ class GtkSystemWindow implements SystemWindow {
 
   @override
   Offset? get position {
-    if (_disposed || _onWayland) {
+    if (_disposed || isOnWayland()) {
       return null;
     }
 
@@ -90,7 +92,7 @@ class GtkSystemWindow implements SystemWindow {
 
   @override
   void moveTo(Offset position) {
-    if (_disposed || _onWayland) {
+    if (_disposed || isOnWayland()) {
       return;
     }
 

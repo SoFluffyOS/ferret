@@ -106,6 +106,10 @@ abstract interface class FeatureWindows implements Listenable {
   /// Moves the window [id] with the pointer, from a press on its bar.
   Future<void> startAlongsideDrag(String id);
 
+  /// Whether [setAlongsideOnTop] works here: not on Wayland, where a
+  /// window can't keep itself above the others.
+  bool get canKeepOnTop;
+
   /// Keeps the window [id] above other apps' windows, or lets it go back
   /// among them.
   Future<void> setAlongsideOnTop(String id, {required bool onTop});
