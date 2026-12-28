@@ -852,15 +852,12 @@ class DropReceiver {
           return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
         }
 
-        // A part that becomes the saved file itself, with no move, has to
-        // be let go of in the notes before it does.
-        if (job.parts[index].place != null) {
-          job.record?.add(IncomingNotes.saving(index), vital: true);
-          await job.record?.flushed;
-        }
-
         final ReceivedFile saved;
         try {
+          if (job.record case final record?) {
+            await _secure(job, index, record);
+          }
+
           saved = await job.parts[index].save(
             modified: _modifiedOf(job.files[index]),
           );
@@ -896,6 +893,23 @@ class DropReceiver {
 
         return _verified(job, index);
       });
+
+  /// Makes sure file [index] is really on disk before the notes say it was
+  /// saved: a power cut could leave it empty, and it is never sent again.
+  Future<void> _secure(
+    IncomingJob job,
+    int index,
+    TransferRecord record,
+  ) async {
+    final part = job.parts[index];
+    await part.sync();
+    // A part that becomes the saved file itself, with no move, has to be
+    // let go of in the notes before it does.
+    if (part.place != null) {
+      record.add(IncomingNotes.saving(index), vital: true);
+      await record.flushed;
+    }
+  }
 
   /// Stops [job] after file [index] couldn't be saved; chunks still in
   /// flight are refused until a retry. When several fail at once, the first

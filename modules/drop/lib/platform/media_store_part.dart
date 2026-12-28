@@ -77,6 +77,13 @@ class MediaStorePart implements ReceivePart {
   }
 
   @override
+  Future<void> sync() async {
+    if (_uri case final uri?) {
+      await _downloads.sync(uri);
+    }
+  }
+
+  @override
   Future<ReceivedFile> save({DateTime? modified}) async {
     final uri = _uri;
     if (uri == null) {

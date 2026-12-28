@@ -57,6 +57,17 @@ internal class PendingDownloads(private val resolver: ContentResolver) {
         return input.use { StreamDigest.sha256(it) }
     }
 
+    /** Waits until every byte of the file is on disk, even if the power goes. */
+    fun sync(uri: Uri) {
+        val descriptor = try {
+            resolver.openFileDescriptor(uri, "rw")
+        } catch (error: FileNotFoundException) {
+            null
+        } ?: throw FlutterError("gone", "The file is no longer in Downloads")
+
+        descriptor.use { it.fileDescriptor.sync() }
+    }
+
     /** Shows the file in Downloads. */
     fun publish(uri: Uri): SavedFile {
         val values = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }

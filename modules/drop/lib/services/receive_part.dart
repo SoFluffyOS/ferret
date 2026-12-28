@@ -25,6 +25,9 @@ abstract interface class ReceivePart {
   /// SHA-256 of what it holds, read back.
   Future<List<int>> hash();
 
+  /// Waits until what it holds is on disk, even if the power goes.
+  Future<void> sync();
+
   /// Puts it in its final place once it checked out, never overwriting a
   /// file that is there. [modified] is kept where the platform allows.
   Future<ReceivedFile> save({DateTime? modified});
@@ -87,6 +90,16 @@ class FilePart implements ReceivePart {
     }
 
     return FileHasher.hashFile(file.path);
+  }
+
+  @override
+  Future<void> sync() async {
+    final open = await file.open(mode: FileMode.append);
+    try {
+      await open.flush();
+    } finally {
+      await open.close();
+    }
   }
 
   @override

@@ -116,12 +116,12 @@ class TransferRecord {
   /// start on its own.
   bool _mayBeCutOff;
 
-  /// Whether a line that waits has to be on disk for sure.
+  /// Whether the notes are wrong without the lines that wait.
   bool _isVital = false;
 
-  /// Adds [line]. A [vital] one is on disk for sure once [flushed] is done,
-  /// even if the power goes; when it can't be written, the notes go away,
-  /// as going by them would be wrong.
+  /// Adds [line], which is on disk once [flushed] is done, even if the
+  /// power goes. When a [vital] one can't be written, the notes go away, as
+  /// going by them would be wrong.
   void add(Map<String, Object?> line, {bool vital = false}) {
     if (_isDeleted) {
       return;
@@ -154,7 +154,7 @@ class TransferRecord {
       _waiting = StringBuffer();
       _isVital = false;
       try {
-        await _append(lines, isVital: isVital);
+        await _append(lines);
       } on Object catch (error) {
         printWarning('Drop could not note a transfer: ${error.runtimeType}');
         _mayBeCutOff = true;
@@ -165,11 +165,11 @@ class TransferRecord {
     }
   }
 
-  Future<void> _append(String lines, {required bool isVital}) async {
+  Future<void> _append(String lines) async {
     final file = await _file;
     if (_replaces) {
       await file.parent.create(recursive: true);
-      await file.writeAsString(lines, flush: isVital);
+      await file.writeAsString(lines, flush: true);
       _replaces = false;
       return;
     }
@@ -181,7 +181,7 @@ class TransferRecord {
     await file.writeAsString(
       '$start$lines',
       mode: FileMode.append,
-      flush: isVital,
+      flush: true,
     );
     _mayBeCutOff = false;
   }

@@ -77,6 +77,9 @@ class _FullPart implements ReceivePart {
   Future<List<int>> hash() => throw const FileSystemException('No room');
 
   @override
+  Future<void> sync() => throw const FileSystemException('No room');
+
+  @override
   Future<ReceivedFile> save({DateTime? modified}) =>
       throw const FileSystemException('No room');
 

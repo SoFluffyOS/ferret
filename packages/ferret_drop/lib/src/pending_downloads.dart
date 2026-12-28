@@ -35,6 +35,10 @@ abstract interface class PendingDownloads {
   /// SHA-256 of what pending [uri] holds, read back.
   Future<Uint8List> sha256(String uri);
 
+  /// Waits until every byte of pending [uri] is on disk, even if the power
+  /// goes.
+  Future<void> sync(String uri);
+
   /// Shows [uri] in Downloads under the name it got.
   Future<SavedFile> publish(String uri);
 
@@ -119,6 +123,10 @@ class MediaStoreDownloads implements PendingDownloads {
 
     return digest;
   }
+
+  @override
+  Future<void> sync(String uri) =>
+      _call(() => _channel.invokeMethod<void>('sync', uri));
 
   @override
   Future<SavedFile> publish(String uri) async {

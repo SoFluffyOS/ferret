@@ -21,6 +21,10 @@ class _FakeDownloads implements PendingDownloads {
   final List<String> created = [];
   final List<String> deleted = [];
   final List<String> reopened = [];
+
+  /// The items known to be on disk, and those shown before they were.
+  final Set<String> synced = {};
+  final List<String> shownTooSoon = [];
   int _next = 0;
 
   Directory get downloads => Directory(p.join(root.path, 'Download'));
@@ -86,7 +90,14 @@ class _FakeDownloads implements PendingDownloads {
   );
 
   @override
+  Future<void> sync(String uri) async => synced.add(uri);
+
+  @override
   Future<SavedFile> publish(String uri) async {
+    if (!synced.contains(uri)) {
+      shownTooSoon.add(uri);
+    }
+
     final item = pending.remove(uri);
     if (item == null || !item.file.existsSync()) {
       throw const FileSystemException('Gone');
@@ -217,6 +228,7 @@ void main() {
       'Ferret/notes.txt',
     ]);
     expect(shownMidway.first, isEmpty);
+    expect(downloads.shownTooSoon, isEmpty);
     expect(downloads.created, hasLength(3));
     expect(downloads.pending, isEmpty);
     expect(Directory(p.join(app.path, 'drop_partial')).existsSync(), isFalse);

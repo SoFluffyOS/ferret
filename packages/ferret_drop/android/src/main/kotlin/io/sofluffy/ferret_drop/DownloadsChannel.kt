@@ -56,6 +56,10 @@ internal class DownloadsChannel(
             "open" -> background(result) { pending.openForWriting(uriOf(call)) }
             "size" -> background(result) { pending.size(uriOf(call)) }
             "sha256" -> background(result) { pending.sha256(uriOf(call)) }
+            "sync" -> background(result) {
+                pending.sync(uriOf(call))
+                null
+            }
             "publish" -> background(result) {
                 val saved = pending.publish(uriOf(call))
                 mapOf("location" to saved.location, "name" to saved.name)
