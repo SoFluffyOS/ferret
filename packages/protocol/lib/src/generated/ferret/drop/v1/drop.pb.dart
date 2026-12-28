@@ -150,7 +150,9 @@ class FileInfo extends $pb.GeneratedMessage {
 }
 
 /// Asks to send files or text (a request, answered with TransferAnswer).
-/// Sending the same transfer_id again after a dropped session resumes it.
+/// Sending the same transfer_id again after it stopped resumes it. The files
+/// are the same ones in the same order; one that changed since comes with its
+/// new size and modified_ms, and starts over.
 class TransferOffer extends $pb.GeneratedMessage {
   factory TransferOffer({
     $core.String? transferId,
@@ -249,6 +251,7 @@ class TransferAnswer extends $pb.GeneratedMessage {
     DeclineReason? reason,
     $core.int? fileIndex,
     $fixnum.Int64? offset,
+    $core.Iterable<$core.int>? saved,
   }) {
     final result = TransferAnswer._();
     if (transferId != null) result.transferId = transferId;
@@ -256,6 +259,7 @@ class TransferAnswer extends $pb.GeneratedMessage {
     if (reason != null) result.reason = reason;
     if (fileIndex != null) result.fileIndex = fileIndex;
     if (offset != null) result.offset = offset;
+    if (saved != null) result.saved.addAll(saved);
     return result;
   }
 
@@ -279,6 +283,7 @@ class TransferAnswer extends $pb.GeneratedMessage {
     ..aI(4, _omitFieldNames ? '' : 'fileIndex', fieldType: $pb.PbFieldType.OU3)
     ..a<$fixnum.Int64>(5, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..p<$core.int>(6, _omitFieldNames ? '' : 'saved', $pb.PbFieldType.KU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -352,6 +357,12 @@ class TransferAnswer extends $pb.GeneratedMessage {
   $core.bool hasOffset() => $_has(4);
   @$pb.TagNumber(5)
   void clearOffset() => $_clearField(5);
+
+  /// Files after file_index the receiver saved already, which the sender
+  /// skips. A sender that doesn't know this field sends them again, and the
+  /// receiver lets their chunks through unwritten.
+  @$pb.TagNumber(6)
+  $pb.PbList<$core.int> get saved => $_getList(5);
 }
 
 /// A piece of one file. Every few chunks are sent as a request, answered with
@@ -844,11 +855,13 @@ class ResumeRequest extends $pb.GeneratedMessage {
     $core.String? transferId,
     $core.int? fileIndex,
     $fixnum.Int64? offset,
+    $core.Iterable<$core.int>? saved,
   }) {
     final result = ResumeRequest._();
     if (transferId != null) result.transferId = transferId;
     if (fileIndex != null) result.fileIndex = fileIndex;
     if (offset != null) result.offset = offset;
+    if (saved != null) result.saved.addAll(saved);
     return result;
   }
 
@@ -869,6 +882,7 @@ class ResumeRequest extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'fileIndex', fieldType: $pb.PbFieldType.OU3)
     ..a<$fixnum.Int64>(3, _omitFieldNames ? '' : 'offset', $pb.PbFieldType.OU6,
         defaultOrMaker: $fixnum.Int64.ZERO)
+    ..p<$core.int>(4, _omitFieldNames ? '' : 'saved', $pb.PbFieldType.KU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -919,6 +933,10 @@ class ResumeRequest extends $pb.GeneratedMessage {
   $core.bool hasOffset() => $_has(2);
   @$pb.TagNumber(3)
   void clearOffset() => $_clearField(3);
+
+  /// As in TransferAnswer.
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.int> get saved => $_getList(3);
 }
 
 /// Asks a paired receiver to take files over its LocalSend HTTPS upload

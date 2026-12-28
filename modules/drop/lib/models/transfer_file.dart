@@ -34,13 +34,18 @@ class TransferFile {
     _ => null,
   };
 
-  TransferFile copyWith({String? name, String? location, String? folder}) =>
-      TransferFile(
-        name: name ?? this.name,
-        size: size,
-        mime: mime,
-        location: location ?? this.location,
-        folder: folder ?? this.folder,
-        modified: modified,
-      );
+  TransferFile copyWith({
+    String? name,
+    int? size,
+    String? location,
+    String? folder,
+    DateTime? modified,
+  }) => TransferFile(
+    name: name ?? this.name,
+    size: size ?? this.size,
+    mime: mime,
+    location: location ?? this.location,
+    folder: folder ?? this.folder,
+    modified: modified ?? this.modified,
+  );
 }

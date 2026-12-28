@@ -399,7 +399,7 @@ One file in a transfer offer.
 
 ### message `TransferOffer`
 
-Asks to send files or text (a request, answered with TransferAnswer). Sending the same transfer_id again after a dropped session resumes it.
+Asks to send files or text (a request, answered with TransferAnswer). Sending the same transfer_id again after it stopped resumes it. The files are the same ones in the same order; one that changed since comes with its new size and modified_ms, and starts over.
 
 | Field | Type | Number | Meaning |
 |---|---|---|---|
@@ -419,6 +419,7 @@ The answer to a TransferOffer.
 | `reason` | `DeclineReason` | 3 |  |
 | `file_index` | `uint32` | 4 | Where to start sending: the first file that isn't complete yet and the byte offset in it. Both are 0 for a new transfer. |
 | `offset` | `uint64` | 5 | On a DECLINE_REASON_STORAGE answer, the bytes free on the receiver when the files don't fit there (at least 1), or 0 for any other storage trouble. |
+| `saved` | `repeated uint32` | 6 | Files after file_index the receiver saved already, which the sender skips. A sender that doesn't know this field sends them again, and the receiver lets their chunks through unwritten. |
 
 ### enum `DeclineReason`
 
@@ -513,6 +514,7 @@ Sent by a receiver after a dropped session comes back, to continue an interrupte
 | `transfer_id` | `string` | 1 |  |
 | `file_index` | `uint32` | 2 |  |
 | `offset` | `uint64` | 3 |  |
+| `saved` | `repeated uint32` | 4 | As in TransferAnswer. |
 
 ### message `UploadTicketRequest`
 

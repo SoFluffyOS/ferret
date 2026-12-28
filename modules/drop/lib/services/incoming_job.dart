@@ -12,11 +12,12 @@ class IncomingJob {
   IncomingJob({
     required this.id,
     required this.deviceId,
-    required this.files,
+    required List<FileInfo> files,
     required this.names,
     required this.parts,
     List<String?>? folders,
-  }) : folders = folders ?? List.filled(files.length, null),
+  }) : files = [...files],
+       folders = folders ?? List.filled(files.length, null),
        written = List.filled(files.length, 0),
        saved = List.filled(files.length, null);
 
@@ -125,6 +126,44 @@ class IncomingJob {
     return (fileIndex: files.length, offset: 0);
   }
 
+  /// Files after [index] that are saved already, for the sender to skip.
+  List<int> savedAfter(int index) => [
+    for (var later = index + 1; later < files.length; later++)
+      if (saved[later] != null) later,
+  ];
+
+  /// Takes over what a repeated offer says about files that aren't saved
+  /// yet: one that changed since starts over. False when [offered] isn't
+  /// the same list of files. Call it once [settled].
+  Future<bool> adopt(List<FileInfo> offered) async {
+    if (offered.length != files.length) {
+      return false;
+    }
+
+    for (final (index, file) in files.indexed) {
+      final again = offered[index];
+      if (again.name != file.name || again.folder != file.folder) {
+        return false;
+      }
+    }
+
+    for (final (index, again) in offered.indexed) {
+      // A time of 0 is unknown, which says nothing about a change.
+      final file = files[index];
+      final isSameTime =
+          again.modifiedMs == 0 || again.modifiedMs == file.modifiedMs;
+      final isSame = again.size == file.size && isSameTime;
+      if (isSame || saved[index] != null) {
+        continue;
+      }
+
+      await resetPart(index);
+      files[index] = again;
+    }
+
+    return true;
+  }
+
   /// [resumePoint], once files after it that aren't saved start over: the
   /// sender sends every later file from its start. Call it once [settled].
   ({int fileIndex, int offset}) resumeFromHere() {
@@ -169,6 +208,17 @@ class IncomingJob {
     written[index] = 0;
     hasher.forget(index);
     await parts[index].delete();
+  }
+
+  /// Makes a half-written file start over when its sender can't say when it
+  /// was changed: after a change, what is there may be of the old one.
+  Future<void> resetUndated() async {
+    for (final (index, file) in files.indexed) {
+      final isHalf = written[index] > 0 && written[index] < sizeOf(index);
+      if (isHalf && file.modifiedMs == 0) {
+        await resetPart(index);
+      }
+    }
   }
 
   /// Closes and deletes every part not saved yet.

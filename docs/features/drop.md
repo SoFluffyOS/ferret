@@ -46,7 +46,7 @@ On a computer, that line IS the file: drag it to your file manager, your desktop
 
 Files from a phone that isn't paired (LocalSend or Quick Share) wait under **Needs you** at the top of the home screen: **Ana's Pixel wants to send** · **2 files · 6 MB**, with **Decline** and **Accept**. Tap the line to see everything about the offer first.
 
-Every file is checked with a SHA-256 hash before it is saved. A transfer only says **Saved ✓** once the check passed. If the file arrived damaged, Ferret deletes it and says so, and **Try again** sends it again.
+Every file is checked with a SHA-256 hash before it is saved. A transfer only says **Saved ✓** once the check passed. If the file arrived damaged, Ferret deletes it and says so, and **Try again** sends that file again.
 
 On Android, files are written straight into **Download/Ferret** while they arrive, hidden until that check passes. No copy at the end, so a 2 GB video is there the moment its last byte is, and it needs 2 GB of room, not 4.
 
@@ -99,6 +99,8 @@ Wi-Fi drops, a laptop goes to sleep, a phone walks out of range. Ferret keeps wh
 While it waits, its line in **Activity** stays at the top and says so: **Paused at 620 MB of 1.8 GB. It goes on when Pixel 7 is back.** Nothing to press. **Cancel** stops it for good, **Try now** knocks right away.
 
 Sent something while the other device was away? Same thing: it waits, then goes as soon as the device is back.
+
+Something else went wrong halfway, such as a full disk or a file that changed while it was sent? **Try again** goes on at that file, in the same folder on the other side. What already arrived isn't sent twice, and a file you edited meanwhile arrives as it is now.
 
 Several stopped at once? In the window, the device's **Files** section has **Try all again**. One click, and they go in the order you sent them.
 

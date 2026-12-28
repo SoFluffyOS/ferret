@@ -82,6 +82,10 @@ class DropReceiver {
         return _decline(id, .DECLINE_REASON_DECLINED);
       }
 
+      if (!await existing.adopt(offer.files)) {
+        return _decline(id, .DECLINE_REASON_INVALID);
+      }
+
       // Finished meanwhile, it is answered as such below.
       if (_jobs[id] == existing) {
         return _resumeAnswer(existing);
@@ -279,19 +283,27 @@ class DropReceiver {
       return;
     }
 
+    // A guest's session ends with its transfer, so nothing resumes it.
     final failure = FailureCodes.fromWire(cancel.reason);
     final keepParts = switch (failure) {
       TransferFailure.storage ||
       TransferFailure.checksum ||
-      TransferFailure.protocol => true,
+      TransferFailure.sourceChanged ||
+      TransferFailure.protocol => !(registry[id]?.isGuest ?? false),
       _ => false,
     };
     if (keepParts) {
+      unawaited(job.enqueue(job.closePart));
+      if (failure == .sourceChanged) {
+        unawaited(job.enqueue(job.resetUndated));
+      }
+
       _set(
         job.id,
         (transfer) => transfer.copyWith(
           status: .failed,
           failure: failure,
+          bytesDone: job.receivedBytes,
           bytesPerSecond: 0,
         ),
       );
@@ -396,6 +408,7 @@ class DropReceiver {
           transferId: id,
           fileIndex: resume.fileIndex,
           offset: Int64(resume.offset),
+          saved: job.savedAfter(resume.fileIndex),
         ),
       );
     } on Object {
@@ -751,6 +764,13 @@ class DropReceiver {
         clearFailure: true,
         bytesDone: job.receivedBytes,
         bytesPerSecond: 0,
+        files: [
+          for (final (index, file) in transfer.files.indexed)
+            file.copyWith(
+              size: job.sizeOf(index),
+              modified: _modifiedOf(job.files[index]),
+            ),
+        ],
       ),
     );
     return TransferAnswer(
@@ -758,6 +778,7 @@ class DropReceiver {
       accepted: true,
       fileIndex: resume.fileIndex,
       offset: Int64(resume.offset),
+      saved: job.savedAfter(resume.fileIndex),
     );
   }
 

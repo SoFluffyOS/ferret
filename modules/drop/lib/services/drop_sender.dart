@@ -118,7 +118,7 @@ class DropSender {
     }
 
     job.cancelled = false;
-    _run(job, offer: true);
+    _run(job, offer: true, again: true);
   }
 
   Future<void> cancel(String id) async {
@@ -184,20 +184,21 @@ class DropSender {
       return;
     }
 
-    if (job.cancelled) {
-      return;
-    }
-
+    // One that either side cancelled is forgotten by now. One the receiver
+    // stopped because something went wrong there goes on when it asks.
     await job.stopped;
-    if (!_jobs.containsKey(job.id) || job.cancelled) {
+    if (!_jobs.containsKey(job.id)) {
       return;
     }
 
+    job.cancelled = false;
     _run(
       job,
       offer: false,
+      again: true,
       fileIndex: request.fileIndex,
       offset: request.offset.toInt(),
+      saved: {...request.saved},
     );
   }
 
@@ -270,11 +271,15 @@ class DropSender {
     return transfer;
   }
 
+  /// Sends [job], after asking with [offer]. With [again] it was sent in
+  /// part before, so its files may have changed since.
   void _run(
     OutgoingJob job, {
     required bool offer,
+    bool again = false,
     int fileIndex = 0,
     int offset = 0,
+    Set<int> saved = const {},
   }) {
     if (job.isRunning) {
       return;
@@ -285,8 +290,10 @@ class DropSender {
       _send(
         job,
         offer: offer,
+        again: again,
         fileIndex: fileIndex,
         offset: offset,
+        saved: saved,
       ).whenComplete(job.markStopped),
     );
   }
@@ -294,8 +301,10 @@ class DropSender {
   Future<void> _send(
     OutgoingJob job, {
     required bool offer,
+    required bool again,
     required int fileIndex,
     required int offset,
+    required Set<int> saved,
   }) async {
     final session = sessionFor(job.deviceId);
     if (session == null) {
@@ -316,32 +325,23 @@ class DropSender {
     }
 
     try {
-      var start = (fileIndex: fileIndex, offset: offset);
+      var start = (fileIndex: fileIndex, offset: offset, saved: saved);
       if (offer) {
-        _set(
-          job,
-          (transfer) => transfer.copyWith(status: .waiting, clearFailure: true),
-        );
-        final answer = await _whileOpen(
-          session,
-          session.call(
-            featureId,
-            _offerOf(job),
-            TransferAnswer.new,
-            timeout: offerTimeout,
-          ),
-        );
-        if (job.cancelled) {
-          await _stopAccepted(session, job, answer);
-          return;
-        }
+        start = await _ask(session, job);
+      }
 
-        if (!answer.accepted) {
-          _declined(job, answer);
-          return;
+      // Only now is it known which files are still to be sent. The receiver
+      // has to hear about those that changed before it takes them, which
+      // only an offer says.
+      if (again) {
+        await _refreshSources(job, from: start.fileIndex, but: start.saved);
+        if (job.owesOffer) {
+          start = await _ask(session, job);
         }
+      }
 
-        start = (fileIndex: answer.fileIndex, offset: answer.offset.toInt());
+      if (job.cancelled) {
+        return;
       }
 
       if (!_validStart(job, start.fileIndex, start.offset)) {
@@ -367,6 +367,10 @@ class DropSender {
       final checks = _Checks();
       final throttle = ProgressThrottle();
       for (var index = start.fileIndex; index < job.files.length; index++) {
+        if (index > start.fileIndex && start.saved.contains(index)) {
+          continue;
+        }
+
         final from = switch (index == start.fileIndex) {
           true => start.offset,
           false => 0,
@@ -442,6 +446,93 @@ class DropSender {
         },
       );
     }
+  }
+
+  /// Offers [job] and returns where the receiver wants it to start. Ends
+  /// with [_Stop] when it isn't to be sent.
+  Future<({int fileIndex, int offset, Set<int> saved})> _ask(
+    Session session,
+    OutgoingJob job,
+  ) async {
+    _set(
+      job,
+      (transfer) => transfer.copyWith(status: .waiting, clearFailure: true),
+    );
+    final answer = await _whileOpen(
+      session,
+      session.call(
+        featureId,
+        _offerOf(job),
+        TransferAnswer.new,
+        timeout: offerTimeout,
+      ),
+    );
+    if (job.cancelled) {
+      await _stopAccepted(session, job, answer);
+      throw const _Stop();
+    }
+
+    if (!answer.accepted) {
+      _declined(job, answer);
+      throw const _Stop();
+    }
+
+    job.owesOffer = false;
+
+    return (
+      fileIndex: answer.fileIndex,
+      offset: answer.offset.toInt(),
+      saved: {...answer.saved},
+    );
+  }
+
+  /// Describes the files still to be sent again, [from] the first one [but]
+  /// for those the receiver has saved. One that is missing keeps what was
+  /// known of it, and stops the transfer when its turn comes.
+  Future<void> _refreshSources(
+    OutgoingJob job, {
+    required int from,
+    required Set<int> but,
+  }) async {
+    final changed = <int, OutgoingFile>{};
+    for (var index = from; index < job.files.length; index++) {
+      if (index > from && but.contains(index)) {
+        continue;
+      }
+
+      final file = job.files[index];
+      final now = await sources.describe(file.path);
+      if (now == null || now.isSameAs(file)) {
+        continue;
+      }
+
+      changed[index] = file.changedTo(now);
+    }
+
+    if (job.cancelled) {
+      throw const _Stop();
+    }
+
+    if (changed.isEmpty) {
+      return;
+    }
+
+    changed.forEach((index, file) => job.files[index] = file);
+    job.owesOffer = true;
+
+    _set(
+      job,
+      (transfer) => transfer.copyWith(
+        files: [
+          for (final (index, file) in transfer.files.indexed)
+            file.copyWith(
+              size: job.files[index].size,
+              location: job.files[index].path,
+              modified: job.files[index].modified,
+            ),
+        ],
+      ),
+    );
   }
 
   /// Sends file [index] from byte [from], then says it is complete without
