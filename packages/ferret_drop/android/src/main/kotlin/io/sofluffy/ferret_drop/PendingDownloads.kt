@@ -35,6 +35,10 @@ internal class PendingDownloads(private val resolver: ContentResolver) {
 
     /** A file descriptor open for reading and writing, which the caller closes. */
     fun openForWriting(uri: Uri): Int {
+        if (isShown(uri)) {
+            throw FlutterError("gone", "The file is in Downloads already")
+        }
+
         val descriptor = try {
             resolver.openFileDescriptor(uri, "rw")
         } catch (error: FileNotFoundException) {
@@ -78,9 +82,19 @@ internal class PendingDownloads(private val resolver: ContentResolver) {
         return SavedFile(location = uri.toString(), name = savedName(uri) ?: "")
     }
 
+    /** Never deletes a file already shown in Downloads: that is the person's own. */
     fun delete(uri: Uri) {
+        if (isShown(uri)) {
+            return
+        }
+
         resolver.delete(uri, null, null)
     }
+
+    private fun isShown(uri: Uri): Boolean =
+        resolver.query(uri, arrayOf(MediaStore.Downloads.IS_PENDING), null, null, null)?.use { cursor ->
+            cursor.moveToFirst() && cursor.getInt(0) == 0
+        } ?: false
 
     private fun exists(relativePath: String, name: String): Boolean {
         val selection = "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?"
