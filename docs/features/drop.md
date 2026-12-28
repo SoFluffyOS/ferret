@@ -118,7 +118,7 @@ Quit Ferret, restart the computer, or have the app crash halfway: the transfer i
 - **It waits for 7 days** after the last thing that happened to it. Then Ferret lets it go and deletes the half-written file, so failed transfers don't fill your disk. Files that arrived whole are yours and stay.
 - **Clear** only takes it off the list. **Cancel** stops it for good and deletes the half-written file right away.
 - **Both devices have to remember it.** If the receiving one lost its notes, everything is sent again into a new folder. If the sending one did, send it again.
-- **Files shared from another app** on a phone may no longer be readable after the phone restarted. The line then says which file it stopped at.
+- **Files shared from another app** on a phone may no longer be readable after the phone restarted. The line then says which file it stopped at. The same goes for something shared from or dragged out of another app that had to be copied first: Ferret keeps such a copy for 8 days.
 
 Text is never written down, and neither are transfers with devices that aren't paired. See [what Ferret keeps](../privacy.md#-how-long-ferret-keeps-things).
 
