@@ -54,6 +54,10 @@ class OutgoingJob {
   /// The file being sent, or the last one that was.
   int sendingIndex = 0;
 
+  /// Files changed and the receiver hasn't said yes to them as they are now,
+  /// so it has to be asked again before they are sent.
+  bool owesOffer = false;
+
   /// Set when someone cancels; the send loop stops at the next chunk.
   bool cancelled = false;
 

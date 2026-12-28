@@ -420,6 +420,29 @@ void main() {
     await expectWholeFolder();
   });
 
+  test('the receiver still hears of an edited file when the sender crashes '
+      'as it tells', () async {
+    await startLink();
+    final id = await sendUntilDropped();
+    File(p.join(folder.path, '3.jpg')).writeAsBytesSync(List.filled(6000, 7));
+    link.onDeliver = (from, message) {
+      if (message is TransferOffer && message.files[3].size.toInt() == 6000) {
+        link
+          ..onDeliver = countChunks
+          ..drop();
+      }
+    };
+    link.connect();
+    await until(() => onLaptop(id)?.files[3].size == 6000);
+    await until(() => onLaptop(id)?.isPaused ?? false);
+    await link.restartLaptop();
+
+    link.connect();
+    await link.phone.feature.retry(id);
+    await untilDone(id);
+    await expectWholeFolder();
+  });
+
   test(
     'everything arrived but the sender never heard: no second copy',
     () async {
