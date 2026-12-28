@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drop/drop.dart';
@@ -41,8 +42,12 @@ void main() {
     }
   }
 
-  Future<void> startLink({ReceiveStoreFactory? phoneStore}) async {
+  Future<void> startLink({
+    ReceiveStoreFactory? phoneStore,
+    SendSources laptopSources = const SendSources(),
+  }) async {
     link = await LinkedDevices.start(
+      laptopSources: laptopSources,
       laptopStore: folderStore(Directory(p.join(root.path, 'laptop'))),
       phoneStore: phoneStore ?? folderStore(phoneInbox),
     );
@@ -253,6 +258,50 @@ void main() {
     }
   });
 
+  test('the receiver still hears of an edited file when the link drops as '
+      'it is told', () async {
+    await startLink(
+      phoneStore: (_) => StubbornStore(() async => phoneInbox.path, failsAt: 2),
+    );
+    final id = await send();
+    await untilFailed(id, .storage);
+    File(p.join(folder.path, '2.jpg')).writeAsBytesSync(List.filled(6000, 7));
+    link.onDeliver = (from, message) {
+      if (message is TransferOffer && message.files[2].size.toInt() == 6000) {
+        link
+          ..onDeliver = countChunks
+          ..drop();
+      }
+    };
+    await link.laptop.feature.retry(id);
+    await until(() => onLaptop(id)?.isPaused ?? false);
+
+    link.connect();
+    await link.phone.feature.retry(id);
+    await untilDone(id);
+    await expectWholeFolder();
+  });
+
+  test('cancelled while its files are looked at again, it stays so', () async {
+    final sources = _SlowSources();
+    await startLink(
+      phoneStore: (_) => StubbornStore(() async => phoneInbox.path, failsAt: 2),
+      laptopSources: sources,
+    );
+    final id = await send();
+    await untilFailed(id, .storage);
+    File(p.join(folder.path, '2.jpg')).writeAsBytesSync(List.filled(6000, 7));
+
+    final held = sources.held = Completer<void>();
+    await link.laptop.feature.retry(id);
+    await until(() => sources.isAsked);
+    await link.laptop.feature.cancel(id);
+    held.complete();
+    await pumpEventQueue();
+
+    expect(onLaptop(id)?.status, TransferStatus.cancelled);
+  });
+
   test('a file edited after it was saved stays as it was sent, on both '
       'sides', () async {
     final third = File(p.join(phoneInbox.path, 'Photos', '3.jpg'));
@@ -357,4 +406,20 @@ void main() {
     expect(answer?.accepted, isFalse);
     expect(answer?.reason, DeclineReason.DECLINE_REASON_INVALID);
   });
+}
+
+/// Takes as long as [held] to look at a file.
+class _SlowSources extends SendSources {
+  Completer<void>? held;
+  bool isAsked = false;
+
+  @override
+  Future<OutgoingFile?> describe(String location, {String? folder}) async {
+    if (held case final held?) {
+      isAsked = true;
+      await held.future;
+    }
+
+    return super.describe(location, folder: folder);
+  }
 }
