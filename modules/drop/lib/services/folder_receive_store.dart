@@ -36,8 +36,13 @@ class FolderReceiveStore implements ReceiveStore {
   @override
   Future<Directory> partsDirectory() async {
     final parts = Directory(p.join(await folder(), _partsFolder));
+    await _makeHidden(parts);
+    return parts;
+  }
+
+  Future<void> _makeHidden(Directory parts) async {
     if (await parts.exists()) {
-      return parts;
+      return;
     }
 
     await parts.create(recursive: true);
@@ -46,8 +51,6 @@ class FolderReceiveStore implements ReceiveStore {
     } on Object catch (error) {
       printDebug('Drop left the parts folder visible: $error');
     }
-
-    return parts;
   }
 
   @override
@@ -135,7 +138,7 @@ class FolderReceiveStore implements ReceiveStore {
 
   FilePart _part(File file, PartTarget target) => FilePart(
     file,
-    prepare: () => file.parent.create(recursive: true),
+    prepare: () => _makeHidden(file.parent),
     onDelete: () => _tidy(file.parent),
     onSave: (part, {modified}) => save(
       part,

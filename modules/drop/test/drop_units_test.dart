@@ -221,6 +221,24 @@ void main() {
       );
     });
 
+    test('hides the parts folder each time it is made', () async {
+      var hidden = 0;
+      final store = FolderReceiveStore(
+        () async => folder.path,
+        hide: (_) async => hidden++,
+      );
+      final [first, second] = await store.partsFor('t', [
+        (name: 'a.txt', mime: '', folder: null),
+        (name: 'b.txt', mime: '', folder: null),
+      ]);
+      await _write(first, 'a');
+      await first.save();
+      expect(hidden, 1);
+
+      await _write(second, 'b');
+      expect(hidden, 2);
+    });
+
     test('removes the parts folder once a cancelled part is gone', () async {
       final store = FolderReceiveStore(() async => folder.path);
       final [part] = await store.partsFor('t', [
