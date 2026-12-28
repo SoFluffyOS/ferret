@@ -31,7 +31,10 @@ final class DropSent extends DropPhase {
 
 /// Sending stopped; [reason] says why.
 final class DropFailed extends DropPhase {
-  const DropFailed(this.reason);
+  const DropFailed(this.reason, {this.canResume = false});
 
   final String reason;
+
+  /// Whether trying again goes on from what already arrived.
+  final bool canResume;
 }

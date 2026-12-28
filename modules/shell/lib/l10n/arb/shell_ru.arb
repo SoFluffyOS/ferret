@@ -162,6 +162,7 @@
   "dropKindText": "Текст, в буфер обмена",
   "dropKindLink": "Ссылка, откроется там",
   "dropTryAgain": "Повторить",
+  "dropResume": "Продолжить",
   "dropClose": "Закрыть",
   "dropCancel": "Отмена",
   "dropHide": "Скрыть",

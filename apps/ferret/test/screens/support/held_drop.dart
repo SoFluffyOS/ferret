@@ -43,6 +43,12 @@ class HeldDropFeatureUi extends DropFeatureUi {
   }
 }
 
+/// A send that stopped halfway and can go on from there.
+const sendStoppedHalfway = FilesSendFailed(
+  '2 of 3 files · c.jpg: The file changed or moved while it was being sent.',
+  canResume: true,
+);
+
 /// Why a send failed, in the app's words.
 const sendWentOffline = FilesSendFailed(
   'Pixel 9 went offline. It goes on when Pixel 9 is back.',

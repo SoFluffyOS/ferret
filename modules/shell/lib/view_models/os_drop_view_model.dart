@@ -547,8 +547,8 @@ class OsDropViewModel extends ChangeNotifier {
           ..phase = const DropSent()
           ..sentTimer = Timer(sentHold, () => _finish(send));
         notifyListeners();
-      case FilesSendFailed(:final reason):
-        _fail(send, reason);
+      case FilesSendFailed(:final reason, :final canResume):
+        _fail(send, reason, canResume: canResume);
       case FilesSendCancelled():
         _remove(send);
         notifyListeners();
@@ -565,9 +565,9 @@ class OsDropViewModel extends ChangeNotifier {
     }
   }
 
-  void _fail(DropSend send, String reason) {
+  void _fail(DropSend send, String reason, {bool canResume = false}) {
     send
-      ..phase = DropFailed(reason)
+      ..phase = DropFailed(reason, canResume: canResume)
       ..isHidden = false;
     notifyListeners();
     _onFailed?.call();

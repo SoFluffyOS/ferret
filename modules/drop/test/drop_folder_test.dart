@@ -154,7 +154,7 @@ void main() {
     final sent = await send([folder.path]);
     await until(() => onPhone(sent.id)?.isPaused ?? false);
     await until(() => onLaptop(sent.id)?.isPaused ?? false);
-    expect(onPhone(sent.id)?.filesDone, 1);
+    await until(() => onPhone(sent.id)?.filesDone == 1);
 
     link.connect();
     await until(() => onPhone(sent.id)?.status == .done);

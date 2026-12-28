@@ -784,10 +784,12 @@ class Cancel extends $pb.GeneratedMessage {
   factory Cancel({
     $core.String? transferId,
     FailureReason? reason,
+    $core.int? fileIndex,
   }) {
     final result = Cancel._();
     if (transferId != null) result.transferId = transferId;
     if (reason != null) result.reason = reason;
+    if (fileIndex != null) result.fileIndex = fileIndex;
     return result;
   }
 
@@ -807,6 +809,7 @@ class Cancel extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'transferId')
     ..aE<FailureReason>(2, _omitFieldNames ? '' : 'reason',
         enumValues: FailureReason.values)
+    ..aI(3, _omitFieldNames ? '' : 'fileIndex', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -846,6 +849,16 @@ class Cancel extends $pb.GeneratedMessage {
   $core.bool hasReason() => $_has(1);
   @$pb.TagNumber(2)
   void clearReason() => $_clearField(2);
+
+  /// The file that stopped it, when one did.
+  @$pb.TagNumber(3)
+  $core.int get fileIndex => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set fileIndex($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasFileIndex() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearFileIndex() => $_clearField(3);
 }
 
 /// Sent by a receiver after a dropped session comes back, to continue an

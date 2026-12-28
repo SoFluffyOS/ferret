@@ -162,6 +162,7 @@
   "dropKindText": "テキスト(相手のクリップボードに入ります)",
   "dropKindLink": "リンク(相手で開きます)",
   "dropTryAgain": "再試行",
+  "dropResume": "再開",
   "dropClose": "閉じる",
   "dropCancel": "キャンセル",
   "dropHide": "隠す",

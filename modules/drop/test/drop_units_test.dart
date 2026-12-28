@@ -536,10 +536,62 @@ void main() {
       expect(mixed.isFolder, isFalse);
     });
 
+    test('says how far a stopped transfer got and at which file', () {
+      const files = [
+        TransferFile(name: 'a.jpg', size: 100),
+        TransferFile(name: 'b.jpg', size: 100),
+        TransferFile(name: 'c.jpg', size: 100),
+      ];
+      final stopped = sampleTransfer(
+        direction: .outgoing,
+        status: .failed,
+        failure: .sourceChanged,
+        files: files,
+        bytesDone: 250,
+      ).copyWith(savedFiles: 1, failedFile: 1);
+      expect(stopped.hasKeptProgress, isTrue);
+      expect(
+        texts.status(stopped),
+        '1 of 3 files · b.jpg: '
+        'The file changed or moved while it was being sent.',
+      );
+
+      final atFirst = stopped.copyWith(savedFiles: 0, failedFile: 0);
+      expect(atFirst.hasKeptProgress, isFalse);
+      expect(
+        texts.status(atFirst),
+        'a.jpg: The file changed or moved while it was being sent.',
+      );
+    });
+
+    test('a long name keeps its start and its extension', () {
+      expect(TransferTexts.shortName('IMG_1120.jpg'), 'IMG_1120.jpg');
+      final short = TransferTexts.shortName('${'a' * 200} part 2.mov');
+      expect(short, hasLength(28));
+      expect(short, endsWith('part 2.mov'));
+    });
+
+    test('a single file says how much of it is there, unless it starts '
+        'over', () {
+      final stopped = sampleTransfer(
+        status: .failed,
+        failure: .storage,
+        bytesDone: 1024 * 1024,
+      ).copyWith(savedFiles: 0, failedFile: 0);
+      expect(texts.status(stopped), startsWith("1 MB of 4 MB · Couldn't"));
+
+      final damaged = sampleTransfer(
+        status: .failed,
+        failure: .checksum,
+        bytesDone: 4 * 1024 * 1024,
+      ).copyWith(savedFiles: 0, failedFile: 0);
+      expect(texts.status(damaged), 'The file arrived damaged.');
+    });
+
     test('says why a transfer failed', () {
       expect(
         texts.status(sampleTransfer(status: .failed, failure: .checksum)),
-        'The file arrived damaged. Try again to send it once more.',
+        'The file arrived damaged.',
       );
       expect(
         texts.status(

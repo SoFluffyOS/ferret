@@ -221,7 +221,9 @@ class DropLocalizationsTr extends DropLocalizations {
   }
 
   @override
-  String get actionTryNow => 'Şimdi dene';
+  String failureAt(String file, String reason) {
+    return '$file: $reason';
+  }
 
   @override
   String failureNotConnected(String device) {
@@ -256,12 +258,11 @@ class DropLocalizationsTr extends DropLocalizations {
   String get actionStorageSettings => 'Ayarlar’ı aç';
 
   @override
-  String get failureChecksum =>
-      'Dosya hasarlı geldi. Bir kez daha göndermeyi dene.';
+  String get failureChecksum => 'Dosya hasarlı geldi.';
 
   @override
   String get failureSourceChanged =>
-      'Dosya gönderilirken değişti veya taşındı. Tekrar gönder.';
+      'Dosya gönderilirken değişti veya taşındı.';
 
   @override
   String failureCancelledByPeer(String device) {
@@ -275,7 +276,7 @@ class DropLocalizationsTr extends DropLocalizations {
 
   @override
   String failureProtocol(String device) {
-    return '$device ile bir şeyler ters gitti. Devam etmek için tekrar dene.';
+    return '$device ile bir şeyler ters gitti.';
   }
 
   @override
@@ -286,6 +287,9 @@ class DropLocalizationsTr extends DropLocalizations {
 
   @override
   String get actionRetry => 'Tekrar dene';
+
+  @override
+  String get actionResume => 'Sürdür';
 
   @override
   String get actionCancel => 'Vazgeç';

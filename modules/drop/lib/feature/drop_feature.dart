@@ -455,6 +455,14 @@ class DropFeature extends Feature {
     };
   }
 
+  /// Whether [retry] goes on with [transfer] from what already arrived,
+  /// rather than from the start. LocalSend can't.
+  bool canResume(Transfer transfer) =>
+      canRetry(transfer) &&
+      !transfer.isLocalSend &&
+      !transfer.isText &&
+      transfer.hasKeptProgress;
+
   Future<void> retry(String id) async {
     if (localSend.sender.owns(id)) {
       await localSend.sender.retry(id);

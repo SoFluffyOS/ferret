@@ -770,6 +770,9 @@ class ShellLocalizationsRu extends ShellLocalizations {
   String get dropTryAgain => 'Повторить';
 
   @override
+  String get dropResume => 'Продолжить';
+
+  @override
   String get dropClose => 'Закрыть';
 
   @override

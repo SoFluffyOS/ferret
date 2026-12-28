@@ -492,6 +492,7 @@ Either side stops a transfer.
 |---|---|---|---|
 | `transfer_id` | `string` | 1 |  |
 | `reason` | `FailureReason` | 2 |  |
+| `file_index` | `optional uint32` | 3 | The file that stopped it, when one did. |
 
 ### enum `FailureReason`
 

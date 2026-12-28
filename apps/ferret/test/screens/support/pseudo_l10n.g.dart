@@ -762,8 +762,6 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
   @override
   String get statusDeclined => pseudo(super.statusDeclined);
   @override
-  String get actionTryNow => pseudo(super.actionTryNow);
-  @override
   String get failureStorage => pseudo(super.failureStorage);
   @override
   String get actionStorageSettings => pseudo(super.actionStorageSettings);
@@ -777,6 +775,8 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
   String get actionReveal => pseudo(super.actionReveal);
   @override
   String get actionRetry => pseudo(super.actionRetry);
+  @override
+  String get actionResume => pseudo(super.actionResume);
   @override
   String get actionCancel => pseudo(super.actionCancel);
   @override
@@ -978,6 +978,9 @@ class PseudoDropLocalizations extends DropLocalizationsEn {
       pseudo(super.statusWaitingForDevice(device));
   @override
   String noticePaused(String device) => pseudo(super.noticePaused(device));
+  @override
+  String failureAt(String file, String reason) =>
+      pseudo(super.failureAt(file, reason));
   @override
   String failureNotConnected(String device) =>
       pseudo(super.failureNotConnected(device));
@@ -4580,6 +4583,8 @@ class PseudoShellLocalizations extends ShellLocalizationsEn {
   String get dropKindLink => pseudo(super.dropKindLink);
   @override
   String get dropTryAgain => pseudo(super.dropTryAgain);
+  @override
+  String get dropResume => pseudo(super.dropResume);
   @override
   String get dropClose => pseudo(super.dropClose);
   @override

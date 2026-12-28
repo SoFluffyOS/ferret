@@ -772,6 +772,9 @@ class ShellLocalizationsUk extends ShellLocalizations {
   String get dropTryAgain => 'Спробувати ще раз';
 
   @override
+  String get dropResume => 'Продовжити';
+
+  @override
   String get dropClose => 'Закрити';
 
   @override

@@ -312,6 +312,9 @@ class DropViewModel extends ChangeNotifier {
 
   bool canRetry(Transfer transfer) => feature.canRetry(transfer);
 
+  /// Whether that goes on from what already arrived.
+  bool canResume(Transfer transfer) => feature.canResume(transfer);
+
   /// Whether the link to the transfer's device is slow right now, which
   /// is why its bytes crawl.
   bool isWeak(Transfer transfer) =>

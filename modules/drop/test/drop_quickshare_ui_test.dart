@@ -209,7 +209,7 @@ void main() {
     );
     expect(
       texts.failure(sampleTransfer(status: .failed, failure: .protocol)),
-      contains('Try again to continue'),
+      'Something went wrong with Pixel.',
     );
   });
 

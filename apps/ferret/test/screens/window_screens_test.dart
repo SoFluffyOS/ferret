@@ -241,6 +241,11 @@ final windowScreens = <WindowScreen>[
     await _drop.send(tester, const [sendWentOffline]);
     await rig.settle(tester);
   }),
+  WindowScreen('drop_stopped', (tester, rig) async {
+    await _pairPhone(tester, rig);
+    await _drop.send(tester, const [sendStoppedHalfway]);
+    await rig.settle(tester);
+  }),
   WindowScreen('device_menu', (tester, rig) async {
     await _pairPhone(tester, rig);
     await tester.tap(find.text('Pixel 9').first, buttons: kSecondaryButton);

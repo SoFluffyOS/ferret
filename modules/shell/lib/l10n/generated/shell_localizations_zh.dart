@@ -727,6 +727,9 @@ class ShellLocalizationsZh extends ShellLocalizations {
   String get dropTryAgain => '重试';
 
   @override
+  String get dropResume => '继续';
+
+  @override
   String get dropClose => '关闭';
 
   @override
@@ -3661,6 +3664,9 @@ class ShellLocalizationsZhHant extends ShellLocalizationsZh {
 
   @override
   String get dropTryAgain => '再試一次';
+
+  @override
+  String get dropResume => '繼續';
 
   @override
   String get dropClose => '關閉';

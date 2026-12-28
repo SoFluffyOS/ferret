@@ -1092,6 +1092,12 @@ abstract class ShellLocalizations {
   /// **'Try again'**
   String get dropTryAgain;
 
+  /// No description provided for @dropResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get dropResume;
+
   /// No description provided for @dropClose.
   ///
   /// In en, this message translates to:

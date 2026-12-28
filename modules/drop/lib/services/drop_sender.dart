@@ -225,6 +225,13 @@ class DropSender {
       (transfer) => transfer.copyWith(
         status: .failed,
         failure: FailureCodes.fromWire(cancel.reason),
+        failedFile: switch (cancel.hasFileIndex()) {
+          true => cancel.fileIndex,
+          false => null,
+        },
+        savedFiles: job.arrived.length,
+        bytesDone: job.sentBytes,
+        bytesPerSecond: 0,
       ),
     );
   }
@@ -354,12 +361,20 @@ class DropSender {
       }
 
       job.speed.reset();
+      job.sentBytes = job.bytesBefore(start.fileIndex) + start.offset;
+      job.arrived
+        ..clear()
+        ..addAll([
+          for (var index = 0; index < start.fileIndex; index++) index,
+          ...start.saved,
+        ]);
       _set(
         job,
         (transfer) => transfer.copyWith(
           status: .transferring,
           clearFailure: true,
-          bytesDone: job.bytesBefore(start.fileIndex) + start.offset,
+          savedFiles: job.arrived.length,
+          bytesDone: job.sentBytes,
           bytesPerSecond: 0,
         ),
       );
@@ -371,6 +386,7 @@ class DropSender {
           continue;
         }
 
+        job.sendingIndex = index;
         final from = switch (index == start.fileIndex) {
           true => start.offset,
           false => 0,
@@ -386,6 +402,7 @@ class DropSender {
           job,
           (transfer) => transfer.copyWith(
             status: .verifying,
+            savedFiles: job.arrived.length,
             bytesDone: transfer.totalBytes,
           ),
         );
@@ -409,18 +426,10 @@ class DropSender {
     } on _Stop {
       return;
     } on _SourceChanged {
-      await _sendQuietly(
-        session,
-        Cancel(transferId: job.id, reason: .FAILURE_REASON_SOURCE_CHANGED),
-      );
-      _fail(job, .sourceChanged);
+      await _stopAtSource(session, job);
     } on FileSystemException catch (error) {
       printWarning('Drop could not read a file to send', error.osError);
-      await _sendQuietly(
-        session,
-        Cancel(transferId: job.id, reason: .FAILURE_REASON_SOURCE_CHANGED),
-      );
-      _fail(job, .sourceChanged);
+      await _stopAtSource(session, job);
     } on TimeoutException {
       _fail(
         job,
@@ -446,6 +455,19 @@ class DropSender {
         },
       );
     }
+  }
+
+  /// The file being sent changed or can't be read.
+  Future<void> _stopAtSource(Session session, OutgoingJob job) async {
+    await _sendQuietly(
+      session,
+      Cancel(
+        transferId: job.id,
+        reason: .FAILURE_REASON_SOURCE_CHANGED,
+        fileIndex: job.sendingIndex,
+      ),
+    );
+    _fail(job, .sourceChanged, fileIndex: job.sendingIndex);
   }
 
   /// Offers [job] and returns where the receiver wants it to start. Ends
@@ -605,6 +627,7 @@ class DropSender {
         pendingAck = window.ack;
 
         position += bytes.length;
+        job.sentBytes = base + position;
         job.speed.add(base + position);
         if (throttle.shouldEmit) {
           _progress(job, base + position);
@@ -623,19 +646,37 @@ class DropSender {
 
     await _settle(session, job, checks, keep: checksInFlight - 1);
     final waiting = checks.bytes + file.size;
-    checks.add(
-      file.size,
-      session.call(
-        featureId,
-        FileComplete(
-          transferId: job.id,
-          fileIndex: index,
-          sha256: digest.value.bytes,
-        ),
-        FileVerified.new,
-        timeout: _verifyTimeout(waiting),
+    final verified = session.call(
+      featureId,
+      FileComplete(
+        transferId: job.id,
+        fileIndex: index,
+        sha256: digest.value.bytes,
       ),
+      FileVerified.new,
+      timeout: _verifyTimeout(waiting),
     );
+    checks.add(file.size, verified);
+    unawaited(
+      verified.then((answer) => _checked(job, answer), onError: (Object _) {}),
+    );
+  }
+
+  /// Counts a file that arrived. Answers still come in after the transfer
+  /// stopped at another file, and those files count as well; while it runs
+  /// the count goes along with the progress.
+  void _checked(OutgoingJob job, FileVerified answer) {
+    if (!answer.ok) {
+      return;
+    }
+
+    job.arrived.add(answer.fileIndex);
+    if (registry[job.id]?.status == .failed) {
+      _set(
+        job,
+        (transfer) => transfer.copyWith(savedFiles: job.arrived.length),
+      );
+    }
   }
 
   /// Waits, oldest first, until at most [keep] files wait on their check.
@@ -653,7 +694,11 @@ class DropSender {
       }
 
       if (!verified.ok) {
-        _fail(job, FailureCodes.fromWire(verified.reason));
+        _fail(
+          job,
+          FailureCodes.fromWire(verified.reason),
+          fileIndex: verified.fileIndex,
+        );
         throw const _Stop();
       }
     }
@@ -734,6 +779,7 @@ class DropSender {
   void _progress(OutgoingJob job, int bytesDone) => _set(
     job,
     (transfer) => transfer.copyWith(
+      savedFiles: job.arrived.length,
       bytesDone: bytesDone,
       bytesPerSecond: job.speed.bytesPerSecond,
     ),
@@ -781,7 +827,7 @@ class DropSender {
     );
   }
 
-  void _fail(OutgoingJob job, TransferFailure failure) {
+  void _fail(OutgoingJob job, TransferFailure failure, {int? fileIndex}) {
     final current = registry[job.id];
     if (current == null || !current.status.isActive) {
       return;
@@ -792,6 +838,9 @@ class DropSender {
       (transfer) => transfer.copyWith(
         status: .failed,
         failure: failure,
+        failedFile: fileIndex,
+        savedFiles: job.arrived.length,
+        bytesDone: job.sentBytes,
         bytesPerSecond: 0,
       ),
     );

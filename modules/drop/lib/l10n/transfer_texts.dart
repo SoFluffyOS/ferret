@@ -5,6 +5,7 @@ import 'package:drop/models/models.dart';
 import 'package:drop/services/localsend/localsend.dart' show LocalSendIds;
 import 'package:feature_kit/feature_kit.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:interop_localsend/interop_localsend.dart' show Fingerprints;
 import 'package:intl/intl.dart';
 
@@ -17,6 +18,8 @@ class TransferTexts {
 
   static const _kilo = 1024;
   static const _namesShown = 3;
+  static const _nameLength = 28;
+  static const _nameEnd = 10;
 
   String title(Transfer transfer) {
     if (transfer.isText) {
@@ -162,12 +165,57 @@ class TransferTexts {
     return _weak(l10n.statusSpeed(perSecond), isWeak: isWeak);
   }
 
+  /// Why it stopped, how far it got and the file it stopped at: "120 of
+  /// 340 files · IMG_1120.jpg: Pixel 7 couldn't save the file."
   String failure(Transfer transfer) {
-    final device = transfer.deviceName;
     if (transfer.isPaused) {
       return paused(transfer);
     }
 
+    final reason = _reason(transfer);
+    return [
+      ?_arrived(transfer),
+      switch (transfer.stoppedAt) {
+        final file? when transfer.files.length > 1 => l10n.failureAt(
+          shortName(file.name),
+          reason,
+        ),
+        _ => reason,
+      },
+    ].join(' · ');
+  }
+
+  /// [name] cut in the middle when it is long, so its start and its
+  /// extension stay readable: "Holiday in Da…rt 2.mov".
+  static String shortName(String name) {
+    final letters = name.characters;
+    if (letters.length <= _nameLength) {
+      return name;
+    }
+
+    final start = letters.take(_nameLength - _nameEnd - 1);
+    return '$start…${letters.takeLast(_nameEnd)}';
+  }
+
+  /// What a stopped transfer keeps for when it goes on, or null when it
+  /// would start over.
+  String? _arrived(Transfer transfer) {
+    if (transfer.isText || transfer.isUnpaired || !transfer.hasKeptProgress) {
+      return null;
+    }
+
+    if (transfer.files.length > 1) {
+      return l10n.folderFilesDone(transfer.filesDone, transfer.files.length);
+    }
+
+    return l10n.activityProgress(
+      size(transfer.bytesDone),
+      size(transfer.totalBytes),
+    );
+  }
+
+  String _reason(Transfer transfer) {
+    final device = transfer.deviceName;
     return switch (transfer.failure) {
       TransferFailure.declined => declined(transfer),
       TransferFailure.timedOut => l10n.failureTimedOut(device),

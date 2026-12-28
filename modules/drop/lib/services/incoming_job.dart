@@ -63,6 +63,8 @@ class IncomingJob {
 
   int get receivedBytes => written.fold(0, (sum, bytes) => sum + bytes);
 
+  int get savedCount => saved.where((file) => file != null).length;
+
   bool get isComplete => saved.every((file) => file != null);
 
   /// Runs [work] after everything queued before it, in arrival order. The

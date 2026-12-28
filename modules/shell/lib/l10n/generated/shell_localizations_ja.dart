@@ -740,6 +740,9 @@ class ShellLocalizationsJa extends ShellLocalizations {
   String get dropTryAgain => '再試行';
 
   @override
+  String get dropResume => '再開';
+
+  @override
   String get dropClose => '閉じる';
 
   @override

@@ -174,6 +174,12 @@ final _screens = <String, _Screen>{
         await mouse.moveTo(tester.getCenter(target.last));
       },
     ),
+  'send_stopped': _Screen(
+    .three,
+    full: true,
+    script: (tester, rig, phoneId) =>
+        _drop.send(tester, const [sendStoppedHalfway]),
+  ),
   'tray_send_going': _Screen(
     .one,
     tray: .windows,

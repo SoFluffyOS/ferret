@@ -296,7 +296,7 @@ void main() {
     expect(copied, 1);
   });
 
-  testWidgets('a problem line gives its detail two lines, others one', (
+  testWidgets('a problem line gives its detail more lines than others', (
     tester,
   ) async {
     final now = DateTime(2026, 11, 18, 12);
@@ -305,7 +305,7 @@ void main() {
     for (final (tone, lines) in [
       (FeatureTone.normal, 1),
       (FeatureTone.warning, 2),
-      (FeatureTone.danger, 2),
+      (FeatureTone.danger, 3),
     ]) {
       await tester.pumpWidget(
         testApp(

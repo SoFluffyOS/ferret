@@ -204,6 +204,7 @@ void main() {
 
     expect(viewModel.phase, isA<DropFailed>());
     expect((viewModel.phase as DropFailed).reason, 'It went offline.');
+    expect((viewModel.phase as DropFailed).canResume, isFalse);
     expect(failed, 1);
 
     progress = StreamController<FilesSendProgress>();

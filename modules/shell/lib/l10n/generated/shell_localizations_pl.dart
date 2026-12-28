@@ -770,6 +770,9 @@ class ShellLocalizationsPl extends ShellLocalizations {
   String get dropTryAgain => 'Spróbuj ponownie';
 
   @override
+  String get dropResume => 'Wznów';
+
+  @override
   String get dropClose => 'Zamknij';
 
   @override

@@ -222,7 +222,9 @@ class DropLocalizationsPt extends DropLocalizations {
   }
 
   @override
-  String get actionTryNow => 'Tentar agora';
+  String failureAt(String file, String reason) {
+    return '$file: $reason';
+  }
 
   @override
   String failureNotConnected(String device) {
@@ -257,12 +259,11 @@ class DropLocalizationsPt extends DropLocalizations {
   String get actionStorageSettings => 'Abrir Configurações';
 
   @override
-  String get failureChecksum =>
-      'O arquivo chegou danificado. Tente enviá-lo mais uma vez.';
+  String get failureChecksum => 'O arquivo chegou danificado.';
 
   @override
   String get failureSourceChanged =>
-      'O arquivo mudou ou foi movido durante o envio. Envie novamente.';
+      'O arquivo mudou ou foi movido durante o envio.';
 
   @override
   String failureCancelledByPeer(String device) {
@@ -276,7 +277,7 @@ class DropLocalizationsPt extends DropLocalizations {
 
   @override
   String failureProtocol(String device) {
-    return 'Algo deu errado com $device. Tente novamente para continuar.';
+    return 'Algo deu errado com $device.';
   }
 
   @override
@@ -287,6 +288,9 @@ class DropLocalizationsPt extends DropLocalizations {
 
   @override
   String get actionRetry => 'Tentar novamente';
+
+  @override
+  String get actionResume => 'Retomar';
 
   @override
   String get actionCancel => 'Cancelar';
