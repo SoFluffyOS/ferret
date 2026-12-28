@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drop/drop.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:protocol/drop.dart';
@@ -190,6 +191,129 @@ void main() {
 
     expect(sentFiles.intersection(arrived), isEmpty);
     await expectWholeFolder();
+  });
+
+  test('the receiving device can take it up again after it could not save '
+      'a file', () async {
+    await startLink(
+      phoneStore: (_) => StubbornStore(() async => phoneInbox.path, failsAt: 2),
+    );
+    final id = await send();
+    await untilFailed(id, .storage);
+
+    await link.phone.feature.retry(id);
+    await untilDone(id);
+    await expectWholeFolder();
+  });
+
+  test(
+    'the receiving device can take it up again after it could not write',
+    () async {
+      await startLink();
+      final parts = p.join(phoneInbox.path, '.ferret-partial');
+      link.onDeliver = (from, message) {
+        if (message is Chunk) {
+          link.onDeliver = countChunks;
+          Process.runSync('chmod', ['555', parts]);
+        }
+      };
+      final id = await send();
+      await untilFailed(id, .storage);
+
+      Process.runSync('chmod', ['755', parts]);
+      await link.phone.feature.retry(id);
+      await untilDone(id);
+      await expectWholeFolder();
+    },
+    skip: Platform.isWindows,
+  );
+
+  test('a file edited after another kind of failure arrives at the first '
+      'retry, from either side', () async {
+    for (final side in ['laptop', 'phone']) {
+      phoneInbox = Directory(p.join(root.path, side));
+      await startLink(
+        phoneStore: (_) =>
+            StubbornStore(() async => phoneInbox.path, failsAt: 2),
+      );
+      final id = await send();
+      await untilFailed(id, .storage);
+      File(p.join(folder.path, '2.jpg')).writeAsBytesSync(
+        List.filled(6000 + side.length, 7),
+      );
+
+      final device = switch (side) {
+        'laptop' => link.laptop,
+        _ => link.phone,
+      };
+      await device.feature.retry(id);
+      await until(() => onLaptop(id)?.status == .done);
+      await untilDone(id);
+      await expectWholeFolder();
+    }
+  });
+
+  test('a file edited after it was saved stays as it was sent, on both '
+      'sides', () async {
+    final third = File(p.join(phoneInbox.path, 'Photos', '3.jpg'));
+    await startLink(
+      phoneStore: (_) => StubbornStore(
+        () async => phoneInbox.path,
+        failsAt: 1,
+        before: () => until(() => third.existsSync() && third.lengthSync() > 0),
+      ),
+    );
+    final id = await send();
+    await untilFailed(id, .storage);
+    await until(() => onPhone(id)?.files[3].location != null);
+    for (final name in ['0.jpg', '1.jpg', '3.jpg']) {
+      File(p.join(folder.path, name)).writeAsBytesSync(List.filled(9000, 7));
+    }
+
+    await link.laptop.feature.retry(id);
+    await untilDone(id);
+
+    for (final transfer in [onLaptop(id), onPhone(id)]) {
+      expect(
+        [for (final file in transfer?.files ?? const []) file.size],
+        [3000, 9000, 3002, 3003, 3004],
+      );
+      expect(transfer?.bytesDone, 21009);
+    }
+    expect(third.lengthSync(), 3003);
+  });
+
+  test('a file that changed with no time to tell it by starts over', () async {
+    await startLink();
+    final source = File(p.join(folder.path, '2.jpg'));
+    final session = link.laptop.session;
+    if (session == null) {
+      fail('Not linked');
+    }
+
+    // Shared from an Android app that doesn't say when it changed.
+    final before = await source.readAsBytes();
+    final offer = TransferOffer(
+      transferId: 'shared',
+      files: [FileInfo(name: 'shared.jpg', size: Int64(before.length))],
+    );
+    Future<TransferAnswer> ask() =>
+        session.call(DropFeature.featureId, offer, TransferAnswer.new);
+    expect((await ask()).accepted, isTrue);
+    await session.send(
+      DropFeature.featureId,
+      Chunk(transferId: 'shared', data: before.sublist(0, 1000)),
+    );
+    await until(() => onPhone('shared')?.bytesDone == 1000);
+    await session.send(
+      DropFeature.featureId,
+      Cancel(transferId: 'shared', reason: .FAILURE_REASON_SOURCE_CHANGED),
+    );
+    await until(() => onPhone('shared')?.status == .failed);
+
+    final again = await ask();
+    expect(again.accepted, isTrue);
+    expect(again.offset.toInt(), 0);
   });
 
   test('a file that arrived damaged is sent again, the rest is not', () async {
