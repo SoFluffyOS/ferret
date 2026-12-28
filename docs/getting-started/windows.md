@@ -62,16 +62,23 @@ Nothing paired yet? There is no list to show, so the window is one column that l
 
 Ferret puts an icon in the notification area, next to the clock. **Click it and a small window opens right there**, with your devices and what you do most with them. Click anywhere else or click the icon again, and it's gone. **Esc** goes back a page, then closes it.
 
+**Can't see the icon?** Windows tucks new ones under the **^** arrow. Drag it from there to next to the clock, or:
+
+1. Open **Settings → Personalization → Taskbar**
+2. Open **Other system tray icons**
+3. Turn on **Ferret**
+
+On Windows 10 it's **Taskbar → Select which icons appear on the taskbar**.
+
 - **Things that need room open the big window**: click a device or **Settings**, and the small one steps aside. **•••** → **Open Ferret window** does it too.
 - **It's the same Ferret.** Pause in one and the other shows it right away.
 - **Keys**: Ctrl+N adds a device, Ctrl+, opens Settings.
-- **Drag and drop**: drop files, text or links on a device in the big window. Dragging from another app closes the small one. Drag a file that just arrived or a clip out of either one, or a photo out of the big one, into Explorer or any app.
+- **Drag and drop**: drop files, text or links on a device in the big window. Dragging from another app closes the small one, and the icon itself takes no drops. Drag a file that just arrived or a clip out of either one, or a photo out of the big one, into Explorer or any app.
 
 Right-click the icon for **Open Ferret**, **Send clipboard to my devices**, **Pause syncing for 1 hour** (or **Resume**) and **Quit Ferret**. **Open Ferret** opens the big window. A pause holds when Ferret restarts.
 
 - **Closing the window keeps Ferret running in the tray**, so copies and files still arrive. The first time, a notification says where it went. Quit from the tray menu.
 - **Open Ferret again** from the app menu and the one already running shows its window. There is only ever one Ferret.
-- Windows may tuck the icon under the **^** arrow. Drag it next to the clock to keep it in sight.
 - The window opens where you left it, at the size you left it, maximized or not.
 
 ## 🚀 Start with Windows
