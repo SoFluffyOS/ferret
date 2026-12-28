@@ -8,11 +8,14 @@ import 'package:crypto/crypto.dart';
 import 'package:drop/models/models.dart';
 import 'package:drop/services/digest_sink.dart';
 import 'package:drop/services/failure_codes.dart';
+import 'package:drop/services/incoming_notes.dart';
 import 'package:drop/services/outgoing_file.dart';
 import 'package:drop/services/outgoing_job.dart';
+import 'package:drop/services/outgoing_notes.dart';
 import 'package:drop/services/progress_throttle.dart';
 import 'package:drop/services/send_sources.dart';
 import 'package:drop/services/transfer_ids.dart';
+import 'package:drop/services/transfer_journal.dart';
 import 'package:drop/services/transfer_registry.dart';
 import 'package:engine/engine.dart';
 import 'package:fixnum/fixnum.dart';
@@ -33,6 +36,7 @@ class DropSender {
     this.ackTimeout = const Duration(seconds: 60),
     this.resumeGrace = const Duration(seconds: 3),
     this.sources = const SendSources(),
+    this.journal,
   });
 
   static const defaultChunkSize = 256 * 1024;
@@ -48,6 +52,7 @@ class DropSender {
   /// The flag a receiver's drop `FeatureSupport` carries when it can build
   /// a sent folder's tree. Older receivers would flatten it.
   static const foldersFlag = 'folders';
+  static const _noted = 'out-';
 
   final String featureId;
   final TransferRegistry registry;
@@ -66,7 +71,123 @@ class DropSender {
   /// Opens the files to send, on disk or shared by another app.
   final SendSources sources;
 
+  /// Where transfers are noted to go on after a restart; without it they
+  /// end with this run.
+  final TransferJournal? journal;
+
   final Map<String, OutgoingJob> _jobs = {};
+
+  /// Takes up what was being sent before Ferret restarted. Each one waits
+  /// for its device, or for a retry when something had gone wrong.
+  Future<void> restore() async {
+    final restored = <Transfer>[];
+    for (final saved in await journal?.load(_noted) ?? const <SavedRecord>[]) {
+      try {
+        if (await _restore(saved) case final transfer?) {
+          restored.add(transfer);
+        }
+      } on Object catch (error) {
+        printWarning('Drop could not take up a transfer: ${error.runtimeType}');
+        await saved.record.delete();
+      }
+    }
+
+    registry.restore(restored);
+  }
+
+  Future<Transfer?> _restore(SavedRecord saved) async {
+    final notes = OutgoingNotes.read(saved.lines);
+    if (notes == null) {
+      await saved.record.delete();
+      return null;
+    }
+
+    final job =
+        OutgoingJob(
+            id: saved.id,
+            deviceId: notes.deviceId,
+            files: notes.files,
+            temporary: notes.isTemporary,
+          )
+          ..record = saved.record
+          // Whether the receiver heard of the last change isn't noted.
+          ..owesOffer = true
+          ..sentBytes = notes.sentBytes
+          ..arrived.addAll([
+            for (var index = 0; index < notes.arrivedFiles; index++) index,
+          ]);
+    if (saved.isExpired) {
+      await _forget(job);
+      return null;
+    }
+
+    final ending = notes.ending;
+    final transfer = Transfer(
+      id: job.id,
+      direction: .outgoing,
+      deviceId: job.deviceId,
+      deviceName: deviceName(job.deviceId),
+      files: _listed(job),
+      status: .failed,
+      failure: ending.failure ?? .disconnected,
+      failedFile: ending.failedFile,
+      savedFiles: job.arrived.length,
+      bytesDone: job.sentBytes,
+      startedAt: notes.startedAt,
+      skipped: notes.skipped,
+    );
+    _jobs[job.id] = job
+      ..listed = transfer
+      ..changedAt = saved.changedAt;
+    return switch (ending.isHidden) {
+      true => null,
+      false => transfer,
+    };
+  }
+
+  /// Lets go of what stopped longer than [TransferJournal.keptFor] ago,
+  /// with the copies made for it and its line in the list.
+  Future<void> sweep({DateTime? now}) async {
+    final oldest = (now ?? DateTime.now()).subtract(TransferJournal.keptFor);
+    for (final job in [..._jobs.values]) {
+      if (job.isRunning || job.changedAt.isAfter(oldest)) {
+        continue;
+      }
+
+      await _forget(job);
+      registry.remove(job.id);
+    }
+  }
+
+  /// Someone took [id] off the list, or brought it back. Hidden, it can
+  /// still go on until its notes expire, and is listed again when it does.
+  void setHidden(String id, {required bool isHidden}) =>
+      _jobs[id]?.record?.add(TransferEnding.hidden(isHidden: isHidden));
+
+  /// Lets go of every transfer that [matches]. One under way is cancelled,
+  /// but for one to a guest, which was never noted and ends by itself.
+  Future<void> forgetWhere(bool Function(String deviceId) matches) async {
+    for (final job in [..._jobs.values]) {
+      final isGuest = job.listed?.isGuest ?? false;
+      if (!matches(job.deviceId) || (job.isRunning && isGuest)) {
+        continue;
+      }
+
+      if (job.isRunning) {
+        job.cancelled = true;
+        _set(job, (transfer) => transfer.copyWith(status: .cancelled));
+      }
+
+      await _forget(job);
+    }
+  }
+
+  /// Ferret quits: what was sent is noted first.
+  Future<void> dispose() async {
+    for (final job in [..._jobs.values]) {
+      await job.record?.flushed;
+    }
+  }
 
   /// Offers [files] to [deviceId] and sends them once accepted. [skipped]
   /// counts what a sent folder held but can't travel, such as links.
@@ -142,6 +263,11 @@ class DropSender {
     );
   }
 
+  /// Whether [job] waits for its device, also when it was taken off the
+  /// list.
+  bool _isPaused(OutgoingJob job) =>
+      (registry[job.id] ?? job.listed)?.isPaused ?? false;
+
   /// [session]'s device is back: every send to it that paused because the
   /// link dropped, or that started while it was away, goes on by itself.
   void onSessionOpened(Session session) {
@@ -149,7 +275,7 @@ class DropSender {
       for (final job in _jobs.values)
         if (job.deviceId == session.remoteDeviceId &&
             !job.cancelled &&
-            (registry[job.id]?.isPaused ?? false))
+            _isPaused(job))
           job,
     ];
     if (paused.isEmpty) {
@@ -159,8 +285,7 @@ class DropSender {
     unawaited(
       Future<void>.delayed(resumeGrace, () async {
         for (final job in paused) {
-          final stillPaused = registry[job.id]?.isPaused ?? false;
-          if (job.cancelled || !stillPaused || !_jobs.containsKey(job.id)) {
+          if (job.cancelled || !_isPaused(job) || !_jobs.containsKey(job.id)) {
             continue;
           }
 
@@ -247,17 +372,7 @@ class DropSender {
       direction: .outgoing,
       deviceId: job.deviceId,
       deviceName: deviceName(job.deviceId),
-      files: [
-        for (final file in job.files)
-          TransferFile(
-            name: file.name,
-            size: file.size,
-            mime: file.mime,
-            location: file.path,
-            folder: file.folder,
-            modified: file.modified,
-          ),
-      ],
+      files: _listed(job),
       text: job.text,
       status: switch (failure) {
         null => TransferStatus.waiting,
@@ -269,6 +384,7 @@ class DropSender {
       guestCode: sessionFor(job.deviceId)?.guestCode,
     );
     registry.put(transfer);
+    job.listed = transfer;
     if (failure != null) {
       unawaited(_forget(job));
       return transfer;
@@ -276,6 +392,52 @@ class DropSender {
 
     _run(job, offer: true);
     return transfer;
+  }
+
+  static List<TransferFile> _listed(OutgoingJob job) => [
+    for (final file in job.files)
+      TransferFile(
+        name: file.name,
+        size: file.size,
+        mime: file.mime,
+        location: file.path,
+        folder: file.folder,
+        modified: file.modified,
+      ),
+  ];
+
+  /// Lists [job] again when it goes on after someone took it off the list.
+  void _relist(OutgoingJob job) {
+    final listed = job.listed;
+    if (listed == null || registry[job.id] != null) {
+      return;
+    }
+
+    registry.put(listed);
+    job.record?.add(TransferEnding.hidden(isHidden: false));
+  }
+
+  /// Notes [job] once the receiver said yes. Text is never noted, and a
+  /// guest's session ends with its transfer.
+  void _note(Session session, OutgoingJob job) {
+    final transfer = registry[job.id];
+    if (transfer == null ||
+        job.record != null ||
+        job.text != null ||
+        session.isGuest) {
+      return;
+    }
+
+    job.record = journal?.start(
+      '$_noted${job.id}',
+      OutgoingNotes.first(
+        deviceId: job.deviceId,
+        files: job.files,
+        startedAt: transfer.startedAt,
+        isTemporary: job.temporary,
+        skipped: transfer.skipped,
+      ),
+    );
   }
 
   /// Sends [job], after asking with [offer]. With [again] it was sent in
@@ -313,6 +475,7 @@ class DropSender {
     required int offset,
     required Set<int> saved,
   }) async {
+    _relist(job);
     final session = sessionFor(job.deviceId);
     if (session == null) {
       _fail(job, .notConnected);
@@ -360,6 +523,7 @@ class DropSender {
         return;
       }
 
+      _note(session, job);
       job.speed.reset();
       job.sentBytes = job.bytesBefore(start.fileIndex) + start.offset;
       job.arrived
@@ -410,10 +574,15 @@ class DropSender {
 
       await _settle(session, job, checks, keep: 0);
 
-      await _whileOpen(
-        session,
-        session.send(featureId, TransferComplete(transferId: job.id)),
-      );
+      // Everything arrived. The receiver forgets it once it hears so, and
+      // would take a second copy if this side asked again after a crash.
+      if (await job.record?.delete() ?? true) {
+        await _whileOpen(
+          session,
+          session.send(featureId, TransferComplete(transferId: job.id)),
+        );
+      }
+
       _set(
         job,
         (transfer) => transfer.copyWith(
@@ -541,7 +710,7 @@ class DropSender {
 
     changed.forEach((index, file) => job.files[index] = file);
     job.owesOffer = true;
-
+    job.record?.add(OutgoingNotes.changed(job.files));
     _set(
       job,
       (transfer) => transfer.copyWith(
@@ -776,13 +945,22 @@ class DropSender {
   Duration _verifyTimeout(int size) =>
       ackTimeout + Duration(seconds: size ~/ (20 * 1024 * 1024));
 
-  void _progress(OutgoingJob job, int bytesDone) => _set(
-    job,
-    (transfer) => transfer.copyWith(
-      savedFiles: job.arrived.length,
-      bytesDone: bytesDone,
-      bytesPerSecond: job.speed.bytesPerSecond,
-    ),
+  void _progress(OutgoingJob job, int bytesDone) {
+    _set(
+      job,
+      (transfer) => transfer.copyWith(
+        savedFiles: job.arrived.length,
+        bytesDone: bytesDone,
+        bytesPerSecond: job.speed.bytesPerSecond,
+      ),
+    );
+    if (job.noteThrottle.shouldEmit) {
+      _noteProgress(job);
+    }
+  }
+
+  void _noteProgress(OutgoingJob job) => job.record?.add(
+    OutgoingNotes.progress(bytes: job.sentBytes, files: job.arrived.length),
   );
 
   /// The yes to an offer cancelled meanwhile. The Cancel sent then may have
@@ -846,11 +1024,30 @@ class DropSender {
     );
   }
 
-  void _set(OutgoingJob job, Transfer Function(Transfer current) change) =>
-      registry.update(job.id, change);
+  /// Changes how [job] is listed, and notes why it stopped or that it goes
+  /// on.
+  void _set(OutgoingJob job, Transfer Function(Transfer current) change) {
+    final before = registry[job.id];
+    final after = registry.update(job.id, change);
+    if (before == null || after == null) {
+      return;
+    }
+
+    job
+      ..listed = after
+      ..changedAt = DateTime.now();
+    final isStopped = after.status == .failed;
+    if (before.failure != after.failure ||
+        before.failedFile != after.failedFile ||
+        (isStopped && before.savedFiles != after.savedFiles)) {
+      job.record?.add(TransferEnding.stopped(after));
+      _noteProgress(job);
+    }
+  }
 
   Future<void> _forget(OutgoingJob job) async {
     _jobs.remove(job.id);
+    await job.record?.delete();
     if (!job.temporary) {
       return;
     }

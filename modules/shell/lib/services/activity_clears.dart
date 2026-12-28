@@ -28,6 +28,9 @@ class ActivityClears extends ChangeNotifier {
   /// What was hidden before the last [clear], so it can be undone.
   Set<String>? _beforeClear;
 
+  /// The lines the last [clear] took away.
+  List<ActivityItem> _cleared = const [];
+
   bool get canUndo => _beforeClear != null;
 
   /// Whether [item], named by [named], was taken away.
@@ -41,18 +44,27 @@ class ActivityClears extends ChangeNotifier {
     }
 
     _beforeClear = null;
+    item.onHidden?.call(true);
     notifyListeners();
   }
 
   /// Takes all of [items] away at once, until [undo].
   void clear(Iterable<ActivityItem> items) {
-    final keys = {for (final item in items) ?_keyOf(item)};
-    if (keys.difference(_hidden).isEmpty) {
+    final cleared = [
+      for (final item in items)
+        if (_keyOf(item) case final key? when !_hidden.contains(key)) item,
+    ];
+    if (cleared.isEmpty) {
       return;
     }
 
     _beforeClear = {..._hidden};
-    _hidden = {..._hidden, ...keys};
+    _hidden = {..._hidden, for (final item in cleared) ?_keyOf(item)};
+    _cleared = cleared;
+    for (final item in cleared) {
+      item.onHidden?.call(true);
+    }
+
     notifyListeners();
   }
 
@@ -65,6 +77,10 @@ class ActivityClears extends ChangeNotifier {
 
     _hidden = before;
     _beforeClear = null;
+    for (final item in _cleared) {
+      item.onHidden?.call(false);
+    }
+
     notifyListeners();
   }
 

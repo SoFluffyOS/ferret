@@ -32,8 +32,17 @@ abstract interface class ReceiveStore {
 
   /// Where each file of Ferret transfer [id] is written while it arrives,
   /// one part per entry of [files], in order. Nothing is made on disk
-  /// until a part is opened.
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files);
+  /// until a part is opened. [places] are the [ReceivePart.place]s noted
+  /// before Ferret restarted, by index.
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  });
+
+  /// Deletes parts left behind before [oldest], but for those of the
+  /// transfers in [keep].
+  Future<void> deleteStaleParts(DateTime oldest, {required Set<String> keep});
 
   /// Bytes free where parts and saved files land, or null when that can't
   /// be told here. Offers that don't fit are turned down before anything

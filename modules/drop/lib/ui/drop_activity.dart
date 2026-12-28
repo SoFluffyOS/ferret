@@ -41,6 +41,8 @@ List<ActivityItem> dropActivity(
           },
           actions: _actions(l10n, texts, viewModel, transfer),
           files: _savedFiles(transfer),
+          onHidden: (isHidden) =>
+              viewModel.feature.setHidden(transfer.id, isHidden: isHidden),
         ),
   ];
 }

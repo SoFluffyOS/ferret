@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:drop/models/models.dart';
 import 'package:drop/services/outgoing_file.dart';
+import 'package:drop/services/progress_throttle.dart';
 import 'package:drop/services/speed_meter.dart';
+import 'package:drop/services/transfer_journal.dart';
 
 /// What the sender remembers about one outgoing transfer, so it can resume
 /// it after a dropped session.
@@ -24,6 +27,23 @@ class OutgoingJob {
   final bool temporary;
 
   final SpeedMeter speed = SpeedMeter();
+
+  /// Its notes for after a restart, once the receiver said yes; null when
+  /// it can't go on then, such as with a guest.
+  TransferRecord? record;
+
+  /// How it was listed last, to list it again if it goes on after someone
+  /// took it off the list.
+  Transfer? listed;
+
+  /// When something last happened to it, so one nobody goes on with is let
+  /// go after [TransferJournal.keptFor].
+  DateTime changedAt = DateTime.now();
+
+  /// How often its progress is noted.
+  final ProgressThrottle noteThrottle = ProgressThrottle(
+    interval: const Duration(seconds: 2),
+  );
 
   /// The files the receiver has checked and saved.
   final Set<int> arrived = {};

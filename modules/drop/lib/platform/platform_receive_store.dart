@@ -45,8 +45,17 @@ class PlatformReceiveStore implements ReceiveStore {
   Future<int?> freeBytes() async => (await _resolve()).freeBytes();
 
   @override
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async =>
-      (await _resolve()).partsFor(id, files);
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async => (await _resolve()).partsFor(id, files, places: places);
+
+  @override
+  Future<void> deleteStaleParts(
+    DateTime oldest, {
+    required Set<String> keep,
+  }) async => (await _resolve()).deleteStaleParts(oldest, keep: keep);
 
   Future<ReceiveStore> _resolve() => _store ??= _pick();
 

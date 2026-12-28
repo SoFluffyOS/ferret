@@ -30,11 +30,12 @@ class MediaStoreReceiveStore implements ReceiveStore {
   final Future<String?> Function() downloadsDirectory;
 
   static const _maxAttempts = 10000;
+  static const _partsFolder = 'drop_partial';
   final Set<String> _claimed = {};
 
   @override
   Future<Directory> partsDirectory() async {
-    final parts = Directory(p.join(await appDirectory(), 'drop_partial'));
+    final parts = Directory(p.join(await appDirectory(), _partsFolder));
     await parts.create(recursive: true);
     return parts;
   }
@@ -80,18 +81,35 @@ class MediaStoreReceiveStore implements ReceiveStore {
   }
 
   @override
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async {
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async {
     final base = folderName();
     return [
-      for (final target in files)
+      for (final (index, target) in files.indexed)
         MediaStorePart(
           downloads,
           folder: [base, ?target.folder].join('/'),
           name: target.name,
           mime: target.mime,
+          place: places[index],
         ),
     ];
   }
+
+  /// Android deletes pending items after a week by itself, so this is about
+  /// the parts in app storage.
+  @override
+  Future<void> deleteStaleParts(
+    DateTime oldest, {
+    required Set<String> keep,
+  }) async => StaleParts.delete(
+    Directory(p.join(await appDirectory(), _partsFolder)),
+    oldest: oldest,
+    keep: keep,
+  );
 
   /// App storage and the shared Downloads folder sit on the same storage,
   /// so the app's folder tells for both.

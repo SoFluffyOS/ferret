@@ -21,6 +21,10 @@ class _FakeDownloads implements PendingDownloads {
   final List<String> created = [];
   final List<String> deleted = [];
   final List<String> reopened = [];
+
+  /// The items known to be on disk, and those shown before they were.
+  final Set<String> synced = {};
+  final List<String> shownTooSoon = [];
   int _next = 0;
 
   Directory get downloads => Directory(p.join(root.path, 'Download'));
@@ -86,7 +90,14 @@ class _FakeDownloads implements PendingDownloads {
   );
 
   @override
+  Future<void> sync(String uri) async => synced.add(uri);
+
+  @override
   Future<SavedFile> publish(String uri) async {
+    if (!synced.contains(uri)) {
+      shownTooSoon.add(uri);
+    }
+
     final item = pending.remove(uri);
     if (item == null || !item.file.existsSync()) {
       throw const FileSystemException('Gone');
@@ -154,6 +165,7 @@ void main() {
         downloads: downloads,
         downloadsDirectory: () async => downloads.downloads.path,
       ),
+      notes: Directory(p.join(root.path, 'notes')),
     );
   });
 
@@ -216,6 +228,7 @@ void main() {
       'Ferret/notes.txt',
     ]);
     expect(shownMidway.first, isEmpty);
+    expect(downloads.shownTooSoon, isEmpty);
     expect(downloads.created, hasLength(3));
     expect(downloads.pending, isEmpty);
     expect(Directory(p.join(app.path, 'drop_partial')).existsSync(), isFalse);
@@ -256,6 +269,7 @@ void main() {
       final sent = await send(files);
       await until(() => onPhone(sent.id)?.status == .failed);
       expect(onPhone(sent.id)?.failure, TransferFailure.checksum);
+      await until(() => downloads.visible.isNotEmpty);
       expect(downloads.visible, ['Ferret/a.bin']);
       expect(downloads.deleted, hasLength(1));
       expect(downloads.pending, isEmpty);
@@ -287,6 +301,67 @@ void main() {
     await expectInDownloads([file]);
     expect(downloads.created, hasLength(1));
     expect(downloads.reopened, isNotEmpty);
+  });
+
+  test('after Ferret restarts it goes on in the same pending file', () async {
+    final file = await randomFile(sources, 'big.bin', 40000);
+    var chunks = 0;
+    link.onDeliver = (from, message) {
+      if (message is Chunk && ++chunks == 12) {
+        link.drop();
+      }
+    };
+
+    final sent = await send([file]);
+    await until(() => onLaptop(sent.id)?.isPaused ?? false);
+    link.onDeliver = null;
+    await link.restartPhone();
+    expect(onPhone(sent.id)?.bytesDone, greaterThan(0));
+    link.connect();
+    await until(() => onPhone(sent.id)?.status == .done);
+
+    await expectInDownloads([file]);
+    expect(downloads.created, hasLength(1));
+    expect(downloads.reopened, isNotEmpty);
+  });
+
+  test('a file shown in Downloads right before a crash is never deleted, '
+      'though Ferret had no time to note it', () async {
+    final files = [
+      await randomFile(sources, 'a.bin', 3000),
+      await randomFile(sources, 'b.bin', 40000),
+    ];
+    var chunks = 0;
+    link.onDeliver = (from, message) {
+      if (message is Chunk && message.fileIndex == 1 && ++chunks == 12) {
+        link.drop();
+      }
+    };
+    final sent = await send(files);
+    await until(() => onPhone(sent.id)?.isPaused ?? false);
+    await until(() => downloads.visible.length == 1);
+    link.onDeliver = null;
+    await link.phone.feature.stop();
+
+    // The crash came before the line that says it was saved.
+    final notes = Directory(p.join(root.path, 'notes', 'phone')).listSync();
+    final note = notes.single as File;
+    final lines = note.readAsLinesSync();
+    expect(lines.where((line) => line.startsWith('{"saved"')), hasLength(1));
+    note.writeAsStringSync(
+      [
+        for (final line in lines)
+          if (!line.startsWith('{"saved"')) '$line\n',
+      ].join(),
+    );
+
+    await link.crashPhone();
+    await link.phone.feature.cancel(sent.id);
+
+    expect(downloads.visible, ['Ferret/a.bin']);
+    expect(downloads.pending, isEmpty);
+    await expectInDownloads([files.first]);
+    expect(downloads.deleted, hasLength(1));
   });
 
   test('when the pending file is gone after a drop, it starts over', () async {

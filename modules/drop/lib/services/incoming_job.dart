@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:drop/models/models.dart';
+import 'package:drop/services/incoming_notes.dart';
 import 'package:drop/services/part_hasher.dart';
 import 'package:drop/services/receive_part.dart';
 import 'package:drop/services/speed_meter.dart';
+import 'package:drop/services/transfer_journal.dart';
 import 'package:protocol/drop.dart';
 
 /// What the receiver keeps about one incoming transfer: where each file is
@@ -39,6 +42,21 @@ class IncomingJob {
   final List<int> written;
   final List<ReceivedFile?> saved;
   final SpeedMeter speed = SpeedMeter();
+
+  /// Its notes for after a restart; null when it can't go on then, such as
+  /// a guest's.
+  TransferRecord? record;
+
+  /// How it was listed last, to list it again if it goes on after someone
+  /// took it off the list.
+  Transfer? listed;
+
+  /// When something last happened to it, so one nobody goes on with is let
+  /// go after [TransferJournal.keptFor].
+  DateTime changedAt = DateTime.now();
+
+  /// Where each file that started to arrive was noted to be.
+  final Map<int, String?> _notedPlaces = {};
 
   /// Hashes each part as it's written; let go with [close].
   final PartHasher hasher = PartHasher();
@@ -149,6 +167,7 @@ class IncomingJob {
       }
     }
 
+    var hasChanged = false;
     for (final (index, again) in offered.indexed) {
       // A time of 0 is unknown, which says nothing about a change.
       final file = files[index];
@@ -161,6 +180,11 @@ class IncomingJob {
 
       await resetPart(index);
       files[index] = again;
+      hasChanged = true;
+    }
+
+    if (hasChanged) {
+      record?.add(IncomingNotes.changed(files));
     }
 
     return true;
@@ -191,7 +215,39 @@ class IncomingJob {
     final writer = await parts[index].open(written[index]);
     _open = writer;
     _openIndex = index;
+    _notePlace(index);
     return writer;
+  }
+
+  /// Takes up the files that arrived before a restart: [saved] ones and
+  /// what is on disk of the [opened] ones.
+  Future<void> restore({
+    required Map<int, ReceivedFile> saved,
+    required Set<int> opened,
+  }) async {
+    for (final MapEntry(key: index, value: file) in saved.entries) {
+      this.saved[index] = file;
+      written[index] = sizeOf(index);
+    }
+
+    for (final index in opened) {
+      if (this.saved[index] != null) {
+        continue;
+      }
+
+      _notedPlaces[index] = parts[index].place;
+      written[index] = min(await parts[index].length(), sizeOf(index));
+    }
+  }
+
+  void _notePlace(int index) {
+    final place = parts[index].place;
+    if (_notedPlaces.containsKey(index) && _notedPlaces[index] == place) {
+      return;
+    }
+
+    _notedPlaces[index] = place;
+    record?.add(IncomingNotes.opened(index, place));
   }
 
   Future<void> closePart() async {

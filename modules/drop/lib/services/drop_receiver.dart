@@ -9,9 +9,11 @@ import 'package:drop/services/file_hasher.dart';
 import 'package:drop/services/file_names.dart';
 import 'package:drop/services/folder_plan.dart';
 import 'package:drop/services/incoming_job.dart';
+import 'package:drop/services/incoming_notes.dart';
 import 'package:drop/services/progress_throttle.dart';
 import 'package:drop/services/receive_part.dart';
 import 'package:drop/services/receive_store.dart';
+import 'package:drop/services/transfer_journal.dart';
 import 'package:drop/services/transfer_registry.dart';
 import 'package:engine/engine.dart';
 import 'package:fixnum/fixnum.dart';
@@ -28,6 +30,7 @@ class DropReceiver {
     required this.sessionFor,
     required this.deviceName,
     required this.autoAccept,
+    this.journal,
     this.answerTimeout = const Duration(seconds: 100),
   });
 
@@ -39,6 +42,10 @@ class DropReceiver {
 
   /// Whether paired devices may send without asking.
   final bool Function() autoAccept;
+
+  /// Where transfers are noted to go on after a restart; without it they
+  /// end with this run.
+  final TransferJournal? journal;
 
   /// How long an offer waits for someone here to accept it. Shorter than the
   /// sender's offer timeout so it hears the answer.
@@ -53,10 +60,270 @@ class DropReceiver {
 
   static final _validId = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
   static const _maxFiles = 10000;
+  static const _noted = 'in-';
+
+  /// How long quitting waits for files being put in place.
+  static const _quitGrace = Duration(seconds: 2);
 
   final Map<String, IncomingJob> _jobs = {};
   final Map<String, Completer<bool>> _answers = {};
   final Map<String, ProgressThrottle> _throttles = {};
+
+  /// Transfers over on this side that the sender may not have heard of yet,
+  /// so it isn't offered a second copy when it asks again.
+  final Map<String, _Over> _over = {};
+  Future<void> _ending = Future.value();
+
+  /// Notes that couldn't be taken up because the receive folder couldn't be
+  /// reached, such as on a drive that isn't there. Tried again when the
+  /// sender asks.
+  final Map<String, SavedRecord> _waitingForFolder = {};
+
+  /// Offers whose place to go to is being made ready, by id, with the
+  /// device each came from.
+  final Map<String, String> _preparing = {};
+
+  /// Transfers being let go of. The same one offered again waits, so its
+  /// new notes and file aren't taken for the old ones.
+  final Map<String, Future<void>> _dropping = {};
+  DateTime? _partsSweptAt;
+
+  /// Takes up what was arriving before Ferret restarted. Each one waits
+  /// for its device, or for a retry when something had gone wrong.
+  Future<void> restore() async {
+    final restored = <Transfer>[];
+    for (final saved in await journal?.load(_noted) ?? const <SavedRecord>[]) {
+      try {
+        if (await _restore(saved) case final transfer?) {
+          restored.add(transfer);
+        }
+      } on FileSystemException catch (error) {
+        printWarning(
+          'Drop could not reach a folder: ${error.osError?.message}',
+        );
+        await _keepForLater(saved);
+      } on Object catch (error) {
+        printWarning('Drop could not take up a transfer: ${error.runtimeType}');
+        await saved.record.delete();
+      }
+    }
+
+    registry.restore(restored);
+  }
+
+  /// An expired one isn't waited for: its half-written file goes as one
+  /// nobody knows of.
+  Future<void> _keepForLater(SavedRecord saved) async {
+    if (saved.isExpired) {
+      await saved.record.delete();
+      return;
+    }
+
+    _waitingForFolder[saved.id] = saved;
+  }
+
+  /// Takes up transfer [id] if it waits for the receive folder. Returns
+  /// false when that still can't be reached.
+  Future<bool> _restoreLate(String id) async {
+    final saved = _waitingForFolder[id];
+    if (saved == null) {
+      return true;
+    }
+
+    try {
+      final transfer = await _restore(saved);
+      if (_waitingForFolder.remove(id) == null) {
+        // Forgotten meanwhile, such as by unpairing.
+        if (_jobs[id] case final job?) {
+          await _drop(job);
+        }
+
+        return true;
+      }
+
+      registry.restore([?transfer]);
+      return true;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  Future<Transfer?> _restore(SavedRecord saved) async {
+    final id = saved.id;
+    if (_Over.read(saved) case final over?) {
+      if (saved.isExpired) {
+        await saved.record.delete();
+        return null;
+      }
+
+      _over[id] = over;
+      return null;
+    }
+
+    final notes = IncomingNotes.read(saved.lines);
+    if (notes == null) {
+      await saved.record.delete();
+      return null;
+    }
+
+    final files = notes.offer.files;
+    final names = [for (final file in files) FileNames.safe(file.name)];
+    final parts = await store.partsFor(id, [
+      for (final (index, file) in files.indexed)
+        (name: names[index], mime: file.mime, folder: notes.folders[index]),
+    ], places: notes.places);
+    if (saved.isExpired) {
+      for (final index in notes.openedFiles) {
+        if (!notes.savedFiles.containsKey(index)) {
+          await parts[index].delete();
+        }
+      }
+
+      await saved.record.delete();
+      return null;
+    }
+
+    final job = IncomingJob(
+      id: id,
+      deviceId: notes.deviceId,
+      files: files,
+      names: names,
+      folders: notes.folders,
+      parts: parts,
+    )..record = saved.record;
+    await job.restore(saved: notes.savedFiles, opened: notes.openedFiles);
+
+    final ending = notes.ending;
+    final transfer = Transfer(
+      id: id,
+      direction: .incoming,
+      deviceId: notes.deviceId,
+      deviceName: deviceName(notes.deviceId),
+      files: [
+        for (final (index, file) in files.indexed)
+          TransferFile(
+            name: job.saved[index]?.name ?? names[index],
+            size: file.size.toInt(),
+            mime: file.mime,
+            folder: notes.folders[index],
+            location: job.saved[index]?.location,
+            modified: _modifiedOf(file),
+          ),
+      ],
+      status: .failed,
+      failure: ending.failure ?? .disconnected,
+      failedFile: ending.failedFile,
+      savedFiles: job.savedCount,
+      bytesDone: job.receivedBytes,
+      startedAt: notes.startedAt,
+    );
+    _jobs[id] = job
+      ..listed = transfer
+      ..changedAt = saved.changedAt;
+    return switch (ending.isHidden) {
+      true => null,
+      false => transfer,
+    };
+  }
+
+  /// Lets go of what stopped longer than [TransferJournal.keptFor] ago,
+  /// with its half-written file and its line in the list. What was saved
+  /// stays.
+  Future<void> sweep({DateTime? now}) async {
+    final oldest = (now ?? DateTime.now()).subtract(TransferJournal.keptFor);
+    for (final job in [..._jobs.values]) {
+      final isGoing = registry[job.id]?.status.isActive ?? false;
+      if (isGoing || job.changedAt.isAfter(oldest)) {
+        continue;
+      }
+
+      await _drop(job);
+      registry.remove(job.id);
+    }
+
+    for (final saved in [..._waitingForFolder.values]) {
+      if (saved.changedAt.isBefore(oldest)) {
+        await _forgetWaiting(saved);
+      }
+    }
+
+    for (final MapEntry(key: id, value: over) in [..._over.entries]) {
+      if (over.since.isBefore(oldest)) {
+        await _forgetOver(id);
+      }
+    }
+  }
+
+  /// Its half-written file can't be reached, and goes as one nobody knows
+  /// of.
+  Future<void> _forgetWaiting(SavedRecord saved) async {
+    _waitingForFolder.remove(saved.id);
+    await saved.record.delete();
+  }
+
+  static String? _senderOf(SavedRecord saved) =>
+      IncomingNotes.read(saved.lines)?.deviceId;
+
+  /// Parts nobody knows of any more are looked for when files arrive, at
+  /// most once a day: at start it could make macOS ask for the Downloads
+  /// folder out of the blue.
+  Future<void> _deleteStaleParts() async {
+    final now = DateTime.now();
+    if (_partsSweptAt case final last?
+        when now.difference(last) < const Duration(days: 1)) {
+      return;
+    }
+
+    _partsSweptAt = now;
+    try {
+      await store.deleteStaleParts(
+        now.subtract(TransferJournal.keptFor),
+        keep: {..._jobs.keys, ..._waitingForFolder.keys},
+      );
+    } on Object catch (error) {
+      printWarning('Drop could not clean up parts: ${error.runtimeType}');
+    }
+  }
+
+  /// Someone took [id] off the list, or brought it back. Hidden, it can
+  /// still go on until its notes expire, and is listed again when it does.
+  void setHidden(String id, {required bool isHidden}) =>
+      _jobs[id]?.record?.add(TransferEnding.hidden(isHidden: isHidden));
+
+  /// Lets go of every transfer that [matches], with what arrived of its
+  /// unfinished file. One under way is cancelled, but for a guest's, which
+  /// was never noted and ends by itself.
+  Future<void> forgetWhere(bool Function(String deviceId) matches) async {
+    _preparing.removeWhere((_, deviceId) => matches(deviceId));
+    for (final job in [..._jobs.values]) {
+      final isGoing = registry[job.id]?.status.isActive ?? false;
+      final isGuest = job.listed?.isGuest ?? false;
+      if (!matches(job.deviceId) || (isGoing && isGuest)) {
+        continue;
+      }
+
+      await _drop(job);
+      if (isGoing) {
+        _set(
+          job.id,
+          (transfer) =>
+              transfer.copyWith(status: .cancelled, bytesPerSecond: 0),
+        );
+      }
+    }
+
+    for (final saved in [..._waitingForFolder.values]) {
+      if (matches(_senderOf(saved) ?? '')) {
+        await _forgetWaiting(saved);
+      }
+    }
+
+    for (final MapEntry(key: id, value: over) in [..._over.entries]) {
+      if (matches(over.deviceId)) {
+        await _forgetOver(id);
+      }
+    }
+  }
 
   /// Whether a job for [id] is kept, so Retry can resume it.
   bool ownsJob(String id) => _jobs.containsKey(id);
@@ -69,6 +336,11 @@ class DropReceiver {
     ]);
     if (!_isValidOffer(offer) || plan == null) {
       return _decline(id, .DECLINE_REASON_INVALID);
+    }
+
+    await _dropping[id];
+    if (!await _restoreLate(id)) {
+      return _decline(id, .DECLINE_REASON_STORAGE);
     }
 
     if (_jobs[id] case final existing?) {
@@ -112,6 +384,22 @@ class DropReceiver {
         default:
           break;
       }
+    }
+
+    if (_over[id] case final over?) {
+      if (over.deviceId != deviceId) {
+        return _decline(id, .DECLINE_REASON_INVALID);
+      }
+
+      if (over.wasCancelled) {
+        return _decline(id, .DECLINE_REASON_DECLINED);
+      }
+
+      return TransferAnswer(
+        transferId: id,
+        accepted: true,
+        fileIndex: offer.files.length,
+      );
     }
 
     final transfer = Transfer(
@@ -171,6 +459,7 @@ class DropReceiver {
 
     final List<ReceivePart> parts;
     final List<String?> folders;
+    _preparing[id] = deviceId;
     try {
       folders = await plan.place(store);
       parts = await store.partsFor(id, [
@@ -178,6 +467,7 @@ class DropReceiver {
           (name: file.name, mime: file.mime, folder: folders[index]),
       ]);
     } on Object catch (error) {
+      _preparing.remove(id);
       printWarning(
         'Drop could not prepare the receive folder: ${error.runtimeType}',
       );
@@ -200,6 +490,24 @@ class DropReceiver {
       parts: parts,
     );
     await job.discard();
+    if (_preparing.remove(id) == null) {
+      // Its device was unpaired meanwhile.
+      registry.remove(id);
+      return _decline(id, .DECLINE_REASON_DECLINED);
+    }
+
+    if (!session.isGuest) {
+      job.record = journal?.start(
+        '$_noted$id',
+        IncomingNotes.first(
+          deviceId: deviceId,
+          files: job.files,
+          folders: folders,
+          startedAt: transfer.startedAt,
+        ),
+      );
+    }
+
     _jobs[id] = job;
     registry.put(
       transfer.copyWith(
@@ -212,6 +520,8 @@ class DropReceiver {
         ],
       ),
     );
+    job.listed = registry[id];
+    unawaited(_deleteStaleParts());
     return TransferAnswer(transferId: id, accepted: true);
   }
 
@@ -247,21 +557,34 @@ class DropReceiver {
     Session session,
     TransferComplete complete,
   ) async {
-    final job = _activeJob(session, complete.transferId);
-    if (job == null) {
-      return;
+    final id = complete.transferId;
+    if (_activeJob(session, id) case final job?) {
+      await job.settled;
+      if (job.isComplete) {
+        _finish(job);
+      }
     }
 
-    await job.settled;
-    if (job.isComplete) {
-      _finish(job);
+    // The sender knows now, so it won't ask about it again.
+    if (_over[id]?.deviceId == session.remoteDeviceId) {
+      await _forgetOver(id);
     }
   }
 
   /// The sender stopped the transfer.
   Future<void> onCancel(Session session, Cancel cancel) async {
     final id = cancel.transferId;
-    final fromSender = registry[id]?.deviceId == session.remoteDeviceId;
+    if (_waitingForFolder[id] case final waiting?
+        when _senderOf(waiting) == session.remoteDeviceId) {
+      if (!await _restoreLate(id)) {
+        await _forgetWaiting(waiting);
+        return;
+      }
+    }
+
+    // One taken off the list is still its sender's to cancel.
+    final deviceId = _jobs[id]?.deviceId ?? registry[id]?.deviceId;
+    final fromSender = deviceId == session.remoteDeviceId;
     if (!fromSender) {
       return;
     }
@@ -358,6 +681,8 @@ class DropReceiver {
       id,
       (transfer) => transfer.copyWith(status: .cancelled, bytesPerSecond: 0),
     );
+    // Nothing answers a Cancel, so it is kept in case it never arrives.
+    _noteOver(job, wasCancelled: true);
     if (sessionFor(job.deviceId) case final session?) {
       await _sendQuietly(
         session,
@@ -373,6 +698,7 @@ class DropReceiver {
       return;
     }
 
+    _relist(job);
     final session = sessionFor(job.deviceId);
     if (session == null) {
       _set(
@@ -423,7 +749,7 @@ class DropReceiver {
 
   void onSessionOpened(Session session) {
     for (final job in [..._jobs.values]) {
-      final transfer = registry[job.id];
+      final transfer = registry[job.id] ?? job.listed;
       if (job.deviceId != session.remoteDeviceId || transfer == null) {
         continue;
       }
@@ -467,9 +793,17 @@ class DropReceiver {
     }
   }
 
+  /// Ferret quits: what arrived is put away and noted first.
   Future<void> dispose() async {
-    for (final job in _jobs.values) {
+    for (final job in [..._jobs.values]) {
+      await job.settled.timeout(_quitGrace, onTimeout: () {});
       await job.close();
+      await job.record?.flushed;
+    }
+
+    await _ending;
+    for (final over in [..._over.values]) {
+      await over.record?.flushed;
     }
   }
 
@@ -630,11 +964,21 @@ class DropReceiver {
 
         final ReceivedFile saved;
         try {
+          if (job.record case final record?) {
+            await _secure(job, index, record);
+          }
+
+          if (job.cancelled) {
+            await job.parts[index].delete();
+            return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
+          }
+
           saved = await job.parts[index].save(
             modified: _modifiedOf(job.files[index]),
           );
         } on Object catch (error) {
           if (job.cancelled) {
+            await job.parts[index].delete();
             return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
           }
 
@@ -642,6 +986,7 @@ class DropReceiver {
         }
 
         job.saved[index] = saved;
+        job.record?.add(IncomingNotes.saved(index, saved));
         _set(
           job.id,
           (transfer) => transfer.copyWith(
@@ -664,6 +1009,28 @@ class DropReceiver {
 
         return _verified(job, index);
       });
+
+  /// Makes sure file [index] is really on disk before the notes say it was
+  /// saved: a power cut could leave it empty, and it is never sent again.
+  Future<void> _secure(
+    IncomingJob job,
+    int index,
+    TransferRecord record,
+  ) async {
+    final part = job.parts[index];
+    await part.sync();
+    // Taken away meanwhile, such as by a cancel, it may be there again but
+    // empty.
+    if (await part.length() != job.sizeOf(index)) {
+      throw const FileSystemException('What arrived is no longer there');
+    }
+
+    // A part that becomes the saved file itself, with no move, has to be
+    // let go of in the notes before it does.
+    if (part.isSavedInPlace) {
+      await record.require(IncomingNotes.saving(index));
+    }
+  }
 
   /// Stops [job] after file [index] couldn't be saved; chunks still in
   /// flight are refused until a retry. When several fail at once, the first
@@ -762,6 +1129,7 @@ class DropReceiver {
   }
 
   TransferAnswer _resumeAnswer(IncomingJob job) {
+    _relist(job);
     job
       ..halted = false
       ..speed.reset();
@@ -806,6 +1174,45 @@ class DropReceiver {
         bytesPerSecond: 0,
       ),
     );
+    _noteOver(job, wasCancelled: false);
+  }
+
+  /// Notes that [job] is over in place of what was noted about its files,
+  /// until the sender knows. A guest's session ends with it, so it never
+  /// asks again.
+  void _noteOver(IncomingJob job, {required bool wasCancelled}) {
+    if (job.listed?.isGuest ?? false) {
+      return;
+    }
+
+    final id = job.id;
+    final over = _over[id] = _Over(job.deviceId, wasCancelled: wasCancelled);
+    _ending = _ending.then((_) async {
+      await job.record?.flushed;
+      if (_over[id] != over) {
+        await job.record?.delete();
+        return;
+      }
+
+      over.record = journal?.start('$_noted$id', over.note);
+    });
+  }
+
+  Future<void> _forgetOver(String id) async {
+    final over = _over.remove(id);
+    await _ending;
+    await over?.record?.delete();
+  }
+
+  /// Lists [job] again when it goes on after someone took it off the list.
+  void _relist(IncomingJob job) {
+    final listed = job.listed;
+    if (listed == null || registry[job.id] != null) {
+      return;
+    }
+
+    registry.put(listed);
+    job.record?.add(TransferEnding.hidden(isHidden: false));
   }
 
   /// The session dropped. Chunks that already arrived are still written;
@@ -854,12 +1261,19 @@ class DropReceiver {
   }
 
   /// Forgets [job] for good and deletes its parts.
-  Future<void> _drop(IncomingJob job) async {
+  Future<void> _drop(IncomingJob job) => _dropping[job.id] ??= _letGo(job);
+
+  Future<void> _letGo(IncomingJob job) async {
     job.cancelled = true;
     _jobs.remove(job.id);
     _throttles.remove(job.id);
-    await job.enqueue(job.discard);
-    job.hasher.dispose();
+    try {
+      await job.enqueue(job.discard);
+      await job.record?.delete();
+    } finally {
+      unawaited(_dropping.remove(job.id));
+      job.hasher.dispose();
+    }
   }
 
   IncomingJob? _activeJob(Session session, String id) {
@@ -901,8 +1315,24 @@ class DropReceiver {
   TransferAnswer _decline(String id, DeclineReason reason) =>
       TransferAnswer(transferId: id, reason: reason);
 
-  void _set(String id, Transfer Function(Transfer current) change) =>
-      registry.update(id, change);
+  /// Changes how [id] is listed, and notes why it stopped or that it goes
+  /// on.
+  void _set(String id, Transfer Function(Transfer current) change) {
+    final before = registry[id];
+    final after = registry.update(id, change);
+    final job = _jobs[id];
+    if (before == null || after == null || job == null) {
+      return;
+    }
+
+    job
+      ..listed = after
+      ..changedAt = DateTime.now();
+    if (before.failure != after.failure ||
+        before.failedFile != after.failedFile) {
+      job.record?.add(TransferEnding.stopped(after));
+    }
+  }
 
   Future<void> _sendQuietly(Session session, Cancel cancel) async {
     try {
@@ -911,4 +1341,34 @@ class DropReceiver {
       return;
     }
   }
+}
+
+/// A transfer that is over on this side, noted without its files.
+class _Over {
+  _Over(
+    this.deviceId, {
+    required this.wasCancelled,
+    this.record,
+    DateTime? since,
+  }) : since = since ?? DateTime.now();
+
+  static _Over? read(SavedRecord saved) => switch (saved.lines.first) {
+    {'device': final String deviceId, 'over': final bool wasCancelled} => _Over(
+      deviceId,
+      wasCancelled: wasCancelled,
+      record: saved.record,
+      since: saved.changedAt,
+    ),
+    _ => null,
+  };
+
+  final String deviceId;
+
+  /// Cancelled here while the sender was away; otherwise everything
+  /// arrived.
+  final bool wasCancelled;
+  final DateTime since;
+  TransferRecord? record;
+
+  Map<String, Object?> get note => {'device': deviceId, 'over': wasCancelled};
 }

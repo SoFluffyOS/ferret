@@ -221,6 +221,24 @@ void main() {
       );
     });
 
+    test('hides the parts folder each time it is made', () async {
+      var hidden = 0;
+      final store = FolderReceiveStore(
+        () async => folder.path,
+        hide: (_) async => hidden++,
+      );
+      final [first, second] = await store.partsFor('t', [
+        (name: 'a.txt', mime: '', folder: null),
+        (name: 'b.txt', mime: '', folder: null),
+      ]);
+      await _write(first, 'a');
+      await first.save();
+      expect(hidden, 1);
+
+      await _write(second, 'b');
+      expect(hidden, 2);
+    });
+
     test('removes the parts folder once a cancelled part is gone', () async {
       final store = FolderReceiveStore(() async => folder.path);
       final [part] = await store.partsFor('t', [
@@ -408,6 +426,49 @@ void main() {
         'done2',
       ]);
     });
+  });
+
+  test('transfers that can go on are never trimmed as finished', () {
+    final registry = TransferRegistry(keepFinished: 2)
+      ..restore([
+        for (var index = 0; index < 4; index++)
+          sampleTransfer(
+            id: 'paused$index',
+            status: .failed,
+            failure: .disconnected,
+          ).copyWithStart(index),
+      ]);
+
+    for (var index = 0; index < 4; index++) {
+      registry.put(
+        sampleTransfer(id: 'done$index', status: .done).copyWithStart(index),
+      );
+    }
+
+    expect(registry.all.map((transfer) => transfer.id).toSet(), {
+      'paused0',
+      'paused1',
+      'paused2',
+      'paused3',
+      'done2',
+      'done3',
+    });
+  });
+
+  test('old parts are kept for their own transfer only', () async {
+    final parts = await Directory.systemTemp.createTemp('ferret_stale_parts');
+    addTearDown(() => parts.delete(recursive: true));
+    final kept = File(p.join(parts.path, 'a-0.part'))..writeAsStringSync('x');
+    final gone = File(p.join(parts.path, 'a-b-0.part'))..writeAsStringSync('x');
+
+    await StaleParts.delete(
+      parts,
+      oldest: DateTime.now().add(const Duration(days: 1)),
+      keep: {'a'},
+    );
+
+    expect(kept.existsSync(), isTrue);
+    expect(gone.existsSync(), isFalse);
   });
 
   group('TransferTexts', () {
@@ -621,6 +682,7 @@ extension on Transfer {
     deviceName: deviceName,
     files: files,
     status: status,
+    failure: failure,
     startedAt: startedAt.add(Duration(minutes: minutes)),
   );
 }

@@ -7,7 +7,8 @@ import 'package:drop/models/models.dart';
 class TransferRegistry {
   TransferRegistry({this.keepFinished = 20});
 
-  /// How many finished transfers stay in the list.
+  /// How many finished transfers stay in the list. Those that stopped but
+  /// can go on don't count.
   final int keepFinished;
 
   final Map<String, Transfer> _transfers = {};
@@ -34,6 +35,21 @@ class TransferRegistry {
     _transfers[transfer.id] = transfer;
     _trimFinished();
     _updates.add(transfer);
+    _changes.add(all);
+  }
+
+  /// Lists [transfers] from before Ferret restarted. They aren't news, so
+  /// only [changes] tells of them.
+  void restore(List<Transfer> transfers) {
+    if (transfers.isEmpty) {
+      return;
+    }
+
+    for (final transfer in transfers) {
+      _transfers[transfer.id] = transfer;
+    }
+
+    _trimFinished();
     _changes.add(all);
   }
 
@@ -68,10 +84,15 @@ class TransferRegistry {
     await _changes.close();
   }
 
+  static bool _canGoOn(Transfer transfer) =>
+      transfer.status == .failed &&
+      !transfer.isUnpaired &&
+      (transfer.isPaused || transfer.hasKeptProgress);
+
   void _trimFinished() {
     final finished = [
       for (final transfer in all)
-        if (!transfer.status.isActive) transfer,
+        if (!transfer.status.isActive && !_canGoOn(transfer)) transfer,
     ];
     for (final old in finished.skip(keepFinished)) {
       _transfers.remove(old.id);

@@ -5,6 +5,7 @@ import 'package:drop/models/models.dart';
 import 'package:drop/services/file_names.dart';
 import 'package:drop/services/receive_part.dart';
 import 'package:drop/services/receive_store.dart';
+import 'package:drop/services/stale_parts.dart';
 import 'package:path/path.dart' as p;
 
 /// Saves received files into a plain folder, such as ~/Downloads/Ferret.
@@ -35,8 +36,13 @@ class FolderReceiveStore implements ReceiveStore {
   @override
   Future<Directory> partsDirectory() async {
     final parts = Directory(p.join(await folder(), _partsFolder));
+    await _makeHidden(parts);
+    return parts;
+  }
+
+  Future<void> _makeHidden(Directory parts) async {
     if (await parts.exists()) {
-      return parts;
+      return;
     }
 
     await parts.create(recursive: true);
@@ -45,8 +51,6 @@ class FolderReceiveStore implements ReceiveStore {
     } on Object catch (error) {
       printDebug('Drop left the parts folder visible: $error');
     }
-
-    return parts;
   }
 
   @override
@@ -99,7 +103,14 @@ class FolderReceiveStore implements ReceiveStore {
         continue;
       }
 
-      await _move(part, path);
+      try {
+        await _move(part, path);
+      } on FileSystemException {
+        // Only the empty file that held the name, or half a copy.
+        await _discard(File(path));
+        rethrow;
+      }
+
       await _touch(path, modified);
       await _tidy(part.parent);
       return ReceivedFile(location: path, name: candidate);
@@ -109,24 +120,60 @@ class FolderReceiveStore implements ReceiveStore {
   }
 
   @override
-  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async {
+  Future<List<ReceivePart>> partsFor(
+    String id,
+    List<PartTarget> files, {
+    Map<int, String> places = const {},
+  }) async {
     final parts = await partsDirectory();
     return [
       for (final (index, target) in files.indexed)
-        FilePart(
-          File(p.join(parts.path, '$id-$index.part')),
-          prepare: partsDirectory,
-          onDelete: () => _tidy(parts),
-          onSave: (part, {modified}) => save(
-            part,
-            name: target.name,
-            mime: target.mime,
-            folder: target.folder,
-            modified: modified,
-          ),
+        _part(
+          _partAt(places[index], '$id-$index.part') ??
+              File(p.join(parts.path, '$id-$index.part')),
+          target,
         ),
     ];
   }
+
+  FilePart _part(File file, PartTarget target) => FilePart(
+    file,
+    prepare: () => _makeHidden(file.parent),
+    onDelete: () => _tidy(file.parent),
+    onSave: (part, {modified}) => save(
+      part,
+      name: target.name,
+      mime: target.mime,
+      folder: target.folder,
+      modified: modified,
+    ),
+  );
+
+  /// The part called [name] at [place], where it may be from before the
+  /// receive folder was changed. Null when there is none.
+  File? _partAt(String? place, String name) {
+    if (place == null ||
+        p.basename(place) != name ||
+        p.basename(p.dirname(place)) != _partsFolder) {
+      return null;
+    }
+
+    final file = File(place);
+    return switch (file.existsSync()) {
+      true => file,
+      false => null,
+    };
+  }
+
+  @override
+  Future<void> deleteStaleParts(
+    DateTime oldest, {
+    required Set<String> keep,
+  }) async => StaleParts.delete(
+    Directory(p.join(await folder(), _partsFolder)),
+    oldest: oldest,
+    keep: keep,
+  );
 
   @override
   Future<int?> freeBytes() async => switch (freeSpace) {
@@ -154,8 +201,23 @@ class FolderReceiveStore implements ReceiveStore {
     try {
       await part.rename(path);
     } on FileSystemException {
-      await part.copy(path);
+      final copy = await part.copy(path);
+      final open = await copy.open(mode: FileMode.append);
+      try {
+        await open.flush();
+      } finally {
+        await open.close();
+      }
+
       await part.delete();
+    }
+  }
+
+  Future<void> _discard(File file) async {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      return;
     }
   }
 

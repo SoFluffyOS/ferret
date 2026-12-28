@@ -28,7 +28,7 @@ class OutgoingFile {
   final DateTime? modified;
 
   /// Whether this describes the same contents as [other], going by size and
-  /// time.
+  /// time. Times travel and are noted in milliseconds.
   bool isSameAs(OutgoingFile other) =>
       size == other.size &&
       modified?.millisecondsSinceEpoch ==

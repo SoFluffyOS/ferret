@@ -11,6 +11,14 @@ typedef PartTarget = ({String name, String mime, String? folder});
 /// One file while it arrives. Bytes are written in order from the start;
 /// after a dropped session it opens again where it stopped.
 abstract interface class ReceivePart {
+  /// What finds it again after Ferret restarts, once something was written
+  /// to it; null when the transfer's id and its place in it are enough.
+  String? get place;
+
+  /// Whether [save] turns what is at [place] into the saved file itself, so
+  /// from then on [place] is the person's own file.
+  bool get isSavedInPlace;
+
   /// Bytes in it now; 0 when nothing was written yet or it is gone.
   Future<int> length();
 
@@ -20,6 +28,9 @@ abstract interface class ReceivePart {
 
   /// SHA-256 of what it holds, read back.
   Future<List<int>> hash();
+
+  /// Waits until what it holds is on disk, even if the power goes.
+  Future<void> sync();
 
   /// Puts it in its final place once it checked out, never overwriting a
   /// file that is there. [modified] is kept where the platform allows.
@@ -51,6 +62,12 @@ class FilePart implements ReceivePart {
   final Future<void> Function()? onDelete;
 
   @override
+  String? get place => file.path;
+
+  @override
+  bool get isSavedInPlace => false;
+
+  @override
   Future<int> length() async {
     // One look, since a cancel may delete the file at any moment.
     final stat = await file.stat();
@@ -80,6 +97,16 @@ class FilePart implements ReceivePart {
     }
 
     return FileHasher.hashFile(file.path);
+  }
+
+  @override
+  Future<void> sync() async {
+    final open = await file.open(mode: FileMode.append);
+    try {
+      await open.flush();
+    } finally {
+      await open.close();
+    }
   }
 
   @override
