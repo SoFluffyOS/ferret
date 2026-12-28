@@ -79,6 +79,9 @@ class FeatureWindowHost extends ChangeNotifier
   bool get canOpenAlongside => _canOpen || _engineWindows != null;
 
   @override
+  bool get canKeepOnTop => _engineWindows?.canKeepOnTop ?? true;
+
+  @override
   String? get openId => _window?.id ?? _picture?.window.id;
 
   /// What the feature wants drawn in [view].

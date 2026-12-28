@@ -21,6 +21,7 @@
 
 #### 🖥️ Ferret Desktop
 - **Open in its own window**: the app takes the new window's size right away, not only once you resize it.
+- **Keep on top**: no longer offered on Linux with Wayland, where it did nothing.
 
 #### 📦 Files
 - **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
