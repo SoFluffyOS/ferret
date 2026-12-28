@@ -212,6 +212,17 @@ class IncomingJob {
     await parts[index].delete();
   }
 
+  /// Makes a half-written file start over when its sender can't say when it
+  /// was changed: after a change, what is there may be of the old one.
+  Future<void> resetUndated() async {
+    for (final (index, file) in files.indexed) {
+      final isHalf = written[index] > 0 && written[index] < sizeOf(index);
+      if (isHalf && file.modifiedMs == 0) {
+        await resetPart(index);
+      }
+    }
+  }
+
   /// Closes and deletes every part not saved yet.
   Future<void> discard() async {
     await closePart();

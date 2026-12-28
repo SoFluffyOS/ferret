@@ -34,10 +34,6 @@ class OutgoingJob {
   /// The file being sent, or the last one that was.
   int sendingIndex = 0;
 
-  /// Set when a file changed or couldn't be read: it and those after it are
-  /// described again before the next offer, as their sizes may be old.
-  int? staleFrom;
-
   /// Set when someone cancels; the send loop stops at the next chunk.
   bool cancelled = false;
 

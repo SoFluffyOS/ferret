@@ -295,6 +295,10 @@ class DropReceiver {
     };
     if (keepParts) {
       unawaited(job.enqueue(job.closePart));
+      if (failure == .sourceChanged) {
+        unawaited(job.enqueue(job.resetUndated));
+      }
+
       _set(
         job.id,
         (transfer) => transfer.copyWith(
