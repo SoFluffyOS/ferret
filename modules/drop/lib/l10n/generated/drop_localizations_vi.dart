@@ -220,7 +220,9 @@ class DropLocalizationsVi extends DropLocalizations {
   }
 
   @override
-  String get actionTryNow => 'Thử ngay';
+  String failureAt(String file, String reason) {
+    return '$file: $reason';
+  }
 
   @override
   String failureNotConnected(String device) {
@@ -255,12 +257,11 @@ class DropLocalizationsVi extends DropLocalizations {
   String get actionStorageSettings => 'Mở Cài đặt';
 
   @override
-  String get failureChecksum =>
-      'Tệp đến nơi bị hỏng. Hãy thử lại để gửi lần nữa.';
+  String get failureChecksum => 'Tệp đến nơi bị hỏng.';
 
   @override
   String get failureSourceChanged =>
-      'Tệp đã bị thay đổi hoặc di chuyển trong lúc gửi. Hãy gửi lại.';
+      'Tệp đã bị thay đổi hoặc di chuyển trong lúc gửi.';
 
   @override
   String failureCancelledByPeer(String device) {
@@ -274,7 +275,7 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String failureProtocol(String device) {
-    return 'Đã xảy ra lỗi với $device. Hãy thử lại để tiếp tục.';
+    return 'Đã xảy ra lỗi với $device.';
   }
 
   @override
@@ -285,6 +286,9 @@ class DropLocalizationsVi extends DropLocalizations {
 
   @override
   String get actionRetry => 'Thử lại';
+
+  @override
+  String get actionResume => 'Tiếp tục';
 
   @override
   String get actionCancel => 'Hủy';

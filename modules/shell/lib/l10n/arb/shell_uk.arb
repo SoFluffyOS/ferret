@@ -162,6 +162,7 @@
   "dropKindText": "Текст, у його буфер обміну",
   "dropKindLink": "Посилання, відкривається там",
   "dropTryAgain": "Спробувати ще раз",
+  "dropResume": "Продовжити",
   "dropClose": "Закрити",
   "dropCancel": "Скасувати",
   "dropHide": "Сховати",

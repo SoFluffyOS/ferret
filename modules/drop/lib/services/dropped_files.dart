@@ -202,10 +202,15 @@ class DroppedFiles {
       return const FilesSendCancelled();
     }
 
-    for (final transfer in wanted) {
-      if (_isBroken(transfer)) {
-        return FilesSendFailed(TransferTexts(l10n).failure(transfer));
-      }
+    final broken = [
+      for (final transfer in wanted)
+        if (_isBroken(transfer)) transfer,
+    ];
+    if (broken.isNotEmpty) {
+      return FilesSendFailed(
+        TransferTexts(l10n).failure(broken.first),
+        canResume: broken.every(feature.canResume),
+      );
     }
 
     if (wanted.every((transfer) => transfer.status == .done)) {

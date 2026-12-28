@@ -56,9 +56,12 @@ class DropSendingStatus extends StatelessWidget {
             onPressed: () => unawaited(viewModel.cancelSend()),
           ),
       ],
-      DropFailed() => [
+      DropFailed(:final canResume) => [
         RowActionButton(
-          label: l10n.dropTryAgain,
+          label: switch (canResume) {
+            true => l10n.dropResume,
+            false => l10n.dropTryAgain,
+          },
           isPrimary: true,
           onPressed: () => unawaited(viewModel.retry()),
         ),

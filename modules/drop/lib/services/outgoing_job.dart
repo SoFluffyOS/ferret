@@ -25,6 +25,12 @@ class OutgoingJob {
 
   final SpeedMeter speed = SpeedMeter();
 
+  /// The files the receiver has checked and saved.
+  final Set<int> arrived = {};
+
+  /// Bytes sent so far, those from before a resume included.
+  int sentBytes = 0;
+
   /// The file being sent, or the last one that was.
   int sendingIndex = 0;
 

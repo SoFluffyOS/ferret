@@ -226,13 +226,26 @@ const Cancel$json = {
       '6': '.ferret.drop.v1.FailureReason',
       '10': 'reason'
     },
+    {
+      '1': 'file_index',
+      '3': 3,
+      '4': 1,
+      '5': 13,
+      '9': 0,
+      '10': 'fileIndex',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_file_index'},
   ],
 };
 
 /// Descriptor for `Cancel`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List cancelDescriptor = $convert.base64Decode(
     'CgZDYW5jZWwSHwoLdHJhbnNmZXJfaWQYASABKAlSCnRyYW5zZmVySWQSNQoGcmVhc29uGAIgAS'
-    'gOMh0uZmVycmV0LmRyb3AudjEuRmFpbHVyZVJlYXNvblIGcmVhc29u');
+    'gOMh0uZmVycmV0LmRyb3AudjEuRmFpbHVyZVJlYXNvblIGcmVhc29uEiIKCmZpbGVfaW5kZXgY'
+    'AyABKA1IAFIJZmlsZUluZGV4iAEBQg0KC19maWxlX2luZGV4');
 
 @$core.Deprecated('Use resumeRequestDescriptor instead')
 const ResumeRequest$json = {

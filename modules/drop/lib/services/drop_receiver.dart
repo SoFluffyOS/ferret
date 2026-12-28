@@ -205,6 +205,7 @@ class DropReceiver {
       transfer.copyWith(
         status: .transferring,
         needsAnswer: false,
+        savedFiles: 0,
         files: [
           for (final (index, file) in transfer.files.indexed)
             file.copyWith(folder: folders[index]),
@@ -299,6 +300,10 @@ class DropReceiver {
         (transfer) => transfer.copyWith(
           status: .failed,
           failure: failure,
+          failedFile: switch (cancel.hasFileIndex()) {
+            true => cancel.fileIndex,
+            false => null,
+          },
           bytesDone: job.receivedBytes,
           bytesPerSecond: 0,
         ),
@@ -512,7 +517,7 @@ class DropReceiver {
       await job.hasher.add(index, offset, chunk.data);
     } on FileSystemException catch (error) {
       printWarning('Drop could not write a received file', error.osError);
-      await _stop(session, job, .storage);
+      await _stop(session, job, .storage, fileIndex: index);
       return null;
     }
 
@@ -599,6 +604,7 @@ class DropReceiver {
           (transfer) => transfer.copyWith(
             status: .failed,
             failure: .checksum,
+            failedFile: index,
             bytesDone: job.receivedBytes,
             bytesPerSecond: 0,
           ),
@@ -606,7 +612,7 @@ class DropReceiver {
         return answer(reason: .FAILURE_REASON_CHECKSUM);
       }
     } on Object catch (error) {
-      return answer(reason: _failStorage(job, error));
+      return answer(reason: _failStorage(job, index, error));
     }
 
     return (answer: job.track(index, _save(job, index)));
@@ -628,13 +634,14 @@ class DropReceiver {
             return _verified(job, index, reason: .FAILURE_REASON_CANCELLED);
           }
 
-          return _verified(job, index, reason: _failStorage(job, error));
+          return _verified(job, index, reason: _failStorage(job, index, error));
         }
 
         job.saved[index] = saved;
         _set(
           job.id,
           (transfer) => transfer.copyWith(
+            savedFiles: job.savedCount,
             files: [
               for (final (fileIndex, file) in transfer.files.indexed)
                 switch (fileIndex == index) {
@@ -654,9 +661,10 @@ class DropReceiver {
         return _verified(job, index);
       });
 
-  /// Stops [job] after a file couldn't be saved; chunks still in flight
-  /// are refused until a retry.
-  FailureReason _failStorage(IncomingJob job, Object error) {
+  /// Stops [job] after file [index] couldn't be saved; chunks still in
+  /// flight are refused until a retry. When several fail at once, the first
+  /// of them is the one it stopped at.
+  FailureReason _failStorage(IncomingJob job, int index, Object error) {
     printWarning('Drop could not save a received file: ${error.runtimeType}');
     job.halted = true;
     _set(
@@ -664,6 +672,7 @@ class DropReceiver {
       (transfer) => transfer.copyWith(
         status: .failed,
         failure: .storage,
+        failedFile: min(transfer.failedFile ?? index, index),
         bytesPerSecond: 0,
       ),
     );
@@ -810,12 +819,14 @@ class DropReceiver {
     );
   }
 
-  /// Stops after an error on this side and tells the sender why.
+  /// Stops after an error on this side and tells the sender why, and at
+  /// which file when one did it.
   Future<void> _stop(
     Session session,
     IncomingJob job,
-    TransferFailure failure,
-  ) async {
+    TransferFailure failure, {
+    int? fileIndex,
+  }) async {
     job.halted = true;
     await job.closePart();
     _set(
@@ -823,12 +834,18 @@ class DropReceiver {
       (transfer) => transfer.copyWith(
         status: .failed,
         failure: failure,
+        failedFile: fileIndex,
+        bytesDone: job.receivedBytes,
         bytesPerSecond: 0,
       ),
     );
     await _sendQuietly(
       session,
-      Cancel(transferId: job.id, reason: FailureCodes.toWire(failure)),
+      Cancel(
+        transferId: job.id,
+        reason: FailureCodes.toWire(failure),
+        fileIndex: fileIndex,
+      ),
     );
   }
 

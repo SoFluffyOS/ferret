@@ -26,6 +26,8 @@ class Transfer {
     this.guestCode,
     this.skipped = 0,
     this.freeBytes,
+    this.savedFiles,
+    this.failedFile,
   });
 
   final String id;
@@ -62,6 +64,20 @@ class Transfer {
   /// The room the receiving device had when it turned the files down for
   /// lack of it ([TransferFailure.outOfSpace]).
   final int? freeBytes;
+
+  /// How many files the receiving device checked and saved, or null when
+  /// it doesn't say, such as over LocalSend.
+  final int? savedFiles;
+
+  /// The place in [files] of the one that stopped the transfer, or null
+  /// when it stopped for another reason.
+  final int? failedFile;
+
+  /// [failedFile] itself.
+  TransferFile? get stoppedAt => switch (failedFile) {
+    final index? when index >= 0 && index < files.length => files[index],
+    _ => null,
+  };
 
   bool get isLocalSend => localSend != null;
 
@@ -120,11 +136,16 @@ class Transfer {
     return null;
   }
 
-  /// Files fully across, counted from [bytesDone]: files go one after the
-  /// other, so every file that ends before it is done.
+  /// Files fully across: [savedFiles] when known. Otherwise counted from
+  /// [bytesDone]: files go one after the other, so every file that ends
+  /// before it is done.
   int get filesDone {
     if (status == TransferStatus.done) {
       return files.length;
+    }
+
+    if (savedFiles case final saved?) {
+      return saved;
     }
 
     var end = 0;
@@ -180,6 +201,17 @@ class Transfer {
     _ => false,
   };
 
+  /// Whether something that arrived is still good to go on from, so a
+  /// retry sends less than everything. A file that was damaged or changed
+  /// starts over, so its bytes don't count.
+  bool get hasKeptProgress => switch (failure) {
+    TransferFailure.unknownTransfer => false,
+    TransferFailure.checksum ||
+    TransferFailure.sourceChanged ||
+    TransferFailure.protocol => filesDone > 0,
+    _ => filesDone > 0 || bytesDone > 0,
+  };
+
   /// Whether Retry can pick this transfer up again.
   bool get canRetry => switch (status) {
     TransferStatus.failed => switch (failure) {
@@ -208,6 +240,8 @@ class Transfer {
     double? bytesPerSecond,
     bool? needsAnswer,
     int? freeBytes,
+    int? savedFiles,
+    int? failedFile,
   }) => Transfer(
     id: id,
     direction: direction,
@@ -231,6 +265,11 @@ class Transfer {
     freeBytes: switch (clearFailure) {
       true => null,
       false => freeBytes ?? this.freeBytes,
+    },
+    savedFiles: savedFiles ?? this.savedFiles,
+    failedFile: switch (clearFailure) {
+      true => null,
+      false => failedFile ?? this.failedFile,
     },
   );
 }

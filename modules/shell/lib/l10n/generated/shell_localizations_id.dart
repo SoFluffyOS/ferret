@@ -748,6 +748,9 @@ class ShellLocalizationsId extends ShellLocalizations {
   String get dropTryAgain => 'Coba lagi';
 
   @override
+  String get dropResume => 'Lanjutkan';
+
+  @override
   String get dropClose => 'Tutup';
 
   @override

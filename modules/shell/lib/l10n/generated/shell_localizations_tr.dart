@@ -753,6 +753,9 @@ class ShellLocalizationsTr extends ShellLocalizations {
   String get dropTryAgain => 'Tekrar dene';
 
   @override
+  String get dropResume => 'Sürdür';
+
+  @override
   String get dropClose => 'Kapat';
 
   @override

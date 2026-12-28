@@ -745,6 +745,9 @@ class ShellLocalizationsVi extends ShellLocalizations {
   String get dropTryAgain => 'Thử lại';
 
   @override
+  String get dropResume => 'Tiếp tục';
+
+  @override
   String get dropClose => 'Đóng';
 
   @override

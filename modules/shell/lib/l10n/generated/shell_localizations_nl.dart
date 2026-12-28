@@ -754,6 +754,9 @@ class ShellLocalizationsNl extends ShellLocalizations {
   String get dropTryAgain => 'Opnieuw proberen';
 
   @override
+  String get dropResume => 'Hervatten';
+
+  @override
   String get dropClose => 'Sluiten';
 
   @override

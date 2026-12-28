@@ -753,6 +753,9 @@ class ShellLocalizationsEn extends ShellLocalizations {
   String get dropTryAgain => 'Try again';
 
   @override
+  String get dropResume => 'Resume';
+
+  @override
   String get dropClose => 'Close';
 
   @override

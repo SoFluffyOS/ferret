@@ -219,7 +219,9 @@ class DropLocalizationsZh extends DropLocalizations {
   }
 
   @override
-  String get actionTryNow => '立即重试';
+  String failureAt(String file, String reason) {
+    return '$file：$reason';
+  }
 
   @override
   String failureNotConnected(String device) {
@@ -253,10 +255,10 @@ class DropLocalizationsZh extends DropLocalizations {
   String get actionStorageSettings => '打开设置';
 
   @override
-  String get failureChecksum => '文件在传输中损坏了。请重试，再发送一次。';
+  String get failureChecksum => '文件在传输中损坏了。';
 
   @override
-  String get failureSourceChanged => '发送期间文件被改动或移走了。请重新发送。';
+  String get failureSourceChanged => '发送期间文件被改动或移走了。';
 
   @override
   String failureCancelledByPeer(String device) {
@@ -270,7 +272,7 @@ class DropLocalizationsZh extends DropLocalizations {
 
   @override
   String failureProtocol(String device) {
-    return '与 $device 之间出了点问题。请重试以继续。';
+    return '与 $device 之间出了点问题。';
   }
 
   @override
@@ -281,6 +283,9 @@ class DropLocalizationsZh extends DropLocalizations {
 
   @override
   String get actionRetry => '重试';
+
+  @override
+  String get actionResume => '继续';
 
   @override
   String get actionCancel => '取消';
@@ -1049,7 +1054,9 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   }
 
   @override
-  String get actionTryNow => '立即重試';
+  String failureAt(String file, String reason) {
+    return '$file：$reason';
+  }
 
   @override
   String failureNotConnected(String device) {
@@ -1083,10 +1090,10 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
   String get actionStorageSettings => '開啟設定';
 
   @override
-  String get failureChecksum => '檔案送達時已損毀。請再傳送一次。';
+  String get failureChecksum => '檔案送達時已損毀。';
 
   @override
-  String get failureSourceChanged => '傳送期間檔案被修改或移動了。請重新傳送。';
+  String get failureSourceChanged => '傳送期間檔案被修改或移動了。';
 
   @override
   String failureCancelledByPeer(String device) {
@@ -1100,7 +1107,7 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String failureProtocol(String device) {
-    return '與「$device」之間發生問題。請再試一次以繼續。';
+    return '與「$device」之間發生問題。';
   }
 
   @override
@@ -1111,6 +1118,9 @@ class DropLocalizationsZhHant extends DropLocalizationsZh {
 
   @override
   String get actionRetry => '再試一次';
+
+  @override
+  String get actionResume => '繼續';
 
   @override
   String get actionCancel => '取消';

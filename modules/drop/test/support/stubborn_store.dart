@@ -37,3 +37,42 @@ class StubbornStore extends FolderReceiveStore {
     );
   }
 }
+
+/// Saves into a plain folder whose disk has no room left for file
+/// [fullAt] while it arrives.
+class FullDiskStore extends FolderReceiveStore {
+  FullDiskStore(super.folder, {required this.fullAt});
+
+  final int fullAt;
+
+  @override
+  Future<List<ReceivePart>> partsFor(String id, List<PartTarget> files) async {
+    final parts = await super.partsFor(id, files);
+    return [
+      for (final (index, part) in parts.indexed)
+        switch (index == fullAt) {
+          true => _FullPart(),
+          false => part,
+        },
+    ];
+  }
+}
+
+class _FullPart implements ReceivePart {
+  @override
+  Future<int> length() async => 0;
+
+  @override
+  Future<PartWriter> open(int offset) =>
+      throw const FileSystemException('No room');
+
+  @override
+  Future<List<int>> hash() => throw const FileSystemException('No room');
+
+  @override
+  Future<ReceivedFile> save({DateTime? modified}) =>
+      throw const FileSystemException('No room');
+
+  @override
+  Future<void> delete() async {}
+}

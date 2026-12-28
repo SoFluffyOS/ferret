@@ -755,6 +755,9 @@ class ShellLocalizationsPt extends ShellLocalizations {
   String get dropTryAgain => 'Tentar novamente';
 
   @override
+  String get dropResume => 'Retomar';
+
+  @override
   String get dropClose => 'Fechar';
 
   @override

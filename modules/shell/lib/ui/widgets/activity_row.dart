@@ -88,12 +88,14 @@ class ActivityRow extends StatelessWidget {
       (true, true) => null,
       _ => textLines,
     };
-    // A problem's detail says what to do, so it gets a second line. A
+    // A problem's detail says what to do, so it gets a second line, and one
+    // that stopped a third, for how far it got and where. A
     // question's says what a yes means, often with a safety line at its
     // end, so it is never cut short in any language.
     final int? detailLines = switch ((hasLargeText, item.tone)) {
       _ when item.needsYou => null,
-      (false, .warning || .danger) => 2,
+      (false, .warning) => 2,
+      (false, .danger) => 3,
       _ => textLines,
     };
     final actionsOwnLine =

@@ -71,6 +71,13 @@ void main() {
     expect(onPhone(id)?.failure, failure);
   }
 
+  /// Both sides say [count] files arrived. The sender hears it a moment
+  /// after the receiver saved them.
+  Future<void> untilSaved(String id, int count) async {
+    await until(() => onPhone(id)?.filesDone == count);
+    await until(() => onLaptop(id)?.filesDone == count);
+  }
+
   Future<void> untilDone(String id) async {
     await until(() => onLaptop(id)?.status == .done);
     await until(() => onPhone(id)?.status == .done);
@@ -99,6 +106,12 @@ void main() {
     final id = await send();
     final away = file.renameSync('${file.path}.away');
     await untilFailed(id, .sourceChanged);
+    await untilSaved(id, 2);
+    for (final side in [link.laptop, link.phone]) {
+      final failed = side.feature.registry[id];
+      expect(failed?.stoppedAt?.name, '2.jpg');
+      expect(failed != null && side.feature.canResume(failed), isTrue);
+    }
 
     away.renameSync(file.path);
     sentFiles.clear();
@@ -106,7 +119,40 @@ void main() {
     await untilDone(id);
 
     expect(sentFiles, {2, 3, 4});
+    expect(onLaptop(id)?.stoppedAt, isNull);
     await expectWholeFolder();
+  });
+
+  test('stopped at its first file, it starts over and says so', () async {
+    await startLink();
+    final file = File(p.join(folder.path, '0.jpg'));
+    final id = await send();
+    file.renameSync('${file.path}.away');
+    await untilFailed(id, .sourceChanged);
+
+    for (final side in [link.laptop, link.phone]) {
+      final failed = side.feature.registry[id];
+      if (failed == null) {
+        fail('A side forgot the transfer');
+      }
+
+      expect(failed.filesDone, 0);
+      expect(failed.stoppedAt?.name, '0.jpg');
+      expect(side.feature.canRetry(failed), isTrue);
+      expect(side.feature.canResume(failed), isFalse);
+    }
+  });
+
+  test('a full disk while a file is written names it on both sides', () async {
+    await startLink(
+      phoneStore: (_) => FullDiskStore(() async => phoneInbox.path, fullAt: 3),
+    );
+    final id = await send();
+    await untilFailed(id, .storage);
+    await untilSaved(id, 3);
+
+    expect(onLaptop(id)?.stoppedAt?.name, '3.jpg');
+    expect(onPhone(id)?.stoppedAt?.name, '3.jpg');
   });
 
   test('a file edited meanwhile arrives as it is now', () async {
@@ -177,6 +223,8 @@ void main() {
     );
     final id = await send();
     await untilFailed(id, .storage);
+    expect(onLaptop(id)?.stoppedAt?.name, '1.jpg');
+    expect(onPhone(id)?.stoppedAt?.name, '1.jpg');
     await until(() => onPhone(id)?.files[3].location != null);
     final arrived = {
       for (final (index, file) in (onPhone(id)?.files ?? const []).indexed)

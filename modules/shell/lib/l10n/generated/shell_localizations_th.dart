@@ -747,6 +747,9 @@ class ShellLocalizationsTh extends ShellLocalizations {
   String get dropTryAgain => 'ลองอีกครั้ง';
 
   @override
+  String get dropResume => 'ทำต่อ';
+
+  @override
   String get dropClose => 'ปิด';
 
   @override

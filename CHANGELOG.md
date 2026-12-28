@@ -15,13 +15,13 @@
 ### Changed
 
 #### 📦 Files
-- **Sending no longer takes over the popover**: once you drop files, the page comes back with a small card above the shelf. **Hide** it and the files keep going, or **Cancel** to really stop them. If a hidden one fails, the card comes back with **Try again**. The window's card has both buttons too. [How](docs/features/drop.md#-send-files)
+- **Sending no longer takes over the popover**: once you drop files, the page comes back with a small card above the shelf. **Hide** it and the files keep going, or **Cancel** to really stop them. If one fails, the card says how far it got, at which file it stopped and why, also when it was hidden. The window's card has both buttons too. [How](docs/features/drop.md#-send-files)
 
 ### Fixed
 
 #### 📦 Files
 - **Cancel right after sending**: cancelling before the other device answered no longer leaves the transfer stuck on both sides.
-- **Try again after a failed transfer**: it goes on at the file where it stopped, in the same folder, instead of sending everything a second time. That works after a dropped connection, a full disk, a damaged file or a file that changed meanwhile, as long as Ferret kept running on both devices and the transfer is still in **Activity**. It only goes to the devices that still miss something. [How](docs/features/drop.md#-dropped-connection-it-continues)
+- **Resume after a failed transfer**: **Resume** goes on at the file where it stopped, in the same folder, instead of sending everything a second time. That works after a dropped connection, a full disk, a damaged file or a file that changed meanwhile, as long as Ferret kept running on both devices and the transfer is still in **Activity**. It only goes to the devices that still miss something. The button says **Try again** when it has to start over. [How](docs/features/drop.md#-dropped-connection-it-continues)
 
 #### 🐧 Linux
 - **Phone windows**: they keep moving after you close Ferret's own window to the tray, and typing goes to the window in front.

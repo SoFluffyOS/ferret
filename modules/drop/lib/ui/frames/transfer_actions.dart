@@ -11,6 +11,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 String makeRoomLabel(DropLocalizations l10n) =>
     TransferTexts(l10n).makeRoomLabel();
 
+/// Resume when [transfer] goes on from what already arrived, Try again when
+/// it starts over.
+String retryLabel(
+  DropLocalizations l10n,
+  DropViewModel viewModel,
+  Transfer transfer,
+) => switch (viewModel.canResume(transfer)) {
+  true => l10n.actionResume,
+  false => l10n.actionRetry,
+};
+
 /// The buttons each transfer offers, given where it stands.
 List<TransferAction> transferActions(
   DropViewModel viewModel,
@@ -109,14 +120,14 @@ List<TransferAction> transferActions(
       ),
       if (viewModel.canRetry(transfer))
         TransferAction(
-          label: l10n.actionTryNow,
+          label: retryLabel(l10n, viewModel, transfer),
           icon: LucideIcons.rotateCw,
           onPressed: () => viewModel.retry(transfer),
         ),
     ],
     (TransferStatus.failed, _, _) when viewModel.canRetry(transfer) => [
       TransferAction(
-        label: l10n.actionRetry,
+        label: retryLabel(l10n, viewModel, transfer),
         icon: LucideIcons.rotateCw,
         primary: true,
         onPressed: () => viewModel.retry(transfer),

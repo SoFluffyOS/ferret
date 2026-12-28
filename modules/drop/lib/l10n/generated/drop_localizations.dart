@@ -426,11 +426,11 @@ abstract class DropLocalizations {
   /// **'Paused with {device}'**
   String noticePaused(String device);
 
-  /// No description provided for @actionTryNow.
+  /// Why a transfer of several files stopped, after the file it stopped at
   ///
   /// In en, this message translates to:
-  /// **'Try now'**
-  String get actionTryNow;
+  /// **'{file}: {reason}'**
+  String failureAt(String file, String reason);
 
   /// No description provided for @failureNotConnected.
   ///
@@ -477,13 +477,13 @@ abstract class DropLocalizations {
   /// No description provided for @failureChecksum.
   ///
   /// In en, this message translates to:
-  /// **'The file arrived damaged. Try again to send it once more.'**
+  /// **'The file arrived damaged.'**
   String get failureChecksum;
 
   /// No description provided for @failureSourceChanged.
   ///
   /// In en, this message translates to:
-  /// **'The file changed or moved while it was being sent. Send it again.'**
+  /// **'The file changed or moved while it was being sent.'**
   String get failureSourceChanged;
 
   /// No description provided for @failureCancelledByPeer.
@@ -501,7 +501,7 @@ abstract class DropLocalizations {
   /// No description provided for @failureProtocol.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong with {device}. Try again to continue.'**
+  /// **'Something went wrong with {device}.'**
   String failureProtocol(String device);
 
   /// No description provided for @actionOpen.
@@ -521,6 +521,12 @@ abstract class DropLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get actionRetry;
+
+  /// No description provided for @actionResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get actionResume;
 
   /// No description provided for @actionCancel.
   ///

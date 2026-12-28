@@ -24,6 +24,7 @@ class DropNotices {
   static const filesCategory = 'drop.files';
   static const textCategory = 'drop.text';
   static const failedCategory = 'drop.failed';
+  static const resumeCategory = 'drop.resume';
   static const offerCategory = 'drop.offer';
   static const roomCategory = 'drop.room';
 
@@ -82,6 +83,10 @@ class DropNotices {
     NoticeCategory(
       id: failedCategory,
       actions: [NoticeAction(id: retryAction, label: l10n.actionRetry)],
+    ),
+    NoticeCategory(
+      id: resumeCategory,
+      actions: [NoticeAction(id: retryAction, label: l10n.actionResume)],
     ),
     NoticeCategory(
       id: roomCategory,
@@ -233,6 +238,7 @@ class DropNotices {
         title: l10n.noticeFailed(device),
         body: texts.failure(transfer),
         category: switch (feature.canRetry(transfer)) {
+          true when feature.canResume(transfer) => resumeCategory,
           true => failedCategory,
           false => null,
         },

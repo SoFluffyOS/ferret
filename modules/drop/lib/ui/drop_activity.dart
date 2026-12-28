@@ -211,7 +211,7 @@ List<ActivityAction> _actions(
       ),
       if (viewModel.canRetry(transfer))
         ActivityAction(
-          label: l10n.actionTryNow,
+          label: retryLabel(l10n, viewModel, transfer),
           onPressed: () => unawaited(viewModel.retry(transfer)),
         ),
     ];
@@ -255,7 +255,7 @@ List<ActivityAction> _actions(
     ],
     (.failed, _, _) when viewModel.canRetry(transfer) => [
       ActivityAction(
-        label: l10n.actionRetry,
+        label: retryLabel(l10n, viewModel, transfer),
         onPressed: () => unawaited(viewModel.retry(transfer)),
       ),
     ],

@@ -32,7 +32,7 @@ After the drop, a small card shows the progress, then **Sent to Pixel 9**. It si
 - **Hide** puts the card away. The files keep going, and on a Mac the menubar icon's ring still fills.
 - **Cancel** really stops it, on every device the files were going to.
 
-If something went wrong, the card says why and offers **Try again**, which goes on from where it stopped when the device can take it up again. Hidden? Then it comes back to tell you. If everything arrived, it stays out of your way.
+If something went wrong, the card says how far it got, at which file it stopped and why: **120 of 340 files · IMG_1120.jpg: The file changed or moved while it was being sent.** Press **Resume** to go on from there. When nothing arrived that it can go on from, the button says **Try again** and it starts over. Hidden? Then it comes back to tell you. If everything arrived, it stays out of your way.
 
 Each transfer sits at the top of **Activity** while it runs, with how far it is and the time left: **26 MB of 42 MB · 1 min left**. You can **Cancel** at any time.
 
@@ -46,7 +46,7 @@ On a computer, that line IS the file: drag it to your file manager, your desktop
 
 Files from a phone that isn't paired (LocalSend or Quick Share) wait under **Needs you** at the top of the home screen: **Ana's Pixel wants to send** · **2 files · 6 MB**, with **Decline** and **Accept**. Tap the line to see everything about the offer first.
 
-Every file is checked with a SHA-256 hash before it is saved. A transfer only says **Saved ✓** once the check passed. If the file arrived damaged, Ferret deletes it and says so, and **Try again** sends that file again.
+Every file is checked with a SHA-256 hash before it is saved. A transfer only says **Saved ✓** once the check passed. If the file arrived damaged, Ferret deletes it and says so, and sends it again when you press **Resume** (or **Try again** for a single file).
 
 On Android, files are written straight into **Download/Ferret** while they arrive, hidden until that check passes. No copy at the end, so a 2 GB video is there the moment its last byte is, and it needs 2 GB of room, not 4.
 
@@ -57,7 +57,7 @@ Ferret never overwrites a file. If `photo.jpg` already exists, the new one becom
 Before a single byte moves, Ferret checks the free space where the files land. If they don't fit, it says no right away, instead of filling your disk halfway and failing.
 
 - **Here:** **Not enough space for clip.mov: needs 2 GB, 1.2 GB free**, with **Open Settings** on Android and **Show in Finder** (**Show in folder** elsewhere) on a computer.
-- **On the sending side:** **Pixel 7 is out of space: needs 2 GB, 1.2 GB free**. Make room, press **Retry**, and it goes.
+- **On the sending side:** **Pixel 7 is out of space: needs 2 GB, 1.2 GB free**. Make room, press **Try again**, and it goes.
 
 On a Mac, the space macOS can free on its own (caches, purgeable files) counts too, so a nearly full disk doesn't say no too early.
 
@@ -96,11 +96,11 @@ On a computer, drag text onto a device in Ferret's window: it lands on that devi
 
 Wi-Fi drops, a laptop goes to sleep, a phone walks out of range. Ferret keeps what already arrived. When the device is back, the transfer continues where it stopped, without starting over.
 
-While it waits, its line in **Activity** stays at the top and says so: **Paused at 620 MB of 1.8 GB. It goes on when Pixel 7 is back.** Nothing to press. **Cancel** stops it for good, **Try now** knocks right away.
+While it waits, its line in **Activity** stays at the top and says so: **Paused at 620 MB of 1.8 GB. It goes on when Pixel 7 is back.** Nothing to press. **Cancel** stops it for good, **Resume** knocks right away.
 
 Sent something while the other device was away? Same thing: it waits, then goes as soon as the device is back.
 
-Something else went wrong halfway, such as a full disk or a file that changed while it was sent? **Try again** goes on at that file, in the same folder on the other side. What already arrived isn't sent twice, and a file you edited meanwhile arrives as it is now.
+Something else went wrong halfway, such as a full disk or a file that changed while it was sent? **Resume** goes on at that file, in the same folder on the other side. What already arrived isn't sent twice, and a file you edited meanwhile arrives as it is now.
 
 Several stopped at once? In the window, the device's **Files** section has **Try all again**. One click, and they go in the order you sent them.
 
@@ -108,7 +108,7 @@ A transfer that crawls says why: **Weak connection · 620 MB of 1.8 GB · 12 min
 
 LocalSend and Quick Share can't pick up where they stopped, so those start over.
 
-If something fails for another reason, its line in **Activity** says why in plain words, with a **Retry** button.
+If something fails for another reason, its line in **Activity** says why in plain words, with **Resume** or **Try again**.
 
 ## ⚙️ Settings
 

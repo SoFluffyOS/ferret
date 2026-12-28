@@ -162,6 +162,7 @@
   "dropKindText": "文本，放入它的剪贴板",
   "dropKindLink": "链接，在那里打开",
   "dropTryAgain": "重试",
+  "dropResume": "继续",
   "dropClose": "关闭",
   "dropCancel": "取消",
   "dropHide": "隐藏",

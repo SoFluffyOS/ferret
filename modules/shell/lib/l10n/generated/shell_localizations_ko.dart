@@ -734,6 +734,9 @@ class ShellLocalizationsKo extends ShellLocalizations {
   String get dropTryAgain => '다시 시도';
 
   @override
+  String get dropResume => '이어서 하기';
+
+  @override
   String get dropClose => '닫기';
 
   @override

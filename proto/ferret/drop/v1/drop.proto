@@ -113,6 +113,8 @@ message TransferComplete {
 message Cancel {
   string transfer_id = 1;
   FailureReason reason = 2;
+  // The file that stopped it, when one did.
+  optional uint32 file_index = 3;
 }
 
 enum FailureReason {

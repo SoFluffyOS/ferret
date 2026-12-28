@@ -21,9 +21,12 @@ final class FilesSent extends FilesSendProgress {
 
 /// Sending stopped; [reason] says why in plain words.
 final class FilesSendFailed extends FilesSendProgress {
-  const FilesSendFailed(this.reason);
+  const FilesSendFailed(this.reason, {this.canResume = false});
 
   final String reason;
+
+  /// Whether trying again goes on from what already arrived.
+  final bool canResume;
 }
 
 /// Someone at this device stopped it, here or in Activity: over, and
