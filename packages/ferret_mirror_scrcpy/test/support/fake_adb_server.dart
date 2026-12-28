@@ -84,11 +84,11 @@ class _FakeAdbSession {
       case 'shell:echo hi':
         _okay();
         _socket.write('hi\n');
-        _socket.destroy();
+        _socket.close();
       case 'shell:two lines':
         _okay();
         _socket.write('first\nsecond\n');
-        _socket.destroy();
+        _socket.close();
       case final pair when pair.startsWith('host:pair:'):
         _okay(message: 'Successfully paired to ${pair.substring(17)}');
       case final connect when connect.startsWith('host:connect:'):
