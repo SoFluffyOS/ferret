@@ -14,6 +14,9 @@
 
 ### Changed
 
+#### 🖥️ Ferret Desktop
+- **Less round windows**: windows start with 16 px corners instead of 20, which looked too round on small ones. If you already changed anything in Ferret Desktop, such as its wallpaper or dock, yours stay as they are.
+
 #### 📦 Files
 - **Sending no longer takes over the popover**: once you drop files, the page comes back with a small card above the shelf. **Hide** it and the files keep going, or **Cancel** to really stop them. If one fails, the card says how far it got, at which file it stopped and why, also when it was hidden. The window's card has both buttons too. [How](docs/features/drop.md#-send-files)
 

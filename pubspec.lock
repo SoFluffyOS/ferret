@@ -493,6 +493,13 @@ packages:
       relative: true
     source: path
     version: "1.0.0+1"
+  fluffy_files:
+    dependency: transitive
+    description:
+      path: "packages/fluffy_desktop/packages/fluffy_files"
+      relative: true
+    source: path
+    version: "0.1.0"
   fluffy_l10n:
     dependency: transitive
     description:
