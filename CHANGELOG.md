@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+Transfers go on where they stopped, and Windows and Linux get a small window from the tray icon.
+
 ### Added
 
 #### 🪟 Windows
