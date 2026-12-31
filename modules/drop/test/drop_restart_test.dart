@@ -176,6 +176,15 @@ void main() {
     expect(partFiles(phoneInbox), isEmpty);
   });
 
+  /// How many files the receiving side's notes on disk say were saved.
+  int savedInNotes() =>
+      Directory(p.join(notes.path, 'phone'))
+          .listSync()
+          .whereType<File>()
+          .expand((file) => file.readAsLinesSync())
+          .where((line) => line.startsWith('{"saved":'))
+          .length;
+
   /// Runs [crash] with file 3 half there, once the first three are saved.
   Future<String> sendUntilCrash(Future<void> Function() crash) async {
     link.onDeliver = (from, message) {
@@ -190,6 +199,8 @@ void main() {
     final id = await send();
     await until(() => link.laptop.session?.stalled ?? false);
     await until(() => onPhone(id)?.filesDone == 3);
+    // A file saved but not noted yet when Ferret crashes arrives twice.
+    await until(() => savedInNotes() == 3);
     await crash();
     sentFiles.clear();
     takenUpAt = null;
@@ -932,10 +943,14 @@ void main() {
       p.join(phoneInbox.path, '.ferret-partial', 'other-0.part'),
     )..writeAsStringSync('x');
     await link.phone.feature.cancel(id);
-    cancelled.complete();
     await until(() => onLaptop(id)?.status == .cancelled);
     // Quitting waits for files being put in place.
-    await link.phone.feature.stop();
+    var hasQuit = false;
+    final quitting = link.phone.feature.stop().then((_) => hasQuit = true);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(hasQuit, isFalse);
+    cancelled.complete();
+    await quitting;
 
     expect(partFiles(phoneInbox), [p.basename(other.path)]);
     expect(
