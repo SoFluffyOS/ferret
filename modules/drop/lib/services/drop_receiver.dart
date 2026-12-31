@@ -86,6 +86,10 @@ class DropReceiver {
   /// Transfers being let go of. The same one offered again waits, so its
   /// new notes and file aren't taken for the old ones.
   final Map<String, Future<void>> _dropping = {};
+
+  /// Transfers let go of while a file was still being put in place, which
+  /// quitting waits for too, so no empty part stays behind.
+  final Set<IncomingJob> _leaving = {};
   DateTime? _partsSweptAt;
 
   /// Takes up what was arriving before Ferret restarted. Each one waits
@@ -801,6 +805,10 @@ class DropReceiver {
       await job.record?.flushed;
     }
 
+    for (final job in [..._leaving]) {
+      await job.settled.timeout(_quitGrace, onTimeout: () {});
+    }
+
     await _ending;
     for (final over in [..._over.values]) {
       await over.record?.flushed;
@@ -1267,6 +1275,8 @@ class DropReceiver {
     job.cancelled = true;
     _jobs.remove(job.id);
     _throttles.remove(job.id);
+    _leaving.add(job);
+    unawaited(job.settled.whenComplete(() => _leaving.remove(job)));
     try {
       await job.enqueue(job.discard);
       await job.record?.delete();
